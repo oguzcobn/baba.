@@ -897,6 +897,36 @@
     .confirm-box h3 { font-size: 16px; margin-bottom: 8px; }
     .confirm-box p { font-size: 13.5px; color: var(--muted); line-height: 1.5; margin-bottom: 16px; }
     .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    /* Reading mode: a single native vertical scrollbar, even in the BABA frame. */
+    html {height:auto;overflow-x:clip;overflow-y:auto;overscroll-behavior-y:auto;scroll-padding-top:58px;scrollbar-color:#73839c #131822}
+    body {height:auto;min-height:100vh;overflow:visible;overscroll-behavior-y:auto}
+    .app-shell {width:100%;max-width:1440px;padding:12px 16px 40px}
+    .scene-column {min-width:0}
+    .stage-wrap {max-height:48vh;max-height:48dvh;margin-top:0}
+    .story-card {min-width:0;overflow-wrap:anywhere;scroll-margin-top:12px}
+    .story-text {font-size:clamp(17px,1.3vw,20px);line-height:1.7}
+    .primary-btn,.choice-btn {min-height:48px}
+    .modal-body {min-height:0;overscroll-behavior-y:contain}
+    .modal-sheet {max-height:86dvh}
+    @media(min-width:960px) {
+      .app-shell {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;padding:20px 24px 44px}
+      .scene-column {position:sticky;top:58px}
+      .stats-strip {grid-template-columns:repeat(3,minmax(0,1fr))}
+      .story-card {padding:20px 24px;background:var(--panel);border:1px solid var(--border);border-radius:14px}
+      .chapter-heading {font-size:26px}
+    }
+    @media(max-width:959px) {
+      .app-shell {max-width:760px;padding:0 0 32px}
+      .stage-wrap {max-height:38vh;max-height:38dvh}
+    }
+    @media(max-width:640px) {
+      .topbar {height:auto;min-height:48px;flex-wrap:wrap}
+      .brand {flex:1 1 110px}
+      .brand-title {max-width:none}
+      .top-actions {margin-left:auto}
+    }
+    .top-btn:focus-visible,.primary-btn:focus-visible,.choice-btn:focus-visible {outline:2px solid var(--accent-2);outline-offset:3px}
   </style>
 </head>
 <body>
@@ -906,6 +936,7 @@
       <span class="brand-title">İki Milyarın Gölgesi</span>
     </div>
     <div class="top-actions">
+      <button id="btnStory" class="top-btn" type="button" title="Hikâyeye geç" aria-label="Hikâyeye geç"><span>↓</span><span class="lbl">Hikâye</span></button>
       <button id="btnAudio" class="top-btn" title="Ses / Müzik"><span>🔇</span><span class="lbl">Ses</span></button>
       <button id="btnLife" class="top-btn" title="Hayat ve Finans"><span>💼</span><span class="lbl">Hayat & Finans</span></button>
       <button id="btnJournal" class="top-btn" title="Hayat Günlüğü"><span>📖</span><span class="lbl">Günlük</span></button>
@@ -914,6 +945,7 @@
   </header>
 
   <main class="app-shell">
+    <div class="scene-column">
     <!-- 16:9 ANIMATED PHOTOREALISTIC STAGE -->
     <section class="stage-wrap" aria-label="Sahne Görseli">
       <img id="sceneImgA" class="stage-img layer-visible anim-zoom" src="img/ch01.jpg" alt="Sahne fotoğrafı" />
@@ -935,6 +967,7 @@
 
     <!-- 6 LIVE STATS -->
     <section class="stats-strip" id="statsStrip"></section>
+    </div>
 
     <!-- NARRATIVE & CHOICES -->
     <section class="story-card" id="storyArea"></section>
@@ -1008,6 +1041,10 @@
   <div id="toast" class="toast"></div>
 
   <script>
+    function scrollToStory() {
+      document.getElementById("storyArea").scrollIntoView({block:"start",behavior:"auto"});
+    }
+    document.getElementById("btnStory").addEventListener("click", scrollToStory);
     // =========================================================================
     // 1. IMAGE REGISTRY (14 CONTINUITY-CHAINED PHOTOREALISTIC 16:9 FRAMES)
     // =========================================================================
@@ -2720,6 +2757,7 @@
           state.beatIdx++;
           saveGame();
           renderGame();
+          scrollToStory();
         });
       }
 
@@ -2769,7 +2807,7 @@
       clampStats();
       saveGame();
       renderGame();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      scrollToStory();
     }
 
     function renderEndingView(area) {

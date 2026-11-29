@@ -1021,6 +1021,82 @@ const App = (() => {
       if (navigator.share) navigator.share({ title: T('BABA. katılma isteği', 'BABA. join request'), text: t }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener'); };
     if (!m) askOpen();
   }
+  // A dedicated viewport for every catalog game, without the site's navigation.
+  // Keep the existing iframe DOM and input handlers: wheel, pointer lock and saves
+  // belong to the individual game, not to the outer shell.
+  function gameViewport(route) {
+    const game = GAMES.find(g => g.id === route);
+    if (!game) return;
+    const view = root();
+    const page = view.querySelector('.game-page');
+    const iframe = page && page.querySelector('.vd-frame iframe, .dsan-frame iframe');
+    const frame = iframe && iframe.parentElement;
+    const bar = document.createElement('div');
+    bar.className = 'baba-play-bar';
+    bar.innerHTML = '<a class="baba-play-back" href="#oyunlar">' + T('← Oyunlar', '← Games') + '</a><strong class="baba-play-title"></strong><div class="baba-play-actions"></div>';
+    bar.querySelector('.baba-play-title').textContent = P(game.name);
+    const actions = bar.querySelector('.baba-play-actions');
+    if (frame) {
+      document.body.classList.add('baba-play-embedded');
+      page.classList.add('baba-play-page');
+      frame.classList.add('baba-play-frame');
+      const tips = Array.from(page.querySelectorAll('.bb-tip')).map(el => el.textContent.trim()).filter(Boolean);
+      if (tips.length) {
+        const details = document.createElement('details');
+        details.className = 'baba-play-help';
+        const summary = document.createElement('summary');
+        summary.textContent = T('Yardım', 'Help');
+        const content = document.createElement('div');
+        content.textContent = tips.join(' • ');
+        details.append(summary, content);
+        actions.append(details);
+      }
+      const direct = document.createElement('a');
+      direct.href = iframe.src;
+      direct.target = '_blank';
+      direct.rel = 'noopener';
+      direct.textContent = '↗';
+      direct.title = T('Yeni sekmede aç', 'Open in a new tab');
+      direct.setAttribute('aria-label', direct.title);
+      actions.append(direct);
+    }
+    const request = view.requestFullscreen || view.webkitRequestFullscreen;
+    const isFull = () => (document.fullscreenElement || document.webkitFullscreenElement) === view;
+    const exit = () => {
+      const fn = document.exitFullscreen || document.webkitExitFullscreen;
+      if (isFull() && fn) Promise.resolve(fn.call(document)).catch(() => {});
+    };
+    let sync = () => {};
+    if (request) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      sync = () => {
+        btn.textContent = isFull() ? '⤢' : '⛶';
+        btn.title = isFull() ? T('Tam ekrandan çık', 'Exit fullscreen') : T('Tam ekran', 'Fullscreen');
+        btn.setAttribute('aria-label', btn.title);
+        btn.setAttribute('aria-pressed', String(isFull()));
+      };
+      btn.onclick = async () => {
+        if (isFull()) return exit();
+        try { await request.call(view); } catch (_) { toast(T('Oyun zaten tam sayfa açık.', 'The game is already open in a full page.')); }
+      };
+      actions.append(btn);
+      sync();
+      document.addEventListener('fullscreenchange', sync);
+      document.addEventListener('webkitfullscreenchange', sync);
+    }
+    view.prepend(bar);
+    onLeave(() => {
+      exit();
+      document.removeEventListener('fullscreenchange', sync);
+      document.removeEventListener('webkitfullscreenchange', sync);
+      bar.remove();
+      document.body.classList.remove('baba-play-route', 'baba-play-embedded');
+    });
+    window.scrollTo(0, 0);
+    requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+  }
+
   function render() {
     leave(); if (typeof Draft !== 'undefined') Draft.stop();
     if (typeof CBN !== 'undefined') CBN.leave();
@@ -1031,6 +1107,7 @@ const App = (() => {
     if (!canIn() && !publicGames) return lockScreen();
     document.body.classList.remove('locked'); if (r.startsWith('davet=')) { r = ''; history.replaceState(null, '', location.pathname + location.search); }
     guestUrl();
+    document.body.classList.toggle('baba-play-route', GAMES.some(g => g.id === r));
     const isCbn = r === 'cbn' || r.startsWith('cbn/');
     if (OWNER_ONLY.includes(r) && !isOwner()) r = '';
     if (isCbn && !canIn()) r = '';
@@ -1121,6 +1198,7 @@ const App = (() => {
     else if ((r === 'seyahat' || r === 'gezilerim') && typeof Travel !== 'undefined') { root().innerHTML = '<div id="tvRoot"></div>'; window.scrollTo(0, 0); Travel.open(root().querySelector('#tvRoot'), r); onLeave(() => Travel.leave()); }
     else if (r === 'foto' && typeof Foto !== 'undefined') { root().innerHTML = '<div id="ftRoot"></div>'; window.scrollTo(0, 0); Foto.open(root().querySelector('#ftRoot')); onLeave(() => Foto.leave()); }
     else hub();
+    if (GAMES.some(g => g.id === r)) gameViewport(r);
     if (GAMES.some(g => g.id === r) && typeof BABALibrary !== 'undefined') BABALibrary.track(r);
     if(!publicGames && typeof BABAEnhance!=='undefined') BABAEnhance.enhance();
     if(typeof BABADaily!=='undefined') BABADaily.refresh();
@@ -1128,7 +1206,7 @@ const App = (() => {
     // Animate each route once on entry; don't interrupt inputs or long-running widgets.
     const appRoot=root();
     appRoot.classList.remove('bb-route-enter');
-    if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(!document.body.classList.contains('baba-play-route') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
       void appRoot.offsetWidth;
       appRoot.classList.add('bb-route-enter');
       appRoot.addEventListener('animationend',e=>{if(e.target===appRoot)appRoot.classList.remove('bb-route-enter')},{once:true});
