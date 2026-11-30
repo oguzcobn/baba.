@@ -9,6 +9,7 @@ import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js';
 import { buildOakridge, VX, HZ } from './world/oakridge.js';
 import { buildBoston } from './world/boston.js';
 import { buildAway, buildCamp } from './world/special.js';
+import { buildTrabzon, buildYayla } from './world/trabzon.js';
 import { nightMats, lampMats, M } from './world/materials.js';
 import { Population, CHATTER, angDiff } from './world/population.js';
 import { Vehicle } from './entities/vehicle.js';
@@ -91,14 +92,15 @@ export class Game {
     this.clearMarkers(); this.setBonfire(); this.police.clear(); this.police.units = []; this.police.foot = []; this.tokens.clear(); this.lastCar = null;
     this.scene.remove(this.world.group);
     this.world.group.traverse(o => { if (o.geometry) o.geometry.dispose(); });
-    this.world = name === 'boston' ? buildBoston(this.scene) : name === 'away' ? buildAway(this.scene) : name === 'camp' ? buildCamp(this.scene) : buildOakridge(this.scene);
+    this.world = name === 'boston' ? buildBoston(this.scene) : name === 'away' ? buildAway(this.scene) : name === 'camp' ? buildCamp(this.scene) : name === 'trabzon' ? buildTrabzon(this.scene) : name === 'yayla' ? buildYayla(this.scene) : buildOakridge(this.scene);
     this.pop && (this.pop.enabled = name !== 'camp');
-    this.pop = new Population(this); this.pop.enabled = name !== 'camp'; this.police.enabled = name !== 'camp';
+    this.pop = new Population(this); this.pop.enabled = name !== 'camp'; this.police.enabled = name !== 'camp' && name !== 'yayla'; if (name === 'yayla') this.pop.trafficTarget = 3;
     for (const s of this.world.parkSpots) { const v = this.addVehicle({ x: s.x, z: s.z, a: s.a, kind: Math.random() < 0.3 ? 'hatch' : Math.random() < 0.2 ? 'coupe' : 'sedan', parked: true }); v.persistent = true; }
-    this.ui.buildMap(this.world); this.setTime(this.time); this.side?.onWorld();
+    this.ui.buildMap(this.world); this.setTime(this.time); this.side?.onWorld(); this.tz?.onWorld();
   }
   resize() { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); this.renderer.setSize(innerWidth, innerHeight); this.post?.resize(); }
   // ------------------------------------------------ yardımcılar
+  get cur() { return this.worldName === 'trabzon' || this.worldName === 'yayla' ? '₺' : '$'; }
   addVehicle(o) { const v = new Vehicle(this, o); this.vehicles.push(v); return v; }
   removeVehicle(v) { const i = this.vehicles.indexOf(v); if (i >= 0) this.vehicles.splice(i, 1); v.dispose(); if (v.driver && v.driver.vehicle === v) this.removePed(v.driver); for (const p of v.passengers) if (!p.persistent) this.removePed(p); }
   removePed(p) { const i = this.peds.indexOf(p); if (i >= 0) this.peds.splice(i, 1); p.dispose(); this.tokens.delete(p); }
@@ -130,7 +132,7 @@ export class Game {
     this.sun.color.copy(C(a.sun, b.sun, t)); this.sun.intensity = L('si') * rainDim;
     this.hemi.color.copy(C(a.sky, b.sky, t)); this.hemi.groundColor.copy(C(a.gnd, b.gnd, t)); this.hemi.intensity = L('hi') * (1 - this.rain * 0.15);
     const fog = C(a.fog, b.fog, t).lerp(new THREE.Color('#5a6270'), this.rain * 0.35); this.scene.fog.color.copy(fog); this.scene.background = fog;
-    this.scene.fog.near = 140 - this.rain * 50; this.scene.fog.far = 420 - this.rain * 140;
+    this.scene.fog.near = (140 - this.rain * 50) * (this.world?.fogScale || 1); this.scene.fog.far = (420 - this.rain * 140) * (this.world?.fogScale || 1);
     this.sunEl = THREE.MathUtils.degToRad(L('el')); this.sunAz = THREE.MathUtils.degToRad(this.time < 12 ? 120 : 235);
     const lamp = Math.min(1, L('lamp') + this.rain * 0.4);
     this.lampLevel = lamp; this.env.night = lamp > 0.5; this.renderer.toneMappingExposure = 1.05 + lamp * 0.3; if (this.post) this.post.mat.uniforms.warm.value = Math.max(0, 1 - lamp) * (this.time > 16 ? 1 : 0.4);
@@ -235,7 +237,8 @@ export class Game {
     }
     // yaya hareketi
     let mx = (I.down('d', 'arrowright') ? 1 : 0) - (I.down('a', 'arrowleft') ? 1 : 0), mz = (I.down('s', 'arrowdown') ? 1 : 0) - (I.down('w', 'arrowup') ? 1 : 0);
-    if (this.input.touch.active) { mx = this.input.touch.mx; mz = this.input.touch.mz; }
+    if (this.input.touch.active && Math.hypot(this.input.touch.mx, this.input.touch.mz) > 0.05) { mx = this.input.touch.mx; mz = this.input.touch.mz; }
+    { const yw = this.world.camYaw || 0; if (yw) { const c = Math.cos(yw), sn = Math.sin(yw); const nx = mx * c + mz * sn, nz = -mx * sn + mz * c; mx = nx; mz = nz; } }
     const sprint = I.down('shift') || (I.touch.active && Math.hypot(mx, mz) > 0.95); const sp = p.stagger > 0 ? 1.5 : sprint ? 7.6 : 5.0;
     const W = WEAPONS[p.weapon]; const gun = !W.melee;
     // nişan
@@ -285,6 +288,7 @@ export class Game {
     const greet = ['Selam!', 'Merhaba, n\'aber?', 'İyi akşamlar!', 'Hey, nasıl gidiyor?'][(Math.random() * 4) | 0];
     p.say(greet, 2.2);
     if (q.onTalk) { q.onTalk(); return; }
+    if (this.world.talk && !q.lines) { this.world.talk(q, this); return; }
     setTimeout(() => q.say(q.lines ? q.lines[(Math.random() * q.lines.length) | 0] : CHATTER[(Math.random() * CHATTER.length) | 0], 3.2), 700);
   }
   onPlayerDeath() {
@@ -441,9 +445,9 @@ export class Game {
     const k = 1 - Math.exp(-dt * (v ? 3.2 : 5)); this.camT.x += (tx - this.camT.x) * k; this.camT.z += (tz - this.camT.z) * k; this.camDist += (dist - this.camDist) * (1 - Math.exp(-dt * 1.5));
     this.shakeA = Math.max(0, this.shakeA - dt * 2.5); const s = this.shakeA * this.shakeA * 0.8;
     const sx = (Math.random() - .5) * s, sz = (Math.random() - .5) * s;
-    const cy = Math.sin(this.pitch) * this.camDist, cz = Math.cos(this.pitch) * this.camDist;
+    const cy = Math.sin(this.pitch) * this.camDist, czr = Math.cos(this.pitch) * this.camDist, yaw = this.world.camYaw || 0, cx2 = Math.sin(yaw) * czr, cz = Math.cos(yaw) * czr;
     const gh = this.world.heightAt(this.camT.x, this.camT.z); this.camH = (this.camH ?? gh) + (gh - (this.camH ?? gh)) * Math.min(1, dt * 3);
-    this.camera.position.set(this.camT.x + sx, cy + sx + this.camH, this.camT.z + cz + sz); this.camera.lookAt(this.camT.x + sx, this.camH, this.camT.z + sz);
+    this.camera.position.set(this.camT.x + sx + cx2, cy + sx + this.camH, this.camT.z + cz + sz); this.camera.lookAt(this.camT.x + sx, this.camH, this.camT.z + sz);
     // gölge kamerası kamerayı izler
     const se = this.sunEl, sa = this.sunAz; const L = 120;
     this.sun.position.set(this.camT.x + Math.cos(sa) * Math.cos(se) * L, Math.sin(se) * L + 20, this.camT.z - 10 + Math.sin(sa) * Math.cos(se) * L); this.sun.target.position.set(this.camT.x, this.camH || 0, this.camT.z - 10);
@@ -463,7 +467,7 @@ export class Game {
   }
   step(dt) {
     if (this.input.hit('escape')) { this.ui.pause(); return; }
-    if (this.input.hit('p') && this.story?.hasSimenaPhoto && !this.cutscene) { if (this.story.simenaPhotoInBox) this.ui.toast('📦 Polaroid ahşap anı kutusunda, evdeki rafta. Yerinde ve güvende.'); else { this.ui.polaroid(this.polaroidThought()); this.onPolaroid?.(); } }
+    if (this.input.hit('p') && this.photoOverride && !this.cutscene) { const o = this.photoOverride; this.ui.polaroid(o.thought, o); this.onPolaroid?.(); } else if (this.input.hit('p') && this.story?.hasSimenaPhoto && !this.cutscene) { if (this.story.simenaPhotoInBox) this.ui.toast('📦 Polaroid ahşap anı kutusunda, evdeki rafta. Yerinde ve güvende.'); else { this.ui.polaroid(this.polaroidThought()); this.onPolaroid?.(); } }
     if (this.input.hit('m')) { this.audio.musicOn = !this.audio.musicOn; this.ui.toast(this.audio.musicOn ? '♪ Radyo açık' : '♪ Radyo kapalı'); }
     M.windTime.value += dt;
     if (this.hitstop > 0) { this.hitstop -= dt; this.updateCamera(dt); return; }
@@ -500,7 +504,7 @@ export class Game {
     if (pc && this.env.night && pc.headlightsOk) { const { fx, fz } = axes(pc.a); this.headSpot.intensity = 60; this.headSpot.position.set(pc.x + fx * 2.4, 1.6, pc.z + fz * 2.4); this.headSpot.target.position.set(pc.x + fx * 20, 0, pc.z + fz * 20); }
     else this.headSpot.intensity = 0;
     if (this.mission) this.mission.update(dt);
-    this.side?.update(dt);
+    this.side?.update(dt); this.tz?.update(dt);
     this.updateCamera(dt);
   }
 }

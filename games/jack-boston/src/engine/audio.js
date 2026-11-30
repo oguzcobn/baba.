@@ -52,6 +52,23 @@ export class Audio {
   glass() { this.burst({ dur: 0.3, freq: 4500, type: 'highpass', gain: 0.25 }); for (let i = 0; i < 4; i++) setTimeout(() => this.tone({ f0: 3000 + Math.random() * 3000, f1: 2500, dur: 0.06, type: 'triangle', gain: 0.06 }), i * 40); }
   explosion(x, z) { this.burst({ dur: 1.8, freq: 400, gain: 1, x, z, r: 300, pitchDrop: 0.1, attack: 0.005 }); this.tone({ f0: 80, f1: 25, dur: 1.2, gain: 1, x, z, r: 300 }); }
   hit() { this.tone({ f0: 900, f1: 300, dur: 0.07, type: 'square', gain: 0.08 }); }
+  // uzaktan, yumuşak ezan benzeri ezgi (hicaz dizisi, vibrato, yankı) — sentez
+  ezan(gain = 0.07) {
+    if (!this.ctx) return 0; const c = this.ctx, t0 = c.currentTime + 0.1; const base = 196;
+    const sc = [0, 1, 4, 5, 7, 8, 10, 12].map(k => base * Math.pow(2, k / 12));
+    const phr = [[3, 3.2], [4, 1.2], [3, 0.8], [2, 1], [3, 2.6], [0, 0.6], [3, 2.2], [5, 1], [4, 0.8], [3, 0.8], [2, 2.4], [1, 0.8], [0, 3]];
+    const o = c.createOscillator(); o.type = 'sawtooth'; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1100; f.Q.value = 3;
+    const g = c.createGain(); g.gain.value = 0; const lfo = c.createOscillator(); lfo.frequency.value = 5.2; const lg = c.createGain(); lg.gain.value = 4; lfo.connect(lg); lg.connect(o.frequency);
+    const dl = c.createDelay(); dl.delayTime.value = 0.38; const fb = c.createGain(); fb.gain.value = 0.42; dl.connect(fb); fb.connect(dl);
+    o.connect(f); f.connect(g); g.connect(this.musicBus); g.connect(dl); dl.connect(this.musicBus);
+    let t = t0; for (const [n, d] of phr) { o.frequency.setTargetAtTime(sc[n], t, 0.12); g.gain.setTargetAtTime(gain, t, 0.2); g.gain.setTargetAtTime(gain * 0.55, t + d * 0.8, 0.2); t += d; }
+    g.gain.setTargetAtTime(0, t, 0.6); o.start(t0); lfo.start(t0); o.stop(t + 3); lfo.stop(t + 3); return t - t0;
+  }
+  crowd(dur = 2, gain = 0.25) { this.burst({ dur, freq: 700, q: 0.6, type: 'bandpass', gain }); }
+  kemence(gain = 0.06) {
+    if (!this.ctx) return; const c = this.ctx; let t = c.currentTime + 0.05; const notes = [0, 2, 3, 5, 7, 5, 3, 2, 0, 3, 5, 7, 8, 7, 5, 3]; const b = 440;
+    for (let r = 0; r < 4; r++) for (const n of notes) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = b * Math.pow(2, n / 12); const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.03); g.gain.linearRampToValueAtTime(0, t + 0.17); const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800; o.connect(f); f.connect(g); g.connect(this.musicBus); o.start(t); o.stop(t + 0.2); t += 0.18; }
+  }
   pickup() { this.tone({ f0: 660, f1: 990, dur: 0.15, type: 'triangle', gain: 0.2 }); setTimeout(() => this.tone({ f0: 990, f1: 1320, dur: 0.2, type: 'triangle', gain: 0.15 }), 90); }
   horn() { this.tone({ f0: 420, f1: 400, dur: 0.35, type: 'square', gain: 0.12 }); this.tone({ f0: 520, f1: 500, dur: 0.35, type: 'square', gain: 0.1 }); }
   door() { this.tone({ f0: 180, f1: 90, dur: 0.12, gain: 0.3 }); this.burst({ dur: 0.08, freq: 1500, gain: 0.15 }); }

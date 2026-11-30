@@ -79,6 +79,10 @@
   .modal p { font:italic 19px Georgia; max-width:640px; }
   .modal button, #menu button { pointer-events:auto; display:block; margin:9px auto; min-width:280px; padding:13px 26px; font:700 17px 'Trebuchet MS'; letter-spacing:2px; color:#1d1a16; background:var(--gold); border:0; border-radius:30px; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.4); transition:transform .15s; }
   .modal button:hover, #menu button:hover { transform:translateY(-2px) scale(1.02); }
+  .tzrow { display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; max-width:600px; margin:6px auto; pointer-events:auto; }
+  .tzrow .tzlab { grid-column:1/-1; text-align:center; font:700 12px 'Trebuchet MS'; letter-spacing:4px; color:#9fd4f5; margin-top:6px; }
+  .tzrow button { min-width:0 !important; margin:0 !important; padding:9px 10px !important; font-size:13px !important; letter-spacing:1px !important; border-color:rgba(110,26,46,.8) !important; }
+  #menu { overflow-y:auto; }
   #menu button.ghost { background:rgba(255,255,255,.1); color:var(--ink); border:1px solid rgba(255,255,255,.3); }
   .ctl { display:flex; gap:28px; text-align:left; font-size:15px; line-height:1.7; margin-bottom:18px; flex-wrap:wrap; justify-content:center; }
   .ctl b { display:block; color:var(--gold); letter-spacing:2px; margin-bottom:4px; }
@@ -197,7 +201,7 @@
   <button id="btnStory">HİKAYE — BÖLÜM 1</button>
   <button id="btnFree" class="ghost">SERBEST MOD (tüm mekanikler)</button>
   <button id="btnCtl" class="ghost">KONTROLLER</button>
-  <div class="foot">v1.1 · Tüm hikâye + mobil yatay kontroller · Three.js</div>
+  <div class="foot">v2.0 · Trabzon: Bölüm 6–10, camiler, Papara Park, bölgecilik, yayla · Three.js</div>
 </div>
 <script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
 <script type="module" src="./src/main.js"></script>

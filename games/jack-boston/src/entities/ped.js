@@ -102,6 +102,16 @@ export class Ped {
     if (this.state === 'sit') { this.legs[0].rotation.x = this.legs[1].rotation.x = -1.45; this.arms[0].rotation.x = this.arms[1].rotation.x = -0.5; }
     if (this.state === 'cheer') { this.arms[0].rotation.x = -2.6 + Math.sin(performance.now() / 150) * 0.3; this.arms[1].rotation.x = -2.6 + Math.cos(performance.now() / 150) * 0.3; }
     if (this.state === 'phone') { this.arms[0].rotation.x = -2.2; this.arms[0].rotation.z = 0.5; }
+    if (this.pose) { const P = this.pose; const A = this.arms, Lg = this.legs;
+      if (P === 'kiyam') { A[0].rotation.x = A[1].rotation.x = -0.9; A[0].rotation.z = -0.55; A[1].rotation.z = 0.55; }
+      else if (P === 'tekbir') { A[0].rotation.x = A[1].rotation.x = -2.5; A[0].rotation.z = 0.25; A[1].rotation.z = -0.25; }
+      else if (P === 'ruku') { this.torso.rotation.x = 1.35; A[0].rotation.x = A[1].rotation.x = -0.25; }
+      else if (P === 'secde') { this.hips.position.y = 0.38; Lg[0].rotation.x = Lg[1].rotation.x = -1.6; this.torso.rotation.x = 1.75; A[0].rotation.x = A[1].rotation.x = -2.6; }
+      else if (P === 'oturus') { this.hips.position.y = 0.34; Lg[0].rotation.x = Lg[1].rotation.x = -1.55; A[0].rotation.x = A[1].rotation.x = -0.6; }
+      else if (P === 'dua') { this.hips.position.y = 0.34; Lg[0].rotation.x = Lg[1].rotation.x = -1.55; A[0].rotation.x = A[1].rotation.x = -1.2; A[0].rotation.z = -0.3; A[1].rotation.z = 0.3; }
+      else if (P === 'abdest') { this.torso.rotation.x = 0.6; A[0].rotation.x = A[1].rotation.x = -1.3 + Math.sin(performance.now() / 200) * 0.25; }
+      else if (P === 'horon') { const t = performance.now() / 140; A[0].rotation.x = A[1].rotation.x = 0; A[0].rotation.z = -1.25; A[1].rotation.z = 1.25; Lg[0].rotation.x = Math.sin(t) * 0.5; Lg[1].rotation.x = -Math.sin(t) * 0.5; this.hips.position.y = 0.92 + Math.abs(Math.sin(t)) * 0.12; this.torso.rotation.y = Math.sin(t / 2) * 0.12; }
+    }
     if (this.state === 'hug') { this.arms[0].rotation.x = -1.3; this.arms[1].rotation.x = -1.3; this.arms[0].rotation.z = 0.4; this.arms[1].rotation.z = -0.4; }
     if (this.aiming) { this.arms[0].rotation.x = -Math.PI / 2; if (this.weapon === 'shotgun') { this.arms[1].rotation.x = -1.4; this.arms[1].rotation.z = -0.5; } }
     if (this.attackT >= 0) {

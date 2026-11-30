@@ -30,9 +30,10 @@ export class UI {
     const g = this.mctx, G = this.game; if (!this.mapImg) return; const S = this.mini.width, R = S / 2, scale = 0.62;
     const pp = G.playerPos(); g.clearRect(0, 0, S, S); g.save(); g.beginPath(); g.arc(R, R, R - 3, 0, 7); g.clip();
     g.fillStyle = '#5aa0b8'; g.fillRect(0, 0, S, S);
-    g.translate(R, R); g.scale(scale, scale); g.translate(-(pp.x + this.mapO.ox), -(pp.z + this.mapO.oz)); g.drawImage(this.mapImg, 0, 0); g.restore();
+    const yaw = G.world.camYaw || 0, cy_ = Math.cos(yaw), sy_ = Math.sin(yaw); const rot = (dx, dz) => [dx * cy_ - dz * sy_, dx * sy_ + dz * cy_];
+    g.translate(R, R); g.rotate(yaw); g.scale(scale, scale); g.translate(-(pp.x + this.mapO.ox), -(pp.z + this.mapO.oz)); g.drawImage(this.mapImg, 0, 0); if (G.turf) G.turf.drawMap(g, this.mapO); g.restore();
     const blip = (x, z, col, r = 4, shape = 'dot', clampEdge = false) => {
-      let dx = (x - pp.x) * scale, dz = (z - pp.z) * scale; const d = Math.hypot(dx, dz);
+      let [dx, dz] = rot((x - pp.x) * scale, (z - pp.z) * scale); const d = Math.hypot(dx, dz);
       if (d > R - 8) { if (!clampEdge) return; dx *= (R - 8) / d; dz *= (R - 8) / d; }
       g.fillStyle = col; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath();
       if (shape === 'sq') g.rect(R + dx - r, R + dz - r, r * 2, r * 2); else g.arc(R + dx, R + dz, r, 0, 7); g.fill(); g.stroke();
@@ -40,14 +41,14 @@ export class UI {
     for (const v of G.vehicles) if (v.isPolice && v.ai && G.police.stars) blip(v.x, v.z, Math.floor(performance.now() / 250) % 2 ? '#ff3030' : '#3060ff', 3.5);
     for (const p of G.peds) if (!p.dead && !p.vehicle && (p.role === 'gang' || (p.role === 'police' && G.police.stars))) blip(p.x, p.z, p.role === 'gang' ? '#ff5050' : '#5080ff', 2.5);
     for (const p of G.peds) if (p.blip && !p.dead) blip(p.vehicle ? p.vehicle.x : p.x, p.vehicle ? p.vehicle.z : p.z, p.blip, 4.5, 'dot', true);
-    const icon = (x, z, ch, col) => { const dx = (x - pp.x) * scale, dz = (z - pp.z) * scale; if (Math.hypot(dx, dz) > R - 10) return; g.fillStyle = col; g.beginPath(); g.arc(R + dx, R + dz, 7, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke(); g.fillStyle = '#fff'; g.font = 'bold 9px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, R + dx, R + dz + 0.5); };
+    const icon = (x, z, ch, col) => { const [dx, dz] = rot((x - pp.x) * scale, (z - pp.z) * scale); if (Math.hypot(dx, dz) > R - 10) return; g.fillStyle = col; g.beginPath(); g.arc(R + dx, R + dz, 7, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke(); g.fillStyle = '#fff'; g.font = 'bold 9px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, R + dx, R + dz + 0.5); };
     const WL = G.world.L; if (WL.hospital) icon(WL.hospital.x, WL.hospital.z, 'H', '#d42a2a'); if (WL.gunShop) icon(WL.gunShop.x, WL.gunShop.z, '🔫', '#3a3a3a'); if (WL.meetup) icon(WL.meetup.x, WL.meetup.z, '🏁', '#2f6f5e'); if (WL.stadium && G.worldName === 'boston') icon(WL.stadium.x, WL.stadium.z, '🏁', '#2f6f5e');
     for (const m of G.markers) blip(m.x, m.z, '#' + new THREE.Color(m.color).getHexString(), 6, 'sq', true);
     // oyuncu oku
     const a = G.playerCar ? G.playerCar.a : G.player.a;
-    g.save(); g.translate(R, R); g.rotate(-a + Math.PI); g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -8); g.lineTo(6, 6); g.lineTo(0, 3); g.lineTo(-6, 6); g.closePath(); g.fill(); g.stroke(); g.restore();
+    g.save(); g.translate(R, R); g.rotate(-a + Math.PI + yaw); g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -8); g.lineTo(6, 6); g.lineTo(0, 3); g.lineTo(-6, 6); g.closePath(); g.fill(); g.stroke(); g.restore();
     g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 4; g.beginPath(); g.arc(R, R, R - 3, 0, 7); g.stroke();
-    g.fillStyle = '#fff'; g.font = 'bold 12px system-ui'; g.textAlign = 'center'; g.fillText('K', R, 15);
+    g.fillStyle = '#fff'; g.font = 'bold 12px system-ui'; g.textAlign = 'center'; g.fillText(yaw ? 'G' : 'K', R, 15);
   }
   // ---------------------------------------------- HUD
   frame(dt) {
@@ -59,7 +60,7 @@ export class UI {
     const W = G.WEAPONS[p.weapon]; const ammo = W.ammoKey ? G.ammo[W.ammoKey] : '';
     const car = G.playerCar;
     this.hud.innerHTML = `
-      <div class="row top"><span class="clock">${DAYS[this.day]} ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}</span><span class="money">$${G.money.toLocaleString('tr-TR')}</span></div>
+      <div class="row top"><span class="clock">${DAYS[this.day]} ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}</span><span class="money">${G.cur}${G.money.toLocaleString('tr-TR')}</span></div>
       <div class="row stars">${starHtml}</div>
       <div class="row"><div class="bar hp"><i style="width:${Math.max(0, p.hp)}%"></i></div></div>
       <div class="row weap"><span class="wicon">${W.icon}</span><span>${W.name}</span>${ammo !== '' ? `<b>${ammo}</b>` : ''}</div>
@@ -166,10 +167,10 @@ export class UI {
       addEventListener('keydown', kf); b.querySelectorAll('.choice').forEach(x => x.onclick = () => done(+x.dataset.i));
     });
   }
-  polaroid(thought) {
+  polaroid(thought, o = {}) {
     const G = this.game; const box = $('#polaroidbox'); if (box.classList.contains('show')) { box.classList.remove('show'); G.cutscene = false; return; }
     G.cutscene = true;
-    box.innerHTML = `<div class="pol"><div class="pimg" style="background-image:url(assets/scenes/ch2_03_beach_polaroid.jpg)"></div><div class="pcap">Simena &amp; Jack — Oakridge, Ağustos</div></div><p class="pthought">“${thought}”</p><small>[P] veya tıkla — kapat</small>`;
+    box.innerHTML = `<div class="pol"><div class="pimg${o.img === null ? ' noimg sunset_warm' : ''}" style="${o.img === null ? '' : `background-image:url(${o.img || 'assets/scenes/ch2_03_beach_polaroid.jpg'})`}"></div><div class="pcap">${o.cap || 'Simena &amp; Jack — Oakridge, Ağustos'}</div></div><p class="pthought">“${thought}”</p><small>[P] veya tıkla — kapat</small>`;
     box.classList.add('show');
     const close = () => { box.classList.remove('show'); G.cutscene = false; box.onclick = null; };
     box.onclick = close;
@@ -198,7 +199,7 @@ export class UI {
       const G = this.game; G.cutscene = true; const c = this.cine; c.innerHTML = ''; c.classList.add('show');
       const ttl = el('div', 'cine-title', 'Jack: Boston\'a Giden Yol'); const box = el('div', 'cine-box'); c.append(el('div', 'bars'), ttl, box);
       for (const [img, cap] of slides) {
-        const k = el('div', 'kb'); k.style.backgroundImage = `url(${img})`; k.style.opacity = 0; k.style.transition = 'opacity 1.2s'; c.insertBefore(k, c.firstChild);
+        const k = el('div', 'kb'); if (img) k.style.backgroundImage = `url(${img})`; else k.classList.add('noimg', 'sunset_warm'); k.style.opacity = 0; k.style.transition = 'opacity 1.2s'; c.insertBefore(k, c.firstChild);
         k.animate([{ transform: 'scale(1.03)' }, { transform: 'scale(1.12)' }], { duration: 4200, fill: 'forwards' });
         requestAnimationFrame(() => k.style.opacity = 1); box.innerHTML = `<div class="txt" style="text-align:center">${cap}</div>`;
         await new Promise(r => setTimeout(r, this.skipAll ? 60 : 3600)); setTimeout(() => k.remove(), 1500);

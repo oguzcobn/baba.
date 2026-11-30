@@ -91,7 +91,10 @@ export const chapter5 = {
       } },
   ],
   async onComplete(R, G) {
-    await G.ui.chapterCard('★', 'SON', 'Hikâye tamamlandı. Boston\'da serbest dolaşım açık — evini dizayn et, meslekleri dene, sokakları gez.');
-    G.story.chapter = 6; G.save({ chapter: 6, mission: 0 }); R.cleanup([]); G.mission = null; G.timeScale = 0.02; G.police.enabled = true;
+    await G.ui.chapterCard(5, 'Boston Tamamlandı', 'Ama yol bitmedi. Bir yıl sonra Elena\'nın araştırması onları Karadeniz\'e götürecek…');
+    G.story.chapter = 6; G.save({ chapter: 6, mission: 0 }); R.cleanup([]);
+    const c = await G.ui.choice('Hikâye devam ediyor: <b>Trabzon</b>', ['Bölüm 6\'ya geç — Yağmurlu Şehir', 'Şimdilik Boston\'da serbest dolaş (menüden "Devam Et" ile dönebilirsin)']);
+    if (c === 0) { G.startChapter?.(6, 0); return; }
+    G.mission = null; G.timeScale = 0.02; G.police.enabled = true;
   },
 };

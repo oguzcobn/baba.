@@ -134,7 +134,7 @@ export class Vehicle {
     const H = env.heightAt, h0 = H(this.x, this.z), gx = (H(this.x + 1, this.z) - H(this.x - 1, this.z)) / 2, gz = (H(this.x, this.z + 1) - H(this.x, this.z - 1)) / 2;
     this.slopeF = gx * fx + gz * fz; this.slopeR = gx * rx + gz * rz;
     if (Math.abs(this.slopeF) > 0.005 || Math.abs(this.slopeR) > 0.005) {
-      if (inp.hand && Math.abs(vF) < 1.5) vF *= 0.5; else vF -= 9.81 * this.slopeF * dt * (this.mass > 1700 ? 1.15 : 1);
+      if ((inp.hand || (!inp.throttle && !inp.brake)) && Math.abs(vF) < 1.5) vF *= 0.5; else vF -= 9.81 * this.slopeF * dt * (this.mass > 1700 ? 1.15 : 1);
       vR -= 9.81 * this.slopeR * dt * 0.35;
     }
     // yanal tutuş
