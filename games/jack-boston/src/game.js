@@ -35,7 +35,8 @@ export class Game {
     this.container = container; this.ui = ui; ui.game = this;
     this.WEAPONS = WEAPONS;
     const R = this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    R.setPixelRatio(Math.min(devicePixelRatio, 1.75)); R.setSize(innerWidth, innerHeight);
+    this.mobile = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+    R.setPixelRatio(Math.min(devicePixelRatio, this.mobile ? 1.35 : 1.75)); R.setSize(innerWidth, innerHeight);
     R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.outputColorSpace = THREE.SRGBColorSpace;
     R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
     container.appendChild(R.domElement); setAniso(R.capabilities.getMaxAnisotropy());
@@ -47,7 +48,7 @@ export class Game {
     this.hemi = new THREE.HemisphereLight(0xbcd6ea, 0x6a6a5a, 1); this.scene.add(this.hemi);
     this.sun = new THREE.DirectionalLight(0xffffff, 2); this.sun.castShadow = true;
     const sc = this.sun.shadow.camera; sc.left = -70; sc.right = 70; sc.top = 70; sc.bottom = -70; sc.near = 10; sc.far = 300;
-    this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -0.0006; this.sun.shadow.normalBias = 0.04;
+    this.sun.shadow.mapSize.set(this.mobile ? 1024 : 2048, this.mobile ? 1024 : 2048); this.sun.shadow.bias = -0.0006; this.sun.shadow.normalBias = 0.04;
     this.scene.add(this.sun, this.sun.target);
     this.scene.fog = new THREE.Fog(0xcfe0ea, 140, 420);
     // oyuncu farı (spot) — gece
@@ -224,7 +225,7 @@ export class Game {
       const v = this.playerCar;
       v.in.throttle = I.down('w', 'arrowup') ? 1 : 0; v.in.brake = I.down('s', 'arrowdown') ? 1 : 0;
       v.in.steer = (I.down('d', 'arrowright') ? 1 : 0) - (I.down('a', 'arrowleft') ? 1 : 0); v.in.hand = I.down(' ');
-      if (I.touch.active) { const t = I.touch; v.in.steer = Math.max(-1, Math.min(1, t.mx * 1.4)); v.in.throttle = t.mz < -0.25 ? 1 : 0; v.in.brake = t.mz > 0.35 ? 1 : 0; }
+      if (I.touch.active && Math.hypot(I.touch.mx, I.touch.mz) > 0.15) { const t = I.touch; v.in.steer = Math.max(-1, Math.min(1, t.mx * 1.4)); v.in.throttle = t.mz < -0.25 ? 1 : v.in.throttle; v.in.brake = t.mz > 0.35 ? 1 : v.in.brake; }
       if (I.hit('h')) { this.audio.horn(); for (const q of this.peds) if (!q.vehicle && q.role === 'civ' && Math.hypot(q.x - v.x, q.z - v.z) < 12 && q.state === 'walk') { q.say('Hey!', 1); } }
       if (I.hit('f') && !this.lockCar) this.exitVehicle();
       const fwd = v.fwdSpeed; const rpm = Math.min(1, Math.abs(fwd) / v.K.maxV) * 0.8 + (v.in.throttle ? 0.2 : 0);
@@ -235,25 +236,29 @@ export class Game {
     // yaya hareketi
     let mx = (I.down('d', 'arrowright') ? 1 : 0) - (I.down('a', 'arrowleft') ? 1 : 0), mz = (I.down('s', 'arrowdown') ? 1 : 0) - (I.down('w', 'arrowup') ? 1 : 0);
     if (this.input.touch.active) { mx = this.input.touch.mx; mz = this.input.touch.mz; }
-    const sprint = I.down('shift'); const sp = p.stagger > 0 ? 1.5 : sprint ? 7.6 : 5.0;
+    const sprint = I.down('shift') || (I.touch.active && Math.hypot(mx, mz) > 0.95); const sp = p.stagger > 0 ? 1.5 : sprint ? 7.6 : 5.0;
     const W = WEAPONS[p.weapon]; const gun = !W.melee;
     // nişan
     this.raycaster.setFromCamera(new THREE.Vector2(I.mouse.nx, I.mouse.ny), this.camera); this.raycaster.ray.intersectPlane(this.groundPlane, this.aim);
     const aimA = Math.atan2(this.aim.x - p.x, this.aim.z - p.z);
-    p.aiming = gun && (I.mouse.down || I.mouse.right);
+    const tFire = I.touch.active && I.touch.fire;
+    if (tFire && gun && this.touch) { const t = this.touch.autoAim(); this.aim.set(t.x, 1.2, t.z); }
+    const aimA2 = Math.atan2(this.aim.x - p.x, this.aim.z - p.z);
+    p.aiming = gun && (I.mouse.down || I.mouse.right || tFire);
     if (p.canAct) {
       p.move(mx, mz, sp, dt, !p.aiming);
-      if (p.aiming) p.faceTo(aimA, dt, 20);
+      if (p.aiming) p.faceTo(tFire ? aimA2 : aimA, dt, 20);
     }
-    if (p.canAct && (I.mouse.clicked || I.hit('q') || (gun && I.mouse.down))) {
+    const mClick = I.mouse.clicked && !I.touch.active;
+    if (p.canAct && (mClick || I.hit('q') || (gun && (I.mouse.down && !I.touch.active || tFire)))) {
       if (W.melee) {
         // hedef kilidi
         let tgt = null, bd = 2.6; for (const q of this.peds) { if (q.vehicle || q.dead || q.down) continue; const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; tgt = q; } }
-        if (tgt) p.a = Math.atan2(tgt.x - p.x, tgt.z - p.z); else if (I.mouse.clicked) p.a = aimA;
+        if (tgt) p.a = Math.atan2(tgt.x - p.x, tgt.z - p.z); else if (mClick) p.a = aimA;
         if (p.startAttack()) this.audio.whoosh();
       } else if (this.combat.cool <= 0) {
         const k = W.ammoKey; if (this.ammo[k] > 0) { this.ammo[k]--; this.combat.cool = W.rate; this.combat.fire(p, this.aim.x - p.x, this.aim.z - p.z); }
-        else if (I.mouse.clicked) { this.ui.toast('Mermi yok!'); this.audio.tone({ f0: 300, f1: 280, dur: 0.05, type: 'square', gain: 0.1 }); }
+        else if (I.mouse.clicked || I.hit('q')) { this.ui.toast('Mermi yok!'); this.audio.tone({ f0: 300, f1: 280, dur: 0.05, type: 'square', gain: 0.1 }); }
       }
     }
     // etkileşim

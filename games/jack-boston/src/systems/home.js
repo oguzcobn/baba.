@@ -180,7 +180,7 @@ export class HomeSystem {
     if (this.design) {
       if (this.held) { this.ray.setFromCamera(this.v2.set(I.mouse.nx, I.mouse.ny), this.camera); if (this.ray.ray.intersectPlane(this.plane, this.hit)) { const { w, d } = this.cellsOf(this.held.f); const gx = Math.round((this.hit.x + this.W / 2) / G - w / 2), gz = Math.round((this.hit.z + this.D / 2) / G - d / 2); if (gx !== this.held.f.gx || gz !== this.held.f.gz || !this.held.mesh.parent) { this.held.f.gx = gx; this.held.f.gz = gz; this.refreshHeld(); } } }
     } else {
-      const j = this.jack; const mx = (I.down('d', 'arrowright') ? 1 : 0) - (I.down('a', 'arrowleft') ? 1 : 0), mz = (I.down('s', 'arrowdown') ? 1 : 0) - (I.down('w', 'arrowup') ? 1 : 0);
+      const j = this.jack; let mx = (I.down('d', 'arrowright') ? 1 : 0) - (I.down('a', 'arrowleft') ? 1 : 0), mz = (I.down('s', 'arrowdown') ? 1 : 0) - (I.down('w', 'arrowup') ? 1 : 0); if (I.touch.active && Math.hypot(I.touch.mx, I.touch.mz) > 0.1) { mx = I.touch.mx; mz = I.touch.mz; }
       j.move(mx, mz, 2.4, dt);
       const nx = j.x + j.vx * dt, nz = j.z + j.vz * dt; const gx = Math.floor((nx + this.W / 2) / G), gz = Math.floor((nz + this.D / 2) / G);
       const occ = this.occupied('floor'); const inside = Math.abs(nx) < this.W / 2 - 0.25 && Math.abs(nz) < this.D / 2 - 0.2;

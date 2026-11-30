@@ -9,6 +9,7 @@ import { chapter4 } from './missions/chapter4.js';
 import { chapter5 } from './missions/chapter5.js';
 import { HomeSystem } from './systems/home.js';
 import { Jobs } from './systems/jobs.js';
+import { TouchControls } from './ui/touch.js';
 const CHAPTERS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4, 5: chapter5 };
 
 const $ = (s) => document.querySelector(s);
@@ -34,15 +35,9 @@ game.save = (o) => {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch { }
 };
 
-// dokunmatik
-if (matchMedia('(pointer: coarse)').matches) {
-  document.body.classList.add('touch'); const T = game.input.touch; T.active = true;
-  const st = $('#stick'), knob = st.querySelector('i'); let id = null;
-  const mv = (e) => { const r = st.getBoundingClientRect(); for (const t of e.changedTouches) if (t.identifier === id) { let dx = (t.clientX - r.left - r.width / 2) / 60, dy = (t.clientY - r.top - r.height / 2) / 60; const L = Math.hypot(dx, dy); if (L > 1) { dx /= L; dy /= L; } T.mx = dx; T.mz = dy; knob.style.transform = `translate(${dx * 40}px,${dy * 40}px)`; } e.preventDefault(); };
-  st.addEventListener('touchstart', (e) => { id = e.changedTouches[0].identifier; mv(e); }, { passive: false }); st.addEventListener('touchmove', mv, { passive: false });
-  st.addEventListener('touchend', () => { id = null; T.mx = T.mz = 0; knob.style.transform = ''; });
-  document.querySelectorAll('.tbtn').forEach(b => { const k = b.dataset.k; b.addEventListener('touchstart', (e) => { T.btn.add(k); T.tapped.add(k); if (k === 'q') game.input.mouse.clicked = true; e.preventDefault(); }, { passive: false }); b.addEventListener('touchend', () => T.btn.delete(k)); });
-}
+// dokunmatik (yatay, CTW düzeni)
+const IS_TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+if (IS_TOUCH) { game.touch = new TouchControls(game); game.pop.trafficTarget = 10; game.pop.pedTarget = 22; }
 
 // menü
 const menu = $('#menu'); menu.style.backgroundImage = 'url(assets/scenes/ch1_03_lighthouse_sunset.jpg)';
@@ -55,7 +50,7 @@ const bc3 = document.createElement('button'); bc3.className = 'ghost'; bc3.textC
 const bc5 = document.createElement('button'); bc5.className = 'ghost'; bc5.textContent = 'BÖLÜM 5 — FİNAL'; bc5.onclick = () => { game.story.choices.vinceFate ||= 'police'; startStory(5, 0); };
 bc3.after(bc4); bc4.after(bc5); bc4.onclick = () => { game.money = Math.max(game.money, 1500); game.owned.pistol = true; game.ammo.pistol9mm = Math.max(game.ammo.pistol9mm, 48); game.story.choices.bostonPath ||= 'clean'; startStory(4, 0); };
 
-function begin() { game.audio.init(); menu.style.display = 'none'; game.paused = false; game.clock.getDelta(); }
+function begin() { game.audio.init(); if (IS_TOUCH) { try { const el = document.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.then?.(() => screen.orientation?.lock?.('landscape').catch(() => { })).catch(() => { }); } catch (e) { } } menu.style.display = 'none'; game.paused = false; game.clock.getDelta(); }
 
 async function startStory(ch = 1, idx = 0) {
   begin(); const L = game.world.L;

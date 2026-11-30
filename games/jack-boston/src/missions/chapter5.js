@@ -85,6 +85,8 @@ export const chapter5 = {
           [S0('ch1_01_garage_marcus.jpg'), '16 yaş — Paslı bir motor ve en iyi arkadaş'], [S0('ch1_03_lighthouse_sunset.jpg'), 'İlk aşk, fenerde bir dilek'], [S0('ch1_04_betrayal_rain.jpg'), 'İlk ihanet, yağmurda'],
           [S0('ch2_01_library_simena.jpg'), '17 yaş — Kütüphane penceresinde bir yıl'], [S0('ch2_02_hilltop_confession.jpg'), 'Seyir Tepesi\'nde bir itiraf'], [S0('ch2_03_beach_polaroid.jpg'), 'Bir Polaroid, bir kamp ateşi'],
           [S0('ch3_01_boston_arrival.jpg'), '18 yaş — Boston ve Leo'], [S0('ch3_02_last_call.jpg'), 'Son telefon'], [S0('ch3_03_vince_meeting.jpg'), 'Yeraltının kapısı'],
+          [S0('ch4_01_away_match.jpg'), '20 yaş — Deplasmanlar ve özgürlük'], [S0('ch4_02_campfire_photo.jpg'), 'Yıldızların altında bir fotoğraf'], [S0('ch4_03_harbor_showdown.jpg'), 'Limanda son hesaplaşma'],
+          [S0('ch5_01_elena_cafe.jpg'), '22 yaş — Elena'], [S0('ch5_02_memory_box.jpg'), 'Yerine konan bir anı'], [S0('ch5_03_wedding_finale.jpg'), 'Ve yolun sonu: bir başlangıç'],
         ], '<b>JACK: BOSTON\'A GİDEN YOL</b><br><br><small>Bazı anlar insanın cebinde ömür boyu taşınır. Bazıları ise bir kutuda, güneş alan bir rafta.</small>');
       } },
   ],

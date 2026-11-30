@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { angDiff } from '../world/population.js';
 // Not: paketteki ch4_*/ch5_* görselleri hatalı (eski sahnelerin kopyası) — doğruları gelene kadar görselsiz sinematik
-export const PLACEHOLDER = new Set(['ch4_01_away_match.jpg', 'ch4_02_campfire_photo.jpg', 'ch4_03_harbor_showdown.jpg', 'ch5_01_elena_cafe.jpg', 'ch5_02_memory_box.jpg', 'ch5_03_wedding_finale.jpg']);
+export const PLACEHOLDER = new Set();
 const IMG = (f) => PLACEHOLDER.has(f) ? null : `assets/scenes/${f}`;
 const LEO = { skin: '#f1c9a5', hair: '#b8864a', shirt: '#5a7a4a', pants: '#3a4258', shirtKind: 'hoodie' };
 const VINCE = { skin: '#e0c0a0', hair: '#141414', shirt: '#1f1f22', pants: '#1a1a1e', shirtKind: 'jacket' };
@@ -21,7 +21,7 @@ function nearestFoe(G, p, foes) { let b = null, bd = 1e9; for (const f of foes) 
 function fishing(G) {
   return new Promise(res => {
     G.cutscene = true; const b = document.getElementById('choicebox'); let pos = 0, dir = 1, caught = 0, tries = 0, zone = 0.4 + Math.random() * 0.4, run = true; const fish = ['Gökkuşağı Alabalığı', 'Levrek', 'Turna Balığı', 'Sarı Levrek', 'Kedi Balığı'];
-    const draw = () => { b.innerHTML = `<h2>Balık Tutma</h2><p>Çizgi yeşil bölgedeyken <b>Boşluk</b>'a bas. Yakalanan: ${caught}/3 · Deneme ${tries}</p><div style="position:relative;width:420px;height:26px;background:#20303a;border-radius:13px;margin:12px auto;overflow:hidden"><div style="position:absolute;left:${(zone - 0.09) * 100}%;width:18%;top:0;bottom:0;background:#3f9a5a"></div><div id="fneedle" style="position:absolute;left:${pos * 100}%;width:4px;top:0;bottom:0;background:#ffd34d"></div></div><small>3 balık yakala</small>`; };
+    const draw = () => { b.innerHTML = `<h2>Balık Tutma</h2><p>Çizgi yeşil bölgedeyken <b>Boşluk</b>'a bas. Yakalanan: ${caught}/3 · Deneme ${tries}</p><div style="position:relative;width:420px;height:26px;background:#20303a;border-radius:13px;margin:12px auto;overflow:hidden"><div style="position:absolute;left:${(zone - 0.09) * 100}%;width:18%;top:0;bottom:0;background:#3f9a5a"></div><div id="fneedle" style="position:absolute;left:${pos * 100}%;width:4px;top:0;bottom:0;background:#ffd34d"></div></div><button class="choice" id="fishbtn" style="text-align:center;width:220px;margin:10px auto">🎣 ÇEK</button><small>3 balık yakala</small>`; const fb = document.getElementById('fishbtn'); if (fb) { const tap = (ev) => { ev.preventDefault(); kf({ key: ' ', preventDefault() { } }); }; fb.addEventListener('touchstart', tap, { passive: false }); fb.addEventListener('mousedown', tap); } };
     const kf = (e) => { if (e.key !== ' ') return; e.preventDefault(); tries++; if (Math.abs(pos - zone) < 0.09) { caught++; G.audio.pickup(); G.ui.toast('🐟 ' + fish[(Math.random() * fish.length) | 0] + ' yakaladın!', 'good'); zone = 0.15 + Math.random() * 0.7; } else G.audio.tone({ f0: 300, f1: 200, dur: 0.1, gain: 0.1 }); if (caught >= 3) { run = false; removeEventListener('keydown', kf); b.classList.remove('show'); G.cutscene = false; res(); } else draw(); };
     const tick = () => { if (!run) return; pos += dir * 0.012 * (1 + caught * 0.4); if (pos > 1 || pos < 0) dir *= -1; const n = document.getElementById('fneedle'); if (n) n.style.left = pos * 100 + '%'; requestAnimationFrame(tick); };
     addEventListener('keydown', kf); draw(); b.classList.add('show'); requestAnimationFrame(tick);

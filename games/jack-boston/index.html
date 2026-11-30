@@ -2,7 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="screen-orientation" content="landscape">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>🚗</text></svg>">
 <title>Jack: Boston'a Giden Yol</title>
@@ -115,12 +116,53 @@
   #menu button { margin:8px 0; }
   #menu .foot { position:absolute; bottom:24px; left:8vw; font-size:13px; opacity:.55; }
   #loading { position:fixed; inset:0; z-index:20; background:#0d0f14; display:flex; align-items:center; justify-content:center; font:italic 22px Georgia; color:var(--gold); }
-  /* dokunmatik */
-  #touch { display:none; inset:0; pointer-events:none; }
-  .touch #touch { display:block; }
-  .tbtn { position:absolute; width:74px; height:74px; border-radius:50%; background:rgba(255,255,255,.14); border:2px solid rgba(255,255,255,.35); pointer-events:auto; display:flex; align-items:center; justify-content:center; font:700 15px system-ui; color:#fff; }
-  #stick { position:absolute; left:40px; bottom:250px; width:140px; height:140px; border-radius:50%; background:rgba(255,255,255,.08); border:2px solid rgba(255,255,255,.25); pointer-events:auto; }
-  #stick i { position:absolute; left:50%; top:50%; width:60px; height:60px; margin:-30px; border-radius:50%; background:rgba(255,255,255,.35); }
+  /* ===== MOBİL (yatay, CTW düzeni) ===== */
+  html, body { touch-action:none; -webkit-user-select:none; -webkit-touch-callout:none; overscroll-behavior:none; }
+  #tc { position:absolute; inset:0; pointer-events:none; }
+  #tc.hide > * { display:none !important; }
+  #tc b { position:relative; pointer-events:auto; display:flex; align-items:center; justify-content:center; border-radius:50%; font:800 13px 'Trebuchet MS',system-ui; letter-spacing:.5px; color:#fff; background:rgba(20,22,30,.42); border:2px solid rgba(255,255,255,.55); box-shadow:0 3px 10px rgba(0,0,0,.35); backdrop-filter:blur(2px); -webkit-tap-highlight-color:transparent; }
+  #tc b.on { background:rgba(231,199,122,.6); transform:scale(.94); }
+  #tc .xl { width:92px; height:92px; font-size:16px; } #tc .big { width:84px; height:84px; font-size:28px; } #tc .mid { width:64px; height:64px; } #tc .sm { width:50px; height:50px; font-size:11px; }
+  #tc .red { background:rgba(190,50,40,.55); } #tc .green { background:rgba(60,150,80,.55); } #tc .gold { border-color:#e7c77a; }
+  #tc-zone { position:absolute; left:0; top:60px; bottom:0; width:45%; pointer-events:auto; }
+  #tc-stick { position:absolute; left:calc(40px + env(safe-area-inset-left)); bottom:40px; width:140px; height:140px; border-radius:50%; background:rgba(255,255,255,.08); border:2px solid rgba(255,255,255,.3); opacity:.55; pointer-events:none; }
+  #tc-stick.live { opacity:1; bottom:auto; }
+  #tc-stick i { position:absolute; left:50%; top:50%; width:62px; height:62px; margin:-31px; border-radius:50%; background:rgba(255,255,255,.4); }
+  .tc-foot-r, .tc-car-r, .tc-home-r { position:absolute; right:calc(18px + env(safe-area-inset-right)); bottom:18px; width:250px; height:230px; }
+  .tc-foot-r b, .tc-car-r b, .tc-home-r b { position:absolute !important; }
+  .tc-foot-r #tc-atk { right:0; bottom:0; } .tc-foot-r [data-k="shift"] { right:104px; bottom:0; } .tc-foot-r #tc-f { right:12px; bottom:104px; } .tc-foot-r #tc-e { right:88px; bottom:80px; } .tc-foot-r [data-k="c"] { right:170px; bottom:74px; } .tc-foot-r #tc-w { right:150px; bottom:140px; }
+  .tc-car-r [data-k="w"] { right:0; bottom:0; } .tc-car-r [data-k="s"] { right:104px; bottom:0; } .tc-car-r [data-k=" "] { right:14px; bottom:106px; } .tc-car-r [data-k="h"] { right:96px; bottom:100px; } .tc-car-r [data-k="f"] { right:160px; bottom:148px; }
+  .tc-home-r [data-k="e"] { right:0; bottom:0; } .tc-home-r [data-k="b"] { right:104px; bottom:6px; } .tc-home-r [data-k="r"] { right:20px; bottom:104px; } .tc-home-r [data-k="x"] { right:100px; bottom:96px; }
+  .tc-car-l { position:absolute; left:calc(22px + env(safe-area-inset-left)); bottom:22px; display:flex; gap:16px; }
+  .tc-car-l b { position:relative !important; }
+  .tc-top { position:absolute; right:calc(250px + env(safe-area-inset-right)); top:10px; display:flex; gap:8px; }
+  #tc .tc-car-l, #tc .tc-car-r, #tc .tc-home-r { display:none; }
+  #tc.m-car .tc-car-l, #tc.m-car .tc-car-r { display:flex; } #tc.m-car .tc-car-r { display:block; } #tc.m-car .tc-foot-r, #tc.m-car #tc-zone, #tc.m-car #tc-stick { display:none; }
+  #tc.m-home .tc-home-r { display:block; } #tc.m-home .tc-foot-r { display:none; } #tc.m-home #tc-zone { width:35%; }
+  .touch #minimap { left:auto; right:calc(12px + env(safe-area-inset-right)); top:auto; bottom:auto; }
+  .touch #cross { display:none !important; }
+  #rotate { display:none; position:fixed; inset:0; z-index:50; background:#0d0f14; color:var(--gold); flex-direction:column; align-items:center; justify-content:center; text-align:center; font:20px Georgia; }
+  #rotate div { font-size:64px; animation: rot 1.6s infinite; } @keyframes rot { 50% { transform:rotate(90deg); } }
+  @media (orientation: portrait) and (pointer: coarse) { #rotate { display:flex; } }
+  /* küçük yükseklik (telefon yatay) */
+  @media (max-height: 520px) {
+    #hud { right:auto; left:calc(12px + env(safe-area-inset-left)); top:6px; transform:scale(.68); transform-origin:top left; text-align:left; }
+    #hud .row { justify-content:flex-start; }
+    .touch #minimap { width:118px; height:118px; top:8px; right:calc(10px + env(safe-area-inset-right)); bottom:auto; }
+    .tc-top { right:calc(140px + env(safe-area-inset-right)); }
+    #objective { top:6px; font-size:13px; padding:6px 14px; max-width:46vw; }
+    #toasts { top:auto; bottom:auto; top:120px; left:calc(10px + env(safe-area-inset-left)); } .toast { font-size:12px; padding:6px 10px; max-width:300px; }
+    #prompt { bottom:auto; top:44px; font-size:13px; } #subtitle { bottom:auto; top:70px; font-size:15px; }
+    #cine .cine-box { bottom:10vh; padding:10px 16px; min-height:0; } #cine .txt { font-size:16px; } #cine .who { font-size:11px; }
+    #cine .cine-title { font-size:13px; } #banner { font-size:38px; } #card h1 { font-size:34px; } #card p { font-size:15px; }
+    .modal { justify-content:flex-start; overflow-y:auto; padding:14px 0; } .modal h2 { font-size:26px; margin-bottom:8px; } .modal button { min-width:220px; padding:9px 18px; font-size:14px; margin:6px auto; }
+    .choice { padding:8px 12px; font-size:15px; margin:5px 0; } #choicebox .q { font-size:16px; }
+    #menu { padding-left:6vw; overflow-y:auto; justify-content:flex-start; padding-top:16px; } #menu h1 { font-size:40px; } #menu h1 span { font-size:16px; letter-spacing:6px; } #menu .tag { font-size:13px; margin:10px 0 12px; }
+    #menu button { min-width:250px; padding:9px 18px; font-size:13px; margin:5px 0; } #menu .foot { display:none; }
+    #polaroidbox .pimg { width:46vh; height:46vh; } #polaroidbox .pthought { font-size:15px; margin-top:16px; }
+    #homehud .hh-cat { top:50px; bottom:100px; width:170px; right:auto; left:10px; } #homehud .hh-cat button { padding:5px 8px; font-size:12px; }
+    #homehud .hh-tip { font-size:11px; bottom:6px; max-width:50vw; } .bar-ing { grid-template-columns:repeat(4,1fr); } .letter { padding:16px 20px; font-size:14px; }
+  }
 </style>
 </head>
 <body>
@@ -137,13 +179,6 @@
   <div id="subtitle"></div>
   <div id="cross"></div>
   <div id="hitmark">×</div>
-  <div id="touch">
-    <div id="stick"><i></i></div>
-    <div class="tbtn" data-k="f" style="right:40px;bottom:250px">BİN</div>
-    <div class="tbtn" data-k="q" style="right:130px;bottom:180px">VUR</div>
-    <div class="tbtn" data-k="e" style="right:40px;bottom:160px">KONUŞ</div>
-    <div class="tbtn" data-k=" " style="right:130px;bottom:270px">FREN</div>
-  </div>
   <div id="banner"></div>
   <div id="card"></div>
   <div id="cine"></div>
@@ -154,6 +189,7 @@
   <div id="polaroidbox" class="modal"></div>
   <div id="meter"></div>
 </div>
+<div id="rotate"><div>📱↻</div><p>Daha iyi oynanış için telefonunu <b>yatay</b> çevir</p></div>
 <div id="menu" style="display:none">
   <h1>JACK<span>BOSTON'A GİDEN YOL</span></h1>
   <div class="tag">Oakridge'de bir yaz sonu. Paslı bir sedan, ilk aşk, ilk ihanet — ve bir gün Boston'a uzanacak uzun bir yol.</div>
@@ -161,7 +197,7 @@
   <button id="btnStory">HİKAYE — BÖLÜM 1</button>
   <button id="btnFree" class="ghost">SERBEST MOD (tüm mekanikler)</button>
   <button id="btnCtl" class="ghost">KONTROLLER</button>
-  <div class="foot">v1.0 · Tüm hikâye: Bölüm 1-5 · Three.js</div>
+  <div class="foot">v1.1 · Tüm hikâye + mobil yatay kontroller · Three.js</div>
 </div>
 <script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
 <script type="module" src="./src/main.js"></script>
