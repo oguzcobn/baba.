@@ -40,7 +40,7 @@ export class TrabzonSys {
   sleep(ms) { return new Promise(res => (this.timers ||= []).push({ t: (this.clock || 0) + ms / 1000, res })); }
   dayKey() { return (this.g.ui.day || 0) + ':' + Math.floor((this.g._days || 0)); }
   zone(x, z) { for (const Z of this.g.world.zones || []) if (x >= Z.x0 && x < Z.x1 && z >= Z.z0 && z < Z.z1) return Z; return null; }
-  zoneCenter(id) { const Z = this.g.world.zones?.find(q => q.id === id); if (!Z) return null; return id === 'faroz' ? { x: -120, z: -150 } : { x: -215, z: 40 }; }
+  zoneCenter(id) { const Z = this.g.world.zones?.find(q => q.id === id); if (!Z) return null; return id === 'faroz' ? { x: -80, z: -140 } : { x: -200, z: 40 }; }
   nearMosque(r) { const p = this.g.player; for (const m of this.g.world.mosques || []) if (Math.hypot(m.door.x - p.x, m.door.z - p.z) < r) return m; return null; }
   onWorld() {
     const g = this.g; this.gangPeds = []; this.crewIdle = []; this.war = null; this.endJob(); this.lastVakit = null;

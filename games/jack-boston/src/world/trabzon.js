@@ -43,9 +43,10 @@ export function buildTrabzon(scene) {
   const chunks = new Map(); const B = (x, z) => { const k = Math.floor(x / 200) + ',' + Math.floor(z / 200); if (!chunks.has(k)) chunks.set(k, new Batcher()); return chunks.get(k); };
   const roadB = new Batcher(), poolB = new Batcher(); const r = T.rng(61); const L = {}; const lamps = [], sidewalkSegs = [], parkSpots = [], mosques = [];
   const addObb = (x, z, hx, hz, a = 0, tag = 'bld') => statics.add({ type: 'obb', x, z, hx, hz, a, tag }); const addCircle = (x, z, rad, tag = 'pole') => statics.add({ type: 'circle', x, z, r: rad, tag });
-  const COAST = -255;
+  const COAST = -255; const FADE = [];
   // yükseklik: sahil düz, güneye doğru bayır; Boztepe tepesi; Zağnos vadisi; Akyazı ve liman daha düz
-  const PADS = [{ x: -470, z: -120, rx: 170, rz: 100 }, { x: 40, z: -80, rx: 48, rz: 38 }, { x: 330, z: -205, rx: 140, rz: 45 }, { x: 390, z: -60, rx: 40, rz: 26 }];
+  const PADS = [{ x: -470, z: -110, rx: 150, rz: 95 }, { x: 40, z: -80, rx: 48, rz: 38 }, { x: 330, z: -205, rx: 140, rz: 45 }, { x: 390, z: -60, rx: 40, rz: 26 }, { x: -340, z: -80, rx: 40, rz: 40 },
+    { x: -80, z: 40, rx: 22, rz: 24 }, { x: -215, z: -60, rx: 18, rz: 20 }, { x: 150, z: -60, rx: 16, rz: 18 }, { x: 70, z: 180, rx: 13, rz: 14 }, { x: -100, z: -175, rx: 12, rz: 13 }, { x: -200, z: 150, rx: 12, rz: 13 }, { x: 140, z: 318, rx: 24, rz: 14 }];
   const H = (x, z) => { let h = H0(x, z); for (const p of PADS) { const q = Math.max(Math.abs(x - p.x) / p.rx, Math.abs(z - p.z) / p.rz); if (q < 1.25) { const w = 1 - ss(0.85, 1.25, q); h = h + (p.h - h) * w; } } return h; };
   const H0 = (x, z) => {
     if (z < COAST + 18) return 0;
@@ -55,9 +56,8 @@ export function buildTrabzon(scene) {
     h -= 9 * Math.exp(-((x + 30) ** 2) / (2 * 22 * 22)) * ss(COAST + 60, COAST + 140, z);
     return Math.max(0, h);
   };
-  for (const p of PADS) p.h = p.x < -300 || p.x > 300 ? 0 : H0(p.x, p.z);
+  for (const p of PADS) p.h = p.x < -400 || p.x > 300 ? 0 : H0(p.x, p.z);
   // ---- zemin, deniz
-  group.add(makeTerrain(H, -620, 620, COAST - 10, 380, 5, M.grass, 10));
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(2000, 600), M.water); sea.rotation.x = -Math.PI / 2; sea.position.set(0, 0.06, COAST - 300); group.add(sea);
   roadB.plane(M.sand, 0, 0.03, COAST - 12, 1240, 14, 10, 10);
   // ---- yol ağı (düğümler)
@@ -72,17 +72,18 @@ export function buildTrabzon(scene) {
   road(-620 + 40, Z[0], X[0], Z[0]); road(X[8], Z[0], 600, Z[0]);
   // yukarı çıkan sokaklar ve ara caddeler (her yerde değil — düzensiz doku)
   const skip = new Set(['-500,100', '-500,220', '-380,220', '460,220', '340,220', '-20,220']);
-  for (const x of X) for (let j = 0; j < Z.length - 1; j++) { if (skip.has(x + ',' + Z[j + 1])) continue; if (x === -20 && j >= 1) continue; road(x, Z[j], x, Z[j + 1]); }
-  for (let j = 1; j < Z.length; j++) for (let i = 0; i < X.length - 1; i++) { const a = X[i], b = X[i + 1]; if (skip.has(a + ',' + Z[j]) || skip.has(b + ',' + Z[j])) continue; if (j === 4 && (a < -260 || b > 220)) continue; road(a, Z[j], b, Z[j]); }
+  for (const x of X) for (let j = 0; j < Z.length - 1; j++) { if (skip.has(x + ',' + Z[j + 1])) continue; if (x === -500 && j <= 1) continue; if (x === -20 && j >= 1) continue; road(x, Z[j], x, Z[j + 1]); }
+  for (let j = 1; j < Z.length; j++) for (let i = 0; i < X.length - 1; i++) { const a = X[i], b = X[i + 1]; if (a === -500 && Z[j] === -140) continue; if (skip.has(a + ',' + Z[j]) || skip.has(b + ',' + Z[j])) continue; if (j === 4 && (a < -260 || b > 220)) continue; road(a, Z[j], b, Z[j]); }
   // Boztepe serpantini
-  road(100, 220, 150, 245); road(150, 245, 85, 268); road(85, 268, 160, 292); road(160, 292, 140, 315);
+  const curve = (P) => { const out = []; for (let i = 0; i < P.length - 1; i++) { const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)]; const n = Math.max(2, Math.round(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 9)); for (let k = 0; k < n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t; const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3); out.push([Math.round(f(p0[0], p1[0], p2[0], p3[0]) * 10) / 10, Math.round(f(p0[1], p1[1], p2[1], p3[1]) * 10) / 10]); } } out.push(P[P.length - 1]); for (let i = 0; i < out.length - 1; i++) { road(out[i][0], out[i][1], out[i + 1][0], out[i + 1][1]); roads[roads.length - 1].curve = true; } };
+  curve([[100, 220], [112, 242], [148, 258], [166, 276], [150, 294], [140, 306]]);
   // Maçka / yayla yolu çıkışı
-  road(-140, 220, -140, 300); road(-140, 300, -100, 350);
+  curve([[-140, 220], [-140, 262], [-128, 306], [-100, 350]]);
   for (const [x0, z0, x1, z1] of roads) {
     const L2 = Math.hypot(x1 - x0, z1 - z0), dx = (x1 - x0) / L2, dz = (z1 - z0) / L2;
     const diag = Math.abs(dx) > 0.05 && Math.abs(dz) > 0.05;
-    strip(roadB, M.road, H, x0 + dx * (diag ? 0 : 7), z0 + dz * (diag ? 0 : 7), x1 - dx * (diag ? 0 : 7), z1 - dz * (diag ? 0 : 7), diag ? 12 : 14, diag ? 0.065 : 0.06);
-    if (diag) continue;
+    if (diag) { strip(roadB, M.road, H, x0 - dx * 2.5, z0 - dz * 2.5, x1 + dx * 2.5, z1 + dz * 2.5, 12, 0.065, 14); for (const s of [-1, 1]) strip(roadB, M.side, H, x0 - dz * 7.2 * s - dx * 2.5, z0 + dx * 7.2 * s - dz * 2.5, x1 - dz * 7.2 * s + dx * 2.5, z1 + dx * 7.2 * s + dz * 2.5, 2.4, 0.15, 4, false); continue; }
+    strip(roadB, M.road, H, x0 + dx * 7, z0 + dz * 7, x1 - dx * 7, z1 - dz * 7, 14, 0.06);
     for (const s of [-1, 1]) {
       const ox = -dz * 9 * s, oz = dx * 9 * s; strip(roadB, M.side, H, x0 + dx * 9 + ox, z0 + dz * 9 + oz, x1 - dx * 9 + ox, z1 - dz * 9 + oz, 4, 0.18, 4, false);
       sidewalkSegs.push({ ax: x0 + dx * 10 + ox, az: z0 + dz * 10 + oz, bx: x1 - dx * 10 + ox, bz: z1 - dz * 10 + oz });
@@ -90,7 +91,11 @@ export function buildTrabzon(scene) {
     // lamba
     for (let d = 20; d < L2 - 14; d += 36) { const lx = x0 + dx * d - dz * 10.4, lz = z0 + dz * d + dx * 10.4; lamp(lx, lz, dz, -dx); }
   }
-  for (const n of nodes) { const dg = n.links.some(j => Math.abs(nodes[j].x - n.x) > 1 && Math.abs(nodes[j].z - n.z) > 1); if (!dg) strip(roadB, M.inter, H, n.x - 7, n.z, n.x + 7, n.z, 14, 0.07, 14); else strip(roadB, M.road, H, n.x - 6, n.z, n.x + 6, n.z, 12, 0.07, 14); }
+  for (const n of nodes) { const dg = n.links.some(j => Math.abs(nodes[j].x - n.x) > 1 && Math.abs(nodes[j].z - n.z) > 1); const ax = n.links.some(j => Math.abs(nodes[j].x - n.x) <= 1 || Math.abs(nodes[j].z - n.z) <= 1); if (ax) strip(roadB, M.inter, H, n.x - 7, n.z, n.x + 7, n.z, 14, 0.07, 14); else if (dg) disc(n.x, n.z, 6.6, 0.07); }
+  function disc(cx, cz, rad, yo) { const pos = [cx, H(cx, cz) + yo, cz], uv = [0.5, 0.5], idx = []; const N = 14; for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, x = cx + Math.cos(a) * rad, z = cz + Math.sin(a) * rad; pos.push(x, H(x, z) + yo, z); uv.push(0.5 + Math.cos(a) * 0.45, 0.5 + Math.sin(a) * 0.45); if (i) idx.push(0, i + 1, i); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); roadB.geom(M.road, g, new THREE.Matrix4()); }
+  // yol mesafesi + arazi (yolların altında çökertilmiş, çim yoldan taşmaz)
+  const roadDist = (x, z) => { let best = 1e9; for (const [x0, z0, x1, z1] of roads) { const dx = x1 - x0, dz = z1 - z0, L2 = dx * dx + dz * dz; const t = Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / L2)); const d = Math.hypot(x0 + dx * t - x, z0 + dz * t - z); if (d < best) best = d; } return best; };
+  group.add(makeTerrain((x, z) => { const h = H(x, z), d = roadDist(x, z); return h - (d < 12.5 ? 0.45 : d < 16 ? 0.45 * (16 - d) / 3.5 : 0); }, -620, 620, COAST - 10, 380, 5, M.grass, 10));
   // ---- lambalar
   function lamp(x, z, fx, fz) {
     const b = B(x, z), y = H(x, z); const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(fx, fz)); const m = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1);
@@ -139,7 +144,7 @@ export function buildTrabzon(scene) {
     addObb(cx, cz, 10 * s, 10 * s); addCircle(cx, cz - 15 * s, 2.3 * s, 'bld');
     const m = { name, x: cx, z: cz, court: { x: cx + 4 * s, z: cz - 15 * s }, door: { x: cx, z: cz - 10 * s - 2 }, r: 18 * s }; mosques.push(m); return m;
   }
-  const RES = [[-55, -5, 34], [-215, -60, 28], [150, -60, 24], [70, 180, 20], [-100, -175, 18], [-200, 150, 18], [40, -80, 52], [-76, -50, 22], [112, 190, 14], [-130, -180, 40]];
+  const RES = [[-80, 40, 36], [-215, -60, 28], [150, -60, 24], [70, 180, 20], [-100, -175, 18], [-200, 150, 18], [40, -80, 52], [125, 180, 14]];
   const blockFill = (x0, x1, z0, z1, kind) => {
     const pad = 12; for (let x = x0 + pad; x < x1 - pad - 8; x += 22 + r() * 6) for (let z = z0 + pad; z < z1 - pad - 8; z += 22 + r() * 6) {
       const w = 14 + r() * 6, d = 12 + r() * 5, cx = x + w / 2, cz = z + d / 2; if (cx + w / 2 > x1 - pad || cz + d / 2 > z1 - pad) continue;
@@ -153,8 +158,8 @@ export function buildTrabzon(scene) {
   const zoneOf = (x, z) => x < -300 ? 'akyazi' : x < -150 ? 'erdogdu' : x < -60 && z < -120 ? 'faroz' : x < 220 ? (z > 120 ? 'boztepe' : 'merkez') : x < 400 ? (z < -150 ? 'liman' : 'dogu') : 'degirmendere';
   for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < Z.length - 1; j++) {
     const x0 = X[i] + 11, x1 = X[i + 1] - 11, z0 = Z[j] + 11, z1 = Z[j + 1] - 11, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; const zn = zoneOf(cx, cz);
-    if (zn === 'akyazi' || zn === 'liman' || (i === 3 && j === 0) || (i === 4 && j === 0) || (i === 4 && j === 1)) continue; // özel alanlar
-    blockFill(x0, x1, z0, z1, zn === 'erdogdu' ? 'student' : zn === 'boztepe' || zn === 'degirmendere' ? 'low' : 'apt');
+    if (zn === 'akyazi' || zn === 'liman' || (i === 3 && j === 1) || (i === 4 && j === 0) || (i === 4 && j === 1)) continue; // özel alanlar
+    blockFill(x0, x1, z0, z1, (i === 3 && j === 0) ? 'low' : zn === 'erdogdu' ? 'student' : zn === 'boztepe' || zn === 'degirmendere' ? 'low' : 'apt');
   }
   // ---- MERKEZ: Meydan (Atatürk Alanı), Uzun Sokak, camiler
   L.meydan = { x: 40, z: -80, name: 'Meydan (Atatürk Alanı)' };
@@ -162,34 +167,36 @@ export function buildTrabzon(scene) {
   { const b = B(40, -80); const mtx = new THREE.Matrix4(); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, x = 40 + Math.cos(a) * 26, z = -80 + Math.sin(a) * 20; b.geom(M.bark, new THREE.CylinderGeometry(0.3, 0.4, 3, 6), mtx.makeTranslation(x, H(x, z) + 1.5, z)); b.geom(M.foliage[k % 4], new THREE.IcosahedronGeometry(3, 1), mtx.makeTranslation(x, H(x, z) + 4.8, z)); addCircle(x, z, 0.5, 'tree'); }
     for (let k = 0; k < 10; k++) { const x = 20 + (k % 5) * 9, z = -96 + Math.floor(k / 5) * 7; b.box(x, H(x, z), z, 1.4, 0.75, 1.4, { side: M.wood, top: M.wood }, { mu: 1, mv: 1 }); } }
   L.cayBahcesi = { x: 30, z: -93, name: 'Meydan Çay Bahçesi' };
-  // Uzun Sokak: Meydan'ın batısında yayalara açık cadde (araç girmez)
-  for (let k = 0; k < 6; k++) { const x = -118 + k * 16; apt(x, -40, 13, 12, 4, { front: 'nz', shop: ['TRABZONSPOR STORE', 'KUYMAKÇI', 'SÜRMENE BIÇAK', 'AKÇAABAT KÖFTE', 'KEMENÇE ATÖLYESİ', 'VAKFIKEBİR EKMEK'][k], awning: k % 2 ? '#4aa3d9' : '#6e1a2e', color: palette[k] }); }
-  strip(roadB, M.plaza, H, -130, -55, -24, -55, 14, 0.12, 6, false); L.firin = { x: -38, z: -50, name: 'Vakfıkebir Fırını' }; L.tsStore = { x: -118, z: -50, name: 'Trabzonspor Store' }; L.uzunSokak = { x: -76, z: -60, name: 'Uzun Sokak' };
-  const fatih = mosque(-55, -5, 1.15, 'Ortahisar Fatih Büyük Camii', 1); L.fatih = fatih.door;
+  // Uzun Sokak: yayalara açık cadde (araç girmez) — kendi bloğunda, yollardan uzak
+  { const xs = [-121, -104.5, -88, -71.5, -55, -38.5]; const shops = ['TRABZONSPOR STORE', 'KUYMAKÇI', 'SÜRMENE BIÇAK', 'AKÇAABAT KÖFTE', 'KEMENÇE ATÖLYESİ', 'VAKFIKEBİR EKMEK'];
+    xs.forEach((x, k) => apt(x, -66, 14, 12, 4, { front: 'nz', shop: shops[k], awning: k % 2 ? '#4aa3d9' : '#6e1a2e', color: palette[k] }));
+    xs.forEach((x, k) => apt(x, -96, 14, 12, 3 + (k % 3), { tile: k % 2 === 0 }));
+    strip(roadB, M.plaza, H, -128, -80, -32, -80, 14, 0.12, 6, false);
+    L.firin = { x: -38.5, z: -77, name: 'Vakfıkebir Fırını' }; L.tsStore = { x: -121, z: -77, name: 'Trabzonspor Store' }; L.uzunSokak = { x: -80, z: -80, name: 'Uzun Sokak' }; }
+  const fatih = mosque(-80, 40, 1.15, 'Ortahisar Fatih Büyük Camii', 1); L.fatih = fatih.door;
   const gulbahar = mosque(-215, -60, 0.9, 'Gülbahar Hatun Camii', 1); L.gulbahar = gulbahar.door;
   const iskender = mosque(150, -60, 0.8, 'İskender Paşa Camii', 1); L.iskender = iskender.door;
   const boztepeMq = mosque(70, 180, 0.6, 'Boztepe Mahalle Camii', 1);
   const yaliMq = mosque(-100, -175, 0.55, 'Yalı Mahalle Camii', 1);
   const erdMq = mosque(-200, 150, 0.55, 'Erdoğdu Mahalle Camii', 1);
-  // ---- FAROZ / YALI balıkçı limanı (sahil, Meydan'ın batısı)
-  { const hx = -110, hz = COAST - 22; const b = B(hx, hz); b.box(hx, 0, hz - 8, 90, 1.2, 4, { side: stoneM, top: M.conc }, { mu: 4, mv: 1 }); b.box(hx - 45, 0, hz + 6, 4, 1.2, 32, { side: stoneM, top: M.conc }, { mu: 4, mv: 1 });
+  // ---- FAROZ / YALI balıkçı limanı (sahil yolunun deniz tarafı; yollara taşmaz)
+  { const hx = -110, hz = COAST - 22; const b = B(hx, hz); b.box(hx, -0.2, hz - 8, 90, 1.2, 4, { side: stoneM, top: M.conc }, { mu: 4, mv: 1 }); b.box(hx - 45, -0.2, hz + 2, 4, 1.2, 24, { side: stoneM, top: M.conc }, { mu: 4, mv: 1 });
     const hull = (x, z, c) => { const bb = B(x, z); bb.box(x, -0.3, z, 3.2, 1.4, 9, { side: lambert('boat' + c, T.upperFacadeTex('paint', c, 0)), top: M.wood }, { mu: 3, mv: 1.4 }); bb.box(x, 1.1, z - 1.5, 2.2, 1.6, 2.6, { side: M.white, top: M.roofFlat2 }, { mu: 2, mv: 1.6 }); };
-    for (let k = 0; k < 7; k++) hull(hx - 30 + k * 9, hz + 2, ['#d9d4c7', '#3d6a8a', '#b8312f', '#2f5a4a', '#e8b730', '#d9d4c7', '#3d6a8a'][k]);
-    for (let k = 0; k < 5; k++) { const x = hx - 30 + k * 13, z = COAST + 26; b.box(x, H(x, z), z, 7, 2.6, 4, { side: lambert('stall', T.sidingTex('#5a7a8a', 1, false)), top: lambert('stallroof', T.roofTex('metal', '#4aa3d9', 1)) }, { mu: 4, mv: 2.6 }); addObb(x, z, 3.5, 2); }
-    L.faroz = { x: hx, z: COAST + 18, name: 'Faroz (Yalı) Balıkçı Limanı' }; L.balikPazari = { x: hx - 4, z: COAST + 22, name: 'Balık Pazarı' };
-    for (let k = 0; k < 8; k++) woodHouse(-150 + (k % 4) * 16, -200 + Math.floor(k / 4) * 18, { w: 10, d: 8 }); }
+    for (let k = 0; k < 7; k++) hull(hx - 30 + k * 9, hz - 1, ['#d9d4c7', '#3d6a8a', '#b8312f', '#2f5a4a', '#e8b730', '#d9d4c7', '#3d6a8a'][k]);
+    for (let k = 0; k < 5; k++) { const x = hx - 30 + k * 13, z = COAST - 12; b.box(x, 0, z, 7, 2.6, 4, { side: lambert('stall', T.sidingTex('#5a7a8a', 1, false)), top: lambert('stallroof', T.roofTex('metal', '#4aa3d9', 1)) }, { mu: 4, mv: 2.6 }); addObb(x, z, 3.5, 2); }
+    L.faroz = { x: -155, z: COAST - 9, name: 'Faroz (Yalı) Balıkçı Limanı' }; L.balikPazari = { x: hx - 4, z: COAST - 7, name: 'Balık Pazarı' }; }
   // ---- AKYAZI: Papara Park + Şehir Hastanesi
-  { const cx = -430, cz = -170; const b = B(cx, cz); const fm = lambert('tsfacade', tsTex()); fm.side = THREE.DoubleSide;
-    const ring = new THREE.CylinderGeometry(70, 72, 24, 48, 1, true); ring.scale(1, 1, 0.78); b.geom(fm, ring, new THREE.Matrix4().makeTranslation(cx, 12, cz));
-    const roof = new THREE.RingGeometry(48, 72, 48, 1); roof.rotateX(-Math.PI / 2); roof.scale(1, 1, 0.78); b.geom(lambert('tsroof', T.roofTex('metal', '#d8dde0', 0)), roof, new THREE.Matrix4().makeTranslation(cx, 24, cz));
+  { const cx = -470, cz = -105; const b = B(cx, cz); const fm = lambert('tsfacade', tsTex()); fm.side = THREE.DoubleSide;
+    const ring = new THREE.CylinderGeometry(70, 72, 15, 48, 1, true); ring.scale(1, 1, 0.78); fm.transparent = true; const ringM = new THREE.Mesh(ring, fm); ringM.position.set(cx, 7.5, cz); ringM.castShadow = true; group.add(ringM);
+    const roof = new THREE.RingGeometry(48, 72, 48, 1); roof.rotateX(-Math.PI / 2); roof.scale(1, 1, 0.78); const rm = lambert('tsroof', T.roofTex('metal', '#9aa6ae', 0)).clone(); rm.transparent = true; rm.side = THREE.DoubleSide; const roofM = new THREE.Mesh(roof, rm); roofM.position.set(cx, 15, cz); group.add(roofM); FADE.push({ cx, cz, r: 95, mats: [fm, rm] });
     const pitch = new THREE.Mesh(new THREE.PlaneGeometry(78, 50), new THREE.MeshLambertMaterial({ map: cv(128, 80, (x) => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#4f9a3a' : '#5aa844'; x.fillRect(i * 16, 0, 16, 80); } x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.strokeRect(4, 4, 120, 72); x.beginPath(); x.moveTo(64, 4); x.lineTo(64, 76); x.stroke(); x.beginPath(); x.arc(64, 40, 10, 0, 7); x.stroke(); x.strokeRect(4, 24, 14, 32); x.strokeRect(110, 24, 14, 32); }) })); pitch.rotation.x = -Math.PI / 2; pitch.position.set(cx, 0.08, cz); group.add(pitch);
     const stands = new THREE.Mesh(new THREE.RingGeometry(42, 66, 48, 3), new THREE.MeshLambertMaterial({ map: cv(64, 64, (x) => { for (let y = 0; y < 64; y += 4) { x.fillStyle = (y / 4) % 2 ? '#6e1a2e' : '#4aa3d9'; x.fillRect(0, y, 64, 4); } }), side: THREE.DoubleSide })); stands.rotation.x = -Math.PI / 2; stands.scale.set(1, 0.78, 1); stands.position.set(cx, 3, cz); group.add(stands);
     for (let a = 0; a < 48; a++) { const an = a / 48 * Math.PI * 2; addObb(cx + Math.cos(an) * 71, cz + Math.sin(an) * 71 * 0.78, 5.5, 1.5, -an + Math.PI / 2); }
-    b.box(cx, 24, cz + 56.5, 26, 3, 0.4, { pz: lambert('ppsign', signTex('PAPARA PARK', '#6e1a2e', '#9fd4f5')) }, { uFixed: true, vFixed: true });
+    b.box(cx, 15, cz + 56.5, 26, 3, 0.4, { pz: lambert('ppsign', signTex('PAPARA PARK', '#6e1a2e', '#9fd4f5')) }, { uFixed: true, vFixed: true });
     L.papara = { x: cx, z: cz + 64, name: 'Papara Park' }; L.paparaC = { x: cx, z: cz }; L.gise = { x: cx + 30, z: cz + 62, name: 'Bilet Gişesi' };
     // Şehir hastanesi (Akyazı)
     apt(-340, -60, 52, 26, 6, { color: '#eef0f0', shop: 'ACİL', sign: 'Trabzon Şehir Hastanesi', signBg: '#a01e1e', awning: '#a01e1e' }); L.hospital = { x: -340, z: -60 - 16, name: 'Trabzon Şehir Hastanesi' }; L.ambulanceSpot = { x: -300, z: -78, a: 0 }; L.taxiSpot = { x: 12, z: -133.5, a: Math.PI / 2 };
-    roadB.plane(M.parking, -400, H(-400, -80) + 0.08, -80, 120, 30, 6, 6); for (let k = 0; k < 6; k++) parkSpots.push({ x: -440 + k * 10, z: -78, a: 0 }); }
+    roadB.plane(M.parking, -330, H(-330, -105) + 0.1, -105, 70, 30, 6, 6); for (let k = 0; k < 6; k++) parkSpots.push({ x: -358 + k * 10, z: -105, a: 0 }); }
   // ---- LİMAN (doğu) + Forum AVM
   { for (let k = 0; k < 4; k++) { const x = 270 + k * 40; const b = B(x, COAST - 30); const cm = lambert('tzcrane', T.upperFacadeTex('metal', '#d9a03a', 0)); for (const [ox, oz] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) b.box(x + ox, 0, COAST - 30 + oz, 0.7, 20, 0.7, { side: cm, top: cm }, { mu: 1, mv: 4 }); b.box(x, 20, COAST - 36, 3, 2, 30, { side: cm, top: cm }, { mu: 3, mv: 2 }); addObb(x, COAST - 30, 3.5, 3.5); }
     roadB.plane(M.conc, 330, 0.03, COAST - 30, 200, 40, 8, 8);
@@ -199,9 +206,9 @@ export function buildTrabzon(scene) {
   // ---- BOZTEPE seyir tepesi & çay bahçesi
   { const x = 140, z = 318; L.boztepe = { x, z, name: 'Boztepe Seyir Terası' }; const b = B(x, z); roadB.plane(M.plaza, x, H(x, z) + 0.15, z, 40, 22, 6, 6);
     for (let k = 0; k < 8; k++) { const px = x - 15 + (k % 4) * 10, pz = z - 4 + Math.floor(k / 4) * 8; b.box(px, H(px, pz), pz, 1.4, 0.75, 1.4, { side: M.wood, top: M.wood }, { mu: 1, mv: 1 }); }
-    L.jackHomeTz = { x: 112, z: 196, name: 'Boztepe\'deki Ev' }; woodHouse(112, 186, { w: 11, d: 9, color: '#9a6a44' }); }
+    L.jackHomeTz = { x: 125, z: 170, name: 'Boztepe\'deki Ev' }; woodHouse(125, 180, { w: 11, d: 9, color: '#9a6a44' }); }
   // ağaçlar yamaçlarda
-  { const mtx = new THREE.Matrix4(); for (let k = 0; k < 260; k++) { const x = -600 + r() * 1200, z = -100 + r() * 470; if (nodes.some(n => Math.abs(n.x - x) < 16 || Math.abs(n.z - z) < 14) && z < 230) continue; if (statics.query(x, z, 4, []).length) continue; const y = H(x, z), s = 0.8 + r() * 0.6; B(x, z).geom(M.bark, new THREE.CylinderGeometry(0.25 * s, 0.35 * s, 3 * s, 6), mtx.makeTranslation(x, y + 1.5 * s, z)); B(x, z).geom(M.foliage[(r() * 4) | 0], new THREE.IcosahedronGeometry(2.4 * s, 1), mtx.makeTranslation(x, y + 4.2 * s, z)); addCircle(x, z, 0.5 * s, 'tree'); } }
+  { const mtx = new THREE.Matrix4(); for (let k = 0; k < 260; k++) { const x = -600 + r() * 1200, z = -100 + r() * 470; if (roadDist(x, z) < 15) continue; if (statics.query(x, z, 4, []).length) continue; const y = H(x, z), s = 0.8 + r() * 0.6; B(x, z).geom(M.bark, new THREE.CylinderGeometry(0.25 * s, 0.35 * s, 3 * s, 6), mtx.makeTranslation(x, y + 1.5 * s, z)); B(x, z).geom(M.foliage[(r() * 4) | 0], new THREE.IcosahedronGeometry(2.4 * s, 1), mtx.makeTranslation(x, y + 4.2 * s, z)); addCircle(x, z, 0.5 * s, 'tree'); } }
   L.yaylaExit = { x: -100, z: 350, name: 'Maçka / Yayla Yolu' }; L.airport = { x: 560, z: COAST + 5, name: 'Havalimanı Yolu' };
   for (const [x, z] of [[0, COAST - 40], [0, 395], [-635, 0], [635, 0]]) addObb(x, z, x ? 6 : 700, x ? 700 : 6, 0, 'edge');
   for (const n of nodes) if (r() < 0.3 && n.z > COAST + 20) parkSpots.push({ x: n.x + 20, z: n.z - 5.2, a: Math.PI / 2 });
@@ -209,7 +216,7 @@ export function buildTrabzon(scene) {
   const pg = new THREE.Group(); poolB.build(pg, { castShadow: false }); pg.children.forEach(m => { m.castShadow = m.receiveShadow = false; m.renderOrder = 2; }); group.add(pg);
   const onRoad = (x, z) => { for (const [x0, z0, x1, z1] of roads) { const dx = x1 - x0, dz = z1 - z0, L2 = dx * dx + dz * dz; const t = Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / L2)); if (Math.hypot(x0 + dx * t - x, z0 + dz * t - z) < 7) return true; } return false; };
   const zones = [
-    { id: 'faroz', name: 'Faroz (Yalı)', x0: -200, x1: -60, z0: COAST - 30, z1: -120, gang: 'yali' },
+    { id: 'faroz', name: 'Faroz (Yalı)', x0: -200, x1: -40, z0: COAST - 30, z1: -128, gang: 'yali' },
     { id: 'erdogdu', name: 'Erdoğdu', x0: -300, x1: -150, z0: -120, z1: 240, gang: 'tepe' },
     { id: 'merkez', name: 'Ortahisar Merkez', x0: -150, x1: 220, z0: -120, z1: 120, gang: null },
     { id: 'boztepe', name: 'Boztepe', x0: -20, x1: 260, z0: 120, z1: 380, gang: null },
@@ -217,7 +224,7 @@ export function buildTrabzon(scene) {
     { id: 'liman', name: 'Liman & Doğu', x0: 220, x1: 620, z0: COAST - 30, z1: 380, gang: null },
   ];
   return {
-    name: 'trabzon', group, statics, nodes, sidewalkSegs, lamps, L, parkSpots, mosques, zones, heightAt: H, onRoad, camYaw: Math.PI, fogScale: 0.85,
+    name: 'trabzon', fade: FADE, roads, group, statics, nodes, sidewalkSegs, lamps, L, parkSpots, mosques, zones, heightAt: H, onRoad, camYaw: Math.PI, fogScale: 0.85,
     surfaceAt: (x, z) => onRoad(x, z) ? 'road' : z < COAST + 18 ? 'sand' : 'grass',
     paintMap: (g, ox, oz, W, Hh) => { g.fillStyle = '#6f9a58'; g.fillRect(0, 0, W, Hh); g.fillStyle = '#5aa0b8'; g.fillRect(0, 0, W, oz + COAST - 8); g.fillStyle = '#e2cfa2'; g.fillRect(0, oz + COAST - 8, W, 12); },
     water: sea, lighthouse: null, bounds: { x0: -620, x1: 620, z0: COAST - 40, z1: 390 },

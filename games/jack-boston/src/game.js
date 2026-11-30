@@ -438,6 +438,7 @@ export class Game {
   }
   // ------------------------------------------------ kamera
   updateCamera(dt) {
+    if (this.world.fade) { const pp = this.playerPos(); for (const f of this.world.fade) { const near = Math.hypot(pp.x - f.cx, (pp.z - f.cz) / 0.78) < f.r || (this.camOverride && Math.hypot(this.camOverride.x - f.cx, this.camOverride.z - f.cz) < f.r); const t = near ? 0.18 : 1; for (const m of f.mats) { m.opacity += (t - m.opacity) * Math.min(1, dt * 4); m.depthWrite = m.opacity > 0.9; } } }
     const p = this.player, v = this.playerCar; let tx, tz, dist;
     if (v) { tx = v.x + v.vx * 0.5; tz = v.z + v.vz * 0.5; dist = 50 + Math.min(34, v.speed * 1.1); }
     else { tx = p.x; tz = p.z; dist = 38; if (p.aiming) { tx += (this.aim.x - p.x) * 0.25; tz += (this.aim.z - p.z) * 0.25; } }

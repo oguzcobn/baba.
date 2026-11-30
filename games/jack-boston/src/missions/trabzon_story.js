@@ -76,17 +76,17 @@ export const chapter6 = {
         G.story.memories ||= []; G.story.memories.push('🏠 Boztepe\'deki ahşap ev — Hasan Amca\'nın babasından kalma');
       } },
     { id: 'ch6_m03_uzun_sokak', title: 'Uzun Sokak',
-      setup: (R, G) => { prep(R, G, { ch: 6, time: 11.5, rain: 0, day: 4, forcePos: true, player: { x: -24, z: -62 } }); },
+      setup: (R, G) => { prep(R, G, { ch: 6, time: 11.5, rain: 0, day: 4, forcePos: true, player: { x: -29, z: -80 } }); },
       async run(R, G, S) {
         const L = G.world.L; await G.ui.fade(2, 'Ertesi gün — Uzun Sokak<br><small>Elena şehri çizmek istiyor. Jack\'in görevi: ona rehberlik etmek (ve kuymak bulmak).</small>');
         const el = npc(R, 'Elena', ELENA, G.player.x - 2, G.player.z, { female: true }); el.ai = follow(G, el);
-        const stops = [[-38, -50, 'Vakfıkebir ekmeği aldın — "Taze, sıcak, kokusuna bak!"'], [-70, -50, 'Kemençe atölyesinde usta bir parça çaldı. Elena ağzı açık dinledi.'], [-102, -50, 'Kuymakçıda kuymak yediniz. Elena: "Bu… peynirli bir mucize."'], [-118, -50, 'Trabzonspor Store: bordo-mavi bir atkı aldın (₺450).']];
+        const stops = [[-38.5, -77, 'Vakfıkebir ekmeği aldın — "Taze, sıcak, kokusuna bak!"'], [-55, -77, 'Kemençe atölyesinde usta bir parça çaldı. Elena ağzı açık dinledi.'], [-104.5, -77, 'Kuymakçıda kuymak yediniz. Elena: "Bu… peynirli bir mucize."'], [-121, -77, 'Trabzonspor Store: bordo-mavi bir atkı aldın (₺450).']];
         for (const [x, z, t] of stops) { await goTo(R, G, x, z, 'Uzun Sokak\'ta dükkânları gez (' + (stops.findIndex(s => s[0] === x) + 1) + '/4)', 3.5); G.audio.pickup(); G.ui.toast(t, 'good'); if (x === -70) G.audio.kemence(); }
         G.money -= 450; G.story.memories.push('🧣 Bordo-mavi atkı — Uzun Sokak');
         await G.ui.lines([['Esnaf', 'Ula Amerikalı uşak! Atkıyı taktun, artuk bizdensun. Pazar maça gel, Papara Park\'ta!'], ['Elena', 'Herkes çok sıcak. Boston\'da bir yıl oturdum, komşumun adını bilmiyordum.'], ['Jack', 'Hasan Amca dün balıkçı bir arkadaşından bahsetti. Faroz\'da. Sabah hamsi çıkarıyorlarmış.'], ['Elena', 'Git o zaman. Ben de bu sokağı çizeceğim. Akşam Boztepe\'de buluşuruz.']]);
       } },
     { id: 'ch6_m04_ilk_cuma', title: 'İlk Cuma',
-      setup: (R, G) => { prep(R, G, { ch: 6, time: 12.1, rain: 0.1, day: 5, forcePos: true, player: { x: -55, z: -40 } }); },
+      setup: (R, G) => { prep(R, G, { ch: 6, time: 12.1, rain: 0.1, day: 5, forcePos: true, player: { x: -80, z: 6 } }); },
       async run(R, G, S) {
         const m = G.world.mosques.find(q => q.name.includes('Fatih'));
         await G.ui.fade(2, 'Cuma — Öğle vakti<br><small>Ortahisar Fatih Büyük Camii. Eskiden bir Bizans kilisesiymiş; yüzyıllardır şehrin kalbinde.</small>');
@@ -112,11 +112,11 @@ export const chapter7 = {
   num: 7, title: 'Faroz\'un Balıkçıları', sub: 'Sabahın beşinde hamsi, öğlen haraç, akşam bir bölgenin hesabı.',
   missions: [
     { id: 'ch7_m01_hamsi', title: 'Hamsi Sabahı',
-      setup: (R, G) => { prep(R, G, { ch: 7, time: 5.6, rain: 0.2, day: 6, forcePos: true, player: { x: -95, z: -228 } }); G.tz.owner.faroz = 'yali'; },
+      setup: (R, G) => { prep(R, G, { ch: 7, time: 5.6, rain: 0.2, day: 6, forcePos: true, player: { x: -150, z: -236 } }); G.tz.owner.faroz = 'yali'; },
       async run(R, G, S) {
         const L = G.world.L; const f = L.faroz;
         await G.ui.fade(2.4, 'Cumartesi, 05:30 — Faroz (Yalı) Balıkçı Limanı');
-        const ke = npc(R, 'Kemal Reis', KEMAL, f.x - 6, f.z - 2), ze = npc(R, 'Zeynep', ZEYNEP, f.x - 3, f.z + 3, { female: true }), yu = npc(R, 'Yusuf', YUSUF, f.x + 2, f.z + 1); S.fam = [ke, ze, yu];
+        const ke = npc(R, 'Kemal Reis', KEMAL, f.x - 4, f.z - 3), ze = npc(R, 'Zeynep', ZEYNEP, f.x - 1, f.z + 2, { female: true }), yu = npc(R, 'Yusuf', YUSUF, f.x + 3, f.z); S.fam = [ke, ze, yu];
         await goTo(R, G, f.x - 4, f.z, 'Limanda <b>Kemal Reis</b>\'i bul', 3.5);
         await G.ui.cinematic({ image: IMG('ch7_01_hamsi_dawn.jpg'), title: 'Bölüm 7 · Görev 1 — Hamsi Sabahı', mood: 'rain', lines: [
           ['Kemal Reis', 'Hasan\'un Amerikalısi sen misun? Gel bakayum. Ellerun yumuşak, ama gözlerun sağlam.'],
@@ -124,19 +124,19 @@ export const chapter7 = {
           ['Yusuf', 'Kaçmıyorum abla! Antrenman yapıyorum. Bordo-mavi forma bir gün benim olacak!'],
           ['Kemal Reis', 'Bugün hamsi bol. Lokantalara üç kasa gidecek. Kamyonet orada. Hadi uşağum, bakalım Boston\'da araba sürmeyi öğrenmiş misun.'],
         ] });
-        const pk = R.car({ kind: 'pickup', color: '#d9d4c7', x: f.x + 12, z: f.z + 6, a: Math.PI / 2 }); S.pk = pk;
+        const pk = R.car({ kind: 'pickup', color: '#d9d4c7', x: f.x + 8, z: -231, a: Math.PI / 2 }); S.pk = pk;
         await R.waitUntil(() => G.playerCar === pk || G.ui.skipAll); if (G.ui.skipAll && G.playerCar !== pk) G.enterVehicle(pk);
         const dests = [[-130, -131], [10, -131], [90, -9]];
         for (let i = 0; i < dests.length; i++) { const [x, z] = dests[i]; await goTo(R, G, x, z, `🐟 Hamsi kasasını lokantaya götür (${i + 1}/3)`, 8); await R.waitUntil(() => pk.speed < 3); G.audio.pickup(); G.ui.toast(['"Hamsi tava yapacağuk, sağolasun!"', '"Ula bu Amerikalı hamsici mi oldi?"', '"Kemal Reis\'e selam söyle, parası akşama."'][i], 'good'); }
-        await goTo(R, G, f.x + 10, f.z + 6, 'Limana dön', 8); await R.waitUntil(() => pk.speed < 2); G.exitVehicle(); G.money += 600;
+        await goTo(R, G, f.x + 8, -231, 'Limana dön', 8); await R.waitUntil(() => pk.speed < 2); G.exitVehicle(); G.money += 600;
         G.ui.toast('+₺600 — Kemal Reis: "Fena değul. Yarın da gel."', 'good');
       } },
     { id: 'ch7_m02_harac', title: 'Haraç',
-      setup: (R, G) => { prep(R, G, { ch: 7, time: 12.6, rain: 0, day: 6, player: { x: -100, z: -228 } }); G.tz.owner.faroz = 'yali'; },
+      setup: (R, G) => { prep(R, G, { ch: 7, time: 12.6, rain: 0, day: 6, player: { x: -95, z: -232 } }); G.tz.owner.faroz = 'yali'; },
       async run(R, G, S) {
         const L = G.world.L, b = L.balikPazari;
-        const ze = npc(R, 'Zeynep', ZEYNEP, b.x, b.z + 1, { female: true }); const thugs = [0, 1, 2].map(k => { const q = R.spawn({ role: 'story', look: { skin: '#e0b898', hair: '#1a1a1a', shirt: '#1e3a5a', pants: '#1a1a1e', shirtKind: 'jacket', beard: k === 0 }, x: b.x - 2 + k * 2, z: b.z - 2.5 }); q.noTalk = true; q.ai = stand(q, 0); return q; });
-        await goTo(R, G, b.x, b.z - 6, 'Balık pazarında bir gürültü var — <b>Zeynep\'in tezgâhına</b> git', 4);
+        const ze = npc(R, 'Zeynep', ZEYNEP, b.x, b.z - 0.5, { female: true }); const thugs = [0, 1, 2].map(k => { const q = R.spawn({ role: 'story', look: { skin: '#e0b898', hair: '#1a1a1a', shirt: '#1e3a5a', pants: '#1a1a1e', shirtKind: 'jacket', beard: k === 0 }, x: b.x - 2 + k * 2, z: b.z + 3 }); q.noTalk = true; q.ai = stand(q, 0); return q; });
+        await goTo(R, G, b.x, b.z + 8, 'Balık pazarında bir gürültü var — <b>Zeynep\'in tezgâhına</b> git', 4);
         await G.ui.lines([['Yalı Kurtları', 'Bu tezgâh da bizum sokakta, kızum. Her hafta "gönüllü" katkı. Bilirsun.'], ['Zeynep', 'Babam bu limanda kırk yıldır balık tutuyor. Siz daha doğmamıştınız!'], ['Yalı Kurtları', 'Kara Selim abi tarihi sevmez. Parayı sever.'], ['Jack', '(araya girer) Sorun ne beyler?']]);
         const c = await G.ui.choice('Yalı Kurtları Zeynep\'ten haraç istiyor.', ['Sakin konuş: "Bugün gidin, Kemal Reis\'le ben konuşurum." (Arabulucu)', 'Yumruğunu sık: "Tezgâhtan uzak durun." (Kavga)']);
         if (c === 0) {
@@ -158,7 +158,7 @@ export const chapter7 = {
         ] });
       } },
     { id: 'ch7_m03_yusuf', title: 'Erdoğdu\'da Yusuf',
-      setup: (R, G) => { prep(R, G, { ch: 7, time: 18.3, rain: 0.3, day: 0, forcePos: true, player: { x: -100, z: -200 } }); G.tz.owner.faroz = 'yali'; },
+      setup: (R, G) => { prep(R, G, { ch: 7, time: 18.3, rain: 0.3, day: 0, forcePos: true, player: { x: -120, z: -236 } }); G.tz.owner.faroz = 'yali'; },
       async run(R, G, S) {
         await G.ui.lines([['Zeynep', '(telefonda, endişeli) Jack! Yusuf eve gelmedi. Erdoğdu\'daki çocuklarla — Tepe Uşakları\'yla — takılıyormuş. Ne olur bul onu!']]);
         const yx = -230, yz = 70; const yu = R.spawn({ name: 'Yusuf', look: YUSUF, role: 'story', x: yx, z: yz }); yu.noTalk = true; yu.ai = stand(yu); yu.blip = '#ffd36a';
@@ -173,14 +173,14 @@ export const chapter7 = {
         for (const q of pals) R.despawn(q); yu.ai = stand(yu);
         await G.ui.lines([['Yusuf', '(nefes nefese) Tamam! Tamam… Abi, onlar bana iş verecekti. Para. Babam her sabah denize çıkıyor, yetmiyor.'], ['Jack', 'Ben de senin yaşında "kolay para" dedim. Bedelini ödedim. Bana güven.'], ['Yusuf', '…Ablama söyleme. Lütfen.']]);
         yu.ai = follow(G, yu);
-        await goTo(R, G, -110, -205, 'Yusuf\'u Faroz\'a, evine götür', 8);
+        await goTo(R, G, -120, -236, 'Yusuf\'u Faroz\'a, evine götür', 8);
         R.despawn(yu); G.story.peaceRep += 2;
       } },
     { id: 'ch7_m04_ilk_bolge', title: 'Limanın Hesabı',
-      setup: (R, G) => { prep(R, G, { ch: 7, time: 21.2, rain: 0.5, day: 1, forcePos: true, player: { x: -110, z: -215 } }); G.tz.owner.faroz = 'yali'; },
+      setup: (R, G) => { prep(R, G, { ch: 7, time: 21.2, rain: 0.5, day: 1, forcePos: true, player: { x: -120, z: -236 } }); G.tz.owner.faroz = 'yali'; },
       async run(R, G, S) {
         await G.ui.fade(2.2, 'Pazartesi gecesi<br><small>Kemal Reis\'in ağları kesilmiş, teknesinin halatları çözülmüş. Selim\'in mesajı açık.</small>');
-        const ke = npc(R, 'Kemal Reis', KEMAL, -112, -212);
+        const ke = npc(R, 'Kemal Reis', KEMAL, -118, -238);
         await G.ui.lines([['Kemal Reis', 'Kırk yıl… Kırk yılda ilk defa korktum uşağum. Kendum için değil, çocuklar için.'], ['Yusuf', '(ağabey gibi gelir) Abi, ben de varum. Faroz\'un çocukları da var. Selim\'in adamlarını bu limandan atalum!'], ['Jack', '(içinden) Boston\'da Vince\'e karşı tek başımaydım. Burada bir mahalle var.']]);
         R.despawn(ke);
         G.owned.bat = true; G.ui.toast('🏏 Beyzbol sopası: <b>[2]</b> — kimseyi öldürmeden, sadece kovmak için.', 'good');
@@ -207,10 +207,10 @@ export const chapter8 = {
   num: 8, title: 'Bordo-Mavi', sub: 'Pazar günü bütün şehir tek bir renge boyanır. Bir maç, bir kavga ve bir karar.',
   missions: [
     { id: 'ch8_m01_mac', title: 'Papara Park',
-      setup: (R, G) => { prep(R, G, { ch: 8, time: 15.4, rain: 0.1, day: 0, forcePos: true, player: { x: -112, z: -190 } }); G.tz.owner.faroz = 'jack'; },
+      setup: (R, G) => { prep(R, G, { ch: 8, time: 15.4, rain: 0.1, day: 0, forcePos: true, player: { x: -125, z: -236 } }); G.tz.owner.faroz = 'jack'; },
       async run(R, G, S) {
         const L = G.world.L; await G.ui.fade(2, 'Pazar — Maç Günü<br><small>Yusuf iki bilet bulmuş. "Abi, Papara Park\'a gitmeden Trabzonlu olamazsun!"</small>');
-        const yu = npc(R, 'Yusuf', YUSUF, G.player.x + 2, G.player.z); const car = R.car({ kind: 'hatch', color: '#8e2f3a', x: -100, z: -175, a: Math.PI });
+        const yu = npc(R, 'Yusuf', YUSUF, G.player.x + 2, G.player.z); const car = R.car({ kind: 'hatch', color: '#8e2f3a', x: -108, z: -230, a: Math.PI / 2 });
         await R.pickUp(car, [yu], 'Arabaya bin, Yusuf\'u al');
         G.ui.toast('🚗 Sahil yolu taraftar trafiği: korna, atkılar, bayraklar…');
         await goTo(R, G, L.papara.x + 20, L.papara.z + 8, '<b>Papara Park</b>\'a git (Akyazı, batı — sahil yolu)', 12);
@@ -240,7 +240,7 @@ export const chapter8 = {
           ['Jack', '(içinden) …Haklı mı?'],
         ] });
         R.despawn(du); for (const q of foes) R.despawn(q); yu.ai = follow(G, yu);
-        await goTo(R, G, -110, -205, 'Yusuf\'u eve, Faroz\'a götür', 8); R.despawn(yu);
+        await goTo(R, G, -120, -236, 'Yusuf\'u eve, Faroz\'a götür', 8); R.despawn(yu);
       } },
     { id: 'ch8_m03_karar', title: 'Boston İkilemi',
       setup: (R, G) => { prep(R, G, { ch: 8, time: 20.6, rain: 0, day: 1, forcePos: true, player: { x: 132, z: 310 } }); },
@@ -278,7 +278,7 @@ export const chapter8 = {
           await R.pickUp(car, [ha], 'Hasan Amca\'yı arabaya al');
           await goTo(R, G, -215, 40, 'Önce <b>Erdoğdu</b> — Dursun\'u davet et', 10); await R.waitUntil(() => car.speed < 2);
           await G.ui.lines([['Hasan Amca', '(camdan) Dursun! Babanun selamı var. Yarın Boztepe\'de çay. Gelmezsen babana söylerum!'], ['Dursun', '…Hasan Emmi. Peki. Gelurum.']]);
-          await goTo(R, G, -120, -150, 'Sonra <b>Faroz</b>\'un üst sokakları — Kara Selim', 10); await R.waitUntil(() => car.speed < 2);
+          await goTo(R, G, -80, -140, 'Sonra <b>Faroz</b>\'un üst sokakları — Kara Selim', 10); await R.waitUntil(() => car.speed < 2);
           await G.ui.lines([['Kara Selim', 'Hasan Emmi… Amerikalı ile mi geldun?'], ['Hasan Amca', 'Amerikalı benum misafirumdur. Sen de benum çocuğumsun. Yarın Boztepe, çay. Kavga yok.'], ['Kara Selim', '(uzun bir sessizlik) …Senun hatırun için.']]);
           await goTo(R, G, L.boztepe.x, L.boztepe.z - 6, 'Hasan Amca\'yı <b>Boztepe</b>\'ye götür', 10); await R.waitUntil(() => car.speed < 2); dropAll(R, car);
           const se = npc(R, 'Kara Selim', SELIM, L.boztepe.x - 4, L.boztepe.z + 2), du = npc(R, 'Dursun', DURSUN, L.boztepe.x + 4, L.boztepe.z + 2); se.state = du.state = 'sit'; ha.ai = stand(ha);
@@ -401,18 +401,18 @@ export const chapter10 = {
         ] });
       } },
     { id: 'ch10_m02_son_gerilim', title: 'Son Gerilim',
-      setup: (R, G) => { prep(R, G, { ch: 10, time: 21.4, rain: 0.6, day: 4, forcePos: true, player: { x: -110, z: -215 } }); if (path(G) === 'lider') { G.tz.owner.faroz = 'jack'; G.tz.owner.erdogdu = 'jack'; } },
+      setup: (R, G) => { prep(R, G, { ch: 10, time: 21.4, rain: 0.6, day: 4, forcePos: true, player: { x: -120, z: -236 } }); if (path(G) === 'lider') { G.tz.owner.faroz = 'jack'; G.tz.owner.erdogdu = 'jack'; } },
       async run(R, G, S) {
         if (path(G) === 'lider') {
           await G.ui.lines([['Zeynep', '(telefon) Jack! Selim ve Dursun güçlerini birleştirmiş! Limana geliyorlar — "Amerikalının ekibini denize dökeceğuk" diyorlar!'], ['Marcus', 'Ben de varım. Oakridge\'de yüzüme yumruk yemeyi öğrendim, merak etme.']]);
           const crew = [YUSUF, MARCUS, { ...YUSUF, shirt: '#4aa3d9' }].map((lk, k) => { const c = R.spawn({ name: ['Yusuf', 'Marcus', 'Balıkçı Ahmet'][k], look: lk, role: 'crew', x: G.player.x + 2 + k, z: G.player.z + 1, hp: 140, weapon: k === 2 ? 'bat' : 'fists' }); c.noTalk = true; c.ai = (dt) => G.tz.crewAI(c, dt); c.blip = '#7bd389'; return c; });
           G.tz.crew = crew; R.failIf(() => G.player.dead, 'Jack yere serildi.');
           for (let w = 1; w <= 3; w++) {
-            const foes = []; for (let k = 0; k < 3 + w; k++) foes.push(tzGang(R, G, k % 2 ? 'tepe' : 'yali', -140 + k * 8, -150 - w * 4, 'faroz', { dmg: 0.55 }));
+            const foes = []; for (let k = 0; k < 3 + w; k++) foes.push(tzGang(R, G, k % 2 ? 'tepe' : 'yali', -140 + k * 8, -137 - (w % 2) * 6, 'faroz', { dmg: 0.55 }));
             G.ui.banner(`DALGA ${w}/3`, '#e2574c', 'Limanı savun'); await R.waitUntil(() => { G.ui.setObjective(`⚓ Limanı savun — Dalga ${w}/3 · Kalan: ${foes.filter(q => !q.dead && !q.down).length}`); return allDown(foes) || G.ui.skipAll; });
           }
           R.failIfs = []; G.ui.setObjective(''); G.tz.crew = []; for (const c of crew) R.despawn(c);
-          const se = npc(R, 'Kara Selim', SELIM, -116, -205), du = npc(R, 'Dursun', DURSUN, -104, -205);
+          const se = npc(R, 'Kara Selim', SELIM, -116, -236), du = npc(R, 'Dursun', DURSUN, -104, -236);
           await G.ui.lines([['Kara Selim', '(yaralı, yere çöker) Bitti Amerikalı. Kazandun.'], ['Dursun', 'Ne yapacaksun şimdi? Polise mi vereceksun?']]);
           const c = await G.ui.choice('Selim ve Dursun yerde. Polis sirenleri yaklaşıyor.', ['Polise teslim et — "Bu şehir sizden kurtulsun."', 'Gitmelerine izin ver — "Bir daha bu limana gelmeyin."']);
           G.story.choices.tzFinal = c === 0 ? 'police' : 'mercy'; if (c === 1) G.story.peaceRep += 4;
@@ -420,16 +420,16 @@ export const chapter10 = {
           R.despawn(se); R.despawn(du);
         } else {
           await G.ui.lines([['Zeynep', '(telefon) Jack! Selim\'in yeğeni ateşkesi bozmuş — Erdoğdu\'dan birkaç gençle limana geliyorlar, tekneleri yakacaklarmış!'], ['Marcus', 'Ateşkes demiştin?'], ['Jack', 'Ateşkes de bir başlangıçtır, demişti Hasan Amca. Bakalım.']]);
-          const foes = []; for (let k = 0; k < 4; k++) foes.push(tzGang(R, G, k % 2 ? 'tepe' : 'yali', -140 + k * 8, -160, 'faroz', { nonLethal: true }));
+          const foes = []; for (let k = 0; k < 4; k++) foes.push(tzGang(R, G, k % 2 ? 'tepe' : 'yali', -140 + k * 8, -137, 'faroz', { nonLethal: true }));
           G.ui.setObjective('Gençleri durdur — <b>kimseyi ciddi yaralamadan</b> (yumruk)'); R.failIf(() => G.player.dead, 'Jack yere serildi.');
           await R.waitUntil(() => allDown(foes) || G.ui.skipAll); R.failIfs = []; G.ui.setObjective('');
-          const se = npc(R, 'Kara Selim', SELIM, -118, -200), du = npc(R, 'Dursun', DURSUN, -102, -200);
+          const se = npc(R, 'Kara Selim', SELIM, -118, -236), du = npc(R, 'Dursun', DURSUN, -102, -236);
           await G.ui.lines([['Kara Selim', '(koşarak gelir) Durun! Bunu ben istemedum Amerikalı. Yemin ederum.'], ['Dursun', 'Benum çocuklarum da… Kusura bakma. Bu iş bizum ayıbımız.'], ['Jack', 'O zaman ayıbı birlikte temizleyelim. Yarın sabah, bu gençler hamsi kasası taşıyacak. Kemal Reis\'in yanında.'], ['Kara Selim', '(uzun bir sessizlik, sonra elini uzatır) …Tamam.']]);
           G.ui.banner('BARIŞ', '#7bd389', 'Faroz ve Erdoğdu el sıkıştı'); G.story.choices.tzFinal = 'peace'; G.story.peaceRep += 10; R.despawn(se); R.despawn(du);
         }
       } },
     { id: 'ch10_m03_boztepe', title: 'Boztepe\'de Gün Batımı',
-      setup: (R, G) => { prep(R, G, { ch: 10, time: 16.4, rain: 0, day: 6, forcePos: true, player: { x: 112, z: 205 } }); },
+      setup: (R, G) => { prep(R, G, { ch: 10, time: 16.4, rain: 0, day: 6, forcePos: true, player: { x: 125, z: 166 } }); },
       async run(R, G, S) {
         const L = G.world.L, B = L.boztepe; await G.ui.fade(2.2, 'Cumartesi — Akşamüstü<br><small>Yağmur durdu. Bulutlar denizin üzerinde açılıyor.</small>');
         const el = npc(R, 'Elena', ELENA, G.player.x + 2, G.player.z, { female: true }); el.ai = follow(G, el);
