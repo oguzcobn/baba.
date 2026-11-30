@@ -16,6 +16,7 @@ import { TrabzonSys } from './systems/trabzon.js';
 import { Phone } from './systems/phone.js';
 import { Events } from './systems/events.js';
 import { Trade } from './systems/trade.js';
+import { Progress } from './systems/progress.js';
 import { KINDS } from './entities/vehicle.js';
 const CHAPTERS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4, 5: chapter5, 6: chapter6, 7: chapter7, 8: chapter8, 9: chapter9, 10: chapter10 };
 
@@ -28,7 +29,7 @@ try { game = new Game($('#game'), ui); }
 catch (e) { $('#loading').textContent = 'WebGL başlatılamadı: ' + e.message; throw e; }
 ui.buildMap(game.world);
 window.game = game; // hata ayıklama
-game.home = new HomeSystem(game); game.jobs = new Jobs(game); game.home.register(); game.jobs.register(); new SideQuests(game); game.side.register(); game.side.onWorld(); new TrabzonSys(game); game.tz.register(); new Phone(game, KINDS); new Events(game); new Trade(game);
+game.home = new HomeSystem(game); game.jobs = new Jobs(game); game.home.register(); game.jobs.register(); new SideQuests(game); game.side.register(); game.side.onWorld(); new TrabzonSys(game); game.tz.register(); new Phone(game, KINDS); new Events(game); new Trade(game); new Progress(game);
 
 // kayıt (config/save_schema.json yapısına uygun)
 function loadSave() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return null; } }
@@ -36,7 +37,7 @@ game.story = { chapter: 1, choices: { oakridgeNightRace: null, tommyRevenge: nul
 game.save = (o) => {
   const data = {
     version: '1.0.0',
-    story: { queued: !!o.queued || (!!game.story.queuedChapter && o.chapter === undefined), act: o.chapter ?? (game.story.queuedChapter || game.story.chapter), missionIndex: o.mission ?? 0, extra: { tlConverted: !!game.story.tlConverted, garage: game.story.garage || [], simenaPhotoInBox: !!game.story.simenaPhotoInBox, ownsYaylaHouse: !!game.story.ownsYaylaHouse, prayed: game.story.prayed || 0 }, missionId: CHAPTERS[o.chapter ?? game.story.chapter]?.missions[o.mission ?? 0]?.id, choices: game.story.choices },
+    story: { queued: !!o.queued || (!!game.story.queuedChapter && o.chapter === undefined), act: o.chapter ?? (game.story.queuedChapter || game.story.chapter), missionIndex: o.mission ?? 0, extra: Object.fromEntries(['tlConverted', 'garage', 'simenaPhotoInBox', 'ownsYaylaHouse', 'prayed', 'stats', 'ach', 'msgs', 'cargo', 'tradeLog', 'tradeProfit', 'dayCount', 'raceMsg', 'bestDrift', 'takedowns', 'escapes', 'eventsDone', 'tuned', 'everOwned'].filter(k => game.story[k] !== undefined).map(k => [k, game.story[k]])), missionId: CHAPTERS[o.chapter ?? game.story.chapter]?.missions[o.mission ?? 0]?.id, choices: game.story.choices },
     player: { name: 'Jack', age: 16, money: game.money, hp: 100, peaceRep: game.story.peaceRep, streetRep: game.story.streetRep, wantedStars: 0, hasSimenaPhoto: !!game.story.hasSimenaPhoto, simenaPhotoInBox: false, weapons: Object.keys(game.owned), ammo: game.ammo, owned: game.owned }, world: game.worldName, properties: game.home.dump(), side: game.side.dump(), tz: game.tz.dump(), memories: game.story.memories || [],
   };
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch { }

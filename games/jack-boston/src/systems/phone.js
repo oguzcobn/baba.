@@ -49,7 +49,7 @@ export class Phone {
     const back = view !== 'home' ? `<div class="ph-back" data-a="home">‹ Geri</div>` : '';
     let body = '';
     if (view === 'home') {
-      const unread = this.msgs().filter(m => !m.read).length; const apps = [['msgs', '📩', 'Mesajlar' + (unread ? ` (${unread})` : '')], ['contacts', '📞', 'Rehber'], ['taxi', '🚕', 'Taksi'], ['garage', '🚗', 'Garajım'], ['shop', '🏷', 'Oto Galeri'], ['races', '🏁', 'Yarışlar'], ['gps', '🗺', 'GPS'], ['mission', '🎯', 'Görev'], ['stats', '📊', 'Durum'], ['trade', '📦', 'Ticaret'], ['travel', '✈', 'Seyahat']];
+      const unread = this.msgs().filter(m => !m.read).length; const apps = [['msgs', '📩', 'Mesajlar' + (unread ? ` (${unread})` : '')], ['contacts', '📞', 'Rehber'], ['taxi', '🚕', 'Taksi'], ['garage', '🚗', 'Garajım'], ['shop', '🏷', 'Oto Galeri'], ['races', '🏁', 'Yarışlar'], ['gps', '🗺', 'GPS'], ['mission', '🎯', 'Görev'], ['stats', '📊', 'İlerleme'], ['trade', '📦', 'Ticaret'], ['travel', '✈', 'Seyahat']];
       body = `<div class="ph-grid">${apps.map(([a, i, n]) => `<div class="ph-app" data-a="${a}"><b>${i}</b><span>${n}</span></div>`).join('')}</div><div class="ph-hint">[T] kapat · [Backspace] geri</div>`;
     } else if (view === 'msgs') {
       const M = this.msgs(); body = `<h3>Mesajlar</h3>${M.length ? M.slice().reverse().map((m, i) => `<div class="ph-row ${m.read ? '' : 'unread'}" data-a="msgOpen" data-k="${M.length - 1 - i}"><b>${m.icon || '💬'}</b><span>${m.from}<small>${m.text.slice(0, 60)}${m.text.length > 60 ? '…' : ''}</small></span></div>`).join('') : '<p>Mesaj yok.</p>'}`;
@@ -86,8 +86,7 @@ export class Phone {
       body = `<h3>GPS</h3>${this.waypoint ? '<div class="ph-btn" data-a="gpsClear">Hedefi kaldır</div>' : ''}${pts.map(([k, p]) => `<div class="ph-row" data-a="gpsSet" data-k="${k}"><b>📍</b><span>${p.name}</span></div>`).join('')}`;
     } else if (view === 'mission') {
       const q = g.story.queuedChapter; body = `<h3>Görev</h3>${g.mission?.active ? `<p>Şu an görevdesin.</p>` : q ? `<p>Sıradaki: <b>Bölüm ${q}</b></p><p class="ph-note">Hazır olduğunda başlat. Önce yarışlara, işlere, gezmeye vakit ayırabilirsin.</p><div class="ph-btn" data-a="startCh">Bölüm ${q}'i başlat</div>` : g.story.chapter >= 11 ? '<p>Hikâye tamamlandı 🎉 Şehir senin.</p>' : '<p>Görev bekleniyor…</p>'}`;
-    } else if (view === 'stats') {
-      const s = g.story; body = `<h3>Durum</h3><div class="ph-stat">💰 Para <b>${this.money(g.money)}</b></div><div class="ph-stat">🕊 Huzur <b>${s.peaceRep ?? 50}</b></div><div class="ph-stat">🔥 Sokak itibarı <b>${s.streetRep ?? 10}</b></div><div class="ph-stat">🏁 Yarış seviyesi <b>${(g.side?.levels.race || 0) + 1}</b></div><div class="ph-stat">🚗 Garaj <b>${this.garage().length}/8</b></div><div class="ph-stat">📖 Bölüm <b>${Math.min(10, s.chapter || 1)}/10</b></div><div class="ph-stat">📦 Anılar <b>${(s.memories || []).length}</b></div>`;
+    } else if (view === 'stats') { body = g.progress ? g.progress.html(arg || this.progTab || 'genel') : '';
     }
     this.el.innerHTML = `<div class="ph-screen">${top}${back}<div class="ph-body">${body}</div></div>`;
     this.el.querySelectorAll('[data-a]').forEach(b => b.onclick = (e) => { e.stopPropagation(); this.act(b.dataset.a, b.dataset.k, b.dataset.c); });
@@ -96,6 +95,7 @@ export class Phone {
     const g = this.g;
     if (['msgs', 'contacts', 'taxi', 'garage', 'shop', 'races', 'gps', 'mission', 'stats', 'home', 'trade', 'travel'].includes(a)) return this.show(a);
     if (a === 'msgOpen') return this.show('msg', +k);
+    if (a === 'prog') { this.progTab = k; return this.show('stats', k); }
     if (a === 'tbuy' || a === 'tbuy5') { g.trade.buy(this.market, k, a === 'tbuy' ? 1 : 5); return this.show('market'); }
     if (a === 'tsell') { g.trade.sell(this.market, k); return this.show('market'); }
     if (a === 'mktGps') { const p = g.world.L[k]; if (p) this.setWaypoint(p.x, p.z, p.name); this.toggle(false); return; }

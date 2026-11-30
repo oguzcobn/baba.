@@ -100,6 +100,13 @@
   @media (pointer:coarse) { #phone { width:250px; height:330px; right:10px; } #phone .ph-grid { grid-template-columns:repeat(4,1fr); gap:8px 4px; margin-top:6px; } #phone .ph-app b { width:44px; height:44px; font-size:22px; } }
   #drift { position:fixed; left:50%; top:16%; transform:translateX(-50%) scale(.8); opacity:0; transition:all .2s; font:900 30px 'Trebuchet MS'; color:#ffd36a; text-shadow:0 3px 0 #000,0 0 18px rgba(255,180,60,.6); letter-spacing:2px; pointer-events:none; z-index:30; } #drift.show { opacity:1; transform:translateX(-50%) scale(1); } #drift small { font-size:18px; color:#9fd4f5; }
   .bar.nit i { background:linear-gradient(90deg,#4aa3ff,#ff7a2a) !important; } .row.nitro small, .stars small.tdn { font-size:11px; opacity:.85; margin-left:6px; }
+  #phone .pr-tabs { display:flex; gap:6px; margin-bottom:10px; } #phone .pr-tabs span { flex:1; text-align:center; padding:6px 0; border-radius:10px; background:rgba(255,255,255,.08); cursor:pointer; font-size:12px; } #phone .pr-tabs span.on { background:#ffd36a; color:#1d1a16; font-weight:700; }
+  #phone .pr-ring { --p:0; width:130px; height:130px; margin:6px auto 12px; border-radius:50%; background:conic-gradient(#ffd36a calc(var(--p)*1%), rgba(255,255,255,.1) 0); display:grid; place-items:center; position:relative; } #phone .pr-ring::before { content:''; position:absolute; inset:12px; border-radius:50%; background:#141e2c; } #phone .pr-ring b, #phone .pr-ring small { position:relative; } #phone .pr-ring b { font:900 26px Georgia,serif; color:#ffd36a; margin-top:-10px; } #phone .pr-ring small { font-size:9px; letter-spacing:2px; color:#aab; margin-top:-46px; }
+  #phone .pr-part { margin:7px 0; } #phone .pr-part span { display:flex; justify-content:space-between; font-size:12px; } #phone .pr-part small { color:#aab; font-size:10px; } #phone .pr-bar { height:6px; border-radius:4px; background:rgba(255,255,255,.1); overflow:hidden; margin-top:3px; } #phone .pr-bar i { display:block; height:100%; background:linear-gradient(90deg,#ffd36a,#7bd389); }
+  #phone .pr-cat { font:700 11px 'Trebuchet MS'; letter-spacing:2px; color:#9fd4f5; margin:12px 0 4px; text-transform:uppercase; }
+  #phone .ach { display:flex; gap:10px; align-items:center; padding:7px; border-radius:10px; opacity:.55; } #phone .ach.on { opacity:1; background:rgba(255,211,106,.12); } #phone .ach b { font-size:22px; width:30px; text-align:center; } #phone .ach span { display:flex; flex-direction:column; font-size:13px; } #phone .ach small { font-size:10px; color:#aab; }
+  .achpop { position:fixed; left:50%; top:-120px; transform:translateX(-50%); display:flex; gap:14px; align-items:center; background:linear-gradient(135deg,#1d2a3c,#2a1d2e); border:2px solid #ffd36a; border-radius:18px; padding:12px 22px 12px 14px; box-shadow:0 10px 30px rgba(0,0,0,.5); z-index:70; transition:top .45s cubic-bezier(.2,1.4,.4,1); color:#fff; font-family:'Trebuchet MS'; }
+  .achpop.show { top:18px; } .achpop b { font-size:38px; } .achpop small { display:block; font-size:10px; letter-spacing:3px; color:#ffd36a; } .achpop span { display:block; font:700 18px Georgia,serif; } .achpop em { font-style:normal; font-size:12px; color:#bcc; }
   .qrow { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; max-width:520px; margin:8px auto; }
   .qrow .qlab { width:100%; text-align:center; font:700 12px 'Trebuchet MS'; letter-spacing:3px; color:#c8d6e0; }
   .qrow button.q { min-width:0 !important; margin:0 !important; padding:8px 12px !important; font-size:13px !important; letter-spacing:1px !important; background:rgba(255,255,255,.12) !important; color:#eee !important; }
@@ -227,7 +234,7 @@
   <button id="btnStory">HİKAYE — BÖLÜM 1</button>
   <button id="btnFree" class="ghost">SERBEST MOD (tüm mekanikler)</button>
   <button id="btnCtl" class="ghost">KONTROLLER</button>
-  <div class="foot">v2.2 · Telefon, garaj, oto galeri, sokak yarışları · Three.js</div>
+  <div class="foot">v2.4 · Olaylar, tuning, ticaret, başarımlar · Three.js</div>
 </div>
 <script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
 <script type="module" src="./src/main.js"></script>

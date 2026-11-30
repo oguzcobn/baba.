@@ -576,7 +576,7 @@ export class Game {
     if (pc && this.env.night && pc.headlightsOk) { const { fx, fz } = axes(pc.a); this.headSpot.intensity = 60; this.headSpot.position.set(pc.x + fx * 2.4, 1.6, pc.z + fz * 2.4); this.headSpot.target.position.set(pc.x + fx * 20, 0, pc.z + fz * 20); }
     else this.headSpot.intensity = 0;
     if (this.mission) this.mission.update(dt);
-    this.side?.update(dt); this.tz?.update(dt); this.phone?.update(dt); this.events?.update(dt); this.trade?.update(dt);
+    this.side?.update(dt); this.tz?.update(dt); this.phone?.update(dt); this.events?.update(dt); this.trade?.update(dt); this.progress?.update(dt);
     this.updateCamera(dt);
   }
 }
