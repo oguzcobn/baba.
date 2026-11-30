@@ -42,7 +42,7 @@ export class UI {
     for (const p of G.peds) if (!p.dead && !p.vehicle && (p.role === 'gang' || (p.role === 'police' && G.police.stars))) blip(p.x, p.z, p.role === 'gang' ? '#ff5050' : '#5080ff', 2.5);
     for (const p of G.peds) if (p.blip && !p.dead) blip(p.vehicle ? p.vehicle.x : p.x, p.vehicle ? p.vehicle.z : p.z, p.blip, 4.5, 'dot', true);
     const icon = (x, z, ch, col) => { const [dx, dz] = rot((x - pp.x) * scale, (z - pp.z) * scale); if (Math.hypot(dx, dz) > R - 10) return; g.fillStyle = col; g.beginPath(); g.arc(R + dx, R + dz, 7, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke(); g.fillStyle = '#fff'; g.font = 'bold 9px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, R + dx, R + dz + 0.5); };
-    const WL = G.world.L; if (WL.hospital) icon(WL.hospital.x, WL.hospital.z, 'H', '#d42a2a'); if (WL.gunShop) icon(WL.gunShop.x, WL.gunShop.z, '🔫', '#3a3a3a'); if (WL.meetup) icon(WL.meetup.x, WL.meetup.z, '🏁', '#2f6f5e'); if (WL.stadium && G.worldName === 'boston') icon(WL.stadium.x, WL.stadium.z, '🏁', '#2f6f5e');
+    const WL = G.world.L; if (WL.hospital) icon(WL.hospital.x, WL.hospital.z, 'H', '#d42a2a'); if (WL.gunShop) icon(WL.gunShop.x, WL.gunShop.z, '🔫', '#3a3a3a'); if ((G.story.chapter || 1) >= 3 && G.side?.raceList) for (const r of G.side.raceList()) { const q = WL[r.loc]; if (q) icon(q.x, q.z, '🏁', r.won ? '#7a6a2a' : '#2f6f5e'); } { const gs = G.phone?.garageSpot(); if (gs) icon(gs.x, gs.z, 'G', '#2f4a8a'); }
     for (const m of G.markers) blip(m.x, m.z, '#' + new THREE.Color(m.color).getHexString(), 6, 'sq', true);
     // oyuncu oku
     const a = G.playerCar ? G.playerCar.a : G.player.a;

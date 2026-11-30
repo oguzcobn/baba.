@@ -92,7 +92,7 @@ export class Game {
     this.setTime(this.time); this.initQuality(); this.loop = this.loop.bind(this); requestAnimationFrame(this.loop);
   }
   loadWorld(name) {
-    if (this.worldName === name) return; this.worldName = name;
+    if (this.worldName === name) return; this.phone?.beforeWorld(); this.worldName = name;
     if (this.playerCar) this.exitVehicle();
     for (const v of [...this.vehicles]) this.removeVehicle(v);
     for (const p of [...this.peds]) this.removePed(p);
@@ -103,7 +103,7 @@ export class Game {
     this.pop && (this.pop.enabled = name !== 'camp');
     this.pop = new Population(this); this.pop.enabled = name !== 'camp'; this.police.enabled = name !== 'camp' && name !== 'yayla'; if (name === 'yayla') this.pop.trafficTarget = 3;
     for (const s of this.world.parkSpots) { const v = this.addVehicle({ x: s.x, z: s.z, a: s.a, kind: (() => { let k; do k = pickKind(this.worldName); while (k === 'bus' || k === 'taxi'); return k; })(), parked: true }); v.persistent = true; }
-    this.ui.buildMap(this.world); this.setTime(this.time); this.side?.onWorld(); this.tz?.onWorld();
+    this.ui.buildMap(this.world); this.setTime(this.time); this.side?.onWorld(); this.tz?.onWorld(); this.phone?.onWorld();
   }
   resize() { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); this.renderer.setSize(innerWidth, innerHeight); this.post?.resize(); }
   // ------------------------------------------------ yardımcılar
@@ -325,7 +325,7 @@ export class Game {
     let prompt = '';
     if (car && !this.lockCar) prompt = car.driver ? '[F] Arabayı çal' : car.exploded ? '' : '[F] Bin';
     if (ped && ped.role !== 'police' && ped.state !== 'fight') prompt += (prompt ? '   ' : '') + '[E] Konuş';
-    if (!this.interact && !this.mission?.busy) for (const si of this.staticInteracts || []) { if (si.world !== this.worldName || (si.cond && !si.cond())) continue; const q = si.pos(); if (q && Math.hypot(q.x - p.x, q.z - p.z) < (si.r || 3)) { this.interact = { x: q.x, z: q.z, r: si.r || 3, label: si.label(), fn: si.fn, auto: true }; break; } }
+    if (!this.interact && !this.mission?.busy) for (const si of this.staticInteracts || []) { if ((si.world !== this.worldName && si.world !== 'any') || (si.cond && !si.cond())) continue; const q = si.pos(); if (q && Math.hypot(q.x - p.x, q.z - p.z) < (si.r || 3)) { this.interact = { x: q.x, z: q.z, r: si.r || 3, label: si.label(), fn: si.fn, auto: true }; break; } }
     if (this.interact?.auto && Math.hypot(this.interact.x - p.x, this.interact.z - p.z) > 4) this.interact = null;
     if (this.interact && Math.hypot(this.interact.x - p.x, this.interact.z - p.z) < (this.interact.r || 2.5)) prompt = this.interact.label;
     // siper (C)
@@ -562,7 +562,7 @@ export class Game {
     if (pc && this.env.night && pc.headlightsOk) { const { fx, fz } = axes(pc.a); this.headSpot.intensity = 60; this.headSpot.position.set(pc.x + fx * 2.4, 1.6, pc.z + fz * 2.4); this.headSpot.target.position.set(pc.x + fx * 20, 0, pc.z + fz * 20); }
     else this.headSpot.intensity = 0;
     if (this.mission) this.mission.update(dt);
-    this.side?.update(dt); this.tz?.update(dt);
+    this.side?.update(dt); this.tz?.update(dt); this.phone?.update(dt);
     this.updateCamera(dt);
   }
 }

@@ -271,6 +271,6 @@ export const chapter1 = {
     G.ui.setObjective('');
     await G.ui.chapterCard(1, 'Tamamlandı', 'Jack o gece pencereden yağmuru izledi ve kimseye bir daha o kadar kolay güvenmemeye yemin etti.');
     G.story.chapter = 2; G.save({ chapter: 2, mission: 0 });
-    R.cleanup([]); G.startChapter?.(2, 0);
+    R.cleanup([]); G.queueChapter?.(2);
   },
 };

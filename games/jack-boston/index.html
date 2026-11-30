@@ -79,6 +79,23 @@
   .modal p { font:italic 19px Georgia; max-width:640px; }
   .modal button, #menu button { pointer-events:auto; display:block; margin:9px auto; min-width:280px; padding:13px 26px; font:700 17px 'Trebuchet MS'; letter-spacing:2px; color:#1d1a16; background:var(--gold); border:0; border-radius:30px; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.4); transition:transform .15s; }
   .modal button:hover, #menu button:hover { transform:translateY(-2px) scale(1.02); }
+  #phone { position:fixed; right:22px; bottom:-560px; width:290px; height:540px; z-index:60; transition:bottom .28s cubic-bezier(.2,.9,.3,1.1); pointer-events:auto; }
+  #phone.show { bottom:18px; }
+  #phone .ph-screen { width:100%; height:100%; box-sizing:border-box; border-radius:34px; border:10px solid #111; background:linear-gradient(160deg,#20324a,#0e1622 60%,#2a1a2e); box-shadow:0 18px 50px rgba(0,0,0,.6); color:#eef; font:14px 'Trebuchet MS',sans-serif; overflow:hidden; display:flex; flex-direction:column; }
+  #phone .ph-top { display:flex; justify-content:space-between; padding:8px 18px 4px; font-size:12px; opacity:.85; }
+  #phone .ph-back { padding:4px 14px; color:#9fd4f5; cursor:pointer; font-weight:700; }
+  #phone .ph-body { flex:1; overflow-y:auto; padding:6px 12px 12px; }
+  #phone h3 { margin:6px 2px 8px; font:700 18px Georgia,serif; color:#ffd36a; } #phone h3 small { font-size:12px; color:#aab; }
+  #phone .ph-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px 8px; margin-top:18px; }
+  #phone .ph-app { display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; } #phone .ph-app b { width:56px; height:56px; border-radius:16px; background:rgba(255,255,255,.12); display:grid; place-items:center; font-size:28px; transition:transform .1s; } #phone .ph-app:hover b { transform:scale(1.08); background:rgba(255,211,106,.25); } #phone .ph-app span { font-size:11px; }
+  #phone .ph-row { display:flex; align-items:center; gap:10px; padding:9px 8px; border-radius:12px; background:rgba(255,255,255,.06); margin-bottom:6px; cursor:pointer; } #phone .ph-row:hover { background:rgba(255,211,106,.18); }
+  #phone .ph-row span { flex:1; display:flex; flex-direction:column; } #phone .ph-row small { font-size:11px; color:#aab; } #phone .ph-row i { font-style:normal; color:#7bd389; font-weight:700; font-size:12px; }
+  #phone .ph-mini { background:#ffd36a; color:#1d1a16 !important; padding:4px 9px; border-radius:8px; }
+  #phone .ph-btn { background:#ffd36a; color:#1d1a16; text-align:center; padding:10px; border-radius:12px; font-weight:700; cursor:pointer; margin:8px 0; }
+  #phone .ph-note, #phone .ph-hint { font-size:11px; color:#aab; } #phone .ph-hint { text-align:center; margin-top:26px; }
+  #phone .ph-colors { display:flex; flex-wrap:wrap; gap:10px; } #phone .ph-colors i { width:40px; height:40px; border-radius:50%; cursor:pointer; border:3px solid rgba(255,255,255,.4); }
+  #phone .ph-stat { display:flex; justify-content:space-between; padding:8px 6px; border-bottom:1px solid rgba(255,255,255,.08); }
+  @media (pointer:coarse) { #phone { width:250px; height:330px; right:10px; } #phone .ph-grid { grid-template-columns:repeat(4,1fr); gap:8px 4px; margin-top:6px; } #phone .ph-app b { width:44px; height:44px; font-size:22px; } }
   .qrow { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; max-width:520px; margin:8px auto; }
   .qrow .qlab { width:100%; text-align:center; font:700 12px 'Trebuchet MS'; letter-spacing:3px; color:#c8d6e0; }
   .qrow button.q { min-width:0 !important; margin:0 !important; padding:8px 12px !important; font-size:13px !important; letter-spacing:1px !important; background:rgba(255,255,255,.12) !important; color:#eee !important; }
@@ -206,7 +223,7 @@
   <button id="btnStory">HİKAYE — BÖLÜM 1</button>
   <button id="btnFree" class="ghost">SERBEST MOD (tüm mekanikler)</button>
   <button id="btnCtl" class="ghost">KONTROLLER</button>
-  <div class="foot">v2.0 · Trabzon: Bölüm 6–10, camiler, Papara Park, bölgecilik, yayla · Three.js</div>
+  <div class="foot">v2.2 · Telefon, garaj, oto galeri, sokak yarışları · Three.js</div>
 </div>
 <script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
 <script type="module" src="./src/main.js"></script>

@@ -206,6 +206,6 @@ export const chapter2 = {
     G.setBonfire();
     await G.ui.chapterCard(2, 'Tamamlandı', 'Ertesi sabah Jack sedanın bagajına iki valiz koydu. Cebinde bir Polaroid vardı.');
     G.story.chapter = 3; G.save({ chapter: 3, mission: 0 });
-    R.cleanup([]); G.startChapter?.(3, 0);
+    R.cleanup([]); G.queueChapter?.(3);
   },
 };

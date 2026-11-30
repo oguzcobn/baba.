@@ -104,7 +104,7 @@ export const chapter6 = {
         ] });
       } },
   ],
-  async onComplete(R, G) { await G.ui.chapterCard(6, 'Tamamlandı', 'Jack, yağmurlu bir şehirde ilk kez "misafir" değil, "komşu" olduğunu hissetti.'); G.story.chapter = 7; G.save({ chapter: 7, mission: 0 }); R.cleanup([]); G.startChapter?.(7, 0); },
+  async onComplete(R, G) { await G.ui.chapterCard(6, 'Tamamlandı', 'Jack, yağmurlu bir şehirde ilk kez "misafir" değil, "komşu" olduğunu hissetti.'); G.story.chapter = 7; G.save({ chapter: 7, mission: 0 }); R.cleanup([]); G.queueChapter?.(7); },
 };
 
 // =====================================================================================================  BÖLÜM 7
@@ -199,7 +199,7 @@ export const chapter7 = {
         G.story.memories.push('⚓ Faroz limanı — Kemal Reis\'in tekneleri yeniden denizde');
       } },
   ],
-  async onComplete(R, G) { await G.ui.chapterCard(7, 'Tamamlandı', 'Faroz artık Jack\'in koruduğu bölge. Haritada yeşil. Ama kimin bölgesi olduğu, kimin evi olduğundan önemli değil.'); G.story.chapter = 8; G.save({ chapter: 8, mission: 0 }); R.cleanup([]); G.startChapter?.(8, 0); },
+  async onComplete(R, G) { await G.ui.chapterCard(7, 'Tamamlandı', 'Faroz artık Jack\'in koruduğu bölge. Haritada yeşil. Ama kimin bölgesi olduğu, kimin evi olduğundan önemli değil.'); G.story.chapter = 8; G.save({ chapter: 8, mission: 0 }); R.cleanup([]); G.queueChapter?.(8); },
 };
 
 // =====================================================================================================  BÖLÜM 8
@@ -288,7 +288,7 @@ export const chapter8 = {
         }
       } },
   ],
-  async onComplete(R, G) { await G.ui.chapterCard(8, 'Tamamlandı', path(G) === 'lider' ? 'İki mahalle Jack\'in ekibinin. Ama Elena\'nın sözü kulağında: "Yaylaya gitmeden bitecek."' : 'Bir çay masası, iki eski düşman. Şehir biraz daha sessiz uyudu.'); G.story.chapter = 9; G.save({ chapter: 9, mission: 0 }); R.cleanup([]); G.startChapter?.(9, 0); },
+  async onComplete(R, G) { await G.ui.chapterCard(8, 'Tamamlandı', path(G) === 'lider' ? 'İki mahalle Jack\'in ekibinin. Ama Elena\'nın sözü kulağında: "Yaylaya gitmeden bitecek."' : 'Bir çay masası, iki eski düşman. Şehir biraz daha sessiz uyudu.'); G.story.chapter = 9; G.save({ chapter: 9, mission: 0 }); R.cleanup([]); G.queueChapter?.(9); },
 };
 
 // =====================================================================================================  BÖLÜM 9
@@ -376,7 +376,7 @@ export const chapter9 = {
         G.story.memories.push('🏡 Restore edilen yayla evi — Elena\'nın tezi'); G.story.ownsYaylaHouse = true; R.despawn(el);
       } },
   ],
-  async onComplete(R, G) { await G.ui.chapterCard(9, 'Tamamlandı', 'Liman işi, bir tez, bir köy evi. Boston uzakta kaldı; Trabzon "misafirlik" değil, "ev" olmaya başladı.'); G.story.chapter = 10; G.save({ chapter: 10, mission: 0 }); R.cleanup([]); G.startChapter?.(10, 0); },
+  async onComplete(R, G) { await G.ui.chapterCard(9, 'Tamamlandı', 'Liman işi, bir tez, bir köy evi. Boston uzakta kaldı; Trabzon "misafirlik" değil, "ev" olmaya başladı.'); G.story.chapter = 10; G.save({ chapter: 10, mission: 0 }); R.cleanup([]); G.queueChapter?.(10); },
 };
 
 // =====================================================================================================  BÖLÜM 10

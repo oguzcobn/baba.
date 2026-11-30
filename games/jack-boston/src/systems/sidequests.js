@@ -4,7 +4,11 @@ import * as THREE from 'three';
 import { axes } from '../physics/collide.js';
 
 const COLLECT = { oakridge: { n: 'Deniz Kabuğu', icon: '🐚', color: 0xffc9d6 }, boston: { n: 'Grafiti', icon: '🎨', color: 0x6af0ff }, trabzon: { n: 'Fındık Kesesi', icon: '🌰', color: 0xc8a060 } };
-const RACES = { oakridge: [{ id: 'oak_sanayi', name: 'Sanayi Gece Yarışı', loc: 'meetup' }], boston: [{ id: 'bos_stadium', name: 'Stadyum Turu', loc: 'stadium' }] };
+const RACES = {
+  oakridge: [{ id: 'oak_sanayi', name: 'Sanayi Gece Yarışı', loc: 'meetup', len: 8, base: 800, desc: 'Klasik kontrol noktası yarışı' }, { id: 'oak_meydan', name: 'Kasaba Turu', loc: 'square', len: 10, base: 900, desc: 'Dar sokaklar, keskin virajlar' }, { id: 'oak_fener', name: 'Sahil Feneri Sprinti', loc: 'lighthouse', len: 13, base: 1300, desc: 'Uzun sprint, yüksek hız' }, { id: 'oak_tepe', name: 'Tepe Kralı', loc: 'hilltop', len: 11, base: 1600, desc: 'Rakipler daha güçlü', hard: 1 }],
+  boston: [{ id: 'bos_stadium', name: 'Stadyum Turu', loc: 'stadium', len: 9, base: 1200, desc: 'Geniş caddeler' }, { id: 'bos_liman', name: 'Liman Gece Koşusu', loc: 'harborDrop', len: 12, base: 1800, desc: 'Konteynerler arasında' }, { id: 'bos_kampus', name: 'Kampüs Sprinti', loc: 'arrival', len: 14, base: 2200, desc: 'Uzun ve zorlu', hard: 1 }],
+  trabzon: [{ id: 'tz_sahil', name: 'Sahil Yolu Sprinti', loc: 'liman', len: 12, base: 1500, desc: 'Karadeniz sahil yolu boyunca' }, { id: 'tz_akyazi', name: 'Akyazı Turu', loc: 'papara', len: 10, base: 1400, desc: 'Stadyum çevresi' }, { id: 'tz_boztepe', name: 'Boztepe Tırmanışı', loc: 'boztepe', len: 9, base: 2400, desc: 'Bayır! Virajlı tırmanış', hard: 1 }],
+};
 
 export class SideQuests {
   constructor(game) {
@@ -18,7 +22,7 @@ export class SideQuests {
     const g = this.g;
     g.staticInteracts.push({ world: 'oakridge', r: 3, cond: () => g.player.hp < 100, pos: () => g.world.L.hospital, label: () => '[E] Muayene ol ($40 — canı doldur)', fn: () => this.heal(40) });
     g.staticInteracts.push({ world: 'boston', r: 3, cond: () => g.player.hp < 100, pos: () => g.world.L.hospital, label: () => '[E] Muayene ol ($60 — canı doldur)', fn: () => this.heal(60) });
-    for (const [w, list] of Object.entries(RACES)) for (const R of list) g.staticInteracts.push({ world: w, r: 6, cond: () => !this.active && !this.storyBusy() && !!g.playerCar, pos: () => g.world.L[R.loc], label: () => `[E] 🏁 ${R.name} — Seviye ${this.levels.race + 1}`, fn: () => this.startRace(R) });
+    for (const [w, list] of Object.entries(RACES)) for (const R of list) g.staticInteracts.push({ world: w, r: 8, cond: () => !this.active && !this.storyBusy() && !!g.playerCar && (g.story.chapter || 1) >= 3 && !g.playerCar.isPolice, pos: () => g.world.L[R.loc], label: () => `[E] 🏁 ${R.name} — 1.lik ödülü ${g.cur}${this.racePrize(R).toLocaleString('tr-TR')}`, fn: () => this.startRace(R) });
   }
   heal(cost) { const g = this.g; if (g.money < cost) { g.ui.toast('Yeterli paran yok', 'bad'); return; } g.money -= cost; g.player.hp = 100; g.audio.pickup(); g.ui.toast('🏥 Muayene edildin — can doldu.', 'good'); }
   // ---------- dünya yüklenince: koleksiyon + taksi/ambulans araçları
@@ -130,12 +134,16 @@ export class SideQuests {
     g.ui.toast('🚑 Paramedik görevi başladı. Bırakmak için <b>J</b>.'); next();
   }
   // ================= SOKAK YARIŞI
+  raceMult() { return this.g.story.tlConverted ? 35 : 1; }
+  racePrize(R) { return Math.round(R.base * (1 + this.levels.race * 0.2) * this.raceMult()); }
+  raceList() { return (RACES[this.g.worldName] || []).map(R => ({ ...R, prize: this.racePrize(R), won: !!this.done['race_' + R.id] })); }
   startRace(R) {
-    const g = this.g, car = g.playerCar; if (!car) return; const W = g.world; const lvl = this.levels.race;
+    const g = this.g, car = g.playerCar; if (!car) return; const W = g.world; const lvl = this.levels.race + (R.hard || 0);
+    let seed = [...R.id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
     // başlangıca yakın düğümden rastgele yürüyüşle kontrol noktaları
     let cur = W.nodes.reduce((b, n) => Math.hypot(n.x - car.x, n.z - car.z) < Math.hypot(b.x - car.x, b.z - car.z) ? n : b, W.nodes[0]); let prev = null; const cps = [];
-    for (let k = 0; k < 7 + Math.min(4, lvl); k++) { const opts = cur.links.filter(i => i !== prev?.id); const nx = W.nodes[opts[(Math.random() * opts.length) | 0] ?? prev.id]; prev = cur; cur = nx; cps.push({ x: cur.x, z: cur.z }); }
-    const kinds = ['coupe', 'muscle', 'coupe']; const ais = [];
+    for (let k = 0; k < (R.len || 8); k++) { const opts = cur.links.filter(i => i !== prev?.id && !cps.some(c => c.x === W.nodes[i].x && c.z === W.nodes[i].z)); const pick = opts.length ? opts : cur.links.filter(i => i !== prev?.id); const nx = W.nodes[pick[(rnd() * pick.length) | 0] ?? prev.id]; prev = cur; cur = nx; cps.push({ x: cur.x, z: cur.z }); }
+    const kinds = lvl >= 4 ? ['sports', 'muscle', 'sports'] : lvl >= 2 ? ['coupe', 'muscle', 'sports'] : ['coupe', 'hatch', 'muscle']; const ais = [];
     const { fx, fz, rx, rz } = axes(car.a);
     for (let k = 0; k < 3; k++) {
       const v = g.addVehicle({ kind: kinds[k], color: ['#8e2f2f', '#2f5a4a', '#c9a646'][k], x: car.x + rx * (k - 1) * 3.2 * (k === 1 ? 0 : 1) - fx * (6 + k * 5) + (k === 1 ? rx * 3.2 : 0), z: car.z + rz * (k - 1) * 3.2 * (k === 1 ? 0 : 1) - fz * (6 + k * 5) + (k === 1 ? rz * 3.2 : 0), a: car.a });
@@ -153,9 +161,9 @@ export class SideQuests {
         const place = 1 + ais.filter(a => a.ai.cp > pcp || (a.ai.cp === pcp && cps[pcp] && Math.hypot(cps[pcp].x - a.v.x, cps[pcp].z - a.v.z) < Math.hypot(cps[pcp].x - car.x, cps[pcp].z - car.z))).length;
         this.hud(`🏁 ${R.name} — Kontrol ${Math.min(pcp + 1, cps.length)}/${cps.length} · Sıra: ${place}/4 · ${t.toFixed(1)} sn`);
         if (pcp >= cps.length) {
-          const prize = [800, 400, 150, 0][place - 1] * (1 + lvl * 0.2) | 0; g.money += prize;
+          const prize = Math.round(this.racePrize(R) * [1, 0.45, 0.15, 0][place - 1]); g.money += prize; if (place === 1) { this.done['race_' + R.id] = 1; g.story.streetRep = (g.story.streetRep ?? 10) + 2; }
           if (place === 1 && this.levels.race < 9) this.levels.race++;
-          g.ui.banner(place === 1 ? 'KAZANDIN!' : `${place}. OLDUN`, place === 1 ? '#7bd389' : '#e7c77a', prize ? `+$${prize}` : 'Bir dahaki sefere');
+          g.ui.banner(place === 1 ? 'KAZANDIN!' : `${place}. OLDUN`, place === 1 ? '#7bd389' : '#e7c77a', prize ? `+${g.cur}${prize.toLocaleString('tr-TR')}` : 'Bir dahaki sefere');
           if (place === 1 && R.id === 'oak_sanayi' && !this.done.oakRace) { this.done.oakRace = 1; (g.story.memories ||= []).push('🏁 Oakridge sanayi gece yarışı kupası'); }
           this.cancel();
         }

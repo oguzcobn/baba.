@@ -29,7 +29,7 @@ export class TouchControls {
         <b data-k="j" class="sm gold" id="tc-j">İŞ</b>
       </div>
       <div class="tc-home-r"><b data-k="e" class="xl gold">E</b><b data-k="b" class="mid">DİZAYN</b><b data-k="r" class="mid">DÖNDÜR</b><b data-k="x" class="sm">SAT</b></div>
-      <div class="tc-top"><b data-k="p" class="sm" id="tc-p">📸</b><b data-k="m" class="sm">♪</b><b data-k="escape" class="sm">❚❚</b></div>`;
+      <div class="tc-top"><b data-k="t" class="sm" id="tc-phone">📱</b><b data-k="p" class="sm" id="tc-p">📸</b><b data-k="m" class="sm">♪</b><b data-k="escape" class="sm">❚❚</b></div>`;
     // butonlar
     root.querySelectorAll('b[data-k]').forEach(b => {
       const k = b.dataset.k; const down = (e) => { e.preventDefault(); e.stopPropagation(); b.classList.add('on'); key(k, 'keydown'); if (k === 'q') T.fire = true; };

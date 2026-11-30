@@ -154,6 +154,6 @@ export const chapter4 = {
   async onComplete(R, G) {
     const dark = G.story.choices.vinceFate === 'executed';
     await G.ui.chapterCard(4, 'Tamamlandı', dark ? 'Jack kazandı ama içinde bir şey karardı. Son yıl, sessizliği seçti.' : 'Sirenler uzaklaştı. Jack ilk kez Boston\'da huzurlu bir sabah gördü.');
-    G.story.chapter = 5; G.save({ chapter: 5, mission: 0 }); R.cleanup([]); G.startChapter?.(5, 0);
+    G.story.chapter = 5; G.save({ chapter: 5, mission: 0 }); R.cleanup([]); G.queueChapter?.(5);
   },
 };
