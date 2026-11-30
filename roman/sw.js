@@ -1,5 +1,5 @@
-const version='baba-roman-kiyi-v7',root=new URL('./',self.location).href;
-const files=['','index.html','kitaplik.html','oku.html','catalog.css','catalog.js?v=7','book.js','book-id.js','edition-reader.js?v=7','editions.js','editions.css',...Array.from({length:80},(_,i)=>'stills/'+String(i+1).padStart(2,'0')+'.jpg')];
+const version='baba-roman-kiyi-v8',root=new URL('./',self.location).href;
+const files=['','index.html','kitaplik.html','oku.html','catalog.css','projection.css','projection.js','catalog.js?v=8','film/cover.webp','book.js?v=8','book-id.js','edition-reader.js?v=7','editions.js?v=8','editions.css',...Array.from({length:100},(_,i)=>'film/'+String(i+1).padStart(3,'0')+'.webp')];
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(files.map(f=>new Request(root+f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('baba-roman-')&&k!==version).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

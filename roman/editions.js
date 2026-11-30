@@ -17,7 +17,7 @@ function applyEdition(b){
  document.body.dataset.layout=layout;
  ['paper','ink','accent'].forEach((key,i)=>document.body.style.setProperty('--'+key,/^#[0-9a-f]{6}$/i.test(design[key])?design[key]:palettes[layout][i]));
  albumEl('route').textContent=design.subtitle||(coast?'Antalya’dan San Francisco’ya · Berk’in fotoğraf günlüğü':'');
- subjects=coast&&b.pages.length===80?coastSubjects.map(([name,idx,frames])=>({name,bio:b.people[idx]||name,frames:frames.map(n=>n-1)})):b.people.map(bio=>{
+ subjects=coast&&b.pages.length>=80?coastSubjects.map(([name,idx,frames])=>({name,bio:b.people[idx]||name,frames:frames.map(n=>n-1)})):b.people.map(bio=>{
  const name=bio.split(/ — | · |\(/)[0].trim(),key=name.split(' ')[0].toLocaleLowerCase('tr');
  return {name,bio,frames:b.pages.flatMap((p,i)=>p.img&&(p.body+' '+(p.alt||'')).toLocaleLowerCase('tr').includes(key)?[i]:[])}
  }).filter(s=>s.frames.length);
