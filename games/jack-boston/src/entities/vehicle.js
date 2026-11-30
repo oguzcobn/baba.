@@ -3,16 +3,23 @@ import * as THREE from 'three';
 import * as T from '../engine/textures.js';
 import { axes } from '../physics/collide.js';
 
+// Şekil parametreleri: bh gövde yüksekliği, cl kabin boyu (oran), cz kabin kayması, ch kabin yüksekliği, tx/tz kabin daralması, wr teker yarıçapı, bed kasa, spoiler, rack, box (kamyonet kasası)
 export const KINDS = {
-  sedan: { w: 1.9, l: 4.6, mass: 1300, maxV: 31, acc: 8.5, grip: 8.5, name: '1988 Oakridge Sedan' },
-  hatch: { w: 1.75, l: 3.9, mass: 1050, maxV: 29, acc: 9, grip: 9, name: 'Şehir Hatch' },
-  coupe: { w: 1.85, l: 4.3, mass: 1200, maxV: 36, acc: 11, grip: 9.5, name: 'Coupe' },
-  pickup: { w: 2.0, l: 5.1, mass: 1800, maxV: 28, acc: 7.5, grip: 8, name: 'Pikap' },
-  police: { w: 1.95, l: 4.8, mass: 1500, maxV: 38, acc: 12, grip: 10, name: 'Polis Aracı' },
-  taxi: { w: 1.9, l: 4.7, mass: 1350, maxV: 31, acc: 9, grip: 8.5, name: 'Taksi' },
-  ambulance: { w: 2.1, l: 5.6, mass: 2400, maxV: 30, acc: 8, grip: 8, name: 'Ambulans' },
-  suv: { w: 2.05, l: 5.0, mass: 2000, maxV: 30, acc: 8, grip: 8.5, name: 'Kamp SUV' },
-  muscle: { w: 1.95, l: 4.8, mass: 1500, maxV: 40, acc: 12, grip: 8, name: 'Klasik Muscle' },
+  sedan: { w: 1.9, l: 4.6, mass: 1300, maxV: 31, acc: 8.5, grip: 8.5, name: '1988 Oakridge Sedan', eng: 'i4' },
+  hatch: { w: 1.75, l: 3.9, mass: 1050, maxV: 29, acc: 9, grip: 9, name: 'Şehir Hatch', eng: 'i4s', cl: 0.56, cz: -0.1, tz: 0.8 },
+  coupe: { w: 1.85, l: 4.3, mass: 1200, maxV: 36, acc: 11, grip: 9.5, name: 'Coupe', eng: 'v6', cl: 0.42, cz: -0.08, ch: 0.52, bh: 0.64 },
+  pickup: { w: 2.0, l: 5.1, mass: 1800, maxV: 28, acc: 7.5, grip: 8, name: 'Pikap', eng: 'diesel', bed: true, wr: 0.4 },
+  police: { w: 1.95, l: 4.8, mass: 1500, maxV: 38, acc: 12, grip: 10, name: 'Polis Aracı', eng: 'v8' },
+  taxi: { w: 1.9, l: 4.7, mass: 1350, maxV: 31, acc: 9, grip: 8.5, name: 'Taksi', eng: 'i4' },
+  ambulance: { w: 2.1, l: 5.6, mass: 2400, maxV: 30, acc: 8, grip: 8, name: 'Ambulans', eng: 'diesel', cl: 0.82, cz: -0.06, ch: 1.15, tx: 0.98, tz: 0.96, wr: 0.4 },
+  suv: { w: 2.05, l: 5.0, mass: 2000, maxV: 30, acc: 8, grip: 8.5, name: 'Kamp SUV', eng: 'diesel', cl: 0.62, cz: -0.1, ch: 0.78, bh: 0.86, tx: 0.94, tz: 0.86, wr: 0.42, rack: true },
+  muscle: { w: 1.95, l: 4.8, mass: 1500, maxV: 40, acc: 12, grip: 8, name: 'Klasik Muscle', eng: 'v8', cl: 0.4, cz: -0.12, ch: 0.54, bh: 0.7 },
+  sports: { w: 1.95, l: 4.4, mass: 1250, maxV: 44, acc: 14, grip: 11, name: 'Spor Araba', eng: 'v6', cl: 0.36, cz: -0.06, ch: 0.42, bh: 0.55, tz: 0.6, wr: 0.34, spoiler: true },
+  wagon: { w: 1.9, l: 4.9, mass: 1450, maxV: 30, acc: 8, grip: 8.5, name: 'Station Wagon', eng: 'i4', cl: 0.66, cz: -0.12, tz: 0.9, rack: true },
+  classic: { w: 1.75, l: 4.3, mass: 1050, maxV: 27, acc: 7, grip: 8, name: 'Klasik Türk Sedanı', eng: 'i4old', cl: 0.46, cz: 0.0, ch: 0.66, tx: 0.94, tz: 0.82, chrome: true },
+  van: { w: 2.0, l: 5.2, mass: 2100, maxV: 28, acc: 7.5, grip: 8, name: 'Dolmuş Minibüs', eng: 'diesel', cl: 0.86, cz: -0.04, ch: 1.12, tx: 0.98, tz: 0.95, wr: 0.38 },
+  bus: { w: 2.5, l: 10.5, mass: 9000, maxV: 22, acc: 4.5, grip: 7, name: 'Belediye Otobüsü', eng: 'bus', cl: 0.94, cz: 0.0, ch: 1.6, bh: 0.9, tx: 0.99, tz: 0.99, wr: 0.5 },
+  truck: { w: 2.2, l: 6.2, mass: 3500, maxV: 25, acc: 5.5, grip: 7.5, name: 'Kamyonet', eng: 'diesel', cl: 0.26, cz: 0.3, ch: 0.95, tx: 0.97, tz: 0.9, wr: 0.44, box: true },
 };
 export const CAR_COLORS = ['#27355B', '#8e2f2f', '#d9d4c7', '#2f5a4a', '#c9a646', '#5b6770', '#7a4a6b', '#3d6a8a', '#b86a3a', '#1f1f22', '#a8b8b0', '#6b2b2b'];
 
@@ -46,9 +53,9 @@ export class Vehicle {
   build() {
     const K = this.K, W = K.w, L = K.l;
     const g = new THREE.Group(); this.mesh = g; this.body = new THREE.Group(); g.add(this.body);
-    const isPickup = this.kind === 'pickup';
+    const isPickup = !!K.bed; const BH = K.bh || 0.72, WR = K.wr || 0.36, lift = WR - 0.36;
     // alt gövde (göçük için bölümlü)
-    const bodyGeo = new THREE.BoxGeometry(W, 0.72, L, 4, 2, 10);
+    const bodyGeo = new THREE.BoxGeometry(W, BH, L, 4, 2, 10);
     const cols = new Float32Array(bodyGeo.attributes.position.count * 3).fill(1); bodyGeo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
     // burun/kuyruk yuvarlatma
     const p = bodyGeo.attributes.position;
@@ -56,44 +63,48 @@ export class Vehicle {
     bodyGeo.computeVertexNormals();
     this.bodyGeo = bodyGeo; this.bodyOrig = Float32Array.from(p.array);
     this.mats = bodyMaterials(this.color, this.kind);
-    const body = new THREE.Mesh(bodyGeo, this.mats); body.position.y = 0.62; body.castShadow = true; this.body.add(body); this.bodyMesh = body;
+    const body = new THREE.Mesh(bodyGeo, this.mats); body.position.y = 0.26 + BH / 2 + lift; body.castShadow = true; this.body.add(body); this.bodyMesh = body; const topY = 0.26 + BH + lift;
     // kabin
-    const cl = isPickup ? L * 0.36 : L * 0.5, cz = isPickup ? L * 0.08 : -L * 0.04;
-    const cabGeo = new THREE.BoxGeometry(W * 0.9, 0.62, cl, 2, 1, 3);
-    const cp = cabGeo.attributes.position;
-    for (let i = 0; i < cp.count; i++) if (cp.getY(i) > 0) { cp.setX(i, cp.getX(i) * 0.86); cp.setZ(i, cp.getZ(i) * 0.72 + (cp.getZ(i) > 0 ? -0.05 : 0)); }
+    const cl = isPickup ? L * 0.36 : L * (K.cl || 0.5), cz = isPickup ? L * 0.08 : L * (K.cz ?? -0.04), CH = K.ch || 0.62;
+    const cabGeo = new THREE.BoxGeometry(W * 0.9, CH, cl, 2, 1, 3);
+    const cp = cabGeo.attributes.position; const TX = K.tx || 0.86, TZ = K.tz || 0.72;
+    for (let i = 0; i < cp.count; i++) if (cp.getY(i) > 0) { cp.setX(i, cp.getX(i) * TX); cp.setZ(i, cp.getZ(i) * TZ + (cp.getZ(i) > 0 ? -0.05 : 0)); }
     cabGeo.computeVertexNormals();
     const cc = new Float32Array(cp.count * 3).fill(1); cabGeo.setAttribute('color', new THREE.BufferAttribute(cc, 3));
     this.cabGeo = cabGeo; this.cabOrig = Float32Array.from(cp.array);
     const glass = new THREE.MeshPhongMaterial({ map: T.glassTex(), shininess: 120, specular: 0xaaaaaa, vertexColors: true });
     this.glassMat = glass;
     const roof = this.mats[2];
-    const cab = new THREE.Mesh(cabGeo, [glass, glass, roof, glass, glass, glass]); cab.position.set(0, 1.29, cz); cab.castShadow = true; this.body.add(cab); this.cabMesh = cab;
-    if (isPickup) { const bed = new THREE.Mesh(new THREE.BoxGeometry(W * 0.92, 0.1, L * 0.38), new THREE.MeshLambertMaterial({ color: 0x2a2a2a })); bed.position.set(0, 0.99, -L * 0.28); this.body.add(bed); }
+    const cab = new THREE.Mesh(cabGeo, [glass, glass, roof, glass, glass, glass]); cab.position.set(0, topY + CH / 2 - 0.02, cz); cab.castShadow = true; this.body.add(cab); this.cabMesh = cab;
+    if (isPickup) { const bed = new THREE.Mesh(new THREE.BoxGeometry(W * 0.92, 0.1, L * 0.38), new THREE.MeshLambertMaterial({ color: 0x2a2a2a })); bed.position.set(0, topY + 0.01, -L * 0.28); this.body.add(bed); }
+    if (K.box) { const bx = new THREE.Mesh(new THREE.BoxGeometry(W * 0.98, 1.7, L * 0.62), [new THREE.MeshLambertMaterial({ map: T.sidingTex('#d8d8d0', 1, false) }), new THREE.MeshLambertMaterial({ map: T.sidingTex('#d8d8d0', 1, false) }), new THREE.MeshLambertMaterial({ color: 0xcfcfc8 }), new THREE.MeshLambertMaterial({ color: 0x222222 }), new THREE.MeshLambertMaterial({ color: 0xbdbdb5 }), new THREE.MeshLambertMaterial({ color: 0x9a9a92 })]); bx.position.set(0, topY + 0.85, -L * 0.17); bx.castShadow = true; this.body.add(bx); }
+    if (K.spoiler) { const sm = new THREE.MeshPhongMaterial({ color: new THREE.Color(this.color).multiplyScalar(0.7), shininess: 60 }); const sp = new THREE.Mesh(new THREE.BoxGeometry(W * 0.9, 0.06, 0.32), sm); sp.position.set(0, topY + 0.32, -L / 2 + 0.25); this.body.add(sp); for (const sx of [-1, 1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.3, 0.1), sm); st.position.set(sx * W * 0.32, topY + 0.16, -L / 2 + 0.25); this.body.add(st); } }
+    if (K.rack) { const rm = new THREE.MeshLambertMaterial({ color: 0x1a1a1a }); for (const sx of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, cl * TZ * 0.9), rm); r.position.set(sx * W * 0.34, topY + CH + 0.04, cz); this.body.add(r); } }
+    if (this.kind === 'bus') { const bt = new THREE.Mesh(new THREE.PlaneGeometry(L * 0.8, 0.3), new THREE.MeshBasicMaterial({ color: 0xf0c040 })); bt.rotation.y = Math.PI / 2; bt.position.set(W / 2 + 0.01, topY + CH * 0.85, 0); this.body.add(bt); }
     // tamponlar
-    const bm = new THREE.MeshPhongMaterial({ color: this.kind === 'muscle' || this.kind === 'sedan' ? 0xcfcfcf : 0x2a2a2a, shininess: 90, specular: 0x999999 });
+    const bm = new THREE.MeshPhongMaterial({ color: K.chrome || this.kind === 'muscle' || this.kind === 'sedan' ? 0xcfcfcf : 0x2a2a2a, shininess: 90, specular: 0x999999 });
     this.bumpers = {};
-    for (const s of [1, -1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(W * 1.02, 0.22, 0.22), bm); b.position.set(0, 0.42, s * (L / 2 + 0.06)); b.castShadow = true; this.body.add(b); this.bumpers[s > 0 ? 'front' : 'rear'] = b; }
+    for (const s of [1, -1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(W * 1.02, 0.22, 0.22), bm); b.position.set(0, 0.42 + lift, s * (L / 2 + 0.06)); b.castShadow = true; this.body.add(b); this.bumpers[s > 0 ? 'front' : 'rear'] = b; }
     // farlar / stoplar
     this.headMat = new THREE.MeshBasicMaterial({ color: 0xfff4d0 });
     this.tailMat = new THREE.MeshBasicMaterial({ color: 0x8a1010 });
     this.lights = { fl: null, fr: null, rl: null, rr: null };
     const hlG = new THREE.BoxGeometry(0.36, 0.16, 0.06);
     for (const sx of [1, -1]) {
-      const h = new THREE.Mesh(hlG, this.headMat.clone()); h.position.set(sx * W * 0.33, 0.72, L / 2 + 0.01); this.body.add(h); this.lights[sx > 0 ? 'fl' : 'fr'] = h;
-      const t = new THREE.Mesh(hlG, this.tailMat.clone()); t.position.set(sx * W * 0.35, 0.74, -L / 2 - 0.01); this.body.add(t); this.lights[sx > 0 ? 'rl' : 'rr'] = t;
+      const h = new THREE.Mesh(hlG, this.headMat.clone()); h.position.set(sx * W * 0.33, topY - 0.25, L / 2 + 0.01); this.body.add(h); this.lights[sx > 0 ? 'fl' : 'fr'] = h;
+      const t = new THREE.Mesh(hlG, this.tailMat.clone()); t.position.set(sx * W * 0.35, topY - 0.23, -L / 2 - 0.01); this.body.add(t); this.lights[sx > 0 ? 'rl' : 'rr'] = t;
     }
     // tekerlekler
     this.wheels = [];
-    const wg = new THREE.CylinderGeometry(0.36, 0.36, 0.26, 14); wg.rotateZ(Math.PI / 2);
+    const wg = new THREE.CylinderGeometry(WR, WR, this.kind === 'bus' ? 0.34 : 0.26, 14); wg.rotateZ(Math.PI / 2);
     const tm = [new THREE.MeshLambertMaterial({ map: T.tireTex() }), new THREE.MeshLambertMaterial({ map: T.rimTex() }), new THREE.MeshLambertMaterial({ map: T.rimTex() })];
     for (const [sx, sz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
-      const piv = new THREE.Group(); piv.position.set(sx * (W / 2 - 0.08), 0.36, sz * (L / 2 - 0.85)); const wm = new THREE.Mesh(wg, tm); wm.castShadow = true; piv.add(wm); g.add(piv);
+      const piv = new THREE.Group(); piv.position.set(sx * (W / 2 - 0.08), WR, sz * (L / 2 - (this.kind === 'bus' ? 2.0 : 0.85))); const wm = new THREE.Mesh(wg, tm); wm.castShadow = true; piv.add(wm); g.add(piv);
       this.wheels.push({ piv, wm, front: sz > 0, sx, sz });
     }
     // polis tepe lambası
     if (this.isEmergency) {
-      const bar = new THREE.Group(); bar.position.set(0, 1.64, cz);
+      const bar = new THREE.Group(); bar.position.set(0, topY + CH + 0.06, cz);
       this.sirenR = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.16, 0.3), new THREE.MeshBasicMaterial({ color: 0x550000 }));
       this.sirenB = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.16, 0.3), new THREE.MeshBasicMaterial({ color: 0x000055 }));
       this.sirenR.position.x = 0.32; this.sirenB.position.x = -0.32; bar.add(this.sirenR, this.sirenB); this.body.add(bar);
@@ -211,8 +222,8 @@ export class Vehicle {
     this.hp = Math.max(0, this.hp - dmg); this.dmg[region] = Math.min(1, this.dmg[region] + dmg / 60);
     // göçük: gövde köşelerini içeri it
     const sev = Math.min(0.45, dv * 0.03 + dmg * 0.008);
-    this.dent(this.bodyGeo, this.bodyOrig, lx, 0.0, lz, sev, 1.1, 0.62);
-    this.dent(this.cabGeo, this.cabOrig, lx, 0, lz - (this.cabMesh.position.z), sev * 0.6, 0.9, 1.29);
+    this.dent(this.bodyGeo, this.bodyOrig, lx, 0.0, lz, sev, 1.1, this.bodyMesh.position.y);
+    this.dent(this.cabGeo, this.cabOrig, lx, 0, lz - (this.cabMesh.position.z), sev * 0.6, 0.9, this.cabMesh.position.y);
     // farlar / stoplar kırılsın
     const lt = region === 'front' ? ['fl', 'fr'] : region === 'rear' ? ['rl', 'rr'] : [];
     for (const k of lt) { const L = this.lights[k]; if (L.visible && (this.dmg[region] > 0.35 || dv > 9) && (Math.random() < 0.6 || Math.abs((k.endsWith('l') ? 1 : -1) * this.hx * 0.35 - lx) < 0.6)) { L.visible = false; env.fx.sparks(this.x + Math.sin(this.a) * this.hz * (region === 'front' ? 1 : -1), 0.7, this.z + Math.cos(this.a) * this.hz * (region === 'front' ? 1 : -1), 6, 0, 0, [0.9, 0.95, 1]); env.audio?.glass(); } }

@@ -59,12 +59,12 @@ export class UI {
     const stars = G.police.stars; let starHtml = ''; for (let i = 0; i < 5; i++) starHtml += `<span class="star ${i < stars ? 'on' : ''} ${G.police.flash > 0 && i < stars ? 'blink' : ''}">★</span>`;
     const W = G.WEAPONS[p.weapon]; const ammo = W.ammoKey ? G.ammo[W.ammoKey] : '';
     const car = G.playerCar;
-    this.hud.innerHTML = `
+    const __h = `
       <div class="row top"><span class="clock">${DAYS[this.day]} ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}</span><span class="money">${G.cur}${G.money.toLocaleString('tr-TR')}</span></div>
       <div class="row stars">${starHtml}</div>
       <div class="row"><div class="bar hp"><i style="width:${Math.max(0, p.hp)}%"></i></div></div>
       <div class="row weap"><span class="wicon">${W.icon}</span><span>${W.name}</span>${ammo !== '' ? `<b>${ammo}</b>` : ''}</div>
-      ${car ? `<div class="row carhp"><span>🚗</span><div class="bar car"><i style="width:${car.hp}%;background:${car.hp > 60 ? '#7bd389' : car.hp > 30 ? '#f0c04a' : '#e2574c'}"></i></div><span class="kmh">${Math.round(Math.abs(car.fwdSpeed) * 3.6)} km/s</span></div>` : ''}`;
+      ${car ? `<div class="row carhp"><span>🚗</span><div class="bar car"><i style="width:${car.hp}%;background:${car.hp > 60 ? '#7bd389' : car.hp > 30 ? '#f0c04a' : '#e2574c'}"></i></div><span class="kmh">${Math.round(Math.abs(car.fwdSpeed) * 3.6)} km/s</span></div>` : ''}`; if (__h !== this._hh) { this._hh = __h; this.hud.innerHTML = __h; }
     this.drawMinimap(); this.updateBubbles();
     // bildirimler
     for (const t of this.toasts) { t.t -= dt; if (t.t < 0 && !t.gone) { t.gone = true; t.el.classList.add('out'); setTimeout(() => t.el.remove(), 400); } }
@@ -218,7 +218,9 @@ export class UI {
   }
   pause() {
     const G = this.game; if (this.cineActive) return; G.paused = true; const m = $('#pausebox'); m.classList.add('show');
-    m.innerHTML = `<h2>DURAKLATILDI</h2><button id="resume">Devam</button><button id="ctrls">Kontroller</button><button id="tomenu">Ana Menü</button>`;
+    const opts = [['auto', 'Otomatik'], ['high', 'Yüksek'], ['medium', 'Orta'], ['low', 'Düşük'], ['verylow', 'Çok Düşük']];
+    m.innerHTML = `<h2>DURAKLATILDI</h2><button id="resume">Devam</button><div class="qrow"><div class="qlab">GRAFİK ${G.qualityPref === 'auto' ? '· şu an: ' + ({ high: 'Yüksek', medium: 'Orta', low: 'Düşük', verylow: 'Çok Düşük' })[G.quality] : ''}${G.fps ? ' · ' + Math.round(G.fps) + ' FPS' : ''}</div>${opts.map(([k, n]) => `<button class="q ${G.qualityPref === k ? 'on' : ''}" data-q="${k}">${n}</button>`).join('')}<div class="qgpu">Ekran kartı: ${(G.gpuName || '?').replace(/</g, '')}${G.softGPU ? '<br><b style="color:#ff8a7a">Donanım hızlandırma kapalı — tarayıcı ayarlarından açın</b>' : ''}</div></div><button id="ctrls">Kontroller</button><button id="tomenu">Ana Menü</button>`;
+    m.querySelectorAll('button.q').forEach(b => b.onclick = () => { G.setQualityPref(b.dataset.q); m.querySelectorAll('button.q').forEach(x => x.classList.toggle('on', x === b)); });
     $('#resume').onclick = () => { m.classList.remove('show'); G.paused = false; G.clock.getDelta(); };
     $('#ctrls').onclick = () => this.controls(m);
     $('#tomenu').onclick = () => location.reload();

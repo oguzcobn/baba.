@@ -1,4 +1,14 @@
 // WebAudio ile sentezlenen sesler: motor, siren, çarpma, silah, yumruk, cam, yağmur ve huzurlu lo-fi radyo
+const G5 = [0.16, 0.32, 0.5, 0.72, 1.1], G4 = [0.22, 0.45, 0.7, 1.1];
+const ENG = {
+  i4: { cyl: 4, idle: 850, red: 6300, h1: 0.9, sub: 0.3, saw: 0.22, nz: 0.35, lp: 520, lpR: 1700, peak: 170, pg: 5, vol: 1, pop: 0.3, crackle: 0.4, gears: G5 },
+  i4s: { cyl: 4, idle: 950, red: 7000, h1: 0.8, sub: 0.18, saw: 0.32, nz: 0.4, lp: 700, lpR: 2200, peak: 210, pg: 4, vol: 0.9, pop: 0.5, crackle: 0.8, gears: G5 },
+  i4old: { cyl: 4, idle: 780, red: 5200, h1: 0.8, sub: 0.32, saw: 0.3, nz: 0.6, lp: 450, lpR: 1300, peak: 150, pg: 6, vol: 1.05, pop: 0.6, crackle: 1.2, gears: G4 },
+  v6: { cyl: 6, idle: 800, red: 7200, h1: 0.9, sub: 0.38, saw: 0.35, nz: 0.35, lp: 600, lpR: 2300, peak: 140, pg: 6, vol: 1.05, pop: 0.6, crackle: 1, gears: G5 },
+  v8: { cyl: 8, idle: 680, red: 6000, h1: 1, sub: 0.65, saw: 0.3, nz: 0.4, lp: 420, lpR: 1600, peak: 105, pg: 8, vol: 1.2, pop: 0.8, crackle: 2, lope: true, gears: G4 },
+  diesel: { cyl: 4, idle: 720, red: 4300, h1: 0.7, sub: 0.5, saw: 0.18, nz: 0.75, lp: 380, lpR: 1000, peak: 120, pg: 5, vol: 1.05, pop: 0.1, crackle: 0, gears: G5 },
+  bus: { cyl: 6, idle: 560, red: 2600, h1: 0.7, sub: 0.75, saw: 0.15, nz: 0.7, lp: 300, lpR: 700, peak: 90, pg: 7, vol: 1.2, pop: 0, crackle: 0, gears: G4 },
+};
 export class Audio {
   constructor() { this.ctx = null; this.enabled = true; this.listener = { x: 0, z: 0 }; this.musicOn = true; }
   init() {
@@ -10,10 +20,8 @@ export class Audio {
     this.musicBus = ctx.createGain(); this.musicBus.gain.value = 0.22; this.musicBus.connect(this.master);
     // gürültü tamponu
     const len = ctx.sampleRate * 2; this.noise = ctx.createBuffer(1, len, ctx.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    // motor
-    this.eng = { o1: ctx.createOscillator(), o2: ctx.createOscillator(), f: ctx.createBiquadFilter(), g: ctx.createGain() };
-    this.eng.o1.type = 'sawtooth'; this.eng.o2.type = 'square'; this.eng.f.type = 'lowpass'; this.eng.f.frequency.value = 500; this.eng.g.gain.value = 0;
-    this.eng.o1.connect(this.eng.f); this.eng.o2.connect(this.eng.f); this.eng.f.connect(this.eng.g); this.eng.g.connect(this.sfx); this.eng.o1.start(); this.eng.o2.start();
+    // motor (oyuncu + yakındaki trafik)
+    this.engP = this.makeEngine(this.sfx); this.engT = this.makeEngine(this.sfx); this.eState = { rpm: 0.1, gear: 1, load: 0, dip: 0 };
     // lastik sesi
     this.skidSrc = ctx.createBufferSource(); this.skidSrc.buffer = this.noise; this.skidSrc.loop = true; this.skidF = ctx.createBiquadFilter(); this.skidF.type = 'bandpass'; this.skidF.frequency.value = 1800; this.skidF.Q.value = 3; this.skidG = ctx.createGain(); this.skidG.gain.value = 0;
     this.skidSrc.connect(this.skidF); this.skidF.connect(this.skidG); this.skidG.connect(this.sfx); this.skidSrc.start();
@@ -73,10 +81,56 @@ export class Audio {
   horn() { this.tone({ f0: 420, f1: 400, dur: 0.35, type: 'square', gain: 0.12 }); this.tone({ f0: 520, f1: 500, dur: 0.35, type: 'square', gain: 0.1 }); }
   door() { this.tone({ f0: 180, f1: 90, dur: 0.12, gain: 0.3 }); this.burst({ dur: 0.08, freq: 1500, gain: 0.15 }); }
   phone() { for (let i = 0; i < 3; i++) setTimeout(() => { this.tone({ f0: 1400, f1: 1400, dur: 0.12, type: 'sine', gain: 0.12 }); setTimeout(() => this.tone({ f0: 1750, f1: 1750, dur: 0.12, type: 'sine', gain: 0.12 }), 130); }, i * 600); }
-  setEngine(on, rpm, load) {
-    if (!this.ctx) return; const t = this.ctx.currentTime;
-    const f = 34 + rpm * 70; this.eng.o1.frequency.setTargetAtTime(f, t, 0.05); this.eng.o2.frequency.setTargetAtTime(f * 0.5, t, 0.05);
-    this.eng.f.frequency.setTargetAtTime(300 + rpm * 900 + load * 400, t, 0.05); this.eng.g.gain.setTargetAtTime(on ? 0.05 + load * 0.05 : 0, t, 0.08);
+  setEngine(on) { if (!on && this.ctx) { for (const e of [this.engP]) { const t = this.ctx.currentTime; e.out.gain.setTargetAtTime(0, t, 0.08); e.tg.gain.setTargetAtTime(0, t, 0.1); e.wg.gain.setTargetAtTime(0, t, 0.1); } } }
+  makeEngine(dest) {
+    const c = this.ctx; const wave = (h) => { const re = new Float32Array(h.length + 1), im = new Float32Array(h.length + 1); h.forEach((a, i) => im[i + 1] = a); return c.createPeriodicWave(re, im); };
+    const curve = (k) => { const n = 1024, a = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; a[i] = Math.tanh(k * x) / Math.tanh(k); } return a; };
+    const o1 = c.createOscillator(); o1.setPeriodicWave(wave([1, 0.75, 0.55, 0.4, 0.3, 0.2, 0.14, 0.09, 0.06, 0.04]));
+    const o2 = c.createOscillator(); o2.type = 'sine'; const o3 = c.createOscillator(); o3.type = 'sawtooth'; o3.detune.value = 14;
+    const nz = c.createBufferSource(); nz.buffer = this.noise; nz.loop = true; const nf = c.createBiquadFilter(); nf.type = 'bandpass'; nf.Q.value = 0.8;
+    const am = c.createGain(); am.gain.value = 0.5; const amO = c.createOscillator(); amO.type = 'square'; const amG = c.createGain(); amG.gain.value = 0.5; amO.connect(amG); amG.connect(am.gain); nz.connect(nf); nf.connect(am);
+    const g1 = c.createGain(), g2 = c.createGain(), g3 = c.createGain(), gn = c.createGain(); o1.connect(g1); o2.connect(g2); o3.connect(g3); am.connect(gn);
+    const mix = c.createGain(); mix.gain.value = 0.6; for (const g of [g1, g2, g3, gn]) g.connect(mix);
+    const sh = c.createWaveShaper(); sh.curve = curve(2.2); sh.oversample = '2x'; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.8;
+    const pk = c.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = 150; pk.Q.value = 1.1; pk.gain.value = 6; const out = c.createGain(); out.gain.value = 0;
+    mix.connect(sh); sh.connect(lp); lp.connect(pk); pk.connect(out); out.connect(dest);
+    const tz = c.createBufferSource(); tz.buffer = this.noise; tz.loop = true; const tf = c.createBiquadFilter(); tf.type = 'lowpass'; tf.frequency.value = 380; const tg = c.createGain(); tg.gain.value = 0; tz.connect(tf); tf.connect(tg); tg.connect(dest);
+    const wz = c.createBufferSource(); wz.buffer = this.noise; wz.loop = true; wz.playbackRate.value = 0.7; const wf = c.createBiquadFilter(); wf.type = 'highpass'; wf.frequency.value = 1100; const wg = c.createGain(); wg.gain.value = 0; wz.connect(wf); wf.connect(wg); wg.connect(dest);
+    for (const n of [o1, o2, o3, nz, amO, tz, wz]) n.start();
+    return { o1, o2, o3, amO, nf, g1, g2, g3, gn, lp, pk, out, tg, tf, wg, prof: null };
+  }
+  applyProfile(e, P) { if (e.prof === P) return; e.prof = P; const t = this.ctx.currentTime; e.g1.gain.setValueAtTime(P.h1, t); e.g2.gain.setValueAtTime(P.sub, t); e.g3.gain.setValueAtTime(P.saw, t); e.gn.gain.setValueAtTime(P.nz, t); e.pk.frequency.setValueAtTime(P.peak, t); e.pk.gain.setValueAtTime(P.pg, t); }
+  voice(e, P, rpmN, load, gain, dop = 1) {
+    const t = this.ctx.currentTime, rpm = P.idle + (P.red - P.idle) * rpmN; let f = rpm / 60 * P.cyl / 2 * dop;
+    if (P.lope && rpmN < 0.25) f *= 1 + (Math.random() - 0.5) * 0.06;
+    e.o1.frequency.setTargetAtTime(f, t, 0.03); e.o2.frequency.setTargetAtTime(f / 2, t, 0.03); e.o3.frequency.setTargetAtTime(f, t, 0.03); e.amO.frequency.setTargetAtTime(f, t, 0.03);
+    e.nf.frequency.setTargetAtTime(Math.min(4000, f * 2.6 + 200), t, 0.05); e.lp.frequency.setTargetAtTime(P.lp + rpmN * P.lpR + load * 900, t, 0.05);
+    e.out.gain.setTargetAtTime(gain, t, 0.05);
+  }
+  // st: { on, speed, maxV, throttle, brake, kind, surface, dt }
+  engineUpdate(st) {
+    if (!this.ctx) return; const P = ENG[st.kind] || ENG.i4, e = this.engP, S = this.eState, t = this.ctx.currentTime; this.applyProfile(e, P);
+    if (!st.on) { e.out.gain.setTargetAtTime(0, t, 0.1); S.rpm = 0.1; return; }
+    const sf = Math.min(1.05, Math.abs(st.speed) / st.maxV), B = P.gears; let gear = 1; while (gear < B.length && sf > B[gear - 1]) gear++;
+    if (gear > S.gear && S.load > 0.3) { S.dip = 0.12; if (Math.random() < P.pop) this.burst({ dur: 0.05, freq: 900, q: 1.5, type: 'bandpass', gain: 0.12 }); }
+    S.gear = gear; const lo = gear > 1 ? B[gear - 2] : 0, hi = B[gear - 1];
+    let target = gear === 1 && sf < 0.05 ? 0.04 + st.throttle * 0.42 : 0.28 + 0.66 * Math.min(1, (sf - lo) / (hi - lo));
+    if (st.reverse) target = Math.min(0.55, 0.08 + sf * 3);
+    if (st.slip) target = Math.min(1, target + 0.25);
+    S.rpm += (target - S.rpm) * Math.min(1, st.dt * (target > S.rpm ? 7 : 4.5)); S.load += ((st.throttle ? 1 : 0) - S.load) * Math.min(1, st.dt * 6);
+    if (!st.throttle && S.rpm > 0.68 && Math.random() < st.dt * P.crackle) this.burst({ dur: 0.04, freq: 1400, q: 2, type: 'bandpass', gain: 0.06 });
+    S.dip = Math.max(0, S.dip - st.dt); const dipK = S.dip > 0 ? 0.45 : 1;
+    this.voice(e, P, Math.max(0, S.rpm), S.load, (0.05 + 0.055 * S.load + 0.02 * S.rpm) * P.vol * dipK);
+    const rough = st.surface === 'grass' || st.surface === 'sand' || st.surface === 'dirt' ? 1.8 : 1; const sp = Math.abs(st.speed);
+    e.tg.gain.setTargetAtTime(Math.min(1, sp / 28) * 0.05 * rough, t, 0.1); e.tf.frequency.setTargetAtTime(220 + sp * 14 * rough, t, 0.1); e.wg.gain.setTargetAtTime(Math.min(0.06, (sp / 40) ** 2 * 0.06), t, 0.15);
+  }
+  // en yakındaki trafik aracı: mesafe zayıflaması + basit Doppler
+  trafficUpdate(car, dist, vr) {
+    if (!this.ctx) return; const e = this.engT, t = this.ctx.currentTime;
+    if (!car) { e.out.gain.setTargetAtTime(0, t, 0.2); e.tg.gain.setTargetAtTime(0, t, 0.2); return; }
+    const P = ENG[car.K.eng] || ENG.i4; this.applyProfile(e, P); const sf = Math.min(1, Math.abs(car.speed || 0) / car.K.maxV); const B = P.gears; let g = 1; while (g < B.length && sf > B[g - 1]) g++;
+    const lo = g > 1 ? B[g - 2] : 0, rpmN = 0.25 + 0.6 * Math.min(1, (sf - lo) / (B[g - 1] - lo)); const att = Math.max(0, 1 - dist / 38) ** 1.6; const dop = Math.max(0.8, Math.min(1.25, 1 + vr / 90));
+    this.voice(e, P, rpmN, 0.5, (0.045 + 0.03 * rpmN) * P.vol * att, dop); e.tg.gain.setTargetAtTime(sf * 0.05 * att, t, 0.1); e.wg.gain.setTargetAtTime(0, t, 0.1);
   }
   setSkid(v) { if (this.ctx) this.skidG.gain.setTargetAtTime(v * 0.18, this.ctx.currentTime, 0.04); }
   setSiren(v) { if (this.ctx) this.sir.g.gain.setTargetAtTime(v * 0.08, this.ctx.currentTime, 0.1); }

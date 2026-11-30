@@ -49,8 +49,8 @@ export class Population {
       const x = a.x + ln.d.x * t + ln.rt.x * LANE, z = a.z + ln.d.z * t + ln.rt.z * LANE; const d = Math.hypot(x - px, z - pz);
       if (d < minD || d > maxD) continue;
       if (this.game.vehicles.some(v => Math.hypot(v.x - x, v.z - z) < 9)) continue;
-      const kind = opts.kind || (Math.random() < 0.1 ? 'taxi' : Math.random() < 0.15 ? 'pickup' : Math.random() < 0.3 ? 'hatch' : Math.random() < 0.08 ? 'muscle' : Math.random() < 0.1 ? 'coupe' : 'sedan');
-      const car = this.game.addVehicle({ kind, x, z, a: Math.atan2(ln.d.x, ln.d.z), color: kind === 'taxi' ? '#e8b730' : opts.color });
+      const kind = opts.kind || pickKind(this.game.worldName);
+      const car = this.game.addVehicle({ kind, x, z, a: Math.atan2(ln.d.x, ln.d.z), color: kind === 'taxi' ? '#e8b730' : kind === 'bus' ? '#e9ecef' : kind === 'van' && this.game.worldName === 'trabzon' ? '#f2efe6' : opts.color });
       car.ai = { type: 'traffic', from: a.id, to: b.id, cruise: 10 + Math.random() * 4, stuck: 0, honkT: 0 };
       const fs = Math.sin(car.a), fc = Math.cos(car.a); car.vx = fs * 8; car.vz = fc * 8;
       this.buildPath(car); car.ai.wp = 1;
@@ -193,4 +193,11 @@ Population.prototype.updateShooter = function (p, dt, target) {
   p.shootT = (p.shootT ?? 1 + Math.random()) - dt;
   if (d < 22 && p.shootT <= 0 && g.world.statics.raycast(p.x, p.z, dx / d, dz / d, d) >= d - 1) { p.shootT = 0.9 + Math.random() * 1.1; g.combat.fire(p, dx, dz, 0.06); }
 };
+const MIX = {
+  oakridge: [['sedan', 26], ['hatch', 16], ['pickup', 16], ['wagon', 10], ['muscle', 7], ['coupe', 6], ['suv', 8], ['truck', 5], ['taxi', 4], ['sports', 2]],
+  boston: [['sedan', 22], ['hatch', 16], ['taxi', 12], ['suv', 12], ['wagon', 6], ['coupe', 7], ['sports', 4], ['bus', 5], ['truck', 6], ['van', 5], ['muscle', 3]],
+  trabzon: [['hatch', 18], ['sedan', 16], ['classic', 14], ['taxi', 12], ['van', 12], ['bus', 5], ['pickup', 8], ['truck', 6], ['suv', 6], ['wagon', 3]],
+  yayla: [['pickup', 30], ['suv', 25], ['classic', 20], ['van', 15], ['hatch', 10]],
+};
+export function pickKind(w) { const m = MIX[w] || MIX.oakridge; let t = Math.random() * m.reduce((a, b) => a + b[1], 0); for (const [k, n] of m) { if ((t -= n) <= 0) return k; } return 'sedan'; }
 export { ANGRY, FLEE, CAR_COLORS };

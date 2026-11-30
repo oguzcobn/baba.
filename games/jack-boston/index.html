@@ -79,6 +79,11 @@
   .modal p { font:italic 19px Georgia; max-width:640px; }
   .modal button, #menu button { pointer-events:auto; display:block; margin:9px auto; min-width:280px; padding:13px 26px; font:700 17px 'Trebuchet MS'; letter-spacing:2px; color:#1d1a16; background:var(--gold); border:0; border-radius:30px; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.4); transition:transform .15s; }
   .modal button:hover, #menu button:hover { transform:translateY(-2px) scale(1.02); }
+  .qrow { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; max-width:520px; margin:8px auto; }
+  .qrow .qlab { width:100%; text-align:center; font:700 12px 'Trebuchet MS'; letter-spacing:3px; color:#c8d6e0; }
+  .qrow button.q { min-width:0 !important; margin:0 !important; padding:8px 12px !important; font-size:13px !important; letter-spacing:1px !important; background:rgba(255,255,255,.12) !important; color:#eee !important; }
+  .qrow button.q.on { background:#ffd36a !important; color:#1d1a16 !important; }
+  .qrow .qgpu { width:100%; text-align:center; font:12px 'Trebuchet MS'; color:#9aa; margin-top:4px; }
   .tzrow { display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; max-width:600px; margin:6px auto; pointer-events:auto; }
   .tzrow .tzlab { grid-column:1/-1; text-align:center; font:700 12px 'Trebuchet MS'; letter-spacing:4px; color:#9fd4f5; margin-top:6px; }
   .tzrow button { min-width:0 !important; margin:0 !important; padding:9px 10px !important; font-size:13px !important; letter-spacing:1px !important; border-color:rgba(110,26,46,.8) !important; }

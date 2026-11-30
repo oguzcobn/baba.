@@ -11,7 +11,7 @@ import { buildBoston } from './world/boston.js';
 import { buildAway, buildCamp } from './world/special.js';
 import { buildTrabzon, buildYayla } from './world/trabzon.js';
 import { nightMats, lampMats, M } from './world/materials.js';
-import { Population, CHATTER, angDiff } from './world/population.js';
+import { Population, CHATTER, angDiff, pickKind } from './world/population.js';
 import { Vehicle } from './entities/vehicle.js';
 import { Ped } from './entities/ped.js';
 import { Police } from './entities/police.js';
@@ -31,17 +31,24 @@ const SKY = [
 ];
 const C = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
 
+const QUALITY = {
+  high: { label: 'Yüksek', pr: 1.75, shadow: 2048, soft: true, post: 4, hdr: true, pop: 1, far: 1 },
+  medium: { label: 'Orta', pr: 1.25, shadow: 1024, soft: false, post: 2, hdr: false, pop: 0.85, far: 0.9 },
+  low: { label: 'Düşük', pr: 1.0, shadow: 1024, soft: false, post: 0, hdr: false, pop: 0.7, far: 0.8 },
+  verylow: { label: 'Çok Düşük', pr: 0.75, shadow: 0, soft: false, post: 0, hdr: false, pop: 0.55, far: 0.7 },
+};
 export class Game {
   constructor(container, ui) {
     this.container = container; this.ui = ui; ui.game = this;
     this.WEAPONS = WEAPONS;
-    const R = this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    const R = this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
     this.mobile = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
     R.setPixelRatio(Math.min(devicePixelRatio, this.mobile ? 1.35 : 1.75)); R.setSize(innerWidth, innerHeight);
     R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.outputColorSpace = THREE.SRGBColorSpace;
     R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
     container.appendChild(R.domElement); setAniso(R.capabilities.getMaxAnisotropy());
     try { this.post = new Post(R); this.post.resize(); } catch (e) { console.warn('post kapalı', e); this.post = null; }
+    try { const gl = R.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info'); this.gpuName = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch (e) { this.gpuName = '?'; }
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 2, 700);
     this.camT = new THREE.Vector3(); this.camDist = 40; this.pitch = THREE.MathUtils.degToRad(57); this.shakeA = 0; this.recoil = 0;
@@ -76,13 +83,13 @@ export class Game {
     this.player = new Ped(this, { x: 0, z: 0, isPlayer: true, role: 'player', name: 'Jack', look: { skin: '#f1c9a5', hair: '#2a1d14', shirt: '#3a4a78', pants: '#3a4a66', shirtKind: 'jacket', beard: false } });
     this.player.persistent = true; this.playerCar = null; this.lastCar = null;
     // parkta duran araçlar
-    for (const s of this.world.parkSpots) { const v = this.addVehicle({ x: s.x, z: s.z, a: s.a, kind: Math.random() < 0.3 ? 'hatch' : Math.random() < 0.15 ? 'pickup' : 'sedan', parked: true }); v.persistent = true; }
+    for (const s of this.world.parkSpots) { const v = this.addVehicle({ x: s.x, z: s.z, a: s.a, kind: (() => { let k; do k = pickKind(this.worldName); while (k === 'bus' || k === 'taxi'); return k; })(), parked: true }); v.persistent = true; }
     // görev işaretleri malzemesi
     this.markerGeo = new THREE.CylinderGeometry(2.6, 2.6, 6, 28, 1, true);
     addEventListener('resize', () => this.resize());
     this.clock = new THREE.Clock(); this.raycaster = new THREE.Raycaster(); this.groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.2);
     this.aim = new THREE.Vector3(); this._v = new THREE.Vector3();
-    this.setTime(this.time); this.loop = this.loop.bind(this); requestAnimationFrame(this.loop);
+    this.setTime(this.time); this.initQuality(); this.loop = this.loop.bind(this); requestAnimationFrame(this.loop);
   }
   loadWorld(name) {
     if (this.worldName === name) return; this.worldName = name;
@@ -95,7 +102,7 @@ export class Game {
     this.world = name === 'boston' ? buildBoston(this.scene) : name === 'away' ? buildAway(this.scene) : name === 'camp' ? buildCamp(this.scene) : name === 'trabzon' ? buildTrabzon(this.scene) : name === 'yayla' ? buildYayla(this.scene) : buildOakridge(this.scene);
     this.pop && (this.pop.enabled = name !== 'camp');
     this.pop = new Population(this); this.pop.enabled = name !== 'camp'; this.police.enabled = name !== 'camp' && name !== 'yayla'; if (name === 'yayla') this.pop.trafficTarget = 3;
-    for (const s of this.world.parkSpots) { const v = this.addVehicle({ x: s.x, z: s.z, a: s.a, kind: Math.random() < 0.3 ? 'hatch' : Math.random() < 0.2 ? 'coupe' : 'sedan', parked: true }); v.persistent = true; }
+    for (const s of this.world.parkSpots) { const v = this.addVehicle({ x: s.x, z: s.z, a: s.a, kind: (() => { let k; do k = pickKind(this.worldName); while (k === 'bus' || k === 'taxi'); return k; })(), parked: true }); v.persistent = true; }
     this.ui.buildMap(this.world); this.setTime(this.time); this.side?.onWorld(); this.tz?.onWorld();
   }
   resize() { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); this.renderer.setSize(innerWidth, innerHeight); this.post?.resize(); }
@@ -199,12 +206,62 @@ export class Game {
   }
   exitVehicle() {
     const v = this.playerCar, p = this.player; if (!v) return;
-    const { rx, rz } = axes(v.a); let ex = v.x + rx * (v.hx + 0.7), ez = v.z + rz * (v.hx + 0.7);
-    // sol taraf kapalıysa sağdan in
-    if (this.world.statics.query(ex, ez, 1).some(s => s.type === 'obb' ? Math.abs(ex - s.x) < s.hx + 0.4 && Math.abs(ez - s.z) < s.hz + 0.4 : Math.hypot(ex - s.x, ez - s.z) < s.r + 0.4)) { ex = v.x - rx * (v.hx + 0.7); ez = v.z - rz * (v.hx + 0.7); }
+    const { rx, rz, fx, fz } = axes(v.a); let ex = null, ez = null;
+    // sırayla: sol kapı, sağ kapı, arka, ön, çaprazlar — duvar/araç/harita dışı olmayan ilk boş nokta
+    const cands = [[rx, rz, v.hx + 0.8], [-rx, -rz, v.hx + 0.8], [-fx, -fz, v.hz + 0.9], [fx, fz, v.hz + 0.9], [rx - fx, rz - fz, v.hx + 1.6], [-rx - fx, -rz - fz, v.hx + 1.6], [rx + fx, rz + fz, v.hx + 1.6], [-rx + fx, -rz + fz, v.hx + 1.6], [rx, rz, v.hx + 2.4], [-rx, -rz, v.hx + 2.4]];
+    for (const [dx, dz, d] of cands) { const l = Math.hypot(dx, dz) || 1, x = v.x + dx / l * d, z = v.z + dz / l * d; if (!this.blockedAt(x, z, 0.45, v)) { ex = x; ez = z; break; } }
+    if (ex === null) { if (v.speed < 1) this.ui.toast('Kapılar kapalı — aracı biraz oynat, sonra in.'); return; }
     p.vehicle = null; v.driver = null; this.playerCar = null; p.x = ex; p.z = ez; p.a = v.a; this.audio.door(); this.audio.setEngine(false, 0, 0); this.audio.setSkid(0);
     if (v.speed > 7) { p.knock(v.vx * 0.6, v.vz * 0.6, 3); p.hp -= 8; }
     v.in.throttle = 0; v.in.brake = 0; v.in.steer = 0;
+  }
+  // ---------------- GRAFİK KALİTESİ (otomatik / yüksek / orta / düşük / çok düşük)
+  initQuality() {
+    let pref = 'auto'; try { pref = localStorage.getItem('jack_quality') || 'auto'; } catch (e) { }
+    this.qualityPref = pref; const g = (this.gpuName || '').toLowerCase();
+    this.softGPU = /swiftshader|llvmpipe|basic render|software/.test(g); this.weakGPU = /intel|uhd|iris|hd graphics|mali|adreno|powervr|radeon\(tm\) graphics|vega 8/.test(g);
+    const start = pref !== 'auto' ? pref : this.softGPU ? 'verylow' : this.mobile ? 'medium' : this.weakGPU ? 'medium' : 'high';
+    this.applyQuality(start, true);
+    if (this.softGPU) setTimeout(() => this.ui.toast('⚠ Tarayıcıda <b>donanım hızlandırma kapalı</b> görünüyor — oyun ekran kartını kullanamıyor. Ayarlar → Sistem → "Grafik hızlandırmayı kullan" açın.', 'bad'), 2500);
+  }
+  applyQuality(level, silent) {
+    const Q = QUALITY[level] || QUALITY.high, R = this.renderer; this.quality = level;
+    R.setPixelRatio(Math.min(devicePixelRatio, this.mobile ? Math.min(Q.pr, 1.35) : Q.pr)); R.setSize(innerWidth, innerHeight);
+    const sh = Q.shadow; this.sun.castShadow = sh > 0;
+    if (sh && this.sun.shadow.mapSize.x !== sh) { this.sun.shadow.mapSize.set(sh, sh); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
+    const type = Q.soft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap; if (R.shadowMap.type !== type) { R.shadowMap.type = type; R.shadowMap.needsUpdate = true; this.scene?.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); }
+    if (this.post) { this.post.dispose?.(); this.post = null; }
+    if (Q.post) { try { this.post = new Post(R, this.mobile ? Math.min(2, Q.post) : Q.post, Q.hdr); this.post.resize(); } catch (e) { this.post = null; } }
+    if (this.pop) { this.pop.trafficTarget = Math.round((this.mobile ? 10 : 14) * Q.pop); this.pop.pedTarget = Math.round((this.mobile ? 22 : 30) * Q.pop); }
+    this.qFar = Q.far; this.camera.far = 700 * Q.far; this.camera.updateProjectionMatrix(); if (this.post) this.post.mat.uniforms.cameraFar.value = this.camera.far;
+    this._fps = { t: 0, n: 0, hold: 4 };
+    if (!silent) this.ui.toast(`🖥 Grafik: <b>${Q.label}</b>`);
+  }
+  setQualityPref(pref) { this.qualityPref = pref; try { localStorage.setItem('jack_quality', pref); } catch (e) { } this.applyQuality(pref === 'auto' ? this.quality : pref); }
+  monitorFps(rawDt) {
+    if (this.paused || document.hidden || this.qualityPref !== 'auto') return; const F = this._fps || (this._fps = { t: 0, n: 0, hold: 4 });
+    if (rawDt > 0.5) return; F.t += rawDt; F.n++; if (F.hold > 0) { F.hold -= rawDt; F.t = 0; F.n = 0; return; }
+    if (F.t >= 3) { const fps = F.n / F.t; F.t = 0; F.n = 0; this.fps = fps; const order = ['high', 'medium', 'low', 'verylow'], i = order.indexOf(this.quality);
+      if (fps < 40 && i < order.length - 1) { this.applyQuality(order[i + 1], true); this.ui.toast(`🖥 Akıcılık için grafik kalitesi düşürüldü: <b>${QUALITY[order[i + 1]].label}</b> (Duraklat → Grafik)`); } }
+  }
+  blockedAt(x, z, r = 0.45, ignore = null) {
+    const b = this.world.bounds; if (!isFinite(x) || !isFinite(z) || (b && (x < b.x0 + 2 || x > b.x1 - 2 || z < b.z0 + 2 || z > b.z1 - 2))) return true;
+    const tmp = []; this.world.statics.query(x, z, r + 1, tmp);
+    for (const s of tmp) { if (s.tag === 'pole') continue; const c = s.type === 'obb' ? circleVsObb(x, z, r, s) : circleVsCircle(s.x, s.z, s.r, x, z, r); if (c) return true; }
+    for (const v of this.vehicles) { if (v === ignore || Math.abs(v.x - x) > 6 || Math.abs(v.z - z) > 6) continue; if (circleVsObb(x, z, r, v.obb())) return true; }
+    return false;
+  }
+  // güvenlik ağı: oyuncu/araç NaN olur ya da haritanın dışına fırlarsa son güvenli noktaya geri al
+  safetyNet(dt) {
+    const pp = this.playerPos(), b = this.world.bounds; const obj = this.playerCar || this.player;
+    const bad = !isFinite(pp.x) || !isFinite(pp.z) || (b && (pp.x < b.x0 - 5 || pp.x > b.x1 + 5 || pp.z < b.z0 - 5 || pp.z > b.z1 + 5));
+    if (bad) {
+      const s = this._safe && this._safe.world === this.worldName ? this._safe : (this.world.L.hospital || this.world.L.jackHome || { x: 0, z: 0 });
+      obj.x = s.x; obj.z = s.z; if (this.playerCar) { const v = this.playerCar; v.vx = v.vz = 0; v.w = 0; v.speed = 0; if (s.a !== undefined) v.a = s.a; } else { this.player.fly = false; this.player.down = false; this.player.vx = this.player.vz = 0; }
+      this.camT.set(s.x, 0, s.z); this.ui.toast('↺ Konum düzeltildi'); return;
+    }
+    this._safeT = (this._safeT || 0) - dt;
+    if (this._safeT <= 0) { this._safeT = 0.5; if (!this.player.fly && !this.blockedAt(pp.x, pp.z, 0.3, this.playerCar)) this._safe = { x: pp.x, z: pp.z, a: this.playerCar?.a, world: this.worldName }; }
   }
   nearestVehicle(r = 3.6) {
     let best = null, bd = r; const p = this.player;
@@ -230,8 +287,7 @@ export class Game {
       if (I.touch.active && Math.hypot(I.touch.mx, I.touch.mz) > 0.15) { const t = I.touch; v.in.steer = Math.max(-1, Math.min(1, t.mx * 1.4)); v.in.throttle = t.mz < -0.25 ? 1 : v.in.throttle; v.in.brake = t.mz > 0.35 ? 1 : v.in.brake; }
       if (I.hit('h')) { this.audio.horn(); for (const q of this.peds) if (!q.vehicle && q.role === 'civ' && Math.hypot(q.x - v.x, q.z - v.z) < 12 && q.state === 'walk') { q.say('Hey!', 1); } }
       if (I.hit('f') && !this.lockCar) this.exitVehicle();
-      const fwd = v.fwdSpeed; const rpm = Math.min(1, Math.abs(fwd) / v.K.maxV) * 0.8 + (v.in.throttle ? 0.2 : 0);
-      this.audio.setEngine(!v.broken, rpm, v.in.throttle); this.audio.setSkid(v.skidding ? 1 : 0);
+      const fwd = v.fwdSpeed; this.audio.engineUpdate({ on: !v.broken, speed: fwd, maxV: v.K.maxV, throttle: v.in.throttle || (v.in.brake && fwd < 0.5 ? 1 : 0), reverse: fwd < -0.5, slip: v.skidding && v.in.throttle, kind: v.K.eng, surface: this.surfaceAt ? this.surfaceAt(v.x, v.z) : 'road', dt }); this.audio.setSkid(v.skidding ? 1 : 0);
       this.ui.setPrompt(v.broken ? '[F] Hemen in!' : '');
       return;
     }
@@ -458,7 +514,7 @@ export class Game {
   // ------------------------------------------------ ana döngü
   loop() {
     requestAnimationFrame(this.loop);
-    let dt = Math.min(this.clock.getDelta(), 1 / 25);
+    const raw = this.clock.getDelta(); let dt = Math.min(raw, 1 / 25); this.monitorFps(raw);
     if (!this.paused && !this.interiorMode) this.step(dt);
     const scn = this.interiorMode ? this.interiorMode.scene : this.scene, cam = this.interiorMode ? this.interiorMode.camera : this.camera;
     if (this.interiorMode && !this.paused) this.interiorMode.update(dt);
@@ -485,7 +541,8 @@ export class Game {
     for (const v of this.vehicles) { if (v.ai?.type === 'traffic') this.pop.updateTrafficCar(v, dt); else if (v.ai?.fn) v.ai.fn(dt); }
     this.police.update(dt);
     // fizik (2 alt adım)
-    this.fdt = dt / 2; this.physics(dt / 2); this.physics(dt / 2);
+    this.fdt = dt / 2; this.physics(dt / 2); this.physics(dt / 2); this.safetyNet(dt);
+    this._trT = (this._trT || 0) - dt; if (this._trT <= 0) { this._trT = 0.06; const pp = this.playerPos(); let best = null, bd = 38; for (const v of this.vehicles) { if (v === this.playerCar || !v.ai || v.exploded || (v.speed || 0) < 1) continue; const d = Math.hypot(v.x - pp.x, v.z - pp.z); if (d < bd) { bd = d; best = v; } } let vr = 0; if (best) { const dx = (pp.x - best.x) / (bd || 1), dz = (pp.z - best.z) / (bd || 1), pv = this.playerCar || {}; vr = (best.vx - (pv.vx || 0)) * dx + (best.vz - (pv.vz || 0)) * dz; } this.audio.trafficUpdate(this.cutscene ? null : best, bd, vr); }
     for (const p of this.peds) p.update(dt, this.env);
     this.player.update(dt, this.env);
     if (this.player.hp <= 0 && !this.player.dead) { this.player.die(); this.onPlayerDeath(); }

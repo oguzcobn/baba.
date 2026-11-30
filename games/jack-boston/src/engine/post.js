@@ -2,10 +2,11 @@
 import * as THREE from 'three';
 
 export class Post {
-  constructor(renderer) {
+  dispose() { try { this.rt.dispose(); this.rt.depthTexture?.dispose(); this.mat.dispose(); } catch (e) { } }
+  constructor(renderer, samples = null, hdr = true) {
     this.r = renderer; const s = renderer.getDrawingBufferSize(new THREE.Vector2());
     const depthTexture = new THREE.DepthTexture(s.x, s.y); depthTexture.type = THREE.UnsignedIntType;
-    this.rt = new THREE.WebGLRenderTarget(s.x, s.y, { samples: (matchMedia('(pointer: coarse)').matches ? 2 : 4), depthTexture, type: THREE.HalfFloatType });
+    this.rt = new THREE.WebGLRenderTarget(s.x, s.y, { samples: samples ?? (matchMedia('(pointer: coarse)').matches ? 2 : 4), depthTexture, type: hdr ? THREE.HalfFloatType : THREE.UnsignedByteType });
     this.mat = new THREE.ShaderMaterial({
       uniforms: { tColor: { value: this.rt.texture }, tDepth: { value: depthTexture }, res: { value: new THREE.Vector2(s.x, s.y) }, cameraNear: { value: 2 }, cameraFar: { value: 700 }, strength: { value: 0.92 }, px: { value: 1.4 }, warm: { value: 0 } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
