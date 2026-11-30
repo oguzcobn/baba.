@@ -360,6 +360,7 @@ export function carBodyTex(color, kind = 'sedan') {
     ctx.beginPath(); ctx.arc(52, h + 4, 24, Math.PI, 0); ctx.fill(); ctx.beginPath(); ctx.arc(w - 52, h + 4, 24, Math.PI, 0); ctx.fill();
     if (kind === 'police') { ctx.fillStyle = '#f4f4f4'; ctx.fillRect(80, 6, 100, 30); ctx.fillStyle = '#1b2a4a'; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'center'; ctx.fillText('POLICE', 130, 27); }
     if (kind === 'taxi') { ctx.fillStyle = '#222'; for (let x = 10; x < w - 10; x += 10) ctx.fillRect(x, 34, 5, 5); }
+    if (kind === 'ambulance') { ctx.fillStyle = '#d42a2a'; ctx.fillRect(0, 30, w, 8); ctx.font = 'bold 13px Arial'; ctx.textAlign = 'center'; ctx.fillText('AMBULANCE', 128, 24); }
     noise(ctx, w, h, 120, ['rgba(255,255,255,0.15)', 'rgba(0,0,0,0.15)'], 0.5, 1.2, r);
     return toTex(c, { repeat: false });
   });
@@ -378,6 +379,7 @@ export function carTopTex(color, kind = 'sedan') {
     ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(38, 0, 10, h); ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fillRect(52, 0, 5, h);
     if (kind === 'police') { ctx.fillStyle = '#f2f2f2'; ctx.fillRect(14, 90, w - 28, 76); ctx.fillStyle = '#1b2a4a'; ctx.font = 'bold 22px Arial'; ctx.textAlign = 'center'; ctx.save(); ctx.translate(w / 2, 128); ctx.rotate(Math.PI / 2); ctx.fillText('17', 0, 8); ctx.restore(); }
     if (kind === 'taxi') { ctx.fillStyle = '#111'; ctx.font = 'bold 18px Arial'; ctx.textAlign = 'center'; ctx.fillText('TAXI', w / 2, 135); }
+    if (kind === 'ambulance') { ctx.fillStyle = '#d42a2a'; ctx.fillRect(w / 2 - 10, 100, 20, 56); ctx.fillRect(w / 2 - 28, 118, 56, 20); }
     return toTex(c, { repeat: false });
   });
 }

@@ -10,6 +10,7 @@ export const KINDS = {
   pickup: { w: 2.0, l: 5.1, mass: 1800, maxV: 28, acc: 7.5, grip: 8, name: 'Pikap' },
   police: { w: 1.95, l: 4.8, mass: 1500, maxV: 38, acc: 12, grip: 10, name: 'Polis Aracı' },
   taxi: { w: 1.9, l: 4.7, mass: 1350, maxV: 31, acc: 9, grip: 8.5, name: 'Taksi' },
+  ambulance: { w: 2.1, l: 5.6, mass: 2400, maxV: 30, acc: 8, grip: 8, name: 'Ambulans' },
   suv: { w: 2.05, l: 5.0, mass: 2000, maxV: 30, acc: 8, grip: 8.5, name: 'Kamp SUV' },
   muscle: { w: 1.95, l: 4.8, mass: 1500, maxV: 40, acc: 12, grip: 8, name: 'Klasik Muscle' },
 };
@@ -36,7 +37,7 @@ export class Vehicle {
     this.in = { throttle: 0, brake: 0, steer: 0, hand: false };
     this.hp = 100; this.dmg = { front: 0, rear: 0, left: 0, right: 0 };
     this.broken = false; this.burnT = 0; this.exploded = false;
-    this.driver = null; this.passengers = []; this.ai = null; this.isPolice = this.kind === 'police';
+    this.driver = null; this.passengers = []; this.ai = null; this.isPolice = this.kind === 'police'; this.isEmergency = this.isPolice || this.kind === 'ambulance';
     this.lightsOn = false; this.siren = false; this.sirenT = 0; this.parked = !!o.parked;
     this.horn = 0; this.lastHitT = 0; this.wheelSpin = 0; this.pitch = 0; this.roll = 0;
     this.build();
@@ -91,7 +92,7 @@ export class Vehicle {
       this.wheels.push({ piv, wm, front: sz > 0, sx, sz });
     }
     // polis tepe lambası
-    if (this.isPolice) {
+    if (this.isEmergency) {
       const bar = new THREE.Group(); bar.position.set(0, 1.64, cz);
       this.sirenR = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.16, 0.3), new THREE.MeshBasicMaterial({ color: 0x550000 }));
       this.sirenB = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.16, 0.3), new THREE.MeshBasicMaterial({ color: 0x000055 }));
@@ -127,8 +128,15 @@ export class Vehicle {
     }
     const rolling = (surf === 'road' ? 0.35 : 1.2) + (this.broken ? 2.5 : 0);
     vF -= vF * (rolling * 0.25 + 0.0015 * Math.abs(vF)) * dt;
-    if (!inp.throttle && !inp.brake && Math.abs(vF) < 0.3) vF *= 0.8;
+    if (!inp.throttle && !inp.brake && Math.abs(vF) < 0.3 && Math.abs(this.slopeF || 0) < 0.04) vF *= 0.8;
     if (inp.hand) vF -= Math.sign(vF) * Math.min(Math.abs(vF), 6 * dt);
+    // eğim (bayır): yerçekimi bileşeni — yokuş aşağı hızlanır, yukarı yavaşlar; el freni yokuşta tutar
+    const H = env.heightAt, h0 = H(this.x, this.z), gx = (H(this.x + 1, this.z) - H(this.x - 1, this.z)) / 2, gz = (H(this.x, this.z + 1) - H(this.x, this.z - 1)) / 2;
+    this.slopeF = gx * fx + gz * fz; this.slopeR = gx * rx + gz * rz;
+    if (Math.abs(this.slopeF) > 0.005 || Math.abs(this.slopeR) > 0.005) {
+      if (inp.hand && Math.abs(vF) < 1.5) vF *= 0.5; else vF -= 9.81 * this.slopeF * dt * (this.mass > 1700 ? 1.15 : 1);
+      vR -= 9.81 * this.slopeR * dt * 0.35;
+    }
     // yanal tutuş
     let grip = K.grip * (env.wet && surf === 'road' ? 0.62 : 1) * (surf === 'sand' ? 0.45 : surf === 'grass' || surf === 'dirt' ? 0.6 : 1);
     if (inp.hand) grip *= 0.16;
@@ -168,10 +176,10 @@ export class Vehicle {
     }
     if (this.exploded && Math.random() < dt * 6) env.fx.engineSmoke(this.x, 1.2, this.z, true);
     // polis sireni
-    if (this.isPolice) {
+    if (this.isEmergency) {
       this.sirenT += dt;
       const on = this.siren && !this.broken; const ph = Math.floor(this.sirenT * 6) % 2;
-      this.sirenR.material.color.set(on && ph ? 0xff2020 : 0x550000); this.sirenB.material.color.set(on && !ph ? 0x2040ff : 0x000055);
+      this.sirenR.material.color.set(on && ph ? 0xff2020 : 0x550000); this.sirenB.material.color.set(on && !ph ? (this.isPolice ? 0x2040ff : 0xffffff) : 0x000055);
       this.sirenGlow.material.opacity = on ? 0.5 : 0; this.sirenGlow.material.color.set(ph ? 0xff2020 : 0x2040ff);
     }
     // farlar
@@ -182,7 +190,9 @@ export class Vehicle {
     this.sync();
   }
   sync() {
-    this.mesh.position.set(this.x, this.y, this.z); this.mesh.rotation.y = this.a;
+    this.mesh.position.set(this.x, this.y, this.z); this.mesh.rotation.order = 'YXZ'; this.mesh.rotation.y = this.a;
+    this.tiltX = (this.tiltX || 0) + ((-Math.atan(this.slopeF || 0)) - (this.tiltX || 0)) * 0.25; this.tiltZ = (this.tiltZ || 0) + ((Math.atan(this.slopeR || 0)) - (this.tiltZ || 0)) * 0.25;
+    this.mesh.rotation.x = this.tiltX; this.mesh.rotation.z = this.tiltZ;
     this.body.rotation.x = this.pitch; this.body.rotation.z = this.roll;
     for (const wh of this.wheels) { wh.piv.rotation.y = wh.front ? this.steer : 0; wh.wm.rotation.x = this.wheelSpin; }
   }

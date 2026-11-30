@@ -140,7 +140,10 @@ export class Ped {
       this.vx *= 0.8; this.vz *= 0.8;
     }
     if (this.stagger > 0) { this.stagger -= dt; }
-    this.x += this.vx * dt; this.z += this.vz * dt;
+    // bayırda yokuş yukarı yavaşla, aşağı biraz hızlan
+    let sf = 1; const sp2 = Math.hypot(this.vx, this.vz);
+    if (sp2 > 0.1) { const ux = this.vx / sp2, uz = this.vz / sp2; const sl = env.heightAt(this.x + ux, this.z + uz) - env.heightAt(this.x, this.z); sf = Math.max(0.45, Math.min(1.15, 1 - sl * 1.4)); }
+    this.x += this.vx * dt * sf; this.z += this.vz * dt * sf;
     this.y = env.heightAt(this.x, this.z);
     this.updateAnim(dt); this.sync();
   }

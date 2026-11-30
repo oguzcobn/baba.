@@ -25,6 +25,7 @@ export class TouchControls {
         <b data-k=" " class="mid">EL FR.</b>
         <b data-k="h" class="sm">KORNA</b>
         <b data-k="f" class="sm">İN</b>
+        <b data-k="j" class="sm gold" id="tc-j">İŞ</b>
       </div>
       <div class="tc-home-r"><b data-k="e" class="xl gold">E</b><b data-k="b" class="mid">DİZAYN</b><b data-k="r" class="mid">DÖNDÜR</b><b data-k="x" class="sm">SAT</b></div>
       <div class="tc-top"><b data-k="p" class="sm" id="tc-p">📸</b><b data-k="m" class="sm">♪</b><b data-k="escape" class="sm">❚❚</b></div>`;
@@ -56,6 +57,7 @@ export class TouchControls {
       e.style.opacity = ia || ped ? 1 : 0.35; e.textContent = ia ? 'E ★' : ped ? 'KONUŞ' : 'E';
       this.root.querySelector('#tc-w').style.display = Object.keys(g.owned).length > 1 ? '' : 'none';
     }
+    const tj = this.root.querySelector('#tc-j'); if (tj) tj.style.display = g.playerCar && (g.playerCar.kind === 'taxi' || g.playerCar.kind === 'ambulance') ? '' : 'none';
     this.root.querySelector('#tc-p').style.display = g.story?.hasSimenaPhoto ? '' : 'none';
   }
   // Dokunmatik ateş: en yakın düşmana otomatik nişan (CTW kilitlenmesi)

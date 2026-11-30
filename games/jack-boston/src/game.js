@@ -95,7 +95,7 @@ export class Game {
     this.pop && (this.pop.enabled = name !== 'camp');
     this.pop = new Population(this); this.pop.enabled = name !== 'camp'; this.police.enabled = name !== 'camp';
     for (const s of this.world.parkSpots) { const v = this.addVehicle({ x: s.x, z: s.z, a: s.a, kind: Math.random() < 0.3 ? 'hatch' : Math.random() < 0.2 ? 'coupe' : 'sedan', parked: true }); v.persistent = true; }
-    this.ui.buildMap(this.world); this.setTime(this.time);
+    this.ui.buildMap(this.world); this.setTime(this.time); this.side?.onWorld();
   }
   resize() { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); this.renderer.setSize(innerWidth, innerHeight); this.post?.resize(); }
   // ------------------------------------------------ yardımcılar
@@ -239,7 +239,7 @@ export class Game {
     const sprint = I.down('shift') || (I.touch.active && Math.hypot(mx, mz) > 0.95); const sp = p.stagger > 0 ? 1.5 : sprint ? 7.6 : 5.0;
     const W = WEAPONS[p.weapon]; const gun = !W.melee;
     // nişan
-    this.raycaster.setFromCamera(new THREE.Vector2(I.mouse.nx, I.mouse.ny), this.camera); this.raycaster.ray.intersectPlane(this.groundPlane, this.aim);
+    this.groundPlane.constant = -((p.y || 0) + 1.2); this.raycaster.setFromCamera(new THREE.Vector2(I.mouse.nx, I.mouse.ny), this.camera); this.raycaster.ray.intersectPlane(this.groundPlane, this.aim);
     const aimA = Math.atan2(this.aim.x - p.x, this.aim.z - p.z);
     const tFire = I.touch.active && I.touch.fire;
     if (tFire && gun && this.touch) { const t = this.touch.autoAim(); this.aim.set(t.x, 1.2, t.z); }
@@ -296,10 +296,12 @@ export class Game {
     setTimeout(() => { this.dying = false; if (this.mission && this.mission.active) this.mission.fail('Polis Jack\'i yakaladı.'); else { this.money = Math.max(0, this.money - 50); this.respawn('police'); } }, 2200);
   }
   respawn(where) {
-    const p = this.player; const L = this.world.L; const s = where === 'police' ? L.police : L.square;
+    const p = this.player; const L = this.world.L; let s = where === 'police' ? (L.police || L.hospital) : (L.hospital || L.square || L.dorm || L.campSpot || { x: 0, z: 0 });
     if (this.playerCar) this.exitVehicle();
-    p.dead = false; p.down = false; p.fly = null; p.hp = 100; p.root.rotation.set(0, 0, 0); p.root.position.y = 0; p.x = s.x; p.z = s.z + (where === 'police' ? 0 : 12);
-    this.police.clear(); this.ui.fade(0.6);
+    p.dead = false; p.down = false; p.fly = null; p.hp = 100; p.root.rotation.set(0, 0, 0); p.root.position.y = 0; p.x = s.x; p.z = s.z + 1.5; this.camT.set(p.x, 0, p.z);
+    this.police.clear(); this.ui.fade(1.6, where === 'police' ? 'Karakolda serbest bırakıldın' : (L.hospital ? 'Hastanede uyandın' : 'Kendine geldin'));
+    if (where !== 'police' && L.hospital) { const fee = Math.min(this.money, this.worldName === 'trabzon' ? 1500 : 100); this.money -= fee; for (const k in this.ammo) this.ammo[k] = Math.floor(this.ammo[k] * 0.7); setTimeout(() => this.ui.toast(`🏥 Tedavi ücreti: ${this.worldName === 'trabzon' ? '₺' : '$'}${fee} · mermilerin bir kısmı kayboldu`, 'warn'), 1500); }
+    this.side?.cancel?.('Yaralandın');
   }
   explosionDamage(x, z, src) {
     for (const q of [...this.peds, this.player]) { if (q.vehicle) continue; const d = Math.hypot(q.x - x, q.z - z); if (d < 7) { const k = 1 - d / 7; this.combat.damagePed(q, null, 120 * k, (q.x - x) / (d || 1), (q.z - z) / (d || 1), 'blast'); if (!q.dead) q.knock((q.x - x) / (d || 1) * 10 * k, (q.z - z) / (d || 1) * 10 * k, 6 * k); } }
@@ -440,10 +442,11 @@ export class Game {
     this.shakeA = Math.max(0, this.shakeA - dt * 2.5); const s = this.shakeA * this.shakeA * 0.8;
     const sx = (Math.random() - .5) * s, sz = (Math.random() - .5) * s;
     const cy = Math.sin(this.pitch) * this.camDist, cz = Math.cos(this.pitch) * this.camDist;
-    this.camera.position.set(this.camT.x + sx, cy + sx, this.camT.z + cz + sz); this.camera.lookAt(this.camT.x + sx, 0, this.camT.z + sz);
+    const gh = this.world.heightAt(this.camT.x, this.camT.z); this.camH = (this.camH ?? gh) + (gh - (this.camH ?? gh)) * Math.min(1, dt * 3);
+    this.camera.position.set(this.camT.x + sx, cy + sx + this.camH, this.camT.z + cz + sz); this.camera.lookAt(this.camT.x + sx, this.camH, this.camT.z + sz);
     // gölge kamerası kamerayı izler
     const se = this.sunEl, sa = this.sunAz; const L = 120;
-    this.sun.position.set(this.camT.x + Math.cos(sa) * Math.cos(se) * L, Math.sin(se) * L + 20, this.camT.z - 10 + Math.sin(sa) * Math.cos(se) * L); this.sun.target.position.set(this.camT.x, 0, this.camT.z - 10);
+    this.sun.position.set(this.camT.x + Math.cos(sa) * Math.cos(se) * L, Math.sin(se) * L + 20, this.camT.z - 10 + Math.sin(sa) * Math.cos(se) * L); this.sun.target.position.set(this.camT.x, this.camH || 0, this.camT.z - 10);
     this.audio.listener.x = this.camT.x; this.audio.listener.z = this.camT.z;
     this.fx.setScale(this.renderer.domElement.height / 2 / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)));
   }
@@ -497,6 +500,7 @@ export class Game {
     if (pc && this.env.night && pc.headlightsOk) { const { fx, fz } = axes(pc.a); this.headSpot.intensity = 60; this.headSpot.position.set(pc.x + fx * 2.4, 1.6, pc.z + fz * 2.4); this.headSpot.target.position.set(pc.x + fx * 20, 0, pc.z + fz * 20); }
     else this.headSpot.intensity = 0;
     if (this.mission) this.mission.update(dt);
+    this.side?.update(dt);
     this.updateCamera(dt);
   }
 }

@@ -113,6 +113,9 @@ export function buildBoston(scene, cfg = {}) {
       if (kind === 'boston' && i === 1 && j === 2) { // yurt
         shop(x0 + 4, x1 - 4, z1 - 26, z1, 'pz', { floors: 4, color: '#8e4a3a', name: 'DORM HALL', sign: 'Harlow Hall — Yurt', awning: '#7a2121' });
         L.dorm = { x: cx, z: z1 + 3, name: 'Harlow Hall (Yurt)' };
+      } else if (kind === 'boston' && i === 1 && j === 0) {
+        shop(cx - 34, cx + 34, z1 - 30, z1 - 6, 'pz', { floors: 5, style: 'paint', pcol: '#e2e2de', color: '#b0b0ac', name: 'HOSPITAL', sign: 'Mass General', signBg: '#7a1f1f', awning: '#b8312f' });
+        L.hospital = { x: cx, z: z1 + 3, name: 'Mass General (Hastane)' }; L.ambulanceSpot = { x: cx + 40, z: z1 + 5.2, a: Math.PI / 2 };
       } else if (kind === 'boston' && i === 0 && j === 3) {
         shop(x0 + 6, x0 + 40, z0, z0 + 22, 'nz', { floors: 2, color: '#9a6248', name: 'CAMPUS CAFE', sign: 'Elena\'s Corner Café', awning: '#2f6f5e' });
         L.elenaCafe = { x: x0 + 23, z: z0 - 4, name: 'Kampüs Kafesi' };
@@ -162,7 +165,7 @@ export function buildBoston(scene, cfg = {}) {
   } else for (const [x, z] of [[0, -E - 40], [0, E + 40], [-E - 40, 0], [E + 40, 0]]) addObb(x, z, x ? 6 : E + 60, x ? E + 60 : 6, 0, 'edge');
   // park yerleri
   for (const z of BHZ) for (let x = -E + 60; x < E - 40; x += 160) if (r() < .55) parkSpots.push({ x: x + (r() - .5) * 50, z: z - 5.2, a: Math.PI / 2 });
-  if (kind === 'boston') { L.campusHouse = { x: -400, z: 312, name: 'Kampüs Bahçeli Ev' }; L.loft = { x: 210, z: 127.5, name: 'Liman Manzaralı Loft' }; }
+  if (kind === 'boston') { L.taxiSpot = { x: 60, z: 160 - 5.2, a: Math.PI / 2 }; L.campusHouse = { x: -400, z: 312, name: 'Kampüs Bahçeli Ev' }; L.loft = { x: 210, z: 127.5, name: 'Liman Manzaralı Loft' }; }
   L.arrival = { x: -240, z: 163.5, name: 'Kampüs Girişi' };
   L.leoMeet = { x: -240, z: 172, name: 'Leo' };
 

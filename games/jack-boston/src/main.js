@@ -10,6 +10,7 @@ import { chapter5 } from './missions/chapter5.js';
 import { HomeSystem } from './systems/home.js';
 import { Jobs } from './systems/jobs.js';
 import { TouchControls } from './ui/touch.js';
+import { SideQuests } from './systems/sidequests.js';
 const CHAPTERS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4, 5: chapter5 };
 
 const $ = (s) => document.querySelector(s);
@@ -21,7 +22,7 @@ try { game = new Game($('#game'), ui); }
 catch (e) { $('#loading').textContent = 'WebGL başlatılamadı: ' + e.message; throw e; }
 ui.buildMap(game.world);
 window.game = game; // hata ayıklama
-game.home = new HomeSystem(game); game.jobs = new Jobs(game); game.home.register(); game.jobs.register();
+game.home = new HomeSystem(game); game.jobs = new Jobs(game); game.home.register(); game.jobs.register(); new SideQuests(game); game.side.register(); game.side.onWorld();
 
 // kayıt (config/save_schema.json yapısına uygun)
 function loadSave() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return null; } }
@@ -30,7 +31,7 @@ game.save = (o) => {
   const data = {
     version: '1.0.0',
     story: { act: o.chapter ?? game.story.chapter, missionIndex: o.mission ?? 0, missionId: CHAPTERS[o.chapter ?? game.story.chapter]?.missions[o.mission ?? 0]?.id, choices: game.story.choices },
-    player: { name: 'Jack', age: 16, money: game.money, hp: 100, peaceRep: game.story.peaceRep, streetRep: game.story.streetRep, wantedStars: 0, hasSimenaPhoto: !!game.story.hasSimenaPhoto, simenaPhotoInBox: false, weapons: Object.keys(game.owned), ammo: game.ammo, owned: game.owned }, world: game.worldName, properties: game.home.dump(), memories: game.story.memories || [],
+    player: { name: 'Jack', age: 16, money: game.money, hp: 100, peaceRep: game.story.peaceRep, streetRep: game.story.streetRep, wantedStars: 0, hasSimenaPhoto: !!game.story.hasSimenaPhoto, simenaPhotoInBox: false, weapons: Object.keys(game.owned), ammo: game.ammo, owned: game.owned }, world: game.worldName, properties: game.home.dump(), side: game.side.dump(), memories: game.story.memories || [],
   };
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch { }
 };
@@ -42,7 +43,7 @@ if (IS_TOUCH) { game.touch = new TouchControls(game); game.pop.trafficTarget = 1
 // menü
 const menu = $('#menu'); menu.style.backgroundImage = 'url(assets/scenes/ch1_03_lighthouse_sunset.jpg)';
 $('#loading').style.display = 'none'; menu.style.display = 'flex';
-const save = loadSave(); if (save?.properties) game.home.load(save.properties); if (save?.memories) game.story.memories = save.memories;
+const save = loadSave(); if (save?.properties) game.home.load(save.properties); if (save?.side) { game.side.load(save.side); game.side.onWorld(); } if (save?.memories) game.story.memories = save.memories;
 if (save?.story && (save.story.act > 1 || save.story.missionIndex > 0)) { const b = $('#btnContinue'); b.style.display = 'block'; b.textContent = CHAPTERS[save.story.act] ? `DEVAM ET — Bölüm ${save.story.act}, Görev ${save.story.missionIndex + 1}` : 'DEVAM ET — Serbest Dolaşım'; }
 const bc2 = document.createElement('button'); bc2.className = 'ghost'; bc2.textContent = 'BÖLÜM 2 — SİMENA'; $('#btnStory').after(bc2); bc2.onclick = () => startStory(2, 0);
 const bc4 = document.createElement('button'); bc4.className = 'ghost'; bc4.textContent = 'BÖLÜM 4 — AMERİKA TURU';

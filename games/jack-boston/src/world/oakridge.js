@@ -392,10 +392,16 @@ export function buildOakridge(scene) {
   // (3,3) balıkçı depoları
   { const { x0, x1, z0, z1 } = lot(3, 3); ground.plane(M.conc, (x0 + x1) / 2, 0.01, (z0 + z1) / 2, x1 - x0, z1 - z0, 8, 8); warehouse(x0 + 30, (z0 + z1) / 2, 50, 50, 7, 'pz', { color: '#7e8a7a' }); warehouse(x1 - 30, (z0 + z1) / 2, 44, 50, 6, 'pz', {}); }
 
+  // ---- HASTANE (kuzey, z=-300 yolunun kuzeyi)
+  ground.plane(M.parking, 0, 0.02, -321, 70, 20, 6, 6);
+  shop(-32, 32, -352, -330, 'pz', { floors: 3, style: 'paint', color: '#b0b0ac', name: 'HOSPITAL', sign: 'Oakridge General', awning: '#b8312f' });
+  L.hospital = { x: 0, z: -313, name: 'Oakridge General (Hastane)' }; L.ambulanceSpot = { x: 22, z: -322, a: Math.PI / 2 };
+  L.taxiSpot = { x: -60, z: -5.2, a: Math.PI / 2 };
   // ---- harita dışı: tarlalar ve orman
   for (let k = 0; k < 160; k++) {
     let tx = (r() - .5) * 840, tz = -410 + r() * 680;
     if (Math.abs(tx) < 318 && tz > -318 && tz < 258) continue;
+    if (Math.abs(tx) < 45 && tz > -360 && tz < -300) continue;
     if (tz > 250 && Math.abs(tx) < 345) continue;
     if (Math.hypot(tx - 360, tz - 275) < 30) continue;
     if (Math.hypot(tx - HILL.x, tz - HILL.z) < 14) continue;
