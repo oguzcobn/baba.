@@ -20,6 +20,13 @@ const CONTACTS = [
   { id: 'yusuf', name: 'Yusuf', icon: '⚽', from: 7, to: 99, lines: [['Yusuf', 'Abi! Antrenmanda iki gol attum! Hoca beni fark etti galiba!'], ['Yusuf', 'Pazar maç var, bilet ayarladum, gelirsun değil mi?']] },
   { id: 'zeynep', name: 'Zeynep', icon: '🐟', from: 7, to: 99, lines: [['Zeynep', 'Tezgâh bugün çok iyi sattı! Haraç da yok artık, sağ ol Jack.'], ['Zeynep', 'Yusuf yine antrenmana gitti, babam kızıyor ama ben gurur duyuyorum.']] },
 ];
+export const TUNE = [
+  { id: 'eng', name: 'Motor', icon: '⚙', prices: [2000, 4500, 8000], desc: 'Hızlanma +%14, son hız +%6 / seviye' },
+  { id: 'tire', name: 'Lastik & Süspansiyon', icon: '🛞', prices: [1000, 2200, 4000], desc: 'Yol tutuşu +%10 / seviye' },
+  { id: 'brk', name: 'Fren', icon: '🛑', prices: [1200, 2500], desc: 'Fren gücü +%20 / seviye' },
+  { id: 'armor', name: 'Zırh', icon: '🛡', prices: [3000, 6000], desc: 'Çarpma hasarı −%18 / seviye' },
+  { id: 'nitro', name: 'Nitro Kiti', icon: '🔥', prices: [5000], desc: 'Shift / NİTRO ile güç patlaması' },
+];
 const QUICK_NAME = (k) => ({ sedan: 'Sedan', hatch: 'Hatch', coupe: 'Coupe', pickup: 'Pikap', suv: 'SUV', muscle: 'Muscle', sports: 'Spor', wagon: 'Wagon', classic: 'Klasik Sedan', van: 'Minibüs', truck: 'Kamyonet', bus: 'Otobüs', taxi: 'Taksi' })[k] || k;
 
 export class Phone {
@@ -42,8 +49,16 @@ export class Phone {
     const back = view !== 'home' ? `<div class="ph-back" data-a="home">‹ Geri</div>` : '';
     let body = '';
     if (view === 'home') {
-      const apps = [['contacts', '📞', 'Rehber'], ['taxi', '🚕', 'Taksi'], ['garage', '🚗', 'Garajım'], ['shop', '🏷', 'Oto Galeri'], ['races', '🏁', 'Yarışlar'], ['gps', '🗺', 'GPS'], ['mission', '🎯', 'Görev'], ['stats', '📊', 'Durum']];
+      const unread = this.msgs().filter(m => !m.read).length; const apps = [['msgs', '📩', 'Mesajlar' + (unread ? ` (${unread})` : '')], ['contacts', '📞', 'Rehber'], ['taxi', '🚕', 'Taksi'], ['garage', '🚗', 'Garajım'], ['shop', '🏷', 'Oto Galeri'], ['races', '🏁', 'Yarışlar'], ['gps', '🗺', 'GPS'], ['mission', '🎯', 'Görev'], ['stats', '📊', 'Durum'], ['trade', '📦', 'Ticaret'], ['travel', '✈', 'Seyahat']];
       body = `<div class="ph-grid">${apps.map(([a, i, n]) => `<div class="ph-app" data-a="${a}"><b>${i}</b><span>${n}</span></div>`).join('')}</div><div class="ph-hint">[T] kapat · [Backspace] geri</div>`;
+    } else if (view === 'msgs') {
+      const M = this.msgs(); body = `<h3>Mesajlar</h3>${M.length ? M.slice().reverse().map((m, i) => `<div class="ph-row ${m.read ? '' : 'unread'}" data-a="msgOpen" data-k="${M.length - 1 - i}"><b>${m.icon || '💬'}</b><span>${m.from}<small>${m.text.slice(0, 60)}${m.text.length > 60 ? '…' : ''}</small></span></div>`).join('') : '<p>Mesaj yok.</p>'}`;
+    } else if (view === 'msg') {
+      const m = this.msgs()[arg]; if (!m) return this.show('msgs'); m.read = true;
+      body = `<h3>${m.icon || '💬'} ${m.from}</h3><p class="ph-bubble">${m.text}</p>${m.act?.loc && this.g.world.L[m.act.loc] && (!m.act.world || m.act.world === this.g.worldName) ? `<div class="ph-btn" data-a="msgGps" data-k="${arg}">📍 GPS'e ekle</div>` : ''}${m.act?.type === 'chapter' && this.g.story.queuedChapter ? `<div class="ph-btn" data-a="startCh">▶ Bölüm ${this.g.story.queuedChapter}'i başlat</div>` : ''}`;
+    } else if (view === 'market') { this.market = arg || this.market; body = g.trade.marketHTML(this.market);
+    } else if (view === 'trade') { body = g.trade.appHTML();
+    } else if (view === 'travel') { body = g.trade.travelHTML();
     } else if (view === 'contacts') {
       const ch = g.story.chapter || 1; const list = CONTACTS.filter(c => ch >= c.from && ch <= c.to);
       body = `<h3>Rehber</h3>${list.map(c => `<div class="ph-row" data-a="call" data-k="${c.id}"><b>${c.icon}</b><span>${c.name}</span><i>📞</i></div>`).join('')}`;
@@ -51,8 +66,14 @@ export class Phone {
       body = `<h3>Taksi</h3>${this.taxi ? `<p>Taksin yolda… ${this.taxi.arrived ? '<b>Geldi!</b> Yanına git ve <b>[E]</b> bas.' : ''}</p><div class="ph-btn" data-a="taxiCancel">İptal et</div>` : this.storyBusy() ? '<p>Görev sırasında taksi çağrılamaz.</p>' : `<p>Bulunduğun yere taksi çağır. Binince gideceğin yeri seçersin.</p><div class="ph-btn" data-a="taxiCall">Taksi çağır</div>`}`;
     } else if (view === 'garage') {
       const G = this.garage(); const spot = this.garageSpot();
-      body = `<h3>Garajım <small>${G.length}/8</small></h3>${G.length ? G.map((c, i) => `<div class="ph-row"><b>🚗</b><span>${QUICK_NAME(c.kind)}<small style="color:${c.color}">■</small></span><i class="ph-mini" data-a="deliver" data-k="${i}">Getir</i></div>`).join('') : '<p>Garajın boş. <b>Oto Galeri</b>\'den araba al!</p>'}
+      body = `<h3>Garajım <small>${G.length}/8</small></h3>${G.length ? G.map((c, i) => `<div class="ph-row"><b>🚗</b><span>${QUICK_NAME(c.kind)}<small style="color:${c.color}">■</small></span><i class="ph-mini" data-a="tunecar" data-k="${i}">Tuning</i><i class="ph-mini" data-a="deliver" data-k="${i}">Getir</i></div>`).join('') : '<p>Garajın boş. <b>Oto Galeri</b>\'den araba al!</p>'}
         <p class="ph-note">"Getir": Marcus'un çekici servisi aracını yakınına bırakır (${this.money(60 * this.mult)}). Garaj: ${spot ? 'haritada 🅖 ' : '—'} — aracınla garaja girip [E] ile park edebilirsin.</p>`;
+    } else if (view === 'tunecar') {
+      const c = this.garage()[arg]; if (!c) return this.show('garage'); c.mods ||= {}; const near = this.atGarage(); const base = this.K[c.kind];
+      body = `<h3>${base.name}</h3><p class="ph-note">${near ? 'Atölyedesin — yükseltmeler anında takılır.' : '⚠ Tuning için <b>garaja</b> git (haritada G). Şimdilik sadece bakabilirsin.'} Para: <b>${this.money(g.money)}</b></p>
+        ${TUNE.map(t => { const lv = c.mods[t.id] ? (t.id === 'nitro' ? 1 : c.mods[t.id]) : 0; const built = t.id === 'nitro' && base.nitro; const max = built || lv >= t.prices.length; const price = max ? 0 : t.prices[lv] * this.mult;
+          return `<div class="ph-row" ${max || !near ? '' : `data-a="tunebuy" data-k="${arg}" data-c="${t.id}"`}><b>${t.icon}</b><span>${t.name} ${'●'.repeat(built ? 1 : lv)}${'○'.repeat(built ? 0 : t.prices.length - lv)}<small>${t.desc}</small></span><i>${built ? 'Fabrika' : max ? 'MAKS' : this.money(price)}</i></div>`; }).join('')}
+        <p>Boya (${this.money(400 * this.mult)}):</p><div class="ph-colors">${COLORS.map(col => `<i ${near ? `data-a="paint" data-k="${arg}" data-c="${col}"` : ''} style="background:${col};${col === c.color ? 'border-color:#ffd36a' : ''}"></i>`).join('')}</div>`;
     } else if (view === 'shop') {
       body = `<h3>Oto Galeri</h3><p class="ph-note">Para: <b>${this.money(g.money)}</b> · Alınan araç garajına teslim edilir.</p>${SHOP.map((s, i) => `<div class="ph-row" data-a="buy" data-k="${i}"><b>🏷</b><span>${this.K[s.kind]?.name || QUICK_NAME(s.kind)}<small>${s.desc}</small></span><i>${this.money(s.price * this.mult)}</i></div>`).join('')}`;
     } else if (view === 'buycolor') {
@@ -73,17 +94,39 @@ export class Phone {
   }
   act(a, k, c) {
     const g = this.g;
-    if (['contacts', 'taxi', 'garage', 'shop', 'races', 'gps', 'mission', 'stats', 'home'].includes(a)) return this.show(a);
+    if (['msgs', 'contacts', 'taxi', 'garage', 'shop', 'races', 'gps', 'mission', 'stats', 'home', 'trade', 'travel'].includes(a)) return this.show(a);
+    if (a === 'msgOpen') return this.show('msg', +k);
+    if (a === 'tbuy' || a === 'tbuy5') { g.trade.buy(this.market, k, a === 'tbuy' ? 1 : 5); return this.show('market'); }
+    if (a === 'tsell') { g.trade.sell(this.market, k); return this.show('market'); }
+    if (a === 'mktGps') { const p = g.world.L[k]; if (p) this.setWaypoint(p.x, p.z, p.name); this.toggle(false); return; }
+    if (a === 'travelGo') { g.trade.travel(k); return; }
+    if (a === 'msgGps') { const m = this.msgs()[+k]; const p = g.world.L[m.act.loc]; this.setWaypoint(p.x, p.z, p.name); this.toggle(false); return; }
     if (a === 'call') return this.call(CONTACTS.find(x => x.id === k));
     if (a === 'taxiCall') { this.callTaxi(); return this.show('taxi'); }
     if (a === 'taxiCancel') { this.cancelTaxi(); return this.show('taxi'); }
     if (a === 'buy') return this.show('buycolor', +k);
     if (a === 'buyc') { const s = SHOP[+k], p = s.price * this.mult; if (g.money < p) { g.ui.toast('Yeterli paran yok.', 'bad'); return; } if (this.garage().length >= 8) { g.ui.toast('Garaj dolu (8/8).', 'bad'); return; } g.money -= p; this.garage().push({ kind: s.kind, color: c }); g.audio.pickup(); g.ui.toast(`🚗 ${this.K[s.kind].name} garajına teslim edildi!`, 'good'); g.save?.({}); return this.show('garage'); }
     if (a === 'deliver') { this.deliver(+k); return; }
+    if (a === 'tunecar') return this.show('tunecar', +k);
+    if (a === 'tunebuy') { const car = this.garage()[+k], t = TUNE.find(x => x.id === c); car.mods ||= {}; const lv = car.mods[t.id] || 0; const p = t.prices[lv] * this.mult; if (g.money < p) { g.ui.toast('Yeterli paran yok.', 'bad'); return; } g.money -= p; car.mods[t.id] = lv + 1; g.audio.pickup(); g.ui.toast(`${t.icon} ${t.name} seviye ${lv + 1} takıldı!`, 'good'); g.story.tuned = (g.story.tuned || 0) + 1; g.save?.({}); return this.show('tunecar', +k); }
+    if (a === 'paint') { const car = this.garage()[+k], p = 400 * this.mult; if (g.money < p) { g.ui.toast('Yeterli paran yok.', 'bad'); return; } g.money -= p; car.color = c; g.audio.pickup(); g.ui.toast('🎨 Yeni boya!', 'good'); g.save?.({}); return this.show('tunecar', +k); }
     if (a === 'gpsSet') { const p = g.world.L[k]; this.setWaypoint(p.x, p.z, p.name); this.toggle(false); return; }
     if (a === 'gpsClear') { this.setWaypoint(null); return this.show('gps'); }
     if (a === 'raceGo') { const r = g.side.raceList()[+k]; const p = g.world.L[r.loc]; if (p) this.setWaypoint(p.x, p.z, r.name); this.toggle(false); return; }
     if (a === 'startCh') { const q = g.story.queuedChapter; this.toggle(false); g.startQueued?.(q); return; }
+  }
+  msgs() { return (this.g.story.msgs ||= []); }
+  msg(from, text, o = {}) { const M = this.msgs(); M.push({ from, text, icon: o.icon, act: o.act, read: false }); while (M.length > 30) M.shift(); const g = this.g; g.audio.tone?.({ f0: 1320, f1: 1760, dur: 0.09, type: 'sine', gain: 0.12 }); setTimeout(() => g.audio.tone?.({ f0: 1760, f1: 1320, dur: 0.09, type: 'sine', gain: 0.1 }), 120); g.ui.toast(`📩 <b>${from}</b>: ${text.slice(0, 70)}${text.length > 70 ? '…' : ''} <small>[T]</small>`); if (this.open && this.view === 'home') this.show('home'); }
+  // otomatik mesajlar: iş teklifleri, yarış davetleri, pazar ipuçları
+  autoMsgs(dt) {
+    const g = this.g; if (this.storyBusy() || g.cutscene) return; this._amT = (this._amT ?? 70) - dt; if (this._amT > 0) return; this._amT = 110 + Math.random() * 90;
+    const w = g.worldName, ch = g.story.chapter || 1, pool = [];
+    if (ch >= 3) { const R = g.side?.raceList?.() || []; const r = R[(Math.random() * R.length) | 0]; if (r) pool.push(['Sokak Yarışçısı', `${r.name} — bu gece kimse beni geçemez. Cesaretin varsa gel. Ödül ${this.money(r.prize)}.`, { icon: '🏁', act: { loc: r.loc, world: w } }]); }
+    if (w === 'boston' && ch >= 4) pool.push(['The Rusty Anchor', 'Bu akşam bar çok kalabalık, barmen lazım! Gelirsen bahşişler senin.', { icon: '🍺', act: { loc: 'bars', world: w } }], ['Dövüş Kulübü', 'Yeni bir rakip seni soruyor. Ringde görüşelim mi?', { icon: '🥊', act: { loc: 'fightClub', world: w } }]);
+    if (w === 'trabzon') pool.push(['Kemal Reis', 'Hamsi bol uşağum, teslimat lazım. Balık pazarına gel.', { icon: '⚓', act: { loc: 'balikPazari', world: w } }], ['Yusuf', 'Abi Papara Park\'ta maç var, bilet gişesine gel!', { icon: '⚽', act: { loc: 'gise', world: w } }]);
+    const tip = g.trade?.tipMessage?.(); if (tip) pool.push(tip);
+    if (g.taxiJobHint !== false && w !== 'yayla') pool.push(['Taksi Durağı', 'Akşam trafiği başladı, taksiciye ihtiyaç var. Bir taksiye bin ve [J] bas.', { icon: '🚕' }]);
+    if (pool.length) { const [f, t, o] = pool[(Math.random() * pool.length) | 0]; this.msg(f, t, o); }
   }
   // ------------------------------------------------ rehber
   async call(c) {
@@ -109,9 +152,10 @@ export class Phone {
     const g = this.g, c = this.garage()[i]; const fee = 60 * this.mult; if (this.storyBusy()) { g.ui.toast('Görev sırasında araç çağrılamaz.', 'bad'); return; }
     if (g.money < fee) { g.ui.toast('Yeterli paran yok.', 'bad'); return; } const s = this.nearRoadSpot(); if (!s) { g.ui.toast('Yakında uygun yol yok — açık bir caddeye çık.', 'bad'); return; }
     g.money -= fee; this.toggle(false); g.audio.phone();
-    setTimeout(() => { const v = g.addVehicle({ kind: c.kind, color: c.color, x: s.x, z: s.z, a: s.a, parked: true }); v.persistent = true; v.owned = true; v.garageIndex = i; this.garage().splice(i, 1); if (this.delivered && g.vehicles.includes(this.delivered) && this.delivered !== g.playerCar) { this.storeVehicle(this.delivered, true); } this.delivered = v; this.setWaypoint(s.x, s.z, 'Aracın'); g.ui.toast(`🔧 Marcus: "${QUICK_NAME(c.kind)} kapının önünde, anahtar torpidoda!"`, 'good'); g.save?.({}); }, 1600);
+    setTimeout(() => { const v = g.addVehicle({ kind: c.kind, color: c.color, x: s.x, z: s.z, a: s.a, parked: true }); v.applyMods(c.mods || {}); v.persistent = true; v.owned = true; v.garageIndex = i; this.garage().splice(i, 1); if (this.delivered && g.vehicles.includes(this.delivered) && this.delivered !== g.playerCar) { this.storeVehicle(this.delivered, true); } this.delivered = v; this.setWaypoint(s.x, s.z, 'Aracın'); g.ui.toast(`🔧 Marcus: "${QUICK_NAME(c.kind)} kapının önünde, anahtar torpidoda!"`, 'good'); g.save?.({}); }, 1600);
   }
-  storeVehicle(v, silent) { const g = this.g; if (this.garage().length >= 8) { g.ui.toast('Garaj dolu (8/8).', 'bad'); return false; } this.garage().push({ kind: v.kind, color: v.color }); if (v === g.playerCar) g.exitVehicle(); g.removeVehicle(v); if (this.delivered === v) this.delivered = null; if (!silent) { g.audio.door(); g.ui.toast(`🅖 ${QUICK_NAME(v.kind)} garaja kondu.`, 'good'); } g.save?.({}); return true; }
+  atGarage() { const sp = this.garageSpot(); if (!sp) return false; const pp = this.g.playerPos(); return Math.hypot(pp.x - sp.x, pp.z - sp.z) < 16; }
+  storeVehicle(v, silent) { const g = this.g; if (this.garage().length >= 8) { g.ui.toast('Garaj dolu (8/8).', 'bad'); return false; } this.garage().push({ kind: v.kind, color: v.color, mods: v.mods || {} }); if (v === g.playerCar) g.exitVehicle(); g.removeVehicle(v); if (this.delivered === v) this.delivered = null; if (!silent) { g.audio.door(); g.ui.toast(`🅖 ${QUICK_NAME(v.kind)} garaja kondu.`, 'good'); } g.save?.({}); return true; }
   // ------------------------------------------------ taksi
   callTaxi() {
     const g = this.g; if (this.taxi || this.storyBusy()) return; const s = this.nearRoadSpot(35, 90); if (!s) { g.ui.toast('Taksi bulunamadı — bir caddeye çık.', 'bad'); return; }
@@ -140,15 +184,16 @@ export class Phone {
     const spot = this.garageSpot(); if (spot && !this.storyBusy()) { const v = g.playerCar; const pp = g.playerPos(); const d = Math.hypot(pp.x - spot.x, pp.z - spot.z);
       if (d < 7) { if (v && !v.isPolice && v.kind !== 'bus' && !v.isEmergency) { g.ui.setPrompt('[E] 🅖 Aracı garaja koy'); if (I.hit('e')) this.storeVehicle(v); } else if (!v) { g.ui.setPrompt('[E] 🅖 Garaj'); if (I.hit('e')) this.garageMenu(spot); } } }
     if (this.open && this.view === 'home' && Math.random() < dt) this.show('home');
+    this.autoMsgs(dt); if ((g.story.chapter || 1) >= 3 && !g.story.raceMsg && !this.storyBusy()) { g.story.raceMsg = 1; this.msg('Marcus', 'Kardeşim, şehirde sokak yarışları başladı! Telefondaki 🏁 Yarışlar uygulamasından bak. Kazanırsan iyi para var. Garajın için de Oto Galeri\'ye göz at!', { icon: '🔧' }); }
     // terk edilen kendi araç: uzakta kalınca otomatik garaja döner; patlarsa kaybolur
     const dv = this.delivered; if (dv && g.vehicles.includes(dv) && dv !== g.playerCar) { if (dv.exploded) { this.delivered = null; g.ui.toast('💥 Aracın hurdaya döndü.', 'bad'); } else if (Math.hypot(dv.x - g.playerPos().x, dv.z - g.playerPos().z) > 220) { this.storeVehicle(dv, true); g.ui.toast('🅖 Aracın çekiciyle garaja götürüldü.'); } }
     if (g.playerCar?.owned) this.delivered = g.playerCar;
   }
   async garageMenu(spot) {
     const g = this.g, G = this.garage(); if (!G.length) { g.ui.toast('Garaj boş — telefondan <b>Oto Galeri</b>\'ye bak [T].'); return; }
-    const i = await g.ui.choice('🅖 Garaj — hangi aracı çıkaralım?', G.map(c => this.K[c.kind].name).concat(['Vazgeç'])); if (i >= G.length) return;
+    const i = await g.ui.choice('🅖 Garaj — hangi aracı çıkaralım?', G.map(c => this.K[c.kind].name + (c.mods && Object.keys(c.mods).length ? ' ⚙' : '')).concat(['🔧 Tuning atölyesi (telefon)', 'Vazgeç'])); if (i === G.length) { this.toggle(true); this.show('garage'); return; } if (i > G.length) return;
     if (g.blockedAt(spot.x, spot.z, 2.2)) { g.ui.toast('Garajın önü dolu.', 'bad'); return; }
-    const c = G.splice(i, 1)[0]; const v = g.addVehicle({ kind: c.kind, color: c.color, x: spot.x, z: spot.z, a: spot.a || 0, parked: true }); v.persistent = true; v.owned = true; g.player.x = v.x + 2.5; g.player.z = v.z; g.enterVehicle(v); this.delivered = v; g.save?.({});
+    const c = G.splice(i, 1)[0]; const v = g.addVehicle({ kind: c.kind, color: c.color, x: spot.x, z: spot.z, a: spot.a || 0, parked: true }); v.applyMods(c.mods || {}); v.persistent = true; v.owned = true; g.player.x = v.x + 2.5; g.player.z = v.z; g.enterVehicle(v); this.delivered = v; g.save?.({});
   }
   beforeWorld() { const g = this.g; const v = this.delivered; if (v && g.vehicles.includes(v) && !v.exploded) this.storeVehicle(v, true); else if (g.playerCar?.owned && !g.playerCar.exploded) this.storeVehicle(g.playerCar, true); }
   onWorld() { this.taxi = null; this.waypoint = null; this.delivered = null; }

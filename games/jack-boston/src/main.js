@@ -14,6 +14,8 @@ import { TouchControls } from './ui/touch.js';
 import { SideQuests } from './systems/sidequests.js';
 import { TrabzonSys } from './systems/trabzon.js';
 import { Phone } from './systems/phone.js';
+import { Events } from './systems/events.js';
+import { Trade } from './systems/trade.js';
 import { KINDS } from './entities/vehicle.js';
 const CHAPTERS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4, 5: chapter5, 6: chapter6, 7: chapter7, 8: chapter8, 9: chapter9, 10: chapter10 };
 
@@ -26,7 +28,7 @@ try { game = new Game($('#game'), ui); }
 catch (e) { $('#loading').textContent = 'WebGL başlatılamadı: ' + e.message; throw e; }
 ui.buildMap(game.world);
 window.game = game; // hata ayıklama
-game.home = new HomeSystem(game); game.jobs = new Jobs(game); game.home.register(); game.jobs.register(); new SideQuests(game); game.side.register(); game.side.onWorld(); new TrabzonSys(game); game.tz.register(); new Phone(game, KINDS);
+game.home = new HomeSystem(game); game.jobs = new Jobs(game); game.home.register(); game.jobs.register(); new SideQuests(game); game.side.register(); game.side.onWorld(); new TrabzonSys(game); game.tz.register(); new Phone(game, KINDS); new Events(game); new Trade(game);
 
 // kayıt (config/save_schema.json yapısına uygun)
 function loadSave() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return null; } }
@@ -92,6 +94,8 @@ game.queueChapter = (n) => {
   if (q && game.worldName === q[0] && game.world.L[q[1]]) { const p = game.world.L[q[1]]; qMarker = game.addMarker(p.x, p.z, 0xffd36a); }
   ui.setObjective(`Serbest zaman 🕹 — hazır olunca <b>${q ? q[2] : 'devam et'}</b> (Bölüm ${n}) · 📱 [T] telefon`);
   setTimeout(() => ui.setObjective(''), 12000);
+  const who = { 2: ['Marcus', '🔧', 'Jack, iyi misin? Tommy\'nin adamları kasabada dolaşıyor. Toparlanınca evine geç, konuşmamız lazım.'], 3: ['Annem', '❤', 'Valizlerini hazırladım oğlum. Boston\'a gitmeden önce eve uğra, seni görmek istiyorum.'], 4: ['Leo', '🎉', 'Kanka! Deplasman otobüsü stadyumdan kalkıyor. Hazır olunca gel!'], 5: ['Leo', '🎉', 'Son sınıf başlıyor dostum. Yurda uğra, sana anlatacaklarım var.'], 6: ['Elena', '🏛', 'Trabzon\'daki araştırma onaylandı! Uçak biletlerini aldım. Hazır olunca yurda gel, birlikte çıkalım.'], 7: ['Hasan Amca', '☕', 'Uşağum, Kemal Reis seni sorayi. Eve uğra, beraber gideruk.'], 8: ['Yusuf', '⚽', 'Abi! Pazar maçı için iki bilet buldum! Eve gel, beraber çıkalım.'], 9: ['Hasan Amca', '☕', 'Torunumun düğünü yaylada! Hazırlan, evden alayum seni.'], 10: ['Marcus', '🔧', 'Sürpriz! Trabzon\'a geliyorum kardeşim. Evde buluşalım mı?'] }[n];
+  if (who && game.phone) setTimeout(() => game.phone.msg(who[0], who[2], { icon: who[1], act: { type: 'chapter', loc: q?.[1], world: q?.[0] } }), 2500);
   ui.toast(n >= 3 ? '🏁 Sokak yarışları, 🚗 garaj ve 📱 telefon açık! <b>[T]</b> ile telefonu aç.' : '📱 <b>[T]</b> ile telefonu aç: arkadaşlarını ara, taksi çağır, GPS kullan.', 'good');
 };
 game.startQueued = (n) => { if (!n || game.mission) return; if (qMarker) { game.removeMarker(qMarker); qMarker = null; } game.story.queuedChapter = null; ui.setObjective(''); runChapter(n, 0); };

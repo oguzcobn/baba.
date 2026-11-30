@@ -27,16 +27,16 @@ export class Police {
     const prev = this.stars;
     let ns = Math.max(this.stars, c.stars); if (c.add && this.stars > 0) ns = this.stars + c.add;
     if (type === 'murder' && this.stars >= 2) { this.heat += 1; if (this.heat >= 3) { ns = this.stars + 1; this.heat = 0; } }
-    this.stars = Math.min(5, ns); this.lostT = 0;
+    this.stars = Math.min(5, ns); this.lostT = 0; this.search = null; this.lastSeen = { x, z };
     if (this.stars > prev) { this.flash = 2; this.game.ui.toast(this.stars === 1 ? '★ Polis seni arıyor!' : `★ Aranma seviyesi: ${this.stars}`, 'warn'); this.takedowns = 0; }
   }
-  clear(msg) { this.stars = 0; this.heat = 0; this.takedowns = 0; if (msg) this.game.ui.toast(msg, 'good'); for (const u of this.units) if (u.ai) u.ai.mode = 'leave'; for (const f of this.foot) { f.state = 'leave'; } }
+  clear(msg) { this.search = null; this.lastSeen = null; this.stars = 0; this.heat = 0; this.takedowns = 0; if (msg) this.game.ui.toast(msg, 'good'); for (const u of this.units) if (u.ai) u.ai.mode = 'leave'; for (const f of this.foot) { f.state = 'leave'; } }
   get need() { return this.stars <= 2 ? 1 : 2; }
   takedown(car) {
     if (car._takenDown) return; car._takenDown = true; if (this.stars <= 0) return;
     this.takedowns++;
     if (this.takedowns >= this.need) {
-      this.takedowns = 0; this.stars--; this.flash = 1.5;
+      this.takedowns = 0; this.stars--; this.flash = 1.5; this.game.ui.banner('TAKEDOWN!', '#4a7aff', this.stars ? 'Aranma bir yıldız düştü' : 'Aranma bitti'); this.game.fx?.sparks?.(car.x, 1, car.z, 25); this.game.story && (this.game.story.takedowns = (this.game.story.takedowns || 0) + 1);
       this.game.ui.toast(this.stars > 0 ? 'Polis saf dışı! Aranma azaldı ★' + '★'.repeat(this.stars - 1) : 'Polis saf dışı! Aranma bitti', 'good');
       if (this.stars === 0) this.clear();
     } else this.game.ui.toast(`Polis saf dışı! (${this.takedowns}/${this.need})`, 'good');
@@ -74,9 +74,9 @@ export class Police {
     return path;
   }
   updateUnit(car, dt) {
-    const g = this.game, ai = car.ai, pop = g.pop; const pl = g.playerPos();
+    const g = this.game, ai = car.ai, pop = g.pop; const realPl = g.playerPos(); const pl = this.search ? { x: this.search.x + Math.sin(car.id * 7 + performance.now() / 3000) * this.search.r * 0.6, z: this.search.z + Math.cos(car.id * 5 + performance.now() / 3000) * this.search.r * 0.6 } : realPl;
     if (car.broken || !car.driver || car.driver.vehicle !== car || car.hp < 18) {
-      if (!car._takenDown && this.stars > 0 && Math.hypot(car.x - pl.x, car.z - pl.z) < 120) this.takedown(car);
+      if (!car._takenDown && this.stars > 0 && Math.hypot(car.x - realPl.x, car.z - realPl.z) < 120) this.takedown(car);
       car.siren = false; car.ai = null; if (car.driver && car.driver.vehicle === car && !car.broken) { const d = pop.ejectDriver(car, false); if (d) { d.state = 'chase'; this.foot.push(d); } }
       return;
     }
@@ -123,10 +123,16 @@ export class Police {
       this.spawnT -= dt; if (active < want && this.spawnT <= 0) { this.spawnUnit(); this.spawnT = 3; }
       if (this.stars >= 1 && this.foot.length < Math.min(4, this.stars + 1) && Math.random() < dt * 0.3 && !g.playerCar) { const a = Math.random() * 6.28; this.spawnFootCop(pl.x + Math.cos(a) * 45, pl.z + Math.sin(a) * 45); }
       if (this.stars >= 3) { this.barricadeT -= dt; if (this.barricadeT <= 0) { this.barricadeT = 22; this.spawnUnit(true); } }
-      // gizlenerek kaçma (yavaş)
-      const near = this.copNear(pl.x, pl.z, 55);
-      if (!near) { this.lostT += dt; if (this.lostT > 18 + this.stars * 6) { this.lostT = 0; this.stars--; g.ui.toast(this.stars ? 'Polisi biraz atlattın' : 'Polisi tamamen atlattın', 'good'); if (!this.stars) this.clear(); } }
-      else this.lostT = Math.max(0, this.lostT - dt * 2);
+      // GTA IV tarzı arama: polis seni görüyorsa son görülen yer güncellenir; görmüyorsa haritada ARAMA ALANI çıkar.
+      // Alanın dışında kalıp gözden uzak durursan aranma tamamen düşer. Alanın içinde kalırsan polis seni bulur.
+      const seen = this.copNear(pl.x, pl.z, 48 + this.stars * 4);
+      if (seen) { this.search = null; this.lastSeen = { x: pl.x, z: pl.z }; this.lostT = 0; }
+      else {
+        if (!this.search) { const ls = this.lastSeen || pl; this.search = { x: ls.x, z: ls.z, r: 45 + this.stars * 18 }; g.ui.toast('👁 Polis seni gözden kaybetti — <b>arama alanının</b> dışına çık!', 'warn'); }
+        const out = Math.hypot(pl.x - this.search.x, pl.z - this.search.z) > this.search.r;
+        if (out) { this.lostT += dt; if (this.lostT > 6 + this.stars * 1.5) { this.lostT = 0; this.search = null; this.clear('★ Polisi atlattın!'); g.story && (g.story.escapes = (g.story.escapes || 0) + 1); } }
+        else { this.lostT = Math.max(0, this.lostT - dt); this.search.r = Math.max(30, this.search.r - dt * 0.5); }
+      }
       g.audio.setSiren(this.units.some(u => u.siren && Math.hypot(u.x - pl.x, u.z - pl.z) < 90) ? 1 : 0);
     } else g.audio.setSiren(0);
     // uzak polisleri temizle

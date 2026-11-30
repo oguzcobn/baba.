@@ -92,7 +92,7 @@ export class Game {
     this.setTime(this.time); this.initQuality(); this.loop = this.loop.bind(this); requestAnimationFrame(this.loop);
   }
   loadWorld(name) {
-    if (this.worldName === name) return; this.phone?.beforeWorld(); this.worldName = name;
+    if (this.worldName === name) return; this.phone?.beforeWorld(); this.events?.cur && this.events.end(); this.worldName = name;
     if (this.playerCar) this.exitVehicle();
     for (const v of [...this.vehicles]) this.removeVehicle(v);
     for (const p of [...this.peds]) this.removePed(p);
@@ -107,7 +107,7 @@ export class Game {
   }
   resize() { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); this.renderer.setSize(innerWidth, innerHeight); this.post?.resize(); }
   // ------------------------------------------------ yardımcılar
-  get cur() { return this.worldName === 'trabzon' || this.worldName === 'yayla' ? '₺' : '$'; }
+  get cur() { return this.story?.tlConverted || this.worldName === 'trabzon' || this.worldName === 'yayla' ? '₺' : '$'; }
   addVehicle(o) { const v = new Vehicle(this, o); this.vehicles.push(v); return v; }
   removeVehicle(v) { const i = this.vehicles.indexOf(v); if (i >= 0) this.vehicles.splice(i, 1); v.dispose(); if (v.driver && v.driver.vehicle === v) this.removePed(v.driver); for (const p of v.passengers) if (!p.persistent) this.removePed(p); }
   removePed(p) { const i = this.peds.indexOf(p); if (i >= 0) this.peds.splice(i, 1); p.dispose(); this.tokens.delete(p); }
@@ -244,6 +244,20 @@ export class Game {
     if (F.t >= 3) { const fps = F.n / F.t; F.t = 0; F.n = 0; this.fps = fps; const order = ['high', 'medium', 'low', 'verylow'], i = order.indexOf(this.quality);
       if (fps < 40 && i < order.length - 1) { this.applyQuality(order[i + 1], true); this.ui.toast(`🖥 Akıcılık için grafik kalitesi düşürüldü: <b>${QUALITY[order[i + 1]].label}</b> (Duraklat → Grafik)`); } }
   }
+  // DRIFT PUANI: kayarak virajı al → puan birikir, kombo büyür; drift bitince paraya döner. Çarparsan puan yanar.
+  updateDrift(v, dt) {
+    const D = this.drift || (this.drift = { pts: 0, t: 0, off: 0, combo: 1, el: null, hp: v.hp });
+    if (!D.el) { D.el = document.createElement('div'); D.el.id = 'drift'; document.body.appendChild(D.el); }
+    const { fx, fz, rx, rz } = axes(v.a); const vF = v.vx * fx + v.vz * fz, vR = v.vx * rx + v.vz * rz; const ang = Math.atan2(Math.abs(vR), Math.abs(vF)); const sp = Math.hypot(vF, vR);
+    const surf = this.surfaceAt ? this.surfaceAt(v.x, v.z) : 'road'; const crashed = v.hp < D.hp - 2.5; D.hp = v.hp;
+    if (crashed && D.pts > 0) { D.el.innerHTML = `<b style="color:#ff6a5a">DRIFT YANDI</b>`; D.el.className = 'show'; D.pts = 0; D.t = 0; D.combo = 1; clearTimeout(D.h); D.h = setTimeout(() => D.el.className = '', 1200); return; }
+    if (sp > 9 && ang > 0.26 && ang < 1.4 && surf !== 'grass' && surf !== 'sand' && !this.mission?.active) {
+      D.off = 0; D.t += dt; D.combo = 1 + Math.min(4, Math.floor(D.t / 1.5)); D.pts += dt * sp * ang * 12 * D.combo; if (v.K.nitro) v.nitro = Math.min(1, (v.nitro || 0) + dt * 0.06);
+      D.el.innerHTML = `DRIFT <b>${Math.round(D.pts).toLocaleString('tr-TR')}</b> <small>x${D.combo}</small>`; D.el.className = 'show'; clearTimeout(D.h);
+    } else if (D.pts > 0) {
+      D.off += dt; if (D.off > 0.9) { const mult = this.story?.tlConverted ? 35 : 1; const cash = Math.round(D.pts / 25) * mult; if (cash > 0) { this.money += cash; this.story.bestDrift = Math.max(this.story.bestDrift || 0, Math.round(D.pts)); D.el.innerHTML = `DRIFT <b>${Math.round(D.pts).toLocaleString('tr-TR')}</b> → <span style="color:#7bd389">+${this.cur}${cash.toLocaleString('tr-TR')}</span>`; } D.pts = 0; D.t = 0; D.combo = 1; D.h = setTimeout(() => D.el.className = '', 1600); }
+    }
+  }
   blockedAt(x, z, r = 0.45, ignore = null) {
     const b = this.world.bounds; if (!isFinite(x) || !isFinite(z) || (b && (x < b.x0 + 2 || x > b.x1 - 2 || z < b.z0 + 2 || z > b.z1 - 2))) return true;
     const tmp = []; this.world.statics.query(x, z, r + 1, tmp);
@@ -283,7 +297,7 @@ export class Game {
     if (this.playerCar) {
       const v = this.playerCar;
       v.in.throttle = I.down('w', 'arrowup') ? 1 : 0; v.in.brake = I.down('s', 'arrowdown') ? 1 : 0;
-      v.in.steer = (I.down('d', 'arrowright') ? 1 : 0) - (I.down('a', 'arrowleft') ? 1 : 0); v.in.hand = I.down(' ');
+      v.in.steer = (I.down('d', 'arrowright') ? 1 : 0) - (I.down('a', 'arrowleft') ? 1 : 0); v.in.hand = I.down(' '); v.in.nitro = I.down('shift', 'n'); this.updateDrift(v, dt);
       if (I.touch.active && Math.hypot(I.touch.mx, I.touch.mz) > 0.15) { const t = I.touch; v.in.steer = Math.max(-1, Math.min(1, t.mx * 1.4)); v.in.throttle = t.mz < -0.25 ? 1 : v.in.throttle; v.in.brake = t.mz > 0.35 ? 1 : v.in.brake; }
       if (I.hit('h')) { this.audio.horn(); for (const q of this.peds) if (!q.vehicle && q.role === 'civ' && Math.hypot(q.x - v.x, q.z - v.z) < 12 && q.state === 'walk') { q.say('Hey!', 1); } }
       if (I.hit('f') && !this.lockCar) this.exitVehicle();
@@ -562,7 +576,7 @@ export class Game {
     if (pc && this.env.night && pc.headlightsOk) { const { fx, fz } = axes(pc.a); this.headSpot.intensity = 60; this.headSpot.position.set(pc.x + fx * 2.4, 1.6, pc.z + fz * 2.4); this.headSpot.target.position.set(pc.x + fx * 20, 0, pc.z + fz * 20); }
     else this.headSpot.intensity = 0;
     if (this.mission) this.mission.update(dt);
-    this.side?.update(dt); this.tz?.update(dt); this.phone?.update(dt);
+    this.side?.update(dt); this.tz?.update(dt); this.phone?.update(dt); this.events?.update(dt); this.trade?.update(dt);
     this.updateCamera(dt);
   }
 }

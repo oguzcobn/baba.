@@ -24,7 +24,7 @@
   @keyframes blink { 50% { opacity:.2 } }
   #hud .bar { width:190px; height:11px; background:rgba(0,0,0,.5); border:2px solid rgba(255,255,255,.6); border-radius:7px; overflow:hidden; }
   #hud .bar i { display:block; height:100%; background:linear-gradient(90deg,#e2574c,#ff8a6b); transition:width .2s; }
-  #hud .bar.car { width:120px; }
+  #hud .bar.car, #hud .bar.nit { width:120px; }
   #hud .weap { font-size:15px; } #hud .wicon { font-size:24px; } #hud .weap b { font:700 18px Georgia; color:var(--gold); }
   #hud .kmh { font:700 14px Georgia; width:64px; }
   #minimap { left:22px; bottom:22px; width:210px; height:210px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.5)); }
@@ -90,12 +90,16 @@
   #phone .ph-app { display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; } #phone .ph-app b { width:56px; height:56px; border-radius:16px; background:rgba(255,255,255,.12); display:grid; place-items:center; font-size:28px; transition:transform .1s; } #phone .ph-app:hover b { transform:scale(1.08); background:rgba(255,211,106,.25); } #phone .ph-app span { font-size:11px; }
   #phone .ph-row { display:flex; align-items:center; gap:10px; padding:9px 8px; border-radius:12px; background:rgba(255,255,255,.06); margin-bottom:6px; cursor:pointer; } #phone .ph-row:hover { background:rgba(255,211,106,.18); }
   #phone .ph-row span { flex:1; display:flex; flex-direction:column; } #phone .ph-row small { font-size:11px; color:#aab; } #phone .ph-row i { font-style:normal; color:#7bd389; font-weight:700; font-size:12px; }
+  #phone .ph-row.unread { border-left:3px solid #ffd36a; } #phone .ph-bubble { background:rgba(255,255,255,.1); padding:12px; border-radius:14px 14px 14px 4px; line-height:1.45; }
+  #phone .ph-row.trade { gap:6px; } #phone .ph-row.trade .ph-mini { font-size:11px; padding:4px 6px; } #phone .ph-mini.sell { background:#7bd389; } #phone em { align-self:flex-start; font-style:normal; font-size:10px; padding:1px 5px; border-radius:6px; margin-left:4px; } #phone em.cheap { background:#2f6f5e; } #phone em.dear { background:#8e2f2f; }
   #phone .ph-mini { background:#ffd36a; color:#1d1a16 !important; padding:4px 9px; border-radius:8px; }
   #phone .ph-btn { background:#ffd36a; color:#1d1a16; text-align:center; padding:10px; border-radius:12px; font-weight:700; cursor:pointer; margin:8px 0; }
   #phone .ph-note, #phone .ph-hint { font-size:11px; color:#aab; } #phone .ph-hint { text-align:center; margin-top:26px; }
   #phone .ph-colors { display:flex; flex-wrap:wrap; gap:10px; } #phone .ph-colors i { width:40px; height:40px; border-radius:50%; cursor:pointer; border:3px solid rgba(255,255,255,.4); }
   #phone .ph-stat { display:flex; justify-content:space-between; padding:8px 6px; border-bottom:1px solid rgba(255,255,255,.08); }
   @media (pointer:coarse) { #phone { width:250px; height:330px; right:10px; } #phone .ph-grid { grid-template-columns:repeat(4,1fr); gap:8px 4px; margin-top:6px; } #phone .ph-app b { width:44px; height:44px; font-size:22px; } }
+  #drift { position:fixed; left:50%; top:16%; transform:translateX(-50%) scale(.8); opacity:0; transition:all .2s; font:900 30px 'Trebuchet MS'; color:#ffd36a; text-shadow:0 3px 0 #000,0 0 18px rgba(255,180,60,.6); letter-spacing:2px; pointer-events:none; z-index:30; } #drift.show { opacity:1; transform:translateX(-50%) scale(1); } #drift small { font-size:18px; color:#9fd4f5; }
+  .bar.nit i { background:linear-gradient(90deg,#4aa3ff,#ff7a2a) !important; } .row.nitro small, .stars small.tdn { font-size:11px; opacity:.85; margin-left:6px; }
   .qrow { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; max-width:520px; margin:8px auto; }
   .qrow .qlab { width:100%; text-align:center; font:700 12px 'Trebuchet MS'; letter-spacing:3px; color:#c8d6e0; }
   .qrow button.q { min-width:0 !important; margin:0 !important; padding:8px 12px !important; font-size:13px !important; letter-spacing:1px !important; background:rgba(255,255,255,.12) !important; color:#eee !important; }

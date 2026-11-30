@@ -25,6 +25,7 @@ export class TouchControls {
         <b data-k="s" class="big">FREN</b>
         <b data-k=" " class="mid">EL FR.</b>
         <b data-k="h" class="sm">KORNA</b>
+        <b data-k="n" class="sm gold" id="tc-n">NİTRO</b>
         <b data-k="f" class="sm">İN</b>
         <b data-k="j" class="sm gold" id="tc-j">İŞ</b>
       </div>
@@ -59,7 +60,7 @@ export class TouchControls {
       this.root.querySelector('#tc-w').style.display = Object.keys(g.owned).length > 1 ? '' : 'none';
     }
     const tj = this.root.querySelector('#tc-j'); if (tj) tj.style.display = g.playerCar && (g.playerCar.kind === 'taxi' || g.playerCar.kind === 'ambulance') ? '' : 'none';
-    this.root.querySelector('#tc-p').style.display = g.story?.hasSimenaPhoto ? '' : 'none'; { const gb = this.root.querySelector('#tc-g'); if (gb) gb.style.display = (g.tz && g.tz.active && (g.tz.crew.length || g.tz.crewIdle.length)) ? '' : 'none'; }
+    this.root.querySelector('#tc-p').style.display = g.story?.hasSimenaPhoto ? '' : 'none'; { const nb = this.root.querySelector('#tc-n'); if (nb) nb.style.display = g.playerCar?.K?.nitro ? '' : 'none'; } { const gb = this.root.querySelector('#tc-g'); if (gb) gb.style.display = (g.tz && g.tz.active && (g.tz.crew.length || g.tz.crewIdle.length)) ? '' : 'none'; }
   }
   // Dokunmatik ateş: en yakın düşmana otomatik nişan (CTW kilitlenmesi)
   autoAim() {

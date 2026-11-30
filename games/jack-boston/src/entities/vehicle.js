@@ -5,21 +5,21 @@ import { axes } from '../physics/collide.js';
 
 // Şekil parametreleri: bh gövde yüksekliği, cl kabin boyu (oran), cz kabin kayması, ch kabin yüksekliği, tx/tz kabin daralması, wr teker yarıçapı, bed kasa, spoiler, rack, box (kamyonet kasası)
 export const KINDS = {
-  sedan: { w: 1.9, l: 4.6, mass: 1300, maxV: 31, acc: 8.5, grip: 8.5, name: '1988 Oakridge Sedan', eng: 'i4' },
-  hatch: { w: 1.75, l: 3.9, mass: 1050, maxV: 29, acc: 9, grip: 9, name: 'Şehir Hatch', eng: 'i4s', cl: 0.56, cz: -0.1, tz: 0.8 },
-  coupe: { w: 1.85, l: 4.3, mass: 1200, maxV: 36, acc: 11, grip: 9.5, name: 'Coupe', eng: 'v6', cl: 0.42, cz: -0.08, ch: 0.52, bh: 0.64 },
-  pickup: { w: 2.0, l: 5.1, mass: 1800, maxV: 28, acc: 7.5, grip: 8, name: 'Pikap', eng: 'diesel', bed: true, wr: 0.4 },
-  police: { w: 1.95, l: 4.8, mass: 1500, maxV: 38, acc: 12, grip: 10, name: 'Polis Aracı', eng: 'v8' },
-  taxi: { w: 1.9, l: 4.7, mass: 1350, maxV: 31, acc: 9, grip: 8.5, name: 'Taksi', eng: 'i4' },
-  ambulance: { w: 2.1, l: 5.6, mass: 2400, maxV: 30, acc: 8, grip: 8, name: 'Ambulans', eng: 'diesel', cl: 0.82, cz: -0.06, ch: 1.15, tx: 0.98, tz: 0.96, wr: 0.4 },
-  suv: { w: 2.05, l: 5.0, mass: 2000, maxV: 30, acc: 8, grip: 8.5, name: 'Kamp SUV', eng: 'diesel', cl: 0.62, cz: -0.1, ch: 0.78, bh: 0.86, tx: 0.94, tz: 0.86, wr: 0.42, rack: true },
-  muscle: { w: 1.95, l: 4.8, mass: 1500, maxV: 40, acc: 12, grip: 8, name: 'Klasik Muscle', eng: 'v8', cl: 0.4, cz: -0.12, ch: 0.54, bh: 0.7 },
-  sports: { w: 1.95, l: 4.4, mass: 1250, maxV: 44, acc: 14, grip: 11, name: 'Spor Araba', eng: 'v6', cl: 0.36, cz: -0.06, ch: 0.42, bh: 0.55, tz: 0.6, wr: 0.34, spoiler: true },
-  wagon: { w: 1.9, l: 4.9, mass: 1450, maxV: 30, acc: 8, grip: 8.5, name: 'Station Wagon', eng: 'i4', cl: 0.66, cz: -0.12, tz: 0.9, rack: true },
-  classic: { w: 1.75, l: 4.3, mass: 1050, maxV: 27, acc: 7, grip: 8, name: 'Klasik Türk Sedanı', eng: 'i4old', cl: 0.46, cz: 0.0, ch: 0.66, tx: 0.94, tz: 0.82, chrome: true },
-  van: { w: 2.0, l: 5.2, mass: 2100, maxV: 28, acc: 7.5, grip: 8, name: 'Dolmuş Minibüs', eng: 'diesel', cl: 0.86, cz: -0.04, ch: 1.12, tx: 0.98, tz: 0.95, wr: 0.38 },
-  bus: { w: 2.5, l: 10.5, mass: 9000, maxV: 22, acc: 4.5, grip: 7, name: 'Belediye Otobüsü', eng: 'bus', cl: 0.94, cz: 0.0, ch: 1.6, bh: 0.9, tx: 0.99, tz: 0.99, wr: 0.5 },
-  truck: { w: 2.2, l: 6.2, mass: 3500, maxV: 25, acc: 5.5, grip: 7.5, name: 'Kamyonet', eng: 'diesel', cl: 0.26, cz: 0.3, ch: 0.95, tx: 0.97, tz: 0.9, wr: 0.44, box: true },
+  sedan: { w: 1.9, l: 4.6, mass: 1300, maxV: 31, acc: 8.5, grip: 8.5, name: '1988 Oakridge Sedan', eng: 'i4', turn: 1, rg: 0.95, roll: 1.1 },
+  hatch: { w: 1.75, l: 3.9, mass: 1050, maxV: 29, acc: 9, grip: 9, name: 'Şehir Hatch', eng: 'i4s', cl: 0.56, cz: -0.1, tz: 0.8, turn: 1.15, rg: 1.05, roll: 0.9, brk: 1.1 },
+  coupe: { w: 1.85, l: 4.3, mass: 1200, maxV: 36, acc: 11, grip: 9.5, name: 'Coupe', eng: 'v6', cl: 0.42, cz: -0.08, ch: 0.52, bh: 0.64, turn: 1.08, rg: 0.9, roll: 0.8, brk: 1.15 },
+  pickup: { w: 2.0, l: 5.1, mass: 1800, maxV: 28, acc: 7.5, grip: 8, name: 'Pikap', eng: 'diesel', bed: true, wr: 0.4, turn: 0.85, rg: 0.85, roll: 1.4, brk: 0.85 },
+  police: { w: 1.95, l: 4.8, mass: 1500, maxV: 38, acc: 12, grip: 10, name: 'Polis Aracı', eng: 'v8', turn: 1.05, rg: 0.95, roll: 0.9, brk: 1.2 },
+  taxi: { w: 1.9, l: 4.7, mass: 1350, maxV: 31, acc: 9, grip: 8.5, name: 'Taksi', eng: 'i4', turn: 1, rg: 0.95, roll: 1.1 },
+  ambulance: { w: 2.1, l: 5.6, mass: 2400, maxV: 30, acc: 8, grip: 8, name: 'Ambulans', eng: 'diesel', cl: 0.82, cz: -0.06, ch: 1.15, tx: 0.98, tz: 0.96, wr: 0.4, turn: 0.8, rg: 1, roll: 1.4, brk: 0.8 },
+  suv: { w: 2.05, l: 5.0, mass: 2000, maxV: 30, acc: 8, grip: 8.5, name: 'Kamp SUV', eng: 'diesel', cl: 0.62, cz: -0.1, ch: 0.78, bh: 0.86, tx: 0.94, tz: 0.86, wr: 0.42, rack: true, turn: 0.88, rg: 1, roll: 1.5, brk: 0.9 },
+  muscle: { w: 1.95, l: 4.8, mass: 1500, maxV: 40, acc: 12, grip: 8, name: 'Klasik Muscle', eng: 'v8', cl: 0.4, cz: -0.12, ch: 0.54, bh: 0.7, turn: 0.95, rg: 0.72, roll: 1.0, brk: 0.95, nitro: false },
+  sports: { w: 1.95, l: 4.4, mass: 1250, maxV: 44, acc: 14, grip: 11, name: 'Spor Araba', eng: 'v6', cl: 0.36, cz: -0.06, ch: 0.42, bh: 0.55, tz: 0.6, wr: 0.34, spoiler: true, turn: 1.2, rg: 0.88, roll: 0.6, brk: 1.35, nitro: true },
+  wagon: { w: 1.9, l: 4.9, mass: 1450, maxV: 30, acc: 8, grip: 8.5, name: 'Station Wagon', eng: 'i4', cl: 0.66, cz: -0.12, tz: 0.9, rack: true, turn: 0.95, rg: 0.95, roll: 1.2 },
+  classic: { w: 1.75, l: 4.3, mass: 1050, maxV: 27, acc: 7, grip: 8, name: 'Klasik Türk Sedanı', eng: 'i4old', cl: 0.46, cz: 0.0, ch: 0.66, tx: 0.94, tz: 0.82, chrome: true, turn: 0.92, rg: 0.8, roll: 1.5, brk: 0.75 },
+  van: { w: 2.0, l: 5.2, mass: 2100, maxV: 28, acc: 7.5, grip: 8, name: 'Dolmuş Minibüs', eng: 'diesel', cl: 0.86, cz: -0.04, ch: 1.12, tx: 0.98, tz: 0.95, wr: 0.38, turn: 0.8, rg: 1, roll: 1.6, brk: 0.8 },
+  bus: { w: 2.5, l: 10.5, mass: 9000, maxV: 22, acc: 4.5, grip: 7, name: 'Belediye Otobüsü', eng: 'bus', cl: 0.94, cz: 0.0, ch: 1.6, bh: 0.9, tx: 0.99, tz: 0.99, wr: 0.5, turn: 0.55, rg: 1.1, roll: 1.2, brk: 0.7 },
+  truck: { w: 2.2, l: 6.2, mass: 3500, maxV: 25, acc: 5.5, grip: 7.5, name: 'Kamyonet', eng: 'diesel', cl: 0.26, cz: 0.3, ch: 0.95, tx: 0.97, tz: 0.9, wr: 0.44, box: true, turn: 0.7, rg: 0.95, roll: 1.3, brk: 0.75 },
 };
 export const CAR_COLORS = ['#27355B', '#8e2f2f', '#d9d4c7', '#2f5a4a', '#c9a646', '#5b6770', '#7a4a6b', '#3d6a8a', '#b86a3a', '#1f1f22', '#a8b8b0', '#6b2b2b'];
 
@@ -119,6 +119,11 @@ export class Vehicle {
     sh.rotation.x = -Math.PI / 2; sh.position.y = 0.06; sh.renderOrder = 1; g.add(sh);
     this.sync();
   }
+  applyMods(m = {}) {
+    const B = KINDS[this.kind]; this.mods = { ...m };
+    this.K = { ...B, acc: B.acc * (1 + 0.14 * (m.eng || 0)), maxV: B.maxV * (1 + 0.06 * (m.eng || 0)), grip: B.grip * (1 + 0.1 * (m.tire || 0)), brk: (B.brk || 1) * (1 + 0.2 * (m.brk || 0)), armor: 0.18 * (m.armor || 0), nitro: B.nitro || !!m.nitro };
+    this.nitro = 1; return this;
+  }
   obb() { return { x: this.x, z: this.z, hx: this.hx, hz: this.hz, a: this.a }; }
   get speed() { return Math.hypot(this.vx, this.vz); }
   get fwdSpeed() { const s = Math.sin(this.a), c = Math.cos(this.a); return this.vx * s + this.vz * c; }
@@ -128,14 +133,15 @@ export class Vehicle {
     const K = this.K, { fx, fz, rx, rz } = axes(this.a);
     let vF = this.vx * fx + this.vz * fz, vR = this.vx * rx + this.vz * rz;
     const inp = this.in; const surf = env.surfaceAt(this.x, this.z);
-    let power = this.broken ? 0 : K.acc * (this.hp < 30 ? 0.45 + Math.random() * 0.25 : this.hp < 60 ? 0.85 : 1);
+    const nitroOn = inp.nitro && K.nitro && this.nitro > 0.02 && !this.broken; if (K.nitro) this.nitro = Math.min(1, (this.nitro ?? 1) + (nitroOn ? -dt * 0.32 : dt * 0.035)); this.nitroOn = nitroOn;
+    let power = this.broken ? 0 : (nitroOn ? 1.9 : 1) * K.acc * (this.hp < 30 ? 0.45 + Math.random() * 0.25 : this.hp < 60 ? 0.85 : 1);
     if (this.hp < 30 && Math.random() < dt * 1.5) power = 0; // tekleme
-    let maxV = K.maxV * (this.hp < 30 ? 0.55 : 1) * (surf === 'grass' || surf === 'sand' ? 0.6 : 1);
+    let maxV = K.maxV * (nitroOn ? 1.28 : 1) * (this.hp < 30 ? 0.55 : 1) * (surf === 'grass' || surf === 'sand' ? 0.6 : 1);
     if (!this.driver && !this.ai) { inp.throttle = 0; inp.brake = 0.4; inp.steer = 0; inp.hand = false; }
     // ileri/geri
     if (inp.throttle > 0) { if (vF < maxV) vF += power * inp.throttle * dt * (1 - Math.max(0, vF) / (maxV * 1.15)); }
     if (inp.brake > 0) {
-      if (vF > 0.8) vF -= 22 * inp.brake * dt; else if (vF > -K.maxV * 0.3) vF -= power * 0.7 * inp.brake * dt;
+      if (vF > 0.8) vF -= 22 * (K.brk || 1) * inp.brake * dt; else if (vF > -K.maxV * 0.3) vF -= power * 0.7 * inp.brake * dt;
     }
     const rolling = (surf === 'road' ? 0.35 : 1.2) + (this.broken ? 2.5 : 0);
     vF -= vF * (rolling * 0.25 + 0.0015 * Math.abs(vF)) * dt;
@@ -151,12 +157,13 @@ export class Vehicle {
     // yanal tutuş
     let grip = K.grip * (env.wet && surf === 'road' ? 0.62 : 1) * (surf === 'sand' ? 0.45 : surf === 'grass' || surf === 'dirt' ? 0.6 : 1);
     if (inp.hand) grip *= 0.16;
+    if (inp.throttle > 0 && Math.abs(inp.steer) > 0.3 && vF > 8) grip *= (K.rg || 1);
     const slip = Math.abs(vR);
     vR *= Math.exp(-grip * dt);
     // direksiyon
     const steerTarget = inp.steer * 0.62 / (1 + Math.abs(vF) * 0.045);
     this.steer += (steerTarget - this.steer) * Math.min(1, dt * 7);
-    const yawTarget = -vF * Math.tan(this.steer) / (K.l * 0.6);
+    const yawTarget = -vF * Math.tan(this.steer) / (K.l * 0.6) * (K.turn || 1);
     const yawResp = inp.hand ? 3.5 : 9;
     this.w += (yawTarget * (inp.hand ? 1.35 : 1) - this.w) * Math.min(1, dt * yawResp);
     this.vx = fx * vF + rx * vR; this.vz = fz * vF + rz * vR;
@@ -165,7 +172,8 @@ export class Vehicle {
     // görsel süspansiyon
     const accel = (vF - (this._lastVF ?? vF)) / Math.max(dt, 1e-3); this._lastVF = vF;
     this.pitch += ((-accel * 0.006) - this.pitch) * Math.min(1, dt * 6); this.pitch = Math.max(-0.07, Math.min(0.07, this.pitch));
-    this.roll += ((this.w * vF * 0.004) - this.roll) * Math.min(1, dt * 6); this.roll = Math.max(-0.08, Math.min(0.08, this.roll));
+    this.roll += ((this.w * vF * 0.004 * (K.roll || 1)) - this.roll) * Math.min(1, dt * 6); this.roll = Math.max(-0.12, Math.min(0.12, this.roll));
+    if (nitroOn && Math.random() < dt * 40) { const bx = this.x - fx * (this.hz + 0.2), bz = this.z - fz * (this.hz + 0.2); env.fx.fire(bx, 0.5 + this.y, bz, 0.45); }
     this.wheelSpin += vF * dt / 0.36;
     // lastik izi + duman
     const skidding = (slip > 3.2 && Math.abs(vF) > 3) || (inp.brake > 0 && vF > 9 && inp.brake > 0.5) || (inp.hand && Math.abs(vF) > 6) || (inp.throttle > 0 && Math.abs(vF) < 4 && power > 0 && this.driver?.isPlayer && env.keysBurnout);
@@ -219,7 +227,7 @@ export class Vehicle {
   }
   applyDamage(dmg, region, lx, lz, dv, env) {
     if (this.exploded) return;
-    this.hp = Math.max(0, this.hp - dmg); this.dmg[region] = Math.min(1, this.dmg[region] + dmg / 60);
+    this.hp = Math.max(0, this.hp - dmg * (1 - (this.K.armor || 0))); this.dmg[region] = Math.min(1, this.dmg[region] + dmg / 60);
     // göçük: gövde köşelerini içeri it
     const sev = Math.min(0.45, dv * 0.03 + dmg * 0.008);
     this.dent(this.bodyGeo, this.bodyOrig, lx, 0.0, lz, sev, 1.1, this.bodyMesh.position.y);

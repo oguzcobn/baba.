@@ -43,6 +43,7 @@ export class UI {
     for (const p of G.peds) if (p.blip && !p.dead) blip(p.vehicle ? p.vehicle.x : p.x, p.vehicle ? p.vehicle.z : p.z, p.blip, 4.5, 'dot', true);
     const icon = (x, z, ch, col) => { const [dx, dz] = rot((x - pp.x) * scale, (z - pp.z) * scale); if (Math.hypot(dx, dz) > R - 10) return; g.fillStyle = col; g.beginPath(); g.arc(R + dx, R + dz, 7, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke(); g.fillStyle = '#fff'; g.font = 'bold 9px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, R + dx, R + dz + 0.5); };
     const WL = G.world.L; if (WL.hospital) icon(WL.hospital.x, WL.hospital.z, 'H', '#d42a2a'); if (WL.gunShop) icon(WL.gunShop.x, WL.gunShop.z, '🔫', '#3a3a3a'); if ((G.story.chapter || 1) >= 3 && G.side?.raceList) for (const r of G.side.raceList()) { const q = WL[r.loc]; if (q) icon(q.x, q.z, '🏁', r.won ? '#7a6a2a' : '#2f6f5e'); } { const gs = G.phone?.garageSpot(); if (gs) icon(gs.x, gs.z, 'G', '#2f4a8a'); }
+    if (G.police.search) { const S = G.police.search; const [sx, sz] = rot((S.x - pp.x) * scale, (S.z - pp.z) * scale); const on = Math.sin(performance.now() / 250) > 0; g.save(); g.beginPath(); g.arc(R, R, R - 1, 0, 7); g.clip(); g.fillStyle = on ? 'rgba(60,120,255,0.28)' : 'rgba(255,60,60,0.28)'; g.strokeStyle = on ? '#4a7aff' : '#ff4a4a'; g.lineWidth = 2; g.beginPath(); g.arc(R + sx, R + sz, S.r * scale, 0, 7); g.fill(); g.stroke(); g.restore(); }
     for (const m of G.markers) blip(m.x, m.z, '#' + new THREE.Color(m.color).getHexString(), 6, 'sq', true);
     // oyuncu oku
     const a = G.playerCar ? G.playerCar.a : G.player.a;
@@ -61,10 +62,10 @@ export class UI {
     const car = G.playerCar;
     const __h = `
       <div class="row top"><span class="clock">${DAYS[this.day]} ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}</span><span class="money">${G.cur}${G.money.toLocaleString('tr-TR')}</span></div>
-      <div class="row stars">${starHtml}</div>
+      <div class="row stars">${starHtml}${G.police.stars ? `<small class="tdn">${G.police.search ? '👁 aranıyor' : '🚔 takip'} · 💥 ${G.police.takedowns}/${G.police.need}</small>` : ''}</div>
       <div class="row"><div class="bar hp"><i style="width:${Math.max(0, p.hp)}%"></i></div></div>
       <div class="row weap"><span class="wicon">${W.icon}</span><span>${W.name}</span>${ammo !== '' ? `<b>${ammo}</b>` : ''}</div>
-      ${car ? `<div class="row carhp"><span>🚗</span><div class="bar car"><i style="width:${car.hp}%;background:${car.hp > 60 ? '#7bd389' : car.hp > 30 ? '#f0c04a' : '#e2574c'}"></i></div><span class="kmh">${Math.round(Math.abs(car.fwdSpeed) * 3.6)} km/s</span></div>` : ''}`; if (__h !== this._hh) { this._hh = __h; this.hud.innerHTML = __h; }
+      ${car && car.K.nitro ? `<div class="row nitro"><span>🔥</span><div class="bar nit"><i style="width:${Math.round((car.nitro || 0) * 100)}%"></i></div><small>${G.touch ? 'NİTRO' : 'Shift'}</small></div>` : ''}${car ? `<div class="row carhp"><span>🚗</span><div class="bar car"><i style="width:${car.hp}%;background:${car.hp > 60 ? '#7bd389' : car.hp > 30 ? '#f0c04a' : '#e2574c'}"></i></div><span class="kmh">${Math.round(Math.abs(car.fwdSpeed) * 3.6)} km/s</span></div>` : ''}`; if (__h !== this._hh) { this._hh = __h; this.hud.innerHTML = __h; }
     this.drawMinimap(); this.updateBubbles();
     // bildirimler
     for (const t of this.toasts) { t.t -= dt; if (t.t < 0 && !t.gone) { t.gone = true; t.el.classList.add('out'); setTimeout(() => t.el.remove(), 400); } }
