@@ -33,6 +33,31 @@ export class MissionRunner {
     return this.waitUntil(() => { const q = getPos(); if (!done) G.interact = { x: q.x, z: q.z, r, label, fn: () => { done = true; } }; return done; });
   }
   walkTo(p, x, z, speed = 1.6, r = 0.8) { p.ai = (dt) => { const dx = x - p.x, dz = z - p.z; if (Math.hypot(dx, dz) < r) { p.move(0, 0, 0, dt); return; } p.move(dx, dz, speed, dt); }; return this.waitUntil(() => Math.hypot(x - p.x, z - p.z) < r + 0.2); }
+  // Yolcu kapısı (sağ taraf, yerel -x)
+  doorPos(car, side = -1) { const { rx, rz } = axes(car.a); return { x: car.x + rx * side * (car.hx + 0.85), z: car.z + rz * side * (car.hx + 0.85) }; }
+  // Karakter arabanın GERÇEK konumuna yürür; kapıya varınca biner (ışınlanma yok). Araba uzaklaşırsa bekler.
+  boardCar(p, car, speed = 3) {
+    let stuck = 0;
+    p.ai = (dt) => {
+      const d = this.doorPos(car), dx = d.x - p.x, dz = d.z - p.z, dist = Math.hypot(dx, dz);
+      if (dist > 35 || car.speed > 4) { p.move(0, 0, 0, dt); p.faceTo(Math.atan2(car.x - p.x, car.z - p.z), dt); return; }
+      p.move(dx, dz, dist > 8 ? speed * 1.7 : speed, dt);
+      if (p.speed > 0 && Math.hypot(p.vx, p.vz) * dt < 0.01) stuck += dt;
+    };
+    return this.waitUntil(() => {
+      const d = this.doorPos(car); const atDoor = Math.hypot(d.x - p.x, d.z - p.z) < 1.3;
+      const touching = Math.hypot(car.x - p.x, car.z - p.z) < car.hz + 1.2; if (touching) stuck += this.dt || 0;
+      return car.speed < 2.5 && (atDoor || (touching && stuck > 1.6));
+    }).then(() => this.board(p, car));
+  }
+  // Yolcu alma: işaret kişinin üstünde; araba kişinin yanına (≈11 m) getirilip durunca kişiler kendileri yürüyüp biner
+  async pickUp(car, peds, text, board = true) {
+    const G = this.game; const mk = this.marker(peds[0].x, peds[0].z, 0xffd36a); G.ui.setObjective(text);
+    await this.waitUntil(() => { mk.mesh.position.x = mk.x = peds[0].x; mk.mesh.position.z = mk.z = peds[0].z; if (G.playerCar !== car) G.ui.setObjective(G.playerCar ? 'Doğru araca dön' : 'Arabaya bin <b>[F]</b>'); else G.ui.setObjective(text); return G.playerCar === car && peds.some(p => Math.hypot(car.x - p.x, car.z - p.z) < 16) && car.speed < 3; });
+    G.removeMarker(mk); if (!board) { G.ui.setObjective(''); return; } G.ui.setObjective('Dur — arabaya biniyorlar…');
+    await Promise.all(peds.map(p => this.boardCar(p, car)));
+    G.ui.setObjective('');
+  }
   board(p, car) { p.ai = null; p.vehicle = car; if (!car.passengers.includes(p)) car.passengers.push(p); this.game.audio.door(); }
   unboard(p, car, side = -1) { const { rx, rz } = axes(car.a); p.vehicle = null; car.passengers = car.passengers.filter(q => q !== p); p.x = car.x + rx * side * (car.hx + 0.8) + Math.sin(car.a) * (Math.random() - .5); p.z = car.z + rz * side * (car.hx + 0.8) + Math.cos(car.a) * (Math.random() - .5); p.a = car.a; this.game.audio.door(); }
   cleanup(keep = []) {

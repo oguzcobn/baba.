@@ -80,7 +80,7 @@ export const chapter1 = {
       setup: (R, G) => { const L = G.world.L; prep(R, G, { time: 17.4, rain: 0, player: 'inSedan', cast: { marcus: null, jeanine: { x: L.cafe.x, z: -10.2, a: 0 } } }); },
       async run(R, G, S) {
         const L = G.world.L; S.jeanine.blip = '#ff9fb4'; S.jeanine.state = 'idle';
-        await driveTo(R, G, L.cafe.x, L.cafe.z, 'Jeanine\'i <b>Oakridge Cafe</b>\'den al', 9);
+        await R.pickUp(S.sedan, [S.jeanine], 'Jeanine\'i <b>Oakridge Cafe</b>\'den al — arabayı yanına getir ve dur', false);
         S.jeanine.say('Jack! Gerçekten çalıştırdınız mı onu?!', 2.5);
         await R.wait(1.2);
         await G.ui.cinematic({ image: IMG('ch1_02_cafe_jeanine.jpg'), title: 'Görev 2 — Oakridge Kafe', mood: 'sunset_warm', lines: [
@@ -90,8 +90,7 @@ export const chapter1 = {
           ['Jack', 'Sahil fenerine ne dersin? Gün batımı yarım saat sonra.'],
           ['Jeanine', 'Fener… Tamam, ama müziği ben seçiyorum.'],
         ] });
-        await R.walkTo(S.jeanine, S.sedan.x - Math.cos(S.sedan.a) * 1.6, S.sedan.z + Math.sin(S.sedan.a) * 1.6, 2.2, 1.2);
-        R.board(S.jeanine, S.sedan); S.jeanine.blip = null;
+        G.ui.setObjective('Dur — Jeanine arabaya biniyor…'); await R.boardCar(S.jeanine, S.sedan, 2.4); G.ui.setObjective(''); S.jeanine.blip = null;
       } },
     // ---------------------------------------------------------- G3
     { id: 'ch1_m03_sahil', title: 'Sahil Rüzgarı',
@@ -154,10 +153,10 @@ export const chapter1 = {
       setup: (R, G) => { const L = G.world.L; prep(R, G, { time: 21.5, rain: 0.45, player: { x: L.jackHome.x, z: L.jackHome.z + 1 }, sedanAt: { x: L.garage.x, z: L.garage.z - 0.5, a: 0 }, cast: { marcus: { x: L.meetup.x + 4, z: L.meetup.z - 1.5 }, sam: { x: L.meetup.x + 5, z: L.meetup.z + 1 } } }); },
       async run(R, G, S) {
         const L = G.world.L; S.marcus.blip = '#ffcf7a'; S.sam.blip = '#a8e08a'; S.marcus.state = 'idle'; S.sam.state = 'idle';
-        await driveTo(R, G, L.meetup.x - 2, L.meetup.z, '<b>Marcus ve Sam</b>\'i sanayi buluşma noktasından al (doğu)', 9);
-        S.marcus.say('İşte geldi! Sedan yağmurda bile parlıyor!', 2.5);
-        await Promise.all([R.walkTo(S.marcus, S.sedan.x + 1.5, S.sedan.z, 2.6, 1.4), R.walkTo(S.sam, S.sedan.x + 1.5, S.sedan.z + 1, 2.6, 1.6)]);
-        R.board(S.marcus, S.sedan); R.board(S.sam, S.sedan); S.marcus.blip = S.sam.blip = null;
+        await R.pickUp(S.sedan, [S.marcus, S.sam], '<b>Marcus ve Sam</b>\'i sanayi buluşma noktasından al (doğu) — yanlarına gel ve dur', false);
+        S.marcus.say('İşte geldi! Sedan yağmurda bile parlıyor!', 2.5); G.ui.setObjective('Dur — Marcus ve Sam arabaya biniyor…');
+        await Promise.all([R.boardCar(S.marcus, S.sedan), R.boardCar(S.sam, S.sedan)]); G.ui.setObjective('');
+        S.marcus.blip = S.sam.blip = null;
         await G.ui.lines([['Sam', 'Jack, bu gece merkezde herkes dışarıda. Bir tur atalım, sonra burger?'], ['Marcus', 'Radyoyu aç! (M)'], ['Jack', 'Kemerler takılı mı beyler? Gidiyoruz.']]);
       } },
     // ---------------------------------------------------------- G7

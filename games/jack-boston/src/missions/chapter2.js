@@ -152,9 +152,9 @@ export const chapter2 = {
         G.story.streetRep += 0; G.player.say('BOSTON! Kabul edildim!', 3);
         await G.ui.lines([['Jack', '(içinden) İki ay. Gitmeden önce sadece iki ay kaldı…'], ['Jack', '(içinden) Bir yıl sustum. Artık değil. Bugün ona söyleyeceğim.']]);
         const door = { x: L.books.x, z: 230.5 }; const sim = simena(R, G, door.x + 1.5, door.z + 1); sim.blip = '#c9a8ff'; sim.noTalk = true; sim.state = 'idle';
-        await goTo(R, G, L.books.x, 236, 'Sedanla <b>Simena Books</b>\'a git ve Simena\'yı al', 9, true);
+        await R.pickUp(S.sedan, [sim], 'Sedanla <b>Simena Books</b>\'a git ve Simena\'yı al — yanına gel ve dur', false);
         await G.ui.lines([['Simena', 'Sen… kütüphanedeki çocuksun. Hep pencerenin karşısında oturan.'], ['Jack', 'Jack. Sana göstermek istediğim bir yer var. Gün batmadan.'], ['Simena', '(kısa bir sessizlik, sonra gülümser) Tamam, Jack.']]);
-        await R.walkTo(sim, S.sedan.x - Math.cos(S.sedan.a) * 1.6, S.sedan.z + Math.sin(S.sedan.a) * 1.6, 2.2, 1.3); R.board(sim, S.sedan); sim.blip = null;
+        if (!sim.vehicle) await R.boardCar(sim, S.sedan, 2.4); sim.blip = null;
         G.timeScale = 0.01;
         await goTo(R, G, -360, 252, '<b>Seyir Tepesi</b>\'ne sür (güneybatı, sahil yolunun sonu)', 10, true);
         G.ui.setObjective('Arabadan in <b>[F]</b>'); await R.waitUntil(() => !G.playerCar);

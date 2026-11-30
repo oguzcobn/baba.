@@ -38,9 +38,7 @@ export const chapter3 = {
           ['Leo', 'Valizleri yurda bırakalım, sonra seni barlar sokağına götürüyorum. İlk gece kuralı!'],
         ] });
         G.ui.toast('Yeni harita: <b>Boston</b> — Batı kampüs · Merkez downtown · Doğu liman · Kuzeydoğu arka mahalleler · Güney stadyum', 'good');
-        G.ui.setObjective('Sedana bin, Leo\'yu al <b>[F]</b>');
-        await R.waitUntil(() => G.playerCar === S.sedan);
-        await R.walkTo(l, S.sedan.x - Math.cos(S.sedan.a) * 1.6, S.sedan.z + Math.sin(S.sedan.a) * 1.6, 3, 1.4); R.board(l, S.sedan);
+        await R.pickUp(S.sedan, [l], 'Sedana bin <b>[F]</b>, Leo\'nun yanına gel ve dur — o kendisi binecek');
         await goTo(R, G, L.dorm.x, L.dorm.z, '<b>Harlow Hall</b> yurduna git', 9, S.sedan);
         await G.ui.lines([['Leo', 'Valizler tamam. Şimdi: Barlar Sokağı! Neon ışıklarını görünce anlarsın.']]);
         await goTo(R, G, L.bars.x, L.bars.z, '<b>Barlar Sokağı</b>\'na sür (merkez)', 10, S.sedan);
@@ -117,8 +115,7 @@ export const chapter3 = {
           for (let k = 0; k < 3; k++) {
             const pick = G.world.nodes.filter(n => { const d = Math.hypot(n.x - taxi.x, n.z - taxi.z); return d > 90 && d < 260; }); const pn = pick[(Math.random() * pick.length) | 0];
             const px = pn.x + 9, pz = pn.z + 12; const pas = R.spawn({ x: px, z: pz, role: 'story', female: Math.random() < .5 }); pas.blip = '#ffd36a'; pas.noTalk = true; pas.state = 'idle';
-            await goTo(R, G, px - 6, pz - 5, `Yolcuyu al (${k + 1}/3)`, 9, taxi);
-            pas.blip = null; R.board(pas, taxi);
+            await R.pickUp(taxi, [pas], `Yolcuyu al (${k + 1}/3) — yanına yanaş ve dur`); pas.blip = null;
             const dn = G.world.nodes.filter(n => { const d = Math.hypot(n.x - taxi.x, n.z - taxi.z); return d > 180 && d < 420; }); const dd = dn[(Math.random() * dn.length) | 0];
             G.ui.lines([stories[k]]); let t = 75 + Math.hypot(dd.x - taxi.x, dd.z - taxi.z) * 0.18; const t0 = t; const hp0 = taxi.hp; const mk = R.marker(dd.x + 3.5, dd.z + 3.5, 0xffd36a);
             G.ui.setObjective(`Yolcuyu bırak (${k + 1}/3) — hızlı ve hasarsız sür, bahşiş artar`);

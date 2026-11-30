@@ -80,7 +80,7 @@ export const chapter4 = {
         G.ui.setObjective('Bar kavgası! Üç yerliyi yere ser');
         await R.waitUntil(() => locals.every(f => f.hp <= 0)); G.tokens.clear();
         await G.ui.subtitle('Leo', '(burnunu silerek) En iyi tatil. Kampa gidelim, kimse peşimizden gelmeden!', 2.6);
-        leo.ai = null; R.board(leo, suv);
+        await R.pickUp(suv, [leo], 'SUV\'a bin <b>[F]</b> — Leo da binsin');
         await goTo(R, G, L.parking.x, L.parking.z, '<b>Ulusal park kamp alanı</b>na sür (kuzey)', 9, suv);
         G.ui.setObjective('Arabadan in'); await R.waitUntil(() => !G.playerCar); R.unboard(leo, suv, -1);
         leo.ai = (dt) => { const d = Math.hypot(G.player.x - leo.x, G.player.z - leo.z); if (d > 3) leo.move(G.player.x - leo.x, G.player.z - leo.z, 4.5, dt); else leo.move(0, 0, 0, dt); };
