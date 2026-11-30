@@ -1,7 +1,9 @@
 // BÖLÜM 4: ÖZGÜRLÜK, DEPLASMANLAR VE AMERİKA TURU
 import * as THREE from 'three';
 import { angDiff } from '../world/population.js';
-const IMG = (f) => `assets/scenes/${f}`;
+// Not: paketteki ch4_*/ch5_* görselleri hatalı (eski sahnelerin kopyası) — doğruları gelene kadar görselsiz sinematik
+export const PLACEHOLDER = new Set(['ch4_01_away_match.jpg', 'ch4_02_campfire_photo.jpg', 'ch4_03_harbor_showdown.jpg', 'ch5_01_elena_cafe.jpg', 'ch5_02_memory_box.jpg', 'ch5_03_wedding_finale.jpg']);
+const IMG = (f) => PLACEHOLDER.has(f) ? null : `assets/scenes/${f}`;
 const LEO = { skin: '#f1c9a5', hair: '#b8864a', shirt: '#5a7a4a', pants: '#3a4258', shirtKind: 'hoodie' };
 const VINCE = { skin: '#e0c0a0', hair: '#141414', shirt: '#1f1f22', pants: '#1a1a1e', shirtKind: 'jacket' };
 const FAN = (c) => ({ skin: ['#f1c9a5', '#e0ac85', '#c68e64', '#8d5a3b'][(Math.random() * 4) | 0], hair: ['#1a1a1a', '#7a5a35', '#c9a36a'][(Math.random() * 3) | 0], shirt: c, pants: '#2f3e5a', shirtKind: 'stripes' });
@@ -152,7 +154,6 @@ export const chapter4 = {
   async onComplete(R, G) {
     const dark = G.story.choices.vinceFate === 'executed';
     await G.ui.chapterCard(4, 'Tamamlandı', dark ? 'Jack kazandı ama içinde bir şey karardı. Son yıl, sessizliği seçti.' : 'Sirenler uzaklaştı. Jack ilk kez Boston\'da huzurlu bir sabah gördü.');
-    G.story.chapter = 5; G.save({ chapter: 5, mission: 0 }); R.cleanup([]); G.loadWorld('boston'); G.timeScale = 0.02;
-    G.ui.toast('Bölüm 5: Durulma, Elena ve Final — yakında. Serbest dolaşım açık.', 'good');
+    G.story.chapter = 5; G.save({ chapter: 5, mission: 0 }); R.cleanup([]); G.startChapter?.(5, 0);
   },
 };

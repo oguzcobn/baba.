@@ -6,9 +6,10 @@ import { chapter1 } from './missions/chapter1.js';
 import { chapter2 } from './missions/chapter2.js';
 import { chapter3 } from './missions/chapter3.js';
 import { chapter4 } from './missions/chapter4.js';
+import { chapter5 } from './missions/chapter5.js';
 import { HomeSystem } from './systems/home.js';
 import { Jobs } from './systems/jobs.js';
-const CHAPTERS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4 };
+const CHAPTERS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4, 5: chapter5 };
 
 const $ = (s) => document.querySelector(s);
 const SAVE_KEY = 'jack_boston_save_v1';
@@ -51,7 +52,8 @@ if (save?.story && (save.story.act > 1 || save.story.missionIndex > 0)) { const 
 const bc2 = document.createElement('button'); bc2.className = 'ghost'; bc2.textContent = 'BÖLÜM 2 — SİMENA'; $('#btnStory').after(bc2); bc2.onclick = () => startStory(2, 0);
 const bc4 = document.createElement('button'); bc4.className = 'ghost'; bc4.textContent = 'BÖLÜM 4 — AMERİKA TURU';
 const bc3 = document.createElement('button'); bc3.className = 'ghost'; bc3.textContent = 'BÖLÜM 3 — BOSTON'; bc2.after(bc3); bc3.onclick = () => { game.money = Math.max(game.money, 400); startStory(3, 0); };
-bc3.after(bc4); bc4.onclick = () => { game.money = Math.max(game.money, 1500); game.owned.pistol = true; game.ammo.pistol9mm = Math.max(game.ammo.pistol9mm, 48); game.story.choices.bostonPath ||= 'clean'; startStory(4, 0); };
+const bc5 = document.createElement('button'); bc5.className = 'ghost'; bc5.textContent = 'BÖLÜM 5 — FİNAL'; bc5.onclick = () => { game.story.choices.vinceFate ||= 'police'; startStory(5, 0); };
+bc3.after(bc4); bc4.after(bc5); bc4.onclick = () => { game.money = Math.max(game.money, 1500); game.owned.pistol = true; game.ammo.pistol9mm = Math.max(game.ammo.pistol9mm, 48); game.story.choices.bostonPath ||= 'clean'; startStory(4, 0); };
 
 function begin() { game.audio.init(); menu.style.display = 'none'; game.paused = false; game.clock.getDelta(); }
 

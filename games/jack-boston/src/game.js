@@ -455,7 +455,7 @@ export class Game {
   }
   step(dt) {
     if (this.input.hit('escape')) { this.ui.pause(); return; }
-    if (this.input.hit('p') && this.story?.hasSimenaPhoto && !this.cutscene) { this.ui.polaroid(this.polaroidThought()); this.onPolaroid?.(); }
+    if (this.input.hit('p') && this.story?.hasSimenaPhoto && !this.cutscene) { if (this.story.simenaPhotoInBox) this.ui.toast('📦 Polaroid ahşap anı kutusunda, evdeki rafta. Yerinde ve güvende.'); else { this.ui.polaroid(this.polaroidThought()); this.onPolaroid?.(); } }
     if (this.input.hit('m')) { this.audio.musicOn = !this.audio.musicOn; this.ui.toast(this.audio.musicOn ? '♪ Radyo açık' : '♪ Radyo kapalı'); }
     M.windTime.value += dt;
     if (this.hitstop > 0) { this.hitstop -= dt; this.updateCamera(dt); return; }

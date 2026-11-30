@@ -56,6 +56,8 @@
   #cine.show { opacity:1; pointer-events:auto; cursor:pointer; }
   #cine .kb { position:absolute; inset:0; background-size:cover; background-position:center; will-change:transform; }
   #cine .cine-fx { position:absolute; inset:0; }
+  #cine .kb.noimg { background:radial-gradient(ellipse at 50% 70%, #f0a46a 0%, #8a4a6a 45%, #1d1a30 100%); }
+  #cine .kb.noimg.night_rain { background:radial-gradient(ellipse at 50% 30%, #3a4a78, #0d1222 80%); } #cine .kb.noimg.summer_bonfire { background:radial-gradient(ellipse at 50% 80%, #ff9a40, #5a2a3a 50%, #0d0d1a); } #cine .kb.noimg.spring { background:radial-gradient(ellipse at 50% 60%, #ffe2ec, #e89ab0 45%, #6a7ab0); }
   #cine .cine-tint { position:absolute; inset:0; mix-blend-mode:soft-light; }
   .cine-tint.sunset_warm, .cine-tint.sunset_romantic, .cine-tint.summer_sunset { background:linear-gradient(180deg, rgba(255,170,90,.25), rgba(80,40,90,.25)); }
   .cine-tint.night_rain, .cine-tint.autumn_rain { background:linear-gradient(180deg, rgba(40,60,110,.35), rgba(0,0,0,.35)); }
@@ -159,7 +161,7 @@
   <button id="btnStory">HİKAYE — BÖLÜM 1</button>
   <button id="btnFree" class="ghost">SERBEST MOD (tüm mekanikler)</button>
   <button id="btnCtl" class="ghost">KONTROLLER</button>
-  <div class="foot">v0.4 · Bölüm 1-4 · Oakridge, Boston, deplasman, kamp · Three.js</div>
+  <div class="foot">v1.0 · Tüm hikâye: Bölüm 1-5 · Three.js</div>
 </div>
 <script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
 <script type="module" src="./src/main.js"></script>

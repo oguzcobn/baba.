@@ -106,7 +106,7 @@ export class UI {
     return new Promise(async (resolve) => {
       const G = this.game; this.cineActive = true; if (G) G.cutscene = true;
       const c = this.cine; c.innerHTML = '';
-      const img = el('div', 'kb'); img.style.backgroundImage = `url(${image})`;
+      const img = el('div', 'kb'); if (image) img.style.backgroundImage = `url(${image})`; else img.classList.add('noimg', mood);
       const dirs = [['-2%', '-1%', '2%', '1%'], ['2%', '1%', '-2%', '-1%'], ['0%', '2%', '0%', '-2%'], ['-2%', '1%', '1%', '-1%']]; const d = dirs[(Math.random() * 4) | 0];
       img.animate([{ transform: `scale(1.04) translate(${d[0]},${d[1]})` }, { transform: `scale(1.17) translate(${d[2]},${d[3]})` }], { duration: 26000, fill: 'forwards', easing: 'ease-in-out' });
       const pc = el('canvas', 'cine-fx'); const tint = el('div', 'cine-tint ' + mood); const bars = el('div', 'bars');
@@ -190,6 +190,21 @@ export class UI {
     draw(); b.classList.add('show');
   }
   meter(v, label) { const m = $('#meter'); if (v === null) { m.style.opacity = 0; return; } m.style.opacity = 1; m.innerHTML = `<span>${label}</span><div><i style="width:${Math.round(v * 100)}%"></i></div>`; }
+  credits(slides, finalText) {
+    return new Promise(async res => {
+      const G = this.game; G.cutscene = true; const c = this.cine; c.innerHTML = ''; c.classList.add('show');
+      const ttl = el('div', 'cine-title', 'Jack: Boston\'a Giden Yol'); const box = el('div', 'cine-box'); c.append(el('div', 'bars'), ttl, box);
+      for (const [img, cap] of slides) {
+        const k = el('div', 'kb'); k.style.backgroundImage = `url(${img})`; k.style.opacity = 0; k.style.transition = 'opacity 1.2s'; c.insertBefore(k, c.firstChild);
+        k.animate([{ transform: 'scale(1.03)' }, { transform: 'scale(1.12)' }], { duration: 4200, fill: 'forwards' });
+        requestAnimationFrame(() => k.style.opacity = 1); box.innerHTML = `<div class="txt" style="text-align:center">${cap}</div>`;
+        await new Promise(r => setTimeout(r, this.skipAll ? 60 : 3600)); setTimeout(() => k.remove(), 1500);
+      }
+      box.innerHTML = `<div class="txt" style="text-align:center">${finalText}</div>`; c.querySelectorAll('.kb').forEach(k => k.style.opacity = 0.25);
+      await new Promise(r => setTimeout(r, this.skipAll ? 60 : 6000));
+      c.classList.remove('show'); setTimeout(() => c.innerHTML = '', 600); G.cutscene = false; res();
+    });
+  }
   // ---------------------------------------------- kartlar & menüler
   chapterCard(num, title, sub) {
     return new Promise(res => { const c = $('#card'); c.innerHTML = `<small>BÖLÜM ${num}</small><h1>${title}</h1><p>${sub || ''}</p>`; c.classList.add('show'); setTimeout(() => { c.classList.remove('show'); setTimeout(res, 800); }, this.skipAll ? 300 : 3600); });
