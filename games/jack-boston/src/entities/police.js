@@ -74,7 +74,7 @@ export class Police {
     return path;
   }
   updateUnit(car, dt) {
-    const g = this.game, ai = car.ai, pop = g.pop; const realPl = g.playerPos(); const pl = this.search ? { x: this.search.x + Math.sin(car.id * 7 + performance.now() / 3000) * this.search.r * 0.6, z: this.search.z + Math.cos(car.id * 5 + performance.now() / 3000) * this.search.r * 0.6 } : realPl;
+    const g = this.game, ai = car.ai, pop = g.pop; const realPl = g.playerPos(); const sid = (car._sid ??= Math.random() * 100); const pl = this.search && isFinite(this.search.x) ? { x: this.search.x + Math.sin(sid * 7 + performance.now() / 3000) * this.search.r * 0.6, z: this.search.z + Math.cos(sid * 5 + performance.now() / 3000) * this.search.r * 0.6 } : realPl;
     if (car.broken || !car.driver || car.driver.vehicle !== car || car.hp < 18) {
       if (!car._takenDown && this.stars > 0 && Math.hypot(car.x - realPl.x, car.z - realPl.z) < 120) this.takedown(car);
       car.siren = false; car.ai = null; if (car.driver && car.driver.vehicle === car && !car.broken) { const d = pop.ejectDriver(car, false); if (d) { d.state = 'chase'; this.foot.push(d); } }

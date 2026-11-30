@@ -101,6 +101,7 @@ export class Audio {
   }
   applyProfile(e, P) { if (e.prof === P) return; e.prof = P; const t = this.ctx.currentTime; e.g1.gain.setValueAtTime(P.h1, t); e.g2.gain.setValueAtTime(P.sub, t); e.g3.gain.setValueAtTime(P.saw, t); e.gn.gain.setValueAtTime(P.nz, t); e.pk.frequency.setValueAtTime(P.peak, t); e.pk.gain.setValueAtTime(P.pg, t); }
   voice(e, P, rpmN, load, gain, dop = 1) {
+    if (!isFinite(rpmN)) rpmN = 0.1; if (!isFinite(load)) load = 0; if (!isFinite(gain)) gain = 0; if (!isFinite(dop)) dop = 1;
     const t = this.ctx.currentTime, rpm = P.idle + (P.red - P.idle) * rpmN; let f = rpm / 60 * P.cyl / 2 * dop;
     if (P.lope && rpmN < 0.25) f *= 1 + (Math.random() - 0.5) * 0.06;
     e.o1.frequency.setTargetAtTime(f, t, 0.03); e.o2.frequency.setTargetAtTime(f / 2, t, 0.03); e.o3.frequency.setTargetAtTime(f, t, 0.03); e.amO.frequency.setTargetAtTime(f, t, 0.03);
@@ -110,6 +111,7 @@ export class Audio {
   // st: { on, speed, maxV, throttle, brake, kind, surface, dt }
   engineUpdate(st) {
     if (!this.ctx) return; const P = ENG[st.kind] || ENG.i4, e = this.engP, S = this.eState, t = this.ctx.currentTime; this.applyProfile(e, P);
+    if (!isFinite(st.speed)) st.speed = 0; if (!isFinite(st.dt)) st.dt = 1 / 60; if (!isFinite(S.rpm)) S.rpm = 0.1; if (!isFinite(S.load)) S.load = 0;
     if (!st.on) { e.out.gain.setTargetAtTime(0, t, 0.1); S.rpm = 0.1; return; }
     const sf = Math.min(1.05, Math.abs(st.speed) / st.maxV), B = P.gears; let gear = 1; while (gear < B.length && sf > B[gear - 1]) gear++;
     if (gear > S.gear && S.load > 0.3) { S.dip = 0.12; if (Math.random() < P.pop) this.burst({ dur: 0.05, freq: 900, q: 1.5, type: 'bandpass', gain: 0.12 }); }
@@ -126,7 +128,7 @@ export class Audio {
   }
   // en yakındaki trafik aracı: mesafe zayıflaması + basit Doppler
   trafficUpdate(car, dist, vr) {
-    if (!this.ctx) return; const e = this.engT, t = this.ctx.currentTime;
+    if (!this.ctx) return; const e = this.engT, t = this.ctx.currentTime; if (car && (!isFinite(dist) || !isFinite(vr) || !isFinite(car.speed))) car = null;
     if (!car) { e.out.gain.setTargetAtTime(0, t, 0.2); e.tg.gain.setTargetAtTime(0, t, 0.2); return; }
     const P = ENG[car.K.eng] || ENG.i4; this.applyProfile(e, P); const sf = Math.min(1, Math.abs(car.speed || 0) / car.K.maxV); const B = P.gears; let g = 1; while (g < B.length && sf > B[g - 1]) g++;
     const lo = g > 1 ? B[g - 2] : 0, rpmN = 0.25 + 0.6 * Math.min(1, (sf - lo) / (B[g - 1] - lo)); const att = Math.max(0, 1 - dist / 38) ** 1.6; const dop = Math.max(0.8, Math.min(1.25, 1 + vr / 90));

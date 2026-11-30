@@ -267,11 +267,14 @@ export class Game {
   }
   // güvenlik ağı: oyuncu/araç NaN olur ya da haritanın dışına fırlarsa son güvenli noktaya geri al
   safetyNet(dt) {
+    for (const v of this.vehicles) if (!isFinite(v.x) || !isFinite(v.z) || !isFinite(v.vx) || !isFinite(v.vz) || !isFinite(v.a) || !isFinite(v.w)) { if (v === this.playerCar) { const s = this._safe || this.world.L.jackHome || { x: 0, z: 0 }; v.x = s.x; v.z = s.z; } else if (!isFinite(v.x) || !isFinite(v.z)) { v._bad = true; } v.vx = v.vz = 0; v.w = 0; if (!isFinite(v.a)) v.a = 0; }
+    { const bad = this.vehicles.filter(v => v._bad && v !== this.playerCar); for (const v of bad) { try { if (v.driver && v.driver !== this.player) { v.driver.vehicle = null; this.removePed?.(v.driver); } this.removeVehicle(v); } catch (e) { } } }
+    for (const p of this.peds) if (p !== this.player && !p.vehicle && (!isFinite(p.x) || !isFinite(p.z))) { p.x = this.player.x + 30; p.z = this.player.z; p.vx = p.vz = 0; }
     const pp = this.playerPos(), b = this.world.bounds; const obj = this.playerCar || this.player;
     const bad = !isFinite(pp.x) || !isFinite(pp.z) || (b && (pp.x < b.x0 - 5 || pp.x > b.x1 + 5 || pp.z < b.z0 - 5 || pp.z > b.z1 + 5));
     if (bad) {
       const s = this._safe && this._safe.world === this.worldName ? this._safe : (this.world.L.hospital || this.world.L.jackHome || { x: 0, z: 0 });
-      obj.x = s.x; obj.z = s.z; if (this.playerCar) { const v = this.playerCar; v.vx = v.vz = 0; v.w = 0; v.speed = 0; if (s.a !== undefined) v.a = s.a; } else { this.player.fly = false; this.player.down = false; this.player.vx = this.player.vz = 0; }
+      obj.x = s.x; obj.z = s.z; if (this.playerCar) { const v = this.playerCar; v.vx = v.vz = 0; v.w = 0; if (s.a !== undefined) v.a = s.a; } else { this.player.fly = false; this.player.down = false; this.player.vx = this.player.vz = 0; }
       this.camT.set(s.x, 0, s.z); this.ui.toast('↺ Konum düzeltildi'); return;
     }
     this._safeT = (this._safeT || 0) - dt;
@@ -529,7 +532,7 @@ export class Game {
   loop() {
     requestAnimationFrame(this.loop);
     const raw = this.clock.getDelta(); let dt = Math.min(raw, 1 / 25); this.monitorFps(raw);
-    if (!this.paused && !this.interiorMode) this.step(dt);
+    if (!this.paused && !this.interiorMode) { try { this.step(dt); } catch (e) { this._errN = (this._errN || 0) + 1; if (this._errN < 5 || this._errN % 300 === 0) console.error('step hatası', e); try { this.safetyNet(dt); } catch (e2) { } } }
     const scn = this.interiorMode ? this.interiorMode.scene : this.scene, cam = this.interiorMode ? this.interiorMode.camera : this.camera;
     if (this.interiorMode && !this.paused) this.interiorMode.update(dt);
     if (this.post) this.post.render(scn, cam); else this.renderer.render(scn, cam);
