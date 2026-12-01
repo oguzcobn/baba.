@@ -1,9 +1,9 @@
 // BÖLÜM 4: ÖZGÜRLÜK, DEPLASMANLAR VE AMERİKA TURU
 import * as THREE from 'three';
-import { angDiff } from '../world/population.js?v=26';
+import { angDiff } from '../world/population.js?v=27';
 // Not: paketteki ch4_*/ch5_* görselleri hatalı (eski sahnelerin kopyası) — doğruları gelene kadar görselsiz sinematik
 export const PLACEHOLDER = new Set();
-const IMG = (f) => PLACEHOLDER.has(f) ? null : `assets/scenes/${f}`;
+const IMG = (f) => PLACEHOLDER.has(f) ? null : `assets/scenes/${f}?v=26`;
 const LEO = { skin: '#f1c9a5', hair: '#b8864a', shirt: '#5a7a4a', pants: '#3a4258', shirtKind: 'hoodie' };
 const VINCE = { skin: '#e0c0a0', hair: '#141414', shirt: '#1f1f22', pants: '#1a1a1e', shirtKind: 'jacket' };
 const FAN = (c) => ({ skin: ['#f1c9a5', '#e0ac85', '#c68e64', '#8d5a3b'][(Math.random() * 4) | 0], hair: ['#1a1a1a', '#7a5a35', '#c9a36a'][(Math.random() * 3) | 0], shirt: c, pants: '#2f3e5a', shirtKind: 'stripes' });

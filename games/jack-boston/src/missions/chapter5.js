@@ -1,7 +1,7 @@
 // BÖLÜM 5: DURULMA, ELENA VE FİNAL
-import { PLACEHOLDER } from './chapter4.js?v=26';
-import { PROPS } from '../systems/home.js?v=26';
-const IMG = (f) => PLACEHOLDER.has(f) ? null : `assets/scenes/${f}`;
+import { PLACEHOLDER } from './chapter4.js?v=27';
+import { PROPS } from '../systems/home.js?v=27';
+const IMG = (f) => PLACEHOLDER.has(f) ? null : `assets/scenes/${f}?v=26`;
 const ELENA = { skin: '#ecc8a6', hair: '#6a3a22', shirt: '#e8e2d0', pants: '#3a4258', shirtKind: 'shirt' };
 const LEO = { skin: '#f1c9a5', hair: '#b8864a', shirt: '#5a7a4a', pants: '#3a4258', shirtKind: 'hoodie' };
 const MARCUS = { skin: '#c68e64', hair: '#1a1a1a', shirt: '#b86a3a', pants: '#3a3a3a', shirtKind: 'shirt' };
@@ -80,7 +80,7 @@ export const chapter5 = {
           ['Anlatıcı', dark ? 'Jack geçmişinin gölgelerini hiç tam silemedi. Ama o gece, ilk kez onların yanında da gülümseyebildi.' : 'Oakridge\'den Boston\'a uzanan yol bitti. Jack o gece hiçbir şeyden kaçmadan, sadece dans etti.'],
         ] });
         R.despawn(leo); R.despawn(mar); R.despawn(el);
-        const S0 = (f) => `assets/scenes/${f}`;
+        const S0 = (f) => `assets/scenes/${f}?v=26`;
         await G.ui.credits([
           [S0('ch1_01_garage_marcus.jpg'), '16 yaş — Paslı bir motor ve en iyi arkadaş'], [S0('ch1_03_lighthouse_sunset.jpg'), 'İlk aşk, fenerde bir dilek'], [S0('ch1_04_betrayal_rain.jpg'), 'İlk ihanet, yağmurda'],
           [S0('ch2_01_library_simena.jpg'), '17 yaş — Kütüphane penceresinde bir yıl'], [S0('ch2_02_hilltop_confession.jpg'), 'Seyir Tepesi\'nde bir itiraf'], [S0('ch2_03_beach_polaroid.jpg'), 'Bir Polaroid, bir kamp ateşi'],

@@ -1,7 +1,7 @@
 // BÖLÜM 6–10: TRABZON — "Eve Dönüş" yayı. Çeteler ve kişiler kurgusaldır.
 // Görsel dosyaları gelince TZ_HAVE'e eklenir; o zamana kadar sinematikler renkli geçişle oynar.
 export const TZ_HAVE = new Set(["ch10_01_marcus_visit.jpg", "ch10_02_boztepe_sunset.jpg", "ch10_03_home_finale.jpg", "ch6_01_rainy_arrival.jpg", "ch6_02_meydan_cay.jpg", "ch6_03_first_friday.jpg", "ch7_01_hamsi_dawn.jpg", "ch7_02_fish_market.jpg", "ch7_03_harbor_together.jpg", "ch8_01_papara_park.jpg", "ch8_02_dursun.jpg", "ch8_03_boztepe_night.jpg", "ch9_01_foggy_road.jpg", "ch9_02_horon_wedding.jpg", "ch9_03_yayla_house.jpg"]);
-const IMG = (f) => TZ_HAVE.has(f) ? `assets/scenes/${f}` : null;
+const IMG = (f) => TZ_HAVE.has(f) ? `assets/scenes/${f}?v=26` : null;
 
 const ELENA = { skin: '#ecc8a6', hair: '#6a3a22', shirt: '#7a8a9a', pants: '#3a4258', shirtKind: 'jacket' };
 const HASAN = { skin: '#dcae8a', hair: '#d8d8d8', shirt: '#5a4a3a', pants: '#3a3a3e', shirtKind: 'jacket', beard: true };
@@ -456,7 +456,7 @@ export const chapter10 = {
           ['Anlatıcı', peace ? 'Oakridge\'den Boston\'a, Boston\'dan Trabzon\'a uzanan yol bitti. Jack o gece, Boztepe\'de, hiçbir şeyden kaçmadan uyudu.' : 'Jack geçmişin gölgelerini taşımayı öğrendi. Ama artık onları tek başına taşımıyordu.'],
         ] });
         R.despawn(el); for (const p of [ma, ha, ze, yu]) R.despawn(p);
-        const S0 = (f) => `assets/scenes/${f}`; const S1 = (f) => IMG(f);
+        const S0 = (f) => `assets/scenes/${f}?v=26`; const S1 = (f) => IMG(f);
         await G.ui.credits([
           [S0('ch1_01_garage_marcus.jpg'), '16 yaş — Paslı bir motor ve en iyi arkadaş'], [S0('ch1_03_lighthouse_sunset.jpg'), 'İlk aşk, fenerde bir dilek'], [S0('ch1_04_betrayal_rain.jpg'), 'İlk ihanet, yağmurda'],
           [S0('ch2_01_library_simena.jpg'), '17 yaş — Kütüphane penceresinde bir yıl'], [S0('ch2_02_hilltop_confession.jpg'), 'Seyir Tepesi\'nde bir itiraf'], [S0('ch2_03_beach_polaroid.jpg'), 'Bir Polaroid, bir kamp ateşi'],

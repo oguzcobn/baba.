@@ -1,8 +1,8 @@
 // BÖLÜM 2: SESSİZ BİR YIL VE SİMENA — 5 görev (Sonbahar -> Kış -> Yaz)
 import * as THREE from 'three';
-import { headlightConeTex } from '../engine/textures.js?v=26';
+import { headlightConeTex } from '../engine/textures.js?v=27';
 
-const IMG = (f) => `assets/scenes/${f}`;
+const IMG = (f) => `assets/scenes/${f}?v=26`;
 const SIMENA = { skin: '#f4d2b8', hair: '#3a2618', shirt: '#4f7a46', pants: '#3a4258', shirtKind: 'shirt' };
 const THUG = () => ({ skin: ['#f1c9a5', '#e0ac85', '#c68e64'][(Math.random() * 3) | 0], hair: '#1a1a1a', shirt: ['#3a3a40', '#4a3a30', '#2f3a40'][(Math.random() * 3) | 0], pants: '#23232a', shirtKind: 'hoodie' });
 

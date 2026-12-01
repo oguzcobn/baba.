@@ -1,8 +1,8 @@
 // BÖLÜM 1: OAKRIDGE'DE YAZ SONU — düzeltilmiş 10 görevlik akış (senaryoya birebir sadık)
-import { axes } from '../physics/collide.js?v=26';
-import { angDiff } from '../world/population.js?v=26';
+import { axes } from '../physics/collide.js?v=27';
+import { angDiff } from '../world/population.js?v=27';
 
-const IMG = (f) => `assets/scenes/${f}`;
+const IMG = (f) => `assets/scenes/${f}?v=26`;
 export const LOOKS = {
   jack: { skin: '#f1c9a5', hair: '#2a1d14', shirt: '#3a4a78', pants: '#3a4a66', shirtKind: 'jacket' },
   marcus: { skin: '#c68e64', hair: '#1a1a1a', shirt: '#b86a3a', pants: '#3a3a3a', shirtKind: 'shirt' },

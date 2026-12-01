@@ -1,5 +1,5 @@
 // BÖLÜM 3: BOSTON — Yeni harita, kırık kalp ve yeraltı
-const IMG = (f) => `assets/scenes/${f}`;
+const IMG = (f) => `assets/scenes/${f}?v=26`;
 const LEO = { skin: '#f1c9a5', hair: '#b8864a', shirt: '#5a7a4a', pants: '#3a4258', shirtKind: 'hoodie' };
 const VINCE = { skin: '#e0c0a0', hair: '#141414', shirt: '#1f1f22', pants: '#1a1a1e', shirtKind: 'jacket' };
 const THUG = () => ({ skin: ['#f1c9a5', '#c68e64', '#8d5a3b'][(Math.random() * 3) | 0], hair: '#1a1a1a', shirt: ['#3a2f2f', '#2f2f35', '#4a3a2a'][(Math.random() * 3) | 0], pants: '#202024', shirtKind: 'jacket' });
