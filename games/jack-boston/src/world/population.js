@@ -1,7 +1,7 @@
 // Trafik ve yaya nüfusu + yapay zeka (şerit takibi, kaldırım yürüyüşü, kaçma, kavga)
-import { Vehicle, CAR_COLORS } from '../entities/vehicle.js?v=47';
-import { Ped } from '../entities/ped.js?v=47';
-import { axes } from '../physics/collide.js?v=47';
+import { Vehicle, CAR_COLORS } from '../entities/vehicle.js?v=48';
+import { Ped } from '../entities/ped.js?v=48';
+import { axes } from '../physics/collide.js?v=48';
 import * as THREE from 'three';
 
 export const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
