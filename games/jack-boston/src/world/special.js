@@ -1,10 +1,10 @@
 // Özel haritalar: Deplasman şehri (stadyumlu küçük şehir) ve Ulusal Park Kamp Alanı
 import * as THREE from 'three';
-import { Batcher } from '../engine/batch.js?v=24';
-import { StaticGrid } from '../physics/collide.js?v=24';
-import * as T from '../engine/textures.js?v=24';
-import { M, initMaterials, lambert } from './materials.js?v=24';
-import { buildBoston } from './boston.js?v=24';
+import { Batcher } from '../engine/batch.js?v=25';
+import { StaticGrid } from '../physics/collide.js?v=25';
+import * as T from '../engine/textures.js?v=25';
+import { M, initMaterials, lambert } from './materials.js?v=25';
+import { buildBoston } from './boston.js?v=25';
 
 export function buildAway(scene) {
   const w = buildBoston(scene, { kind: 'away', vx: [-320, -160, 0, 160, 320], zone: (i, j) => (i === 1 || i === 2) && (j === 1 || j === 2) ? (i === 2 && j === 2 ? 'stadium' : 'downtown') : (j === 0 ? 'alley' : 'downtown') });

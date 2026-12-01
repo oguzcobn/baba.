@@ -1,9 +1,9 @@
 // Araç: bisiklet sürüş modeli, OBB gövde, bölgesel görünür hasar (göçük/çizik/far/tampon), duman/alev/bozulma
 import * as THREE from 'three';
-import { xrayMat } from './ped.js?v=24';
-import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=24';
-import * as T from '../engine/textures.js?v=24';
-import { axes } from '../physics/collide.js?v=24';
+import { xrayMat } from './ped.js?v=25';
+import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=25';
+import * as T from '../engine/textures.js?v=25';
+import { axes } from '../physics/collide.js?v=25';
 
 // Şekil parametreleri: bh gövde yüksekliği, cl kabin boyu (oran), cz kabin kayması, ch kabin yüksekliği, tx/tz kabin daralması, wr teker yarıçapı, bed kasa, spoiler, rack, box (kamyonet kasası)
 export const KINDS = {
@@ -281,7 +281,7 @@ export class Vehicle {
     this.tiltX = (this.tiltX || 0) + ((-Math.atan(this.slopeF || 0)) - (this.tiltX || 0)) * 0.25; this.tiltZ = (this.tiltZ || 0) + ((Math.atan(this.slopeR || 0)) - (this.tiltZ || 0)) * 0.25;
     this.mesh.rotation.x = this.tiltX; this.mesh.rotation.z = this.tiltZ;
     this.body.rotation.x = this.pitch; this.body.rotation.z = this.K.bike && !this.driver && !this.ai ? 0.22 : this.roll;
-    for (const wh of this.wheels) { wh.piv.rotation.y = wh.front ? this.steer : 0; wh.wm.rotation.x = this.wheelSpin; }
+    for (const wh of this.wheels) { wh.piv.rotation.y = wh.front ? -this.steer : 0; wh.wm.rotation.x = this.wheelSpin; }
   }
   // Çarpışma darbesi: (lx,lz) yerel temas, nx/nz dünya normali (araçtan dışarı), dv hız değişimi
   impact(cxw, czw, nx, nz, dv, env, opts = {}) {
