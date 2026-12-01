@@ -1,6 +1,6 @@
 // RASTGELE OLAYLAR (GTA V "Random Events" tarzı): serbest dolaşımda ara ara yakınında bir şey olur.
 // Mavi "!" ile işaretlenir; karışmak isteğe bağlıdır. Kapkaç, kaza/ilk yardım, yolda kalan sürücü, sokak kavgası, araba hırsızı.
-import { Ped } from '../entities/ped.js?v=22';
+import { Ped } from '../entities/ped.js?v=23';
 
 const CIV = () => ({ skin: ['#f1c9a5', '#e0b898', '#c68e64', '#8a5a3a', '#ecc8a6'][(Math.random() * 5) | 0], hair: ['#1a1a1a', '#3a2a1a', '#6a3a22', '#b8864a', '#cfcfcf'][(Math.random() * 5) | 0], shirt: ['#5a7a4a', '#7a4a6b', '#3d6a8a', '#b86a3a', '#d9d4c7'][(Math.random() * 5) | 0], pants: '#2f3a4a', shirtKind: 'shirt' });
 const THIEF = () => ({ skin: '#e0b898', hair: '#1a1a1a', shirt: '#1f1f22', pants: '#1a1a1e', shirtKind: 'hoodie' });

@@ -1,6 +1,6 @@
 // İnsan karakter: prosedürel dokulu low-poly gövde, yürüme/koşma/vuruş/düşme animasyonları
 import * as THREE from 'three';
-import * as T from '../engine/textures.js?v=22';
+import * as T from '../engine/textures.js?v=23';
 
 const SKINS = ['#f1c9a5', '#e0ac85', '#c68e64', '#8d5a3b', '#f6d7bf', '#b97c55'];
 const HAIRS = ['#2b1d14', '#4a3020', '#7a5a35', '#c9a36a', '#1a1a1a', '#8a3b1f', '#5a5a5a'];
@@ -148,6 +148,7 @@ export class Ped {
   }
   update(dt, env) {
     this.stateT += dt; if (this.bubbleT > 0) { this.bubbleT -= dt; if (this.bubbleT <= 0) this.bubble = null; }
+    if (this.vehicle && (this.vehicle._removed || !isFinite(this.vehicle.x) || (this.isPlayer && this.game.playerCar !== this.vehicle && !this.vehicle.passengers?.includes(this)))) { this.vehicle = null; }
     if (this.vehicle) { const V = this.vehicle; this.x = V.x; this.z = V.z;
       if (V.K.bike && V.driver === this) { // motor sürücüsü görünür: oturur, gidonu tutar, virajda motorla birlikte yatar
         this.mesh.visible = true; this.shadow.visible = false; const sa = Math.sin(V.a), ca = Math.cos(V.a), back = V.K.scooter ? 0.22 : 0.32;
@@ -158,7 +159,8 @@ export class Ped {
       this.mesh.visible = false; return; }
     this.mesh.visible = true;
     if (this.fly) { // savrulma
-      const f = this.fly; f.vy -= 22 * dt; this.x += f.vx * dt; this.z += f.vz * dt; this.y += f.vy * dt; f.spin += dt;
+      const f = this.fly; if (!isFinite(f.vx) || !isFinite(f.vz) || !isFinite(f.vy)) { f.vx = f.vz = 0; f.vy = 0; }
+      f.vy -= 22 * dt; this.x += f.vx * dt; this.z += f.vz * dt; this.y += f.vy * dt; f.spin += dt;
       this.root.rotation.x = Math.min(Math.PI / 2, this.root.rotation.x + f.rx * dt); this.root.rotation.z += f.rz * dt * 0.5;
       const gy = env.heightAt(this.x, this.z);
       if (this.y <= gy) { this.y = gy; if (Math.abs(f.vy) > 4) { f.vy = -f.vy * 0.25; f.vx *= 0.5; f.vz *= 0.5; env.fx.dust(this.x, this.z, 3); } else { this.fly = null; this.root.rotation.x = -Math.PI / 2; this.root.rotation.z = 0; this.root.position.y = 0.18; this.down = true; this.downT = 0; } }
@@ -179,6 +181,7 @@ export class Ped {
     }
     if (this.stagger > 0) { this.stagger -= dt; }
     // bayırda yokuş yukarı yavaşla, aşağı biraz hızlan
+    if (!isFinite(this.vx) || !isFinite(this.vz)) { this.vx = this.vz = 0; }
     let sf = 1; const sp2 = Math.hypot(this.vx, this.vz);
     if (sp2 > 0.1) { const ux = this.vx / sp2, uz = this.vz / sp2; const sl = env.heightAt(this.x + ux, this.z + uz) - env.heightAt(this.x, this.z); sf = Math.max(0.45, Math.min(1.15, 1 - sl * 1.4)); }
     this.x += this.vx * dt * sf; this.z += this.vz * dt * sf;

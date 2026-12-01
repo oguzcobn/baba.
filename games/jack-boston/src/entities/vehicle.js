@@ -1,9 +1,9 @@
 // Araç: bisiklet sürüş modeli, OBB gövde, bölgesel görünür hasar (göçük/çizik/far/tampon), duman/alev/bozulma
 import * as THREE from 'three';
-import { xrayMat } from './ped.js?v=22';
-import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=22';
-import * as T from '../engine/textures.js?v=22';
-import { axes } from '../physics/collide.js?v=22';
+import { xrayMat } from './ped.js?v=23';
+import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=23';
+import * as T from '../engine/textures.js?v=23';
+import { axes } from '../physics/collide.js?v=23';
 
 // Şekil parametreleri: bh gövde yüksekliği, cl kabin boyu (oran), cz kabin kayması, ch kabin yüksekliği, tx/tz kabin daralması, wr teker yarıçapı, bed kasa, spoiler, rack, box (kamyonet kasası)
 export const KINDS = {
@@ -240,7 +240,7 @@ export class Vehicle {
     this.pitch += ((-accel * 0.006) - this.pitch) * Math.min(1, dt * 6); this.pitch = Math.max(-0.07, Math.min(0.07, this.pitch));
     this.roll += ((this.w * vF * 0.004 * (K.roll || 1)) - this.roll) * Math.min(1, dt * 6); this.roll = Math.max(K.bike ? -0.5 : -0.12, Math.min(K.bike ? 0.5 : 0.12, this.roll));
     if (nitroOn && Math.random() < dt * 40) { const bx = this.x - fx * (this.hz + 0.2), bz = this.z - fz * (this.hz + 0.2); env.fx.fire(bx, 0.5 + this.y, bz, 0.45); }
-    this.wheelSpin += vF * dt / 0.36;
+    { const dw = vF * dt / 0.36; this.wheelSpin += Math.sign(dw) * Math.min(Math.abs(dw), 0.3); }
     // lastik izi + duman
     const skidding = (slip > 3.2 && Math.abs(vF) > 3) || (inp.brake > 0 && vF > 9 && inp.brake > 0.5) || (inp.hand && Math.abs(vF) > 6) || (inp.throttle > 0 && Math.abs(vF) < 4 && power > 0 && this.driver?.isPlayer && env.keysBurnout);
     this.skidding = skidding;
