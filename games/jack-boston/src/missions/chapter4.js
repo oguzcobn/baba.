@@ -1,6 +1,6 @@
 // BÖLÜM 4: ÖZGÜRLÜK, DEPLASMANLAR VE AMERİKA TURU
 import * as THREE from 'three';
-import { angDiff } from '../world/population.js?v=28';
+import { angDiff } from '../world/population.js?v=29';
 // Not: paketteki ch4_*/ch5_* görselleri hatalı (eski sahnelerin kopyası) — doğruları gelene kadar görselsiz sinematik
 export const PLACEHOLDER = new Set();
 const IMG = (f) => PLACEHOLDER.has(f) ? null : `assets/scenes/${f}?v=26`;
@@ -48,13 +48,16 @@ export const chapter4 = {
           ['Anlatıcı', 'Atkılar havada, sesler kısık. Jack o gece yıllardır ilk kez hiçbir şeyi düşünmeden bağırdı.'],
         ] });
         await G.ui.fade(1.4, 'Maç bitti — 2:1 kazandık!<br><small>Ama stadyum çıkışında ev sahibi taraftarlar bekliyor…</small>');
-        const gx = L.awayGate.x, gz = L.awayGate.z - 10; G.player.x = gx; G.player.z = gz; crew.forEach((a, k) => { a.x = gx + 2 + k * 1.2; a.z = gz + 1; });
-        const rivals = []; for (let k = 0; k < 8; k++) { const f = R.spawn({ x: gx - 12 + (k % 4) * 6, z: gz - 18 - (k > 3 ? 4 : 0), role: 'gang', look: FAN('#9a2f2f'), hp: 55, weapon: k === 2 || k === 6 ? 'bat' : 'fists' }); f.nonLethal = true; f.dmgMul = 0.55; f.blip = '#ff5050'; rivals.push(f); }
+        // boş yer bul: istenen noktadan dışa doğru sarmal arama (duvar/bina içine doğmasın)
+        const free = (x, z) => { for (let r = 0; r < 40; r += 1.5) for (let k = 0; k < Math.max(1, r * 4); k++) { const t = k / Math.max(1, r * 4) * Math.PI * 2, px = x + Math.cos(t) * r, pz = z + Math.sin(t) * r; if (!G.blockedAt(px, pz, 0.6)) return { x: px, z: pz }; } return { x, z }; };
+        const p0 = free(L.awayGate.x, L.awayGate.z - 10), gx = p0.x, gz = p0.z; G.player.x = gx; G.player.z = gz; crew.forEach((a, k) => { const q = free(gx + 2 + k * 1.2, gz + 1); a.x = q.x; a.z = q.z; });
+        const rivals = []; for (let k = 0; k < 8; k++) { const sp = free(gx - 9 + (k % 4) * 6, gz + 9 + (k > 3 ? 3 : 0)); // oyuncuyla aynı açık meydanda, duvar arkasında değil const f = R.spawn({ x: sp.x, z: sp.z, role: 'gang', look: FAN('#9a2f2f'), hp: 55, weapon: k === 2 || k === 6 ? 'bat' : 'fists' }); f.nonLethal = true; f.dmgMul = 0.55; f.blip = '#ff5050'; rivals.push(f); }
         rivals[0].say('Hey! Mavi atkılılar! Buradan sağ çıkamazsınız!', 3);
         for (const f of rivals) f.ai = (dt) => { const t = nearestFoe(G, f, [G.player, ...crew]) || G.player; f.target = t; G.pop.updateFighter(f, dt, t); };
         for (const a of crew) a.ai = (dt) => { const t = nearestFoe(G, a, rivals); if (t) { a.target = t; G.pop.updateFighter(a, dt, t, { speed: 5.5 }); } else a.move(0, 0, 0, dt); };
         G.ui.setObjective('Rakip taraftarlarla meydan kavgası! Arkadaşlarınla birlikte <b>8 kişiyi</b> dağıt');
-        await R.waitUntil(() => rivals.filter(f => f.hp <= 0).length >= 8);
+        const rescue = setInterval(() => { for (const f of rivals) if (f.hp > 0 && G.blockedAt(f.x, f.z, 0.3)) { const q = free(G.player.x + (Math.random() - .5) * 10, G.player.z - 6); f.x = q.x; f.z = q.z; } }, 2000);
+        await R.waitUntil(() => rivals.filter(f => f.hp <= 0).length >= 8); clearInterval(rescue);
         G.tokens.clear(); G.ui.setObjective('');
         await G.ui.subtitle('Leo', 'Siren! Polis kordon kuruyor — OTOBÜSE!', 2.4);
         G.police.enabled = true; G.police.stars = 0; G.police.crime('murder', G.player.x, G.player.z);
