@@ -1,6 +1,6 @@
 // İnsan karakter: prosedürel dokulu low-poly gövde, yürüme/koşma/vuruş/düşme animasyonları
 import * as THREE from 'three';
-import * as T from '../engine/textures.js?v=20';
+import * as T from '../engine/textures.js?v=21';
 
 const SKINS = ['#f1c9a5', '#e0ac85', '#c68e64', '#8d5a3b', '#f6d7bf', '#b97c55'];
 const HAIRS = ['#2b1d14', '#4a3020', '#7a5a35', '#c9a36a', '#1a1a1a', '#8a3b1f', '#5a5a5a'];
@@ -46,28 +46,44 @@ export class Ped {
     this.mats = { skin, shirt, pants };
     const root = new THREE.Group(); root.scale.setScalar(s); g.add(root); this.root = root;
     const hips = new THREE.Group(); hips.position.y = 0.92; root.add(hips); this.hips = hips;
-    // bacaklar
-    const legG = G('leg', () => { const b = new THREE.BoxGeometry(0.2, 0.86, 0.22); b.translate(0, -0.43, 0); return b; });
-    const shoeG = G('shoe', () => { const b = new THREE.BoxGeometry(0.22, 0.12, 0.32); b.translate(0, -0.86, 0.05); return b; });
-    this.legs = [-1, 1].map(sx => { const p = new THREE.Group(); p.position.x = sx * 0.12; const m = new THREE.Mesh(legG, pants); m.castShadow = true; p.add(m, new THREE.Mesh(shoeG, shoes)); hips.add(p); return p; });
-    // gövde
-    const torsoG = G('torso', () => { const b = new THREE.BoxGeometry(0.52, 0.66, 0.3); b.translate(0, 0.33, 0); return b; });
+    // ANATOMİK MODEL: uzuvlar döndürme yüzeyi (lathe) ile — profil yarıçap eğrisi r(y) kas hatlarını verir; diz ve dirsek eklemli
+    const lathe = (key, prof, seg = 10) => G(key, () => new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), seg));
+    const fem = this.female, bulk = this.bulk = 0.92 + Math.random() * 0.24;
+    // pelvis / şort bölgesi
+    const pelvis = new THREE.Mesh(lathe('pelvis' + fem, fem ? [[0.001, -0.14], [0.15, -0.13], [0.2, -0.04], [0.19, 0.06], [0.16, 0.12], [0.001, 0.12]] : [[0.001, -0.12], [0.14, -0.11], [0.175, -0.03], [0.17, 0.06], [0.155, 0.12], [0.001, 0.12]], 12), pants); pelvis.scale.set(bulk, 1, 0.72); pelvis.castShadow = true; hips.add(pelvis);
+    // bacaklar: uyluk → diz → baldır → ayakkabı
+    const thighG = lathe('thigh', [[0.001, 0.02], [0.085, 0.0], [0.098, -0.08], [0.09, -0.25], [0.072, -0.42], [0.06, -0.46], [0.001, -0.47]]);
+    const shinG = lathe('shin', [[0.001, 0.01], [0.062, 0.0], [0.07, -0.1], [0.06, -0.24], [0.045, -0.4], [0.04, -0.43], [0.001, -0.44]]);
+    const shoeG = G('shoe2', () => { const b = new THREE.SphereGeometry(0.1, 10, 6); b.scale(0.62, 0.45, 1.35); b.translate(0, -0.45, 0.06); return b; });
+    this.knees = [];
+    this.legs = [-1, 1].map(sx => { const p = new THREE.Group(); p.position.set(sx * 0.1 * (fem ? 1.08 : 1), -0.02, 0); const th = new THREE.Mesh(thighG, pants); th.castShadow = true; th.scale.set(bulk, 1, bulk); p.add(th);
+      const kn = new THREE.Group(); kn.position.y = -0.45; p.add(kn); const sh = new THREE.Mesh(shinG, pants); sh.castShadow = true; kn.add(sh, new THREE.Mesh(shoeG, shoes)); this.knees.push(kn); hips.add(p); return p; });
+    // gövde: bel → göğüs → omuz (eliptik kesit)
+    const torsoG = lathe('torso' + fem, fem ? [[0.001, 0.0], [0.15, 0.0], [0.145, 0.12], [0.135, 0.22], [0.175, 0.38], [0.17, 0.48], [0.19, 0.55], [0.12, 0.62], [0.06, 0.64], [0.001, 0.65]]
+                                             : [[0.001, 0.0], [0.16, 0.0], [0.165, 0.14], [0.18, 0.3], [0.205, 0.44], [0.215, 0.53], [0.17, 0.6], [0.07, 0.65], [0.001, 0.66]], 14);
     const torso = new THREE.Group(); hips.add(torso); this.torso = torso;
-    const tm = new THREE.Mesh(torsoG, shirt); tm.castShadow = true; torso.add(tm);
-    if (this.female) { const skirt = new THREE.Mesh(G('skirt', () => { const b = new THREE.CylinderGeometry(0.28, 0.36, 0.34, 8); b.translate(0, -0.12, 0); return b; }), pants); torso.add(skirt); }
-    // kollar
-    const armG = G('arm', () => { const b = new THREE.BoxGeometry(0.16, 0.62, 0.18); b.translate(0, -0.31, 0); return b; });
-    const handG = G('hand', () => { const b = new THREE.BoxGeometry(0.14, 0.14, 0.14); b.translate(0, -0.66, 0); return b; });
-    this.arms = [-1, 1].map(sx => { const p = new THREE.Group(); p.position.set(sx * 0.35, 0.6, 0); const m = new THREE.Mesh(armG, shirt); m.castShadow = true; p.add(m, new THREE.Mesh(handG, skin)); torso.add(p); return p; });
-    // kafa
+    const tm = new THREE.Mesh(torsoG, shirt); tm.scale.set(1.12 * bulk, 1, 0.66 * bulk); tm.castShadow = true; torso.add(tm);
+    if (fem) { const skirt = new THREE.Mesh(lathe('skirt2', [[0.001, 0.02], [0.18, 0.02], [0.22, -0.12], [0.27, -0.34], [0.001, -0.34]], 14), pants); skirt.scale.set(1, 1, 0.8); torso.add(skirt); }
+    // boyun
+    const neck = new THREE.Mesh(lathe('neck', [[0.001, 0.6], [0.055, 0.6], [0.052, 0.72], [0.001, 0.72]], 8), skin); torso.add(neck);
+    // kollar: omuz → üst kol → dirsek → ön kol → el
+    const uArmG = lathe('uarm', [[0.001, 0.04], [0.06, 0.03], [0.068, -0.05], [0.058, -0.2], [0.048, -0.3], [0.001, -0.31]]);
+    const fArmG = lathe('farm', [[0.001, 0.01], [0.048, 0.0], [0.052, -0.08], [0.04, -0.24], [0.034, -0.27], [0.001, -0.28]]);
+    const handG = G('hand2', () => { const b = new THREE.SphereGeometry(0.05, 8, 6); b.scale(0.8, 1.25, 0.6); b.translate(0, -0.31, 0); return b; });
+    this.elbows = [];
+    this.arms = [-1, 1].map(sx => { const p = new THREE.Group(); p.position.set(sx * (fem ? 0.22 : 0.255) * (0.55 + bulk * 0.45), 0.55, 0); const ua = new THREE.Mesh(uArmG, shirt); ua.castShadow = true; ua.scale.set(bulk, 1, bulk); p.add(ua);
+      const el = new THREE.Group(); el.position.y = -0.3; p.add(el); const fa = new THREE.Mesh(fArmG, L.shirtKind === 'tshirt' || L.shirtKind === 'stripes' ? skin : shirt); fa.castShadow = true; el.add(fa, new THREE.Mesh(handG, skin)); this.elbows.push(el); torso.add(p); return p; });
+    // kafa: elipsoid kafatası + yüz dokusu yaması + saç kubbesi + kulaklar
     const head = new THREE.Group(); head.position.y = 0.68; torso.add(head); this.head = head;
-    const headG = G('head', () => new THREE.BoxGeometry(0.36, 0.38, 0.36));
-    const hm = new THREE.Mesh(headG, [skin, skin, hairM, skin, face, hairM]); hm.position.y = 0.2; hm.castShadow = true; head.add(hm);
-    const hairCap = new THREE.Mesh(G('hcap' + this.female, () => new THREE.BoxGeometry(0.39, this.female ? 0.16 : 0.1, 0.39)), hairM); hairCap.position.y = 0.42; head.add(hairCap);
-    if (this.female) { const back = new THREE.Mesh(G('hback', () => new THREE.BoxGeometry(0.4, 0.5, 0.12)), hairM); back.position.set(0, 0.12, -0.18); head.add(back); }
-    if (L.police) { const cap = new THREE.Mesh(G('pcap', () => new THREE.CylinderGeometry(0.24, 0.24, 0.1, 10)), new THREE.MeshLambertMaterial({ color: 0x1b2a4a })); cap.position.y = 0.44; head.add(cap); const brim = new THREE.Mesh(G('brim', () => new THREE.BoxGeometry(0.3, 0.03, 0.16)), new THREE.MeshLambertMaterial({ color: 0x111111 })); brim.position.set(0, 0.4, 0.22); head.add(brim); }
+    const skull = new THREE.Mesh(G('skull', () => { const b = new THREE.SphereGeometry(0.118, 16, 12); b.scale(0.94, 1.12, 1.04); b.translate(0, 0.17, 0); return b; }), skin); skull.castShadow = true; head.add(skull);
+    const faceP = new THREE.Mesh(G('facep', () => { const b = new THREE.SphereGeometry(0.1195, 14, 10, Math.PI / 2 - 0.95, 1.9, 0.62, 1.5); b.scale(0.94, 1.12, 1.04); b.translate(0, 0.17, 0.002); return b; }), face); head.add(faceP);
+    const jaw = new THREE.Mesh(G('jaw', () => { const b = new THREE.SphereGeometry(0.09, 10, 8); b.scale(1, 0.7, 1); b.translate(0, 0.08, 0.02); return b; }), skin); head.add(jaw);
+    for (const sx of [-1, 1]) { const ear = new THREE.Mesh(G('ear', () => { const b = new THREE.SphereGeometry(0.03, 6, 5); b.scale(0.45, 1, 0.8); return b; }), skin); ear.position.set(sx * 0.112, 0.17, -0.005); head.add(ear); }
+    const hairCap = new THREE.Mesh(G('hcap2' + fem, () => { const b = new THREE.SphereGeometry(0.127, 16, 10, 0, Math.PI * 2, 0, fem ? 1.75 : 1.32); b.scale(0.96, 1.12, 1.08); b.rotateX(-0.28); b.translate(0, 0.18, -0.008); return b; }), hairM); head.add(hairCap);
+    if (fem) { const back = new THREE.Mesh(G('hback2', () => { const b = new THREE.CapsuleGeometry(0.1, 0.22, 4, 10); b.scale(1.05, 1, 0.55); b.translate(0, 0.05, -0.07); return b; }), hairM); head.add(back); }
+    if (L.police) { const cap = new THREE.Mesh(G('pcap2', () => new THREE.CylinderGeometry(0.13, 0.125, 0.08, 14)), new THREE.MeshLambertMaterial({ color: 0x1b2a4a })); cap.position.y = 0.32; head.add(cap); const brim = new THREE.Mesh(G('brim2', () => new THREE.BoxGeometry(0.2, 0.02, 0.1)), new THREE.MeshLambertMaterial({ color: 0x111111 })); brim.position.set(0, 0.29, 0.13); head.add(brim); }
     // silah tutucu (sağ el)
-    this.hand = new THREE.Group(); this.hand.position.set(0, -0.66, 0.06); this.arms[0].add(this.hand);
+    this.hand = new THREE.Group(); this.hand.position.set(0, -0.32, 0.04); this.elbows[0].add(this.hand);
     this.setWeaponMesh(this.weapon);
     // yumuşak gölge
     const sh = new THREE.Mesh(G('pshadow', () => { const p = new THREE.PlaneGeometry(1.1, 1.1); p.rotateX(-Math.PI / 2); return p; }), Ped.shadowMat || (Ped.shadowMat = new THREE.MeshBasicMaterial({ map: T.softDotTex(), color: 0, transparent: true, opacity: 0.4, depthWrite: false })));
@@ -99,12 +115,15 @@ export class Ped {
     this.legs[0].rotation.x = sw; this.legs[1].rotation.x = -sw;
     this.arms[0].rotation.x = -sw * 0.8; this.arms[1].rotation.x = sw * 0.8; this.arms[0].rotation.z = 0; this.arms[1].rotation.z = 0;
     this.torso.rotation.x = sp > 4 ? 0.18 : 0; this.torso.rotation.y = 0; this.hips.position.y = 0.92 + (sp > 0.2 ? Math.abs(Math.cos(this.anim)) * 0.05 : 0);
+    // diz: bacak öne savrulurken bükülür (adım fazı), koşuda daha çok; dirsek: hafif bükük, koşuda 90°'ye yakın
+    if (this.knees) { const kb = sp > 0.2 ? (sp > 4 ? 1.25 : 0.75) : 0; this.knees[0].rotation.x = Math.max(0, Math.cos(this.anim)) * kb + 0.04; this.knees[1].rotation.x = Math.max(0, -Math.cos(this.anim)) * kb + 0.04;
+      const eb = sp > 4 ? -1.35 : sp > 0.2 ? -0.35 : -0.12; this.elbows[0].rotation.x = eb; this.elbows[1].rotation.x = eb; }
     if (this.state === 'talk') { this.arms[1].rotation.x = -0.4 + Math.sin(performance.now() / 300) * 0.25; }
     this.root.position.y = this.state === 'sit' ? -0.5 : 0;
-    if (this.state === 'sit') { this.legs[0].rotation.x = this.legs[1].rotation.x = -1.45; this.arms[0].rotation.x = this.arms[1].rotation.x = -0.5; }
+    if (this.state === 'sit') { this.legs[0].rotation.x = this.legs[1].rotation.x = -1.45; this.arms[0].rotation.x = this.arms[1].rotation.x = -0.5; if (this.knees) this.knees[0].rotation.x = this.knees[1].rotation.x = 1.45; }
     if (this.state === 'cheer') { this.arms[0].rotation.x = -2.6 + Math.sin(performance.now() / 150) * 0.3; this.arms[1].rotation.x = -2.6 + Math.cos(performance.now() / 150) * 0.3; }
     if (this.state === 'phone') { this.arms[0].rotation.x = -2.2; this.arms[0].rotation.z = 0.5; }
-    if (this.pose) { const P = this.pose; const A = this.arms, Lg = this.legs;
+    if (this.pose) { const P = this.pose; const A = this.arms, Lg = this.legs; if (this.knees) { const kneel = P === 'secde' || P === 'oturus' || P === 'dua'; this.knees[0].rotation.x = this.knees[1].rotation.x = kneel ? 2.7 : 0.04; this.elbows[0].rotation.x = this.elbows[1].rotation.x = P === 'kiyam' || P === 'dua' ? -1.2 : P === 'abdest' ? -1.4 : 0; }
       if (P === 'kiyam') { A[0].rotation.x = A[1].rotation.x = -0.9; A[0].rotation.z = -0.55; A[1].rotation.z = 0.55; }
       else if (P === 'tekbir') { A[0].rotation.x = A[1].rotation.x = -2.5; A[0].rotation.z = 0.25; A[1].rotation.z = -0.25; }
       else if (P === 'ruku') { this.torso.rotation.x = 1.35; A[0].rotation.x = A[1].rotation.x = -0.25; }
@@ -134,7 +153,7 @@ export class Ped {
         this.mesh.visible = true; this.shadow.visible = false; const sa = Math.sin(V.a), ca = Math.cos(V.a), back = V.K.scooter ? 0.22 : 0.32;
         this.mesh.position.set(V.x - sa * back, (V.y || 0) + (V.K.scooter ? -0.18 : -0.12), V.z - ca * back); this.mesh.rotation.order = 'YXZ'; this.mesh.rotation.set(0, V.a, V.body.rotation.z * 1.05); this.a = V.a;
         this.root.rotation.set(0, 0, 0); this.hips.position.y = this.hipsY ?? (this.hipsY = this.hips.position.y); this.torso.rotation.set(V.K.scooter ? 0.08 : 0.42, 0, 0);
-        this.legs[0].rotation.set(-1.35, 0, 0.12); this.legs[1].rotation.set(-1.35, 0, -0.12); this.arms[0].rotation.set(-1.15, 0, -0.25); this.arms[1].rotation.set(-1.15, 0, 0.25);
+        this.legs[0].rotation.set(-1.35, 0, 0.12); this.legs[1].rotation.set(-1.35, 0, -0.12); this.arms[0].rotation.set(-1.0, 0, -0.25); this.arms[1].rotation.set(-1.0, 0, 0.25); if (this.knees) { this.knees[0].rotation.x = this.knees[1].rotation.x = 1.3; this.elbows[0].rotation.x = this.elbows[1].rotation.x = -0.35; }
         if (this.weaponMesh) this.weaponMesh.visible = false; return; }
       this.mesh.visible = false; return; }
     this.mesh.visible = true;

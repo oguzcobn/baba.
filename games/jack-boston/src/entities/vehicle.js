@@ -1,8 +1,9 @@
 // Araç: bisiklet sürüş modeli, OBB gövde, bölgesel görünür hasar (göçük/çizik/far/tampon), duman/alev/bozulma
 import * as THREE from 'three';
-import { xrayMat } from './ped.js?v=20';
-import * as T from '../engine/textures.js?v=20';
-import { axes } from '../physics/collide.js?v=20';
+import { xrayMat } from './ped.js?v=21';
+import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=21';
+import * as T from '../engine/textures.js?v=21';
+import { axes } from '../physics/collide.js?v=21';
 
 // Şekil parametreleri: bh gövde yüksekliği, cl kabin boyu (oran), cz kabin kayması, ch kabin yüksekliği, tx/tz kabin daralması, wr teker yarıçapı, bed kasa, spoiler, rack, box (kamyonet kasası)
 export const KINDS = {
@@ -22,6 +23,13 @@ export const KINDS = {
   bus: { w: 2.5, l: 10.5, mass: 9000, maxV: 22, acc: 4.5, grip: 7, name: 'Belediye Otobüsü', eng: 'bus', cl: 0.94, cz: 0.0, ch: 1.6, bh: 0.9, tx: 0.99, tz: 0.99, wr: 0.5, turn: 0.55, rg: 1.1, roll: 1.2, brk: 0.7 },
   motor: { w: 0.78, l: 2.15, mass: 230, maxV: 44, acc: 14, grip: 9.5, name: 'Motosiklet', eng: 'moto', bike: true, bh: 0.34, bw: 0.4, cl: 0.4, cz: -0.12, ch: 0.16, tx: 0.95, tz: 0.9, wr: 0.33, turn: 1.4, rg: 0.9, roll: 5, brk: 1.25 },
   scooter: { w: 0.72, l: 1.85, mass: 130, maxV: 23, acc: 8.5, grip: 8.5, name: 'Scooter', eng: 'scooter', bike: true, scooter: true, bh: 0.3, bw: 0.5, cl: 0.46, cz: -0.12, ch: 0.14, tx: 0.95, tz: 0.9, wr: 0.24, turn: 1.45, rg: 1, roll: 4, brk: 1.1 },
+  compact: { w: 1.7, l: 3.6, mass: 950, maxV: 28, acc: 9.5, grip: 9, name: 'Mini Şehirli', eng: 'i4s', wr: 0.32, turn: 1.25, rg: 1.05, roll: 0.9, brk: 1.1 },
+  convertible: { w: 1.9, l: 4.5, mass: 1350, maxV: 39, acc: 12, grip: 9.5, name: 'Üstü Açık Cabrio', eng: 'v6', turn: 1.1, rg: 0.9, roll: 0.8, brk: 1.15, nitro: true },
+  jeep: { w: 1.95, l: 4.2, mass: 1700, maxV: 29, acc: 8.5, grip: 8.5, name: 'Arazi Cipi', eng: 'diesel', wr: 0.46, rack: true, turn: 0.95, rg: 1.05, roll: 1.7, brk: 0.9 },
+  minivan: { w: 2.0, l: 5.0, mass: 1900, maxV: 29, acc: 7.5, grip: 8.2, name: 'Aile Minivanı', eng: 'i4', wr: 0.38, turn: 0.88, rg: 1, roll: 1.4, brk: 0.85 },
+  limo: { w: 2.05, l: 7.2, mass: 2800, maxV: 33, acc: 8, grip: 8.5, name: 'Limuzin', eng: 'v8', wr: 0.38, turn: 0.65, rg: 0.95, roll: 1.0, brk: 0.85 },
+  hotrod: { w: 1.85, l: 4.1, mass: 1100, maxV: 42, acc: 15, grip: 7.5, name: 'Hot Rod', eng: 'v8', wr: 0.4, chrome: true, turn: 1.0, rg: 0.65, roll: 0.8, brk: 1.0, nitro: true },
+  firetruck: { w: 2.4, l: 8.0, mass: 9000, maxV: 26, acc: 5, grip: 7.5, name: 'İtfaiye', eng: 'bus', cl: 0.26, cz: 0.32, ch: 1.05, tx: 0.97, tz: 0.92, wr: 0.5, box: true, fire: true, turn: 0.6, rg: 1, roll: 1.2, brk: 0.75 },
   truck: { w: 2.2, l: 6.2, mass: 3500, maxV: 25, acc: 5.5, grip: 7.5, name: 'Kamyonet', eng: 'diesel', cl: 0.26, cz: 0.3, ch: 0.95, tx: 0.97, tz: 0.9, wr: 0.44, box: true, turn: 0.7, rg: 0.95, roll: 1.3, brk: 0.75 },
 };
 export const CAR_COLORS = ['#27355B', '#8e2f2f', '#d9d4c7', '#2f5a4a', '#c9a646', '#5b6770', '#7a4a6b', '#3d6a8a', '#b86a3a', '#1f1f22', '#a8b8b0', '#6b2b2b'];
@@ -37,10 +45,21 @@ function bodyMaterials(color, kind) {
   return [side, side, top, bottom, front, back];
 }
 
+// Boya desenleri (vertex color çarpanı): polis iki renk, taksi damalı şerit, ambulans kırmızı bant, herkeste koyu marşpiyel
+function liveryFor(kind, S) {
+  return (u, y, x) => {
+    if (y < S.clear + 0.16) return [0.32, 0.32, 0.34];
+    if (kind === 'police') return (u < 0.27 || u > 0.8) ? [0.1, 0.1, 0.12] : [1, 1, 1];
+    if (kind === 'taxi') { const belt = 0.82; if (y > belt - 0.07 && y < belt + 0.02 && u > 0.3 && u < 0.82) return Math.floor(u * 40 + (y > belt - 0.025 ? 1 : 0)) % 2 ? [0.1, 0.1, 0.1] : [1, 1, 1]; return [1, 1, 1]; }
+    if (kind === 'ambulance') { if (y > 0.86 && y < 1.0) return [1, 0.12, 0.12]; return [1, 1, 1]; }
+    if (kind === 'firetruck') { if (y > 0.86 && y < 0.95) return [1.6, 1.6, 1.4]; return [1, 1, 1]; }
+    return [1, 1, 1];
+  };
+}
 export class Vehicle {
   constructor(game, o) {
     this.game = game; this.kind = o.kind || 'sedan'; const K = KINDS[this.kind]; this.K = K;
-    this.color = o.color || CAR_COLORS[(Math.random() * CAR_COLORS.length) | 0];
+    this.color = o.color || (this.kind === 'firetruck' ? '#b3191b' : this.kind === 'limo' ? (Math.random() < 0.6 ? '#141416' : '#e8e6e0') : CAR_COLORS[(Math.random() * CAR_COLORS.length) | 0]);
     this.hx = K.w / 2; this.hz = K.l / 2; this.mass = K.mass; this.inertia = K.mass * (K.w * K.w + K.l * K.l) / 12;
     this.x = o.x; this.z = o.z; this.a = o.a || 0; this.y = 0;
     this.vx = 0; this.vz = 0; this.w = 0; this.steer = 0;
@@ -57,20 +76,34 @@ export class Vehicle {
     const K = this.K, W = K.w, L = K.l;
     const g = new THREE.Group(); this.mesh = g; this.body = new THREE.Group(); g.add(this.body);
     const isPickup = !!K.bed; const BH = K.bh || 0.72, WR = K.wr || 0.36, lift = WR - 0.36;
+    const SH = !K.bike && shapeFor(this.kind);
+    let topY, CH, cz, cl, TX = K.tx || 0.86, TZ = K.tz || 0.72, lightFY, lightRY, BW = W * (K.bw || 1), shell = null;
+    if (SH) {
+      // GERÇEKÇİ KABUK: süperelips kesitler + spline profil + daire kemerler
+      const inset = this.kind === 'bus' ? 2.0 : this.kind === 'limo' ? 1.0 : 0.85; shell = buildShell(this.kind, W, L, WR, [L / 2 - inset, -(L / 2 - inset)], liveryFor(this.kind, shapeFor(this.kind))); this.shell = shell;
+      const bg = shell.body; bg.computeBoundingBox(); const bcy = (bg.boundingBox.min.y + bg.boundingBox.max.y) / 2; bg.translate(0, -bcy, 0);
+      this.bodyGeo = bg; this.bodyOrig = Float32Array.from(bg.attributes.position.array);
+      const paint = paintMaterial(this.color, this.kind === 'bus' || this.kind === 'van' ? 0.6 : 1); this.paintMat = paint; this.mats = [paint, paint, paint, new THREE.MeshLambertMaterial({ color: 0x111111 }), paint, paint];
+      const body = new THREE.Mesh(bg, paint); body.position.y = bcy + lift; body.castShadow = true; body.receiveShadow = true; this.body.add(body); this.bodyMesh = body;
+      const cgm = shell.cab; cgm.computeBoundingBox(); const ccy = (cgm.boundingBox.min.y + cgm.boundingBox.max.y) / 2; cgm.translate(0, -ccy, 0);
+      this.cabGeo = cgm; this.cabOrig = Float32Array.from(cgm.attributes.position.array); this.paintCabRoof(this.color);
+      const glass = glassMaterial(); this.glassMat = glass; const cab = new THREE.Mesh(cgm, glass); cab.position.set(0, ccy + lift, 0); cab.castShadow = true; this.body.add(cab); this.cabMesh = cab;
+      if (shell.S.open) { const seat = new THREE.MeshLambertMaterial({ color: 0x3a2a20 }); for (const sz of [0.05, -0.18]) { const st = new THREE.Mesh(new THREE.BoxGeometry(W * 0.7, 0.5, 0.42), seat); st.position.set(0, shell.T(0.5) + 0.1 + lift, sz * L); this.body.add(st); } }
+      topY = (shell.frontY + shell.rearY) / 2 + lift; CH = shell.roofY - topY + lift; cz = shell.roofZ; cl = Math.max(0.6, (shell.S.roof - shell.S.ws[1]) * L); TX = 1; TZ = 1;
+      lightFY = shell.frontY - 0.14 + lift; lightRY = shell.rearY - 0.1 + lift;
+    } else {
     // alt gövde (göçük için bölümlü)
-    const BW = W * (K.bw || 1); const bodyGeo = new THREE.BoxGeometry(BW, BH, K.bike ? L * 0.62 : L, 4, 2, 10);
+    const bodyGeo = new THREE.BoxGeometry(BW, BH, K.bike ? L * 0.62 : L, 4, 2, 10);
     const cols = new Float32Array(bodyGeo.attributes.position.count * 3).fill(1); bodyGeo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-    // burun/kuyruk yuvarlatma
     const p = bodyGeo.attributes.position;
     for (let i = 0; i < p.count; i++) { const z = p.getZ(i), y = p.getY(i), x = p.getX(i); const e = Math.abs(z) / (L / 2); if (e > 0.85 && y > 0) p.setY(i, y - (e - 0.85) * 0.9); if (e > 0.9) p.setX(i, x * 0.96); }
     bodyGeo.computeVertexNormals();
     this.bodyGeo = bodyGeo; this.bodyOrig = Float32Array.from(p.array);
     this.mats = bodyMaterials(this.color, this.kind);
-    const body = new THREE.Mesh(bodyGeo, this.mats); body.position.y = 0.26 + BH / 2 + lift; body.castShadow = true; this.body.add(body); this.bodyMesh = body; const topY = 0.26 + BH + lift;
-    // kabin
-    const cl = isPickup ? L * 0.36 : L * (K.cl || 0.5), cz = isPickup ? L * 0.08 : L * (K.cz ?? -0.04), CH = K.ch || 0.62;
+    const body = new THREE.Mesh(bodyGeo, this.mats); body.position.y = 0.26 + BH / 2 + lift; body.castShadow = true; this.body.add(body); this.bodyMesh = body; topY = 0.26 + BH + lift;
+    cl = isPickup ? L * 0.36 : L * (K.cl || 0.5); cz = isPickup ? L * 0.08 : L * (K.cz ?? -0.04); CH = K.ch || 0.62;
     const cabGeo = new THREE.BoxGeometry(K.bike ? BW * 1.1 : W * 0.9, CH, cl, 2, 1, 3);
-    const cp = cabGeo.attributes.position; const TX = K.tx || 0.86, TZ = K.tz || 0.72;
+    const cp = cabGeo.attributes.position;
     for (let i = 0; i < cp.count; i++) if (cp.getY(i) > 0) { cp.setX(i, cp.getX(i) * TX); cp.setZ(i, cp.getZ(i) * TZ + (cp.getZ(i) > 0 ? -0.05 : 0)); }
     cabGeo.computeVertexNormals();
     const cc = new Float32Array(cp.count * 3).fill(1); cabGeo.setAttribute('color', new THREE.BufferAttribute(cc, 3));
@@ -79,8 +112,16 @@ export class Vehicle {
     this.glassMat = glass;
     const roof = this.mats[2];
     const seatM = K.bike ? new THREE.MeshLambertMaterial({ color: 0x1c1a18 }) : null; const cab = new THREE.Mesh(cabGeo, K.bike ? seatM : [glass, glass, roof, glass, glass, glass]); cab.position.set(0, topY + CH / 2 - 0.02, cz); cab.castShadow = true; this.body.add(cab); this.cabMesh = cab;
+    lightFY = topY - 0.25; lightRY = topY - 0.23;
+    }
     if (isPickup) { const bed = new THREE.Mesh(new THREE.BoxGeometry(W * 0.92, 0.1, L * 0.38), new THREE.MeshLambertMaterial({ color: 0x2a2a2a })); bed.position.set(0, topY + 0.01, -L * 0.28); this.body.add(bed); }
-    if (K.box) { const bx = new THREE.Mesh(new THREE.BoxGeometry(W * 0.98, 1.7, L * 0.62), [new THREE.MeshLambertMaterial({ map: T.sidingTex('#d8d8d0', 1, false) }), new THREE.MeshLambertMaterial({ map: T.sidingTex('#d8d8d0', 1, false) }), new THREE.MeshLambertMaterial({ color: 0xcfcfc8 }), new THREE.MeshLambertMaterial({ color: 0x222222 }), new THREE.MeshLambertMaterial({ color: 0xbdbdb5 }), new THREE.MeshLambertMaterial({ color: 0x9a9a92 })]); bx.position.set(0, topY + 0.85, -L * 0.17); bx.castShadow = true; this.body.add(bx); }
+    if (K.fire) { const red = new THREE.MeshPhongMaterial({ color: 0xb3191b, shininess: 60, specular: 0x444444 }), chrome = new THREE.MeshPhongMaterial({ color: 0xcfd3d6, shininess: 120, specular: 0xffffff });
+      const bx = new THREE.Mesh(new THREE.BoxGeometry(W * 0.98, 1.35, L * 0.64), red); bx.position.set(0, topY + 0.66, -L * 0.17); bx.castShadow = true; this.body.add(bx);
+      for (let i = 0; i < 5; i++) { const d = new THREE.Mesh(new THREE.BoxGeometry(W + 0.02, 0.5, L * 0.1), chrome); d.position.set(0, topY + 0.6, -L * 0.45 + i * L * 0.12); this.body.add(d); }
+      const lad = new THREE.Group(); for (const sx of [-0.35, 0.35]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, L * 0.82), chrome); r.position.x = sx; lad.add(r); }
+      for (let i = 0; i < 14; i++) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.05, 0.05), chrome); r.position.z = -L * 0.39 + i * L * 0.06; lad.add(r); }
+      lad.position.set(0, topY + 1.42, -L * 0.05); lad.rotation.x = -0.04; this.body.add(lad); }
+    else if (K.box) { const bx = new THREE.Mesh(new THREE.BoxGeometry(W * 0.98, 1.7, L * 0.62), [new THREE.MeshLambertMaterial({ map: T.sidingTex('#d8d8d0', 1, false) }), new THREE.MeshLambertMaterial({ map: T.sidingTex('#d8d8d0', 1, false) }), new THREE.MeshLambertMaterial({ color: 0xcfcfc8 }), new THREE.MeshLambertMaterial({ color: 0x222222 }), new THREE.MeshLambertMaterial({ color: 0xbdbdb5 }), new THREE.MeshLambertMaterial({ color: 0x9a9a92 })]); bx.position.set(0, topY + 0.85, -L * 0.17); bx.castShadow = true; this.body.add(bx); }
     if (K.spoiler) { const sm = new THREE.MeshPhongMaterial({ color: new THREE.Color(this.color).multiplyScalar(0.7), shininess: 60 }); const sp = new THREE.Mesh(new THREE.BoxGeometry(W * 0.9, 0.06, 0.32), sm); sp.position.set(0, topY + 0.32, -L / 2 + 0.25); this.body.add(sp); for (const sx of [-1, 1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.3, 0.1), sm); st.position.set(sx * W * 0.32, topY + 0.16, -L / 2 + 0.25); this.body.add(st); } }
     if (K.rack) { const rm = new THREE.MeshLambertMaterial({ color: 0x1a1a1a }); for (const sx of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, cl * TZ * 0.9), rm); r.position.set(sx * W * 0.34, topY + CH + 0.04, cz); this.body.add(r); } }
     if (this.kind === 'bus') { const bt = new THREE.Mesh(new THREE.PlaneGeometry(L * 0.8, 0.3), new THREE.MeshBasicMaterial({ color: 0xf0c040 })); bt.rotation.y = Math.PI / 2; bt.position.set(W / 2 + 0.01, topY + CH * 0.85, 0); this.body.add(bt); }
@@ -88,15 +129,20 @@ export class Vehicle {
     const bm = new THREE.MeshPhongMaterial({ color: K.chrome || this.kind === 'muscle' || this.kind === 'sedan' ? 0xcfcfcf : 0x2a2a2a, shininess: 90, specular: 0x999999 });
     this.bumpers = {};
     if (K.bike) this.buildBikeParts(topY, BW, L);
-    for (const s of (K.bike ? [] : [1, -1])) { const b = new THREE.Mesh(new THREE.BoxGeometry(W * 1.02, 0.22, 0.22), bm); b.position.set(0, 0.42 + lift, s * (L / 2 + 0.06)); b.castShadow = true; this.body.add(b); this.bumpers[s > 0 ? 'front' : 'rear'] = b; }
+    for (const s of (K.bike ? [] : [1, -1])) { const b = new THREE.Mesh(new THREE.BoxGeometry(SH ? W * 0.86 : W * 1.02, SH ? 0.14 : 0.22, SH ? 0.14 : 0.22), bm); b.position.set(0, (SH ? 0.36 : 0.42) + lift, s * (L / 2 + (SH ? -0.02 : 0.06))); b.castShadow = true; this.body.add(b); this.bumpers[s > 0 ? 'front' : 'rear'] = b; }
     // farlar / stoplar
     this.headMat = new THREE.MeshBasicMaterial({ color: 0xfff4d0 });
     this.tailMat = new THREE.MeshBasicMaterial({ color: 0x8a1010 });
     this.lights = { fl: null, fr: null, rl: null, rr: null };
     const hlG = new THREE.BoxGeometry(0.36, 0.16, 0.06);
     for (const sx of [1, -1]) {
-      const h = new THREE.Mesh(hlG, this.headMat.clone()); h.position.set(K.bike ? sx * 0.05 : sx * W * 0.33, K.bike ? topY + 0.18 : topY - 0.25, K.bike ? L / 2 - 0.12 : L / 2 + 0.01); if (K.bike) h.scale.set(0.45, 1.1, 1); this.body.add(h); this.lights[sx > 0 ? 'fl' : 'fr'] = h;
-      const t = new THREE.Mesh(hlG, this.tailMat.clone()); t.position.set(K.bike ? sx * 0.06 : sx * W * 0.35, K.bike ? topY + 0.02 : topY - 0.23, K.bike ? -L / 2 + 0.05 : -L / 2 - 0.01); if (K.bike) t.scale.set(0.4, 0.8, 1); this.body.add(t); this.lights[sx > 0 ? 'rl' : 'rr'] = t;
+      const h = new THREE.Mesh(hlG, this.headMat.clone()); h.position.set(K.bike ? sx * 0.05 : sx * W * 0.33, K.bike ? topY + 0.18 : lightFY, K.bike ? L / 2 - 0.12 : L / 2 + (SH ? -0.04 : 0.01)); if (K.bike) h.scale.set(0.45, 1.1, 1); if (SH) { h.scale.set(0.9, 0.8, 1); h.rotation.x = -0.25; } this.body.add(h); this.lights[sx > 0 ? 'fl' : 'fr'] = h;
+      const t = new THREE.Mesh(hlG, this.tailMat.clone()); t.position.set(K.bike ? sx * 0.06 : sx * W * 0.35, K.bike ? topY + 0.02 : lightRY, K.bike ? -L / 2 + 0.05 : -L / 2 + (SH ? 0.03 : -0.01)); if (K.bike) t.scale.set(0.4, 0.8, 1); this.body.add(t); this.lights[sx > 0 ? 'rl' : 'rr'] = t;
+      // CTW tarzı yıldız parlaması (gece/yağmur) — ışık kaynağının hemen önünde, ek (additive) karışım
+      const fM = Vehicle.flareMats || (Vehicle.flareMats = { h: new THREE.SpriteMaterial({ map: T.flareTex(), color: 0xfff1c8, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }), t: new THREE.SpriteMaterial({ map: T.flareTex(), color: 0xff2a1a, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }) });
+      const fh = new THREE.Sprite(fM.h); fh.position.set(h.position.x, h.position.y, h.position.z + 0.18); fh.scale.setScalar(K.bike ? 2.2 : 2.6); fh.visible = false; fh.renderOrder = 3; this.body.add(fh);
+      const ft = new THREE.Sprite(fM.t); ft.position.set(t.position.x, t.position.y, t.position.z - 0.16); ft.scale.setScalar(1.1); ft.visible = false; ft.renderOrder = 3; this.body.add(ft);
+      (this.flares || (this.flares = [])).push([h, fh, 'h'], [t, ft, 't']);
     }
     // tekerlekler
     this.wheels = [];
@@ -122,6 +168,10 @@ export class Vehicle {
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.5, L * 1.25), new THREE.MeshBasicMaterial({ map: T.softDotTex(), color: 0x000000, transparent: true, opacity: 0.45, depthWrite: false }));
     sh.rotation.x = -Math.PI / 2; sh.position.y = 0.06; sh.renderOrder = 1; g.add(sh);
     this.sync();
+  }
+  paintCabRoof(color) {
+    if (!this.shell) return; const c = new THREE.Color(color), A = this.cabGeo.attributes.color, roof = new Set(this.shell.roofIdx);
+    for (let k = 0; k < A.count; k++) roof.has(k) ? A.setXYZ(k, c.r, c.g, c.b) : A.setXYZ(k, 0.05, 0.07, 0.1); A.needsUpdate = true; this._cabCol = Float32Array.from(A.array);
   }
   buildBikeParts(topY, BW, L) {
     const K = this.K, dark = new THREE.MeshLambertMaterial({ color: 0x1a1a1c }), chrome = new THREE.MeshPhongMaterial({ color: 0xcfcfcf, shininess: 90, specular: 0x999999 });
@@ -222,6 +272,8 @@ export class Vehicle {
     this.cone.material.opacity = night && this.headlightsOk && !this.exploded && (this.driver || this.ai) ? 0.55 * (this.lights.fl.visible && this.lights.fr.visible ? 1 : 0.55) : 0;
     const braking = inp.brake > 0 && vF > 0.5;
     for (const k of ['rl', 'rr']) this.lights[k].material.color.set(braking ? 0xff2a2a : night && this.driver ? 0xb81818 : 0x6a1010);
+    if (this.flares) { const lit = (night || env.wet) && !this.exploded && (this.driver || this.ai || this.lightsOn), fl = 0.92 + Math.random() * 0.08;
+      for (const [src, sp, ty] of this.flares) { const on = lit && src.visible && (ty === 'h' || night || braking); sp.visible = on; if (on) sp.scale.setScalar(ty === 'h' ? (this.K.bike ? 2.2 : 2.6) * fl * (night ? 1 : 0.7) : braking ? 1.9 : 1.05); } }
     this.sync();
   }
   sync() {
@@ -271,7 +323,7 @@ export class Vehicle {
       // çok fazla ezilmeyi önle
       if (Math.abs(nx) < Math.abs(ox) * 0.55) nx = ox * 0.55; if (Math.abs(nz) < Math.abs(oz) * 0.75) nz = oz * 0.75;
       p.setXYZ(i, nx + (Math.random() - .5) * f * 0.15, vy - f * 0.18 * (vy > 0 ? 1 : 0), nz);
-      const k = Math.max(0.35, c.getX(i) - f * 1.6); c.setXYZ(i, k, k * 0.98, k * 0.96); changed = true;
+      const m = Math.max(0.55, 1 - f * 1.2); c.setXYZ(i, Math.max(0.12, c.getX(i) * m), Math.max(0.12, c.getY(i) * m * 0.99), Math.max(0.12, c.getZ(i) * m * 0.97)); changed = true;
     }
     if (changed) { p.needsUpdate = true; c.needsUpdate = true; geo.computeVertexNormals(); }
   }
@@ -292,8 +344,9 @@ export class Vehicle {
       const b = new THREE.Mesh(new THREE.BoxGeometry(this.K.w * 1.02, 0.22, 0.22), new THREE.MeshPhongMaterial({ color: 0xcfcfcf, shininess: 90 })); b.position.set(0, 0.42, (s === 'front' ? 1 : -1) * (this.hz + 0.06)); this.body.add(b); this.bumpers[s] = b;
     }
     if (newColor) {
-      this.color = newColor; const nm = bodyMaterials(newColor, this.kind);
-      this.bodyMesh.material = nm; this.mats = nm; this.cabMesh.material = [this.glassMat, this.glassMat, nm[2], this.glassMat, this.glassMat, this.glassMat];
+      this.color = newColor;
+      if (this.shell) { this.paintMat.color.set(newColor); this.paintCabRoof(newColor); }
+      else { const nm = bodyMaterials(newColor, this.kind); this.bodyMesh.material = nm; this.mats = nm; this.cabMesh.material = [this.glassMat, this.glassMat, nm[2], this.glassMat, this.glassMat, this.glassMat]; }
     }
     this.glassMat.color.set(0xffffff);
   }

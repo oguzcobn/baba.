@@ -474,6 +474,20 @@ export function clothTex(color, kind = 'shirt') {
 }
 
 // ---------------------------------------------------------------- EFEKT SPRITE'LARI
+// CTW tarzı far parlaması: parlak çekirdek + yatay anamorfik çizgi + 6 kollu yıldız ışınları
+export function flareTex() {
+  return cached('flare', () => {
+    const S = 128, c = canvas(S, S), ctx = c.getContext('2d'), h = S / 2;
+    let g = ctx.createRadialGradient(h, h, 0, h, h, h); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.08, 'rgba(255,255,255,0.95)'); g.addColorStop(0.25, 'rgba(255,255,255,0.32)'); g.addColorStop(0.6, 'rgba(255,255,255,0.07)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + 0.26, len = i % 3 === 0 ? h : h * 0.7; ctx.save(); ctx.translate(h, h); ctx.rotate(a);
+      const lg = ctx.createLinearGradient(0, 0, len, 0); lg.addColorStop(0, 'rgba(255,255,255,0.85)'); lg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = lg;
+      ctx.beginPath(); ctx.moveTo(0, -2.2); ctx.lineTo(len, 0); ctx.lineTo(0, 2.2); ctx.fill(); ctx.restore(); }
+    const sg = ctx.createLinearGradient(0, 0, S, 0); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, 'rgba(255,255,255,0.6)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = sg; ctx.fillRect(0, h - 1.5, S, 3);
+    return toTex(c, { repeat: false, srgb: false });
+  });
+}
 export function softDotTex() {
   return cached('softdot', () => {
     const c = canvas(64, 64), ctx = c.getContext('2d');

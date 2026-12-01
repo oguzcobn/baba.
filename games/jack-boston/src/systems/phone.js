@@ -1,12 +1,12 @@
 // TELEFON (GTA V tarzı) + GARAJ + OTO GALERİ + TAKSİ + GPS
 // [T] telefonu aç/kapat. Uygulamalar: Rehber, Taksi, Garajım, Oto Galeri, Yarışlar, GPS, Görev.
-import { axes } from '../physics/collide.js?v=20';
+import { axes } from '../physics/collide.js?v=21';
 
 export const SHOP = [
   { kind: 'scooter', price: 1500, desc: 'Şehirde vızır vızır, az yakar' }, { kind: 'motor', price: 7000, desc: 'Hızlı, çevik — dikkat, düşebilirsin!' },
-  { kind: 'hatch', price: 3000, desc: 'Ekonomik, çevik' }, { kind: 'classic', price: 3500, desc: 'Krom tamponlu klasik' }, { kind: 'sedan', price: 4500, desc: 'Güvenilir aile arabası' },
-  { kind: 'wagon', price: 5000, desc: 'Geniş bagaj, port bagaj' }, { kind: 'pickup', price: 6500, desc: 'Arazi ve yük' }, { kind: 'van', price: 8000, desc: 'Minibüs — kalabalık ekip' },
-  { kind: 'coupe', price: 9000, desc: 'Hızlı ve şık' }, { kind: 'suv', price: 11000, desc: 'Sağlam, yüksek' }, { kind: 'muscle', price: 16000, desc: 'V8 kükremesi' }, { kind: 'sports', price: 28000, desc: 'Pistlerin kralı' },
+  { kind: 'compact', price: 2500, desc: 'Minicik, park derdi yok' }, { kind: 'hatch', price: 3000, desc: 'Ekonomik, çevik' }, { kind: 'classic', price: 3500, desc: 'Krom tamponlu klasik' }, { kind: 'sedan', price: 4500, desc: 'Güvenilir aile arabası' },
+  { kind: 'wagon', price: 5000, desc: 'Geniş bagaj, port bagaj' }, { kind: 'pickup', price: 6500, desc: 'Arazi ve yük' }, { kind: 'minivan', price: 7000, desc: 'Geniş aile aracı' }, { kind: 'van', price: 8000, desc: 'Minibüs — kalabalık ekip' }, { kind: 'jeep', price: 9500, desc: 'Yayla yollarına hazır 4x4' },
+  { kind: 'coupe', price: 9000, desc: 'Hızlı ve şık' }, { kind: 'suv', price: 11000, desc: 'Sağlam, yüksek' }, { kind: 'convertible', price: 14000, desc: 'Üstü açık, rüzgâr saçta' }, { kind: 'muscle', price: 16000, desc: 'V8 kükremesi' }, { kind: 'hotrod', price: 22000, desc: 'Krom egzozlu canavar' }, { kind: 'limo', price: 35000, desc: 'Patron gibi gez' }, { kind: 'sports', price: 28000, desc: 'Pistlerin kralı' },
 ];
 const COLORS = ['#8e2f2f', '#27355B', '#d9d4c7', '#1f1f22', '#2f5a4a', '#c9a646', '#6e1a2e', '#4aa3d9', '#b86a3a', '#7a4a6b'];
 // Rehber: bölüme göre kişiler ve sohbetler

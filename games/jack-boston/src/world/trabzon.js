@@ -3,10 +3,10 @@
 // Merkez: Meydan, Uzun Sokak, Fatih Camii, Gülbahar Hatun, İskender Paşa | Boztepe (yüksek) | Liman, Forum AVM, Değirmendere.
 // + ayrı harita: YAYLA (sisli virajlı yol, köy, göl, serender, köy camisi, düğün alanı).
 import * as THREE from 'three';
-import { Batcher } from '../engine/batch.js?v=20';
-import { StaticGrid } from '../physics/collide.js?v=20';
-import * as T from '../engine/textures.js?v=20';
-import { M, initMaterials, litMat, lambert } from './materials.js?v=20';
+import { Batcher } from '../engine/batch.js?v=21';
+import { StaticGrid } from '../physics/collide.js?v=21';
+import * as T from '../engine/textures.js?v=21';
+import { M, initMaterials, litMat, lambert } from './materials.js?v=21';
 
 const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const gauss = (x, z, cx, cz, r) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (2 * r * r));
@@ -100,7 +100,7 @@ export function buildTrabzon(scene) {
   function lamp(x, z, fx, fz) {
     const b = B(x, z), y = H(x, z); const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(fx, fz)); const m = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1);
     b.geom(M.pole, lampG, m.compose(new THREE.Vector3(x, y + 3.25, z), q, one)); b.geom(M.lampHead, headG, m.compose(new THREE.Vector3(x + fx * 1.6, y + 6.3, z + fz * 1.6), q, one));
-    poolB.plane(M.lightPool, x + fx * 2, y + 0.25, z + fz * 2, 12, 12, 1, 1, 0, true); addCircle(x, z, 0.35); lamps.push({ x, z });
+    poolB.plane(M.lightPool, x + fx * 2, y + 0.25, z + fz * 2, 12, 12, 1, 1, 0, true); addCircle(x, z, 0.35); lamps.push({ x, z, hx: x + fx * 1.6, hz: z + fz * 1.6, hy: y + 6.15 });
   }
   // ---- bina yardımcıları (yamaca oturan, temel duvarı görünen)
   const stoneM = lambert('tzstone', stoneTex()); const tileRoof = M.shingles[2];

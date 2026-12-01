@@ -1,21 +1,21 @@
 // JACK: BOSTON'A GİDEN YOL — Oyun çekirdeği
 import * as THREE from 'three';
-import { setAniso, foliageTex, snowTex, grassTex } from './engine/textures.js?v=20';
-import { FX } from './engine/fx.js?v=20';
-import { Post } from './engine/post.js?v=20';
-import { Audio } from './engine/audio.js?v=20';
-import { Input } from './engine/input.js?v=20';
-import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=20';
-import { buildOakridge, VX, HZ } from './world/oakridge.js?v=20';
-import { buildBoston } from './world/boston.js?v=20';
-import { buildAway, buildCamp } from './world/special.js?v=20';
-import { buildTrabzon, buildYayla } from './world/trabzon.js?v=20';
-import { nightMats, lampMats, M } from './world/materials.js?v=20';
-import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=20';
-import { Vehicle } from './entities/vehicle.js?v=20';
-import { Ped } from './entities/ped.js?v=20';
-import { Police } from './entities/police.js?v=20';
-import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=20';
+import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=21';
+import { FX } from './engine/fx.js?v=21';
+import { Post } from './engine/post.js?v=21';
+import { Audio } from './engine/audio.js?v=21';
+import { Input } from './engine/input.js?v=21';
+import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=21';
+import { buildOakridge, VX, HZ } from './world/oakridge.js?v=21';
+import { buildBoston } from './world/boston.js?v=21';
+import { buildAway, buildCamp } from './world/special.js?v=21';
+import { buildTrabzon, buildYayla } from './world/trabzon.js?v=21';
+import { nightMats, lampMats, M } from './world/materials.js?v=21';
+import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=21';
+import { Vehicle } from './entities/vehicle.js?v=21';
+import { Ped } from './entities/ped.js?v=21';
+import { Police } from './entities/police.js?v=21';
+import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=21';
 
 // Saat anahtar kareleri (huzurlu, sanatsal palet)
 const SKY = [
@@ -131,6 +131,16 @@ export class Game {
     return grassy[i + ',' + j] ? 'grass' : 'conc';
   }
   // ------------------------------------------------ zaman & hava
+  // sokak lambası yıldız parlamaları: tek Points nesnesi (tek draw call), dünya değişince yeniden kurulur
+  lampGlare(lamp) {
+    const W = this.world; if (!W) return;
+    if (this._glareW !== W) { this._glareW = W; if (this._glare) { this.scene.remove(this._glare); this._glare.geometry.dispose(); }
+      const ls = W.lamps || [], P = new Float32Array(ls.length * 3); ls.forEach((l, i) => { P[i * 3] = l.hx ?? l.x; P[i * 3 + 1] = (l.hy ?? 6.15) - 0.2; P[i * 3 + 2] = l.hz ?? l.z; });
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+      this._glare = new THREE.Points(g, this._glareMat || (this._glareMat = new THREE.PointsMaterial({ map: flareTex(), color: 0xffd9a0, size: 5.5, sizeAttenuation: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })));
+      this._glare.frustumCulled = false; this._glare.renderOrder = 3; this.scene.add(this._glare); }
+    this._glare.visible = lamp > 0.35; this._glareMat.opacity = Math.min(1, (lamp - 0.35) * 2.2);
+  }
   setTime(h) {
     this.time = ((h % 24) + 24) % 24; let a = SKY[0], b = SKY[1];
     for (let i = 0; i < SKY.length - 1; i++) if (this.time >= SKY[i].h && this.time <= SKY[i + 1].h) { a = SKY[i]; b = SKY[i + 1]; break; }
@@ -142,9 +152,10 @@ export class Game {
     this.scene.fog.near = (140 - this.rain * 50) * (this.world?.fogScale || 1); this.scene.fog.far = (420 - this.rain * 140) * (this.world?.fogScale || 1);
     this.sunEl = THREE.MathUtils.degToRad(L('el')); this.sunAz = THREE.MathUtils.degToRad(this.time < 12 ? 120 : 235);
     const lamp = Math.min(1, L('lamp') + this.rain * 0.4);
-    this.lampLevel = lamp; this.env.night = lamp > 0.5; this.renderer.toneMappingExposure = 1.05 + lamp * 0.3; if (this.post) this.post.mat.uniforms.warm.value = Math.max(0, 1 - lamp) * (this.time > 16 ? 1 : 0.4);
+    this.lampLevel = lamp; this.env.night = lamp > 0.5; this.renderer.toneMappingExposure = 1.05 + lamp * 0.3; if (this.post) { this.post.mat.uniforms.warm.value = Math.max(0, 1 - lamp) * (this.time > 16 ? 1 : 0.4); this.post.mat.uniforms.night.value = lamp; }
     for (const m of nightMats) m.emissiveIntensity = lamp * 0.95;
     for (const m of lampMats) m.emissiveIntensity = lamp * 2.2;
+    this.lampGlare(lamp);
     M.lightPool.opacity = lamp * 0.55;
     const lh = this.world.lighthouse?.userData; if (lh) lh.beam.material.opacity = lamp * 0.35; if (lh) lh.lampRoom.material.emissiveIntensity = 0.3 + lamp * 1.5;
   }
@@ -232,7 +243,7 @@ export class Game {
     if (sh && this.sun.shadow.mapSize.x !== sh) { this.sun.shadow.mapSize.set(sh, sh); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
     const type = Q.soft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap; if (R.shadowMap.type !== type) { R.shadowMap.type = type; R.shadowMap.needsUpdate = true; this.scene?.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); }
     if (this.post) { this.post.dispose?.(); this.post = null; }
-    if (Q.post) { try { this.post = new Post(R, this.mobile ? Math.min(2, Q.post) : Q.post, Q.hdr); this.post.resize(); } catch (e) { this.post = null; } }
+    if (Q.post) { try { this.post = new Post(R, this.mobile ? Math.min(2, Q.post) : Q.post, Q.hdr, Q.hdr && !this.mobile); this.post.resize(); } catch (e) { this.post = null; } }
     if (this.pop) { this.pop.trafficTarget = Math.round((this.mobile ? 10 : 14) * Q.pop); this.pop.pedTarget = Math.round((this.mobile ? 22 : 30) * Q.pop); }
     this.qFar = Q.far; this.camera.far = 700 * Q.far; this.camera.updateProjectionMatrix(); if (this.post) this.post.mat.uniforms.cameraFar.value = this.camera.far;
     this._fps = { t: 0, n: 0, hold: 4 };

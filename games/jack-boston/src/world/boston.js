@@ -1,9 +1,9 @@
 // BOSTON — Kampüs (batı), Downtown & Barlar Sokağı (merkez), Arka Mahalleler (kuzeydoğu), Liman (doğu), Stadyum (güney)
 import * as THREE from 'three';
-import { Batcher } from '../engine/batch.js?v=20';
-import { StaticGrid } from '../physics/collide.js?v=20';
-import * as T from '../engine/textures.js?v=20';
-import { M, initMaterials, litMat, lambert } from './materials.js?v=20';
+import { Batcher } from '../engine/batch.js?v=21';
+import { StaticGrid } from '../physics/collide.js?v=21';
+import * as T from '../engine/textures.js?v=21';
+import { M, initMaterials, litMat, lambert } from './materials.js?v=21';
 
 export const BVX = [-480, -320, -160, 0, 160, 320, 480];
 export const BHZ = [-480, -320, -160, 0, 160, 320, 480];
@@ -56,7 +56,7 @@ export function buildBoston(scene, cfg = {}) {
   function lamp(x, z, fx, fz) {
     const b = B(x, z); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(fx, fz));
     b.geom(M.pole, lampGeo, mtx.compose(pv.set(x, 3.25, z), q, sc)); b.geom(M.pole, armGeo, mtx.compose(pv.set(x + fx, 6.4, z + fz), q, sc)); b.geom(M.lampHead, headGeo, mtx.compose(pv.set(x + fx * 2, 6.3, z + fz * 2), q, sc));
-    poolB.plane(M.lightPool, x + fx * 2.4, 0.2, z + fz * 2.4, 14, 14, 1, 1, 0, true); addCircle(x, z, 0.35, 'pole'); lamps.push({ x, z });
+    poolB.plane(M.lightPool, x + fx * 2.4, 0.2, z + fz * 2.4, 14, 14, 1, 1, 0, true); addCircle(x, z, 0.35, 'pole'); lamps.push({ x, z, hx: x + fx * 2, hz: z + fz * 2, hy: 6.15 });
   }
   for (const z of BHZ) for (let x = -462; x < 470; x += 40) { if (BVX.some(v => Math.abs(v - x) < 12)) continue; lamp(x, z - 10.4, 0, 1); lamp(x + 20, z + 10.4, 0, -1); }
   for (const x of BVX) for (let z = -462; z < 470; z += 40) { if (BHZ.some(v => Math.abs(v - z) < 12)) continue; lamp(x - 10.4, z, 1, 0); lamp(x + 10.4, z + 20, -1, 0); }
