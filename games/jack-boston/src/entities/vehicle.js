@@ -1,10 +1,10 @@
 // Araç: bisiklet sürüş modeli, OBB gövde, bölgesel görünür hasar (göçük/çizik/far/tampon), duman/alev/bozulma
 import * as THREE from 'three';
-import { xrayMat } from './ped.js?v=38';
-import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=38';
-import { VEHICLES, kindFromSpec, driveStep } from '../config/vehicles.js?v=38';
-import * as T from '../engine/textures.js?v=38';
-import { axes } from '../physics/collide.js?v=38';
+import { xrayMat } from './ped.js?v=39';
+import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=39';
+import { VEHICLES, kindFromSpec, driveStep } from '../config/vehicles.js?v=39';
+import * as T from '../engine/textures.js?v=39';
+import { axes } from '../physics/collide.js?v=39';
 
 // Şekil parametreleri: bh gövde yüksekliği, cl kabin boyu (oran), cz kabin kayması, ch kabin yüksekliği, tx/tz kabin daralması, wr teker yarıçapı, bed kasa, spoiler, rack, box (kamyonet kasası)
 export const KINDS = {
@@ -220,6 +220,7 @@ export class Vehicle {
     if (inp.brake > 0) {
       if (vF > 0.8) vF -= 22 * (K.brk || 1) * inp.brake * dt; else if (vF > -K.maxV * 0.3) vF -= power * 0.7 * inp.brake * dt;
     }
+    if (this.owned) { this.km = (this.km || 0) + Math.abs(vF) * dt / 1000; if (this.rec) { this.rec.km = this.km; this.rec.hp = this.hp; } } // kilometre + durum kaydı
     const rolling = K.spec ? (surf === 'road' || surf === 'conc' ? 0 : 0.9) + (this.broken ? 2.5 : 0) : (surf === 'road' ? 0.35 : 1.2) + (this.broken ? 2.5 : 0); // spec araçlarda direnç driveStep'te
     vF -= vF * (rolling * 0.25 + (K.spec ? 0 : 0.0015) * Math.abs(vF)) * dt;
     if (!inp.throttle && !inp.brake && Math.abs(vF) < 0.3 && Math.abs(this.slopeF || 0) < 0.04) vF *= 0.8;

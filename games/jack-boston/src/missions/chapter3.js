@@ -30,6 +30,7 @@ export const chapter3 = {
       async run(R, G, S) {
         const L = G.world.L; const l = leo(R, G, L.leoMeet.x + 2, L.leoMeet.z); l.state = 'idle';
         await G.ui.fade(2.4, 'Eylül — Boston<br><small>Sedan 1.000 kilometre yolu tek parça çıkardı.</small>');
+        const gar = (G.story.garage ||= []); if (!gar.some(c => c.id === 'veh_oak_sedan')) gar.unshift({ id: 'veh_oak_sedan', kind: 'sedan', name: '1988 Oakridge Sedan', story: true, color: '#8e2f2f', mods: {}, hp: 82, km: 1000, out: false, hist: ['Marcus\'la üç haftada tamir edildi', 'Oakridge → Boston, 1.000 km'] });
         await G.ui.cinematic({ image: IMG('ch3_01_boston_arrival.jpg'), title: 'Bölüm 3 · Görev 1 — Boston\'a Varış', mood: 'sunset_warm', lines: [
           ['Leo', 'Sen Jack olmalısın! Oakridge\'li çocuk, değil mi? Ben Leo — oda arkadaşın. Hoş geldin Boston\'a!'],
           ['Jack', 'Selam… Burası düşündüğümden de büyük.'],
