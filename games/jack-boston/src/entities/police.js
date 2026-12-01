@@ -1,9 +1,9 @@
 // Polis & aranma sistemi (GTA: Chinatown Wars tarzı): 1-5 yıldız, devriye, takip, barikat, polis arabası saf dışı bırakarak yıldız düşürme
-import { Ped } from './ped.js?v=42';
-import { Helicopter } from './aircraft.js?v=42';
-import { Tank } from './military.js?v=42';
-import { axes } from '../physics/collide.js?v=42';
-import { angDiff } from '../world/population.js?v=42';
+import { Ped } from './ped.js?v=43';
+import { Helicopter } from './aircraft.js?v=43';
+import { Tank } from './military.js?v=43';
+import { axes } from '../physics/collide.js?v=43';
+import { angDiff } from '../world/population.js?v=43';
 
 const CRIME = {
   assault: { stars: 1, needCop: true, radius: 35 },

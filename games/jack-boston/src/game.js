@@ -1,21 +1,21 @@
 // JACK: BOSTON'A GİDEN YOL — Oyun çekirdeği
 import * as THREE from 'three';
-import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=42';
-import { FX } from './engine/fx.js?v=42';
-import { Post } from './engine/post.js?v=42';
-import { Audio } from './engine/audio.js?v=42';
-import { Input } from './engine/input.js?v=42';
-import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=42';
-import { buildOakridge, VX, HZ } from './world/oakridge.js?v=42';
-import { buildBoston } from './world/boston.js?v=42';
-import { buildAway, buildCamp } from './world/special.js?v=42';
-import { buildTrabzon, buildYayla } from './world/trabzon.js?v=42';
-import { nightMats, lampMats, M } from './world/materials.js?v=42';
-import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=42';
-import { Vehicle } from './entities/vehicle.js?v=42';
-import { Ped } from './entities/ped.js?v=42';
-import { Police } from './entities/police.js?v=42';
-import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=42';
+import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=43';
+import { FX } from './engine/fx.js?v=43';
+import { Post } from './engine/post.js?v=43';
+import { Audio } from './engine/audio.js?v=43';
+import { Input } from './engine/input.js?v=43';
+import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=43';
+import { buildOakridge, VX, HZ } from './world/oakridge.js?v=43';
+import { buildBoston } from './world/boston.js?v=43';
+import { buildAway, buildCamp } from './world/special.js?v=43';
+import { buildTrabzon, buildYayla } from './world/trabzon.js?v=43';
+import { nightMats, lampMats, M } from './world/materials.js?v=43';
+import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=43';
+import { Vehicle } from './entities/vehicle.js?v=43';
+import { Ped } from './entities/ped.js?v=43';
+import { Police } from './entities/police.js?v=43';
+import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=43';
 
 // Saat anahtar kareleri (huzurlu, sanatsal palet)
 const SKY = [
@@ -542,7 +542,9 @@ export class Game {
       const traffic = this.vehicles.filter(v => v.ai?.type === 'traffic').length;
       if (traffic < this.pop.trafficTarget) this.pop.spawnTraffic(pp.x, pp.z);
       const civs = this.peds.filter(p => p.role === 'civ' && !p.vehicle).length;
-      if (civs < this.pop.pedTarget && this.world.sidewalkSegs.length) { this.pop.spawnPed(pp.x, pp.z); this.pop.spawnPed(pp.x, pp.z); }
+      // günlük ritim: gece sokaklar boşalır, sabah/akşam iş saatlerinde kalabalık; yağmurda daha az insan
+      const h = this.time, rhythm = (h < 6 || h >= 23 ? 0.3 : h < 7.5 || h >= 21 ? 0.6 : (h >= 8 && h < 9.5) || (h >= 17 && h < 19.5) ? 1.25 : 1) * (this.rain > 0.3 ? 0.6 : 1);
+      if (civs < this.pop.pedTarget * rhythm && this.world.sidewalkSegs.length) { this.pop.spawnPed(pp.x, pp.z); this.pop.spawnPed(pp.x, pp.z); }
     }
     for (const v of [...this.vehicles]) { if (v.persistent || v === this.playerCar || v === this.lastCar || this.police.units.includes(v)) continue; if (Math.hypot(v.x - pp.x, v.z - pp.z) > 210) this.removeVehicle(v); }
     for (const p of [...this.peds]) { if (p.persistent || p.vehicle) continue; const d = Math.hypot(p.x - pp.x, p.z - pp.z); if (d > 150 || (p.dead && d > 70)) this.removePed(p); }
@@ -588,10 +590,11 @@ export class Game {
     this.updateRain(dt);
     this.updatePlayer(dt);
     // YZ
+    const PPc = this.playerPos();
     for (const p of this.peds) {
       if (p.vehicle || p.dead || p.down || p.fly) continue;
       if (p.tokenT > 0) { p.tokenT -= dt; if (p.tokenT <= 0) this.tokens.delete(p); }
-      if (p.ai) p.ai(dt); else if (p.role === 'civ') this.pop.updateCivilian(p, dt); else if (p.role === 'gang') { if (WEAPONS[p.weapon] && !WEAPONS[p.weapon].melee) this.pop.updateShooter(p, dt, p.target || this.player); else this.pop.updateFighter(p, dt, p.target || this.player); }
+      if (p.ai) p.ai(dt); else if (p.role === 'civ') { const fd = Math.abs(p.x - PPc.x) + Math.abs(p.z - PPc.z); if (fd > 90 && (p.state === 'walk' || p.state === 'idle')) { p._tk = ((p._tk || 0) + 1) % 4; if (p._tk) { p.x += (p.vx || 0) * dt; p.z += (p.vz || 0) * dt; continue; } this.pop.updateCivilian(p, dt * 4); } else this.pop.updateCivilian(p, dt); } else if (p.role === 'gang') { if (WEAPONS[p.weapon] && !WEAPONS[p.weapon].melee) this.pop.updateShooter(p, dt, p.target || this.player); else this.pop.updateFighter(p, dt, p.target || this.player); }
     }
     this.pop.updateSignals(dt);
     for (const v of this.vehicles) { if (v.ai?.type === 'traffic') this.pop.updateTrafficCar(v, dt); else if (v.ai?.fn) v.ai.fn(dt); }

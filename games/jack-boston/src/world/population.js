@@ -1,7 +1,7 @@
 // Trafik ve yaya nüfusu + yapay zeka (şerit takibi, kaldırım yürüyüşü, kaçma, kavga)
-import { Vehicle, CAR_COLORS } from '../entities/vehicle.js?v=42';
-import { Ped } from '../entities/ped.js?v=42';
-import { axes } from '../physics/collide.js?v=42';
+import { Vehicle, CAR_COLORS } from '../entities/vehicle.js?v=43';
+import { Ped } from '../entities/ped.js?v=43';
+import { axes } from '../physics/collide.js?v=43';
 import * as THREE from 'three';
 
 export const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -153,6 +153,12 @@ export class Population {
       p.walkSpeed = 1.2 + Math.random() * 0.6; this.game.peds.push(p); return p;
     }
   }
+  chatLine() { const W = this.game.worldName; return (W === 'trabzon' || W === 'yayla' ? ['Hamsi bu sene bol mu?', 'Maç kaçta ya?', 'Yağmur hiç dinmiyor be.', 'Çay içelim mi?'] : ['Maçı izledin mi?', 'Sonra kahve?', 'Ne yoğun gün ama.', 'Hava da bir garip.'])[(Math.random() * 4) | 0]; }
+  // tanınma: hikâyede ilerledikçe mahalle Jack'i tanır (Trabzon'da huzur itibarı, Oakridge'de ilk bölümler)
+  greetLine() { const g = this.game, W = g.worldName, ch = g.mission?.chapter?.num || g.story.chapter || 1;
+    if ((W === 'trabzon' || W === 'yayla') && ch >= 7 && Math.random() < 0.5) return ['Selamün aleyküm Jack abi!', 'Hoş geldin Amerikalı!', 'Jack! Çaya gel bir gün.', (g.story.peaceRep || 0) > 3 ? 'Mahalleye huzur getirdin, sağ ol.' : 'Kolay gelsin Jack.'][(Math.random() * 4) | 0];
+    if (W === 'oakridge' && ch <= 2 && Math.random() < 0.35) return ['Selam Jack!', 'Jack! Sedan çalıştı mı sonunda?', 'Marcus\'a selam söyle!'][(Math.random() * 3) | 0];
+    return null; }
   updateCivilian(p, dt) {
     const g = this.game, pl = g.player;
     if (p.state === 'walk' || p.state === 'idle') {
@@ -169,8 +175,13 @@ export class Population {
         const n = opts[(Math.random() * opts.length) | 0]; p.walk.seg = n.seg; p.walk.dir = n.end === 0 ? 1 : 0;
         return;
       }
+      // gündelik davranış: ara sıra durup telefona bakar / yanındakiyle sohbet eder; yağmurda hızlanır; Jack'i tanıyanlar selam verir
+      let sp = p.walkSpeed * (g.rain > 0.3 ? 1.45 : 1);
+      if (p.state === 'walk' && !p.pause && Math.random() < dt * 0.025) { const buddy = g.peds.find(q => q !== p && q.role === 'civ' && q.state === 'walk' && !q.pause && Math.hypot(q.x - p.x, q.z - p.z) < 3);
+        p.pause = 3 + Math.random() * 6; p.pauseKind = buddy && g.rain < 0.3 ? 'chat' : 'phone'; if (p.pauseKind === 'chat') { buddy.pause = p.pause; buddy.pauseKind = 'chat'; p.faceTo(Math.atan2(buddy.x - p.x, buddy.z - p.z), 1); buddy.faceTo(Math.atan2(p.x - buddy.x, p.z - buddy.z), 1); if (Math.random() < 0.5) p.say(this.chatLine(), 2.5); } }
+      if (p.pause > 0) { p.pause -= dt; p.move(0, 0, 0, dt); if (p.pauseKind === 'phone' && p.head) p.head.rotation.x = 0.45; if (p.pause <= 0 && p.head) p.head.rotation.x = 0; return; }
+      if (!p.greeted && Math.random() < dt * 0.5 && !g.playerCar && Math.hypot(pl.x - p.x, pl.z - p.z) < 4 && g.police.stars === 0) { p.greeted = true; const L = this.greetLine(); if (L) { p.say(L, 2.4); p.faceTo(Math.atan2(pl.x - p.x, pl.z - p.z), 1); } }
       // karşıdan karşıya geçerken araç yaklaşıyorsa bekle
-      let sp = p.walkSpeed;
       if (s.cross) for (const v of g.vehicles) if (v.speed > 4 && Math.hypot(v.x - p.x, v.z - p.z) < 14) { sp = 0; break; }
       if (p.state === 'idle') sp = 0;
       p.move(ox - p.x, oz - p.z, sp, dt);
