@@ -1,13 +1,16 @@
 // TELEFON (GTA V tarzı) + GARAJ + OTO GALERİ + TAKSİ + GPS
 // [T] telefonu aç/kapat. Uygulamalar: Rehber, Taksi, Garajım, Oto Galeri, Yarışlar, GPS, Görev.
-import { axes } from '../physics/collide.js?v=35';
+import { axes } from '../physics/collide.js?v=36';
 
+import { VEHICLES } from '../config/vehicles.js?v=36';
 export const SHOP = [
   { kind: 'scooter', price: 1500, desc: 'Şehirde vızır vızır, az yakar' }, { kind: 'motor', price: 7000, desc: 'Hızlı, çevik — dikkat, düşebilirsin!' },
   { kind: 'compact', price: 2500, desc: 'Minicik, park derdi yok' }, { kind: 'hatch', price: 3000, desc: 'Ekonomik, çevik' }, { kind: 'classic', price: 3500, desc: 'Krom tamponlu klasik' }, { kind: 'sedan', price: 4500, desc: 'Güvenilir aile arabası' },
   { kind: 'wagon', price: 5000, desc: 'Geniş bagaj, port bagaj' }, { kind: 'pickup', price: 6500, desc: 'Arazi ve yük' }, { kind: 'minivan', price: 7000, desc: 'Geniş aile aracı' }, { kind: 'van', price: 8000, desc: 'Minibüs — kalabalık ekip' }, { kind: 'jeep', price: 9500, desc: 'Yayla yollarına hazır 4x4' },
   { kind: 'coupe', price: 9000, desc: 'Hızlı ve şık' }, { kind: 'suv', price: 11000, desc: 'Sağlam, yüksek' }, { kind: 'convertible', price: 14000, desc: 'Üstü açık, rüzgâr saçta' }, { kind: 'muscle', price: 16000, desc: 'V8 kükremesi' }, { kind: 'hotrod', price: 22000, desc: 'Krom egzozlu canavar' }, { kind: 'limo', price: 35000, desc: 'Patron gibi gez' }, { kind: 'sports', price: 28000, desc: 'Pistlerin kralı' },
 ];
+// registry araçları (yalnız kendi döneminden itibaren satışta — fromCh)
+for (const [id, V] of Object.entries(VEHICLES)) SHOP.push({ kind: id, price: V.price, desc: `${V.hp} PS · ${V.drive} · 0–100 ≈${V.ref0100} sn`, fromCh: V.fromCh });
 const COLORS = ['#8e2f2f', '#27355B', '#d9d4c7', '#1f1f22', '#2f5a4a', '#c9a646', '#6e1a2e', '#4aa3d9', '#b86a3a', '#7a4a6b'];
 // Rehber: bölüme göre kişiler ve sohbetler
 const CONTACTS = [
@@ -76,7 +79,7 @@ export class Phone {
           return `<div class="ph-row" ${max || !near ? '' : `data-a="tunebuy" data-k="${arg}" data-c="${t.id}"`}><b>${t.icon}</b><span>${t.name} ${'●'.repeat(built ? 1 : lv)}${'○'.repeat(built ? 0 : t.prices.length - lv)}<small>${t.desc}</small></span><i>${built ? 'Fabrika' : max ? 'MAKS' : this.money(price)}</i></div>`; }).join('')}
         <p>Boya (${this.money(400 * this.mult)}):</p><div class="ph-colors">${COLORS.map(col => `<i ${near ? `data-a="paint" data-k="${arg}" data-c="${col}"` : ''} style="background:${col};${col === c.color ? 'border-color:#ffd36a' : ''}"></i>`).join('')}</div>`;
     } else if (view === 'shop') {
-      body = `<h3>Oto Galeri</h3><p class="ph-note">Para: <b>${this.money(g.money)}</b> · Alınan araç garajına teslim edilir.</p>${SHOP.map((s, i) => `<div class="ph-row" data-a="buy" data-k="${i}"><b>🏷</b><span>${this.K[s.kind]?.name || QUICK_NAME(s.kind)}<small>${s.desc}</small></span><i>${this.money(s.price * this.mult)}</i></div>`).join('')}`;
+      body = `<h3>Oto Galeri</h3><p class="ph-note">Para: <b>${this.money(g.money)}</b> · Alınan araç garajına teslim edilir.</p>${SHOP.map((s, i) => (s.fromCh || 1) > (g.mission?.chapter?.num || g.story.queuedChapter || g.story.chapter || 1) ? '' : `<div class="ph-row" data-a="buy" data-k="${i}"><b>🏷</b><span>${this.K[s.kind]?.name || QUICK_NAME(s.kind)}<small>${s.desc}</small></span><i>${this.money(s.price * this.mult)}</i></div>`).join('')}`;
     } else if (view === 'buycolor') {
       const s = SHOP[arg]; body = `<h3>${this.K[s.kind].name}</h3><p>Renk seç:</p><div class="ph-colors">${COLORS.map(c => `<i data-a="buyc" data-k="${arg}" data-c="${c}" style="background:${c}"></i>`).join('')}</div><p class="ph-note">Fiyat: <b>${this.money(s.price * this.mult)}</b></p>`;
     } else if (view === 'races') {

@@ -1,7 +1,7 @@
 // Arayüz: HUD, minimap, konuşma balonları, bildirimler, Ken Burns sinematik diyaloglar, menüler
 import * as THREE from 'three';
-import { t } from '../i18n.js?v=35';
-import { memoryBoxHTML, timelineHTML } from '../systems/memories.js?v=35';
+import { t } from '../i18n.js?v=36';
+import { memoryBoxHTML, timelineHTML } from '../systems/memories.js?v=36';
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
@@ -72,7 +72,7 @@ export class UI {
       <div class="row stars">${starHtml}${G.police.stars ? `<small class="tdn">${G.police.search ? '👁 aranıyor' : '🚔 takip'} · 💥 ${G.police.takedowns}/${G.police.need}</small>` : ''}</div>
       <div class="row"><div class="bar hp"><i style="width:${Math.max(0, p.hp)}%"></i></div></div>
       <div class="row weap"><span class="wicon">${W.icon}</span><span>${W.name}</span>${ammo !== '' ? `<b>${ammo}</b>` : ''}</div>
-      ${car && car.K.nitro ? `<div class="row nitro"><span>🔥</span><div class="bar nit"><i style="width:${Math.round((car.nitro || 0) * 100)}%"></i></div><small>${G.touch ? 'NİTRO' : 'Shift'}</small></div>` : ''}${car ? `<div class="row carhp"><span>🚗</span><div class="bar car"><i style="width:${car.hp}%;background:${car.hp > 60 ? '#7bd389' : car.hp > 30 ? '#f0c04a' : '#e2574c'}"></i></div><span class="kmh">${Math.round(Math.abs(car.fwdSpeed) * 3.6)} km/s</span></div>` : ''}`; if (__h !== this._hh) { this._hh = __h; this.hud.innerHTML = __h; }
+      ${car && car.K.nitro ? `<div class="row nitro"><span>🔥</span><div class="bar nit"><i style="width:${Math.round((car.nitro || 0) * 100)}%"></i></div><small>${G.touch ? 'NİTRO' : 'Shift'}</small></div>` : ''}${car ? `<div class="row carhp"><span>🚗</span><div class="bar car"><i style="width:${car.hp}%;background:${car.hp > 60 ? '#7bd389' : car.hp > 30 ? '#f0c04a' : '#e2574c'}"></i></div><span class="kmh">${Math.round(Math.abs(car.fwdSpeed) * 3.6)} km/sa${car.K.spec ? (car.K.spec.ev ? ' · ⚡' : ` · V${car.gear || 1} · ${Math.round((car.rpm || 0) / 100) / 10}k`) : ''}</span></div>` : ''}`; if (__h !== this._hh) { this._hh = __h; this.hud.innerHTML = __h; }
     this.drawMinimap(); this.updateBubbles();
     // bildirimler
     for (const t of this.toasts) { t.t -= dt; if (t.t < 0 && !t.gone) { t.gone = true; t.el.classList.add('out'); setTimeout(() => t.el.remove(), 400); } }

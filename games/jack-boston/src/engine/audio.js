@@ -6,6 +6,8 @@ const ENG = {
   i4old: { cyl: 4, idle: 780, red: 5200, h1: 0.8, sub: 0.32, saw: 0.3, nz: 0.6, lp: 450, lpR: 1300, peak: 150, pg: 6, vol: 1.05, pop: 0.6, crackle: 1.2, gears: G4 },
   v6: { cyl: 6, idle: 800, red: 7200, h1: 0.9, sub: 0.38, saw: 0.35, nz: 0.35, lp: 600, lpR: 2300, peak: 140, pg: 6, vol: 1.05, pop: 0.6, crackle: 1, gears: G5 },
   v8: { cyl: 8, idle: 680, red: 6000, h1: 1, sub: 0.65, saw: 0.3, nz: 0.4, lp: 420, lpR: 1600, peak: 105, pg: 8, vol: 1.2, pop: 0.8, crackle: 2, lope: true, gears: G4 },
+  v8tt: { cyl: 8, idle: 720, red: 7000, h1: 1, sub: 0.55, saw: 0.26, nz: 0.32, lp: 480, lpR: 1900, peak: 115, pg: 7, vol: 1.15, pop: 0.5, crackle: 1.4, gears: G5, turbo: true },
+  ev: { ev: true, cyl: 4, idle: 0, red: 1, h1: 0, sub: 0, saw: 0, nz: 0, lp: 400, lpR: 400, peak: 100, pg: 0, vol: 0, pop: 0, crackle: 0, gears: [1.1] },
   diesel: { cyl: 4, idle: 720, red: 4300, h1: 0.7, sub: 0.5, saw: 0.18, nz: 0.75, lp: 380, lpR: 1000, peak: 120, pg: 5, vol: 1.05, pop: 0.1, crackle: 0, gears: G5 },
   moto: { cyl: 2, idle: 1150, red: 10500, h1: 0.85, sub: 0.25, saw: 0.4, nz: 0.5, lp: 900, lpR: 3200, peak: 230, pg: 5, vol: 1.05, pop: 0.7, crackle: 1.5, gears: [0.14, 0.27, 0.42, 0.6, 0.8, 1.1] },
   scooter: { cyl: 1, idle: 1700, red: 8500, h1: 0.6, sub: 0.1, saw: 0.55, nz: 0.7, lp: 1300, lpR: 2600, peak: 420, pg: 4, vol: 0.8, pop: 0, crackle: 0, gears: [1.1] },
@@ -128,7 +130,14 @@ export class Audio {
   engineUpdate(st) {
     if (!this.ctx) return; const P = ENG[st.kind] || ENG.i4, e = this.engP, S = this.eState, t = this.ctx.currentTime; this.applyProfile(e, P);
     if (!isFinite(st.speed)) st.speed = 0; if (!isFinite(st.dt)) st.dt = 1 / 60; if (!isFinite(S.rpm)) S.rpm = 0.1; if (!isFinite(S.load)) S.load = 0;
-    if (!st.on) { e.out.gain.setTargetAtTime(0, t, 0.1); S.rpm = 0.1; return; }
+    if (!st.on) { e.out.gain.setTargetAtTime(0, t, 0.1); S.rpm = 0.1; if (this.ev) this.ev.g.gain.setTargetAtTime(0, t, 0.1); return; }
+    if (P.ev) return this.evUpdate(st, e, t); else if (this.ev) this.ev.g.gain.setTargetAtTime(0, t, 0.1);
+    if (st.rpmN != null && isFinite(st.rpmN)) { // fizik motorundan gerçek devir/vites (registry araçları)
+      if (st.gear > (S.gear || 1) && S.load > 0.3) { S.dip = 0.12; if (Math.random() < P.pop) this.burst({ dur: 0.05, freq: 900, q: 1.5, type: 'bandpass', gain: 0.12 }); if (P.turbo) this.burst({ dur: 0.18, freq: 3800, q: 6, type: 'bandpass', gain: 0.05 }); }
+      S.gear = st.gear; S.rpm += (Math.min(1, 0.08 + st.rpmN * 0.92) - S.rpm) * Math.min(1, st.dt * 12); S.load += ((st.throttle ? 1 : 0) - S.load) * Math.min(1, st.dt * 6);
+      S.dip = Math.max(0, (S.dip || 0) - st.dt); this.voice(e, P, S.rpm, S.load, (0.05 + 0.055 * S.load + 0.02 * S.rpm) * P.vol * (S.dip > 0 ? 0.45 : 1));
+      const sp2 = Math.abs(st.speed); e.tg.gain.setTargetAtTime(Math.min(1, sp2 / 28) * 0.05, t, 0.1); e.tf.frequency.setTargetAtTime(220 + sp2 * 14, t, 0.1); e.wg.gain.setTargetAtTime(Math.min(0.08, (sp2 / 45) ** 2 * 0.08), t, 0.15); return;
+    }
     const sf = Math.min(1.05, Math.abs(st.speed) / st.maxV), B = P.gears; let gear = 1; while (gear < B.length && sf > B[gear - 1]) gear++;
     if (gear > S.gear && S.load > 0.3) { S.dip = 0.12; if (Math.random() < P.pop) this.burst({ dur: 0.05, freq: 900, q: 1.5, type: 'bandpass', gain: 0.12 }); }
     S.gear = gear; const lo = gear > 1 ? B[gear - 2] : 0, hi = B[gear - 1];
@@ -141,6 +150,17 @@ export class Audio {
     this.voice(e, P, Math.max(0, S.rpm), S.load, (0.05 + 0.055 * S.load + 0.02 * S.rpm) * P.vol * dipK);
     const rough = st.surface === 'grass' || st.surface === 'sand' || st.surface === 'dirt' ? 1.8 : 1; const sp = Math.abs(st.speed);
     e.tg.gain.setTargetAtTime(Math.min(1, sp / 28) * 0.05 * rough, t, 0.1); e.tf.frequency.setTargetAtTime(220 + sp * 14 * rough, t, 0.1); e.wg.gain.setTargetAtTime(Math.min(0.06, (sp / 40) ** 2 * 0.06), t, 0.15);
+  }
+  // Elektrik motoru: içten yanmalı motor sesi YOK — hıza bağlı inverter/motor vınlaması (iki harmonik), düşük hızda yaya uyarı uğultusu, lastik+rüzgâr
+  evUpdate(st, e, t) {
+    const c = this.ctx; e.out.gain.setTargetAtTime(0, t, 0.05);
+    if (!this.ev) { const g = c.createGain(); g.gain.value = 0; const o1 = c.createOscillator(), o2 = c.createOscillator(), o3 = c.createOscillator(); o1.type = 'sine'; o2.type = 'triangle'; o3.type = 'sine';
+      const g1 = c.createGain(), g2 = c.createGain(), g3 = c.createGain(); g1.gain.value = 0.6; g2.gain.value = 0.18; g3.gain.value = 0; o1.connect(g1).connect(g); o2.connect(g2).connect(g); o3.connect(g3).connect(g); g.connect(this.master); [o1, o2, o3].forEach(o => o.start()); this.ev = { g, o1, o2, o3, g3 }; }
+    const sp = Math.abs(st.speed), E = this.ev, load = st.throttle ? 1 : 0.35;
+    E.o1.frequency.setTargetAtTime(180 + sp * 52, t, 0.05); E.o2.frequency.setTargetAtTime(360 + sp * 104, t, 0.05);
+    E.o3.frequency.setTargetAtTime(420 + sp * 6, t, 0.1); E.g3.gain.setTargetAtTime(sp < 8 ? 0.5 : 0, t, 0.2); // AVAS benzeri düşük hız uyarısı
+    E.g.gain.setTargetAtTime((0.012 + Math.min(1, sp / 40) * 0.03) * load, t, 0.08);
+    e.tg.gain.setTargetAtTime(Math.min(1, sp / 28) * 0.06, t, 0.1); e.tf.frequency.setTargetAtTime(220 + sp * 14, t, 0.1); e.wg.gain.setTargetAtTime(Math.min(0.09, (sp / 45) ** 2 * 0.09), t, 0.15);
   }
   // en yakındaki trafik aracı: mesafe zayıflaması + basit Doppler
   trafficUpdate(car, dist, vr) {

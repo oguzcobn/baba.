@@ -1,21 +1,21 @@
 // JACK: BOSTON'A GİDEN YOL — Oyun çekirdeği
 import * as THREE from 'three';
-import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=35';
-import { FX } from './engine/fx.js?v=35';
-import { Post } from './engine/post.js?v=35';
-import { Audio } from './engine/audio.js?v=35';
-import { Input } from './engine/input.js?v=35';
-import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=35';
-import { buildOakridge, VX, HZ } from './world/oakridge.js?v=35';
-import { buildBoston } from './world/boston.js?v=35';
-import { buildAway, buildCamp } from './world/special.js?v=35';
-import { buildTrabzon, buildYayla } from './world/trabzon.js?v=35';
-import { nightMats, lampMats, M } from './world/materials.js?v=35';
-import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=35';
-import { Vehicle } from './entities/vehicle.js?v=35';
-import { Ped } from './entities/ped.js?v=35';
-import { Police } from './entities/police.js?v=35';
-import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=35';
+import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=36';
+import { FX } from './engine/fx.js?v=36';
+import { Post } from './engine/post.js?v=36';
+import { Audio } from './engine/audio.js?v=36';
+import { Input } from './engine/input.js?v=36';
+import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=36';
+import { buildOakridge, VX, HZ } from './world/oakridge.js?v=36';
+import { buildBoston } from './world/boston.js?v=36';
+import { buildAway, buildCamp } from './world/special.js?v=36';
+import { buildTrabzon, buildYayla } from './world/trabzon.js?v=36';
+import { nightMats, lampMats, M } from './world/materials.js?v=36';
+import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=36';
+import { Vehicle } from './entities/vehicle.js?v=36';
+import { Ped } from './entities/ped.js?v=36';
+import { Police } from './entities/police.js?v=36';
+import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=36';
 
 // Saat anahtar kareleri (huzurlu, sanatsal palet)
 const SKY = [
@@ -334,7 +334,7 @@ export class Game {
       if (I.touch.active && Math.hypot(I.touch.mx, I.touch.mz) > 0.15) { const t = I.touch; v.in.steer = Math.max(-1, Math.min(1, t.mx * 1.4)); v.in.throttle = t.mz < -0.25 ? 1 : v.in.throttle; v.in.brake = t.mz > 0.35 ? 1 : v.in.brake; }
       if (I.hit('h')) { this.audio.horn(); for (const q of this.peds) if (!q.vehicle && q.role === 'civ' && Math.hypot(q.x - v.x, q.z - v.z) < 12 && q.state === 'walk') { q.say('Hey!', 1); } }
       if (I.hit('f')) this.exitVehicle();
-      const fwd = v.fwdSpeed; this.audio.engineUpdate({ on: !v.broken, speed: fwd, maxV: v.K.maxV, throttle: v.in.throttle || (v.in.brake && fwd < 0.5 ? 1 : 0), reverse: fwd < -0.5, slip: v.skidding && v.in.throttle, kind: v.K.eng, surface: this.surfaceAt ? this.surfaceAt(v.x, v.z) : 'road', dt }); this.audio.setSkid(v.skidding ? 1 : 0);
+      const fwd = v.fwdSpeed; this.audio.engineUpdate({ rpmN: v.K.spec && !v.K.spec.ev ? v.rpm / v.K.spec.red : null, gear: v.gear, on: !v.broken, speed: fwd, maxV: v.K.maxV, throttle: v.in.throttle || (v.in.brake && fwd < 0.5 ? 1 : 0), reverse: fwd < -0.5, slip: v.skidding && v.in.throttle, kind: v.K.eng, surface: this.surfaceAt ? this.surfaceAt(v.x, v.z) : 'road', dt }); this.audio.setSkid(v.skidding ? 1 : 0);
       this.ui.setPrompt(v.broken ? '[F] Hemen in!' : '');
       return;
     }

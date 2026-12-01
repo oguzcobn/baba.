@@ -1,9 +1,10 @@
 // Araç: bisiklet sürüş modeli, OBB gövde, bölgesel görünür hasar (göçük/çizik/far/tampon), duman/alev/bozulma
 import * as THREE from 'three';
-import { xrayMat } from './ped.js?v=35';
-import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=35';
-import * as T from '../engine/textures.js?v=35';
-import { axes } from '../physics/collide.js?v=35';
+import { xrayMat } from './ped.js?v=36';
+import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=36';
+import { VEHICLES, kindFromSpec, driveStep } from '../config/vehicles.js?v=36';
+import * as T from '../engine/textures.js?v=36';
+import { axes } from '../physics/collide.js?v=36';
 
 // Şekil parametreleri: bh gövde yüksekliği, cl kabin boyu (oran), cz kabin kayması, ch kabin yüksekliği, tx/tz kabin daralması, wr teker yarıçapı, bed kasa, spoiler, rack, box (kamyonet kasası)
 export const KINDS = {
@@ -32,6 +33,8 @@ export const KINDS = {
   firetruck: { w: 2.4, l: 8.0, mass: 9000, maxV: 26, acc: 5, grip: 7.5, name: 'İtfaiye', eng: 'bus', cl: 0.26, cz: 0.32, ch: 1.05, tx: 0.97, tz: 0.92, wr: 0.5, box: true, fire: true, turn: 0.6, rg: 1, roll: 1.2, brk: 0.75 },
   truck: { w: 2.2, l: 6.2, mass: 3500, maxV: 25, acc: 5.5, grip: 7.5, name: 'Kamyonet', eng: 'diesel', cl: 0.26, cz: 0.3, ch: 0.95, tx: 0.97, tz: 0.9, wr: 0.44, box: true, turn: 0.7, rg: 0.95, roll: 1.3, brk: 0.75 },
 };
+for (const id in VEHICLES) KINDS[id] = kindFromSpec(id); // veri odaklı kayıttan gelen araçlar
+
 export const CAR_COLORS = ['#27355B', '#8e2f2f', '#d9d4c7', '#2f5a4a', '#c9a646', '#5b6770', '#7a4a6b', '#3d6a8a', '#b86a3a', '#1f1f22', '#a8b8b0', '#6b2b2b'];
 
 const tmpV = new THREE.Vector3();
@@ -59,7 +62,7 @@ function liveryFor(kind, S) {
 export class Vehicle {
   constructor(game, o) {
     this.game = game; this.kind = o.kind || 'sedan'; const K = KINDS[this.kind]; this.K = K;
-    this.color = o.color || (this.kind === 'firetruck' ? '#b3191b' : this.kind === 'limo' ? (Math.random() < 0.6 ? '#141416' : '#e8e6e0') : CAR_COLORS[(Math.random() * CAR_COLORS.length) | 0]);
+    this.color = o.color || K.color || (this.kind === 'firetruck' ? '#b3191b' : this.kind === 'limo' ? (Math.random() < 0.6 ? '#141416' : '#e8e6e0') : CAR_COLORS[(Math.random() * CAR_COLORS.length) | 0]);
     this.hx = K.w / 2; this.hz = K.l / 2; this.mass = K.mass; this.inertia = K.mass * (K.w * K.w + K.l * K.l) / 12;
     this.x = o.x; this.z = o.z; this.a = o.a || 0; this.y = 0;
     this.vx = 0; this.vz = 0; this.w = 0; this.steer = 0;
@@ -76,11 +79,11 @@ export class Vehicle {
     const K = this.K, W = K.w, L = K.l;
     const g = new THREE.Group(); this.mesh = g; this.body = new THREE.Group(); g.add(this.body);
     const isPickup = !!K.bed; const BH = K.bh || 0.72, WR = K.wr || 0.36, lift = WR - 0.36;
-    const SH = !K.bike && shapeFor(this.kind);
+    const SH = !K.bike && shapeFor(K.shape || this.kind);
     let topY, CH, cz, cl, TX = K.tx || 0.86, TZ = K.tz || 0.72, lightFY, lightRY, BW = W * (K.bw || 1), shell = null;
     if (SH) {
       // GERÇEKÇİ KABUK: süperelips kesitler + spline profil + daire kemerler
-      const inset = this.kind === 'bus' ? 2.0 : this.kind === 'limo' ? 1.0 : 0.85; shell = buildShell(this.kind, W, L, WR, [L / 2 - inset, -(L / 2 - inset)], liveryFor(this.kind, shapeFor(this.kind))); this.shell = shell;
+      const inset = this.kind === 'bus' ? 2.0 : this.kind === 'limo' ? 1.0 : 0.85; shell = buildShell(K.shape || this.kind, W, L, WR, [L / 2 - inset, -(L / 2 - inset)], liveryFor(this.kind, shapeFor(K.shape || this.kind))); this.shell = shell;
       const bg = shell.body; bg.computeBoundingBox(); const bcy = (bg.boundingBox.min.y + bg.boundingBox.max.y) / 2; bg.translate(0, -bcy, 0);
       this.bodyGeo = bg; this.bodyOrig = Float32Array.from(bg.attributes.position.array);
       const paint = paintMaterial(this.color, this.kind === 'bus' || this.kind === 'van' ? 0.6 : 1); this.paintMat = paint; this.mats = [paint, paint, paint, new THREE.MeshLambertMaterial({ color: 0x111111 }), paint, paint];
@@ -205,12 +208,19 @@ export class Vehicle {
     let maxV = K.maxV * (nitroOn ? 1.28 : 1) * (this.hp < 30 ? 0.55 : 1) * (surf === 'grass' || surf === 'sand' ? 0.6 : 1);
     if (!this.driver && !this.ai) { inp.throttle = 0; inp.brake = 0; inp.steer = 0; inp.hand = true; inp.nitro = false; } // boş araç: el freni çekili, asla geri gitmez
     // ileri/geri
-    if (inp.throttle > 0) { if (vF < maxV) vF += power * inp.throttle * dt * (1 - Math.max(0, vF) / (maxV * 1.15)); }
+    if (K.spec && !this.broken && vF > -0.5) {
+      // tork eğrisi + vites + çekiş + aero/yuvarlanma direnci (config/vehicles.js) — gerçek birimler
+      const ds = this.ds || (this.ds = { gear: 1, rpm: 0 }); const hpK = this.hp < 30 ? 0.5 : this.hp < 60 ? 0.85 : 1;
+      const surfMu = surf === 'road' || surf === 'conc' ? (env.wet ? 0.7 : 1) : surf === 'sand' ? 0.45 : 0.6;
+      const a = driveStep({ ...K.spec, mu: K.spec.mu * surfMu, hp: K.spec.hp * hpK * (nitroOn ? 1.4 : 1) }, vF, inp.throttle || 0, ds);
+      if (inp.throttle > 0 || vF > 0.3) vF = Math.max(inp.throttle > 0 ? vF : 0, vF + a * dt);
+      this.rpm = ds.rpm; this.gear = ds.gear; this.wheelSpin2 = ds.slip;
+    } else if (inp.throttle > 0) { if (vF < maxV) vF += power * inp.throttle * dt * (1 - Math.max(0, vF) / (maxV * 1.15)); }
     if (inp.brake > 0) {
       if (vF > 0.8) vF -= 22 * (K.brk || 1) * inp.brake * dt; else if (vF > -K.maxV * 0.3) vF -= power * 0.7 * inp.brake * dt;
     }
-    const rolling = (surf === 'road' ? 0.35 : 1.2) + (this.broken ? 2.5 : 0);
-    vF -= vF * (rolling * 0.25 + 0.0015 * Math.abs(vF)) * dt;
+    const rolling = K.spec ? (surf === 'road' || surf === 'conc' ? 0 : 0.9) + (this.broken ? 2.5 : 0) : (surf === 'road' ? 0.35 : 1.2) + (this.broken ? 2.5 : 0); // spec araçlarda direnç driveStep'te
+    vF -= vF * (rolling * 0.25 + (K.spec ? 0 : 0.0015) * Math.abs(vF)) * dt;
     if (!inp.throttle && !inp.brake && Math.abs(vF) < 0.3 && Math.abs(this.slopeF || 0) < 0.04) vF *= 0.8;
     if (inp.hand) vF -= Math.sign(vF) * Math.min(Math.abs(vF), 6 * dt);
     // eğim (bayır): yerçekimi bileşeni — yokuş aşağı hızlanır, yukarı yavaşlar; el freni yokuşta tutar
