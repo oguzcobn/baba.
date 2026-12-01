@@ -1,5 +1,5 @@
 {
-  "total_scenes": 16,
+  "total_scenes": 31,
   "scenes": [
     {
       "id": "ch1_01_garage_marcus",
@@ -112,6 +112,111 @@
       "file": "assets/scenes/ch5_03_wedding_finale.jpg",
       "title": "Elena ile Sade Düğün Finali",
       "mood": "wedding_sunset"
+    },
+    {
+      "id": "ch10_01_marcus_visit",
+      "chapter": 10,
+      "file": "assets/scenes/ch10_01_marcus_visit.jpg",
+      "title": "ch10_01_marcus_visit",
+      "mood": ""
+    },
+    {
+      "id": "ch10_02_boztepe_sunset",
+      "chapter": 10,
+      "file": "assets/scenes/ch10_02_boztepe_sunset.jpg",
+      "title": "ch10_02_boztepe_sunset",
+      "mood": ""
+    },
+    {
+      "id": "ch10_03_home_finale",
+      "chapter": 10,
+      "file": "assets/scenes/ch10_03_home_finale.jpg",
+      "title": "ch10_03_home_finale",
+      "mood": ""
+    },
+    {
+      "id": "ch6_01_rainy_arrival",
+      "chapter": 6,
+      "file": "assets/scenes/ch6_01_rainy_arrival.jpg",
+      "title": "ch6_01_rainy_arrival",
+      "mood": ""
+    },
+    {
+      "id": "ch6_02_meydan_cay",
+      "chapter": 6,
+      "file": "assets/scenes/ch6_02_meydan_cay.jpg",
+      "title": "ch6_02_meydan_cay",
+      "mood": ""
+    },
+    {
+      "id": "ch6_03_first_friday",
+      "chapter": 6,
+      "file": "assets/scenes/ch6_03_first_friday.jpg",
+      "title": "ch6_03_first_friday",
+      "mood": ""
+    },
+    {
+      "id": "ch7_01_hamsi_dawn",
+      "chapter": 7,
+      "file": "assets/scenes/ch7_01_hamsi_dawn.jpg",
+      "title": "ch7_01_hamsi_dawn",
+      "mood": ""
+    },
+    {
+      "id": "ch7_02_fish_market",
+      "chapter": 7,
+      "file": "assets/scenes/ch7_02_fish_market.jpg",
+      "title": "ch7_02_fish_market",
+      "mood": ""
+    },
+    {
+      "id": "ch7_03_harbor_together",
+      "chapter": 7,
+      "file": "assets/scenes/ch7_03_harbor_together.jpg",
+      "title": "ch7_03_harbor_together",
+      "mood": ""
+    },
+    {
+      "id": "ch8_01_papara_park",
+      "chapter": 8,
+      "file": "assets/scenes/ch8_01_papara_park.jpg",
+      "title": "ch8_01_papara_park",
+      "mood": ""
+    },
+    {
+      "id": "ch8_02_dursun",
+      "chapter": 8,
+      "file": "assets/scenes/ch8_02_dursun.jpg",
+      "title": "ch8_02_dursun",
+      "mood": ""
+    },
+    {
+      "id": "ch8_03_boztepe_night",
+      "chapter": 8,
+      "file": "assets/scenes/ch8_03_boztepe_night.jpg",
+      "title": "ch8_03_boztepe_night",
+      "mood": ""
+    },
+    {
+      "id": "ch9_01_foggy_road",
+      "chapter": 9,
+      "file": "assets/scenes/ch9_01_foggy_road.jpg",
+      "title": "ch9_01_foggy_road",
+      "mood": ""
+    },
+    {
+      "id": "ch9_02_horon_wedding",
+      "chapter": 9,
+      "file": "assets/scenes/ch9_02_horon_wedding.jpg",
+      "title": "ch9_02_horon_wedding",
+      "mood": ""
+    },
+    {
+      "id": "ch9_03_yayla_house",
+      "chapter": 9,
+      "file": "assets/scenes/ch9_03_yayla_house.jpg",
+      "title": "ch9_03_yayla_house",
+      "mood": ""
     }
   ]
 }

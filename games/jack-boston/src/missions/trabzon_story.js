@@ -1,6 +1,6 @@
 // BÖLÜM 6–10: TRABZON — "Eve Dönüş" yayı. Çeteler ve kişiler kurgusaldır.
 // Görsel dosyaları gelince TZ_HAVE'e eklenir; o zamana kadar sinematikler renkli geçişle oynar.
-export const TZ_HAVE = new Set([]);
+export const TZ_HAVE = new Set(["ch10_01_marcus_visit.jpg", "ch10_02_boztepe_sunset.jpg", "ch10_03_home_finale.jpg", "ch6_01_rainy_arrival.jpg", "ch6_02_meydan_cay.jpg", "ch6_03_first_friday.jpg", "ch7_01_hamsi_dawn.jpg", "ch7_02_fish_market.jpg", "ch7_03_harbor_together.jpg", "ch8_01_papara_park.jpg", "ch8_02_dursun.jpg", "ch8_03_boztepe_night.jpg", "ch9_01_foggy_road.jpg", "ch9_02_horon_wedding.jpg", "ch9_03_yayla_house.jpg"]);
 const IMG = (f) => TZ_HAVE.has(f) ? `assets/scenes/${f}` : null;
 
 const ELENA = { skin: '#ecc8a6', hair: '#6a3a22', shirt: '#7a8a9a', pants: '#3a4258', shirtKind: 'jacket' };
