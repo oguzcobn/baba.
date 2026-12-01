@@ -1,6 +1,6 @@
 // BÖLÜM 1: OAKRIDGE'DE YAZ SONU — düzeltilmiş 10 görevlik akış (senaryoya birebir sadık)
-import { axes } from '../physics/collide.js?v=33';
-import { angDiff } from '../world/population.js?v=33';
+import { axes } from '../physics/collide.js?v=34';
+import { angDiff } from '../world/population.js?v=34';
 
 const IMG = (f) => `assets/scenes/${f}?v=26`;
 export const LOOKS = {
@@ -124,7 +124,7 @@ export const chapter1 = {
         // opsiyonel yan seçim: Marcus'un gece yarışı
         G.audio.phone(); await G.ui.subtitle('Telefon', '📱 Marcus arıyor…', 1.8);
         const c = await G.ui.choice('Marcus: "Bu gece sanayide yarış var Jack! Sedan\'ı göster herkese. Var mısın?"', ['Varım, sedanı göstereceğim!', 'Bu gece olmaz, Jeanine\'leyim.']);
-        G.story.choices.oakridgeNightRace = c === 0 ? 'accepted' : 'declined';
+        G.decide('oakridgeNightRace', c === 0 ? 'accepted' : 'declined', c === 0 ? 'Jeanine\'le fenerdeyken Marcus\'un yarış davetini kabul ettin. Marcus bunu unutmayacak.' : 'Yarış yerine Jeanine\'in yanında kaldın. Marcus bunu unutmayacak.');
         if (c === 0) { G.story.streetRep += 5; await G.ui.subtitle('Marcus', 'İşte benim adamım! Gece görüşürüz!'); }
         else { G.story.peaceRep += 5; await G.ui.subtitle('Marcus', 'Peh, aşık çocuk… Peki, gece yine de bir tur atarız.'); }
         await G.ui.subtitle('Jeanine', 'Geç oldu Jack, beni eve bırakır mısın?');

@@ -1,7 +1,7 @@
 // YAN GÖREVLER: Taksicilik, Paramedik (J ile araçtan başlar), Sokak Yarışları (başlangıç noktaları), Koleksiyon eşyaları
 // Seviyeler 1-10, kayıtlı ilerleme, haritada ikonlar. Hikâye görevi sürerken kapalı.
 import * as THREE from 'three';
-import { axes } from '../physics/collide.js?v=33';
+import { axes } from '../physics/collide.js?v=34';
 
 const COLLECT = { oakridge: { n: 'Deniz Kabuğu', icon: '🐚', color: 0xffc9d6 }, boston: { n: 'Grafiti', icon: '🎨', color: 0x6af0ff }, trabzon: { n: 'Fındık Kesesi', icon: '🌰', color: 0xc8a060 } };
 const RACES = {
@@ -51,7 +51,7 @@ export class SideQuests {
     for (const it of [...this.items]) if (Math.hypot(it.x - pp.x, it.z - pp.z) < 2.4) {
       g.scene.remove(it.mesh); this.items = this.items.filter(q => q !== it); (this.collected[w] ||= []).push(it.i); g.audio.pickup();
       const n = this.collected[w].length, C = COLLECT[w]; g.ui.toast(`${C.icon} ${C.n} ${n}/20`, 'good');
-      if (n === 20 && !this.done['col_' + w]) { this.done['col_' + w] = 1; g.money += 5000; (g.story.memories ||= []).push(`${C.icon} 20 ${C.n} — tam koleksiyon`); g.ui.banner('KOLEKSİYON TAMAM', '#7bd389', '+$5.000'); }
+      if (n === 20 && !this.done['col_' + w]) { this.done['col_' + w] = 1; g.money += 5000; g.remember(`${C.icon} 20 ${C.n} — tam koleksiyon`); g.ui.banner('KOLEKSİYON TAMAM', '#7bd389', '+$5.000'); }
       g.save({});
     }
     const car = g.playerCar;
@@ -164,7 +164,7 @@ export class SideQuests {
           const prize = Math.round(this.racePrize(R) * [1, 0.45, 0.15, 0][place - 1]); g.money += prize; if (place === 1) { this.done['race_' + R.id] = 1; g.story.streetRep = (g.story.streetRep ?? 10) + 2; }
           if (place === 1 && this.levels.race < 9) this.levels.race++;
           g.ui.banner(place === 1 ? 'KAZANDIN!' : `${place}. OLDUN`, place === 1 ? '#7bd389' : '#e7c77a', prize ? `+${g.cur}${prize.toLocaleString('tr-TR')}` : 'Bir dahaki sefere');
-          if (place === 1 && R.id === 'oak_sanayi' && !this.done.oakRace) { this.done.oakRace = 1; (g.story.memories ||= []).push('🏁 Oakridge sanayi gece yarışı kupası'); }
+          if (place === 1 && R.id === 'oak_sanayi' && !this.done.oakRace) { this.done.oakRace = 1; g.remember('🏁 Oakridge sanayi gece yarışı kupası'); }
           this.cancel();
         }
       }, cleanup: () => { g.lockCar = false; g.removeMarker(mk); for (const a of ais) setTimeout(() => g.removeVehicle(a.v), 3000); g.save({}); },

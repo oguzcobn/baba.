@@ -73,7 +73,7 @@ export const chapter6 = {
         await goTo(R, G, L.jackHomeTz.x, L.jackHomeTz.z - 6, 'Boztepe\'deki eve çık (güneye, yokuş yukarı)', 9);
         await R.waitUntil(() => car.speed < 2); dropAll(R, car); ha.ai = stand(ha); el.ai = stand(el);
         await G.ui.lines([['Hasan Amca', 'Ha bu ev benum babamdan kaldi. Kapısı gıcırdar, damı bazen damlar. Ama manzarasi… bak!'], ['Elena', 'Jack… bütün şehir ayaklarımızın altında. Deniz, minareler, sis…'], ['Jack', '(içinden) Boston\'da her şey hızlıydı. Burada şehir bile yavaş nefes alıyor.'], ['Hasan Amca', 'Cuma günü namaza gideyruk, istersen sen de gel uşağum. Gelmezsen de çay ocağında beklersun, gönül koymam.']]);
-        G.story.memories ||= []; G.story.memories.push('🏠 Boztepe\'deki ahşap ev — Hasan Amca\'nın babasından kalma');
+        G.story.memories ||= []; G.remember('🏠 Boztepe\'deki ahşap ev — Hasan Amca\'nın babasından kalma');
       } },
     { id: 'ch6_m03_uzun_sokak', title: 'Uzun Sokak',
       setup: (R, G) => { prep(R, G, { ch: 6, time: 11.5, rain: 0, day: 4, forcePos: true, player: { x: -29, z: -80 } }); },
@@ -82,7 +82,7 @@ export const chapter6 = {
         const el = npc(R, 'Elena', ELENA, G.player.x - 2, G.player.z, { female: true }); el.ai = follow(G, el);
         const stops = [[-38.5, -77, 'Vakfıkebir ekmeği aldın — "Taze, sıcak, kokusuna bak!"'], [-55, -77, 'Kemençe atölyesinde usta bir parça çaldı. Elena ağzı açık dinledi.'], [-104.5, -77, 'Kuymakçıda kuymak yediniz. Elena: "Bu… peynirli bir mucize."'], [-121, -77, 'Trabzonspor Store: bordo-mavi bir atkı aldın (₺450).']];
         for (const [x, z, t] of stops) { await goTo(R, G, x, z, 'Uzun Sokak\'ta dükkânları gez (' + (stops.findIndex(s => s[0] === x) + 1) + '/4)', 3.5); G.audio.pickup(); G.ui.toast(t, 'good'); if (x === -70) G.audio.kemence(); }
-        G.money -= 450; G.story.memories.push('🧣 Bordo-mavi atkı — Uzun Sokak');
+        G.money -= 450; G.remember('🧣 Bordo-mavi atkı — Uzun Sokak');
         await G.ui.lines([['Esnaf', 'Ula Amerikalı uşak! Atkıyı taktun, artuk bizdensun. Pazar maça gel, Papara Park\'ta!'], ['Elena', 'Herkes çok sıcak. Boston\'da bir yıl oturdum, komşumun adını bilmiyordum.'], ['Jack', 'Hasan Amca dün balıkçı bir arkadaşından bahsetti. Faroz\'da. Sabah hamsi çıkarıyorlarmış.'], ['Elena', 'Git o zaman. Ben de bu sokağı çizeceğim. Akşam Boztepe\'de buluşuruz.']]);
       } },
     { id: 'ch6_m04_ilk_cuma', title: 'İlk Cuma',
@@ -196,7 +196,7 @@ export const chapter7 = {
           ['Zeynep', 'Faroz bizim. Ama Selim tek değil. Erdoğdu\'da Tepe Uşakları var, Dursun\'un çocukları. Onlar da Yusuf\'u istiyor.'],
           ['Jack', 'O zaman bir sonraki hamleyi akıllıca yapacağız.'],
         ] });
-        G.story.memories.push('⚓ Faroz limanı — Kemal Reis\'in tekneleri yeniden denizde');
+        G.remember('⚓ Faroz limanı — Kemal Reis\'in tekneleri yeniden denizde');
       } },
   ],
   async onComplete(R, G) { await G.ui.chapterCard(7, 'Tamamlandı', 'Faroz artık Jack\'in koruduğu bölge. Haritada yeşil. Ama kimin bölgesi olduğu, kimin evi olduğundan önemli değil.'); G.story.chapter = 8; G.save({ chapter: 8, mission: 0 }); R.cleanup([]); G.queueChapter?.(8); },
@@ -220,7 +220,7 @@ export const chapter8 = {
           ['Jack', '(içinden) Boston\'da deplasman otobüslerinde öğrendim: Kalabalığın içinde yalnızlık kaybolur.'],
         ] });
         const res = await G.tz.watchMatch({ opp: 'Marmara Kartalları', script: [2, 1] });
-        G.story.memories.push(`⚽ Papara Park — Trabzonspor ${res.hs}–${res.as} Marmara Kartalları (Yusuf ile)`);
+        G.remember(`⚽ Papara Park — Trabzonspor ${res.hs}–${res.as} Marmara Kartalları (Yusuf ile)`);
       } },
     { id: 'ch8_m02_erdogdu_gerilim', title: 'Maç Sonrası',
       setup: (R, G) => { prep(R, G, { ch: 8, time: 19.4, rain: 0.2, day: 0, forcePos: true, player: { x: -265, z: -12 } }); },
@@ -344,7 +344,7 @@ export const chapter9 = {
         G.player.x = D.x; G.player.z = D.z - 6; const sc = await horon(R, G, dancers);
         G.story.choices.horon = Math.round(sc * 100);
         await G.ui.lines([[ 'Hasan Amca', sc > 0.7 ? 'Ula! Bu uşak Trabzonlu doğmuş da haberi yok! Maşallah!' : sc > 0.4 ? 'Fena değul! Bir iki düğün daha, tam olursun!' : 'Hehe… Ayakların Boston\'da kalmış ama gönlün burada, o yeter!' ], ['Kemal Reis', '(düğünden) Jack, gel bir dakka. Limanda kuzenum var, liman işletmesinde. Senin gibi araç bilen, insan bilen birini arayorlar. Kalıcı iş.'], ['Jack', 'Trabzon Limanı\'nda… iş mi?'], ['Elena', '(yanına gelir) Ben de haber vereyim: KTÜ\'de yüksek lisans danışmanım kabul etti. Tez: "Karadeniz Yayla Evlerinde Ahşap Gelenek." Burada kalabilirim, Jack.']]);
-        G.story.choices.portJob = true; G.story.memories.push('🎻 Yayla düğünü — ilk horon');
+        G.story.choices.portJob = true; G.remember('🎻 Yayla düğünü — ilk horon');
         for (const q of dancers) R.despawn(q); R.despawn(el); R.despawn(ha);
       } },
     { id: 'ch9_m03_findik', title: 'Fındık Hasadı',
@@ -356,7 +356,7 @@ export const chapter9 = {
         R.failIf(() => !G.tz.job && G.tz.lvl.findik === lv0, 'Hasat yarım kaldı — tekrar dene.');
         await R.waitUntil(() => G.tz.lvl.findik > lv0 || G.ui.skipAll); R.failIfs = []; G.tz.endJob();
         await G.ui.lines([['Hasan Amca', 'Eline sağlık. Ha bu kese senun. Kışın kavurursun, Elena\'ya da yedurursun.']]);
-        G.story.memories.push('🌰 Bir kese fındık — Hasan Amca\'nın bahçesinden');
+        G.remember('🌰 Bir kese fındık — Hasan Amca\'nın bahçesinden');
       } },
     { id: 'ch9_m04_koy_evi', title: 'Köy Evini Onarmak',
       setup: (R, G) => { prep(R, G, { ch: 9, world: 'yayla', time: 15.5, rain: 0, day: 1, police: false, forcePos: true, player: { x: -15, z: 205 } }); },
@@ -373,7 +373,7 @@ export const chapter9 = {
           ['Jack', 'Biz de öyle mi olacağız? Çivisiz, geçme geçme?'],
           ['Elena', '(güler) Sen bazen bir mimardan daha iyi konuşuyorsun.'],
         ] });
-        G.story.memories.push('🏡 Restore edilen yayla evi — Elena\'nın tezi'); G.story.ownsYaylaHouse = true; R.despawn(el);
+        G.remember('🏡 Restore edilen yayla evi — Elena\'nın tezi'); G.story.ownsYaylaHouse = true; R.despawn(el);
       } },
   ],
   async onComplete(R, G) { await G.ui.chapterCard(9, 'Tamamlandı', 'Liman işi, bir tez, bir köy evi. Boston uzakta kaldı; Trabzon "misafirlik" değil, "ev" olmaya başladı.'); G.story.chapter = 10; G.save({ chapter: 10, mission: 0 }); R.cleanup([]); G.queueChapter?.(10); },
@@ -446,7 +446,7 @@ export const chapter10 = {
         G.ui.setObjective('Bu anı ölümsüzleştir — fotoğraf çek <b>[P]</b>'); let snapped = false; G.onPolaroid = () => { snapped = true; };
         G.photoOverride = { img: IMG('ch10_02_boztepe_sunset.jpg'), cap: 'Boztepe — Elena, Marcus, Hasan Amca, Zeynep, Yusuf &amp; Jack', thought: 'Bu sefer fotoğrafı ben çekmedim. Hasan Amca çekti. Ve ben ilk defa fotoğrafın içindeyim.' }; G.audio.pickup?.(); G.fx.sparks(G.player.x, 2, G.player.z, 10, 0, 0, [1, 1, 1]);
         await R.waitUntil(() => snapped || G.ui.skipAll); G.onPolaroid = null; G.photoOverride = null; await R.waitUntil(() => !G.cutscene); G.ui.setObjective('');
-        G.audio.pickup(); G.story.memories.push('📷 Boztepe, gün batımı — Elena, Marcus, Hasan Amca, Zeynep ve Yusuf'); G.ui.toast('📦 Yeni fotoğraf anı kutusuna kondu — Simena\'nın Polaroid\'inin yanına.', 'good');
+        G.audio.pickup(); G.remember('📷 Boztepe, gün batımı — Elena, Marcus, Hasan Amca, Zeynep ve Yusuf'); G.ui.toast('📦 Yeni fotoğraf anı kutusuna kondu — Simena\'nın Polaroid\'inin yanına.', 'good');
         const peace = (G.story.choices.tzFinal || 'peace') !== 'police' || G.story.peaceRep > 70;
         await G.ui.cinematic({ image: IMG('ch10_03_home_finale.jpg'), title: 'Bölüm 10 · Final — Eve Dönüş', mood: 'sunset_warm', lines: [
           ['Elena', 'Kutuyu açtın mı?'],

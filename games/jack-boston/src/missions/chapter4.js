@@ -1,6 +1,6 @@
 // BÖLÜM 4: ÖZGÜRLÜK, DEPLASMANLAR VE AMERİKA TURU
 import * as THREE from 'three';
-import { angDiff } from '../world/population.js?v=33';
+import { angDiff } from '../world/population.js?v=34';
 // Not: paketteki ch4_*/ch5_* görselleri hatalı (eski sahnelerin kopyası) — doğruları gelene kadar görselsiz sinematik
 export const PLACEHOLDER = new Set();
 const IMG = (f) => PLACEHOLDER.has(f) ? null : `assets/scenes/${f}?v=26`;
@@ -64,7 +64,7 @@ export const chapter4 = {
         for (const a of crew) a.ai = (dt) => { const d = Math.hypot(L.busStop.x - a.x, L.busStop.z - a.z); if (d > 2) a.move(L.busStop.x - a.x, L.busStop.z - a.z, 6.5, dt); else a.move(0, 0, 0, dt); };
         await goTo(R, G, L.busStop.x, L.busStop.z, 'Polis kordonundan kaç! <b>Deplasman otobüsüne</b> ulaş (güneybatı)', 7);
         G.police.clear(); G.police.enabled = false; await G.ui.fade(2.2, 'Otobüs gece yarısı kalktı.<br><small>Leo\'nun gözü morarmıştı ama durmadan gülüyordu.</small>');
-        (G.story.memories ||= []).push('🧣 Philadelphia deplasman atkısı');
+        G.remember('🧣 Philadelphia deplasman atkısı');
       } },
     // ---------------------------------------------------------- G2 Amerika turu ve kamp
     { id: 'ch4_m02_kamp', title: 'Amerika Turu ve Kamp',
@@ -105,7 +105,7 @@ export const chapter4 = {
           ['Jack', '(içinden) Deplasmanlar, kavgalar, Leo\'nun saçmalıkları… Hepsi güzel. Ama bazen hepsi bir kaçış gibi.'],
           ['Anlatıcı', 'Fotoğrafın köşesi artık yıpranmıştı. Jack onu dikkatle cüzdanına geri koydu ve uzun süre yıldızlara baktı.'],
         ] });
-        (G.story.memories ||= []).push('🏕 Ulusal park kamp feneri');
+        G.remember('🏕 Ulusal park kamp feneri');
         G.ui.setObjective('');
       } },
     // ---------------------------------------------------------- G3 Vince ile büyük hesaplaşma

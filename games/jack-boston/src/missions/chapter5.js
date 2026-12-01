@@ -1,6 +1,6 @@
 // BÖLÜM 5: DURULMA, ELENA VE FİNAL
-import { PLACEHOLDER } from './chapter4.js?v=33';
-import { PROPS } from '../systems/home.js?v=33';
+import { PLACEHOLDER } from './chapter4.js?v=34';
+import { PROPS } from '../systems/home.js?v=34';
 const IMG = (f) => PLACEHOLDER.has(f) ? null : `assets/scenes/${f}?v=26`;
 const ELENA = { skin: '#ecc8a6', hair: '#6a3a22', shirt: '#e8e2d0', pants: '#3a4258', shirtKind: 'shirt' };
 const LEO = { skin: '#f1c9a5', hair: '#b8864a', shirt: '#5a7a4a', pants: '#3a4258', shirtKind: 'hoodie' };
@@ -53,7 +53,7 @@ export const chapter5 = {
           ['Anlatıcı', 'O akşam Jack fotoğrafı ahşap bir anı kutusuna koydu. Kutuyu evinin rafına, güneş alan bir yere yerleştirdi.'],
           ['Jack', '(içinden) Atmıyorum. Sadece… yerine koyuyorum.'],
         ] });
-        G.story.simenaPhotoInBox = true; (G.story.memories ||= []).push('📦 Ahşap anı kutusu — Simena\'nın Polaroid\'i'); G.audio.pickup();
+        G.story.simenaPhotoInBox = true; G.remember('📦 Ahşap anı kutusu — Simena\'nın Polaroid\'i'); G.audio.pickup();
         G.ui.toast('Polaroid anı kutusuna kondu. Evindeki <b>Anı Rafı</b>\'nda duruyor.', 'good');
       } },
     // ---------------------------------------------------------- G3 Mezuniyet ve düğün

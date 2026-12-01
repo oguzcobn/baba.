@@ -1,24 +1,25 @@
 // Giriş noktası: menü, kayıt, mod seçimi
-import { chapter6, chapter7, chapter8, chapter9, chapter10 } from './missions/trabzon_story.js?v=33';
-import { Game } from './game.js?v=33';
-import { t, LANG, LANGS, setLang } from './i18n.js?v=33';
-import { UI } from './ui/ui.js?v=33';
-import { MissionRunner } from './missions/runner.js?v=33';
-import { chapter1 } from './missions/chapter1.js?v=33';
-import { chapter2 } from './missions/chapter2.js?v=33';
-import { chapter3 } from './missions/chapter3.js?v=33';
-import { chapter4 } from './missions/chapter4.js?v=33';
-import { chapter5 } from './missions/chapter5.js?v=33';
-import { HomeSystem } from './systems/home.js?v=33';
-import { Jobs } from './systems/jobs.js?v=33';
-import { TouchControls } from './ui/touch.js?v=33';
-import { SideQuests } from './systems/sidequests.js?v=33';
-import { TrabzonSys } from './systems/trabzon.js?v=33';
-import { Phone } from './systems/phone.js?v=33';
-import { Events } from './systems/events.js?v=33';
-import { Trade } from './systems/trade.js?v=33';
-import { Progress } from './systems/progress.js?v=33';
-import { KINDS } from './entities/vehicle.js?v=33';
+import { chapter6, chapter7, chapter8, chapter9, chapter10 } from './missions/trabzon_story.js?v=34';
+import { Game } from './game.js?v=34';
+import { t, LANG, LANGS, setLang } from './i18n.js?v=34';
+import { installMemory } from './systems/memories.js?v=34';
+import { UI } from './ui/ui.js?v=34';
+import { MissionRunner } from './missions/runner.js?v=34';
+import { chapter1 } from './missions/chapter1.js?v=34';
+import { chapter2 } from './missions/chapter2.js?v=34';
+import { chapter3 } from './missions/chapter3.js?v=34';
+import { chapter4 } from './missions/chapter4.js?v=34';
+import { chapter5 } from './missions/chapter5.js?v=34';
+import { HomeSystem } from './systems/home.js?v=34';
+import { Jobs } from './systems/jobs.js?v=34';
+import { TouchControls } from './ui/touch.js?v=34';
+import { SideQuests } from './systems/sidequests.js?v=34';
+import { TrabzonSys } from './systems/trabzon.js?v=34';
+import { Phone } from './systems/phone.js?v=34';
+import { Events } from './systems/events.js?v=34';
+import { Trade } from './systems/trade.js?v=34';
+import { Progress } from './systems/progress.js?v=34';
+import { KINDS } from './entities/vehicle.js?v=34';
 const CHAPTERS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4, 5: chapter5, 6: chapter6, 7: chapter7, 8: chapter8, 9: chapter9, 10: chapter10 };
 
 const $ = (s) => document.querySelector(s);
@@ -53,10 +54,11 @@ function loadSave() {
   return bak;
 }
 game.story = { chapter: 1, choices: { oakridgeNightRace: null, tommyRevenge: null, vinceFate: null }, peaceRep: 50, streetRep: 10 };
+installMemory(game);
 game.save = (o) => {
   const data = {
     version: SAVE_VER, savedAt: Date.now(),
-    story: { queued: !!o.queued || (!!game.story.queuedChapter && o.chapter === undefined), act: o.chapter ?? (game.story.queuedChapter || game.story.chapter), missionIndex: o.mission ?? 0, extra: Object.fromEntries(['tlConverted', 'garage', 'simenaPhotoInBox', 'ownsYaylaHouse', 'prayed', 'stats', 'ach', 'msgs', 'cargo', 'tradeLog', 'tradeProfit', 'dayCount', 'raceMsg', 'bestDrift', 'takedowns', 'escapes', 'eventsDone', 'tuned', 'everOwned', 'doneMissions', 'chaptersDone', 'tutorialDone'].filter(k => game.story[k] !== undefined).map(k => [k, game.story[k]])), missionId: CHAPTERS[o.chapter ?? game.story.chapter]?.missions[o.mission ?? 0]?.id, choices: game.story.choices },
+    story: { queued: !!o.queued || (!!game.story.queuedChapter && o.chapter === undefined), act: o.chapter ?? (game.story.queuedChapter || game.story.chapter), missionIndex: o.mission ?? 0, extra: Object.fromEntries(['tlConverted', 'garage', 'simenaPhotoInBox', 'ownsYaylaHouse', 'prayed', 'stats', 'ach', 'msgs', 'cargo', 'tradeLog', 'tradeProfit', 'dayCount', 'raceMsg', 'bestDrift', 'takedowns', 'escapes', 'eventsDone', 'tuned', 'everOwned', 'doneMissions', 'chaptersDone', 'tutorialDone', 'memMeta', 'decisions'].filter(k => game.story[k] !== undefined).map(k => [k, game.story[k]])), missionId: CHAPTERS[o.chapter ?? game.story.chapter]?.missions[o.mission ?? 0]?.id, choices: game.story.choices },
     player: { name: 'Jack', age: AGE[o.chapter ?? (game.story.queuedChapter || game.story.chapter)] || 16, mag: game.mag, money: game.money, hp: 100, peaceRep: game.story.peaceRep, streetRep: game.story.streetRep, wantedStars: 0, hasSimenaPhoto: !!game.story.hasSimenaPhoto, simenaPhotoInBox: false, weapons: Object.keys(game.owned), ammo: game.ammo, owned: game.owned }, world: game.worldName, properties: game.home.dump(), side: game.side.dump(), tz: game.tz.dump(), memories: game.story.memories || [],
   };
   try { const prev = localStorage.getItem(SAVE_KEY); if (prev && readKey(SAVE_KEY)) localStorage.setItem(BAK_KEY, prev); localStorage.setItem(SAVE_KEY, JSON.stringify(data)); game._saveErr = 0; }
