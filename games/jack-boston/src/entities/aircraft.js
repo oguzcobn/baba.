@@ -34,8 +34,8 @@ function buildHeli() {
 }
 
 export class Helicopter {
-  constructor(game, x, z) {
-    this.game = game; const b = buildHeli(); Object.assign(this, b); this.x = x; this.z = z; this.y = 26; this.a = 0; this.vx = 0; this.vz = 0; this.t = 0;
+  constructor(game, x, z, mil = false) {
+    this.game = game; const b = buildHeli(); if (mil) { const om = new THREE.MeshPhongMaterial({ color: 0x3f4630, shininess: 15 }); b.G.traverse(o => { if (o.material === mats().body || o.material === mats().white) o.material = om; }); } Object.assign(this, b); this.x = x; this.z = z; this.y = 26; this.a = 0; this.vx = 0; this.vz = 0; this.t = 0;
     this.G.scale.setScalar(1.15); game.scene.add(this.G);
     // arama ışığı: SpotLight (gece) + görünür ışık konisi
     this.spot = new THREE.SpotLight(0xf4f8ff, 0, 90, 0.2, 0.5, 1.2); this.spot.castShadow = false; this.spotT = new THREE.Object3D(); game.scene.add(this.spot, this.spotT); this.spot.target = this.spotT;

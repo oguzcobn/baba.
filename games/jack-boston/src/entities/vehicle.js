@@ -1,10 +1,10 @@
 // Araç: bisiklet sürüş modeli, OBB gövde, bölgesel görünür hasar (göçük/çizik/far/tampon), duman/alev/bozulma
 import * as THREE from 'three';
-import { xrayMat } from './ped.js?v=37';
-import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=37';
-import { VEHICLES, kindFromSpec, driveStep } from '../config/vehicles.js?v=37';
-import * as T from '../engine/textures.js?v=37';
-import { axes } from '../physics/collide.js?v=37';
+import { xrayMat } from './ped.js?v=38';
+import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=38';
+import { VEHICLES, kindFromSpec, driveStep } from '../config/vehicles.js?v=38';
+import * as T from '../engine/textures.js?v=38';
+import { axes } from '../physics/collide.js?v=38';
 
 // Şekil parametreleri: bh gövde yüksekliği, cl kabin boyu (oran), cz kabin kayması, ch kabin yüksekliği, tx/tz kabin daralması, wr teker yarıçapı, bed kasa, spoiler, rack, box (kamyonet kasası)
 export const KINDS = {
@@ -31,6 +31,7 @@ export const KINDS = {
   limo: { w: 2.05, l: 7.2, mass: 2800, maxV: 33, acc: 8, grip: 8.5, name: 'Limuzin', eng: 'v8', wr: 0.38, turn: 0.65, rg: 0.95, roll: 1.0, brk: 0.85 },
   hotrod: { w: 1.85, l: 4.1, mass: 1100, maxV: 42, acc: 15, grip: 7.5, name: 'Hot Rod', eng: 'v8', wr: 0.4, chrome: true, turn: 1.0, rg: 0.65, roll: 0.8, brk: 1.0, nitro: true },
   firetruck: { w: 2.4, l: 8.0, mass: 9000, maxV: 26, acc: 5, grip: 7.5, name: 'İtfaiye', eng: 'bus', cl: 0.26, cz: 0.32, ch: 1.05, tx: 0.97, tz: 0.92, wr: 0.5, box: true, fire: true, turn: 0.6, rg: 1, roll: 1.2, brk: 0.75 },
+  armytruck: { w: 2.4, l: 7.0, mass: 6000, maxV: 24, acc: 5, grip: 8, name: 'Askerî Kamyon', eng: 'diesel', cl: 0.26, cz: 0.32, ch: 1.0, tx: 0.97, tz: 0.9, wr: 0.55, box: true, turn: 0.65, rg: 1, roll: 1.2, brk: 0.8, armor: 0.5 },
   truck: { w: 2.2, l: 6.2, mass: 3500, maxV: 25, acc: 5.5, grip: 7.5, name: 'Kamyonet', eng: 'diesel', cl: 0.26, cz: 0.3, ch: 0.95, tx: 0.97, tz: 0.9, wr: 0.44, box: true, turn: 0.7, rg: 0.95, roll: 1.3, brk: 0.75 },
 };
 for (const id in VEHICLES) KINDS[id] = kindFromSpec(id); // veri odaklı kayıttan gelen araçlar
@@ -62,7 +63,7 @@ function liveryFor(kind, S) {
 export class Vehicle {
   constructor(game, o) {
     this.game = game; this.kind = o.kind || 'sedan'; const K = KINDS[this.kind]; this.K = K;
-    this.color = o.color || K.color || (this.kind === 'firetruck' ? '#b3191b' : this.kind === 'limo' ? (Math.random() < 0.6 ? '#141416' : '#e8e6e0') : CAR_COLORS[(Math.random() * CAR_COLORS.length) | 0]);
+    this.color = o.color || K.color || (this.kind === 'armytruck' ? '#4a5236' : this.kind === 'firetruck' ? '#b3191b' : this.kind === 'limo' ? (Math.random() < 0.6 ? '#141416' : '#e8e6e0') : CAR_COLORS[(Math.random() * CAR_COLORS.length) | 0]);
     this.hx = K.w / 2; this.hz = K.l / 2; this.mass = K.mass; this.inertia = K.mass * (K.w * K.w + K.l * K.l) / 12;
     this.x = o.x; this.z = o.z; this.a = o.a || 0; this.y = 0;
     this.vx = 0; this.vz = 0; this.w = 0; this.steer = 0;

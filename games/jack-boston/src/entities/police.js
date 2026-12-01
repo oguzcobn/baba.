@@ -1,8 +1,9 @@
 // Polis & aranma sistemi (GTA: Chinatown Wars tarzı): 1-5 yıldız, devriye, takip, barikat, polis arabası saf dışı bırakarak yıldız düşürme
-import { Ped } from './ped.js?v=37';
-import { Helicopter } from './aircraft.js?v=37';
-import { axes } from '../physics/collide.js?v=37';
-import { angDiff } from '../world/population.js?v=37';
+import { Ped } from './ped.js?v=38';
+import { Helicopter } from './aircraft.js?v=38';
+import { Tank } from './military.js?v=38';
+import { axes } from '../physics/collide.js?v=38';
+import { angDiff } from '../world/population.js?v=38';
 
 const CRIME = {
   assault: { stars: 1, needCop: true, radius: 35 },
@@ -59,8 +60,9 @@ export class Police {
       g.ui.toast('Barikat ileride!', 'warn'); return;
     }
     const link = n.links[(Math.random() * n.links.length) | 0]; const ln = pop.laneOf(n.id, link);
-    const car = g.addVehicle({ kind: 'police', x: n.x + ln.d.x * 12 + ln.rt.x * 3.5, z: n.z + ln.d.z * 12 + ln.rt.z * 3.5, a: Math.atan2(ln.d.x, ln.d.z), color: '#f2f2f2' });
-    const drv = new Ped(g, { x: car.x, z: car.z, role: 'police', weapon: this.stars >= 4 ? 'rifle' : this.stars >= 3 && Math.random() < 0.4 ? 'shotgun' : 'pistol' }); drv.vehicle = car; car.driver = drv; g.peds.push(drv);
+    const mil = this.stars >= 5 && this.units.filter(u => u.kind === 'armytruck').length < 2;
+    const car = g.addVehicle({ kind: mil ? 'armytruck' : 'police', x: n.x + ln.d.x * 12 + ln.rt.x * 3.5, z: n.z + ln.d.z * 12 + ln.rt.z * 3.5, a: Math.atan2(ln.d.x, ln.d.z), color: mil ? '#4a5236' : '#f2f2f2' });
+    const drv = new Ped(g, { x: car.x, z: car.z, role: 'police', weapon: mil || this.stars >= 4 ? 'rifle' : this.stars >= 3 && Math.random() < 0.4 ? 'shotgun' : 'pistol' }); drv.vehicle = car; car.driver = drv; g.peds.push(drv);
     car.siren = true; car.ai = { type: 'police', mode: 'chase', repath: 0, route: null, stuck: 0, rev: 0 };
     this.units.push(car);
   }
@@ -116,7 +118,7 @@ export class Police {
   updateHeli(dt) {
     const g = this.game;
     if (this.enabled && this.stars >= 4 && !this.heli && !g.interiorMode) {
-      const pp = g.playerPos(), a = Math.random() * Math.PI * 2; this.heli = new Helicopter(g, pp.x + Math.cos(a) * 140, pp.z + Math.sin(a) * 140); this.heliLeave = false;
+      const pp = g.playerPos(), a = Math.random() * Math.PI * 2; this.heli = new Helicopter(g, pp.x + Math.cos(a) * 140, pp.z + Math.sin(a) * 140, this.stars >= 5); this.heliLeave = false;
       g.ui.toast('🚁 Polis helikopteri havada! Işığından uzak dur.', 'warn'); g.ui.radio?.('Merkez, hava birimi bölgeye intikal ediyor.');
     }
     if (!this.heli) return;
@@ -125,6 +127,18 @@ export class Police {
       if (Math.hypot(H.x - g.camT.x, H.z - g.camT.z) > 200 || H.y > 90) { H.dispose(); this.heli = null; return; } }
     this.heli.update(dt, g.env.night);
   }
+  // 5 yıldız: kurgusal askerî tepki — sinematik duyuru, tek tank (oyuncudan 90-150 m uzak bir yol düğümünde), askerî kamyonlar
+  updateMilitary(dt) {
+    const g = this.game, pl = g.playerPos();
+    if (this.enabled && this.stars >= 5 && !this.tank && !g.interiorMode) {
+      const n = g.world.nodes.filter(n => { const d = Math.hypot(n.x - pl.x, n.z - pl.z); return d > 90 && d < 150 && !g.blockedAt(n.x, n.z, 2.5); }).sort(() => Math.random() - .5)[0];
+      if (n) { this.tank = new Tank(g, n.x, n.z); g.ui.banner('OLAĞANÜSTÜ HAL', '#c9a646', 'Ordu birlikleri bölgede — saklan ya da kaç'); g.ui.toast('🪖 Tank yaklaşıyor! Kırmızı halka = ateş uyarısı, hemen çık.', 'bad'); }
+    }
+    if (!this.tank) return;
+    if (this.stars < 5 || !this.enabled) { this.tankOff = (this.tankOff || 0) + dt; this.tank.ring.material.opacity = 0; if (this.tankOff > 8 || Math.hypot(this.tank.x - g.camT.x, this.tank.z - g.camT.z) > 70 || !this.enabled) { this.tank.dispose(); this.tank = null; this.tankOff = 0; } return; }
+    this.tankOff = 0;
+    this.tank.update(dt);
+  }
   // teslim ol: yaya ve 1-3 yıldızda — kısa tutuklama (cezalı ama kayıpsız)
   surrender() { if (this.stars > 0 && !this.game.playerCar && this.stars <= 3) { this.game.ui.toast('🙌 Teslim oldun.', ''); this.game.busted(); return true; } return false; }
   update(dt) {
@@ -132,7 +146,7 @@ export class Police {
     this.units = this.units.filter(u => g.vehicles.includes(u)); this.foot = this.foot.filter(f => g.peds.includes(f) && !f.dead);
     for (const u of this.units) if (u.ai && (u.ai.type === 'police' || u.ai.type === 'barricade')) this.updateUnit(u, dt);
     for (const f of this.foot) if (f.state === 'chase' || f.state === 'leave' || f.state === 'fight') this.updateFootCop(f, dt);
-    this.updateHeli(dt);
+    this.updateHeli(dt); this.updateMilitary(dt);
     if (!this.enabled) return;
     if (this.stars > 0) {
       const pl = g.playerPos();
