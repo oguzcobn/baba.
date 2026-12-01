@@ -1,7 +1,7 @@
 // Trafik ve yaya nüfusu + yapay zeka (şerit takibi, kaldırım yürüyüşü, kaçma, kavga)
-import { Vehicle, CAR_COLORS } from '../entities/vehicle.js?v=18';
-import { Ped } from '../entities/ped.js?v=18';
-import { axes } from '../physics/collide.js?v=18';
+import { Vehicle, CAR_COLORS } from '../entities/vehicle.js?v=19';
+import { Ped } from '../entities/ped.js?v=19';
+import { axes } from '../physics/collide.js?v=19';
 
 export const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 const LANE = 3.5;
@@ -146,9 +146,13 @@ export class Population {
       return;
     }
     if (p.state === 'flee') {
+      // herkes kendi yönüne kaçar: tehlikeden uzağa ama kişiye özel açıyla (sürü gibi değil), farklı hızlarda
       const f = p.fleeFrom || pl; let dx = p.x - f.x, dz = p.z - f.z; const d = Math.hypot(dx, dz) || 1;
-      p.move(dx / d, dz / d, 6.2, dt);
-      if (p.stateT > 7 + Math.random() * 3 && d > 30) { p.state = 'walk'; p.stateT = 0; this.reattach(p); }
+      if (p.fleeJit === undefined || p.stateT < 0.05) { p.fleeJit = (Math.random() - 0.5) * 2.2; p.fleeSp = 4.6 + Math.random() * 2.2; }
+      const c = Math.cos(p.fleeJit), sn = Math.sin(p.fleeJit), ux = dx / d, uz = dz / d; let mx = ux * c - uz * sn, mz = ux * sn + uz * c;
+      // çok uzaklaşınca ya da 6 sn sonra yavaşlar, sonra kaldırıma döner
+      const calm = d > 22 || p.stateT > 6; p.move(mx, mz, calm ? 2.2 : p.fleeSp, dt);
+      if ((p.stateT > 4 + Math.random() * 2 && d > 20) || p.stateT > 10) { p.state = 'walk'; p.stateT = 0; p.fleeJit = undefined; this.reattach(p); }
       return;
     }
     if (p.state === 'fight') return this.updateFighter(p, dt, p.target || pl);

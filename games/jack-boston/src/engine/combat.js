@@ -1,6 +1,6 @@
 // Dövüş & ateşli silahlar: yakın dövüş vuruşu, hitstop, raycast atış, bloom, kovan, ses yarıçapı
-import { rayCircle, rayObb, axes } from '../physics/collide.js?v=18';
-import { FLEE, ANGRY } from '../world/population.js?v=18';
+import { rayCircle, rayObb, axes } from '../physics/collide.js?v=19';
+import { FLEE, ANGRY } from '../world/population.js?v=19';
 
 export const WEAPONS = {
   fists: { name: 'Yumruk', icon: '✊', melee: true, dmg: 11 },
@@ -104,7 +104,9 @@ export class Combat {
     }
     // ses yarıçapı: siviller panikler
     const nr = W.noise || 60;
-    for (const p of g.peds) if (!p.vehicle && p.role === 'civ' && !p.dead && p.state !== 'fight' && Math.hypot(p.x - sh.x, p.z - sh.z) < nr) {
+    for (const p of g.peds) { if (p.vehicle || p.role !== 'civ' || p.dead || p.state === 'fight' || p.state === 'flee') continue; const dd = Math.hypot(p.x - sh.x, p.z - sh.z); if (dd > nr) continue;
+      // yakındakiler kaçar/çömelir; uzaktakilerin çoğu sadece dönüp bakar ve yoluna devam eder
+      if (dd > nr * 0.45 && Math.random() < 0.65) { p.state = 'talk'; p.stateT = 2.5; continue; }
       if (Math.random() < 0.3) { p.state = 'cower'; p.stateT = 0; } else { p.state = 'flee'; p.stateT = 0; p.fleeFrom = { x: sh.x, z: sh.z }; }
       if (Math.random() < 0.15) p.say(FLEE[(Math.random() * FLEE.length) | 0], 1.5);
     }
