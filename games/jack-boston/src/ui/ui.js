@@ -1,5 +1,6 @@
 // Arayüz: HUD, minimap, konuşma balonları, bildirimler, Ken Burns sinematik diyaloglar, menüler
 import * as THREE from 'three';
+import { t } from '../i18n.js?v=32';
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
@@ -225,8 +226,8 @@ export class UI {
   }
   pause() {
     const G = this.game; if (this.cineActive) return; G.paused = true; const m = $('#pausebox'); m.classList.add('show');
-    const opts = [['auto', 'Otomatik'], ['high', 'Yüksek'], ['medium', 'Orta'], ['low', 'Düşük'], ['verylow', 'Çok Düşük']];
-    m.innerHTML = `<h2>DURAKLATILDI</h2>${G.progress ? `<div class="qlab" style="text-align:center;color:#ffd36a;font:700 14px Trebuchet MS;letter-spacing:2px;margin-bottom:6px">%${G.progress.percent().toFixed(1).replace('.', ',')} TAMAMLANDI · 🏅 ${Object.keys(G.story.ach || {}).length} başarım</div>` : ''}<button id="resume">Devam</button>${G.mission?.active ? '<button id="mRestart">Görevi yeniden başlat</button>' : ''}<div class="qrow"><div class="qlab">GRAFİK ${G.qualityPref === 'auto' ? '· şu an: ' + ({ high: 'Yüksek', medium: 'Orta', low: 'Düşük', verylow: 'Çok Düşük' })[G.quality] : ''}${G.fps ? ' · ' + Math.round(G.fps) + ' FPS' : ''}</div>${opts.map(([k, n]) => `<button class="q ${G.qualityPref === k ? 'on' : ''}" data-q="${k}">${n}</button>`).join('')}<div class="qgpu">Ekran kartı: ${(G.gpuName || '?').replace(/</g, '')}${G.softGPU ? '<br><b style="color:#ff8a7a">Donanım hızlandırma kapalı — tarayıcı ayarlarından açın</b>' : ''}</div></div><button id="ctrls">Kontroller</button><button id="tomenu">Ana Menü</button>`;
+    const opts = [['auto', t('qAuto')], ['high', t('qHigh')], ['medium', t('qMed')], ['low', t('qLow')], ['verylow', t('qVLow')]];
+    m.innerHTML = `<h2>${t('paused')}</h2>${G.progress ? `<div class="qlab" style="text-align:center;color:#ffd36a;font:700 14px Trebuchet MS;letter-spacing:2px;margin-bottom:6px">%${G.progress.percent().toFixed(1).replace('.', ',')} ${t('completed')} · 🏅 ${Object.keys(G.story.ach || {}).length} ${t('achievements')}</div>` : ''}<button id="resume">${t('resume')}</button>${G.mission?.active ? `<button id="mRestart">${t('restartMission')}</button>` : ''}<div class="qrow"><div class="qlab">GRAFİK ${G.qualityPref === 'auto' ? '· şu an: ' + ({ high: 'Yüksek', medium: 'Orta', low: 'Düşük', verylow: 'Çok Düşük' })[G.quality] : ''}${G.fps ? ' · ' + Math.round(G.fps) + ' FPS' : ''}</div>${opts.map(([k, n]) => `<button class="q ${G.qualityPref === k ? 'on' : ''}" data-q="${k}">${n}</button>`).join('')}<div class="qgpu">Ekran kartı: ${(G.gpuName || '?').replace(/</g, '')}${G.softGPU ? '<br><b style="color:#ff8a7a">Donanım hızlandırma kapalı — tarayıcı ayarlarından açın</b>' : ''}</div></div><button id="ctrls">Kontroller</button><button id="tomenu">Ana Menü</button>`;
     m.querySelectorAll('button.q').forEach(b => b.onclick = () => { G.setQualityPref(b.dataset.q); m.querySelectorAll('button.q').forEach(x => x.classList.toggle('on', x === b)); });
     $('#resume').onclick = () => { m.classList.remove('show'); G.paused = false; G.clock.getDelta(); };
     const mr = $('#mRestart'); if (mr) mr.onclick = () => { m.classList.remove('show'); G.paused = false; G.clock.getDelta(); G.mission.restart(); };

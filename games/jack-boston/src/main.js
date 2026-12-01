@@ -1,23 +1,24 @@
 // Giriş noktası: menü, kayıt, mod seçimi
-import { chapter6, chapter7, chapter8, chapter9, chapter10 } from './missions/trabzon_story.js?v=31';
-import { Game } from './game.js?v=31';
-import { UI } from './ui/ui.js?v=31';
-import { MissionRunner } from './missions/runner.js?v=31';
-import { chapter1 } from './missions/chapter1.js?v=31';
-import { chapter2 } from './missions/chapter2.js?v=31';
-import { chapter3 } from './missions/chapter3.js?v=31';
-import { chapter4 } from './missions/chapter4.js?v=31';
-import { chapter5 } from './missions/chapter5.js?v=31';
-import { HomeSystem } from './systems/home.js?v=31';
-import { Jobs } from './systems/jobs.js?v=31';
-import { TouchControls } from './ui/touch.js?v=31';
-import { SideQuests } from './systems/sidequests.js?v=31';
-import { TrabzonSys } from './systems/trabzon.js?v=31';
-import { Phone } from './systems/phone.js?v=31';
-import { Events } from './systems/events.js?v=31';
-import { Trade } from './systems/trade.js?v=31';
-import { Progress } from './systems/progress.js?v=31';
-import { KINDS } from './entities/vehicle.js?v=31';
+import { chapter6, chapter7, chapter8, chapter9, chapter10 } from './missions/trabzon_story.js?v=32';
+import { Game } from './game.js?v=32';
+import { t, LANG, LANGS, setLang } from './i18n.js?v=32';
+import { UI } from './ui/ui.js?v=32';
+import { MissionRunner } from './missions/runner.js?v=32';
+import { chapter1 } from './missions/chapter1.js?v=32';
+import { chapter2 } from './missions/chapter2.js?v=32';
+import { chapter3 } from './missions/chapter3.js?v=32';
+import { chapter4 } from './missions/chapter4.js?v=32';
+import { chapter5 } from './missions/chapter5.js?v=32';
+import { HomeSystem } from './systems/home.js?v=32';
+import { Jobs } from './systems/jobs.js?v=32';
+import { TouchControls } from './ui/touch.js?v=32';
+import { SideQuests } from './systems/sidequests.js?v=32';
+import { TrabzonSys } from './systems/trabzon.js?v=32';
+import { Phone } from './systems/phone.js?v=32';
+import { Events } from './systems/events.js?v=32';
+import { Trade } from './systems/trade.js?v=32';
+import { Progress } from './systems/progress.js?v=32';
+import { KINDS } from './entities/vehicle.js?v=32';
 const CHAPTERS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4, 5: chapter5, 6: chapter6, 7: chapter7, 8: chapter8, 9: chapter9, 10: chapter10 };
 
 const $ = (s) => document.querySelector(s);
@@ -48,7 +49,7 @@ function readKey(k) { try { const d = JSON.parse(localStorage.getItem(k)); retur
 function loadSave() {
   const main = readKey(SAVE_KEY); if (main) return main;
   const bak = readKey(BAK_KEY); // ana kayıt bozuk/eksikse son geçerli yedekten dön (asla sessizce silme)
-  if (bak && localStorage.getItem(SAVE_KEY)) { try { localStorage.setItem(SAVE_KEY + '_corrupt', localStorage.getItem(SAVE_KEY)); } catch { } setTimeout(() => ui.toast('Kayıt bozuktu — son yedekten kurtarıldı.', 'warn'), 1500); }
+  if (bak && localStorage.getItem(SAVE_KEY)) { try { localStorage.setItem(SAVE_KEY + '_corrupt', localStorage.getItem(SAVE_KEY)); } catch { } setTimeout(() => ui.toast(t('saveRecovered'), 'warn'), 1500); }
   return bak;
 }
 game.story = { chapter: 1, choices: { oakridgeNightRace: null, tommyRevenge: null, vinceFate: null }, peaceRep: 50, streetRep: 10 };
@@ -59,10 +60,10 @@ game.save = (o) => {
     player: { name: 'Jack', age: AGE[o.chapter ?? (game.story.queuedChapter || game.story.chapter)] || 16, mag: game.mag, money: game.money, hp: 100, peaceRep: game.story.peaceRep, streetRep: game.story.streetRep, wantedStars: 0, hasSimenaPhoto: !!game.story.hasSimenaPhoto, simenaPhotoInBox: false, weapons: Object.keys(game.owned), ammo: game.ammo, owned: game.owned }, world: game.worldName, properties: game.home.dump(), side: game.side.dump(), tz: game.tz.dump(), memories: game.story.memories || [],
   };
   try { const prev = localStorage.getItem(SAVE_KEY); if (prev && readKey(SAVE_KEY)) localStorage.setItem(BAK_KEY, prev); localStorage.setItem(SAVE_KEY, JSON.stringify(data)); game._saveErr = 0; }
-  catch (e) { if (!game._saveErr) ui.toast('⚠ Oyun kaydedilemedi (tarayıcı depolaması dolu veya kapalı). İlerleme kaybolabilir.', 'bad'); game._saveErr = 1; console.error('save failed', e); }
+  catch (e) { if (!game._saveErr) ui.toast(t('saveFail'), 'bad'); game._saveErr = 1; console.error('save failed', e); }
 };
-game.exportSave = () => { const raw = localStorage.getItem(SAVE_KEY); if (!raw) { ui.toast('Dışa aktarılacak kayıt yok.'); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([raw], { type: 'application/json' })); a.download = `jack_kayit_${new Date().toISOString().slice(0, 10)}.json`; a.click(); };
-game.importSave = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = async () => { try { const d = migrate(JSON.parse(await i.files[0].text())); if (!validSave(d)) throw 0; const prev = localStorage.getItem(SAVE_KEY); if (prev) localStorage.setItem(BAK_KEY, prev); localStorage.setItem(SAVE_KEY, JSON.stringify(d)); location.reload(); } catch { ui.toast('Geçersiz kayıt dosyası.', 'bad'); } }; i.click(); };
+game.exportSave = () => { const raw = localStorage.getItem(SAVE_KEY); if (!raw) { ui.toast(t('noExport')); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([raw], { type: 'application/json' })); a.download = `jack_kayit_${new Date().toISOString().slice(0, 10)}.json`; a.click(); };
+game.importSave = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = async () => { try { const d = migrate(JSON.parse(await i.files[0].text())); if (!validSave(d)) throw 0; const prev = localStorage.getItem(SAVE_KEY); if (prev) localStorage.setItem(BAK_KEY, prev); localStorage.setItem(SAVE_KEY, JSON.stringify(d)); location.reload(); } catch { ui.toast(t('badImport'), 'bad'); } }; i.click(); };
 
 // dokunmatik (yatay, CTW düzeni)
 const IS_TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -73,13 +74,13 @@ const menu = $('#menu'); menu.style.backgroundImage = 'url(assets/scenes/ch1_03_
 $('#loading').style.display = 'none'; menu.style.display = 'flex';
 const save = loadSave();
 { // menüde yuva seçici: her yuvanın özeti görünür, tıklayınca o yuvaya geçer
-  const sum = (n) => { try { const d = JSON.parse(localStorage.getItem(slotKey(n))); return d?.story ? `Bölüm ${d.story.act}${d.savedAt ? ' · ' + new Date(d.savedAt).toLocaleDateString('tr-TR') : ''}` : 'Boş'; } catch { return 'Bozuk'; } };
+  const sum = (n) => { try { const d = JSON.parse(localStorage.getItem(slotKey(n))); return d?.story ? `${t('chapter', { n: d.story.act })}${d.savedAt ? ' · ' + new Date(d.savedAt).toLocaleDateString('tr-TR') : ''}` : t('empty'); } catch { return t('corrupt'); } };
   const row = document.createElement('div'); row.className = 'slotrow';
-  row.innerHTML = [1, 2, 3].map(n => `<button class="slot${n === SLOT ? ' on' : ''}" data-n="${n}">Yuva ${n}<small>${sum(n)}</small></button>`).join('');
+  row.innerHTML = [1, 2, 3].map(n => `<button class="slot${n === SLOT ? ' on' : ''}" data-n="${n}">${t('slot', { n })}<small>${sum(n)}</small></button>`).join('');
   row.querySelectorAll('button').forEach(b => b.onclick = () => { if (+b.dataset.n === SLOT) return; try { localStorage.setItem('jack_slot', b.dataset.n); } catch { } location.reload(); });
   $('#btnStory').before(row);
 }
-if (save?.story && (save.story.act > 1 || save.story.missionIndex > 0 || save.story.queued || save.memories?.length)) { const b = $('#btnContinue'); b.style.display = 'block'; b.textContent = save.story.queued ? `DEVAM ET — Serbest zaman (sırada Bölüm ${save.story.act})` : CHAPTERS[save.story.act] ? `DEVAM ET — Bölüm ${save.story.act}, Görev ${save.story.missionIndex + 1}` : 'DEVAM ET — Serbest Dolaşım'; }
+if (save?.story && (save.story.act > 1 || save.story.missionIndex > 0 || save.story.queued || save.memories?.length)) { const b = $('#btnContinue'); b.style.display = 'block'; b.textContent = save.story.queued ? t('contFree', { n: save.story.act }) : CHAPTERS[save.story.act] ? t('contCh', { n: save.story.act, m: save.story.missionIndex + 1 }) : t('contRoam'); }
 const DEV = /[?&]dev/.test(location.search); if (!DEV) { $('#btnFree').style.display = 'none'; }
 const bc2 = document.createElement('button'); bc2.className = 'ghost'; bc2.textContent = 'BÖLÜM 2 — SİMENA'; $('#btnStory').after(bc2); bc2.onclick = () => startStory(2, 0);
 const bc4 = document.createElement('button'); bc4.className = 'ghost'; bc4.textContent = 'BÖLÜM 4 — AMERİKA TURU';
@@ -139,8 +140,8 @@ function startFree() {
   ui.toast('Saat akıyor — gece yağmur için bekle ya da Y tuşuna bas. (R: şarjör değiştir)', '');
   addEventListener('keydown', (e) => { if (game.interiorMode) return; if (e.key.toLowerCase() === 'y') { game.setRain(game.rainTarget > 0 ? 0 : 0.8); ui.toast(game.rainTarget ? '🌧 Yağmur başladı' : '☀ Yağmur dindi'); } if (e.key.toLowerCase() === 't') { game.setTime(game.time + 3); } });
 }
-$('#btnStory').textContent = 'YENİ OYUN'; $('#btnCtl').textContent = 'AYARLAR';
-$('#btnStory').onclick = () => { if (save?.story && (save.story.act > 1 || save.story.missionIndex > 0) && !confirm('Yeni oyun başlatılsın mı? Mevcut kaydın silinecek.')) return; try { const prev = localStorage.getItem(SAVE_KEY); if (prev) localStorage.setItem(BAK_KEY, prev); localStorage.removeItem(SAVE_KEY); } catch (e) { } game.story.garage = []; game.story.queuedChapter = null; startStory(1, 0); };
+$('#btnStory').textContent = t('newGame'); $('#btnCtl').textContent = t('settings'); $('#menu h1 span').textContent = t('subtitle'); $('#menu .tag').textContent = t('tag'); $('#menu .foot').textContent = 'v3.2 · Three.js'; document.documentElement.lang = LANG;
+$('#btnStory').onclick = () => { if (save?.story && (save.story.act > 1 || save.story.missionIndex > 0) && !confirm(t('confirmNew'))) return; try { const prev = localStorage.getItem(SAVE_KEY); if (prev) localStorage.setItem(BAK_KEY, prev); localStorage.removeItem(SAVE_KEY); } catch (e) { } game.story.garage = []; game.story.queuedChapter = null; startStory(1, 0); };
 function restoreSave() { if (!save) return; if (save.properties) game.home.load(save.properties); if (save.side) { game.side.load(save.side); game.side.onWorld(); } if (save.memories) game.story.memories = save.memories; if (save.tz) game.tz.load(save.tz); if (save.player?.mag) Object.assign(game.mag, save.player.mag); if (save.story?.choices) Object.assign(game.story.choices, save.story.choices); if (save.player) { game.money = save.player.money ?? game.money; Object.assign(game.owned, save.player.owned || {}); Object.assign(game.ammo, save.player.ammo || {}); game.story.peaceRep = save.player.peaceRep ?? 50; game.story.streetRep = save.player.streetRep ?? 10; game.story.hasSimenaPhoto = !!save.player.hasSimenaPhoto; } if (save.story?.extra) Object.assign(game.story, save.story.extra); }
 function continueGame() {
   const s = save.story; restoreSave();
@@ -150,12 +151,14 @@ function continueGame() {
 }
 $('#btnFree').onclick = startFree;
 $('#btnContinue').onclick = continueGame;
-$('#btnCtl').onclick = () => { const m = $('#pausebox'); m.classList.add('show'); const draw = () => { const opts = [['auto', 'Otomatik'], ['high', 'Yüksek'], ['medium', 'Orta'], ['low', 'Düşük'], ['verylow', 'Çok Düşük']];
-  m.innerHTML = `<h2>AYARLAR</h2><div class="qrow"><div class="qlab">GRAFİK KALİTESİ</div>${opts.map(([k, n]) => `<button class="q ${game.qualityPref === k ? 'on' : ''}" data-q="${k}">${n}</button>`).join('')}<div class="qgpu">Ekran kartı: ${(game.gpuName || '?').replace(/</g, '')}</div></div>
-  <div class="qrow"><div class="qlab">SES</div><button class="q ${game.audio.musicOn ? 'on' : ''}" id="sMusic">Radyo/Müzik: ${game.audio.musicOn ? 'Açık' : 'Kapalı'}</button><button class="q" id="sVolD">Ses −</button><button class="q" id="sVolU">Ses +</button><div class="qgpu">Ses seviyesi: ${Math.round((game.audio.userVol ?? 1) * 100)}%</div></div>
-  <div class="qrow"><div class="qlab">KAYIT</div><button class="q" id="sExp">Kaydı dışa aktar</button><button class="q" id="sImp">Kayıt içe aktar</button></div>
-  <button id="ctrls2">Kontroller</button><button id="back2">Geri</button>`;
+$('#btnCtl').onclick = () => { const m = $('#pausebox'); m.classList.add('show'); const draw = () => { const opts = [['auto', t('qAuto')], ['high', t('qHigh')], ['medium', t('qMed')], ['low', t('qLow')], ['verylow', t('qVLow')]];
+  m.innerHTML = `<h2>${t('settings')}</h2><div class="qrow"><div class="qlab">${t('gfx')}</div>${opts.map(([k, n]) => `<button class="q ${game.qualityPref === k ? 'on' : ''}" data-q="${k}">${n}</button>`).join('')}<div class="qgpu">${t('gpu')}: ${(game.gpuName || '?').replace(/</g, '')}</div></div>
+  <div class="qrow"><div class="qlab">${t('sound')}</div><button class="q ${game.audio.musicOn ? 'on' : ''}" id="sMusic">${t('music')}: ${game.audio.musicOn ? t('on') : t('off')}</button><button class="q" id="sVolD">${t('volDown')}</button><button class="q" id="sVolU">${t('volUp')}</button><div class="qgpu">${t('volume')}: ${Math.round((game.audio.userVol ?? 1) * 100)}%</div></div>
+  <div class="qrow"><div class="qlab">${t('save')}</div><button class="q" id="sExp">${t('exportSave')}</button><button class="q" id="sImp">${t('importSave')}</button></div>
+  <div class="qrow"><div class="qlab">${t('language')}</div>${LANGS.map(([k, n]) => `<button class="q ${LANG === k ? 'on' : ''}" data-lang="${k}">${n}</button>`).join('')}</div>
+  <button id="ctrls2">${t('controls')}</button><button id="back2">${t('back')}</button>`;
   m.querySelectorAll('button.q[data-q]').forEach(b => b.onclick = () => { game.setQualityPref(b.dataset.q); draw(); });
+  m.querySelectorAll('button[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
   m.querySelector('#sExp').onclick = () => game.exportSave(); m.querySelector('#sImp').onclick = () => game.importSave();
   m.querySelector('#sMusic').onclick = () => { game.audio.musicOn = !game.audio.musicOn; draw(); };
   const vol = (d) => { game.audio.userVol = Math.max(0, Math.min(1.5, (game.audio.userVol ?? 1) + d)); try { localStorage.setItem('jack_vol', game.audio.userVol); } catch (e) { } if (game.audio.master) game.audio.master.gain.value = 0.7 * game.audio.userVol; draw(); };
