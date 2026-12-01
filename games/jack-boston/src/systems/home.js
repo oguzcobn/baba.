@@ -1,7 +1,7 @@
 // EV DİZAYNI: emlak satın alma, iç mekân sahnesi, B tuşlu 0.5m ızgara editörü (R döndür, çakışma matrisi, kapı önü kapalı, 3 katman)
 import * as THREE from 'three';
-import * as T from '../engine/textures.js?v=44';
-import { Ped } from '../entities/ped.js?v=44';
+import * as T from '../engine/textures.js?v=45';
+import { Ped } from '../entities/ped.js?v=45';
 
 export const PROPS = {
   boston_dorm: { name: 'Harlow Hall — Yurt Odası', price: 0, w: 4, d: 5, loc: 'dorm', track: 'rainy_jazz' },
@@ -32,6 +32,23 @@ export const CATALOG = {
 };
 const lm = (c) => new THREE.MeshLambertMaterial({ color: c });
 function box(g, w, h, d, x, y, z, mat) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y + h / 2, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; }
+// Anı Rafı: oyuncunun GERÇEK anılarından nesneler (emojiye göre prosedürel küçük obje) — ev, yaşanmış hayatı anlatsın
+let MEMS = [];
+function memObject(t) {
+  const G = new THREE.Group(), L = (c) => new THREE.MeshLambertMaterial({ color: c }), B = (w, h, d, c, x = 0, y = 0, z = 0, r = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), L(c)); m.position.set(x, y + h / 2, z); m.rotation.y = r; m.castShadow = true; G.add(m); return m; };
+  const e = [...t][0];
+  if (e === '📸' || e === '🖼') { B(0.2, 0.26, 0.025, 0xf6f1e4, 0, 0, 0, 0.15).rotation.x = -0.15; B(0.16, 0.16, 0.03, 0x5a7a9a, 0, 0.07, 0.003, 0.15); }
+  else if (e === '🏆' || e === '🥇') { B(0.12, 0.05, 0.12, 0x3a2a1a); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.03, 0.14, 10), new THREE.MeshPhongMaterial({ color: 0xd4af37, shininess: 90 })); c.position.y = 0.13; G.add(c); }
+  else if (e === '🏁' || e === '🎟' || e === '🎫') { B(0.18, 0.01, 0.1, e === '🏁' ? 0xffffff : 0xd9b34a, 0, 0, 0, 0.4); }
+  else if (e === '🧣') { const m = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.03, 6, 12), L(0x9a2a3a)); m.rotation.x = Math.PI / 2; m.position.y = 0.03; G.add(m); }
+  else if (e === '🚗' || e === '🏎') { B(0.18, 0.05, 0.08, 0x8e2f2f, 0, 0.02); B(0.1, 0.04, 0.07, 0x222831, -0.01, 0.07); }
+  else if (e === '🐟') { const m = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), L(0x7d8fa0)); m.scale.set(1.8, 0.5, 0.6); m.position.y = 0.04; G.add(m); }
+  else if (e === '☕' || e === '🍵') { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.028, 0.08, 10), new THREE.MeshPhongMaterial({ color: 0xa33b1a, transparent: true, opacity: 0.8 })); m.position.y = 0.04; G.add(m); B(0.09, 0.008, 0.09, 0xeeeeee); }
+  else if (e === '⚽' || e === '🏈' || e === '🏀') { const m = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), L(e === '🏀' ? 0xd2691e : 0xffffff)); m.position.y = 0.06; G.add(m); }
+  else if (e === '💌' || e === '✉' || e === '📜') { B(0.16, 0.01, 0.11, 0xf2e6c8, 0, 0, 0, -0.3); }
+  else { B(0.12, 0.09, 0.09, 0x6b4a2a); B(0.13, 0.02, 0.1, 0x4a321c, 0, 0.09); } // anı kutucuğu
+  return G;
+}
 function makeFurniture(id) {
   const g = new THREE.Group(); const C = CATALOG[id]; const W = C.w * G, D = C.d * G; const wood = lm(0x8a5a3a), dark = lm(0x3a2a20);
   switch (id) {
@@ -44,7 +61,10 @@ function makeFurniture(id) {
     case 'wardrobe': box(g, W, 2.0, D, 0, 0, 0, lm(0x6a4a32)); box(g, 0.04, 1.8, 0.02, 0, 0.1, D / 2, dark); break;
     case 'plant': box(g, 0.35, 0.35, 0.35, 0, 0, 0, lm(0xb8643a)); { const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.4, 1), lm(0x4f8a3a)); f.position.y = 0.8; f.castShadow = true; g.add(f); } break;
     case 'lamp': box(g, 0.05, 1.5, 0.05, 0, 0, 0, dark); { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 0.3, 12), new THREE.MeshLambertMaterial({ color: 0xf2e3bd, emissive: 0xffd28a, emissiveIntensity: 0.8 })); s.position.y = 1.55; g.add(s); } break;
-    case 'memshelf': box(g, W, 1.2, D, 0, 0, 0, wood); box(g, 0.25, 0.18, 0.2, -0.45, 1.2, 0, lm(0x7a5a3a)); { const pf = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.25, 0.02), new THREE.MeshLambertMaterial({ color: 0xf8f4ea })); pf.position.set(0.05, 1.33, 0); g.add(pf); } box(g, 0.12, 0.25, 0.12, 0.45, 1.2, 0, lm(0xd9a03a)); break;
+    case 'memshelf': { box(g, W, 1.2, D, 0, 0, 0, wood); box(g, W, 0.05, D * 0.7, 0, 1.85, -D * 0.15, wood); box(g, 0.05, 0.65, D * 0.7, -W / 2 + 0.03, 1.2, -D * 0.15, wood); box(g, 0.05, 0.65, D * 0.7, W / 2 - 0.03, 1.2, -D * 0.15, wood);
+      const list = MEMS.slice(-12); if (!list.length) { box(g, 0.12, 0.09, 0.09, 0, 1.2, 0, lm(0x6b4a2a)); }
+      list.forEach((t, i) => { const o = memObject(t), row = i < 6 ? 0 : 1, col = i % 6; o.position.set(-W / 2 + 0.3 + col * ((W - 0.6) / 5), row ? 1.9 : 1.2, row ? -D * 0.15 : 0.02); o.rotation.y = (i * 0.7) % 0.5 - 0.25; g.add(o); });
+      break; }
     case 'turntable': box(g, 0.9, 0.12, 0.45, 0, 0, 0, lm(0x2a2a2a)); { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.02, 20), lm(0x111111)); d.position.set(-0.15, 0.13, 0); g.add(d); g.userData.disc = d; } break;
     case 'tablelamp': box(g, 0.12, 0.3, 0.12, 0, 0, 0, dark); { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.16, 0.18, 10), new THREE.MeshLambertMaterial({ color: 0xf2e3bd, emissive: 0xffd28a, emissiveIntensity: 0.8 })); s.position.y = 0.38; g.add(s); } break;
     case 'vase': box(g, 0.14, 0.25, 0.14, 0, 0, 0, lm(0x3d6a8a)); { const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.14, 0), lm(0xe89ab0)); f.position.y = 0.36; g.add(f); } break;
@@ -68,8 +88,8 @@ export class HomeSystem {
     addEventListener('resize', () => { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); });
     addEventListener('keydown', (e) => this.key(e)); game.renderer.domElement.addEventListener('mousedown', (e) => { if (this.active && this.design && e.button === 0) this.click(); });
   }
-  load(d) { if (!d) return; this.owned = { boston_dorm: true, ...(d.owned || {}) }; this.furniture = d.furniture || {}; }
-  dump() { return { owned: this.owned, furniture: this.furniture }; }
+  load(d) { if (!d) return; this.owned = { boston_dorm: true, ...(d.owned || {}) }; this.furniture = d.furniture || {}; this.autoShelf = d.autoShelf || {}; }
+  dump() { return { owned: this.owned, furniture: this.furniture, autoShelf: this.autoShelf || {} }; }
   // dış dünya etkileşim noktaları
   register() {
     const g = this.game;
@@ -130,7 +150,11 @@ export class HomeSystem {
   rebuildItems() { this.items.clear(); for (const f of this.furniture[this.active] || []) this.items.add(this.placeMesh(f)); }
   enter(id) {
     const g = this.game; if (g.playerCar) g.exitVehicle();
-    this.active = id; this.furniture[id] = this.furniture[id] || []; this.buildRoom(id); this.rebuildItems();
+    MEMS = g.story.memories || []; this.active = id; this.furniture[id] = this.furniture[id] || []; this.buildRoom(id);
+    // anı varsa ve evde raf yoksa: ilk boş duvar dibine bir Anı Rafı koy (bir kez) — ev hayat hikâyesini kendiliğinden anlatsın
+    if (MEMS.length && !this.furniture[id].some(f => f.id === 'memshelf') && !(this.autoShelf ||= {})[id]) { this.autoShelf[id] = 1; const NX = Math.round(this.W / G);
+      for (let gx = 0; gx < NX; gx++) { const f = { id: 'memshelf', gx, gz: 0, rot: 0 }; if (this.valid(f)) { this.furniture[id].push(f); g.ui.toast('📦 Anı rafın hazır — hayatın burada.', 'good'); break; } } }
+    this.rebuildItems();
     if (!this.jack) { this.jack = new Ped({ scene: this.scene }, { isPlayer: false, look: g.player.look }); this.jack.root.scale.setScalar(1); }
     this.jack.x = this.W / 2 - 1; this.jack.z = this.D / 2 - 0.7; this.jack.a = Math.PI;
     g.interiorMode = this; g.cutscene = false; g.audio.style = PROPS[id].track; g.audio.setEngine(false, 0, 0); g.audio.setSkid(0);
