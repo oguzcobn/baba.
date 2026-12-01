@@ -84,7 +84,7 @@ export const chapter3 = {
           ['Vince', 'Düşün. Ama çok düşünme. Fırsatlar bu barın kapısı gibidir: açılır, kapanır.'],
         ] });
         const c = await G.ui.choice('Vince\'in teklifi: gece kuryeliği. Ne yapacaksın?', ['Kabul et — Vince için çalış (yüksek kazanç, polis riski)', 'Reddet — temiz kal, Leo\'nun dayısının taksisinde gece çalış']);
-        G.story.choices.bostonPath = c === 0 ? 'vince' : 'clean';
+        G.decide('bostonPath', c === 0 ? 'vince' : 'clean');
         if (c === 0) { G.story.streetRep += 10; await G.ui.subtitle('Vince', 'Akıllı çocuk. Yarın gece limandaki depoma gel. Ve kendini koru — al bunu.', 3); G.owned.pistol = true; G.ammo.pistol9mm += 24; G.money += 300; G.ui.toast('🔫 9mm Tabanca + 24 mermi + $300 avans (3 ile seç)', 'warn'); }
         else { G.story.peaceRep += 10; await G.ui.subtitle('Vince', '(soğuk) Nasıl istersen. Boston\'da temiz kalmak pahalıdır, Oakridge\'li.', 3); await G.ui.subtitle('Leo', 'Dayımın taksisi limanın orada duruyor. Gece vardiyası senin.', 2.6); }
         G.ui.toast('Silahlar artık açık: <b>Rusty\'s Pawn & Guns</b> (arka mahalleler) — C ile siper.', 'good');

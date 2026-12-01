@@ -1,7 +1,7 @@
 // EV DİZAYNI: emlak satın alma, iç mekân sahnesi, B tuşlu 0.5m ızgara editörü (R döndür, çakışma matrisi, kapı önü kapalı, 3 katman)
 import * as THREE from 'three';
-import * as T from '../engine/textures.js?v=34';
-import { Ped } from '../entities/ped.js?v=34';
+import * as T from '../engine/textures.js?v=35';
+import { Ped } from '../entities/ped.js?v=35';
 
 export const PROPS = {
   boston_dorm: { name: 'Harlow Hall — Yurt Odası', price: 0, w: 4, d: 5, loc: 'dorm', track: 'rainy_jazz' },

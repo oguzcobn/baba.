@@ -1,6 +1,6 @@
 // BÖLÜM 4: ÖZGÜRLÜK, DEPLASMANLAR VE AMERİKA TURU
 import * as THREE from 'three';
-import { angDiff } from '../world/population.js?v=34';
+import { angDiff } from '../world/population.js?v=35';
 // Not: paketteki ch4_*/ch5_* görselleri hatalı (eski sahnelerin kopyası) — doğruları gelene kadar görselsiz sinematik
 export const PLACEHOLDER = new Set();
 const IMG = (f) => PLACEHOLDER.has(f) ? null : `assets/scenes/${f}?v=26`;
@@ -148,7 +148,7 @@ export const chapter4 = {
           ['Anlatıcı', 'Uzakta sirenler. Yağmur, tabancanın namlusundan damlıyor. Leo nefes nefese arkada duruyor.'],
         ] });
         const c = await G.ui.choice('Vince\'in kaderi:', ['İnfaz et — bu iş burada bitsin', 'Polise bırak ve kaç — artık bu dünyadan çıkıyorsun']);
-        G.story.choices.vinceFate = c === 0 ? 'executed' : 'police';
+        G.decide('vinceFate', c === 0 ? 'executed' : 'police');
         if (c === 0) { G.combat.fire(G.player, vd.x - G.player.x, vd.z - G.player.z); vd.invuln = false; G.combat.damagePed(vd, null, 300, 0, 1, 'bullet'); G.story.streetRep += 20; await G.ui.fade(2.6, 'Silah sesi limanda yankılandı.<br><small>Jack o gece Polaroid\'e bakamadı.</small>'); }
         else { G.story.peaceRep += 20; vd.state = 'idle'; await G.ui.subtitle('Jack', 'Polis seni bulsun Vince. Ben buradan çıkıyorum.', 2.6); G.police.enabled = true; G.police.stars = 0; G.police.crime('shooting', G.player.x, G.player.z); G.police.stars = 2; G.ui.setObjective('Polis geliyor — <b>kaç!</b> Aranma seviyesini düşür (polis arabalarını kaza yaptır)'); await R.waitUntil(() => G.police.stars === 0); }
         G.ui.setObjective(''); G.police.clear(); await G.ui.subtitle('Leo', 'Bitti mi Jack? Gerçekten bitti mi?', 2.4); await G.ui.subtitle('Jack', 'Bitti. Yeraltıyla bütün bağlar koptu.', 2.6);

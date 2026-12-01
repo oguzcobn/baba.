@@ -95,8 +95,8 @@ export const chapter6 = {
         G.audio.ezan();
         await G.ui.lines([['Hasan Amca', 'Ezan okunayi. Ben içeri gireyrum uşağum. Sen ne yapacaksun?']]);
         const c = await G.ui.choice('Hasan Amca seni namaza davet ediyor.', ['Onunla birlikte abdest al ve namaza gir', 'Avlunun çay ocağında onu bekle']);
-        if (c === 0) { ha.ai = stand(ha); R.despawn(ha); await G.tz.pray(m); G.story.choices.tzFriday = 'pray'; }
-        else { G.player.pose = null; await G.ui.fade(2.4, 'Jack avlu kenarındaki çay ocağına oturdu.<br><small>Cemaatin sessizliği, güvercin kanatları, uzaktan deniz…</small>'); G.story.choices.tzFriday = 'wait'; G.player.hp = 100; R.despawn(ha); }
+        if (c === 0) { ha.ai = stand(ha); R.despawn(ha); await G.tz.pray(m); G.decide('tzFriday', 'pray'); }
+        else { G.player.pose = null; await G.ui.fade(2.4, 'Jack avlu kenarındaki çay ocağına oturdu.<br><small>Cemaatin sessizliği, güvercin kanatları, uzaktan deniz…</small>'); G.decide('tzFriday', 'wait'); G.player.hp = 100; R.despawn(ha); }
         await G.ui.cinematic({ image: IMG('ch6_03_first_friday.jpg'), title: 'Bölüm 6 · Görev 4 — İlk Cuma', mood: 'autumn', lines: [
           ['Hasan Amca', c === 0 ? 'Allah kabul etsun uşağum. Yanumda durdun, ne güzel ettun.' : 'Seni bekletmedum değil mi? Çaycı sana iki çay vermiş, haberum var!'],
           ['Jack', 'Buranın sessizliği… Boston\'da hiçbir yerde böyle bir sessizlik bulamadım.'],
@@ -140,11 +140,11 @@ export const chapter7 = {
         await G.ui.lines([['Yalı Kurtları', 'Bu tezgâh da bizum sokakta, kızum. Her hafta "gönüllü" katkı. Bilirsun.'], ['Zeynep', 'Babam bu limanda kırk yıldır balık tutuyor. Siz daha doğmamıştınız!'], ['Yalı Kurtları', 'Kara Selim abi tarihi sevmez. Parayı sever.'], ['Jack', '(araya girer) Sorun ne beyler?']]);
         const c = await G.ui.choice('Yalı Kurtları Zeynep\'ten haraç istiyor.', ['Sakin konuş: "Bugün gidin, Kemal Reis\'le ben konuşurum." (Arabulucu)', 'Yumruğunu sık: "Tezgâhtan uzak durun." (Kavga)']);
         if (c === 0) {
-          G.story.peaceRep += 4; G.story.choices.tzHarac = 'talk';
+          G.story.peaceRep += 4; G.decide('tzHarac', 'talk');
           await G.ui.lines([['Yalı Kurtları', 'Amerikalı konuşkanmış. Peki. Ama Kara Selim abi seni duyacak.'], ['Zeynep', '(şaşkın) Gittiler… Sen ne söyledin onlara öyle?'], ['Jack', 'Boston\'da bir şey öğrendim: Bazen birinin yüzüne bakıp "yeter" demek yeter. Bazen yetmez.']]);
           for (const q of thugs) { q.ai = (dt) => q.move(-1, -0.2, 3, dt); } await R.wait(2.5); for (const q of thugs) R.despawn(q);
         } else {
-          G.story.streetRep += 4; G.story.choices.tzHarac = 'fight';
+          G.story.streetRep += 4; G.decide('tzHarac', 'fight');
           const foes = thugs.map(q => { const p = { x: q.x, z: q.z }; R.despawn(q); return tzGang(R, G, 'yali', p.x, p.z, 'faroz', { nonLethal: true }); });
           G.ui.setObjective('Yalı Kurtları\'nı tezgâhtan uzaklaştır'); R.failIf(() => G.player.dead, 'Jack yere serildi.');
           await R.waitUntil(() => allDown(foes)); G.ui.setObjective('');
@@ -255,7 +255,7 @@ export const chapter8 = {
           ['Elena', 'Bir yere ait olmak için oranın sahibi olman gerekmiyor, Jack.'],
         ] });
         const c = await G.ui.choice('Trabzon\'daki çete gerilimi için yolunu seç (Final buna göre şekillenecek):', ['ARABULUCU — Selim ile Dursun\'u Boztepe\'de aynı çay masasına oturt', 'LİDER — Erdoğdu\'yu da al, iki mahalleyi de ekibinle koru']);
-        G.story.choices.tzPath = c === 0 ? 'arabulucu' : 'lider'; if (c === 0) G.story.peaceRep += 6; else G.story.streetRep += 6;
+        G.decide('tzPath', c === 0 ? 'arabulucu' : 'lider'); if (c === 0) G.story.peaceRep += 6; else G.story.streetRep += 6;
         await G.ui.lines([['Elena', c === 0 ? 'Bu, tanıdığım Jack. Kavga etmeden kazanmayı deneyen.' : 'Peki. Ama söz ver: Kimse ölmeyecek. Ve ben yaylaya gitmeden bitecek.'], ['Jack', c === 0 ? 'Hasan Amca\'nın çayı, Boston\'daki bütün silahlardan daha güçlü olabilir.' : 'Söz.']]);
         R.despawn(el);
       } },
@@ -398,6 +398,8 @@ export const chapter10 = {
           ['Hasan Amca', 'Jack\'in kardeşi benum de evladumdur! Otur! Çay! Bir daha çay!'],
           ['Marcus', '(Jack\'e) Ne dediğini anlamadım ama bu adamı sevdim.'],
           ['Jack', 'Herkes öyle başlar.'],
+          G.story.choices.oakridgeNightRace === 'accepted' ? ['Marcus', 'Sanayideki o gece yarışını hatırlıyor musun? Polis basmıştı, sedan arka sokakta öksürüyordu… On dört yıl oldu be.'] : ['Marcus', 'O yaz seni yarışa çağırmıştım, sen Jeanine\'le fenerde kalmıştın. Kızmıştım sana. Şimdi bakıyorum da… haklıymışsın.'],
+          ...(G.story.choices.vinceFate === 'executed' ? [['Jack', '(içinden) Liman. Yağmur. Vince. Bazı geceler hâlâ o sesi duyuyorum.']] : []),
         ] });
       } },
     { id: 'ch10_m02_son_gerilim', title: 'Son Gerilim',
@@ -415,7 +417,7 @@ export const chapter10 = {
           const se = npc(R, 'Kara Selim', SELIM, -116, -236), du = npc(R, 'Dursun', DURSUN, -104, -236);
           await G.ui.lines([['Kara Selim', '(yaralı, yere çöker) Bitti Amerikalı. Kazandun.'], ['Dursun', 'Ne yapacaksun şimdi? Polise mi vereceksun?']]);
           const c = await G.ui.choice('Selim ve Dursun yerde. Polis sirenleri yaklaşıyor.', ['Polise teslim et — "Bu şehir sizden kurtulsun."', 'Gitmelerine izin ver — "Bir daha bu limana gelmeyin."']);
-          G.story.choices.tzFinal = c === 0 ? 'police' : 'mercy'; if (c === 1) G.story.peaceRep += 4;
+          G.decide('tzFinal', c === 0 ? 'police' : 'mercy'); if (c === 1) G.story.peaceRep += 4;
           await G.ui.lines([[ 'Jack', c === 0 ? 'Polis sizinle ilgilensin. Ben sadece limanımı istiyorum.' : 'Gidin. Ama Yusuf\'a, Zeynep\'e, bu limana bir daha yaklaşmayın.' ], ['Marcus', '(Jack\'in omzuna dokunur) Oakridge\'deki çocuk bu kadar sakin değildi.']]);
           R.despawn(se); R.despawn(du);
         } else {
@@ -425,7 +427,7 @@ export const chapter10 = {
           await R.waitUntil(() => allDown(foes) || G.ui.skipAll); R.failIfs = []; G.ui.setObjective('');
           const se = npc(R, 'Kara Selim', SELIM, -118, -236), du = npc(R, 'Dursun', DURSUN, -102, -236);
           await G.ui.lines([['Kara Selim', '(koşarak gelir) Durun! Bunu ben istemedum Amerikalı. Yemin ederum.'], ['Dursun', 'Benum çocuklarum da… Kusura bakma. Bu iş bizum ayıbımız.'], ['Jack', 'O zaman ayıbı birlikte temizleyelim. Yarın sabah, bu gençler hamsi kasası taşıyacak. Kemal Reis\'in yanında.'], ['Kara Selim', '(uzun bir sessizlik, sonra elini uzatır) …Tamam.']]);
-          G.ui.banner('BARIŞ', '#7bd389', 'Faroz ve Erdoğdu el sıkıştı'); G.story.choices.tzFinal = 'peace'; G.story.peaceRep += 10; R.despawn(se); R.despawn(du);
+          G.ui.banner('BARIŞ', '#7bd389', 'Faroz ve Erdoğdu el sıkıştı'); G.decide('tzFinal', 'peace'); G.story.peaceRep += 10; R.despawn(se); R.despawn(du);
         }
       } },
     { id: 'ch10_m03_boztepe', title: 'Boztepe\'de Gün Batımı',
