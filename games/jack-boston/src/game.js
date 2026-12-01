@@ -1,21 +1,21 @@
 // JACK: BOSTON'A GİDEN YOL — Oyun çekirdeği
 import * as THREE from 'three';
-import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=36';
-import { FX } from './engine/fx.js?v=36';
-import { Post } from './engine/post.js?v=36';
-import { Audio } from './engine/audio.js?v=36';
-import { Input } from './engine/input.js?v=36';
-import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=36';
-import { buildOakridge, VX, HZ } from './world/oakridge.js?v=36';
-import { buildBoston } from './world/boston.js?v=36';
-import { buildAway, buildCamp } from './world/special.js?v=36';
-import { buildTrabzon, buildYayla } from './world/trabzon.js?v=36';
-import { nightMats, lampMats, M } from './world/materials.js?v=36';
-import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=36';
-import { Vehicle } from './entities/vehicle.js?v=36';
-import { Ped } from './entities/ped.js?v=36';
-import { Police } from './entities/police.js?v=36';
-import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=36';
+import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=37';
+import { FX } from './engine/fx.js?v=37';
+import { Post } from './engine/post.js?v=37';
+import { Audio } from './engine/audio.js?v=37';
+import { Input } from './engine/input.js?v=37';
+import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=37';
+import { buildOakridge, VX, HZ } from './world/oakridge.js?v=37';
+import { buildBoston } from './world/boston.js?v=37';
+import { buildAway, buildCamp } from './world/special.js?v=37';
+import { buildTrabzon, buildYayla } from './world/trabzon.js?v=37';
+import { nightMats, lampMats, M } from './world/materials.js?v=37';
+import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=37';
+import { Vehicle } from './entities/vehicle.js?v=37';
+import { Ped } from './entities/ped.js?v=37';
+import { Police } from './entities/police.js?v=37';
+import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=37';
 
 // Saat anahtar kareleri (huzurlu, sanatsal palet)
 const SKY = [
@@ -372,6 +372,7 @@ export class Game {
       }
     }
     if (I.hit('r') && gun) this.startReload();
+    if (I.hit('h') && this.police.stars > 0 && !this.police.surrender()) this.ui.toast(this.police.stars > 3 ? 'Bu kadar aranırken teslim olamazsın — kaç!' : 'Teslim olmak için araçtan in.', 'warn');
     if (p.reloadT > 0) { p.reloadT -= dt; if (p.reloadT <= 0) { p.reloadT = 0; const W2 = WEAPONS[p.weapon], k = W2?.ammoKey; if (k) { const need = W2.clip - (this.mag[p.weapon] || 0), got = Math.min(need, this.ammo[k]); this.ammo[k] -= got; this.mag[p.weapon] = (this.mag[p.weapon] || 0) + got; } } }
     // etkileşim
     const car = this.nearestVehicle(); const ped = this.nearestPed(2.8);
@@ -529,7 +530,7 @@ export class Game {
       if (now - (A._lastFx || 0) > 90) { A._lastFx = now; this.fx.sparks(c.cx, 0.7, c.cz, Math.min(24, 4 + (-vn) * 1.5), -c.nx, -c.nz); this.audio.crash(c.cx, c.cz, -vn); if (-vn > 7) this.fx.dust(c.cx, c.cz, 4); }
       A.impact(c.cx, c.cz, -c.nx, -c.nz, B ? dvA * 1.15 : -vn * 0.72, this.env);
       if (B) B.impact(c.cx, c.cz, c.nx, c.nz, dvB * 1.15, this.env);
-      const pc = this.playerCar; if ((A === pc || B === pc) && -vn > 3) { this.shake(Math.min(0.9, -vn * 0.06)); const other = A === pc ? B : A; if (other?.isPolice && other.driver && !other.driver.isPlayer) this.police.crime('ramCop', pc.x, pc.z); if (other?.ai?.type === 'traffic') { other.ai.panic = 4; other.driver?.say(['Hey!!', 'Kör müsün?!', 'Arabam!'][(Math.random() * 3) | 0], 2); } }
+      const pc = this.playerCar; if ((A === pc || B === pc) && -vn > 3) { this.shake(Math.min(0.9, -vn * 0.06)); const other = A === pc ? B : A; if (pc && other?.isPolice && other.driver && !other.driver.isPlayer) this.police.crime('ramCop', pc.x, pc.z); if (other?.ai?.type === 'traffic') { other.ai.panic = 4; other.driver?.say(['Hey!!', 'Kör müsün?!', 'Arabam!'][(Math.random() * 3) | 0], 2); } }
     }
   }
   // ------------------------------------------------ nüfus yönetimi
@@ -569,7 +570,7 @@ export class Game {
   loop() {
     requestAnimationFrame(this.loop);
     const raw = this.clock.getDelta(); let dt = Math.min(raw, 1 / 25); this.monitorFps(raw);
-    if (!this.paused && !this.interiorMode) { try { this.step(dt); } catch (e) { this._errN = (this._errN || 0) + 1; if (this._errN < 5 || this._errN % 300 === 0) console.error('step hatası', e); try { this.safetyNet(dt); } catch (e2) { } } }
+    if (!this.paused && !this.interiorMode) { try { this.step(dt); } catch (e) { this._errN = (this._errN || 0) + 1; if (this._errN < 5 || this._errN % 300 === 0) console.error('step hatası', e, e.stack); try { this.safetyNet(dt); } catch (e2) { } } }
     const scn = this.interiorMode ? this.interiorMode.scene : this.scene, cam = this.interiorMode ? this.interiorMode.camera : this.camera;
     if (this.interiorMode && !this.paused) this.interiorMode.update(dt);
     if (this.post) this.post.render(scn, cam); else this.renderer.render(scn, cam);

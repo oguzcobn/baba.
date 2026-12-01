@@ -1,7 +1,8 @@
 // Polis & aranma sistemi (GTA: Chinatown Wars tarzı): 1-5 yıldız, devriye, takip, barikat, polis arabası saf dışı bırakarak yıldız düşürme
-import { Ped } from './ped.js?v=36';
-import { axes } from '../physics/collide.js?v=36';
-import { angDiff } from '../world/population.js?v=36';
+import { Ped } from './ped.js?v=37';
+import { Helicopter } from './aircraft.js?v=37';
+import { axes } from '../physics/collide.js?v=37';
+import { angDiff } from '../world/population.js?v=37';
 
 const CRIME = {
   assault: { stars: 1, needCop: true, radius: 35 },
@@ -30,7 +31,7 @@ export class Police {
     this.stars = Math.min(5, ns); this.lostT = 0; this.search = null; this.lastSeen = { x, z };
     if (this.stars > prev) { this.flash = 2; this.game.ui.toast(this.stars === 1 ? '★ Polis seni arıyor!' : `★ Aranma seviyesi: ${this.stars}`, 'warn'); this.takedowns = 0; }
   }
-  clear(msg) { this.search = null; this.lastSeen = null; this.stars = 0; this.heat = 0; this.takedowns = 0; if (msg) this.game.ui.toast(msg, 'good'); for (const u of this.units) if (u.ai) u.ai.mode = 'leave'; for (const f of this.foot) { f.state = 'leave'; } }
+  clear(msg) { this.heliLeave = true; this.search = null; this.lastSeen = null; this.stars = 0; this.heat = 0; this.takedowns = 0; if (msg) this.game.ui.toast(msg, 'good'); for (const u of this.units) if (u.ai) u.ai.mode = 'leave'; for (const f of this.foot) { f.state = 'leave'; } }
   get need() { return this.stars <= 2 ? 1 : 2; }
   takedown(car) {
     if (car._takenDown) return; car._takenDown = true; if (this.stars <= 0) return;
@@ -111,11 +112,27 @@ export class Police {
     if (!g.playerCar && d < 1.6 && !pl.down && this.stars <= 2) { p.move(0, 0, 0, dt); this.bustT += dt; p.say('Kıpırdama! Tutuklusun!', 1); if (this.bustT > 1.4) { this.bustT = 0; g.busted(); } return; }
     g.pop.updateFighter(p, dt, pl, { speed: 6.3 });
   }
+  // 4+ yıldız: helikopter — haritanın kenarından uyarıyla gelir; yıldız düşünce/kaçınca uzaklaşıp kaybolur (tek birim, sınırlı)
+  updateHeli(dt) {
+    const g = this.game;
+    if (this.enabled && this.stars >= 4 && !this.heli && !g.interiorMode) {
+      const pp = g.playerPos(), a = Math.random() * Math.PI * 2; this.heli = new Helicopter(g, pp.x + Math.cos(a) * 140, pp.z + Math.sin(a) * 140); this.heliLeave = false;
+      g.ui.toast('🚁 Polis helikopteri havada! Işığından uzak dur.', 'warn'); g.ui.radio?.('Merkez, hava birimi bölgeye intikal ediyor.');
+    }
+    if (!this.heli) return;
+    if (this.stars < 4 || !this.enabled) this.heliLeave = true;
+    if (this.heliLeave) { const H = this.heli; H.vx += Math.sin(H.a) * dt * 6; H.vz += Math.cos(H.a) * dt * 6; H.y += dt * 6; this.stars >= 4 && this.enabled ? (this.heliLeave = false) : 0;
+      if (Math.hypot(H.x - g.camT.x, H.z - g.camT.z) > 200 || H.y > 90) { H.dispose(); this.heli = null; return; } }
+    this.heli.update(dt, g.env.night);
+  }
+  // teslim ol: yaya ve 1-3 yıldızda — kısa tutuklama (cezalı ama kayıpsız)
+  surrender() { if (this.stars > 0 && !this.game.playerCar && this.stars <= 3) { this.game.ui.toast('🙌 Teslim oldun.', ''); this.game.busted(); return true; } return false; }
   update(dt) {
     const g = this.game; this.flash = Math.max(0, this.flash - dt);
     this.units = this.units.filter(u => g.vehicles.includes(u)); this.foot = this.foot.filter(f => g.peds.includes(f) && !f.dead);
     for (const u of this.units) if (u.ai && (u.ai.type === 'police' || u.ai.type === 'barricade')) this.updateUnit(u, dt);
     for (const f of this.foot) if (f.state === 'chase' || f.state === 'leave' || f.state === 'fight') this.updateFootCop(f, dt);
+    this.updateHeli(dt);
     if (!this.enabled) return;
     if (this.stars > 0) {
       const pl = g.playerPos();
@@ -125,7 +142,7 @@ export class Police {
       if (this.stars >= 3) { this.barricadeT -= dt; if (this.barricadeT <= 0) { this.barricadeT = 22; this.spawnUnit(true); } }
       // GTA IV tarzı arama: polis seni görüyorsa son görülen yer güncellenir; görmüyorsa haritada ARAMA ALANI çıkar.
       // Alanın dışında kalıp gözden uzak durursan aranma tamamen düşer. Alanın içinde kalırsan polis seni bulur.
-      const seen = this.copNear(pl.x, pl.z, 48 + this.stars * 4);
+      const seen = this.copNear(pl.x, pl.z, 48 + this.stars * 4) || this.heli?.sees; // helikopter ışığı da görür
       if (seen) { this.search = null; this.lastSeen = { x: pl.x, z: pl.z }; this.lostT = 0; }
       else {
         if (!this.search) { const ls = this.lastSeen || pl; this.search = { x: ls.x, z: ls.z, r: 45 + this.stars * 18 }; g.ui.toast('👁 Polis seni gözden kaybetti — <b>arama alanının</b> dışına çık!', 'warn'); }
