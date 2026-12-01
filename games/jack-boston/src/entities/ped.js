@@ -11,6 +11,8 @@ export const LOOKS = { SKINS, HAIRS, SHIRTS, PANTS };
 const geoCache = {};
 function G(k, f) { return geoCache[k] || (geoCache[k] = f()); }
 
+const XRAY = new Map();
+export function xrayMat(color) { if (!XRAY.has(color)) XRAY.set(color, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.55, depthTest: true, depthWrite: false, depthFunc: THREE.GreaterDepth, fog: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -60 })); return XRAY.get(color); }
 export class Ped {
   constructor(game, o = {}) {
     this.game = game; this.x = o.x || 0; this.z = o.z || 0; this.a = o.a || 0; this.y = 0;
@@ -166,6 +168,14 @@ export class Ped {
   sync() {
     this.mesh.position.set(this.x, this.y, this.z); this.mesh.rotation.y = this.a;
     this.shadow.visible = !this.fly && !this.down;
+  }
+  // X-RAY SİLUET: yalnızca bir binanın/çatının ARKASINDA kalan kısımlar çizilir (depthFunc = GreaterDepth)
+  setXray(color) {
+    if (this._xrayColor === color) return; this._xrayColor = color;
+    if (this._xray) { for (const m of this._xray) m.parent?.remove(m); this._xray = null; }
+    if (!color) return; const mat = xrayMat(color); this._xray = [];
+    const list = []; this.root.traverse(o => { if (o.isMesh && !o.userData.xray) list.push(o); });
+    for (const o of list) { const x = new THREE.Mesh(o.geometry, mat); x.userData.xray = true; x.renderOrder = 50; x.frustumCulled = false; o.add(x); this._xray.push(x); }
   }
   dispose() { this.game.scene.remove(this.mesh); }
 }

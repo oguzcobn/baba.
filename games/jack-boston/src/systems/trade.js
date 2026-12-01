@@ -20,6 +20,7 @@ export class Trade {
     for (const [w, list] of Object.entries(MARKETS)) for (const M of list) game.staticInteracts.push({ world: w, r: 5, cond: () => !game.playerCar || game.playerCar.speed < 2, pos: () => game.world.L[M.loc], label: () => `[E] 📦 ${M.name} — al/sat`, fn: () => this.openMarket(M) });
   }
   get mult() { return this.g.story.tlConverted ? 35 : 1; }
+  markets(w) { return MARKETS[w] || []; }
   cargo() { return (this.g.story.cargo ||= {}); }
   load() { return Object.values(this.cargo()).reduce((a, b) => a + b, 0); }
   cap() { const g = this.g, big = (k) => ['van', 'truck', 'pickup', 'suv', 'wagon'].includes(k); return 12 + ((g.playerCar && big(g.playerCar.kind)) || (g.story.garage || []).some(c => big(c.kind)) ? 28 : g.playerCar ? 10 : 0); }

@@ -93,7 +93,9 @@ export class Population {
     if (car.speed < 0.6) ai.stuck += dt; else ai.stuck = Math.max(0, ai.stuck - dt);
     if (ai.stuck > 3 && res.blocked && ai.honkT <= 0) { ai.honkT = 4; if (Math.hypot(car.x - this.game.player.x, car.z - this.game.player.z) < 40) { this.game.audio.horn(); drv.say(['Hadi be!', 'Çekil yoldan!', 'Yol ver!'][(Math.random() * 3) | 0], 2); } }
     ai.honkT -= dt;
-    if (ai.stuck > 7) { ai.ignoreT = 2.5; ai.stuck = 0; }
+    if (ai.stuck > 7) { ai.ignoreT = 2.5; ai.stuckN = (ai.stuckN || 0) + 1; ai.stuck = 0; }
+    // kronik sıkışma: oyuncu uzaktaysa / görmüyorsa aracı kaldır (GTA'daki gibi trafik kendini temizler)
+    if ((ai.stuckN || 0) >= 2 && Math.hypot(car.x - this.game.player.x, car.z - this.game.player.z) > 30 && !car.persistent) { car._despawn = true; }
     // çok uzaklaştıysa yolu yeniden kur
     if (Math.hypot(wp.x - car.x, wp.z - car.z) > 40) this.rehome(car);
   }

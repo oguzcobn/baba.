@@ -1,5 +1,6 @@
 // Araç: bisiklet sürüş modeli, OBB gövde, bölgesel görünür hasar (göçük/çizik/far/tampon), duman/alev/bozulma
 import * as THREE from 'three';
+import { xrayMat } from './ped.js';
 import * as T from '../engine/textures.js';
 import { axes } from '../physics/collide.js';
 
@@ -137,7 +138,7 @@ export class Vehicle {
     let power = this.broken ? 0 : (nitroOn ? 1.9 : 1) * K.acc * (this.hp < 30 ? 0.45 + Math.random() * 0.25 : this.hp < 60 ? 0.85 : 1);
     if (this.hp < 30 && Math.random() < dt * 1.5) power = 0; // tekleme
     let maxV = K.maxV * (nitroOn ? 1.28 : 1) * (this.hp < 30 ? 0.55 : 1) * (surf === 'grass' || surf === 'sand' ? 0.6 : 1);
-    if (!this.driver && !this.ai) { inp.throttle = 0; inp.brake = 0.4; inp.steer = 0; inp.hand = false; }
+    if (!this.driver && !this.ai) { inp.throttle = 0; inp.brake = 0; inp.steer = 0; inp.hand = true; inp.nitro = false; } // boş araç: el freni çekili, asla geri gitmez
     // ileri/geri
     if (inp.throttle > 0) { if (vF < maxV) vF += power * inp.throttle * dt * (1 - Math.max(0, vF) / (maxV * 1.15)); }
     if (inp.brake > 0) {
@@ -279,6 +280,12 @@ export class Vehicle {
       this.bodyMesh.material = nm; this.mats = nm; this.cabMesh.material = [this.glassMat, this.glassMat, nm[2], this.glassMat, this.glassMat, this.glassMat];
     }
     this.glassMat.color.set(0xffffff);
+  }
+  setXray(color) {
+    if (this._xrayColor === color) return; this._xrayColor = color;
+    if (this._xray) { for (const m of this._xray) m.parent?.remove(m); this._xray = null; }
+    if (!color) return; const mat = xrayMat(color); this._xray = [];
+    for (const o of [this.bodyMesh, this.cabMesh]) { if (!o) continue; const x = new THREE.Mesh(o.geometry, mat); x.userData.xray = true; x.renderOrder = 50; o.add(x); this._xray.push(x); }
   }
   dispose() { this.game.scene.remove(this.mesh); this.bodyGeo.dispose(); this.cabGeo.dispose(); }
 }

@@ -210,7 +210,8 @@ export class Game {
     // sırayla: sol kapı, sağ kapı, arka, ön, çaprazlar — duvar/araç/harita dışı olmayan ilk boş nokta
     const cands = [[rx, rz, v.hx + 0.8], [-rx, -rz, v.hx + 0.8], [-fx, -fz, v.hz + 0.9], [fx, fz, v.hz + 0.9], [rx - fx, rz - fz, v.hx + 1.6], [-rx - fx, -rz - fz, v.hx + 1.6], [rx + fx, rz + fz, v.hx + 1.6], [-rx + fx, -rz + fz, v.hx + 1.6], [rx, rz, v.hx + 2.4], [-rx, -rz, v.hx + 2.4]];
     for (const [dx, dz, d] of cands) { const l = Math.hypot(dx, dz) || 1, x = v.x + dx / l * d, z = v.z + dz / l * d; if (!this.blockedAt(x, z, 0.45, v)) { ex = x; ez = z; break; } }
-    if (ex === null) { if (v.speed < 1) this.ui.toast('Kapılar kapalı — aracı biraz oynat, sonra in.'); return; }
+    if (ex === null) for (let r = Math.max(v.hx, v.hz) + 1; r < 9 && ex === null; r += 0.8) for (let k = 0; k < 16; k++) { const an = k / 16 * Math.PI * 2, x = v.x + Math.sin(an) * r, z = v.z + Math.cos(an) * r; if (!this.blockedAt(x, z, 0.4, v)) { ex = x; ez = z; break; } }
+    if (ex === null) { ex = v.x + rx * (v.hx + 0.8); ez = v.z + rz * (v.hx + 0.8); }
     p.vehicle = null; v.driver = null; this.playerCar = null; p.x = ex; p.z = ez; p.a = v.a; this.audio.door(); this.audio.setEngine(false, 0, 0); this.audio.setSkid(0);
     if (v.speed > 7) { p.knock(v.vx * 0.6, v.vz * 0.6, 3); p.hp -= 8; }
     v.in.throttle = 0; v.in.brake = 0; v.in.steer = 0;
@@ -303,7 +304,7 @@ export class Game {
       v.in.steer = (I.down('d', 'arrowright') ? 1 : 0) - (I.down('a', 'arrowleft') ? 1 : 0); v.in.hand = I.down(' '); v.in.nitro = I.down('shift', 'n'); this.updateDrift(v, dt);
       if (I.touch.active && Math.hypot(I.touch.mx, I.touch.mz) > 0.15) { const t = I.touch; v.in.steer = Math.max(-1, Math.min(1, t.mx * 1.4)); v.in.throttle = t.mz < -0.25 ? 1 : v.in.throttle; v.in.brake = t.mz > 0.35 ? 1 : v.in.brake; }
       if (I.hit('h')) { this.audio.horn(); for (const q of this.peds) if (!q.vehicle && q.role === 'civ' && Math.hypot(q.x - v.x, q.z - v.z) < 12 && q.state === 'walk') { q.say('Hey!', 1); } }
-      if (I.hit('f') && !this.lockCar) this.exitVehicle();
+      if (I.hit('f')) this.exitVehicle();
       const fwd = v.fwdSpeed; this.audio.engineUpdate({ on: !v.broken, speed: fwd, maxV: v.K.maxV, throttle: v.in.throttle || (v.in.brake && fwd < 0.5 ? 1 : 0), reverse: fwd < -0.5, slip: v.skidding && v.in.throttle, kind: v.K.eng, surface: this.surfaceAt ? this.surfaceAt(v.x, v.z) : 'road', dt }); this.audio.setSkid(v.skidding ? 1 : 0);
       this.ui.setPrompt(v.broken ? '[F] Hemen in!' : '');
       return;
@@ -498,6 +499,7 @@ export class Game {
   }
   // ------------------------------------------------ nüfus yönetimi
   managePopulation(dt) {
+    for (const v of this.vehicles.filter(v => v._despawn && v !== this.playerCar)) { if (v.driver && v.driver !== this.player) { v.driver.vehicle = null; this.removePed?.(v.driver); } for (const q of v.passengers || []) { q.vehicle = null; this.removePed?.(q); } this.removeVehicle(v); }
     this._popT = (this._popT || 0) - dt; if (this._popT > 0) return; this._popT = 0.5;
     const pp = this.playerPos();
     if (this.pop.enabled) {
@@ -559,6 +561,10 @@ export class Game {
     this.police.update(dt);
     // fizik (2 alt adım)
     this.fdt = dt / 2; this.physics(dt / 2); this.physics(dt / 2); this.safetyNet(dt);
+    // X-ray: oyuncu her zaman, görev/olay karakterleri (blip) ve oyuncunun aracı binaların arkasından görünür
+    this._xrT = (this._xrT || 0) - dt; if (this._xrT <= 0) { this._xrT = 0.25; this.player.setXray?.(this.playerCar ? null : '#ffe27a');
+      for (const p of this.peds) if (p !== this.player) p.setXray?.(!p.dead && !p.vehicle && p.blip ? p.blip : !p.dead && !p.vehicle && p.role === 'story' && Math.hypot(p.x - this.player.x, p.z - this.player.z) < 60 ? '#9fd4f5' : null);
+      for (const v of this.vehicles) v.setXray?.(v === this.playerCar ? '#ffe27a' : null); }
     this._trT = (this._trT || 0) - dt; if (this._trT <= 0) { this._trT = 0.06; const pp = this.playerPos(); let best = null, bd = 38; for (const v of this.vehicles) { if (v === this.playerCar || !v.ai || v.exploded || (v.speed || 0) < 1) continue; const d = Math.hypot(v.x - pp.x, v.z - pp.z); if (d < bd) { bd = d; best = v; } } let vr = 0; if (best) { const dx = (pp.x - best.x) / (bd || 1), dz = (pp.z - best.z) / (bd || 1), pv = this.playerCar || {}; vr = (best.vx - (pv.vx || 0)) * dx + (best.vz - (pv.vz || 0)) * dz; } this.audio.trafficUpdate(this.cutscene ? null : best, bd, vr); }
     for (const p of this.peds) p.update(dt, this.env);
     this.player.update(dt, this.env);
