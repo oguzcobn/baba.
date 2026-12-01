@@ -1,6 +1,6 @@
 // İnsan karakter: prosedürel dokulu low-poly gövde, yürüme/koşma/vuruş/düşme animasyonları
 import * as THREE from 'three';
-import * as T from '../engine/textures.js?v=23';
+import * as T from '../engine/textures.js?v=24';
 
 const SKINS = ['#f1c9a5', '#e0ac85', '#c68e64', '#8d5a3b', '#f6d7bf', '#b97c55'];
 const HAIRS = ['#2b1d14', '#4a3020', '#7a5a35', '#c9a36a', '#1a1a1a', '#8a3b1f', '#5a5a5a'];
@@ -147,6 +147,9 @@ export class Ped {
     }
   }
   update(dt, env) {
+    // NaN koruması: konum bozulursa son sağlam konuma dön ve hareket durumunu sıfırla (iç içe yığılma hatası)
+    if (isFinite(this.x) && isFinite(this.z) && isFinite(this.y)) { this._gx = this.x; this._gz = this.z; }
+    else { this.x = this._gx ?? this.game.player.x + 20; this.z = this._gz ?? this.game.player.z; this.y = 0; this.vx = this.vz = 0; this.fly = null; if (!this.dead) { this.down = false; this.root.rotation.set(0, 0, 0); this.root.position.y = 0; } }
     this.stateT += dt; if (this.bubbleT > 0) { this.bubbleT -= dt; if (this.bubbleT <= 0) this.bubble = null; }
     if (this.vehicle && (this.vehicle._removed || !isFinite(this.vehicle.x) || (this.isPlayer && this.game.playerCar !== this.vehicle && !this.vehicle.passengers?.includes(this)))) { this.vehicle = null; }
     if (this.vehicle) { const V = this.vehicle; this.x = V.x; this.z = V.z;
