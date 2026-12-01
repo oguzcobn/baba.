@@ -1,7 +1,7 @@
 // İnsan karakter: prosedürel dokulu low-poly gövde, yürüme/koşma/vuruş/düşme animasyonları
 import * as THREE from 'three';
-import * as T from '../engine/textures.js?v=46';
-import { buildWeapon } from './weapons3d.js?v=46';
+import * as T from '../engine/textures.js?v=47';
+import { buildWeapon } from './weapons3d.js?v=47';
 
 const SKINS = ['#f1c9a5', '#e0ac85', '#c68e64', '#8d5a3b', '#f6d7bf', '#b97c55'];
 const HAIRS = ['#2b1d14', '#4a3020', '#7a5a35', '#c9a36a', '#1a1a1a', '#8a3b1f', '#5a5a5a'];
@@ -104,8 +104,13 @@ export class Ped {
 
   move(dx, dz, speed, dt, face = true) {
     const L = Math.hypot(dx, dz);
-    if (L > 0.01) { this.vx = dx / L * speed; this.vz = dz / L * speed; if (face) this.faceTo(Math.atan2(dx, dz), dt); } else { this.vx = 0; this.vz = 0; }
-    this.speed = L > 0.01 ? speed : 0;
+    // ivmeli hareket: ani başla/dur yerine kısa hızlanma-yavaşlama; keskin dönüşte yavaşla (ayak kayması ve "buz pateni" etkisi azalır)
+    let tvx = 0, tvz = 0;
+    if (L > 0.01) { let sp = speed; if (face) { const ta = Math.atan2(dx, dz); let d = ta - this.a; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) > 1.2 && speed > 2) sp *= 0.55; this.faceTo(ta, dt); } tvx = dx / L * sp; tvz = dz / L * sp; }
+    if (!isFinite(this.vx)) this.vx = 0; if (!isFinite(this.vz)) this.vz = 0;
+    const cur = Math.hypot(this.vx, this.vz), k = Math.min(1, dt * (Math.hypot(tvx, tvz) > cur ? 9 : 14));
+    this.vx += (tvx - this.vx) * k; this.vz += (tvz - this.vz) * k; if (L <= 0.01 && Math.hypot(this.vx, this.vz) < 0.05) { this.vx = this.vz = 0; }
+    this.speed = Math.hypot(this.vx, this.vz);
   }
   faceTo(target, dt, rate = 12) { let d = target - this.a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; this.a += d * Math.min(1, dt * rate); }
   startAttack() { if (this.attackT >= 0 || !this.canAct) return false; this.attackT = 0; this.hitDone = false; this.combo = ((this.combo || 0) + 1) % 2; return true; }

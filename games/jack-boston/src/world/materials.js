@@ -1,6 +1,6 @@
 // Ortak malzemeler + gece ışıklı pencere maskeleri
 import * as THREE from 'three';
-import * as T from '../engine/textures.js?v=46';
+import * as T from '../engine/textures.js?v=47';
 
 export const nightMats = [];   // gece emissive yoğunluğu değişen malzemeler
 export const lampMats = [];    // lamba başları
