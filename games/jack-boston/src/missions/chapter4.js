@@ -1,6 +1,6 @@
 // BÖLÜM 4: ÖZGÜRLÜK, DEPLASMANLAR VE AMERİKA TURU
 import * as THREE from 'three';
-import { angDiff } from '../world/population.js?v=29';
+import { angDiff } from '../world/population.js?v=30';
 // Not: paketteki ch4_*/ch5_* görselleri hatalı (eski sahnelerin kopyası) — doğruları gelene kadar görselsiz sinematik
 export const PLACEHOLDER = new Set();
 const IMG = (f) => PLACEHOLDER.has(f) ? null : `assets/scenes/${f}?v=26`;
@@ -51,7 +51,7 @@ export const chapter4 = {
         // boş yer bul: istenen noktadan dışa doğru sarmal arama (duvar/bina içine doğmasın)
         const free = (x, z) => { for (let r = 0; r < 40; r += 1.5) for (let k = 0; k < Math.max(1, r * 4); k++) { const t = k / Math.max(1, r * 4) * Math.PI * 2, px = x + Math.cos(t) * r, pz = z + Math.sin(t) * r; if (!G.blockedAt(px, pz, 0.6)) return { x: px, z: pz }; } return { x, z }; };
         const p0 = free(L.awayGate.x, L.awayGate.z - 10), gx = p0.x, gz = p0.z; G.player.x = gx; G.player.z = gz; crew.forEach((a, k) => { const q = free(gx + 2 + k * 1.2, gz + 1); a.x = q.x; a.z = q.z; });
-        const rivals = []; for (let k = 0; k < 8; k++) { const sp = free(gx - 9 + (k % 4) * 6, gz + 9 + (k > 3 ? 3 : 0)); // oyuncuyla aynı açık meydanda, duvar arkasında değil const f = R.spawn({ x: sp.x, z: sp.z, role: 'gang', look: FAN('#9a2f2f'), hp: 55, weapon: k === 2 || k === 6 ? 'bat' : 'fists' }); f.nonLethal = true; f.dmgMul = 0.55; f.blip = '#ff5050'; rivals.push(f); }
+        const rivals = []; for (let k = 0; k < 8; k++) { const sp = free(gx - 9 + (k % 4) * 6, gz + 9 + (k > 3 ? 3 : 0)); /* oyuncuyla aynı açık meydan */ const f = R.spawn({ x: sp.x, z: sp.z, role: 'gang', look: FAN('#9a2f2f'), hp: 55, weapon: k === 2 || k === 6 ? 'bat' : 'fists' }); f.nonLethal = true; f.dmgMul = 0.55; f.blip = '#ff5050'; rivals.push(f); }
         rivals[0].say('Hey! Mavi atkılılar! Buradan sağ çıkamazsınız!', 3);
         for (const f of rivals) f.ai = (dt) => { const t = nearestFoe(G, f, [G.player, ...crew]) || G.player; f.target = t; G.pop.updateFighter(f, dt, t); };
         for (const a of crew) a.ai = (dt) => { const t = nearestFoe(G, a, rivals); if (t) { a.target = t; G.pop.updateFighter(a, dt, t, { speed: 5.5 }); } else a.move(0, 0, 0, dt); };

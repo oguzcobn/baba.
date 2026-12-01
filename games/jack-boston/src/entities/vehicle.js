@@ -1,9 +1,9 @@
 // Araç: bisiklet sürüş modeli, OBB gövde, bölgesel görünür hasar (göçük/çizik/far/tampon), duman/alev/bozulma
 import * as THREE from 'three';
-import { xrayMat } from './ped.js?v=29';
-import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=29';
-import * as T from '../engine/textures.js?v=29';
-import { axes } from '../physics/collide.js?v=29';
+import { xrayMat } from './ped.js?v=30';
+import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=30';
+import * as T from '../engine/textures.js?v=30';
+import { axes } from '../physics/collide.js?v=30';
 
 // Şekil parametreleri: bh gövde yüksekliği, cl kabin boyu (oran), cz kabin kayması, ch kabin yüksekliği, tx/tz kabin daralması, wr teker yarıçapı, bed kasa, spoiler, rack, box (kamyonet kasası)
 export const KINDS = {

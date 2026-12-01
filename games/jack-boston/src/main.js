@@ -1,23 +1,23 @@
 // Giriş noktası: menü, kayıt, mod seçimi
-import { chapter6, chapter7, chapter8, chapter9, chapter10 } from './missions/trabzon_story.js?v=29';
-import { Game } from './game.js?v=29';
-import { UI } from './ui/ui.js?v=29';
-import { MissionRunner } from './missions/runner.js?v=29';
-import { chapter1 } from './missions/chapter1.js?v=29';
-import { chapter2 } from './missions/chapter2.js?v=29';
-import { chapter3 } from './missions/chapter3.js?v=29';
-import { chapter4 } from './missions/chapter4.js?v=29';
-import { chapter5 } from './missions/chapter5.js?v=29';
-import { HomeSystem } from './systems/home.js?v=29';
-import { Jobs } from './systems/jobs.js?v=29';
-import { TouchControls } from './ui/touch.js?v=29';
-import { SideQuests } from './systems/sidequests.js?v=29';
-import { TrabzonSys } from './systems/trabzon.js?v=29';
-import { Phone } from './systems/phone.js?v=29';
-import { Events } from './systems/events.js?v=29';
-import { Trade } from './systems/trade.js?v=29';
-import { Progress } from './systems/progress.js?v=29';
-import { KINDS } from './entities/vehicle.js?v=29';
+import { chapter6, chapter7, chapter8, chapter9, chapter10 } from './missions/trabzon_story.js?v=30';
+import { Game } from './game.js?v=30';
+import { UI } from './ui/ui.js?v=30';
+import { MissionRunner } from './missions/runner.js?v=30';
+import { chapter1 } from './missions/chapter1.js?v=30';
+import { chapter2 } from './missions/chapter2.js?v=30';
+import { chapter3 } from './missions/chapter3.js?v=30';
+import { chapter4 } from './missions/chapter4.js?v=30';
+import { chapter5 } from './missions/chapter5.js?v=30';
+import { HomeSystem } from './systems/home.js?v=30';
+import { Jobs } from './systems/jobs.js?v=30';
+import { TouchControls } from './ui/touch.js?v=30';
+import { SideQuests } from './systems/sidequests.js?v=30';
+import { TrabzonSys } from './systems/trabzon.js?v=30';
+import { Phone } from './systems/phone.js?v=30';
+import { Events } from './systems/events.js?v=30';
+import { Trade } from './systems/trade.js?v=30';
+import { Progress } from './systems/progress.js?v=30';
+import { KINDS } from './entities/vehicle.js?v=30';
 const CHAPTERS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4, 5: chapter5, 6: chapter6, 7: chapter7, 8: chapter8, 9: chapter9, 10: chapter10 };
 
 const $ = (s) => document.querySelector(s);
@@ -32,16 +32,34 @@ window.game = game; // hata ayıklama
 game.home = new HomeSystem(game); game.jobs = new Jobs(game); game.home.register(); game.jobs.register(); new SideQuests(game); game.side.register(); game.side.onWorld(); new TrabzonSys(game); game.tz.register(); new Phone(game, KINDS); new Events(game); new Trade(game); new Progress(game);
 
 // kayıt (config/save_schema.json yapısına uygun)
-function loadSave() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return null; } }
+// Kayıt v2: sürümlü şema + göç, son geçerli kaydın yedeği, bozuk kayıttan kurtarma, dışa/içe aktarma
+const SAVE_VER = 2, BAK_KEY = SAVE_KEY + '_bak';
+const AGE = { 1: 16, 2: 16, 3: 18, 4: 20, 5: 22, 6: 24, 7: 25, 8: 26, 9: 28, 10: 30 };
+const validSave = (d) => d && typeof d === 'object' && d.story && Number.isFinite(+d.story.act);
+function migrate(d) {
+  if (!d) return d; const v = parseInt(d.version) || 1;
+  if (v < 2) { d.player = d.player || {}; d.player.age = AGE[d.story.act] || 16; d.player.mag = d.player.mag || {}; d.version = SAVE_VER; }
+  return d;
+}
+function readKey(k) { try { const d = JSON.parse(localStorage.getItem(k)); return validSave(d) ? migrate(d) : null; } catch { return null; } }
+function loadSave() {
+  const main = readKey(SAVE_KEY); if (main) return main;
+  const bak = readKey(BAK_KEY); // ana kayıt bozuk/eksikse son geçerli yedekten dön (asla sessizce silme)
+  if (bak && localStorage.getItem(SAVE_KEY)) { try { localStorage.setItem(SAVE_KEY + '_corrupt', localStorage.getItem(SAVE_KEY)); } catch { } setTimeout(() => ui.toast('Kayıt bozuktu — son yedekten kurtarıldı.', 'warn'), 1500); }
+  return bak;
+}
 game.story = { chapter: 1, choices: { oakridgeNightRace: null, tommyRevenge: null, vinceFate: null }, peaceRep: 50, streetRep: 10 };
 game.save = (o) => {
   const data = {
-    version: '1.0.0',
+    version: SAVE_VER, savedAt: Date.now(),
     story: { queued: !!o.queued || (!!game.story.queuedChapter && o.chapter === undefined), act: o.chapter ?? (game.story.queuedChapter || game.story.chapter), missionIndex: o.mission ?? 0, extra: Object.fromEntries(['tlConverted', 'garage', 'simenaPhotoInBox', 'ownsYaylaHouse', 'prayed', 'stats', 'ach', 'msgs', 'cargo', 'tradeLog', 'tradeProfit', 'dayCount', 'raceMsg', 'bestDrift', 'takedowns', 'escapes', 'eventsDone', 'tuned', 'everOwned'].filter(k => game.story[k] !== undefined).map(k => [k, game.story[k]])), missionId: CHAPTERS[o.chapter ?? game.story.chapter]?.missions[o.mission ?? 0]?.id, choices: game.story.choices },
-    player: { name: 'Jack', age: 16, money: game.money, hp: 100, peaceRep: game.story.peaceRep, streetRep: game.story.streetRep, wantedStars: 0, hasSimenaPhoto: !!game.story.hasSimenaPhoto, simenaPhotoInBox: false, weapons: Object.keys(game.owned), ammo: game.ammo, owned: game.owned }, world: game.worldName, properties: game.home.dump(), side: game.side.dump(), tz: game.tz.dump(), memories: game.story.memories || [],
+    player: { name: 'Jack', age: AGE[o.chapter ?? (game.story.queuedChapter || game.story.chapter)] || 16, mag: game.mag, money: game.money, hp: 100, peaceRep: game.story.peaceRep, streetRep: game.story.streetRep, wantedStars: 0, hasSimenaPhoto: !!game.story.hasSimenaPhoto, simenaPhotoInBox: false, weapons: Object.keys(game.owned), ammo: game.ammo, owned: game.owned }, world: game.worldName, properties: game.home.dump(), side: game.side.dump(), tz: game.tz.dump(), memories: game.story.memories || [],
   };
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch { }
+  try { const prev = localStorage.getItem(SAVE_KEY); if (prev && readKey(SAVE_KEY)) localStorage.setItem(BAK_KEY, prev); localStorage.setItem(SAVE_KEY, JSON.stringify(data)); game._saveErr = 0; }
+  catch (e) { if (!game._saveErr) ui.toast('⚠ Oyun kaydedilemedi (tarayıcı depolaması dolu veya kapalı). İlerleme kaybolabilir.', 'bad'); game._saveErr = 1; console.error('save failed', e); }
 };
+game.exportSave = () => { const raw = localStorage.getItem(SAVE_KEY); if (!raw) { ui.toast('Dışa aktarılacak kayıt yok.'); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([raw], { type: 'application/json' })); a.download = `jack_kayit_${new Date().toISOString().slice(0, 10)}.json`; a.click(); };
+game.importSave = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = async () => { try { const d = migrate(JSON.parse(await i.files[0].text())); if (!validSave(d)) throw 0; const prev = localStorage.getItem(SAVE_KEY); if (prev) localStorage.setItem(BAK_KEY, prev); localStorage.setItem(SAVE_KEY, JSON.stringify(d)); location.reload(); } catch { ui.toast('Geçersiz kayıt dosyası.', 'bad'); } }; i.click(); };
 
 // dokunmatik (yatay, CTW düzeni)
 const IS_TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -50,9 +68,8 @@ if (IS_TOUCH) { game.touch = new TouchControls(game); game.pop.trafficTarget = 1
 // menü
 const menu = $('#menu'); menu.style.backgroundImage = 'url(assets/scenes/ch1_03_lighthouse_sunset.jpg)';
 $('#loading').style.display = 'none'; menu.style.display = 'flex';
-const save = loadSave(); if (save?.properties) game.home.load(save.properties); if (save?.side) { game.side.load(save.side); game.side.onWorld(); } if (save?.memories) game.story.memories = save.memories; if (save?.tz) game.tz.load(save.tz);
-if (save?.story && (save.story.act > 1 || save.story.missionIndex > 0)) { const b = $('#btnContinue'); b.style.display = 'block'; b.textContent = save.story.queued ? `DEVAM ET — Serbest zaman (sırada Bölüm ${save.story.act})` : CHAPTERS[save.story.act] ? `DEVAM ET — Bölüm ${save.story.act}, Görev ${save.story.missionIndex + 1}` : 'DEVAM ET — Serbest Dolaşım'; }
-if (save?.story?.extra) Object.assign(game.story, save.story.extra);
+const save = loadSave();
+if (save?.story && (save.story.act > 1 || save.story.missionIndex > 0 || save.story.queued || save.memories?.length)) { const b = $('#btnContinue'); b.style.display = 'block'; b.textContent = save.story.queued ? `DEVAM ET — Serbest zaman (sırada Bölüm ${save.story.act})` : CHAPTERS[save.story.act] ? `DEVAM ET — Bölüm ${save.story.act}, Görev ${save.story.missionIndex + 1}` : 'DEVAM ET — Serbest Dolaşım'; }
 const DEV = /[?&]dev/.test(location.search); if (!DEV) { $('#btnFree').style.display = 'none'; }
 const bc2 = document.createElement('button'); bc2.className = 'ghost'; bc2.textContent = 'BÖLÜM 2 — SİMENA'; $('#btnStory').after(bc2); bc2.onclick = () => startStory(2, 0);
 const bc4 = document.createElement('button'); bc4.className = 'ghost'; bc4.textContent = 'BÖLÜM 4 — AMERİKA TURU';
@@ -112,8 +129,8 @@ function startFree() {
   addEventListener('keydown', (e) => { if (game.interiorMode) return; if (e.key.toLowerCase() === 'y') { game.setRain(game.rainTarget > 0 ? 0 : 0.8); ui.toast(game.rainTarget ? '🌧 Yağmur başladı' : '☀ Yağmur dindi'); } if (e.key.toLowerCase() === 't') { game.setTime(game.time + 3); } });
 }
 $('#btnStory').textContent = 'YENİ OYUN'; $('#btnCtl').textContent = 'AYARLAR';
-$('#btnStory').onclick = () => { if (save?.story && (save.story.act > 1 || save.story.missionIndex > 0) && !confirm('Yeni oyun başlatılsın mı? Mevcut kaydın silinecek.')) return; try { localStorage.removeItem(SAVE_KEY); } catch (e) { } location.search.includes('newgame') ? null : null; game.story.garage = []; game.story.queuedChapter = null; startStory(1, 0); };
-function restoreSave() { if (!save) return; if (save.story?.choices) Object.assign(game.story.choices, save.story.choices); if (save.player) { game.money = save.player.money ?? game.money; Object.assign(game.owned, save.player.owned || {}); Object.assign(game.ammo, save.player.ammo || {}); game.story.peaceRep = save.player.peaceRep ?? 50; game.story.streetRep = save.player.streetRep ?? 10; game.story.hasSimenaPhoto = !!save.player.hasSimenaPhoto; } if (save.story?.extra) Object.assign(game.story, save.story.extra); }
+$('#btnStory').onclick = () => { if (save?.story && (save.story.act > 1 || save.story.missionIndex > 0) && !confirm('Yeni oyun başlatılsın mı? Mevcut kaydın silinecek.')) return; try { const prev = localStorage.getItem(SAVE_KEY); if (prev) localStorage.setItem(BAK_KEY, prev); localStorage.removeItem(SAVE_KEY); } catch (e) { } game.story.garage = []; game.story.queuedChapter = null; startStory(1, 0); };
+function restoreSave() { if (!save) return; if (save.properties) game.home.load(save.properties); if (save.side) { game.side.load(save.side); game.side.onWorld(); } if (save.memories) game.story.memories = save.memories; if (save.tz) game.tz.load(save.tz); if (save.player?.mag) Object.assign(game.mag, save.player.mag); if (save.story?.choices) Object.assign(game.story.choices, save.story.choices); if (save.player) { game.money = save.player.money ?? game.money; Object.assign(game.owned, save.player.owned || {}); Object.assign(game.ammo, save.player.ammo || {}); game.story.peaceRep = save.player.peaceRep ?? 50; game.story.streetRep = save.player.streetRep ?? 10; game.story.hasSimenaPhoto = !!save.player.hasSimenaPhoto; } if (save.story?.extra) Object.assign(game.story, save.story.extra); }
 function continueGame() {
   const s = save.story; restoreSave();
   if (s.queued && QSTART[s.act]) { begin(); const [w, key] = QSTART[s.act]; game.loadWorld(w); const p = game.world.L[key] || game.world.L.jackHome; game.player.x = p.x + 2; game.player.z = p.z + 2; game.camT.set(game.player.x, 0, game.player.z); game.setTime(12); game.queueChapter(s.act); return; }
@@ -125,8 +142,10 @@ $('#btnContinue').onclick = continueGame;
 $('#btnCtl').onclick = () => { const m = $('#pausebox'); m.classList.add('show'); const draw = () => { const opts = [['auto', 'Otomatik'], ['high', 'Yüksek'], ['medium', 'Orta'], ['low', 'Düşük'], ['verylow', 'Çok Düşük']];
   m.innerHTML = `<h2>AYARLAR</h2><div class="qrow"><div class="qlab">GRAFİK KALİTESİ</div>${opts.map(([k, n]) => `<button class="q ${game.qualityPref === k ? 'on' : ''}" data-q="${k}">${n}</button>`).join('')}<div class="qgpu">Ekran kartı: ${(game.gpuName || '?').replace(/</g, '')}</div></div>
   <div class="qrow"><div class="qlab">SES</div><button class="q ${game.audio.musicOn ? 'on' : ''}" id="sMusic">Radyo/Müzik: ${game.audio.musicOn ? 'Açık' : 'Kapalı'}</button><button class="q" id="sVolD">Ses −</button><button class="q" id="sVolU">Ses +</button><div class="qgpu">Ses seviyesi: ${Math.round((game.audio.userVol ?? 1) * 100)}%</div></div>
+  <div class="qrow"><div class="qlab">KAYIT</div><button class="q" id="sExp">Kaydı dışa aktar</button><button class="q" id="sImp">Kayıt içe aktar</button></div>
   <button id="ctrls2">Kontroller</button><button id="back2">Geri</button>`;
   m.querySelectorAll('button.q[data-q]').forEach(b => b.onclick = () => { game.setQualityPref(b.dataset.q); draw(); });
+  m.querySelector('#sExp').onclick = () => game.exportSave(); m.querySelector('#sImp').onclick = () => game.importSave();
   m.querySelector('#sMusic').onclick = () => { game.audio.musicOn = !game.audio.musicOn; draw(); };
   const vol = (d) => { game.audio.userVol = Math.max(0, Math.min(1.5, (game.audio.userVol ?? 1) + d)); try { localStorage.setItem('jack_vol', game.audio.userVol); } catch (e) { } if (game.audio.master) game.audio.master.gain.value = 0.7 * game.audio.userVol; draw(); };
   m.querySelector('#sVolD').onclick = () => vol(-0.1); m.querySelector('#sVolU').onclick = () => vol(0.1);
