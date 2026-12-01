@@ -1,6 +1,6 @@
 // BÖLÜM 1: OAKRIDGE'DE YAZ SONU — düzeltilmiş 10 görevlik akış (senaryoya birebir sadık)
-import { axes } from '../physics/collide.js?v=32';
-import { angDiff } from '../world/population.js?v=32';
+import { axes } from '../physics/collide.js?v=33';
+import { angDiff } from '../world/population.js?v=33';
 
 const IMG = (f) => `assets/scenes/${f}?v=26`;
 export const LOOKS = {
@@ -57,6 +57,15 @@ export const chapter1 = {
       async run(R, G, S) {
         const L = G.world.L;
         G.player.x = L.garage.x - 2.5; G.player.z = L.garage.z - 4.2; G.player.a = 0.4; S.marcus.state = 'idle';
+        const first = !R.retry && !G.story.tutorialDone, touch = !!G.touch;
+        if (first) {
+          // Açılış: kim/nerede/ne istiyor — tek kart, sonra oynanışla öğretim (pencere yağmuru yok)
+          await G.ui.fade(3.2, 'Oakridge — yaz sonu<br><small>Jack 16 yaşında. Bütün yaz, en yakın arkadaşı Marcus\'la babasının hurdaya ayırdığı sedanı tamir etti.<br>Bu akşam o arabayla Jeanine\'i almaya gidecek… tabii motor çalışırsa.</small>');
+          const mk = R.marker(S.marcus.x, S.marcus.z, 0xffd36a);
+          G.ui.setObjective(touch ? 'Sol çubukla <b>Marcus</b>\'a yürü' : '<b>W A S D</b> ile <b>Marcus</b>\'a yürü · <b>Shift</b> koş');
+          await R.interactAt(() => ({ x: S.marcus.x, z: S.marcus.z }), touch ? 'Konuş' : '[E] Konuş', 2.4);
+          G.removeMarker(mk); G.ui.setObjective('');
+        }
         G.camOverride = { x: L.garage.x, z: L.garage.z, dist: 40 };
         await R.wait(0.6);
         await G.ui.cinematic({ image: IMG('ch1_01_garage_marcus.jpg'), title: 'Görev 1 — Paslı Motor', mood: 'sunset_warm', lines: [
@@ -72,8 +81,13 @@ export const chapter1 = {
         G.ui.setObjective('Arabaya bin <b>[F]</b>');
         await R.waitUntil(() => R.inCar(S.sedan));
         S.marcus.state = 'idle'; S.marcus.say('Uçur onu Jack!', 2.5);
-        G.ui.toast('Sürüş: <b>W</b> gaz · <b>S</b> fren/geri · <b>A/D</b> direksiyon · <b>Boşluk</b> el freni', '');
-        setTimeout(() => G.ui.toast('İpucu: Çarptıkça araç hasar alır — duman çıkarsa dikkat!', ''), 3500);
+        if (first) { // bağlamsal sürüş öğretimi: bir sonraki ipucu, oyuncu öncekini uygulayınca gelir
+          G.ui.toast(touch ? 'Sürüş: sağdaki pedallar gaz/fren · sol çubuk direksiyon' : 'Sürüş: <b>W</b> gaz · <b>S</b> fren/geri · <b>A/D</b> direksiyon', '');
+          const watch = (pred, fn, ms = 60000) => { const t0 = performance.now(), id = setInterval(() => { if (pred()) { clearInterval(id); fn(); } else if (performance.now() - t0 > ms) clearInterval(id); }, 300); };
+          watch(() => S.sedan.fwdSpeed > 8, () => G.ui.toast(touch ? 'İpucu: El freni ile keskin dön' : 'İpucu: <b>Boşluk</b> el freni — keskin virajlarda kaydırır', ''));
+          watch(() => S.sedan.hp < 85, () => G.ui.toast('Çarptıkça araç hasar alır — duman çıkarsa dikkat!', 'warn'), 180000);
+          G.story.tutorialDone = true;
+        }
       } },
     // ---------------------------------------------------------- G2
     { id: 'ch1_m02_kafe', title: 'Oakridge Kafe',
