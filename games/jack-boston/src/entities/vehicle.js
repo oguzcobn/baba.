@@ -1,10 +1,10 @@
 // Araç: bisiklet sürüş modeli, OBB gövde, bölgesel görünür hasar (göçük/çizik/far/tampon), duman/alev/bozulma
 import * as THREE from 'three';
-import { xrayMat } from './ped.js?v=43';
-import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=43';
-import { VEHICLES, kindFromSpec, driveStep } from '../config/vehicles.js?v=43';
-import * as T from '../engine/textures.js?v=43';
-import { axes } from '../physics/collide.js?v=43';
+import { xrayMat } from './ped.js?v=44';
+import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=44';
+import { VEHICLES, kindFromSpec, driveStep } from '../config/vehicles.js?v=44';
+import * as T from '../engine/textures.js?v=44';
+import { axes } from '../physics/collide.js?v=44';
 
 // Şekil parametreleri: bh gövde yüksekliği, cl kabin boyu (oran), cz kabin kayması, ch kabin yüksekliği, tx/tz kabin daralması, wr teker yarıçapı, bed kasa, spoiler, rack, box (kamyonet kasası)
 export const KINDS = {
@@ -202,13 +202,14 @@ export class Vehicle {
   update(dt, env) {
     const K = this.K, { fx, fz, rx, rz } = axes(this.a);
     let vF = this.vx * fx + this.vz * fz, vR = this.vx * rx + this.vz * rz;
-    const inp = this.in; const surf = env.surfaceAt(this.x, this.z);
+    let inp = this.in; const surf = env.surfaceAt(this.x, this.z);
     const nitroOn = inp.nitro && K.nitro && this.nitro > 0.02 && !this.broken; if (K.nitro) this.nitro = Math.min(1, (this.nitro ?? 1) + (nitroOn ? -dt * 0.32 : dt * 0.035)); this.nitroOn = nitroOn;
     let power = this.broken ? 0 : (nitroOn ? 1.9 : 1) * K.acc * (this.hp < 30 ? 0.45 + Math.random() * 0.25 : this.hp < 60 ? 0.85 : 1);
     if (this.hp < 30 && Math.random() < dt * 1.5) power = 0; // tekleme
     let maxV = K.maxV * (nitroOn ? 1.28 : 1) * (this.hp < 30 ? 0.55 : 1) * (surf === 'grass' || surf === 'sand' ? 0.6 : 1);
     if (!this.driver && !this.ai) { inp.throttle = 0; inp.brake = 0; inp.steer = 0; inp.hand = true; inp.nitro = false; } // boş araç: el freni çekili, asla geri gitmez
     // ileri/geri
+    const dry = this.driver?.isPlayer && this.fuel !== undefined && this.fuel <= 0; if (dry) inp = { ...inp, throttle: 0 };
     if (K.spec && !this.broken && vF > -0.5) {
       // tork eğrisi + vites + çekiş + aero/yuvarlanma direnci (config/vehicles.js) — gerçek birimler
       const ds = this.ds || (this.ds = { gear: 1, rpm: 0 }); const hpK = this.hp < 30 ? 0.5 : this.hp < 60 ? 0.85 : 1;
@@ -220,7 +221,10 @@ export class Vehicle {
     if (inp.brake > 0) {
       if (vF > 0.8) vF -= 22 * (K.brk || 1) * inp.brake * dt; else if (vF > -K.maxV * 0.3) vF -= power * 0.7 * inp.brake * dt;
     }
-    if (this.owned) { this.km = (this.km || 0) + Math.abs(vF) * dt / 1000; if (this.rec) { this.rec.km = this.km; this.rec.hp = this.hp; } } // kilometre + durum kaydı
+    if (this.owned) { this.km = (this.km || 0) + Math.abs(vF) * dt / 1000; if (this.rec) { this.rec.km = this.km; this.rec.hp = this.hp; this.rec.fuel = this.fuel; } } // kilometre + durum kaydı
+    // yakıt/batarya: yalnız oyuncunun kullandığı araçta; ~25 dk tam gazda biter; görev sırasında %5'te sabitlenir (görev kilitlenmesin)
+    if (this.driver?.isPlayer) { this.fuel ??= 40 + Math.random() * 50; const use = (0.012 + 0.05 * (inp.throttle || 0)) * (0.3 + Math.min(1.5, Math.abs(vF) / 25)) * dt * (K.spec?.ev ? 0.8 : 1); this.fuel = Math.max(this.game.mission?.active ? 5 : 0, this.fuel - use);
+      if (this.fuel < 12 && !this._lowWarn) { this._lowWarn = true; this.game.ui.toast(K.spec?.ev ? '🔋 Batarya azaldı — 📱 Yol Yardımı' : '⛽ Yakıt azaldı — 📱 Yol Yardımı', 'warn'); } if (this.fuel > 20) this._lowWarn = false; }
     const rolling = K.spec ? (surf === 'road' || surf === 'conc' ? 0 : 0.9) + (this.broken ? 2.5 : 0) : (surf === 'road' ? 0.35 : 1.2) + (this.broken ? 2.5 : 0); // spec araçlarda direnç driveStep'te
     vF -= vF * (rolling * 0.25 + (K.spec ? 0 : 0.0015) * Math.abs(vF)) * dt;
     if (!inp.throttle && !inp.brake && Math.abs(vF) < 0.3 && Math.abs(this.slopeF || 0) < 0.04) vF *= 0.8;

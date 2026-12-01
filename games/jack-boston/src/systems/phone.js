@@ -1,8 +1,8 @@
 // TELEFON (GTA V tarzı) + GARAJ + OTO GALERİ + TAKSİ + GPS
 // [T] telefonu aç/kapat. Uygulamalar: Rehber, Taksi, Garajım, Oto Galeri, Yarışlar, GPS, Görev.
-import { axes } from '../physics/collide.js?v=43';
+import { axes } from '../physics/collide.js?v=44';
 
-import { VEHICLES } from '../config/vehicles.js?v=43';
+import { VEHICLES } from '../config/vehicles.js?v=44';
 export const SHOP = [
   { kind: 'scooter', price: 1500, desc: 'Şehirde vızır vızır, az yakar' }, { kind: 'motor', price: 7000, desc: 'Hızlı, çevik — dikkat, düşebilirsin!' },
   { kind: 'compact', price: 2500, desc: 'Minicik, park derdi yok' }, { kind: 'hatch', price: 3000, desc: 'Ekonomik, çevik' }, { kind: 'classic', price: 3500, desc: 'Krom tamponlu klasik' }, { kind: 'sedan', price: 4500, desc: 'Güvenilir aile arabası' },
@@ -55,7 +55,7 @@ export class Phone {
     const back = view !== 'home' ? `<div class="ph-back" data-a="home">‹ Geri</div>` : '';
     let body = '';
     if (view === 'home') {
-      const unread = this.msgs().filter(m => !m.read).length; const apps = [['msgs', '📩', 'Mesajlar' + (unread ? ` (${unread})` : '')], ['contacts', '📞', 'Rehber'], ['taxi', '🚕', 'Taksi'], ['garage', '🚗', 'Garajım'], ['shop', '🏷', 'Oto Galeri'], ['races', '🏁', 'Yarışlar'], ['gps', '🗺', 'GPS'], ['mission', '🎯', 'Görev'], ['stats', '📊', 'İlerleme'], ['trade', '📦', 'Ticaret'], ['travel', '✈', 'Seyahat']];
+      const unread = this.msgs().filter(m => !m.read).length; const apps = [['msgs', '📩', 'Mesajlar' + (unread ? ` (${unread})` : '')], ['contacts', '📞', 'Rehber'], ['taxi', '🚕', 'Taksi'], ['fuel', '⛽', 'Yol Yardımı'], ['garage', '🚗', 'Garajım'], ['shop', '🏷', 'Oto Galeri'], ['races', '🏁', 'Yarışlar'], ['gps', '🗺', 'GPS'], ['mission', '🎯', 'Görev'], ['stats', '📊', 'İlerleme'], ['trade', '📦', 'Ticaret'], ['travel', '✈', 'Seyahat']];
       body = `<div class="ph-grid">${apps.map(([a, i, n]) => `<div class="ph-app" data-a="${a}"><b>${i}</b><span>${n}</span></div>`).join('')}</div><div class="ph-hint">[T] kapat · [Backspace] geri</div>`;
     } else if (view === 'msgs') {
       const M = this.msgs(); body = `<h3>Mesajlar</h3>${M.length ? M.slice().reverse().map((m, i) => `<div class="ph-row ${m.read ? '' : 'unread'}" data-a="msgOpen" data-k="${M.length - 1 - i}"><b>${m.icon || '💬'}</b><span>${m.from}<small>${m.text.slice(0, 60)}${m.text.length > 60 ? '…' : ''}</small></span></div>`).join('') : '<p>Mesaj yok.</p>'}`;
@@ -68,6 +68,9 @@ export class Phone {
     } else if (view === 'contacts') {
       const ch = g.story.chapter || 1; const list = CONTACTS.filter(c => ch >= c.from && ch <= c.to);
       body = `<h3>Rehber</h3>${list.map(c => `<div class="ph-row" data-a="call" data-k="${c.id}"><b>${c.icon}</b><span>${c.name}</span><i>📞</i></div>`).join('')}`;
+    } else if (view === 'fuel') {
+      const car = this.g.playerCar || this.g.lastCar, ev = car?.K.spec?.ev, need = car ? Math.round((100 - (car.fuel ?? 100)) * (ev ? 1.2 : 2.4) * this.mult) : 0;
+      body = `<h3>Yol Yardımı</h3>${car ? `<div class="ph-row"><b>${ev ? '🔋' : '⛽'}</b><span>${ev ? 'Batarya' : 'Yakıt'}: %${Math.round(car.fuel ?? 100)}</span></div>${(car.fuel ?? 100) < 99 ? `<div class="ph-row" data-a="refuel"><b>🚚</b><span>${ev ? 'Mobil şarj' : 'Yakıt getir'} — ${this.money(need + Math.round(40 * this.mult))}</span><i>›</i></div>` : '<p>Depo dolu.</p>'}` : '<p>Yakınında bir araç yok.</p>'}`;
     } else if (view === 'taxi') {
       body = `<h3>Taksi</h3>${this.taxi ? `<p>Taksin yolda… ${this.taxi.arrived ? '<b>Geldi!</b> Yanına git ve <b>[E]</b> bas.' : ''}</p><div class="ph-btn" data-a="taxiCancel">İptal et</div>` : this.storyBusy() ? '<p>Görev sırasında taksi çağrılamaz.</p>' : `<p>Bulunduğun yere taksi çağır. Binince gideceğin yeri seçersin.</p><div class="ph-btn" data-a="taxiCall">Taksi çağır</div>`}`;
     } else if (view === 'garage') {
@@ -108,6 +111,7 @@ export class Phone {
     if (a === 'travelGo') { g.trade.travel(k); return; }
     if (a === 'msgGps') { const m = this.msgs()[+k]; const p = g.world.L[m.act.loc]; this.setWaypoint(p.x, p.z, p.name); this.toggle(false); return; }
     if (a === 'call') return this.call(CONTACTS.find(x => x.id === k));
+    if (a === 'refuel') { const car = g.playerCar || g.lastCar; if (!car) return; const ev = car.K.spec?.ev, p = Math.round((100 - (car.fuel ?? 100)) * (ev ? 1.2 : 2.4) * this.mult) + Math.round(40 * this.mult); if (g.money < p) { g.ui.toast('Yeterli paran yok.', 'bad'); return; } g.money -= p; car.fuel = 100; if (car.rec) car.rec.fuel = 100; g.audio.pickup(); g.ui.toast(ev ? '🔋 Batarya dolduruldu.' : '⛽ Depo dolduruldu.', 'good'); return this.show('fuel'); }
     if (a === 'taxiCall') { this.callTaxi(); return this.show('taxi'); }
     if (a === 'taxiCancel') { this.cancelTaxi(); return this.show('taxi'); }
     if (a === 'buy') return this.show('buycolor', +k);
@@ -159,10 +163,10 @@ export class Phone {
     const g = this.g, c = this.garage()[i]; const fee = 60 * this.mult; if (this.storyBusy()) { g.ui.toast('Görev sırasında araç çağrılamaz.', 'bad'); return; }
     if (g.money < fee) { g.ui.toast('Yeterli paran yok.', 'bad'); return; } const s = this.nearRoadSpot(); if (!s) { g.ui.toast('Yakında uygun yol yok — açık bir caddeye çık.', 'bad'); return; }
     g.money -= fee; this.toggle(false); g.audio.phone();
-    setTimeout(() => { const v = g.addVehicle({ kind: c.kind, color: c.color, x: s.x, z: s.z, a: s.a, parked: true }); v.applyMods(c.mods || {}); v.persistent = true; v.owned = true; v.rec = c; v.hp = c.hp ?? 100; v.km = c.km || 0; c.out = true; v.restoreDamage(c); if (this.delivered && g.vehicles.includes(this.delivered) && this.delivered !== g.playerCar) { this.storeVehicle(this.delivered, true); } this.delivered = v; this.setWaypoint(s.x, s.z, 'Aracın'); g.ui.toast(`🔧 Marcus: "${QUICK_NAME(c.kind)} kapının önünde, anahtar torpidoda!"`, 'good'); g.save?.({}); }, 1600);
+    setTimeout(() => { const v = g.addVehicle({ kind: c.kind, color: c.color, x: s.x, z: s.z, a: s.a, parked: true }); v.applyMods(c.mods || {}); v.persistent = true; v.owned = true; v.rec = c; v.hp = c.hp ?? 100; v.km = c.km || 0; v.fuel = c.fuel ?? 100; c.out = true; v.restoreDamage(c); if (this.delivered && g.vehicles.includes(this.delivered) && this.delivered !== g.playerCar) { this.storeVehicle(this.delivered, true); } this.delivered = v; this.setWaypoint(s.x, s.z, 'Aracın'); g.ui.toast(`🔧 Marcus: "${QUICK_NAME(c.kind)} kapının önünde, anahtar torpidoda!"`, 'good'); g.save?.({}); }, 1600);
   }
   atGarage() { const sp = this.garageSpot(); if (!sp) return false; const pp = this.g.playerPos(); return Math.hypot(pp.x - sp.x, pp.z - sp.z) < 16; }
-  storeVehicle(v, silent) { const g = this.g; if (!v.rec && this.garage().length >= 8) { g.ui.toast('Garaj dolu (8/8).', 'bad'); return false; } if (v.rec && this.garage().includes(v.rec)) Object.assign(v.rec, { color: v.color, mods: v.mods || {}, hp: v.hp, km: v.km || 0, out: false }); else this.garage().push({ id: 'veh_' + Math.random().toString(36).slice(2, 8), kind: v.kind, color: v.color, mods: v.mods || {}, hp: v.hp, km: v.km || 0, out: false, hist: [] }); if (v === g.playerCar) g.exitVehicle(); g.removeVehicle(v); if (this.delivered === v) this.delivered = null; if (!silent) { g.audio.door(); g.ui.toast(`🅖 ${QUICK_NAME(v.kind)} garaja kondu.`, 'good'); } g.save?.({}); return true; }
+  storeVehicle(v, silent) { const g = this.g; if (!v.rec && this.garage().length >= 8) { g.ui.toast('Garaj dolu (8/8).', 'bad'); return false; } if (v.rec && this.garage().includes(v.rec)) Object.assign(v.rec, { color: v.color, mods: v.mods || {}, hp: v.hp, km: v.km || 0, fuel: v.fuel ?? 100, out: false }); else this.garage().push({ id: 'veh_' + Math.random().toString(36).slice(2, 8), kind: v.kind, color: v.color, mods: v.mods || {}, hp: v.hp, km: v.km || 0, out: false, hist: [] }); if (v === g.playerCar) g.exitVehicle(); g.removeVehicle(v); if (this.delivered === v) this.delivered = null; if (!silent) { g.audio.door(); g.ui.toast(`🅖 ${QUICK_NAME(v.kind)} garaja kondu.`, 'good'); } g.save?.({}); return true; }
   // ------------------------------------------------ taksi
   callTaxi() {
     const g = this.g; if (this.taxi || this.storyBusy()) return; const s = this.nearRoadSpot(35, 90); if (!s) { g.ui.toast('Taksi bulunamadı — bir caddeye çık.', 'bad'); return; }
@@ -200,7 +204,7 @@ export class Phone {
     const g = this.g, G = this.garage(); if (!G.length) { g.ui.toast('Garaj boş — telefondan <b>Oto Galeri</b>\'ye bak [T].'); return; }
     const i = await g.ui.choice('🅖 Garaj — hangi aracı çıkaralım?', G.map(c => this.carName(c) + ` · %${Math.round(c.hp ?? 100)}` + (c.mods && Object.keys(c.mods).length ? ' ⚙' : '') + (c.out ? ' (dışarıda)' : '')).concat(['🔧 Tuning atölyesi (telefon)', 'Vazgeç'])); if (i === G.length) { this.toggle(true); this.show('garage'); return; } if (i > G.length) return;
     if (g.blockedAt(spot.x, spot.z, 2.2)) { g.ui.toast('Garajın önü dolu.', 'bad'); return; }
-    const c = G[i]; if (c.out) { g.ui.toast('Bu araç şu an dışarıda — önce garaja getir.', 'warn'); return; } if (this.delivered && g.vehicles.includes(this.delivered) && this.delivered !== g.playerCar) this.storeVehicle(this.delivered, true); const v = g.addVehicle({ kind: c.kind, color: c.color, x: spot.x, z: spot.z, a: spot.a || 0, parked: true }); v.applyMods(c.mods || {}); v.persistent = true; v.owned = true; v.rec = c; v.hp = c.hp ?? 100; v.km = c.km || 0; c.out = true; v.restoreDamage(c); g.player.x = v.x + 2.5; g.player.z = v.z; g.enterVehicle(v); this.delivered = v; g.save?.({});
+    const c = G[i]; if (c.out) { g.ui.toast('Bu araç şu an dışarıda — önce garaja getir.', 'warn'); return; } if (this.delivered && g.vehicles.includes(this.delivered) && this.delivered !== g.playerCar) this.storeVehicle(this.delivered, true); const v = g.addVehicle({ kind: c.kind, color: c.color, x: spot.x, z: spot.z, a: spot.a || 0, parked: true }); v.applyMods(c.mods || {}); v.persistent = true; v.owned = true; v.rec = c; v.hp = c.hp ?? 100; v.km = c.km || 0; v.fuel = c.fuel ?? 100; c.out = true; v.restoreDamage(c); g.player.x = v.x + 2.5; g.player.z = v.z; g.enterVehicle(v); this.delivered = v; g.save?.({});
   }
   beforeWorld() { const g = this.g; const v = this.delivered; if (v && g.vehicles.includes(v) && !v.exploded) this.storeVehicle(v, true); else if (g.playerCar?.owned && !g.playerCar.exploded) this.storeVehicle(g.playerCar, true); }
   onWorld() { this.taxi = null; this.waypoint = null; this.delivered = null; }
