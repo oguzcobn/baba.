@@ -1,9 +1,9 @@
 // Polis & aranma sistemi (GTA: Chinatown Wars tarzı): 1-5 yıldız, devriye, takip, barikat, polis arabası saf dışı bırakarak yıldız düşürme
-import { Ped } from './ped.js?v=41';
-import { Helicopter } from './aircraft.js?v=41';
-import { Tank } from './military.js?v=41';
-import { axes } from '../physics/collide.js?v=41';
-import { angDiff } from '../world/population.js?v=41';
+import { Ped } from './ped.js?v=42';
+import { Helicopter } from './aircraft.js?v=42';
+import { Tank } from './military.js?v=42';
+import { axes } from '../physics/collide.js?v=42';
+import { angDiff } from '../world/population.js?v=42';
 
 const CRIME = {
   assault: { stars: 1, needCop: true, radius: 35 },
@@ -55,9 +55,9 @@ export class Police {
     if (g.vehicles.some(v => Math.hypot(v.x - n.x, v.z - n.z) < 10)) return;
     if (barricade) {
       const dir = g.playerCar ? Math.atan2(g.playerCar.vx, g.playerCar.vz) : 0;
-      for (const s of [-1, 1]) { const off = s * 3.2; const c = g.addVehicle({ kind: 'police', x: n.x + Math.cos(dir) * off, z: n.z - Math.sin(dir) * off, a: dir + Math.PI / 2, color: '#f2f2f2' }); c.siren = true; c.barricade = true; c.ai = { type: 'barricade', t: 0 }; this.units.push(c); }
+      for (const s of [-1, 1]) { const off = s * 3.2; const c = g.addVehicle({ kind: this.stars >= 5 ? 'armytruck' : 'police', x: n.x + Math.cos(dir) * off, z: n.z - Math.sin(dir) * off, a: dir + Math.PI / 2, color: this.stars >= 5 ? '#4a5236' : '#f2f2f2' }); c.siren = true; c.barricade = true; c.ai = { type: 'barricade', t: 0 }; this.units.push(c); }
       for (let k = 0; k < 2; k++) this.spawnFootCop(n.x + (Math.random() - .5) * 6, n.z + (Math.random() - .5) * 6);
-      g.ui.toast('Barikat ileride!', 'warn'); return;
+      g.ui.toast(this.stars >= 5 ? '🪖 Askerî kontrol noktası ileride!' : 'Barikat ileride!', 'warn'); return;
     }
     const link = n.links[(Math.random() * n.links.length) | 0]; const ln = pop.laneOf(n.id, link);
     const mil = this.stars >= 5 && this.units.filter(u => u.kind === 'armytruck').length < 2;
@@ -67,7 +67,7 @@ export class Police {
     this.units.push(car);
   }
   spawnFootCop(x, z) {
-    const g = this.game; const p = new Ped(g, { x, z, role: 'police', weapon: this.stars >= 2 ? 'pistol' : 'fists', hp: 100 }); p.state = 'chase'; g.peds.push(p); this.foot.push(p); return p;
+    const g = this.game, mil = this.stars >= 5; const p = new Ped(g, { x, z, role: 'police', weapon: mil ? 'rifle' : this.stars >= 2 ? 'pistol' : 'fists', hp: mil ? 140 : 100, look: mil ? { skin: ['#f1c9a5', '#c68e64', '#8d5a3b'][(Math.random() * 3) | 0], hair: '#2a2a2a', shirt: '#4f5a3a', pants: '#3f4730', shirtKind: 'plain' } : undefined }); if (mil) p.soldier = true; p.state = 'chase'; g.peds.push(p); this.foot.push(p); return p;
   }
   routeTo(car, tx, tz) {
     const W = this.game.world; const near = (x, z) => { let b = 0, bd = 1e9; W.nodes.forEach((n, i) => { const d = Math.hypot(n.x - x, n.z - z); if (d < bd) { bd = d; b = i; } }); return b; };
@@ -147,13 +147,14 @@ export class Police {
     for (const u of this.units) if (u.ai && (u.ai.type === 'police' || u.ai.type === 'barricade')) this.updateUnit(u, dt);
     for (const f of this.foot) if (f.state === 'chase' || f.state === 'leave' || f.state === 'fight') this.updateFootCop(f, dt);
     this.updateHeli(dt); this.updateMilitary(dt);
+    if (this._musLvl !== (this.enabled ? this.stars : 0)) { this._musLvl = this.enabled ? this.stars : 0; this.game.audio.pursuit?.(this._musLvl); }
     if (!this.enabled) return;
     if (this.stars > 0) {
       const pl = g.playerPos();
       const want = [0, 1, 2, 3, 4, 5][this.stars]; const active = this.units.filter(u => u.ai && u.ai.type === 'police').length;
       this.spawnT -= dt; if (active < want && this.spawnT <= 0) { this.spawnUnit(); this.spawnT = 3; }
       if (this.stars >= 1 && this.foot.length < Math.min(4, this.stars + 1) && Math.random() < dt * 0.3 && !g.playerCar) { const a = Math.random() * 6.28; this.spawnFootCop(pl.x + Math.cos(a) * 45, pl.z + Math.sin(a) * 45); }
-      if (this.stars >= 3) { this.barricadeT -= dt; if (this.barricadeT <= 0) { this.barricadeT = 22; this.spawnUnit(true); } }
+      if (this.stars >= 3) { this.barricadeT -= dt; if (this.barricadeT <= 0) { this.barricadeT = this.stars >= 5 ? 16 : 22; this.spawnUnit(true); } }
       // GTA IV tarzı arama: polis seni görüyorsa son görülen yer güncellenir; görmüyorsa haritada ARAMA ALANI çıkar.
       // Alanın dışında kalıp gözden uzak durursan aranma tamamen düşer. Alanın içinde kalırsan polis seni bulur.
       const seen = this.copNear(pl.x, pl.z, 48 + this.stars * 4) || this.heli?.sees; // helikopter ışığı da görür

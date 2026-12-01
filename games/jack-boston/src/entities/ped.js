@@ -1,7 +1,7 @@
 // İnsan karakter: prosedürel dokulu low-poly gövde, yürüme/koşma/vuruş/düşme animasyonları
 import * as THREE from 'three';
-import * as T from '../engine/textures.js?v=41';
-import { buildWeapon } from './weapons3d.js?v=41';
+import * as T from '../engine/textures.js?v=42';
+import { buildWeapon } from './weapons3d.js?v=42';
 
 const SKINS = ['#f1c9a5', '#e0ac85', '#c68e64', '#8d5a3b', '#f6d7bf', '#b97c55'];
 const HAIRS = ['#2b1d14', '#4a3020', '#7a5a35', '#c9a36a', '#1a1a1a', '#8a3b1f', '#5a5a5a'];
@@ -30,7 +30,7 @@ export class Ped {
       shirt: SHIRTS[(Math.random() * SHIRTS.length) | 0], pants: PANTS[(Math.random() * PANTS.length) | 0],
       shirtKind: ['shirt', 'stripes', 'hoodie', 'jacket'][(Math.random() * 4) | 0], beard: !this.female && Math.random() < 0.2,
     };
-    if (this.role === 'police') this.look = { ...this.look, shirt: '#2b3a5c', pants: '#1f2a40', shirtKind: 'police', police: true, beard: false };
+    if (this.role === 'police' && !o.look) this.look = { ...this.look, shirt: '#2b3a5c', pants: '#1f2a40', shirtKind: 'police', police: true, beard: false };
     this.scale = (o.scale || (this.female ? 0.94 : 1)) * 1.18;
     this.build(); game.scene.add(this.mesh);
   }

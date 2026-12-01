@@ -171,6 +171,24 @@ export class Audio {
     this.voice(e, P, rpmN, 0.5, (0.045 + 0.03 * rpmN) * P.vol * att, dop); e.tg.gain.setTargetAtTime(sf * 0.05 * att, t, 0.1); e.wg.gain.setTargetAtTime(0, t, 0.1);
   }
   setSkid(v) { if (this.ctx) this.skidG.gain.setTargetAtTime(v * 0.18, this.ctx.currentTime, 0.04); }
+  // Takip müziği (prosedürel): yıldız arttıkça tempo/katman artar — bas nabzı (minör arpej), hi-hat, 4★+ gerilim pedi, 5★ davul. 0 = susar (yumuşak geçiş)
+  pursuit(level) {
+    if (!this.ctx) return; const c = this.ctx;
+    if (!this.pm) { const g = c.createGain(); g.gain.value = 0; g.connect(this.master); this.pm = { g, lvl: 0, step: 0, next: 0 }; }
+    const P = this.pm; P.lvl = level; P.g.gain.setTargetAtTime(level ? 0.11 + level * 0.012 : 0, c.currentTime, level ? 0.6 : 1.8);
+    if (!level || P.timer) return;
+    P.timer = setInterval(() => {
+      if (!P.lvl && P.g.gain.value < 0.003) { clearInterval(P.timer); P.timer = null; return; }
+      const bpm = 112 + P.lvl * 8, st = 60 / bpm / 2; let t = Math.max(c.currentTime + 0.02, P.next);
+      while (t < c.currentTime + 0.25) { const i = P.step++ % 16, root = [55, 55, 65.4, 49][(P.step >> 4) % 4];
+        const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.value = root * (i % 4 === 2 ? 1.5 : 1); f.type = 'lowpass'; f.frequency.value = 300 + P.lvl * 120; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + st * 0.9); o.connect(f).connect(g).connect(P.g); o.start(t); o.stop(t + st);
+        if (P.lvl >= 2 && i % 2 === 1) { const b = c.createBufferSource(); b.buffer = this.noiseBuf || (this.noiseBuf = (() => { const nb = c.createBuffer(1, c.sampleRate * 0.2, c.sampleRate), d = nb.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1; return nb; })()); const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7000; const hg = c.createGain(); hg.gain.setValueAtTime(0.18, t); hg.gain.exponentialRampToValueAtTime(0.0001, t + 0.04); b.connect(hp).connect(hg).connect(P.g); b.start(t); b.stop(t + 0.05); }
+        if (P.lvl >= 5 && (i % 8 === 0 || i % 8 === 6)) { const k = c.createOscillator(), kg = c.createGain(); k.frequency.setValueAtTime(120, t); k.frequency.exponentialRampToValueAtTime(40, t + 0.12); kg.gain.setValueAtTime(0.7, t); kg.gain.exponentialRampToValueAtTime(0.0001, t + 0.18); k.connect(kg).connect(P.g); k.start(t); k.stop(t + 0.2); }
+        if (P.lvl >= 4 && i === 0) { const pd = c.createOscillator(), pg = c.createGain(); pd.type = 'triangle'; pd.frequency.value = root * 4 * 1.189; pg.gain.setValueAtTime(0.0001, t); pg.gain.exponentialRampToValueAtTime(0.12, t + 0.4); pg.gain.exponentialRampToValueAtTime(0.0001, t + st * 15); pd.connect(pg).connect(P.g); pd.start(t); pd.stop(t + st * 16); }
+        t += st; }
+      P.next = t;
+    }, 100);
+  }
   setSiren(v) { if (this.ctx) this.sir.g.gain.setTargetAtTime(v * 0.08, this.ctx.currentTime, 0.1); }
   setRain(v) { if (this.ctx) { this.ambG.gain.setTargetAtTime(0.02 + v * 0.16, this.ctx.currentTime, 0.5); this.ambF.frequency.setTargetAtTime(v ? 2500 : 700, this.ctx.currentTime, 0.5); } }
   // Huzurlu lo-fi radyo: yumuşak akorlar + bas + ara sıra piyano notası
