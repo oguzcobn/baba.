@@ -1,6 +1,6 @@
 // BÖLÜM 5: DURULMA, ELENA VE FİNAL
-import { PLACEHOLDER } from './chapter4.js?v=39';
-import { PROPS } from '../systems/home.js?v=39';
+import { PLACEHOLDER } from './chapter4.js?v=40';
+import { PROPS } from '../systems/home.js?v=40';
 const IMG = (f) => PLACEHOLDER.has(f) ? null : `assets/scenes/${f}?v=26`;
 const ELENA = { skin: '#ecc8a6', hair: '#6a3a22', shirt: '#e8e2d0', pants: '#3a4258', shirtKind: 'shirt' };
 const LEO = { skin: '#f1c9a5', hair: '#b8864a', shirt: '#5a7a4a', pants: '#3a4258', shirtKind: 'hoodie' };

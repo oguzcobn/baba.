@@ -1,7 +1,8 @@
 // Trafik ve yaya nüfusu + yapay zeka (şerit takibi, kaldırım yürüyüşü, kaçma, kavga)
-import { Vehicle, CAR_COLORS } from '../entities/vehicle.js?v=39';
-import { Ped } from '../entities/ped.js?v=39';
-import { axes } from '../physics/collide.js?v=39';
+import { Vehicle, CAR_COLORS } from '../entities/vehicle.js?v=40';
+import { Ped } from '../entities/ped.js?v=40';
+import { axes } from '../physics/collide.js?v=40';
+import * as THREE from 'three';
 
 export const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 const LANE = 3.5;
@@ -82,16 +83,42 @@ export class Population {
     for (const p of pl && !this.game.playerCar ? [...this.game.peds, pl] : this.game.peds) if (!p.vehicle && !p.dead && Math.abs(p.x - car.x) < range && Math.abs(p.z - car.z) < range) check(p.x, p.z, p === pl ? 0.7 : 0.5);
     return best;
   }
+  // Trafik ışıkları: ≥3 bağlantılı kavşaklarda iki fazlı (x / z ekseni) döngü; 14 sn yeşil, 3 sn sarı; kavşaklar faz kaymalı
+  signalAt(nodeId, axis) {
+    const n = this.world.nodes[nodeId]; if (!n || n.links.length < 3 || this.world.noSignals) return 'g';
+    const P = 34, t = ((performance.now() / 1000 + nodeId * 7) % P + P) % P; // gerçek zaman (görevlerde saat dursa da döngü sürer)
+    const xGreen = t < 17; const tt = t % 17; const mine = (axis === 'x') === xGreen;
+    return mine ? (tt > 14 ? 'y' : 'g') : 'r';
+  }
+  buildSignals() {
+    const g = this.game, W = this.world; this.sigW = W; 
+    const heads = []; for (const n of W.nodes) { if (n.links.length < 3) continue; for (const l of n.links) { const m = W.nodes[l]; const dx = n.x - m.x, dz = n.z - m.z, d = Math.hypot(dx, dz) || 1; const ux = dx / d, uz = dz / d; // gelen yön
+      heads.push({ node: n.id, axis: Math.abs(ux) > Math.abs(uz) ? 'x' : 'z', x: n.x - ux * 9 + uz * 7.8, z: n.z - uz * 9 - ux * 7.8 }); } }
+    this.heads = heads; if (!heads.length) return;
+    const pole = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.11, 3.4, 6), new THREE.MeshLambertMaterial({ color: 0x2b2d30 }), heads.length);
+    const lamp = new THREE.InstancedMesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), new THREE.MeshBasicMaterial({ color: 0xffffff }), heads.length);
+    const M = new THREE.Matrix4(); heads.forEach((h, i) => { M.makeTranslation(h.x, 1.7, h.z); pole.setMatrixAt(i, M); M.makeTranslation(h.x, 3.5, h.z); lamp.setMatrixAt(i, M); lamp.setColorAt(i, new THREE.Color(0x22ff55)); });
+    pole.frustumCulled = lamp.frustumCulled = false; this.sigPole = pole; this.sigMesh = lamp; (W.group || g.scene).add(pole, lamp); this.sigT = 0; // dünya grubuna: harita değişince birlikte silinir
+  }
+  updateSignals(dt) {
+    if (this.sigW !== this.world) this.buildSignals(); if (!this.sigMesh) return; this.sigT -= dt; if (this.sigT > 0) return; this.sigT = 0.4;
+    const C = { g: new THREE.Color(0x22ff55), y: new THREE.Color(0xffc21a), r: new THREE.Color(0xff2a1a) };
+    this.heads.forEach((h, i) => this.sigMesh.setColorAt(i, C[this.signalAt(h.node, h.axis)])); this.sigMesh.instanceColor.needsUpdate = true;
+  }
   updateTrafficCar(car, dt) {
     const ai = car.ai; const drv = car.driver;
     if (!drv || drv.dead || drv.vehicle !== car) { car.ai = null; return; }
     if (car.broken) { this.ejectDriver(car, true); return; }
     if (ai.panic > 0) ai.panic -= dt;
     let wp = ai.path[ai.wp];
-    while (wp && Math.hypot(wp.x - car.x, wp.z - car.z) < 5.5) { ai.wp++; wp = ai.path[ai.wp]; }
+    while (wp && Math.hypot(wp.x - car.x, wp.z - car.z) < 5.5 && !(ai.waitRed && ai.wp === 1)) { ai.wp++; wp = ai.path[ai.wp]; } // kırmızıda dur çizgisini geçme
     if (!wp) { ai.from = ai.to; ai.to = ai.next; this.buildPath(car); wp = ai.path[ai.wp]; }
     // geride kalan yol noktası varsa yeniden planla (çarpışma sonrası)
-    const desired = ai.panic > 0 ? ai.cruise * 1.8 : ai.cruise;
+    let desired = ai.panic > 0 ? ai.cruise * 1.8 : ai.cruise;
+    if (ai.wp <= 1 && !(ai.panic > 0)) { // kırmızıda/sarıda dur çizgisinde bekle (sarıda durabiliyorsa)
+      const sp = ai.path[1], dStop = Math.hypot(sp.x - car.x, sp.z - car.z), ln = this.laneOf(ai.from, ai.to), sig = this.signalAt(ai.to, Math.abs(ln.d.x) > Math.abs(ln.d.z) ? 'x' : 'z');
+      if ((sig === 'r' || (sig === 'y' && dStop > car.fwdSpeed * car.fwdSpeed / 12 + 2)) && dStop < 28) { desired = dStop < 3.5 ? 0 : Math.max(0, (dStop - 3.5) * 0.7); ai.waitRed = true; ai.stuck = 0; } else ai.waitRed = false;
+    }
     const res = this.driveTo(car, wp.x, wp.z, desired, dt, !(ai.ignoreT > 0));
     if (ai.ignoreT > 0) ai.ignoreT -= dt;
     if (car.speed < 0.6) ai.stuck += dt; else ai.stuck = Math.max(0, ai.stuck - dt);

@@ -1,10 +1,10 @@
 // Araç: bisiklet sürüş modeli, OBB gövde, bölgesel görünür hasar (göçük/çizik/far/tampon), duman/alev/bozulma
 import * as THREE from 'three';
-import { xrayMat } from './ped.js?v=39';
-import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=39';
-import { VEHICLES, kindFromSpec, driveStep } from '../config/vehicles.js?v=39';
-import * as T from '../engine/textures.js?v=39';
-import { axes } from '../physics/collide.js?v=39';
+import { xrayMat } from './ped.js?v=40';
+import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=40';
+import { VEHICLES, kindFromSpec, driveStep } from '../config/vehicles.js?v=40';
+import * as T from '../engine/textures.js?v=40';
+import { axes } from '../physics/collide.js?v=40';
 
 // Şekil parametreleri: bh gövde yüksekliği, cl kabin boyu (oran), cz kabin kayması, ch kabin yüksekliği, tx/tz kabin daralması, wr teker yarıçapı, bed kasa, spoiler, rack, box (kamyonet kasası)
 export const KINDS = {
@@ -306,11 +306,17 @@ export class Vehicle {
     this.applyDamage(dmg, region, lx, lz, dv, env);
     return dmg;
   }
+  // kayıttan göçükleri yeniden uygula (kaporta, kırık farlar) — can/duman zaten hp'den gelir
+  restoreDamage(rec) {
+    if (!rec?.dents || !this.bodyGeo) return; for (const [lx, lz, sev] of rec.dents) { this.dent(this.bodyGeo, this.bodyOrig, lx, 0, lz, sev, 1.1, this.bodyMesh.position.y); if (this.cabGeo) this.dent(this.cabGeo, this.cabOrig, lx, 0, lz - this.cabMesh.position.z, sev * 0.6, 0.9, this.cabMesh.position.y); }
+    if (rec.dmg) { Object.assign(this.dmg, rec.dmg); if (this.dmg.front > 0.35) { this.lights.fl.visible = this.lights.fr.visible = false; } if (this.dmg.rear > 0.35) { this.lights.rl.visible = this.lights.rr.visible = false; } }
+  }
   applyDamage(dmg, region, lx, lz, dv, env) {
     if (this.exploded) return;
     this.hp = Math.max(0, this.hp - dmg * (1 - (this.K.armor || 0))); this.dmg[region] = Math.min(1, this.dmg[region] + dmg / 60);
     // göçük: gövde köşelerini içeri it
     const sev = Math.min(0.45, dv * 0.03 + dmg * 0.008);
+    if (this.rec) { const D = (this.rec.dents ||= []); D.push([+lx.toFixed(2), +lz.toFixed(2), +sev.toFixed(3), region]); if (D.length > 30) D.shift(); this.rec.dmg = { ...this.dmg }; } // kalıcı göçük kaydı
     this.dent(this.bodyGeo, this.bodyOrig, lx, 0.0, lz, sev, 1.1, this.bodyMesh.position.y);
     this.dent(this.cabGeo, this.cabOrig, lx, 0, lz - (this.cabMesh.position.z), sev * 0.6, 0.9, this.cabMesh.position.y);
     // farlar / stoplar kırılsın
