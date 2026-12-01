@@ -1,27 +1,30 @@
 // Giriş noktası: menü, kayıt, mod seçimi
-import { chapter6, chapter7, chapter8, chapter9, chapter10 } from './missions/trabzon_story.js?v=30';
-import { Game } from './game.js?v=30';
-import { UI } from './ui/ui.js?v=30';
-import { MissionRunner } from './missions/runner.js?v=30';
-import { chapter1 } from './missions/chapter1.js?v=30';
-import { chapter2 } from './missions/chapter2.js?v=30';
-import { chapter3 } from './missions/chapter3.js?v=30';
-import { chapter4 } from './missions/chapter4.js?v=30';
-import { chapter5 } from './missions/chapter5.js?v=30';
-import { HomeSystem } from './systems/home.js?v=30';
-import { Jobs } from './systems/jobs.js?v=30';
-import { TouchControls } from './ui/touch.js?v=30';
-import { SideQuests } from './systems/sidequests.js?v=30';
-import { TrabzonSys } from './systems/trabzon.js?v=30';
-import { Phone } from './systems/phone.js?v=30';
-import { Events } from './systems/events.js?v=30';
-import { Trade } from './systems/trade.js?v=30';
-import { Progress } from './systems/progress.js?v=30';
-import { KINDS } from './entities/vehicle.js?v=30';
+import { chapter6, chapter7, chapter8, chapter9, chapter10 } from './missions/trabzon_story.js?v=31';
+import { Game } from './game.js?v=31';
+import { UI } from './ui/ui.js?v=31';
+import { MissionRunner } from './missions/runner.js?v=31';
+import { chapter1 } from './missions/chapter1.js?v=31';
+import { chapter2 } from './missions/chapter2.js?v=31';
+import { chapter3 } from './missions/chapter3.js?v=31';
+import { chapter4 } from './missions/chapter4.js?v=31';
+import { chapter5 } from './missions/chapter5.js?v=31';
+import { HomeSystem } from './systems/home.js?v=31';
+import { Jobs } from './systems/jobs.js?v=31';
+import { TouchControls } from './ui/touch.js?v=31';
+import { SideQuests } from './systems/sidequests.js?v=31';
+import { TrabzonSys } from './systems/trabzon.js?v=31';
+import { Phone } from './systems/phone.js?v=31';
+import { Events } from './systems/events.js?v=31';
+import { Trade } from './systems/trade.js?v=31';
+import { Progress } from './systems/progress.js?v=31';
+import { KINDS } from './entities/vehicle.js?v=31';
 const CHAPTERS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4, 5: chapter5, 6: chapter6, 7: chapter7, 8: chapter8, 9: chapter9, 10: chapter10 };
 
 const $ = (s) => document.querySelector(s);
-const SAVE_KEY = 'jack_boston_save_v1';
+// 3 kayıt yuvası; yuva 1 eski anahtarı kullanır (mevcut kayıtlar korunur)
+let SLOT = 1; try { SLOT = Math.min(3, Math.max(1, +localStorage.getItem('jack_slot') || 1)); } catch { }
+const slotKey = (n) => 'jack_boston_save_v1' + (n > 1 ? '_s' + n : '');
+const SAVE_KEY = slotKey(SLOT);
 
 const ui = new UI();
 let game;
@@ -52,7 +55,7 @@ game.story = { chapter: 1, choices: { oakridgeNightRace: null, tommyRevenge: nul
 game.save = (o) => {
   const data = {
     version: SAVE_VER, savedAt: Date.now(),
-    story: { queued: !!o.queued || (!!game.story.queuedChapter && o.chapter === undefined), act: o.chapter ?? (game.story.queuedChapter || game.story.chapter), missionIndex: o.mission ?? 0, extra: Object.fromEntries(['tlConverted', 'garage', 'simenaPhotoInBox', 'ownsYaylaHouse', 'prayed', 'stats', 'ach', 'msgs', 'cargo', 'tradeLog', 'tradeProfit', 'dayCount', 'raceMsg', 'bestDrift', 'takedowns', 'escapes', 'eventsDone', 'tuned', 'everOwned'].filter(k => game.story[k] !== undefined).map(k => [k, game.story[k]])), missionId: CHAPTERS[o.chapter ?? game.story.chapter]?.missions[o.mission ?? 0]?.id, choices: game.story.choices },
+    story: { queued: !!o.queued || (!!game.story.queuedChapter && o.chapter === undefined), act: o.chapter ?? (game.story.queuedChapter || game.story.chapter), missionIndex: o.mission ?? 0, extra: Object.fromEntries(['tlConverted', 'garage', 'simenaPhotoInBox', 'ownsYaylaHouse', 'prayed', 'stats', 'ach', 'msgs', 'cargo', 'tradeLog', 'tradeProfit', 'dayCount', 'raceMsg', 'bestDrift', 'takedowns', 'escapes', 'eventsDone', 'tuned', 'everOwned', 'doneMissions', 'chaptersDone'].filter(k => game.story[k] !== undefined).map(k => [k, game.story[k]])), missionId: CHAPTERS[o.chapter ?? game.story.chapter]?.missions[o.mission ?? 0]?.id, choices: game.story.choices },
     player: { name: 'Jack', age: AGE[o.chapter ?? (game.story.queuedChapter || game.story.chapter)] || 16, mag: game.mag, money: game.money, hp: 100, peaceRep: game.story.peaceRep, streetRep: game.story.streetRep, wantedStars: 0, hasSimenaPhoto: !!game.story.hasSimenaPhoto, simenaPhotoInBox: false, weapons: Object.keys(game.owned), ammo: game.ammo, owned: game.owned }, world: game.worldName, properties: game.home.dump(), side: game.side.dump(), tz: game.tz.dump(), memories: game.story.memories || [],
   };
   try { const prev = localStorage.getItem(SAVE_KEY); if (prev && readKey(SAVE_KEY)) localStorage.setItem(BAK_KEY, prev); localStorage.setItem(SAVE_KEY, JSON.stringify(data)); game._saveErr = 0; }
@@ -69,6 +72,13 @@ if (IS_TOUCH) { game.touch = new TouchControls(game); game.pop.trafficTarget = 1
 const menu = $('#menu'); menu.style.backgroundImage = 'url(assets/scenes/ch1_03_lighthouse_sunset.jpg)';
 $('#loading').style.display = 'none'; menu.style.display = 'flex';
 const save = loadSave();
+{ // menüde yuva seçici: her yuvanın özeti görünür, tıklayınca o yuvaya geçer
+  const sum = (n) => { try { const d = JSON.parse(localStorage.getItem(slotKey(n))); return d?.story ? `Bölüm ${d.story.act}${d.savedAt ? ' · ' + new Date(d.savedAt).toLocaleDateString('tr-TR') : ''}` : 'Boş'; } catch { return 'Bozuk'; } };
+  const row = document.createElement('div'); row.className = 'slotrow';
+  row.innerHTML = [1, 2, 3].map(n => `<button class="slot${n === SLOT ? ' on' : ''}" data-n="${n}">Yuva ${n}<small>${sum(n)}</small></button>`).join('');
+  row.querySelectorAll('button').forEach(b => b.onclick = () => { if (+b.dataset.n === SLOT) return; try { localStorage.setItem('jack_slot', b.dataset.n); } catch { } location.reload(); });
+  $('#btnStory').before(row);
+}
 if (save?.story && (save.story.act > 1 || save.story.missionIndex > 0 || save.story.queued || save.memories?.length)) { const b = $('#btnContinue'); b.style.display = 'block'; b.textContent = save.story.queued ? `DEVAM ET — Serbest zaman (sırada Bölüm ${save.story.act})` : CHAPTERS[save.story.act] ? `DEVAM ET — Bölüm ${save.story.act}, Görev ${save.story.missionIndex + 1}` : 'DEVAM ET — Serbest Dolaşım'; }
 const DEV = /[?&]dev/.test(location.search); if (!DEV) { $('#btnFree').style.display = 'none'; }
 const bc2 = document.createElement('button'); bc2.className = 'ghost'; bc2.textContent = 'BÖLÜM 2 — SİMENA'; $('#btnStory').after(bc2); bc2.onclick = () => startStory(2, 0);
@@ -97,6 +107,7 @@ async function runChapter(ch, idx = 0) {
   game.story.chapter = ch;
   if (ch === 2 && idx > 0) game.story.hasSimenaPhoto = game.story.hasSimenaPhoto || idx > 4;
   if (idx === 0) await ui.chapterCard(ch, C.title, C.sub);
+  if (game.mission?.active) game.mission.cancel(); /* eski görev temizce kapanır */
   const R = new MissionRunner(game, C); game.mission = R; R.retry = idx > 0;
   if (idx > 0) await ui.fade(1);
   R.run(idx);

@@ -1,12 +1,13 @@
 // Görev yürütücü: async görev adımları, bekleme koşulları, başarısızlık & kontrol noktasından tekrar
-import { Ped } from '../entities/ped.js?v=30';
-import { axes } from '../physics/collide.js?v=30';
+import { Ped } from '../entities/ped.js?v=31';
+import { axes } from '../physics/collide.js?v=31';
 
 export class Fail extends Error {}
+export class Cancel extends Error {}
 
 export class MissionRunner {
   constructor(game, chapter) {
-    this.game = game; this.chapter = chapter; this.waiters = []; this.failIfs = []; this.spawned = []; this.active = false; this.S = {}; this.idx = 0;
+    this.game = game; this.chapter = chapter; this.waiters = []; this.failIfs = []; this.spawned = []; this.active = false; this.S = {}; this.idx = 0; this.state = 'idle'; // idle|setup|running|failed|complete|cancelled
   }
   waitUntil(pred) { return new Promise((res, rej) => this.waiters.push({ pred, res, rej })); }
   wait(sec) { let t = 0; return this.waitUntil(() => (t += this.dt || 0) >= sec); }
@@ -21,6 +22,10 @@ export class MissionRunner {
     if (!this.active || this.failing) return; this.failing = true; this.failReason = reason;
     const ws = this.waiters; this.waiters = []; for (const w of ws) w.rej(new Fail(reason));
   }
+  // Takılma kurtarma: aktif görevi temiz biçimde kontrol noktasından (kurulumdan) yeniden başlat
+  restart() { if (!this.active || this.failing) return false; this.restartReq = true; this.fail('Görev yeniden başlatıldı'); return true; }
+  // Güvenli iptal: bekleyenleri reddet, oluşturulanları temizle, döngüden çık
+  cancel() { this.cancelled = true; this.state = 'cancelled'; const ws = this.waiters; this.waiters = []; for (const w of ws) w.rej(new Cancel('cancel')); this.cleanup([]); this.active = false; }
   // ------- yardımcılar
   spawn(o) { const p = new Ped(this.game, { ...o, persistent: true }); this.game.peds.push(p); this.spawned.push(p); return p; }
   despawn(p) { if (!p) return; this.game.removePed(p); this.spawned = this.spawned.filter(q => q !== p); }
@@ -70,14 +75,21 @@ export class MissionRunner {
     const G = this.game; this.active = true; this.idx = startIdx;
     const ms = this.chapter.missions;
     while (this.idx < ms.length) {
-      const m = ms[this.idx]; this.failing = false;
+      const m = ms[this.idx]; this.failing = false; this.missionId = m.id;
+      if (this.cancelled) return;
       try {
         G.save?.({ chapter: this.chapter.num, mission: this.idx });
-        if (m.setup) await m.setup(this, G);
-        await m.run(this, G, this.S);
+        this.state = 'setup'; if (m.setup) await m.setup(this, G);
+        this.state = 'running'; await m.run(this, G, this.S);
         this.failIfs = []; this.waiters = []; this.idx++;
+        // tamamlanan görevler kalıcı kayda: ödüllerin tekrar verilmesini engellemek için hemen kaydet
+        const done = (G.story.doneMissions ||= []); if (m.id && !done.includes(m.id)) done.push(m.id);
+        if (this.idx < ms.length) G.save?.({ chapter: this.chapter.num, mission: this.idx });
       } catch (e) {
+        if (e instanceof Cancel || this.cancelled) return;
         this.retry = true;
+        if (this.restartReq) { this.restartReq = false; this.state = 'failed'; this.active = false; this.cleanup([]); this.S = {}; G.police.clear(); this.active = true; await G.ui.fade(1); continue; }
+        this.state = 'failed';
         if (!(e instanceof Fail)) { console.error(e); this.failReason = 'Beklenmeyen hata: ' + e.message; }
         this.active = false; G.ui.banner('GÖREV BAŞARISIZ', '#e2574c', this.failReason);
         await new Promise(r => setTimeout(r, 1600));
@@ -86,7 +98,9 @@ export class MissionRunner {
         await G.ui.fade(1);
       }
     }
-    this.active = false;
-    if (this.chapter.onComplete) await this.chapter.onComplete(this, G);
+    this.active = false; this.state = 'complete';
+    // bölüm sonu ödülü/geçişi bir kez: tekrar oynatmada (ör. kayıt geri yükleme) çift ödül yok
+    const cd = (G.story.chaptersDone ||= []); const first = !cd.includes(this.chapter.num); if (first) cd.push(this.chapter.num);
+    if (this.chapter.onComplete) await this.chapter.onComplete(this, G, { first });
   }
 }
