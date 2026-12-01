@@ -7,6 +7,8 @@ const ENG = {
   v6: { cyl: 6, idle: 800, red: 7200, h1: 0.9, sub: 0.38, saw: 0.35, nz: 0.35, lp: 600, lpR: 2300, peak: 140, pg: 6, vol: 1.05, pop: 0.6, crackle: 1, gears: G5 },
   v8: { cyl: 8, idle: 680, red: 6000, h1: 1, sub: 0.65, saw: 0.3, nz: 0.4, lp: 420, lpR: 1600, peak: 105, pg: 8, vol: 1.2, pop: 0.8, crackle: 2, lope: true, gears: G4 },
   diesel: { cyl: 4, idle: 720, red: 4300, h1: 0.7, sub: 0.5, saw: 0.18, nz: 0.75, lp: 380, lpR: 1000, peak: 120, pg: 5, vol: 1.05, pop: 0.1, crackle: 0, gears: G5 },
+  moto: { cyl: 2, idle: 1150, red: 10500, h1: 0.85, sub: 0.25, saw: 0.4, nz: 0.5, lp: 900, lpR: 3200, peak: 230, pg: 5, vol: 1.05, pop: 0.7, crackle: 1.5, gears: [0.14, 0.27, 0.42, 0.6, 0.8, 1.1] },
+  scooter: { cyl: 1, idle: 1700, red: 8500, h1: 0.6, sub: 0.1, saw: 0.55, nz: 0.7, lp: 1300, lpR: 2600, peak: 420, pg: 4, vol: 0.8, pop: 0, crackle: 0, gears: [1.1] },
   bus: { cyl: 6, idle: 560, red: 2600, h1: 0.7, sub: 0.75, saw: 0.15, nz: 0.7, lp: 300, lpR: 700, peak: 90, pg: 7, vol: 1.2, pop: 0, crackle: 0, gears: G4 },
 };
 export class Audio {

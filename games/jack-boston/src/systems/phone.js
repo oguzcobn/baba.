@@ -3,6 +3,7 @@
 import { axes } from '../physics/collide.js';
 
 export const SHOP = [
+  { kind: 'scooter', price: 1500, desc: 'Şehirde vızır vızır, az yakar' }, { kind: 'motor', price: 7000, desc: 'Hızlı, çevik — dikkat, düşebilirsin!' },
   { kind: 'hatch', price: 3000, desc: 'Ekonomik, çevik' }, { kind: 'classic', price: 3500, desc: 'Krom tamponlu klasik' }, { kind: 'sedan', price: 4500, desc: 'Güvenilir aile arabası' },
   { kind: 'wagon', price: 5000, desc: 'Geniş bagaj, port bagaj' }, { kind: 'pickup', price: 6500, desc: 'Arazi ve yük' }, { kind: 'van', price: 8000, desc: 'Minibüs — kalabalık ekip' },
   { kind: 'coupe', price: 9000, desc: 'Hızlı ve şık' }, { kind: 'suv', price: 11000, desc: 'Sağlam, yüksek' }, { kind: 'muscle', price: 16000, desc: 'V8 kükremesi' }, { kind: 'sports', price: 28000, desc: 'Pistlerin kralı' },
@@ -27,7 +28,7 @@ export const TUNE = [
   { id: 'armor', name: 'Zırh', icon: '🛡', prices: [3000, 6000], desc: 'Çarpma hasarı −%18 / seviye' },
   { id: 'nitro', name: 'Nitro Kiti', icon: '🔥', prices: [5000], desc: 'Shift / NİTRO ile güç patlaması' },
 ];
-const QUICK_NAME = (k) => ({ sedan: 'Sedan', hatch: 'Hatch', coupe: 'Coupe', pickup: 'Pikap', suv: 'SUV', muscle: 'Muscle', sports: 'Spor', wagon: 'Wagon', classic: 'Klasik Sedan', van: 'Minibüs', truck: 'Kamyonet', bus: 'Otobüs', taxi: 'Taksi' })[k] || k;
+const QUICK_NAME = (k) => ({ motor: 'Motosiklet', scooter: 'Scooter', sedan: 'Sedan', hatch: 'Hatch', coupe: 'Coupe', pickup: 'Pikap', suv: 'SUV', muscle: 'Muscle', sports: 'Spor', wagon: 'Wagon', classic: 'Klasik Sedan', van: 'Minibüs', truck: 'Kamyonet', bus: 'Otobüs', taxi: 'Taksi' })[k] || k;
 
 export class Phone {
   constructor(game, KINDS) {

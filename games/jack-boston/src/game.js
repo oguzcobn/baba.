@@ -259,6 +259,12 @@ export class Game {
       D.off += dt; if (D.off > 0.9) { const mult = this.story?.tlConverted ? 35 : 1; const cash = Math.round(D.pts / 25) * mult; if (cash > 0) { this.money += cash; this.story.bestDrift = Math.max(this.story.bestDrift || 0, Math.round(D.pts)); D.el.innerHTML = `DRIFT <b>${Math.round(D.pts).toLocaleString('tr-TR')}</b> → <span style="color:#7bd389">+${this.cur}${cash.toLocaleString('tr-TR')}</span>`; } D.pts = 0; D.t = 0; D.combo = 1; D.h = setTimeout(() => D.el.className = '', 1600); }
     }
   }
+  // Kameradan noktaya ışın: arada gerçek bir bina/çatı var mı? (yağmur, ışık lekesi, gölge gibi saydam şeyler sayılmaz)
+  occluded(x, y, z) {
+    if (!this._occ || this._occ.w !== this.world) { const list = []; this.world.group.traverse(o => { if (!o.isMesh) return; const m = [].concat(o.material); if (m.some(q => q.transparent || q.depthWrite === false)) return; o.geometry.computeBoundingBox?.(); const bb = o.geometry.boundingBox; if (bb && bb.max.y - bb.min.y > 2.2) list.push(o); }); this._occ = { w: this.world, list, rc: new THREE.Raycaster() }; }
+    const O = this._occ, cam = this.camera.position, dir = new THREE.Vector3(x - cam.x, y - cam.y, z - cam.z); const dist = dir.length(); if (dist < 1) return false; dir.divideScalar(dist);
+    O.rc.set(cam, dir); O.rc.far = dist - 0.6; O.rc.firstHitOnly = true; const hit = O.rc.intersectObjects(O.list, false); return hit.length > 0;
+  }
   blockedAt(x, z, r = 0.45, ignore = null) {
     const b = this.world.bounds; if (!isFinite(x) || !isFinite(z) || (b && (x < b.x0 + 2 || x > b.x1 - 2 || z < b.z0 + 2 || z > b.z1 - 2))) return true;
     const tmp = []; this.world.statics.query(x, z, r + 1, tmp);
@@ -561,10 +567,15 @@ export class Game {
     this.police.update(dt);
     // fizik (2 alt adım)
     this.fdt = dt / 2; this.physics(dt / 2); this.physics(dt / 2); this.safetyNet(dt);
+    // motor/scooter kazası: sert çarpmada sürücü fırlar
+    for (const v of this.vehicles) if (v.ejectT) { const dv = v.ejectT; v.ejectT = 0; const d = v.driver; if (!d) continue;
+      if (d === this.player) { this.exitVehicle(); this.player.knock(v.vx * 0.9 + 0.01, v.vz * 0.9, 4.5); this.player.hp -= Math.min(45, dv * 2.2); this.ui.toast('🏍 Motordan düştün!', 'bad'); if (this.player.hp <= 0) this.onPlayerDeath(); }
+      else { v.driver = null; d.vehicle = null; d.x = v.x; d.z = v.z; d.knock?.(v.vx * 0.9 + 0.01, v.vz * 0.9, 4); d.hp -= dv * 2; v.ai = null; } }
     // X-ray: oyuncu her zaman, görev/olay karakterleri (blip) ve oyuncunun aracı binaların arkasından görünür
-    this._xrT = (this._xrT || 0) - dt; if (this._xrT <= 0) { this._xrT = 0.25; this.player.setXray?.(this.playerCar ? null : '#ffe27a');
-      for (const p of this.peds) if (p !== this.player) p.setXray?.(!p.dead && !p.vehicle && p.blip ? p.blip : !p.dead && !p.vehicle && p.role === 'story' && Math.hypot(p.x - this.player.x, p.z - this.player.z) < 60 ? '#9fd4f5' : null);
-      for (const v of this.vehicles) v.setXray?.(v === this.playerCar ? '#ffe27a' : null); }
+    this._xrT = (this._xrT || 0) - dt; if (this._xrT <= 0) { this._xrT = 0.2; const occ = (x, y, z) => this.occluded(x, y, z);
+      this.player.setXray?.(!this.playerCar && occ(this.player.x, (this.player.y || 0) + 1, this.player.z) ? '#ffe27a' : null);
+      for (const p of this.peds) if (p !== this.player) { const want = !p.dead && !p.vehicle && (p.blip || (p.role === 'story' && Math.hypot(p.x - this.player.x, p.z - this.player.z) < 60)); p.setXray?.(want && occ(p.x, (p.y || 0) + 1, p.z) ? (p.blip || '#9fd4f5') : null); }
+      for (const v of this.vehicles) v.setXray?.(v === this.playerCar && occ(v.x, (v.y || 0) + 1, v.z) ? '#ffe27a' : null); }
     this._trT = (this._trT || 0) - dt; if (this._trT <= 0) { this._trT = 0.06; const pp = this.playerPos(); let best = null, bd = 38; for (const v of this.vehicles) { if (v === this.playerCar || !v.ai || v.exploded || (v.speed || 0) < 1) continue; const d = Math.hypot(v.x - pp.x, v.z - pp.z); if (d < bd) { bd = d; best = v; } } let vr = 0; if (best) { const dx = (pp.x - best.x) / (bd || 1), dz = (pp.z - best.z) / (bd || 1), pv = this.playerCar || {}; vr = (best.vx - (pv.vx || 0)) * dx + (best.vz - (pv.vz || 0)) * dz; } this.audio.trafficUpdate(this.cutscene ? null : best, bd, vr); }
     for (const p of this.peds) p.update(dt, this.env);
     this.player.update(dt, this.env);

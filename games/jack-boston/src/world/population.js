@@ -196,10 +196,10 @@ Population.prototype.updateShooter = function (p, dt, target) {
   if (d < 22 && p.shootT <= 0 && g.world.statics.raycast(p.x, p.z, dx / d, dz / d, d) >= d - 1) { p.shootT = 0.9 + Math.random() * 1.1; g.combat.fire(p, dx, dz, 0.06); }
 };
 const MIX = {
-  oakridge: [['sedan', 26], ['hatch', 16], ['pickup', 16], ['wagon', 10], ['muscle', 7], ['coupe', 6], ['suv', 8], ['truck', 5], ['taxi', 4], ['sports', 2]],
-  boston: [['sedan', 22], ['hatch', 16], ['taxi', 12], ['suv', 12], ['wagon', 6], ['coupe', 7], ['sports', 4], ['bus', 5], ['truck', 6], ['van', 5], ['muscle', 3]],
-  trabzon: [['hatch', 18], ['sedan', 16], ['classic', 14], ['taxi', 12], ['van', 12], ['bus', 5], ['pickup', 8], ['truck', 6], ['suv', 6], ['wagon', 3]],
-  yayla: [['pickup', 30], ['suv', 25], ['classic', 20], ['van', 15], ['hatch', 10]],
+  oakridge: [['motor', 5], ['scooter', 2], ['sedan', 26], ['hatch', 16], ['pickup', 16], ['wagon', 10], ['muscle', 7], ['coupe', 6], ['suv', 8], ['truck', 5], ['taxi', 4], ['sports', 2]],
+  boston: [['motor', 5], ['scooter', 6], ['sedan', 22], ['hatch', 16], ['taxi', 12], ['suv', 12], ['wagon', 6], ['coupe', 7], ['sports', 4], ['bus', 5], ['truck', 6], ['van', 5], ['muscle', 3]],
+  trabzon: [['motor', 7], ['scooter', 9], ['hatch', 18], ['sedan', 16], ['classic', 14], ['taxi', 12], ['van', 12], ['bus', 5], ['pickup', 8], ['truck', 6], ['suv', 6], ['wagon', 3]],
+  yayla: [['motor', 8], ['pickup', 30], ['suv', 25], ['classic', 20], ['van', 15], ['hatch', 10]],
 };
 export function pickKind(w) { const m = MIX[w] || MIX.oakridge; let t = Math.random() * m.reduce((a, b) => a + b[1], 0); for (const [k, n] of m) { if ((t -= n) <= 0) return k; } return 'sedan'; }
 export { ANGRY, FLEE, CAR_COLORS };

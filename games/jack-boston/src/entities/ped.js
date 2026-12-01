@@ -129,7 +129,14 @@ export class Ped {
   }
   update(dt, env) {
     this.stateT += dt; if (this.bubbleT > 0) { this.bubbleT -= dt; if (this.bubbleT <= 0) this.bubble = null; }
-    if (this.vehicle) { this.mesh.visible = false; this.x = this.vehicle.x; this.z = this.vehicle.z; return; }
+    if (this.vehicle) { const V = this.vehicle; this.x = V.x; this.z = V.z;
+      if (V.K.bike && V.driver === this) { // motor sürücüsü görünür: oturur, gidonu tutar, virajda motorla birlikte yatar
+        this.mesh.visible = true; this.shadow.visible = false; const sa = Math.sin(V.a), ca = Math.cos(V.a), back = V.K.scooter ? 0.22 : 0.32;
+        this.mesh.position.set(V.x - sa * back, (V.y || 0) + (V.K.scooter ? -0.18 : -0.12), V.z - ca * back); this.mesh.rotation.order = 'YXZ'; this.mesh.rotation.set(0, V.a, V.body.rotation.z * 1.05); this.a = V.a;
+        this.root.rotation.set(0, 0, 0); this.hips.position.y = this.hipsY ?? (this.hipsY = this.hips.position.y); this.torso.rotation.set(V.K.scooter ? 0.08 : 0.42, 0, 0);
+        this.legs[0].rotation.set(-1.35, 0, 0.12); this.legs[1].rotation.set(-1.35, 0, -0.12); this.arms[0].rotation.set(-1.15, 0, -0.25); this.arms[1].rotation.set(-1.15, 0, 0.25);
+        if (this.weaponMesh) this.weaponMesh.visible = false; return; }
+      this.mesh.visible = false; return; }
     this.mesh.visible = true;
     if (this.fly) { // savrulma
       const f = this.fly; f.vy -= 22 * dt; this.x += f.vx * dt; this.z += f.vz * dt; this.y += f.vy * dt; f.spin += dt;
