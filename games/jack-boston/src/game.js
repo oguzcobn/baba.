@@ -1,21 +1,21 @@
 // JACK: BOSTON'A GİDEN YOL — Oyun çekirdeği
 import * as THREE from 'three';
-import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=40';
-import { FX } from './engine/fx.js?v=40';
-import { Post } from './engine/post.js?v=40';
-import { Audio } from './engine/audio.js?v=40';
-import { Input } from './engine/input.js?v=40';
-import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=40';
-import { buildOakridge, VX, HZ } from './world/oakridge.js?v=40';
-import { buildBoston } from './world/boston.js?v=40';
-import { buildAway, buildCamp } from './world/special.js?v=40';
-import { buildTrabzon, buildYayla } from './world/trabzon.js?v=40';
-import { nightMats, lampMats, M } from './world/materials.js?v=40';
-import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=40';
-import { Vehicle } from './entities/vehicle.js?v=40';
-import { Ped } from './entities/ped.js?v=40';
-import { Police } from './entities/police.js?v=40';
-import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=40';
+import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=41';
+import { FX } from './engine/fx.js?v=41';
+import { Post } from './engine/post.js?v=41';
+import { Audio } from './engine/audio.js?v=41';
+import { Input } from './engine/input.js?v=41';
+import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=41';
+import { buildOakridge, VX, HZ } from './world/oakridge.js?v=41';
+import { buildBoston } from './world/boston.js?v=41';
+import { buildAway, buildCamp } from './world/special.js?v=41';
+import { buildTrabzon, buildYayla } from './world/trabzon.js?v=41';
+import { nightMats, lampMats, M } from './world/materials.js?v=41';
+import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=41';
+import { Vehicle } from './entities/vehicle.js?v=41';
+import { Ped } from './entities/ped.js?v=41';
+import { Police } from './entities/police.js?v=41';
+import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=41';
 
 // Saat anahtar kareleri (huzurlu, sanatsal palet)
 const SKY = [

@@ -21,7 +21,7 @@ function prep(R, G, o) {
   G.player.hp = 100; G.player.dead = false; G.player.pose = null; if (G.player.weapon !== 'fists') G.player.setWeaponMesh('fists'); R.retry = false;
 }
 const goTo = async (R, G, x, z, text, r = 6) => { const mk = R.marker(x, z); G.ui.setObjective(text); await R.waitUntil(() => R.near(x, z, r)); G.removeMarker(mk); G.ui.setObjective(''); };
-const follow = (G, p, sp = 4.2) => (dt) => { const d = Math.hypot(G.player.x - p.x, G.player.z - p.z); if (d > 2.6) p.move(G.player.x - p.x, G.player.z - p.z, d > 8 ? 6.5 : sp, dt); else { p.move(0, 0, 0, dt); p.faceTo(Math.atan2(G.player.x - p.x, G.player.z - p.z), dt); } };
+const follow = (G, p, sp = 4.2) => { const fn = (dt) => { const d = Math.hypot(G.player.x - p.x, G.player.z - p.z); if (d > 2.6) p.move(G.player.x - p.x, G.player.z - p.z, d > 8 ? 6.5 : sp, dt); else { p.move(0, 0, 0, dt); p.faceTo(Math.atan2(G.player.x - p.x, G.player.z - p.z), dt); } }; fn.follow = true; return fn; };
 const stand = (p, a) => (dt) => { p.move(0, 0, 0, dt); if (a !== undefined) p.a = a; };
 const npc = (R, name, look, x, z, o = {}) => { const p = R.spawn({ name, look, role: 'story', x, z, female: !!o.female }); p.noTalk = true; p.ai = stand(p, o.a); return p; };
 const dropAll = (R, car) => { for (const p of [...car.passengers]) R.unboard(p, car, -1); };

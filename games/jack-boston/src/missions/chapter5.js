@@ -1,6 +1,6 @@
 // BÖLÜM 5: DURULMA, ELENA VE FİNAL
-import { PLACEHOLDER } from './chapter4.js?v=40';
-import { PROPS } from '../systems/home.js?v=40';
+import { PLACEHOLDER } from './chapter4.js?v=41';
+import { PROPS } from '../systems/home.js?v=41';
 const IMG = (f) => PLACEHOLDER.has(f) ? null : `assets/scenes/${f}?v=26`;
 const ELENA = { skin: '#ecc8a6', hair: '#6a3a22', shirt: '#e8e2d0', pants: '#3a4258', shirtKind: 'shirt' };
 const LEO = { skin: '#f1c9a5', hair: '#b8864a', shirt: '#5a7a4a', pants: '#3a4258', shirtKind: 'hoodie' };
@@ -13,7 +13,7 @@ function prep(R, G, o) {
   G.player.hp = 100; G.player.dead = false; if (G.player.weapon !== 'fists') G.player.setWeaponMesh('fists'); R.retry = false;
 }
 const goTo = async (R, G, x, z, text, r = 6) => { const mk = R.marker(x, z); G.ui.setObjective(text); await R.waitUntil(() => R.near(x, z, r)); G.removeMarker(mk); G.ui.setObjective(''); };
-const follow = (G, p, sp = 4.2) => (dt) => { const d = Math.hypot(G.player.x - p.x, G.player.z - p.z); if (d > 2.6) p.move(G.player.x - p.x, G.player.z - p.z, d > 8 ? 6.5 : sp, dt); else { p.move(0, 0, 0, dt); p.faceTo(Math.atan2(G.player.x - p.x, G.player.z - p.z), dt); } };
+const follow = (G, p, sp = 4.2) => { const fn = (dt) => { const d = Math.hypot(G.player.x - p.x, G.player.z - p.z); if (d > 2.6) p.move(G.player.x - p.x, G.player.z - p.z, d > 8 ? 6.5 : sp, dt); else { p.move(0, 0, 0, dt); p.faceTo(Math.atan2(G.player.x - p.x, G.player.z - p.z), dt); } }; fn.follow = true; return fn; };
 
 export const chapter5 = {
   num: 5, title: 'Durulma, Elena ve Final', sub: 'Son sınıf. Gürültü dindi. Belki de ilk kez gerçekten burada olmak istiyorsun.',

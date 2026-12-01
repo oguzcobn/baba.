@@ -1,6 +1,6 @@
 // Görev yürütücü: async görev adımları, bekleme koşulları, başarısızlık & kontrol noktasından tekrar
-import { Ped } from '../entities/ped.js?v=40';
-import { axes } from '../physics/collide.js?v=40';
+import { Ped } from '../entities/ped.js?v=41';
+import { axes } from '../physics/collide.js?v=41';
 
 export class Fail extends Error {}
 export class Cancel extends Error {}
@@ -15,6 +15,7 @@ export class MissionRunner {
   update(dt) {
     this.dt = dt; if (!this.active) return;
     for (const f of this.failIfs) if (f.pred()) { this.fail(f.reason); return; }
+    this.companions(dt);
     const ws = this.waiters; this.waiters = [];
     for (const w of ws) { let ok = false; try { ok = w.pred(); } catch (e) { console.error(e); } if (ok) w.res(); else this.waiters.push(w); }
   }
@@ -26,6 +27,19 @@ export class MissionRunner {
   restart() { if (!this.active || this.failing) return false; this.restartReq = true; this.fail('Görev yeniden başlatıldı'); return true; }
   // Güvenli iptal: bekleyenleri reddet, oluşturulanları temizle, döngüden çık
   cancel() { this.cancelled = true; this.state = 'cancelled'; const ws = this.waiters; this.waiters = []; for (const w of ws) w.rej(new Cancel('cancel')); this.cleanup([]); this.active = false; }
+  // Yol arkadaşları: görevde seni takip eden dost karakterler (p.companion) sen bir araca binince yürüyüp binsin, inince insin
+  companions(dt) {
+    const G = this.game, car = G.playerCar;
+    const seats = (v) => v.K.bike ? 0 : v.kind === 'bus' ? 20 : ['sports', 'hotrod', 'convertible', 'compact'].includes(v.kind) ? 1 : v.kind === 'limo' || v.kind === 'van' || v.kind === 'minivan' ? 6 : 3;
+    for (const p of this.spawned) {
+      if (p.dead || p.passengers !== undefined || p.role === 'gang' || p.role === 'police') continue;
+      if (!(p.ai?.follow || p.companion) && !p._boarding && !p._ab) continue; // yalnız şu an seni TAKİP eden dostlar
+      if (car && !p.vehicle && !p._boarding && car.speed < 2.5 && car.passengers.length < seats(car) && Math.hypot(p.x - car.x, p.z - car.z) < 30) {
+        p._boarding = car; p._prevAi = p.ai; this.boardCar(p, car).then(() => { p._boarding = null; p._ab = true; }, () => { p._boarding = null; });
+      } else if (p._boarding && (p._boarding !== car)) { p._boarding = null; p.ai = p._prevAi; }        // binmeden araba gittiyse/değiştiyse takibe dön
+      else if (p._ab && p.vehicle && p.vehicle !== car && !p.vehicle.driver?.isPlayer) { const v = p.vehicle; this.unboard(p, v); p._ab = false; p.ai = p._prevAi; } // sen inince o da iner
+    }
+  }
   // ------- yardımcılar
   spawn(o) { const p = new Ped(this.game, { ...o, persistent: true }); this.game.peds.push(p); this.spawned.push(p); return p; }
   despawn(p) { if (!p) return; this.game.removePed(p); this.spawned = this.spawned.filter(q => q !== p); }
