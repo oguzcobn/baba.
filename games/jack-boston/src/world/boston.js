@@ -1,9 +1,9 @@
 // BOSTON — Kampüs (batı), Downtown & Barlar Sokağı (merkez), Arka Mahalleler (kuzeydoğu), Liman (doğu), Stadyum (güney)
 import * as THREE from 'three';
-import { Batcher } from '../engine/batch.js?v=21';
-import { StaticGrid } from '../physics/collide.js?v=21';
-import * as T from '../engine/textures.js?v=21';
-import { M, initMaterials, litMat, lambert } from './materials.js?v=21';
+import { Batcher } from '../engine/batch.js?v=22';
+import { StaticGrid } from '../physics/collide.js?v=22';
+import * as T from '../engine/textures.js?v=22';
+import { M, initMaterials, litMat, lambert } from './materials.js?v=22';
 
 export const BVX = [-480, -320, -160, 0, 160, 320, 480];
 export const BHZ = [-480, -320, -160, 0, 160, 320, 480];
@@ -54,6 +54,7 @@ export function buildBoston(scene, cfg = {}) {
   // ---- lambalar
   const lampGeo = new THREE.CylinderGeometry(0.12, 0.16, 6.5, 6), armGeo = new THREE.BoxGeometry(0.12, 0.12, 2.2), headGeo = new THREE.BoxGeometry(0.6, 0.25, 0.9);
   function lamp(x, z, fx, fz) {
+    for (const [ox, oz] of [[0,0],[.6,0],[-.6,0],[0,.6],[0,-.6]]) if (onRoad(x + ox, z + oz)) return;
     const b = B(x, z); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(fx, fz));
     b.geom(M.pole, lampGeo, mtx.compose(pv.set(x, 3.25, z), q, sc)); b.geom(M.pole, armGeo, mtx.compose(pv.set(x + fx, 6.4, z + fz), q, sc)); b.geom(M.lampHead, headGeo, mtx.compose(pv.set(x + fx * 2, 6.3, z + fz * 2), q, sc));
     poolB.plane(M.lightPool, x + fx * 2.4, 0.2, z + fz * 2.4, 14, 14, 1, 1, 0, true); addCircle(x, z, 0.35, 'pole'); lamps.push({ x, z, hx: x + fx * 2, hz: z + fz * 2, hy: 6.15 });
@@ -172,7 +173,7 @@ export function buildBoston(scene, cfg = {}) {
   ground.build(group, { castShadow: false }); for (const b of chunks.values()) b.build(group);
   const pg = new THREE.Group(); poolB.build(pg, { castShadow: false }); pg.children.forEach(m => { m.castShadow = m.receiveShadow = false; m.renderOrder = 2; }); group.add(pg);
 
-  const onRoad = (x, z) => { for (const zr of BHZ) if (Math.abs(z - zr) < 7 && Math.abs(x) < E + 7) return true; for (const xr of BVX) if (Math.abs(x - xr) < 7 && Math.abs(z) < E + 7) return true; return false; };
+  function onRoad(x, z) { for (const zr of BHZ) if (Math.abs(z - zr) < 7 && Math.abs(x) < E + 7) return true; for (const xr of BVX) if (Math.abs(x - xr) < 7 && Math.abs(z) < E + 7) return true; return false; }
   const surfaceAt = (x, z) => { if (onRoad(x, z)) return 'road'; const i = Math.floor((x + E) / 160), j = Math.floor((z + E) / 160); const zn = zoneOf(i, j); return zn === 'campus' ? 'grass' : zn === 'alley' ? 'dirt' : 'conc'; };
   const paintMap = (g, ox, oz, W, H) => { g.fillStyle = '#8d8e8c'; g.fillRect(0, 0, W, H); if (kind === 'boston') { g.fillStyle = '#6f9a58'; g.fillRect(ox - 480, oz - 480, 320, 960); g.fillStyle = '#5aa0b8'; g.fillRect(ox + 540, 0, W, H); } };
   return { name: kind, group, statics, nodes, sidewalkSegs, lamps, L, parkSpots, heightAt: () => 0, onRoad, surfaceAt, paintMap, water, lighthouse: null, bounds: kind === 'boston' ? { x0: -500, x1: 560, z0: -500, z1: 500 } : { x0: -E - 30, x1: E + 30, z0: -E - 30, z1: E + 30 } };

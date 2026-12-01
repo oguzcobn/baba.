@@ -3,10 +3,10 @@
 // Merkez: Meydan, Uzun Sokak, Fatih Camii, Gülbahar Hatun, İskender Paşa | Boztepe (yüksek) | Liman, Forum AVM, Değirmendere.
 // + ayrı harita: YAYLA (sisli virajlı yol, köy, göl, serender, köy camisi, düğün alanı).
 import * as THREE from 'three';
-import { Batcher } from '../engine/batch.js?v=21';
-import { StaticGrid } from '../physics/collide.js?v=21';
-import * as T from '../engine/textures.js?v=21';
-import { M, initMaterials, litMat, lambert } from './materials.js?v=21';
+import { Batcher } from '../engine/batch.js?v=22';
+import { StaticGrid } from '../physics/collide.js?v=22';
+import * as T from '../engine/textures.js?v=22';
+import { M, initMaterials, litMat, lambert } from './materials.js?v=22';
 
 const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const gauss = (x, z, cx, cz, r) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (2 * r * r));
@@ -98,6 +98,7 @@ export function buildTrabzon(scene) {
   group.add(makeTerrain((x, z) => { const h = H(x, z), d = roadDist(x, z); return h - (d < 12.5 ? 0.45 : d < 16 ? 0.45 * (16 - d) / 3.5 : 0); }, -620, 620, COAST - 10, 380, 5, M.grass, 10));
   // ---- lambalar
   function lamp(x, z, fx, fz) {
+    for (const [ox, oz] of [[0,0],[.6,0],[-.6,0],[0,.6],[0,-.6]]) if (onRoad(x + ox, z + oz)) return;
     const b = B(x, z), y = H(x, z); const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(fx, fz)); const m = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1);
     b.geom(M.pole, lampG, m.compose(new THREE.Vector3(x, y + 3.25, z), q, one)); b.geom(M.lampHead, headG, m.compose(new THREE.Vector3(x + fx * 1.6, y + 6.3, z + fz * 1.6), q, one));
     poolB.plane(M.lightPool, x + fx * 2, y + 0.25, z + fz * 2, 12, 12, 1, 1, 0, true); addCircle(x, z, 0.35); lamps.push({ x, z, hx: x + fx * 1.6, hz: z + fz * 1.6, hy: y + 6.15 });
@@ -214,7 +215,7 @@ export function buildTrabzon(scene) {
   for (const n of nodes) if (r() < 0.3 && n.z > COAST + 20) parkSpots.push({ x: n.x + 20, z: n.z - 5.2, a: Math.PI / 2 });
   roadB.build(group, { castShadow: false }); for (const b of chunks.values()) b.build(group);
   const pg = new THREE.Group(); poolB.build(pg, { castShadow: false }); pg.children.forEach(m => { m.castShadow = m.receiveShadow = false; m.renderOrder = 2; }); group.add(pg);
-  const onRoad = (x, z) => { for (const [x0, z0, x1, z1] of roads) { const dx = x1 - x0, dz = z1 - z0, L2 = dx * dx + dz * dz; const t = Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / L2)); if (Math.hypot(x0 + dx * t - x, z0 + dz * t - z) < 7) return true; } return false; };
+  function onRoad(x, z) { for (const [x0, z0, x1, z1] of roads) { const dx = x1 - x0, dz = z1 - z0, L2 = dx * dx + dz * dz; const t = Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / L2)); if (Math.hypot(x0 + dx * t - x, z0 + dz * t - z) < 7) return true; } return false; }
   const zones = [
     { id: 'faroz', name: 'Faroz (Yalı)', x0: -200, x1: -40, z0: COAST - 30, z1: -128, gang: 'yali' },
     { id: 'erdogdu', name: 'Erdoğdu', x0: -300, x1: -150, z0: -120, z1: 240, gang: 'tepe' },

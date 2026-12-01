@@ -1,9 +1,9 @@
 // OAKRIDGE KASABASI — prosedürel dokulu harita, yol ağı, kaldırımlar, binalar, sahil, fener, seyir tepesi
 import * as THREE from 'three';
-import { Batcher } from '../engine/batch.js?v=21';
-import { StaticGrid } from '../physics/collide.js?v=21';
-import * as T from '../engine/textures.js?v=21';
-import { M, initMaterials, litMat, lambert } from './materials.js?v=21';
+import { Batcher } from '../engine/batch.js?v=22';
+import { StaticGrid } from '../physics/collide.js?v=22';
+import * as T from '../engine/textures.js?v=22';
+import { M, initMaterials, litMat, lambert } from './materials.js?v=22';
 
 export const VX = [-300, -150, 0, 150, 300];
 export const HZ = [-300, -150, 0, 150, 240];
@@ -106,7 +106,9 @@ export function buildOakridge(scene) {
   const lampGeo = new THREE.CylinderGeometry(0.12, 0.16, 6.5, 6); const armGeo = new THREE.BoxGeometry(0.12, 0.12, 2.2); const headGeo = new THREE.BoxGeometry(0.6, 0.25, 0.9);
   const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(1, 1, 1), pv = new THREE.Vector3();
   const poolB = new Batcher();
+  const roadAt = (x, z) => { for (const hz of HZ) { const xm = hz === 240 ? 347 : 307; if (Math.abs(z - hz) < 7 && Math.abs(x) < xm) return true; } for (const vx of VX) if (Math.abs(x - vx) < 7 && z > -307 && z < 247) return true; return false; };
   function lamp(x, z, faceX, faceZ) {
+    for (const [ox, oz] of [[0,0],[.6,0],[-.6,0],[0,.6],[0,-.6]]) if (roadAt(x + ox, z + oz)) return;
     const b = B(x, z), ang = Math.atan2(faceX, faceZ);
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), ang);
     b.geom(M.pole, lampGeo, mtx.compose(pv.set(x, 3.25, z), q, sc));

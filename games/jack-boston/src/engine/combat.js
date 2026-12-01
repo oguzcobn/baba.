@@ -1,6 +1,6 @@
 // Dövüş & ateşli silahlar: yakın dövüş vuruşu, hitstop, raycast atış, bloom, kovan, ses yarıçapı
-import { rayCircle, rayObb, axes } from '../physics/collide.js?v=21';
-import { FLEE, ANGRY } from '../world/population.js?v=21';
+import { rayCircle, rayObb, axes } from '../physics/collide.js?v=22';
+import { FLEE, ANGRY } from '../world/population.js?v=22';
 
 export const WEAPONS = {
   fists: { name: 'Yumruk', icon: '✊', melee: true, dmg: 11 },
