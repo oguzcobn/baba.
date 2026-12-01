@@ -1,7 +1,7 @@
 // İnsan karakter: prosedürel dokulu low-poly gövde, yürüme/koşma/vuruş/düşme animasyonları
 import * as THREE from 'three';
-import * as T from '../engine/textures.js?v=45';
-import { buildWeapon } from './weapons3d.js?v=45';
+import * as T from '../engine/textures.js?v=46';
+import { buildWeapon } from './weapons3d.js?v=46';
 
 const SKINS = ['#f1c9a5', '#e0ac85', '#c68e64', '#8d5a3b', '#f6d7bf', '#b97c55'];
 const HAIRS = ['#2b1d14', '#4a3020', '#7a5a35', '#c9a36a', '#1a1a1a', '#8a3b1f', '#5a5a5a'];
@@ -147,6 +147,10 @@ export class Ped {
     if (this.weaponMesh) { const wm = this.weaponMesh, k = this.kickT || 0, b = wm.userData.base; if (b) { wm.position.z = b.z - k * 0.07; wm.rotation.x = -k * 0.45; }
       if (this.cycleT > 0) { this.cycleT += dt; const ph = Math.min(1, this.cycleT / 0.45), off = Math.sin(ph * Math.PI) * 0.09; wm.traverse(o => { if (o.userData.pump) o.position.z = 0.38 - off; if (o.userData.bolt) o.position.z = 0.02 - off * 0.8; }); if (ph >= 1) this.cycleT = 0; } }
     if (this.kickT > 0) this.kickT = Math.max(0, this.kickT - dt * 7);
+    // konuşma jestleri: balon varken ve dururken — el hareketi, başla onaylama
+    if (this.bubbleT > 0 && !this.aiming && !this.pose && this.state !== 'sit' && Math.hypot(this.vx || 0, this.vz || 0) < 0.6 && this.elbows) {
+      const tt = (this._gt = (this._gt || Math.random() * 9) + dt); this.arms[1].rotation.x = -0.55 + Math.sin(tt * 4.3) * 0.3; this.arms[1].rotation.z = -0.25 + Math.sin(tt * 2.7) * 0.12; this.elbows[1].rotation.x = -1.1 + Math.sin(tt * 3.1) * 0.25;
+      if (Math.sin(tt * 1.3) > 0.4) { this.arms[0].rotation.x = -0.35 + Math.sin(tt * 3.7 + 1) * 0.2; this.elbows[0].rotation.x = -0.9; } if (this.head) this.head.rotation.x = Math.sin(tt * 5.5) * 0.08; }
     if (this.reloadT > 0 && this.weaponMesh) { this.weaponMesh.rotation.z = Math.sin(Math.min(1, this.reloadT) * Math.PI) * 0.6; } else if (this.weaponMesh) this.weaponMesh.rotation.z = 0;
     if (this.attackT >= 0) {
       const [s, a, r] = this.attackTiming(); const t = this.attackT; const arm = this.arms[this.combo ? 1 : 0];
@@ -172,7 +176,15 @@ export class Ped {
         this.root.rotation.set(0, 0, 0); this.hips.position.y = this.hipsY ?? (this.hipsY = this.hips.position.y); this.torso.rotation.set(V.K.scooter ? 0.08 : 0.42, 0, 0);
         this.legs[0].rotation.set(-1.35, 0, 0.12); this.legs[1].rotation.set(-1.35, 0, -0.12); this.arms[0].rotation.set(-1.0, 0, -0.25); this.arms[1].rotation.set(-1.0, 0, 0.25); if (this.knees) { this.knees[0].rotation.x = this.knees[1].rotation.x = 1.3; this.elbows[0].rotation.x = this.elbows[1].rotation.x = -0.35; }
         if (this.weaponMesh) this.weaponMesh.visible = false; return; }
+      if (this._lastVeh !== V) { this._lastVeh = V; this.boardA = { t: 0, sx: this._fx ?? this.x, sz: this._fz ?? this.z }; }
+      if (this.boardA && this.boardA.t < 0.42) { // biniş: kapıya adım + eğilip içeri girme (0.42 sn)
+        const A = this.boardA; A.t += dt; const u = Math.min(1, A.t / 0.42), rxv = Math.cos(V.a), rzv = -Math.sin(V.a), side = V.driver === this ? -1 : 1, hw = (V.hx || 1) + 0.35;
+        const dx = V.x + rxv * side * hw, dz = V.z + rzv * side * hw, k = Math.min(1, u / 0.6), k2 = Math.max(0, (u - 0.6) / 0.4);
+        const px = A.sx + (dx - A.sx) * k + (V.x - dx) * k2 * 0.55, pz = A.sz + (dz - A.sz) * k + (V.z - dz) * k2 * 0.55;
+        this.mesh.visible = true; this.mesh.position.set(px, (V.y || 0) - k2 * 0.55, pz); this.mesh.rotation.y = Math.atan2(V.x - px, V.z - pz) * (k2 > 0 ? 1 : 0) + (k2 > 0 ? 0 : Math.atan2(dx - A.sx, dz - A.sz)); this.torso.rotation.x = k2 * 0.7; this.shadow.visible = false; return; }
       this.mesh.visible = false; return; }
+    if (this._lastVeh && !this._lastVeh.K.bike) { const V = this._lastVeh; this.exitA = { t: 0, sx: V.x, sz: V.z }; } this._lastVeh = null; this.boardA = null;
+    this._fx = this.x; this._fz = this.z;
     this.mesh.visible = true;
     if (this.fly) { // savrulma
       const f = this.fly; if (!isFinite(f.vx) || !isFinite(f.vz) || !isFinite(f.vy)) { f.vx = f.vz = 0; f.vy = 0; }
@@ -212,6 +224,8 @@ export class Ped {
   say(text, t = 3) { this.bubble = text; this.bubbleT = t; }
   sync() {
     this.mesh.position.set(this.x, this.y, this.z); this.mesh.rotation.y = this.a;
+    if (this.exitA) { const A = this.exitA; A.t0 ??= performance.now(); const u = Math.min(1, (performance.now() - A.t0) / 320); // iniş: araçtan doğrularak kapı yanına çıkış
+      this.mesh.position.set(A.sx + (this.x - A.sx) * (0.45 + 0.55 * u), this.y - (1 - u) * 0.5, A.sz + (this.z - A.sz) * (0.45 + 0.55 * u)); if (this.torso) this.torso.rotation.x = (1 - u) * 0.6; if (u >= 1) this.exitA = null; }
     this.shadow.visible = !this.fly && !this.down;
   }
   // X-RAY SİLUET: yalnızca bir binanın/çatının ARKASINDA kalan kısımlar çizilir (depthFunc = GreaterDepth)
