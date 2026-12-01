@@ -1,6 +1,7 @@
 // İnsan karakter: prosedürel dokulu low-poly gövde, yürüme/koşma/vuruş/düşme animasyonları
 import * as THREE from 'three';
-import * as T from '../engine/textures.js?v=27';
+import * as T from '../engine/textures.js?v=28';
+import { buildWeapon } from './weapons3d.js?v=28';
 
 const SKINS = ['#f1c9a5', '#e0ac85', '#c68e64', '#8d5a3b', '#f6d7bf', '#b97c55'];
 const HAIRS = ['#2b1d14', '#4a3020', '#7a5a35', '#c9a36a', '#1a1a1a', '#8a3b1f', '#5a5a5a'];
@@ -92,10 +93,11 @@ export class Ped {
     this.sync();
   }
   setWeaponMesh(w) {
-    this.weapon = w; this.hand.clear();
-    if (w === 'bat') { const b = new THREE.Mesh(G('bat', () => { const c = new THREE.CylinderGeometry(0.05, 0.03, 0.9, 6); c.rotateX(Math.PI / 2); c.translate(0, 0, 0.4); return c; }), new THREE.MeshLambertMaterial({ color: 0xb08850 })); this.hand.add(b); }
-    else if (w === 'pistol' || w === 'silenced') { const b = new THREE.Mesh(G('gun', () => { const c = new THREE.BoxGeometry(0.06, 0.12, 0.26); c.translate(0, 0, 0.1); return c; }), new THREE.MeshLambertMaterial({ color: 0x222222 })); this.hand.add(b); if (w === 'silenced') { const s = new THREE.Mesh(G('sil', () => { const c = new THREE.CylinderGeometry(0.03, 0.03, 0.2, 6); c.rotateX(Math.PI / 2); c.translate(0, 0.02, 0.33); return c; }), new THREE.MeshLambertMaterial({ color: 0x111111 })); this.hand.add(s); } }
-    else if (w === 'shotgun') { const b = new THREE.Mesh(G('sg', () => { const c = new THREE.BoxGeometry(0.07, 0.1, 0.8); c.translate(0, 0, 0.25); return c; }), new THREE.MeshLambertMaterial({ color: 0x3a2a1a })); this.hand.add(b); }
+    this.weapon = w; this.hand.clear(); this.weaponMesh = null; this.reloadT = 0;
+    if (w === 'fists') return;
+    const g = buildWeapon(w); this.hand.add(g); this.weaponMesh = g;
+    // kabza avuçta: model hafif aşağı/ileri; uzun silahlar dipçik omza gelecek şekilde geri
+    g.position.set(0, -0.04, g.userData.long ? -0.08 : 0.0); g.userData.base = g.position.clone();
   }
   get alive() { return !this.dead; }
   get canAct() { return !this.dead && !this.down && !this.fly && !this.vehicle; }
@@ -134,7 +136,18 @@ export class Ped {
       else if (P === 'horon') { const t = performance.now() / 140; A[0].rotation.x = A[1].rotation.x = 0; A[0].rotation.z = -1.25; A[1].rotation.z = 1.25; Lg[0].rotation.x = Math.sin(t) * 0.5; Lg[1].rotation.x = -Math.sin(t) * 0.5; this.hips.position.y = 0.92 + Math.abs(Math.sin(t)) * 0.12; this.torso.rotation.y = Math.sin(t / 2) * 0.12; }
     }
     if (this.state === 'hug') { this.arms[0].rotation.x = -1.3; this.arms[1].rotation.x = -1.3; this.arms[0].rotation.z = 0.4; this.arms[1].rotation.z = -0.4; }
-    if (this.aiming) { this.arms[0].rotation.x = -Math.PI / 2; if (this.weapon === 'shotgun') { this.arms[1].rotation.x = -1.4; this.arms[1].rotation.z = -0.5; } }
+    if (!this.aiming && this.arms) { this.arms[0].rotation.z = 0; this.arms[1].rotation.z = 0; }
+    if (this.aiming) { const wm = this.weaponMesh, long = wm?.userData.long, kick = this.kickT || 0;
+      // nişan: silah kolu öne düz (dirsek açık); uzun silahta destek eli el kundağına, tabancada iki elli kavrama
+      this.arms[0].rotation.set(-Math.PI / 2 + kick * 0.35, 0, long ? 0.12 : 0.18); if (this.elbows) this.elbows[0].rotation.x = long ? -0.25 : -0.05;
+      if (this.reloadT > 0) { this.arms[1].rotation.set(-1.1, 0, -0.35); if (this.elbows) this.elbows[1].rotation.x = -1.3; }
+      else if (wm && this.weapon !== 'knife' && this.weapon !== 'bat') { this.arms[1].rotation.set(long ? -1.45 + kick * 0.3 : -1.5 + kick * 0.35, 0, long ? -0.55 : -0.42); if (this.elbows) this.elbows[1].rotation.x = long ? -0.55 : -0.25; }
+      if (this.torso) this.torso.rotation.y = long ? 0.3 : 0.08; }
+    // geri tepme: silah namlusu kalkar ve geri gelir, sonra yaylanarak oturur; pompa/sürgü hareketi
+    if (this.weaponMesh) { const wm = this.weaponMesh, k = this.kickT || 0, b = wm.userData.base; if (b) { wm.position.z = b.z - k * 0.07; wm.rotation.x = -k * 0.45; }
+      if (this.cycleT > 0) { this.cycleT += dt; const ph = Math.min(1, this.cycleT / 0.45), off = Math.sin(ph * Math.PI) * 0.09; wm.traverse(o => { if (o.userData.pump) o.position.z = 0.38 - off; if (o.userData.bolt) o.position.z = 0.02 - off * 0.8; }); if (ph >= 1) this.cycleT = 0; } }
+    if (this.kickT > 0) this.kickT = Math.max(0, this.kickT - dt * 7);
+    if (this.reloadT > 0 && this.weaponMesh) { this.weaponMesh.rotation.z = Math.sin(Math.min(1, this.reloadT) * Math.PI) * 0.6; } else if (this.weaponMesh) this.weaponMesh.rotation.z = 0;
     if (this.attackT >= 0) {
       const [s, a, r] = this.attackTiming(); const t = this.attackT; const arm = this.arms[this.combo ? 1 : 0];
       if (this.weapon === 'bat') {

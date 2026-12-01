@@ -121,6 +121,7 @@
   .ctl b { display:block; color:var(--gold); letter-spacing:2px; margin-bottom:4px; }
   #choicebox .q { font:italic 21px Georgia; max-width:700px; margin-bottom:12px; }
   #choicebox .choice { width:min(560px,80vw); }
+  #choicebox.show { overflow-y:auto; justify-content:safe center; padding:16px 0; }
   /* polaroid */
   #polaroidbox { background:rgba(10,10,14,.75); cursor:pointer; }
   #polaroidbox .pol { background:#f8f4ea; padding:18px 18px 64px; box-shadow:0 20px 50px rgba(0,0,0,.6); transform:rotate(-3deg); animation: polin .5s ease-out; position:relative; }
@@ -237,6 +238,6 @@
   <div class="foot">v2.4 · Olaylar, tuning, ticaret, başarımlar · Three.js</div>
 </div>
 <script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
-<script type="module" src="./src/main.js?v=27"></script>
+<script type="module" src="./src/main.js?v=28"></script>
 </body>
 </html>

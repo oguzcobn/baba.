@@ -1,23 +1,23 @@
 // Giriş noktası: menü, kayıt, mod seçimi
-import { chapter6, chapter7, chapter8, chapter9, chapter10 } from './missions/trabzon_story.js?v=27';
-import { Game } from './game.js?v=27';
-import { UI } from './ui/ui.js?v=27';
-import { MissionRunner } from './missions/runner.js?v=27';
-import { chapter1 } from './missions/chapter1.js?v=27';
-import { chapter2 } from './missions/chapter2.js?v=27';
-import { chapter3 } from './missions/chapter3.js?v=27';
-import { chapter4 } from './missions/chapter4.js?v=27';
-import { chapter5 } from './missions/chapter5.js?v=27';
-import { HomeSystem } from './systems/home.js?v=27';
-import { Jobs } from './systems/jobs.js?v=27';
-import { TouchControls } from './ui/touch.js?v=27';
-import { SideQuests } from './systems/sidequests.js?v=27';
-import { TrabzonSys } from './systems/trabzon.js?v=27';
-import { Phone } from './systems/phone.js?v=27';
-import { Events } from './systems/events.js?v=27';
-import { Trade } from './systems/trade.js?v=27';
-import { Progress } from './systems/progress.js?v=27';
-import { KINDS } from './entities/vehicle.js?v=27';
+import { chapter6, chapter7, chapter8, chapter9, chapter10 } from './missions/trabzon_story.js?v=28';
+import { Game } from './game.js?v=28';
+import { UI } from './ui/ui.js?v=28';
+import { MissionRunner } from './missions/runner.js?v=28';
+import { chapter1 } from './missions/chapter1.js?v=28';
+import { chapter2 } from './missions/chapter2.js?v=28';
+import { chapter3 } from './missions/chapter3.js?v=28';
+import { chapter4 } from './missions/chapter4.js?v=28';
+import { chapter5 } from './missions/chapter5.js?v=28';
+import { HomeSystem } from './systems/home.js?v=28';
+import { Jobs } from './systems/jobs.js?v=28';
+import { TouchControls } from './ui/touch.js?v=28';
+import { SideQuests } from './systems/sidequests.js?v=28';
+import { TrabzonSys } from './systems/trabzon.js?v=28';
+import { Phone } from './systems/phone.js?v=28';
+import { Events } from './systems/events.js?v=28';
+import { Trade } from './systems/trade.js?v=28';
+import { Progress } from './systems/progress.js?v=28';
+import { KINDS } from './entities/vehicle.js?v=28';
 const CHAPTERS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4, 5: chapter5, 6: chapter6, 7: chapter7, 8: chapter8, 9: chapter9, 10: chapter10 };
 
 const $ = (s) => document.querySelector(s);
@@ -106,10 +106,10 @@ function startFree() {
   begin(); const L = game.world.L;
   game.player.x = L.square.x + 6; game.player.z = L.square.z + 30; game.camT.set(game.player.x, 0, game.player.z);
   for (const w of ['fists', 'bat', 'pistol', 'silenced', 'shotgun']) game.owned[w] = true;
-  game.ammo = { pistol9mm: 120, silenced9mm: 60, shotgun: 40 }; game.money = 2500; game.timeScale = 0.03; game.setTime(16.5);
-  ui.toast('Serbest Mod: 1-5 silah seç, F ile araca bin, E ile konuş. Polis arabalarına çarptırarak yıldız düşür!', 'good');
-  ui.toast('Saat akıyor — gece yağmur için bekle ya da R tuşuna bas.', '');
-  addEventListener('keydown', (e) => { if (game.interiorMode) return; if (e.key.toLowerCase() === 'r') { game.setRain(game.rainTarget > 0 ? 0 : 0.8); ui.toast(game.rainTarget ? '🌧 Yağmur başladı' : '☀ Yağmur dindi'); } if (e.key.toLowerCase() === 't') { game.setTime(game.time + 3); } });
+  game.ammo = { pistol9mm: 120, silenced9mm: 60, shotgun: 40, r357: 30, rifle556: 120, sniper: 20 }; game.money = 2500; game.timeScale = 0.03; game.setTime(16.5);
+  ui.toast('Serbest Mod: 1-0 silah seç, R şarjör, F ile araca bin, E ile konuş. Polis arabalarına çarptırarak yıldız düşür!', 'good');
+  ui.toast('Saat akıyor — gece yağmur için bekle ya da Y tuşuna bas. (R: şarjör değiştir)', '');
+  addEventListener('keydown', (e) => { if (game.interiorMode) return; if (e.key.toLowerCase() === 'y') { game.setRain(game.rainTarget > 0 ? 0 : 0.8); ui.toast(game.rainTarget ? '🌧 Yağmur başladı' : '☀ Yağmur dindi'); } if (e.key.toLowerCase() === 't') { game.setTime(game.time + 3); } });
 }
 $('#btnStory').textContent = 'YENİ OYUN'; $('#btnCtl').textContent = 'AYARLAR';
 $('#btnStory').onclick = () => { if (save?.story && (save.story.act > 1 || save.story.missionIndex > 0) && !confirm('Yeni oyun başlatılsın mı? Mevcut kaydın silinecek.')) return; try { localStorage.removeItem(SAVE_KEY); } catch (e) { } location.search.includes('newgame') ? null : null; game.story.garage = []; game.story.queuedChapter = null; startStory(1, 0); };

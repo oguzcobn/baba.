@@ -63,7 +63,7 @@ export class UI {
     const inside = !!G.interiorMode; this.hud.style.display = this.mini.style.display = inside ? 'none' : ''; if (inside) { this.setPrompt(''); return; }
     const p = G.player; const h = G.time; const hh = Math.floor(h), mm = Math.floor((h - hh) * 60);
     const stars = G.police.stars; let starHtml = ''; for (let i = 0; i < 5; i++) starHtml += `<span class="star ${i < stars ? 'on' : ''} ${G.police.flash > 0 && i < stars ? 'blink' : ''}">★</span>`;
-    const W = G.WEAPONS[p.weapon]; const ammo = W.ammoKey ? G.ammo[W.ammoKey] : '';
+    const W = G.WEAPONS[p.weapon]; const ammo = W.ammoKey ? (p.reloadT > 0 ? '⟳ şarjör…' : `${G.mag?.[p.weapon] ?? 0}<span style="opacity:.55"> / ${G.ammo[W.ammoKey]}</span>`) : '';
     const car = G.playerCar;
     const __h = `
       <div class="row top"><span class="clock">${DAYS[this.day]} ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}</span><span class="money">${G.cur}${G.money.toLocaleString('tr-TR')}</span></div>
@@ -186,14 +186,15 @@ export class UI {
   }
   shop() {
     const G = this.game; G.cutscene = true; const b = $('#choicebox');
-    const items = [['bat', 'Beyzbol Sopası', 50], ['pistol', '9mm Tabanca', 850], ['silenced', 'Susturuculu Tabanca', 1600], ['shotgun', 'Pompalı Tüfek', 2400], ['a:pistol9mm:24', '9mm mermi ×24', 80], ['a:silenced9mm:24', 'Susturuculu mermi ×24', 80], ['a:shotgun:12', 'Pompalı fişek ×12', 80]];
+    const items = [['knife', 'Bıçak', 120], ['bat', 'Beyzbol Sopası', 50], ['pistol', '9mm Tabanca', 850], ['silenced', 'Susturuculu Tabanca', 1600], ['revolver', '.357 Altıpatlar', 1900], ['smg', 'Uzi', 3200], ['shotgun', 'Pompalı Tüfek', 2400], ['rifle', 'M4 Tüfek', 6500], ['sniper', 'Keskin Nişancı Tüfeği', 9000],
+      ['a:pistol9mm:45', '9mm mermi ×45 (Tabanca/Uzi)', 120], ['a:silenced9mm:30', 'Susturuculu mermi ×30', 110], ['a:r357:18', '.357 mermi ×18', 140], ['a:shotgun:12', 'Pompalı fişek ×12', 90], ['a:rifle556:60', '5.56 mermi ×60', 260], ['a:sniper:10', '.308 mermi ×10', 300]];
     const draw = () => {
       b.innerHTML = `<h2>Rusty's Pawn &amp; Guns</h2><p style="margin:0 0 10px">Bakiye: <b style="color:#9fe39a">$${G.money.toLocaleString('tr-TR')}</b></p>` + items.map(([k, n, p], i) => { const own = !k.startsWith('a:') && G.owned[k]; return `<button class="choice" data-i="${i}" ${own ? 'disabled style="opacity:.45"' : ''}>${n} — $${p}${own ? ' (sende var)' : ''}</button>`; }).join('') + `<button class="choice" data-i="x" style="text-align:center">Çık</button>`;
       b.querySelectorAll('.choice').forEach(x => x.onclick = () => {
         if (x.dataset.i === 'x') { b.classList.remove('show'); G.cutscene = false; G.onShopClose?.(); return; }
         const [k, n, p] = items[+x.dataset.i]; if (G.money < p) { this.toast('Yeterli paran yok.', 'bad'); return; }
         G.money -= p; G.audio.pickup();
-        if (k.startsWith('a:')) { const [, key, q] = k.split(':'); G.ammo[key] = (G.ammo[key] || 0) + +q; } else { G.owned[k] = true; const ak = G.WEAPONS[k].ammoKey; if (ak) G.ammo[ak] = (G.ammo[ak] || 0) + 12; }
+        if (k.startsWith('a:')) { const [, key, q] = k.split(':'); G.ammo[key] = (G.ammo[key] || 0) + +q; } else { G.owned[k] = true; const W = G.WEAPONS[k], ak = W.ammoKey; if (ak) { G.ammo[ak] = (G.ammo[ak] || 0) + W.clip * 2; } G.player.setWeaponMesh(k); }
         this.toast(n + ' alındı.', 'good'); G.onBuy?.(k); draw();
       });
     };

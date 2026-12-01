@@ -1,7 +1,7 @@
 // Trafik ve yaya nüfusu + yapay zeka (şerit takibi, kaldırım yürüyüşü, kaçma, kavga)
-import { Vehicle, CAR_COLORS } from '../entities/vehicle.js?v=27';
-import { Ped } from '../entities/ped.js?v=27';
-import { axes } from '../physics/collide.js?v=27';
+import { Vehicle, CAR_COLORS } from '../entities/vehicle.js?v=28';
+import { Ped } from '../entities/ped.js?v=28';
+import { axes } from '../physics/collide.js?v=28';
 
 export const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 const LANE = 3.5;
@@ -65,17 +65,21 @@ export class Population {
     if (vF < -0.5) st = -st;
     let target = desired * (1 - Math.min(0.65, Math.abs(diff) * 0.9));
     let blocked = 0;
-    if (avoid) blocked = this.obstacleAhead(car, Math.max(8, vF * 1.4 + 6));
+    blocked = this.obstacleAhead(car, Math.max(10, vF * vF / 16 + vF * 0.6 + 8), !avoid); // sıkışma modunda bile insanlara çarpma
     if (blocked) target = Math.min(target, Math.max(0, (blocked - 5) * 0.8));
     car.in.steer = st; car.in.hand = false;
-    if (vF < target - 0.5) { car.in.throttle = 1; car.in.brake = 0; } else if (vF > target + 1.5) { car.in.throttle = 0; car.in.brake = Math.min(1, (vF - target) / 6); } else { car.in.throttle = 0.3; car.in.brake = 0; }
+    // durma mesafesi: v²/(2·a) ≈ v²/16 (+3 m pay) — engel bundan yakınsa tam fren
+    if (blocked && blocked < vF * vF / 16 + 3) { car.in.throttle = 0; car.in.brake = 1; }
+    else if (vF < target - 0.5) { car.in.throttle = 1; car.in.brake = 0; } else if (vF > target + 1.5) { car.in.throttle = 0; car.in.brake = Math.min(1, (vF - target) / 4); } else { car.in.throttle = target < 0.5 ? 0 : 0.3; car.in.brake = target < 0.5 ? 0.6 : 0; }
     return { blocked, diff };
   }
-  obstacleAhead(car, range) {
+  obstacleAhead(car, range, pedsOnly = false) {
     const { fx, fz, rx, rz } = axes(car.a); let best = 0;
     const check = (x, z, w) => { const dx = x - car.x, dz = z - car.z; const f = dx * fx + dz * fz, l = dx * rx + dz * rz; if (f > car.hz && f < range && Math.abs(l) < 1.6 + w) { const d = f - car.hz; if (!best || d < best) best = d; } };
-    for (const v of this.game.vehicles) if (v !== car && Math.abs(v.x - car.x) < range + 4 && Math.abs(v.z - car.z) < range + 4) check(v.x, v.z, v.hx);
-    for (const p of this.game.peds) if (!p.vehicle && !p.dead && Math.abs(p.x - car.x) < range && Math.abs(p.z - car.z) < range) check(p.x, p.z, 0.4);
+    if (!pedsOnly) for (const v of this.game.vehicles) if (v !== car && Math.abs(v.x - car.x) < range + 4 && Math.abs(v.z - car.z) < range + 4) check(v.x, v.z, v.hx);
+    // yayalar + oyuncu (oyuncu peds listesinde değil — önceden hiç görülmüyordu, arabalar ezip geçiyordu)
+    const pl = this.game.player;
+    for (const p of pl && !this.game.playerCar ? [...this.game.peds, pl] : this.game.peds) if (!p.vehicle && !p.dead && Math.abs(p.x - car.x) < range && Math.abs(p.z - car.z) < range) check(p.x, p.z, p === pl ? 0.7 : 0.5);
     return best;
   }
   updateTrafficCar(car, dt) {

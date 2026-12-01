@@ -52,12 +52,26 @@ export class Audio {
   crash(x, z, power) { const p = Math.min(1, power / 15); this.burst({ dur: 0.35 + p * 0.4, freq: 600, gain: 0.35 + p * 0.6, x, z, r: 120, pitchDrop: 0.3 }); this.tone({ f0: 120, f1: 40, dur: 0.3, gain: 0.4 * p + 0.1, x, z }); if (p > 0.4) this.burst({ dur: 0.25, freq: 3500, type: 'highpass', gain: 0.18 * p, x, z }); }
   punch(x, z, heavy) { this.burst({ dur: 0.12, freq: heavy ? 500 : 900, gain: 0.6, x, z, r: 50 }); this.tone({ f0: heavy ? 140 : 200, f1: 60, dur: 0.12, gain: 0.5, x, z }); }
   whoosh() { this.burst({ dur: 0.18, freq: 1200, type: 'bandpass', q: 0.8, gain: 0.15, attack: 0.06 }); }
+  // silah sesleri: mermi patlaması (gürültü patlaması) + gövde (düşük ton) + kuyruk yankısı (uzun, kısık gürültü); kalibreye göre
   gun(x, z, kind) {
-    if (kind === 'silenced') { this.burst({ dur: 0.12, freq: 1800, type: 'bandpass', gain: 0.35, x, z, r: 40 }); this.tone({ f0: 300, f1: 80, dur: 0.06, gain: 0.2, x, z }); return; }
-    const big = kind === 'shotgun';
-    this.burst({ dur: big ? 0.6 : 0.35, freq: big ? 1400 : 2400, gain: big ? 1 : 0.8, x, z, r: 200, pitchDrop: 0.15, attack: 0.001 });
-    this.tone({ f0: big ? 110 : 160, f1: 35, dur: big ? 0.35 : 0.2, gain: big ? 0.9 : 0.6, x, z, r: 200 });
+    if (kind === 'silenced') { this.burst({ dur: 0.09, freq: 1600, type: 'bandpass', gain: 0.3, x, z, r: 40 }); this.tone({ f0: 260, f1: 90, dur: 0.05, gain: 0.18, x, z }); this.tone({ f0: 2400, f1: 1800, dur: 0.03, type: 'square', gain: 0.03, x, z, r: 20 }); return; }
+    const P = { pistol: [0.3, 2500, 0.8, 170, 0.18, 0.5], revolver: [0.55, 1800, 1, 120, 0.3, 0.9], smg: [0.16, 3000, 0.62, 200, 0.1, 0.25], shotgun: [0.6, 1300, 1, 100, 0.36, 1.1], rifle: [0.34, 3400, 0.9, 150, 0.16, 0.8], sniper: [0.9, 2200, 1, 80, 0.45, 1.8] }[kind] || [0.3, 2500, 0.8, 170, 0.18, 0.5];
+    const [dur, freq, gain, low, lowDur, tail] = P;
+    this.burst({ dur, freq, gain, x, z, r: 220, pitchDrop: 0.15, attack: 0.001 });
+    this.tone({ f0: low, f1: 32, dur: lowDur, gain: gain * 0.75, x, z, r: 220 });
+    if (kind === 'rifle' || kind === 'sniper') this.tone({ f0: 5200, f1: 2600, dur: 0.025, type: 'square', gain: 0.12, x, z, r: 200 }); // süpersonik çatırtı
+    setTimeout(() => this.burst({ dur: tail, freq: 700, type: 'lowpass', gain: gain * 0.18, x, z, r: 300, pitchDrop: 0.3, attack: 0.02 }), 60); // bina yankısı
   }
+  // şarjör değiştirme: çıkar (klik) → tak (klak) → sürgü/horoz; pompalıda tek tek fişek
+  reload(kind, T = 1.5) {
+    const click = (t, f, g = 0.12) => setTimeout(() => { this.tone({ f0: f, f1: f * 0.7, dur: 0.035, type: 'square', gain: g }); this.burst({ dur: 0.04, freq: f * 1.6, type: 'bandpass', gain: g * 0.8 }); }, t * 1000);
+    if (kind === 'shotgun') { for (let i = 0; i < 5; i++) click(0.25 + i * (T - 0.6) / 5, 900, 0.1); click(T - 0.25, 600, 0.16); click(T - 0.12, 750, 0.16); return; }
+    if (kind === 'revolver') { click(0.15, 1200); for (let i = 0; i < 6; i++) click(0.5 + i * 0.22, 2600, 0.05); click(T - 0.2, 1500, 0.14); return; }
+    click(0.12, 1100); click(T * 0.55, 800, 0.16); click(T - 0.18, 1400, 0.15); click(T - 0.1, 900, 0.13);
+  }
+  cycle(x, z, pump) { const a = pump ? 650 : 1300; this.tone({ f0: a, f1: a * 0.7, dur: 0.04, type: 'square', gain: 0.12, x, z, r: 40 }); setTimeout(() => this.tone({ f0: a * 1.2, f1: a * 0.8, dur: 0.04, type: 'square', gain: 0.12, x, z, r: 40 }), 120); }
+  dryFire() { this.tone({ f0: 2200, f1: 1800, dur: 0.02, type: 'square', gain: 0.08 }); }
+  ricochet(x, z) { this.tone({ f0: 3800 + Math.random() * 1500, f1: 900, dur: 0.22, type: 'sine', gain: 0.08, x, z, r: 60 }); }
   tink(x, z) { this.tone({ f0: 3200 + Math.random() * 1200, f1: 2600, dur: 0.08, type: 'triangle', gain: 0.08, x, z, r: 25 }); }
   glass() { this.burst({ dur: 0.3, freq: 4500, type: 'highpass', gain: 0.25 }); for (let i = 0; i < 4; i++) setTimeout(() => this.tone({ f0: 3000 + Math.random() * 3000, f1: 2500, dur: 0.06, type: 'triangle', gain: 0.06 }), i * 40); }
   explosion(x, z) { this.burst({ dur: 1.8, freq: 400, gain: 1, x, z, r: 300, pitchDrop: 0.1, attack: 0.005 }); this.tone({ f0: 80, f1: 25, dur: 1.2, gain: 1, x, z, r: 300 }); }

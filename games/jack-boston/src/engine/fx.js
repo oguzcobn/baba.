@@ -1,6 +1,6 @@
 // Efektler: parçacıklar (duman/kıvılcım/alev/toz), lastik izi, kan lekesi, mermi izi, kovan, enkaz, ışık parlaması
 import * as THREE from 'three';
-import * as T from './textures.js?v=27';
+import * as T from './textures.js?v=28';
 
 const VS = `
 attribute float aSize; attribute vec3 aColor; attribute float aAlpha;
@@ -72,7 +72,7 @@ export class FX {
     // kovanlar
     this.shellMax = 120; this.shells = [];
     this.shellMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.035, 0.035, 0.16, 6), new THREE.MeshPhongMaterial({ color: 0xd4a640, specular: 0xffeeaa, shininess: 80 }), this.shellMax);
-    this.shellMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.shellMesh.count = 0; this.shellMesh.frustumCulled = false; scene.add(this.shellMesh);
+    this.shellMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.shellMesh.count = 0; this.shellMesh.frustumCulled = false; this._brass = new THREE.Color(1, 1, 1); this._red = new THREE.Color(0.75, 0.12, 0.1); this.shellMesh.setColorAt(0, this._brass); scene.add(this.shellMesh);
     // enkaz
     this.debris = [];
     // parlama ışıkları (sabit sayıda; shader yeniden derlenmez)
@@ -121,16 +121,21 @@ export class FX {
   flash(x, y, z, intensity = 6, dur = 0.06, color = 0xffc070) {
     const f = this.flashLights[this.flashI++ % this.flashLights.length]; f.l.position.set(x, y, z); f.l.intensity = intensity; f.l.color.set(color); f.t = dur; f.max = intensity; f.dur = dur;
   }
-  muzzleFlash(x, y, z, dx, dz, big = false) {
-    this.muzzle.position.set(x, y, z); this.muzzle.visible = true; this.muzzleT = 0.05; this.muzzle.scale.setScalar(big ? 2 : 1.2); this.muzzle.rotation.z = Math.random() * 6;
-    for (let i = 0; i < (big ? 10 : 5); i++) this.glow.emit({ x, y, z, vx: dx * (8 + Math.random() * 10) + (Math.random() - .5) * 2, vy: Math.random(), vz: dz * (8 + Math.random() * 10) + (Math.random() - .5) * 2, life: 0.06 + Math.random() * 0.05, s0: big ? 1.4 : 0.8, s1: 0.2, c0: [1, 0.9, 0.5], c1: [1, 0.5, 0.1], a0: 1, a1: 0, floor: false });
-    this.smoke.emit({ x, y, z, vx: dx * 2, vy: 0.6, vz: dz * 2, life: 0.8, s0: 0.5, s1: 2, c0: [0.8, 0.8, 0.8], a0: 0.3, a1: 0, drag: 2 });
-    this.flash(x, y + 0.5, z, big ? 14 : 9, 0.07);
+  // namlu alevi: boyutu silaha göre (size), yönlü çekirdek + yan yıldız kıvılcımları + barut dumanı; susturucuda ışık yok, sadece hafif duman
+  muzzleFlash(x, y, z, dx, dz, size = 1, silenced = false) {
+    if (size === true) size = 2; else if (size === false) size = 1;
+    if (!silenced) { this.muzzle.position.set(x + dx * 0.12 * size, y, z + dz * 0.12 * size); this.muzzle.visible = true; this.muzzleT = 0.035 + 0.01 * size; this.muzzle.scale.setScalar(0.7 + size * 0.55); this.muzzle.rotation.z = Math.random() * 6; }
+    const n = silenced ? 0 : Math.round(3 + size * 4), rx = -dz, rz = dx;
+    for (let i = 0; i < n; i++) { const side = i % 3 === 0 ? (Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 3) : 0, f = 6 + Math.random() * 12 * size;
+      this.glow.emit({ x, y, z, vx: dx * f + rx * side + (Math.random() - .5), vy: (Math.random() - .3) * 1.2, vz: dz * f + rz * side + (Math.random() - .5), life: 0.03 + Math.random() * 0.05, s0: 0.5 + size * 0.45, s1: 0.1, c0: [1, 0.92, 0.6], c1: [1, 0.45, 0.08], a0: 1, a1: 0, drag: 6 }); }
+    for (let i = 0; i < (silenced ? 2 : 1 + Math.round(size * 1.5)); i++)
+      this.smoke.emit({ x: x + dx * 0.2 * i, y, z: z + dz * 0.2 * i, vx: dx * (1.5 + i) + (Math.random() - .5) * 0.6, vy: 0.4 + Math.random() * 0.5, vz: dz * (1.5 + i) + (Math.random() - .5) * 0.6, life: 0.7 + size * 0.4, s0: 0.25 + size * 0.15, s1: 1 + size * 0.9, c0: [0.78, 0.76, 0.72], a0: silenced ? 0.12 : 0.22 + size * 0.05, a1: 0, drag: 2.5 });
+    if (!silenced) this.flash(x, y + 0.5, z, 6 + size * 5, 0.05 + size * 0.012, 0xffb860);
   }
-  tracer(x0, y0, z0, x1, y1, z1) { this.tracers.push({ a: [x0, y0, z0], b: [x1, y1, z1], t: 0.07 }); if (this.tracers.length > 64) this.tracers.shift(); }
-  shell(x, y, z, dx, dz) {
+  tracer(x0, y0, z0, x1, y1, z1, w = 1) { this.tracers.push({ a: [x0, y0, z0], b: [x1, y1, z1], t: 0.07 }); if (this.tracers.length > 64) this.tracers.shift(); }
+  shell(x, y, z, dx, dz, kind = 'pistol') {
     if (this.shells.length >= this.shellMax) this.shells.shift();
-    this.shells.push({ x, y, z, vx: dx * (2 + Math.random() * 1.5) + (Math.random() - .5), vy: 2.5 + Math.random() * 1.5, vz: dz * (2 + Math.random() * 1.5) + (Math.random() - .5), rx: Math.random() * 6, ry: Math.random() * 6, spin: 15 + Math.random() * 20, rest: false, bounces: 0, life: 0 });
+    this.shells.push({ kind, x, y, z, vx: dx * (2 + Math.random() * 1.5) + (Math.random() - .5), vy: 2.5 + Math.random() * 1.5, vz: dz * (2 + Math.random() * 1.5) + (Math.random() - .5), rx: Math.random() * 6, ry: Math.random() * 6, spin: 15 + Math.random() * 20, rest: false, bounces: 0, life: 0 });
   }
   addDebris(mesh, x, y, z, vx, vy, vz) {
     this.scene.add(mesh); mesh.position.set(x, y, z);
@@ -160,10 +165,11 @@ export class FX {
         s.vy -= 18 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; s.rx += s.spin * dt; s.ry += s.spin * 0.7 * dt;
         if (s.y < 0.06) { s.y = 0.06; s.vy = -s.vy * 0.45; s.vx *= 0.6; s.vz *= 0.6; s.spin *= 0.5; s.bounces++; if (s.bounces > 3) { s.rest = true; s.rx = Math.PI / 2; } if (s.bounces === 1 && this.onShellTink) this.onShellTink(s.x, s.z); }
       }
-      this._q.setFromEuler(new THREE.Euler(s.rx, s.ry, 0)); this._m.compose(this._p.set(s.x, s.y, s.z), this._q, this._s);
-      this.shellMesh.setMatrixAt(i++, this._m);
+      const sc = s.kind === 'shell' ? [1.25, 0.95, 1.25] : s.kind === 'rifle' ? [0.6, 1.0, 0.6] : [0.55, 0.45, 0.55];
+      this._q.setFromEuler(new THREE.Euler(s.rx, s.ry, 0)); this._m.compose(this._p.set(s.x, s.y, s.z), this._q, this._s2 ? this._s2.set(sc[0], sc[1], sc[2]) : (this._s2 = new THREE.Vector3(...sc)));
+      this.shellMesh.setColorAt(i, s.kind === 'shell' ? this._red : this._brass); this.shellMesh.setMatrixAt(i++, this._m);
     }
-    this.shellMesh.count = i; this.shellMesh.instanceMatrix.needsUpdate = true;
+    this.shellMesh.count = i; this.shellMesh.instanceMatrix.needsUpdate = true; if (this.shellMesh.instanceColor) this.shellMesh.instanceColor.needsUpdate = true;
     // enkaz
     for (const d of this.debris) {
       d.life += dt; if (d.mesh.position.y > 0.1 || d.vy > 0) {

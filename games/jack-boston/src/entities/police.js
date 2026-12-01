@@ -1,7 +1,7 @@
 // Polis & aranma sistemi (GTA: Chinatown Wars tarzı): 1-5 yıldız, devriye, takip, barikat, polis arabası saf dışı bırakarak yıldız düşürme
-import { Ped } from './ped.js?v=27';
-import { axes } from '../physics/collide.js?v=27';
-import { angDiff } from '../world/population.js?v=27';
+import { Ped } from './ped.js?v=28';
+import { axes } from '../physics/collide.js?v=28';
+import { angDiff } from '../world/population.js?v=28';
 
 const CRIME = {
   assault: { stars: 1, needCop: true, radius: 35 },
@@ -59,7 +59,7 @@ export class Police {
     }
     const link = n.links[(Math.random() * n.links.length) | 0]; const ln = pop.laneOf(n.id, link);
     const car = g.addVehicle({ kind: 'police', x: n.x + ln.d.x * 12 + ln.rt.x * 3.5, z: n.z + ln.d.z * 12 + ln.rt.z * 3.5, a: Math.atan2(ln.d.x, ln.d.z), color: '#f2f2f2' });
-    const drv = new Ped(g, { x: car.x, z: car.z, role: 'police', weapon: 'pistol' }); drv.vehicle = car; car.driver = drv; g.peds.push(drv);
+    const drv = new Ped(g, { x: car.x, z: car.z, role: 'police', weapon: this.stars >= 4 ? 'rifle' : this.stars >= 3 && Math.random() < 0.4 ? 'shotgun' : 'pistol' }); drv.vehicle = car; car.driver = drv; g.peds.push(drv);
     car.siren = true; car.ai = { type: 'police', mode: 'chase', repath: 0, route: null, stuck: 0, rev: 0 };
     this.units.push(car);
   }
@@ -102,9 +102,9 @@ export class Police {
     const g = this.game; if (p.dead || p.down || p.vehicle) return;
     if (p.state === 'leave' || this.stars === 0) { p.state = 'walk'; g.pop.reattach(p); p.role = 'police'; return; }
     const pl = g.player; const tx = g.playerPos().x, tz = g.playerPos().z; const d = Math.hypot(tx - p.x, tz - p.z);
-    if (this.stars >= 2 && p.weapon === 'pistol' && d < 18 && d > 3.5) {
+    const pw = g.WEAPONS[p.weapon]; if (this.stars >= 2 && pw && !pw.melee && d < (pw.range ? Math.min(30, pw.range * 0.4) : 18) && d > 3.5) {
       p.move(0, 0, 0, dt); p.faceTo(Math.atan2(tx - p.x, tz - p.z), dt); p.aiming = true;
-      p.shootT = (p.shootT ?? 0.8) - dt; if (p.shootT <= 0) { p.shootT = 0.7 + Math.random() * 0.8; g.combat.fire(p, tx - p.x, tz - p.z, 0.16); }
+      p.shootT = (p.shootT ?? 0.8) - dt; if (p.shootT <= 0) { p.burst = (p.burst || 0) + 1; p.shootT = pw.auto && p.burst % 4 ? pw.rate * 1.6 : 0.7 + Math.random() * 0.8; g.combat.fire(p, tx - p.x, tz - p.z, 0.16); }
       return;
     }
     p.aiming = false;

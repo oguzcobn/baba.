@@ -1,6 +1,6 @@
 // BÖLÜM 1: OAKRIDGE'DE YAZ SONU — düzeltilmiş 10 görevlik akış (senaryoya birebir sadık)
-import { axes } from '../physics/collide.js?v=27';
-import { angDiff } from '../world/population.js?v=27';
+import { axes } from '../physics/collide.js?v=28';
+import { angDiff } from '../world/population.js?v=28';
 
 const IMG = (f) => `assets/scenes/${f}?v=26`;
 export const LOOKS = {

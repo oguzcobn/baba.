@@ -1,21 +1,21 @@
 // JACK: BOSTON'A GİDEN YOL — Oyun çekirdeği
 import * as THREE from 'three';
-import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=27';
-import { FX } from './engine/fx.js?v=27';
-import { Post } from './engine/post.js?v=27';
-import { Audio } from './engine/audio.js?v=27';
-import { Input } from './engine/input.js?v=27';
-import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=27';
-import { buildOakridge, VX, HZ } from './world/oakridge.js?v=27';
-import { buildBoston } from './world/boston.js?v=27';
-import { buildAway, buildCamp } from './world/special.js?v=27';
-import { buildTrabzon, buildYayla } from './world/trabzon.js?v=27';
-import { nightMats, lampMats, M } from './world/materials.js?v=27';
-import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=27';
-import { Vehicle } from './entities/vehicle.js?v=27';
-import { Ped } from './entities/ped.js?v=27';
-import { Police } from './entities/police.js?v=27';
-import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=27';
+import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=28';
+import { FX } from './engine/fx.js?v=28';
+import { Post } from './engine/post.js?v=28';
+import { Audio } from './engine/audio.js?v=28';
+import { Input } from './engine/input.js?v=28';
+import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=28';
+import { buildOakridge, VX, HZ } from './world/oakridge.js?v=28';
+import { buildBoston } from './world/boston.js?v=28';
+import { buildAway, buildCamp } from './world/special.js?v=28';
+import { buildTrabzon, buildYayla } from './world/trabzon.js?v=28';
+import { nightMats, lampMats, M } from './world/materials.js?v=28';
+import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=28';
+import { Vehicle } from './entities/vehicle.js?v=28';
+import { Ped } from './entities/ped.js?v=28';
+import { Police } from './entities/police.js?v=28';
+import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=28';
 
 // Saat anahtar kareleri (huzurlu, sanatsal palet)
 const SKY = [
@@ -71,7 +71,7 @@ export class Game {
     this.pop = new Population(this); this.police = new Police(this);
     this.time = 17.2; this.timeScale = 0; this.rain = 0; this.rainTarget = 0; this.wind = [0.8, 0.4];
     this.hitstop = 0; this.paused = true; this.mode = null; this.money = 150; this.godMode = false;
-    this.owned = { fists: true }; this.ammo = { pistol9mm: 0, silenced9mm: 0, shotgun: 0 };
+    this.owned = { fists: true }; this.ammo = { pistol9mm: 0, silenced9mm: 0, shotgun: 0, r357: 0, rifle556: 0, sniper: 0 }; this.mag = {};
     this.env = {
       fx: this.fx, audio: this.audio, heightAt: (x, z) => this.world.heightAt(x, z), wet: false, night: false, wind: this.wind,
       surfaceAt: (x, z) => this.surfaceAt(x, z), meleeHit: (a) => this.combat.meleeHit(a), shake: (s) => this.shake(s),
@@ -140,6 +140,11 @@ export class Game {
       this._glare = new THREE.Points(g, this._glareMat || (this._glareMat = new THREE.PointsMaterial({ map: flareTex(), color: 0xffd9a0, size: 5.5, sizeAttenuation: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })));
       this._glare.frustumCulled = false; this._glare.renderOrder = 3; this.scene.add(this._glare); }
     this._glare.visible = lamp > 0.35; this._glareMat.opacity = Math.min(1, (lamp - 0.35) * 2.2);
+  }
+  startReload() {
+    const p = this.player, W = WEAPONS[p.weapon]; if (!W || W.melee || p.reloadT > 0) return;
+    const k = W.ammoKey; if ((this.mag[p.weapon] || 0) >= W.clip || !((this.ammo[k] || 0) > 0)) return;
+    p.reloadT = W.reload || 1.5; this.audio.reload?.(p.weapon, p.reloadT);
   }
   setTime(h) {
     this.time = ((h % 24) + 24) % 24; let a = SKY[0], b = SKY[1];
@@ -320,7 +325,7 @@ export class Game {
     if (this.cutscene) { if (this.playerCar) { const v = this.playerCar; v.in.throttle = 0; v.in.brake = 1; v.in.steer = 0; v.in.hand = false; } else p.move(0, 0, 0, dt); return; }
     if (p.dead) return;
     // silah seçimi
-    for (let i = 0; i < 5; i++) if (I.hit(String(i + 1))) { const w = WEAPON_KEYS[i]; if (this.owned[w]) { p.setWeaponMesh(w); this.ui.toast(WEAPONS[w].icon + ' ' + WEAPONS[w].name); } }
+    for (let i = 0; i < WEAPON_KEYS.length; i++) if (I.hit(String((i + 1) % 10))) { const w = WEAPON_KEYS[i]; if (this.owned[w]) { p.setWeaponMesh(w); this.ui.toast(WEAPONS[w].icon + ' ' + WEAPONS[w].name); } }
     if (I.hit('tab') || I.mouse.wheelHit) { const ow = WEAPON_KEYS.filter(k => this.owned[k]); const i = ow.indexOf(p.weapon); p.setWeaponMesh(ow[(i + 1) % ow.length]); }
     if (this.playerCar) {
       const v = this.playerCar;
@@ -358,10 +363,16 @@ export class Game {
         if (tgt) p.a = Math.atan2(tgt.x - p.x, tgt.z - p.z); else if (mClick) p.a = aimA;
         if (p.startAttack()) this.audio.whoosh();
       } else if (this.combat.cool <= 0) {
-        const k = W.ammoKey; if (this.ammo[k] > 0) { this.ammo[k]--; this.combat.cool = W.rate; this.combat.fire(p, this.aim.x - p.x, this.aim.z - p.z); }
-        else if (I.mouse.clicked || I.hit('q')) { this.ui.toast('Mermi yok!'); this.audio.tone({ f0: 300, f1: 280, dur: 0.05, type: 'square', gain: 0.1 }); }
+        // şarjör sistemi: yarı otomatikte her tık bir atış (basılı tutunca da ritimle), tam otomatikte basılı tut
+        const k = W.ammoKey, w = p.weapon; if (this.mag[w] == null) { const got = Math.min(W.clip, this.ammo[k] || 0); this.mag[w] = got; this.ammo[k] = (this.ammo[k] || 0) - got; }
+        if (p.reloadT > 0) { }
+        else if (this.mag[w] > 0) { this.mag[w]--; this.combat.cool = W.rate; this.combat.fire(p, this.aim.x - p.x, this.aim.z - p.z); if (this.mag[w] === 0 && this.ammo[k] > 0) this.startReload(); }
+        else if (this.ammo[k] > 0) this.startReload();
+        else if (I.mouse.clicked || I.hit('q')) { this.ui.toast('Mermi yok!'); this.audio.dryFire?.(); }
       }
     }
+    if (I.hit('r') && gun) this.startReload();
+    if (p.reloadT > 0) { p.reloadT -= dt; if (p.reloadT <= 0) { p.reloadT = 0; const W2 = WEAPONS[p.weapon], k = W2?.ammoKey; if (k) { const need = W2.clip - (this.mag[p.weapon] || 0), got = Math.min(need, this.ammo[k]); this.ammo[k] -= got; this.mag[p.weapon] = (this.mag[p.weapon] || 0) + got; } } }
     // etkileşim
     const car = this.nearestVehicle(); const ped = this.nearestPed(2.8);
     let prompt = '';
@@ -579,7 +590,7 @@ export class Game {
     for (const p of this.peds) {
       if (p.vehicle || p.dead || p.down || p.fly) continue;
       if (p.tokenT > 0) { p.tokenT -= dt; if (p.tokenT <= 0) this.tokens.delete(p); }
-      if (p.ai) p.ai(dt); else if (p.role === 'civ') this.pop.updateCivilian(p, dt); else if (p.role === 'gang') { if (p.weapon === 'pistol' || p.weapon === 'shotgun') this.pop.updateShooter(p, dt, p.target || this.player); else this.pop.updateFighter(p, dt, p.target || this.player); }
+      if (p.ai) p.ai(dt); else if (p.role === 'civ') this.pop.updateCivilian(p, dt); else if (p.role === 'gang') { if (WEAPONS[p.weapon] && !WEAPONS[p.weapon].melee) this.pop.updateShooter(p, dt, p.target || this.player); else this.pop.updateFighter(p, dt, p.target || this.player); }
     }
     for (const v of this.vehicles) { if (v.ai?.type === 'traffic') this.pop.updateTrafficCar(v, dt); else if (v.ai?.fn) v.ai.fn(dt); }
     this.police.update(dt);

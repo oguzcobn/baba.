@@ -1,22 +1,28 @@
 // Dövüş & ateşli silahlar: yakın dövüş vuruşu, hitstop, raycast atış, bloom, kovan, ses yarıçapı
-import { rayCircle, rayObb, axes } from '../physics/collide.js?v=27';
-import { FLEE, ANGRY } from '../world/population.js?v=27';
+import { rayCircle, rayObb, axes } from '../physics/collide.js?v=28';
+import { FLEE, ANGRY } from '../world/population.js?v=28';
 
+// Gerçekçi değerler: rate=atış arası sn, clip=şarjör, reload=sn, range=m, kick=geri tepme, flash=namlu alevi boyu, auto=tam otomatik
 export const WEAPONS = {
   fists: { name: 'Yumruk', icon: '✊', melee: true, dmg: 11 },
-  bat: { name: 'Beyzbol Sopası', icon: '🏏', melee: true, dmg: 26 },
-  pistol: { name: '9mm Tabanca', icon: '🔫', dmg: 34, rate: 0.28, spread: 0.035, bloom: 0.05, ammoKey: 'pistol9mm', noise: 70, clip: 12 },
-  silenced: { name: 'Susturuculu', icon: '🔇', dmg: 30, rate: 0.3, spread: 0.03, bloom: 0.04, ammoKey: 'silenced9mm', noise: 12, clip: 12 },
-  shotgun: { name: 'Pompalı', icon: '💥', dmg: 15, pellets: 7, rate: 0.85, spread: 0.12, bloom: 0.06, ammoKey: 'shotgun', noise: 90, clip: 6 },
+  knife: { name: 'Bıçak', icon: '🔪', melee: true, dmg: 34, range: 1.7 },
+  bat: { name: 'Beyzbol Sopası', icon: '🏏', melee: true, dmg: 26, range: 2.1 },
+  pistol: { name: '9mm Tabanca', icon: '🔫', dmg: 34, rate: 0.26, spread: 0.035, bloom: 0.05, ammoKey: 'pistol9mm', noise: 70, clip: 15, reload: 1.3, range: 60, kick: 0.35, flash: 1 },
+  silenced: { name: 'Susturuculu', icon: '🔇', dmg: 30, rate: 0.3, spread: 0.03, bloom: 0.04, ammoKey: 'silenced9mm', noise: 12, clip: 15, reload: 1.4, range: 55, kick: 0.25, flash: 0.35 },
+  revolver: { name: '.357 Altıpatlar', icon: '🤠', dmg: 72, rate: 0.55, spread: 0.022, bloom: 0.09, ammoKey: 'r357', noise: 110, clip: 6, reload: 2.4, range: 70, kick: 0.8, flash: 1.5 },
+  smg: { name: 'Uzi', icon: '⚡', dmg: 17, rate: 0.065, auto: true, spread: 0.075, bloom: 0.012, ammoKey: 'pistol9mm', noise: 85, clip: 32, reload: 1.6, range: 45, kick: 0.22, flash: 1.1 },
+  shotgun: { name: 'Pompalı', icon: '💥', dmg: 15, pellets: 8, rate: 0.85, spread: 0.12, bloom: 0.06, ammoKey: 'shotgun', noise: 100, clip: 6, reload: 2.6, range: 30, kick: 1, flash: 2, pump: true },
+  rifle: { name: 'M4 Tüfek', icon: '🎯', dmg: 31, rate: 0.09, auto: true, spread: 0.022, bloom: 0.011, ammoKey: 'rifle556', noise: 130, clip: 30, reload: 2.1, range: 95, kick: 0.4, flash: 1.6 },
+  sniper: { name: 'Keskin Nişancı', icon: '🔭', dmg: 160, rate: 1.4, spread: 0.002, bloom: 0, ammoKey: 'sniper', noise: 160, clip: 5, reload: 2.9, range: 150, kick: 1.2, flash: 2.3, bolt: true, pierce: true },
 };
-export const WEAPON_KEYS = ['fists', 'bat', 'pistol', 'silenced', 'shotgun'];
+export const WEAPON_KEYS = ['fists', 'knife', 'bat', 'pistol', 'silenced', 'revolver', 'smg', 'shotgun', 'rifle', 'sniper'];
 
 export class Combat {
   constructor(game) { this.game = game; this.bloom = 0; this.cool = 0; }
   update(dt) { this.bloom = Math.max(0, this.bloom - dt * 0.18); this.cool -= dt; }
 
   meleeHit(att) {
-    const g = this.game; const range = att.weapon === 'bat' ? 2.1 : 1.55; const fs = Math.sin(att.a), fc = Math.cos(att.a);
+    const g = this.game; const range = WEAPONS[att.weapon]?.range || 1.55; const fs = Math.sin(att.a), fc = Math.cos(att.a);
     let hitAny = false;
     const targets = [...g.peds, g.player].filter(p => p !== att && !p.vehicle && !p.dead && !p.fly);
     for (const t of targets) {
@@ -24,7 +30,7 @@ export class Combat {
       if ((dx * fs + dz * fc) / (d || 1) < 0.35) continue;
       if (att.role === t.role && att.role !== 'civ' && !att.isPlayer) continue; // takım arkadaşı
       if (!att.isPlayer && !t.isPlayer && t !== att.target) continue;
-      hitAny = true; this.damagePed(t, att, (att.weapon === 'bat' ? 26 : 11) * (att.isPlayer ? 1 : (att.dmgMul || 1)), dx / (d || 1), dz / (d || 1), att.weapon === 'bat' ? 'bat' : 'fist');
+      hitAny = true; this.damagePed(t, att, (WEAPONS[att.weapon]?.melee ? WEAPONS[att.weapon].dmg : 11) * (att.isPlayer ? 1 : (att.dmgMul || 1)), dx / (d || 1), dz / (d || 1), att.weapon === 'bat' || att.weapon === 'knife' ? 'bat' : 'fist');
       if (att.weapon !== 'bat') break;
     }
     // araç yumruklama / sopayla vurma
@@ -76,31 +82,34 @@ export class Combat {
   }
   // Atış: yön (dx,dz), ek yayılma
   fire(sh, dx, dz, extraSpread = 0) {
-    const g = this.game; const W = sh.isPlayer ? g.WEAPONS[sh.weapon] : (sh.weapon === 'shotgun' ? g.WEAPONS.shotgun : g.WEAPONS.pistol);
+    const g = this.game; const W0 = g.WEAPONS[sh.weapon]; const W = W0 && !W0.melee ? W0 : g.WEAPONS.pistol;
     const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
     const base = Math.atan2(dx, dz);
     const moving = sh.speed > 0.5 ? 0.04 : 0;
     const spread = W.spread + (sh.isPlayer ? this.bloom : 0) + moving + extraSpread;
     if (sh.isPlayer) this.bloom = Math.min(0.22, this.bloom + W.bloom);
     sh.a = base; const rx = Math.cos(base), rz = -Math.sin(base);
-    const mx = sh.x + dx * 0.75 - rx * 0.25, mz = sh.z + dz * 0.75 - rz * 0.25, my = 1.32 + sh.y;
-    g.fx.muzzleFlash(mx, my, mz, dx, dz, W === g.WEAPONS.shotgun);
-    g.fx.shell(sh.x - rx * 0.3, my, sh.z - rz * 0.3, -rx, -rz);
-    g.audio.gun(sh.x, sh.z, sh.weapon);
-    if (sh.isPlayer) { g.shake(W === g.WEAPONS.shotgun ? 0.45 : 0.15); g.recoil = 0.12; }
+    const reach = 0.55 + (sh.weaponMesh?.userData.muzzle ?? 0.2);
+    const mx = sh.x + dx * reach - rx * 0.22, mz = sh.z + dz * reach - rz * 0.22, my = 1.34 + sh.y;
+    g.fx.muzzleFlash(mx, my, mz, dx, dz, W.flash || 1, W === g.WEAPONS.silenced);
+    sh.kickT = W.kick || 0.3;
+    // boş kovan: yarı otomatikler hemen sağa atar; pompalı/sürgülü mekanizma çekilince; altıpatlar atmaz
+    const eject = () => g.fx.shell(sh.x - rx * 0.25 + dx * 0.3, my + 0.05, sh.z - rz * 0.25 + dz * 0.3, -rx, -rz, W.pump ? 'shell' : W === g.WEAPONS.sniper || W === g.WEAPONS.rifle ? 'rifle' : 'pistol');
+    if (W.pump || W.bolt) { sh.cycleT = 0.001; setTimeout(eject, W.pump ? 320 : 520); setTimeout(() => g.audio.cycle?.(sh.x, sh.z, W.pump), W.pump ? 250 : 420); } else if (W !== g.WEAPONS.revolver) eject();
+    if (sh.isPlayer) { g.shake(0.08 + (W.kick || 0.3) * 0.38); g.recoil = 0.06 + (W.kick || 0.3) * 0.12; }
     const n = W.pellets || 1;
     for (let k = 0; k < n; k++) {
       const ang = base + (Math.random() - .5) * 2 * spread; const ux = Math.sin(ang), uz = Math.cos(ang);
-      let best = W.pellets ? 32 : 70, hitP = null, hitV = null;
+      let best = W.range || (W.pellets ? 32 : 70), hitP = null, hitV = null; const maxR = best;
       const tS = g.world.statics.raycast(mx, mz, ux, uz, best); if (tS < best) best = tS;
       for (const v of g.vehicles) { if (v === sh.vehicle) continue; const t = rayObb(mx, mz, ux, uz, v.obb()); if (t !== null && t < best) { best = t; hitV = v; hitP = null; } }
       for (const p of [...g.peds, g.player]) { if (p === sh || p.dead || p.vehicle) continue; if (!sh.isPlayer && p.role === sh.role && p.role !== 'civ') continue; const t = rayCircle(mx, mz, ux, uz, p.x, p.z, p.down ? 0.7 : 0.45); if (t !== null && t < best) { best = t; hitP = p; hitV = null; } }
       const hx = mx + ux * best, hz = mz + uz * best;
-      g.fx.tracer(mx, my, mz, hx, hitP ? 1.2 : 1.0, hz);
+      g.fx.tracer(mx, my, mz, hx, hitP ? 1.2 : 1.0, hz, W.auto || W === g.WEAPONS.sniper ? 1.6 : 1);
       if (hitP && hitP.isPlayer && hitP.cover && Math.random() < 0.72) { g.fx.sparks(hitP.x - ux * 0.8, 1, hitP.z - uz * 0.8, 5, -ux, -uz); hitP = null; }
-      if (hitP) this.damagePed(hitP, sh, W.dmg * (sh.isPlayer ? 1 : 0.45), ux, uz, 'bullet');
+      if (hitP) { const fall = W.pellets ? Math.max(0.35, 1 - best / maxR) : best > maxR * 0.7 ? 0.75 : 1; this.damagePed(hitP, sh, W.dmg * fall * (sh.isPlayer ? 1 : 0.45), ux, uz, 'bullet'); }
       else if (hitV) { hitV.impact(hx, hz, -ux, -uz, 6, g.env, { mult: 0.7 }); g.fx.sparks(hx, 0.9, hz, 6, -ux, -uz); if (sh.isPlayer && hitV.isPolice) g.police.crime('hitCop', sh.x, sh.z); if (hitV.ai?.type === 'traffic') hitV.ai.panic = 6; }
-      else if (best < 69) { g.fx.sparks(hx, 1.0, hz, 5, -ux, -uz, [1, 0.9, 0.6]); g.fx.dust(hx, hz, 2); }
+      else if (best < maxR - 1) { g.fx.sparks(hx, 1.0, hz, 5, -ux, -uz, [1, 0.9, 0.6]); g.fx.dust(hx, hz, 2); if (Math.random() < 0.3) g.audio.ricochet?.(hx, hz); }
     }
     // ses yarıçapı: siviller panikler
     const nr = W.noise || 60;
@@ -112,5 +121,6 @@ export class Combat {
     }
     for (const v of g.vehicles) if (v.ai?.type === 'traffic' && Math.hypot(v.x - sh.x, v.z - sh.z) < nr) v.ai.panic = 6;
     if (sh.isPlayer && sh.weapon !== 'silenced') g.police.crime('shooting', sh.x, sh.z);
+    g.audio.gun(sh.x, sh.z, W === g.WEAPONS.silenced ? 'silenced' : sh.weapon in g.WEAPONS ? sh.weapon : 'pistol');
   }
 }
