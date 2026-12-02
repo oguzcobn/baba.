@@ -1,7 +1,7 @@
 // Arayüz: HUD, minimap, konuşma balonları, bildirimler, Ken Burns sinematik diyaloglar, menüler
 import * as THREE from 'three';
-import { t } from '../i18n.js?v=54';
-import { memoryBoxHTML, timelineHTML } from '../systems/memories.js?v=54';
+import { t } from '../i18n.js?v=55';
+import { memoryBoxHTML, timelineHTML } from '../systems/memories.js?v=55';
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };

@@ -1,21 +1,21 @@
 // JACK: BOSTON'A GİDEN YOL — Oyun çekirdeği
 import * as THREE from 'three';
-import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=54';
-import { FX } from './engine/fx.js?v=54';
-import { Post } from './engine/post.js?v=54';
-import { Audio } from './engine/audio.js?v=54';
-import { Input } from './engine/input.js?v=54';
-import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=54';
-import { buildOakridge, VX, HZ } from './world/oakridge.js?v=54';
-import { buildBoston } from './world/boston.js?v=54';
-import { buildAway, buildCamp } from './world/special.js?v=54';
-import { buildTrabzon, buildYayla } from './world/trabzon.js?v=54';
-import { nightMats, lampMats, M } from './world/materials.js?v=54';
-import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=54';
-import { Vehicle } from './entities/vehicle.js?v=54';
-import { Ped } from './entities/ped.js?v=54';
-import { Police } from './entities/police.js?v=54';
-import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=54';
+import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=55';
+import { FX } from './engine/fx.js?v=55';
+import { Post } from './engine/post.js?v=55';
+import { Audio } from './engine/audio.js?v=55';
+import { Input } from './engine/input.js?v=55';
+import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=55';
+import { buildOakridge, VX, HZ } from './world/oakridge.js?v=55';
+import { buildBoston } from './world/boston.js?v=55';
+import { buildAway, buildCamp } from './world/special.js?v=55';
+import { buildTrabzon, buildYayla } from './world/trabzon.js?v=55';
+import { nightMats, lampMats, M } from './world/materials.js?v=55';
+import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=55';
+import { Vehicle } from './entities/vehicle.js?v=55';
+import { Ped } from './entities/ped.js?v=55';
+import { Police } from './entities/police.js?v=55';
+import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=55';
 
 // Saat anahtar kareleri (huzurlu, sanatsal palet)
 const SKY = [
@@ -419,7 +419,7 @@ export class Game {
   }
   explosionDamage(x, z, src) {
     for (const q of [...this.peds, this.player]) { if (q.vehicle) continue; const d = Math.hypot(q.x - x, q.z - z); if (d < 7) { const k = 1 - d / 7; this.combat.damagePed(q, null, 120 * k, (q.x - x) / (d || 1), (q.z - z) / (d || 1), 'blast'); if (!q.dead) q.knock((q.x - x) / (d || 1) * 10 * k, (q.z - z) / (d || 1) * 10 * k, 6 * k); } }
-    for (const v of this.vehicles) { if (v === src) continue; const d = Math.hypot(v.x - x, v.z - z); if (d < 9) { const k = 1 - d / 9; v.vx += (v.x - x) / d * 8 * k; v.vz += (v.z - z) / d * 8 * k; v.applyDamage(40 * k, 'left', 0, 0, 10 * k, this.env); } }
+    for (const v of this.vehicles) { if (v === src) continue; const d = Math.hypot(v.x - x, v.z - z); if (d < 9) { const k = 1 - d / 9; v.vx += (v.x - x) / (d || 1) * 8 * k; v.vz += (v.z - z) / (d || 1) * 8 * k; v.applyDamage(40 * k, 'left', 0, 0, 10 * k, this.env); } }
     if (this.playerCar === src) { this.exitVehicle(); }
     if (src?.driver?.isPlayer === false && src.driver) { /* sürücü */ }
   }
@@ -577,7 +577,7 @@ export class Game {
     if (this.interiorMode && !this.paused) this.interiorMode.update(dt);
     // mesafe ayıklama: kamera hedefinden uzak (sis ötesi) araç/yaya hiç çizilmez — top-down kamerada görünmezler, gölge+frustum maliyeti düşer
     if (scn === this.scene) { const cx = this.camT.x, cz = this.camT.z, R2 = (this.cullR || 115) ** 2;
-      for (const v of this.vehicles) if (v.mesh && v !== this.playerCar) { const vis = (v.x - cx) ** 2 + (v.z - cz) ** 2 < R2; if (!vis) v.mesh.visible = false; else if (!v.mesh.visible && !v._hidden) v.mesh.visible = true; }
+      for (const v of this.vehicles) if (v.mesh && v !== this.playerCar) { const d2 = (v.x - cx) ** 2 + (v.z - cz) ** 2, vis = d2 < R2; if (!vis) v.mesh.visible = false; else { if (!v.mesh.visible && !v._hidden) v.mesh.visible = true; v.setLod?.(d2 > 3000 && !v.siren); } }
       for (const p of this.peds) if (p.mesh && p.mesh.visible && (p.x - cx) ** 2 + (p.z - cz) ** 2 > R2) p.mesh.visible = false; }
     if (this.post) this.post.render(scn, cam); else this.renderer.render(scn, cam);
     this.ui.frame(dt);

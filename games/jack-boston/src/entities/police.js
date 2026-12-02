@@ -1,9 +1,9 @@
 // Polis & aranma sistemi (GTA: Chinatown Wars tarzı): 1-5 yıldız, devriye, takip, barikat, polis arabası saf dışı bırakarak yıldız düşürme
-import { Ped } from './ped.js?v=54';
-import { Helicopter } from './aircraft.js?v=54';
-import { Tank } from './military.js?v=54';
-import { axes } from '../physics/collide.js?v=54';
-import { angDiff } from '../world/population.js?v=54';
+import { Ped } from './ped.js?v=55';
+import { Helicopter } from './aircraft.js?v=55';
+import { Tank } from './military.js?v=55';
+import { axes } from '../physics/collide.js?v=55';
+import { angDiff } from '../world/population.js?v=55';
 
 const CRIME = {
   assault: { stars: 1, needCop: true, radius: 35 },
@@ -60,8 +60,8 @@ export class Police {
       g.ui.toast(this.stars >= 5 ? '🪖 Askerî kontrol noktası ileride!' : 'Barikat ileride!', 'warn'); return;
     }
     const link = n.links[(Math.random() * n.links.length) | 0]; const ln = pop.laneOf(n.id, link);
-    const mil = this.stars >= 5 && this.units.filter(u => u.kind === 'armytruck').length < 2;
-    const car = g.addVehicle({ kind: mil ? 'armytruck' : 'police', x: n.x + ln.d.x * 12 + ln.rt.x * 3.5, z: n.z + ln.d.z * 12 + ln.rt.z * 3.5, a: Math.atan2(ln.d.x, ln.d.z), color: mil ? '#4a5236' : '#f2f2f2' });
+    const mil = this.stars >= 5 && this.units.filter(u => u.kind === 'armytruck' || u.kind === 'apc').length < 2;
+    const car = g.addVehicle({ kind: mil ? (this.units.some(u => u.kind === 'armytruck') ? 'apc' : 'armytruck') : 'police', x: n.x + ln.d.x * 12 + ln.rt.x * 3.5, z: n.z + ln.d.z * 12 + ln.rt.z * 3.5, a: Math.atan2(ln.d.x, ln.d.z), color: mil ? '#4a5236' : '#f2f2f2' });
     const drv = new Ped(g, { x: car.x, z: car.z, role: 'police', weapon: mil || this.stars >= 4 ? 'rifle' : this.stars >= 3 && Math.random() < 0.4 ? 'shotgun' : 'pistol' }); drv.vehicle = car; car.driver = drv; g.peds.push(drv);
     car.siren = true; car.ai = { type: 'police', mode: 'chase', repath: 0, route: null, stuck: 0, rev: 0 };
     this.units.push(car);

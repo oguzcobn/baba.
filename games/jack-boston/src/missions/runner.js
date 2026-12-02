@@ -1,6 +1,6 @@
 // Görev yürütücü: async görev adımları, bekleme koşulları, başarısızlık & kontrol noktasından tekrar
-import { Ped } from '../entities/ped.js?v=54';
-import { axes } from '../physics/collide.js?v=54';
+import { Ped } from '../entities/ped.js?v=55';
+import { axes } from '../physics/collide.js?v=55';
 
 export class Fail extends Error {}
 export class Cancel extends Error {}
@@ -115,6 +115,6 @@ export class MissionRunner {
     this.active = false; this.state = 'complete';
     // bölüm sonu ödülü/geçişi bir kez: tekrar oynatmada (ör. kayıt geri yükleme) çift ödül yok
     const cd = (G.story.chaptersDone ||= []); const first = !cd.includes(this.chapter.num); if (first) cd.push(this.chapter.num);
-    if (this.chapter.onComplete) await this.chapter.onComplete(this, G, { first });
+    const m0 = G.money; if (this.chapter.onComplete) await this.chapter.onComplete(this, G, { first }); if (!first && G.money > m0) G.money = m0; // tekrar oynatmada para ödülü verilmez
   }
 }

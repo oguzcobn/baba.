@@ -15,6 +15,18 @@ export const VEHICLES = {
     hp: 625, tq: 750, kg: 1940, drive: 'AWD', gears: [5.0, 3.2, 2.143, 1.72, 1.314, 1.0, 0.822, 0.64], fd: 3.154, red: 7200, idle: 700, curve: 'tt', cdA: 0.31 * 2.35, mu: 0.97, top: 305, ref0100: 3.3, wheelR: 0.35, w: 1.9, l: 4.97, price: 68000, color: '#1d4f91' },
   quadra_rs: { name: 'Quadra RS-Avant', ref: 'Audi RS6 Avant C8 (2020) referanslı', fromCh: 6, shape: 'wagon', eng: 'v8tt',
     hp: 600, tq: 800, kg: 2075, drive: 'AWD', gears: [4.71, 3.14, 2.10, 1.67, 1.29, 1.00, 0.84, 0.67], fd: 3.204, red: 6800, idle: 700, curve: 'tt', cdA: 0.33 * 2.45, mu: 0.9, top: 305, ref0100: 3.6, wheelR: 0.36, w: 1.95, l: 4.99, price: 72000, color: '#5d6168' },
+  crown_marshal: { name: 'Crown Marshal', ref: 'Ford Crown Victoria P71 (2008) referanslı', fromCh: 3, shape: 'sedan', eng: 'v8',
+    hp: 250, tq: 404, kg: 1880, drive: 'RWD', gears: [2.84, 1.55, 1.0, 0.7], fd: 3.27, red: 5500, idle: 650, curve: 'na', cdA: 0.36 * 2.3, mu: 0.92, top: 208, ref0100: 8.5, wheelR: 0.35, w: 1.98, l: 5.39, price: 9000, color: '#e9e9e4' },
+  raptor_x: { name: 'Bronco Raptor-X', ref: 'Ford F-150 Raptor (2021) referanslı', fromCh: 6, shape: 'pickup', eng: 'v8tt',
+    hp: 456, tq: 691, kg: 2585, drive: '4WD', gears: [4.70, 2.99, 2.15, 1.80, 1.52, 1.28, 1.00, 0.85, 0.69, 0.64], fd: 4.10, red: 6000, idle: 700, curve: 'tt', cdA: 0.48 * 3.3, mu: 0.7, top: 172, ref0100: 5.8, wheelR: 0.42, w: 2.2, l: 5.9, price: 48000, color: '#3a5a7a' },
+  stellar_g: { name: 'Stellar G-Wagen 63', ref: 'Mercedes-AMG G63 (2019) referanslı', fromCh: 6, shape: 'jeep', eng: 'v8tt',
+    hp: 585, tq: 850, kg: 2560, drive: '4WD', gears: [5.35, 3.24, 2.25, 1.64, 1.21, 1.0, 0.86, 0.72, 0.6], fd: 3.27, red: 6500, idle: 700, curve: 'tt', cdA: 0.54 * 3.0, mu: 0.78, top: 220, ref0100: 4.5, wheelR: 0.39, w: 1.98, l: 4.87, price: 85000, color: '#111214' },
+  bavaria_330: { name: 'Bavaria 3-30', ref: 'BMW 330i G20 (2019) referanslı', fromCh: 6, shape: 'sedan', eng: 'i4',
+    hp: 258, tq: 400, kg: 1545, drive: 'RWD', gears: [5.25, 3.36, 2.17, 1.72, 1.32, 1.0, 0.82, 0.64], fd: 2.81, red: 6500, idle: 700, curve: 'tt', cdA: 0.26 * 2.2, mu: 0.86, top: 250, ref0100: 5.8, wheelR: 0.33, w: 1.83, l: 4.71, price: 32000, color: '#7a8a9a' },
+  quadra_rs3: { name: 'Quadra RS-3', ref: 'Audi RS3 8Y (2021, 5 silindir) referanslı', fromCh: 6, shape: 'hatch', eng: 'v6',
+    hp: 400, tq: 500, kg: 1575, drive: 'AWD', gears: [3.56, 2.75, 1.79, 1.12, 0.92, 0.75, 0.62], fd: 4.47, red: 7000, idle: 750, curve: 'tt', cdA: 0.33 * 2.1, mu: 0.92, top: 250, ref0100: 3.8, wheelR: 0.33, w: 1.85, l: 4.39, price: 45000, color: '#c9a227' },
+  volta_3: { name: 'Volta M3 Performance', ref: 'Tesla Model 3 Performance (2021) referanslı', fromCh: 6, shape: 'sedan', eng: 'ev', ev: true,
+    hp: 460, tq: 660, kg: 1844, drive: 'AWD', gears: [9.0], fd: 1, red: 20000, idle: 0, curve: 'ev', cdA: 0.23 * 2.22, mu: 1.2, top: 261, ref0100: 3.3, wheelR: 0.34, w: 1.85, l: 4.69, price: 42000, color: '#b51c1c' },
 };
 
 // Tork eğrisi: rpm oranı (0–1, kırmızı çizgiye göre) → tepe torkun oranı

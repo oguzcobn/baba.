@@ -1,7 +1,7 @@
 // Trafik ve yaya nüfusu + yapay zeka (şerit takibi, kaldırım yürüyüşü, kaçma, kavga)
-import { Vehicle, CAR_COLORS } from '../entities/vehicle.js?v=54';
-import { Ped } from '../entities/ped.js?v=54';
-import { axes } from '../physics/collide.js?v=54';
+import { Vehicle, CAR_COLORS } from '../entities/vehicle.js?v=55';
+import { Ped } from '../entities/ped.js?v=55';
+import { axes } from '../physics/collide.js?v=55';
 import * as THREE from 'three';
 
 export const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -27,7 +27,7 @@ export class Population {
   }
   // ---------- TRAFİK
   laneOf(fromId, toId) {
-    const A = this.world.nodes[fromId], B = this.world.nodes[toId]; const dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz); const d = { x: dx / L, z: dz / L }, rt = { x: -d.z, z: d.x };
+    const A = this.world.nodes[fromId], B = this.world.nodes[toId]; const dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz) || 1; const d = { x: dx / L, z: dz / L }, rt = { x: -d.z, z: d.x };
     return { A, B, d, rt, L };
   }
   buildPath(car) {
@@ -191,7 +191,7 @@ export class Population {
       // herkes kendi yönüne kaçar: tehlikeden uzağa ama kişiye özel açıyla (sürü gibi değil), farklı hızlarda
       const f = p.fleeFrom || pl; let dx = p.x - f.x, dz = p.z - f.z; const d = Math.hypot(dx, dz) || 1;
       if (p.fleeJit === undefined || p.stateT < 0.05) { p.fleeJit = (Math.random() - 0.5) * 2.2; p.fleeSp = 4.6 + Math.random() * 2.2; }
-      const c = Math.cos(p.fleeJit), sn = Math.sin(p.fleeJit), ux = dx / d, uz = dz / d; let mx = ux * c - uz * sn, mz = ux * sn + uz * c;
+      const c = Math.cos(p.fleeJit), sn = Math.sin(p.fleeJit), ux = d > 0.01 ? dx / d : Math.cos(p.fleeJit), uz = d > 0.01 ? dz / d : Math.sin(p.fleeJit); let mx = ux * c - uz * sn, mz = ux * sn + uz * c;
       // çok uzaklaşınca ya da 6 sn sonra yavaşlar, sonra kaldırıma döner
       const calm = d > 22 || p.stateT > 6; p.move(mx, mz, calm ? 2.2 : p.fleeSp, dt);
       if ((p.stateT > 4 + Math.random() * 2 && d > 20) || p.stateT > 10) { p.state = 'walk'; p.stateT = 0; p.fleeJit = undefined; this.reattach(p); }
@@ -239,12 +239,12 @@ Population.prototype.updateShooter = function (p, dt, target) {
   else { if (Math.random() < dt * 0.4) p.strafe *= -1; p.move(-dz * p.strafe, dx * p.strafe, 2.2, dt, false); }
   p.faceTo(Math.atan2(dx, dz), dt, 10);
   p.shootT = (p.shootT ?? 1 + Math.random()) - dt;
-  if (d < 22 && p.shootT <= 0 && g.world.statics.raycast(p.x, p.z, dx / d, dz / d, d) >= d - 1) { p.shootT = 0.9 + Math.random() * 1.1; g.combat.fire(p, dx, dz, 0.06); }
+  if (d < 22 && p.shootT <= 0 && g.world.statics.raycast(p.x, p.z, dx / (d || 1), dz / (d || 1), d) >= d - 1) { p.shootT = 0.9 + Math.random() * 1.1; g.combat.fire(p, dx, dz, 0.06); }
 };
 const MIX = {
   oakridge: [['motor', 5], ['scooter', 2], ['sedan', 26], ['hatch', 16], ['pickup', 16], ['wagon', 10], ['muscle', 7], ['coupe', 6], ['suv', 8], ['truck', 5], ['taxi', 4], ['sports', 2], ['compact', 6], ['jeep', 5], ['minivan', 6], ['convertible', 3], ['hotrod', 1]],
   boston: [['motor', 5], ['scooter', 6], ['sedan', 22], ['hatch', 16], ['taxi', 12], ['suv', 12], ['wagon', 6], ['coupe', 7], ['sports', 4], ['bus', 5], ['truck', 6], ['van', 5], ['muscle', 3], ['compact', 8], ['minivan', 7], ['convertible', 4], ['limo', 2], ['firetruck', 1]],
-  trabzon: [['stellar_c63', 1], ['bavaria_m5c', 1], ['quadra_rs', 1], ['volta_v', 1], ['falcon_gt', 0.5], ['motor', 7], ['scooter', 9], ['hatch', 18], ['sedan', 16], ['classic', 14], ['taxi', 12], ['van', 12], ['bus', 5], ['pickup', 8], ['truck', 6], ['suv', 6], ['wagon', 3], ['compact', 10], ['minivan', 6], ['jeep', 4], ['firetruck', 1]],
+  trabzon: [['bavaria_330', 2], ['volta_3', 1], ['stellar_g', 0.6], ['raptor_x', 0.5], ['quadra_rs3', 0.5], ['stellar_c63', 1], ['bavaria_m5c', 1], ['quadra_rs', 1], ['volta_v', 1], ['falcon_gt', 0.5], ['motor', 7], ['scooter', 9], ['hatch', 18], ['sedan', 16], ['classic', 14], ['taxi', 12], ['van', 12], ['bus', 5], ['pickup', 8], ['truck', 6], ['suv', 6], ['wagon', 3], ['compact', 10], ['minivan', 6], ['jeep', 4], ['firetruck', 1]],
   yayla: [['motor', 8], ['pickup', 30], ['suv', 25], ['classic', 20], ['van', 15], ['hatch', 10], ['jeep', 22]],
 };
 export function pickKind(w) { const m = MIX[w] || MIX.oakridge; let t = Math.random() * m.reduce((a, b) => a + b[1], 0); for (const [k, n] of m) { if ((t -= n) <= 0) return k; } return 'sedan'; }

@@ -1,10 +1,10 @@
 // Araç: bisiklet sürüş modeli, OBB gövde, bölgesel görünür hasar (göçük/çizik/far/tampon), duman/alev/bozulma
 import * as THREE from 'three';
-import { xrayMat } from './ped.js?v=54';
-import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=54';
-import { VEHICLES, kindFromSpec, driveStep } from '../config/vehicles.js?v=54';
-import * as T from '../engine/textures.js?v=54';
-import { axes } from '../physics/collide.js?v=54';
+import { xrayMat } from './ped.js?v=55';
+import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=55';
+import { VEHICLES, kindFromSpec, driveStep } from '../config/vehicles.js?v=55';
+import * as T from '../engine/textures.js?v=55';
+import { axes } from '../physics/collide.js?v=55';
 
 // Şekil parametreleri: bh gövde yüksekliği, cl kabin boyu (oran), cz kabin kayması, ch kabin yüksekliği, tx/tz kabin daralması, wr teker yarıçapı, bed kasa, spoiler, rack, box (kamyonet kasası)
 export const KINDS = {
@@ -31,6 +31,7 @@ export const KINDS = {
   limo: { w: 2.05, l: 7.2, mass: 2800, maxV: 33, acc: 8, grip: 8.5, name: 'Limuzin', eng: 'v8', wr: 0.38, turn: 0.65, rg: 0.95, roll: 1.0, brk: 0.85 },
   hotrod: { w: 1.85, l: 4.1, mass: 1100, maxV: 42, acc: 15, grip: 7.5, name: 'Hot Rod', eng: 'v8', wr: 0.4, chrome: true, turn: 1.0, rg: 0.65, roll: 0.8, brk: 1.0, nitro: true },
   firetruck: { w: 2.4, l: 8.0, mass: 9000, maxV: 26, acc: 5, grip: 7.5, name: 'İtfaiye', eng: 'bus', cl: 0.26, cz: 0.32, ch: 1.05, tx: 0.97, tz: 0.92, wr: 0.5, box: true, fire: true, turn: 0.6, rg: 1, roll: 1.2, brk: 0.75 },
+  apc: { w: 2.7, l: 7.4, mass: 14000, maxV: 22, acc: 4, grip: 8, name: 'Zırhlı Personel Taşıyıcı', eng: 'diesel', cl: 0.26, cz: 0.32, ch: 1.0, tx: 0.97, tz: 0.9, wr: 0.6, box: true, apc: true, turn: 0.6, rg: 1, roll: 1.1, brk: 0.8, armor: 0.75 },
   armytruck: { w: 2.4, l: 7.0, mass: 6000, maxV: 24, acc: 5, grip: 8, name: 'Askerî Kamyon', eng: 'diesel', cl: 0.26, cz: 0.32, ch: 1.0, tx: 0.97, tz: 0.9, wr: 0.55, box: true, turn: 0.65, rg: 1, roll: 1.2, brk: 0.8, armor: 0.5 },
   truck: { w: 2.2, l: 6.2, mass: 3500, maxV: 25, acc: 5.5, grip: 7.5, name: 'Kamyonet', eng: 'diesel', cl: 0.26, cz: 0.3, ch: 0.95, tx: 0.97, tz: 0.9, wr: 0.44, box: true, turn: 0.7, rg: 0.95, roll: 1.3, brk: 0.75 },
 };
@@ -63,7 +64,7 @@ function liveryFor(kind, S) {
 export class Vehicle {
   constructor(game, o) {
     this.game = game; this.kind = o.kind || 'sedan'; const K = KINDS[this.kind]; this.K = K;
-    this.color = o.color || K.color || (this.kind === 'armytruck' ? '#4a5236' : this.kind === 'firetruck' ? '#b3191b' : this.kind === 'limo' ? (Math.random() < 0.6 ? '#141416' : '#e8e6e0') : CAR_COLORS[(Math.random() * CAR_COLORS.length) | 0]);
+    this.color = o.color || K.color || (this.kind === 'armytruck' || this.kind === 'apc' ? '#4a5236' : this.kind === 'firetruck' ? '#b3191b' : this.kind === 'limo' ? (Math.random() < 0.6 ? '#141416' : '#e8e6e0') : CAR_COLORS[(Math.random() * CAR_COLORS.length) | 0]);
     this.hx = K.w / 2; this.hz = K.l / 2; this.mass = K.mass; this.inertia = K.mass * (K.w * K.w + K.l * K.l) / 12;
     this.x = o.x; this.z = o.z; this.a = o.a || 0; this.y = 0;
     this.vx = 0; this.vz = 0; this.w = 0; this.steer = 0;
@@ -119,7 +120,15 @@ export class Vehicle {
     lightFY = topY - 0.25; lightRY = topY - 0.23;
     }
     if (isPickup) { const bed = new THREE.Mesh(new THREE.BoxGeometry(W * 0.92, 0.1, L * 0.38), new THREE.MeshLambertMaterial({ color: 0x2a2a2a })); bed.position.set(0, topY + 0.01, -L * 0.28); this.body.add(bed); }
-    if (K.fire) { const red = new THREE.MeshPhongMaterial({ color: 0xb3191b, shininess: 60, specular: 0x444444 }), chrome = new THREE.MeshPhongMaterial({ color: 0xcfd3d6, shininess: 120, specular: 0xffffff });
+    if (K.apc) { // zırhlı personel taşıyıcı: eğimli zırh gövdesi, 8 tekerlek, küçük taret, periskoplar
+      const ol = new THREE.MeshPhongMaterial({ color: 0x4a5236, shininess: 15 }), dk = new THREE.MeshPhongMaterial({ color: 0x23261c });
+      const hull = new THREE.BoxGeometry(W * 0.98, 1.25, L * 0.96); const hp2 = hull.attributes.position; for (let i = 0; i < hp2.count; i++) { if (hp2.getY(i) > 0 && Math.abs(hp2.getZ(i)) > L * 0.4) hp2.setZ(i, Math.sign(hp2.getZ(i)) * L * 0.33); if (hp2.getY(i) > 0) hp2.setX(i, hp2.getX(i) * 0.86); } hull.computeVertexNormals();
+      const h = new THREE.Mesh(hull, ol); h.position.y = topY + 0.1; h.castShadow = true; this.body.add(h);
+      for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) { const wg = new THREE.CylinderGeometry(0.55, 0.55, 0.45, 12); wg.rotateZ(Math.PI / 2); const w = new THREE.Mesh(wg, dk); w.position.set(sx * W * 0.44, 0.55, -L * 0.33 + i * L * 0.22); this.body.add(w); }
+      const tur = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 0.45, 8), ol); tur.position.set(0, topY + 0.95, L * 0.05); this.body.add(tur);
+      const gun = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.6, 8), dk); gun.rotation.x = Math.PI / 2; gun.position.set(0, topY + 1.05, L * 0.05 + 0.95); this.body.add(gun);
+      for (const sx of [-0.5, 0.5]) { const pr = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.1, 0.12), dk); pr.position.set(sx, topY + 0.8, L * 0.3); this.body.add(pr); } }
+    else if (K.fire) { const red = new THREE.MeshPhongMaterial({ color: 0xb3191b, shininess: 60, specular: 0x444444 }), chrome = new THREE.MeshPhongMaterial({ color: 0xcfd3d6, shininess: 120, specular: 0xffffff });
       const bx = new THREE.Mesh(new THREE.BoxGeometry(W * 0.98, 1.35, L * 0.64), red); bx.position.set(0, topY + 0.66, -L * 0.17); bx.castShadow = true; this.body.add(bx);
       for (let i = 0; i < 5; i++) { const d = new THREE.Mesh(new THREE.BoxGeometry(W + 0.02, 0.5, L * 0.1), chrome); d.position.set(0, topY + 0.6, -L * 0.45 + i * L * 0.12); this.body.add(d); }
       const lad = new THREE.Group(); for (const sx of [-0.35, 0.35]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, L * 0.82), chrome); r.position.x = sx; lad.add(r); }
@@ -311,6 +320,11 @@ export class Vehicle {
     return dmg;
   }
   // kayıttan göçükleri yeniden uygula (kaporta, kırık farlar) — can/duman zaten hp'den gelir
+  // LOD: uzak araçta küçük parçalar (farlar, parlamalar, tampon/ayna gibi ufak mesh'ler) gizlenir; gövde/cam/tekerlek kalır
+  setLod(far) {
+    if (this._lod === far) return; this._lod = far; const keep = new Set([this.bodyMesh, this.cabMesh]);
+    this.body.traverse(o => { if ((o.isMesh || o.isSprite) && !keep.has(o) && o !== this.body) { if (far) { o.userData._v = o.visible; o.visible = false; } else if (o.userData._v !== undefined) { o.visible = o.userData._v; delete o.userData._v; } } });
+  }
   restoreDamage(rec) {
     if (!rec?.dents || !this.bodyGeo) return; for (const [lx, lz, sev] of rec.dents) { this.dent(this.bodyGeo, this.bodyOrig, lx, 0, lz, sev, 1.1, this.bodyMesh.position.y); if (this.cabGeo) this.dent(this.cabGeo, this.cabOrig, lx, 0, lz - this.cabMesh.position.z, sev * 0.6, 0.9, this.cabMesh.position.y); }
     if (rec.dmg) { Object.assign(this.dmg, rec.dmg); if (this.dmg.front > 0.35) { this.lights.fl.visible = this.lights.fr.visible = false; } if (this.dmg.rear > 0.35) { this.lights.rl.visible = this.lights.rr.visible = false; } }

@@ -1,7 +1,7 @@
 // İnsan karakter: prosedürel dokulu low-poly gövde, yürüme/koşma/vuruş/düşme animasyonları
 import * as THREE from 'three';
-import * as T from '../engine/textures.js?v=54';
-import { buildWeapon } from './weapons3d.js?v=54';
+import * as T from '../engine/textures.js?v=55';
+import { buildWeapon } from './weapons3d.js?v=55';
 
 const SKINS = ['#f1c9a5', '#e0ac85', '#c68e64', '#8d5a3b', '#f6d7bf', '#b97c55'];
 const HAIRS = ['#2b1d14', '#4a3020', '#7a5a35', '#c9a36a', '#1a1a1a', '#8a3b1f', '#5a5a5a'];
@@ -223,6 +223,7 @@ export class Ped {
   }
   getUp() { this.down = false; this.root.rotation.set(0, 0, 0); this.root.position.y = 0; this.state = this.aggro > 0 ? 'fight' : 'flee'; this.stateT = 0; }
   knock(vx, vz, vy = 4) {
+    if (!isFinite(vx)) vx = 0; if (!isFinite(vz)) vz = 0; if (!isFinite(vy)) vy = 3; // NaN kaynağı: sıfır uzunluklu yön vektörleri
     this.fly = { vx, vz, vy, rx: 6 + Math.random() * 4, rz: (Math.random() - .5) * 6, spin: 0 }; this.attackT = -1; this.y += 0.05;
   }
   die() { if (this.dead) return; this.dead = true; this.hp = 0; this.down = true; this.state = 'dead'; this.attackT = -1; this.bubble = null; }
