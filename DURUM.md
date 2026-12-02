@@ -9,4 +9,5 @@
 - 2026-12-02: ZEN.'e After Hours (harici: afterhours25d.ai.studio, iframe + yeni sekme butonu) eklendi.
 - 2026-12-02: ZEN.'e Pixel Haven (pixelhaven1.ai.studio) eklendi.
 - 2026-12-02: ZEN.'e Solace Orb (games/solace-orb, Three r128 yerel) eklendi.
+- 2026-12-02: ZEN.'e Kedi (ai.studio editör linki) eklendi.
 - Sıradaki: ZEN.'e gerçek uygulamalar (ör. akvaryum, geko bahçesi) bağlanabilir.

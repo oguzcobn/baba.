@@ -149,6 +149,21 @@ const Scenes = {
     g.addColorStop(0, `hsl(${(hue + 40) % 360},90%,85%)`); g.addColorStop(.55, `hsl(${hue},70%,55%)`); g.addColorStop(1, `hsl(${(hue + 300) % 360},60%,18%)`);
     c.fillStyle = g; c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.fill();
   },
+  // Kedi önizleme: ay ışığında çit üstünde yürüyen kedi silueti
+  cat(c, w, h, t) {
+    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0d1430'); g.addColorStop(1, '#3a2a55'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    const m = Math.min(w, h); c.fillStyle = '#f4ecd2'; c.beginPath(); c.arc(w * .7, h * .28, m * .12, 0, TAU); c.fill();
+    const fy = h * .7; c.fillStyle = '#120c1f'; c.fillRect(0, fy, w, m * .03); for (let x = 0; x < w; x += m * .09) c.fillRect(x, fy, m * .025, h - fy);
+    const s = m * .0022, x0 = ((t * .00004) % 1.3 - .15) * w, y0 = fy, ph = t * .006;
+    c.save(); c.translate(x0, y0 - 38 * s); c.fillStyle = '#120c1f';
+    c.beginPath(); c.ellipse(0, 0, 40 * s, 13 * s, 0, 0, TAU); c.fill();
+    c.beginPath(); c.arc(42 * s, -10 * s, 11 * s, 0, TAU); c.fill();
+    c.beginPath(); c.moveTo(36 * s, -18 * s); c.lineTo(39 * s, -30 * s); c.lineTo(44 * s, -20 * s); c.moveTo(45 * s, -19 * s); c.lineTo(50 * s, -29 * s); c.lineTo(52 * s, -16 * s); c.fill();
+    c.strokeStyle = '#120c1f'; c.lineCap = 'round'; c.lineWidth = 6 * s;
+    c.beginPath(); c.moveTo(-38 * s, -4 * s); c.quadraticCurveTo(-60 * s, -40 * s, -50 * s, -60 * s + Math.sin(ph * .5) * 6 * s); c.stroke();
+    c.lineWidth = 5 * s; [[28, 0], [20, .5], [-26, .25], [-34, .75]].forEach(([lx, o]) => { const a = Math.sin(ph + o * TAU) * .45; c.beginPath(); c.moveTo(lx * s, 6 * s); c.lineTo((lx + Math.sin(a) * 26) * s, (6 + Math.cos(a) * 26) * s); c.stroke(); });
+    c.restore();
+  },
   // Neon uzay (GMN-09 önizlemesi / hero): yıldızlar ve neon halkalı gezegen (GMN-09 önizlemesi)
   space(c, w, h, t, s) {
     if (!s.st) s.st = Array.from({ length: 200 }, () => [Math.random(), Math.random(), Math.random()]);
@@ -168,6 +183,7 @@ const ZEN = [
   { title: 'Solace Orb', sub: '3D · Rahatlama', url: '../games/solace-orb/index.html', draw: Scenes.orb },
   { title: 'After Hours', sub: '2.5D · Web', url: 'https://afterhours25d.ai.studio', ext: true, draw: Scenes.night },
   { title: 'Pixel Haven', sub: 'Piksel · Web', url: 'https://pixelhaven1.ai.studio', ext: true, draw: Scenes.pixel },
+  { title: 'Kedi', sub: 'Biyomekanik · Web', url: 'https://ai.studio/apps/97b7d03f-04c5-4add-a4f2-18cb4c5159bb', ext: true, draw: Scenes.cat },
 ];
 
 /* ---------- çizim motoru ---------- */
