@@ -6,12 +6,14 @@ const FISH = [ // ad, olasılık, yeşil bölge genişliği (zorluk), iğne hız
   { id: 'palamut', n: 'Palamut', p: 0.12, zone: 0.14, sp: 1.6, price: 20 },
   { id: 'kalkan', n: 'Kalkan', p: 0.04, zone: 0.09, sp: 1.9, price: 75 },
 ];
+import * as THREE from 'three';
 const pick = () => { let r = Math.random(); for (const f of FISH) { if ((r -= f.p) <= 0) return f; } return FISH[0]; };
 
 export class Activities {
   constructor(game) {
     this.g = game; const g = game;
     g.staticInteracts.push({ world: 'trabzon', r: 3.5, cond: () => !g.mission?.busy && !g.playerCar, pos: () => g.world.L.faroz, label: () => '[E] Olta at (balık tut)', fn: () => this.fish() });
+    g.staticInteracts.push({ world: 'yayla', r: 4, cond: () => !g.mission?.busy && !g.playerCar && !this.harvest, pos: () => g.world.L.findik, label: () => '[E] Fındık topla (45 sn)', fn: () => this.hazelnut() });
     g.staticInteracts.push({ world: 'trabzon', r: 3.5, cond: () => !g.playerCar && this.basketCount() > 0, pos: () => g.world.L.balikPazari, label: () => `[E] Balıkları sat (${this.basketCount()} adet · ${this.fmt(this.basketValue())})`, fn: () => this.sell() });
   }
   fmt(v) { return this.g.phone?.money ? this.g.phone.money(v) : '$' + v; } // Trabzon'da ₺ gösterimi telefonla aynı
@@ -53,5 +55,23 @@ export class Activities {
   sell() {
     const g = this.g, v = this.basketValue(), n = this.basketCount(); if (!n) return;
     g.money += v; g.story.fish = {}; g.audio.pickup?.(); g.ui.toast(`💰 ${n} balık satıldı: +${this.fmt(v)}`, 'good'); g.trade?.log?.('Balık', v);
+  }
+  // Fındık hasadı (yayla): bahçeye dağılmış ocakların altındaki fındık kümelerini 45 sn'de topla; kg → ticaret kargosu (Fındık) + yevmiye
+  hazelnut() {
+    const g = this.g, L = g.world.L.findik, grp = new THREE.Group(), nuts = []; g.world.group.add(grp);
+    const bush = new THREE.MeshLambertMaterial({ color: 0x3f6b2a }), nutM = new THREE.MeshLambertMaterial({ color: 0x8a5a2b, emissive: 0x5a3010 });
+    const W = g.world; for (let i = 0, tries = 0; i < 14 && tries < 200; tries++) { const a = Math.random() * Math.PI * 2, r = 5 + Math.random() * 13, x = L.x + Math.cos(a) * r, z = L.z + Math.sin(a) * r; if (W.onRoad?.(x, z) || W.onRoad?.(x + 2, z) || W.onRoad?.(x - 2, z) || W.onRoad?.(x, z + 2) || W.onRoad?.(x, z - 2) || g.blockedAt(x, z, 1.5)) continue; i++; const y = W.heightAt?.(x, z) || 0; // yola/binaya taşma
+      const b = new THREE.Mesh(new THREE.SphereGeometry(1.1 + Math.random() * 0.5, 8, 6), bush); b.position.set(x, y + 0.9, z); b.scale.y = 0.85; b.castShadow = true; grp.add(b);
+      const n = new THREE.Group(); for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.13, 6, 5), nutM); m.position.set((k % 2) * 0.16 - 0.08, 0.1, (k >> 1) * 0.16 - 0.08); n.add(m); } n.position.set(x + 1.3 * Math.cos(a), y, z + 1.3 * Math.sin(a)); grp.add(n); nuts.push(n); }
+    let t = 45, got = 0; this.harvest = true; g.ui.toast('🌰 Ocakların dibindeki fındık kümelerini topla! (45 sn)', '');
+    const tick = setInterval(() => {
+      if (g.paused) return; t -= 0.1; const p = g.player;
+      for (const n of nuts) if (n.visible && Math.hypot(n.position.x - p.x, n.position.z - p.z) < 1.6) { n.visible = false; got++; g.audio.pickup?.(); }
+      g.ui.setObjective(`🌰 Fındık: <b>${got}/${nuts.length}</b> · ${Math.ceil(t)} sn`);
+      if (t <= 0 || got >= nuts.length || g.worldName !== 'yayla') { clearInterval(tick); g.world.group.remove(grp); this.harvest = false; g.ui.setObjective('');
+        const kg = got * 2, wage = Math.round(got * 6 * (g.phone?.mult || 1)); if (got) { const C = (g.story.cargo ||= {}); C.findik = (C.findik || 0) + Math.ceil(kg / 4); g.money += wage;
+          g.ui.toast(`🌰 ${kg} kg fındık toplandı · yevmiye +${this.fmt(wage)} · ${Math.ceil(kg / 4)} çuval kargoya eklendi (📱 Ticaret)`, 'good');
+          if (!g.story.firstHazel) { g.story.firstHazel = 1; g.remember?.('🌰 Yaylada ilk fındık hasadı'); } } else g.ui.toast('🌰 Bu sefer eli boş döndün.', ''); g.save?.({}); }
+    }, 100);
   }
 }

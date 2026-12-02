@@ -3,10 +3,10 @@
 // Merkez: Meydan, Uzun Sokak, Fatih Camii, Gülbahar Hatun, İskender Paşa | Boztepe (yüksek) | Liman, Forum AVM, Değirmendere.
 // + ayrı harita: YAYLA (sisli virajlı yol, köy, göl, serender, köy camisi, düğün alanı).
 import * as THREE from 'three';
-import { Batcher } from '../engine/batch.js?v=48';
-import { StaticGrid } from '../physics/collide.js?v=48';
-import * as T from '../engine/textures.js?v=48';
-import { M, initMaterials, litMat, lambert } from './materials.js?v=48';
+import { Batcher } from '../engine/batch.js?v=49';
+import { StaticGrid } from '../physics/collide.js?v=49';
+import * as T from '../engine/textures.js?v=49';
+import { M, initMaterials, litMat, lambert } from './materials.js?v=49';
 
 const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const gauss = (x, z, cx, cz, r) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (2 * r * r));
@@ -258,7 +258,7 @@ export function buildYayla(scene) {
   { const x = vx + 10, z = vz + 45, y = H(x, z); const wm = lambert('kcw', T.sidingTex('#e8e0d0', 0, false)); b.box(x, y - 1, z, 12, 7, 12, { side: wm, top: roof }, { mu: 4, mv: 3 }); b.box(x, y + 6, z, 13, 1, 13, { side: roof, top: roof }, { mu: 4, mv: 1 }); b.geom(M.wood, new THREE.CylinderGeometry(0.8, 0.9, 14, 8), mtx.makeTranslation(x + 7.5, y + 7, z + 5)); b.geom(roof, new THREE.ConeGeometry(1, 3, 8), mtx.makeTranslation(x + 7.5, y + 15.5, z + 5)); addObb(x, z, 6, 6); mosques.push({ name: 'Köy Camii', x, z, court: { x, z: z - 9 }, door: { x, z: z - 8 }, r: 14 }); }
   // düğün alanı (çayır + bayraklar)
   L.dugun = { x: vx - 40, z: vz + 70, name: 'Düğün Alanı' }; rb.plane(M.grass, L.dugun.x, H(L.dugun.x, L.dugun.z) + 0.1, L.dugun.z, 30, 24, 6, 6);
-  L.koy = { x: 20, z: 175, name: 'Yayla Köyü' }; L.koyEvi = { x: vx - 30, z: vz - 6, name: 'Restore Edilecek Köy Evi' }; L.cityExit = { x: 0, z: -325, name: 'Şehre Dönüş Yolu' }; L.lake = { x: 140, z: 160, name: 'Göl' };
+  L.koy = { x: 20, z: 175, name: 'Yayla Köyü' }; L.findik = { x: -25, z: 140, name: 'Fındık Bahçesi' }; L.koyEvi = { x: vx - 30, z: vz - 6, name: 'Restore Edilecek Köy Evi' }; L.cityExit = { x: 0, z: -325, name: 'Şehre Dönüş Yolu' }; L.lake = { x: 140, z: 160, name: 'Göl' };
   for (const [x, z] of [[0, -350], [0, 350], [-430, 0], [430, 0]]) addObb(x, z, x ? 6 : 450, x ? 450 : 6);
   rb.build(group, { castShadow: false }); b.build(group);
   const sidewalkSegs = []; for (let i = 0; i < pts.length - 1; i++) sidewalkSegs.push({ ax: pts[i][0] + 8, az: pts[i][1], bx: pts[i + 1][0] + 8, bz: pts[i + 1][1] });
