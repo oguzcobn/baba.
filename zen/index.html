@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05080c">
 <title>ZEN. · BABA.</title>
+<link rel="prefetch" href="../games/gemini-neon/index.html"><link rel="prefetch" href="../games/dune/vendor/three.min.js">
 <style>
 :root{--bg:#05080c;--ink:#e9eef2;--dim:#7d8a94;--line:rgba(233,238,242,.12);--ice:#b9d6e4;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--sans:"Helvetica Neue",Inter,Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -19,11 +20,11 @@ header a:hover{opacity:.6}
 #hero{position:relative;height:100svh;min-height:560px;overflow:hidden}
 #heroCanvas{position:absolute;inset:0;width:100%;height:100%}
 .hero-copy{position:absolute;left:clamp(18px,4vw,48px);right:clamp(18px,4vw,48px);bottom:clamp(28px,6vh,64px);display:flex;justify-content:space-between;align-items:flex-end;gap:24px;pointer-events:none}
-.word{font-size:clamp(96px,22vw,340px);font-weight:300;line-height:.8;letter-spacing:-.06em;opacity:0;transform:translateY(40px);animation:rise 1.8s cubic-bezier(.2,.7,.1,1) .2s forwards}
+.word{font-size:clamp(96px,22vw,340px);font-weight:300;line-height:.8;letter-spacing:-.06em;opacity:0;transform:translateY(40px);animation:rise .7s cubic-bezier(.2,.7,.1,1) forwards}
 .word span{color:var(--ice)}
-.hero-side{max-width:280px;color:var(--dim);line-height:1.6;opacity:0;animation:fade 2s ease 1s forwards}
+.hero-side{max-width:280px;color:var(--dim);line-height:1.6;opacity:0;animation:fade .6s ease .15s forwards}
 .hero-side b{display:block;color:var(--ink);font-weight:400;margin-bottom:10px}
-.scroll{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--dim);opacity:0;animation:fade 2s ease 1.6s forwards;text-align:center;pointer-events:none}
+.scroll{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--dim);opacity:0;animation:fade .6s ease .3s forwards;text-align:center;pointer-events:none}
 .scroll i{display:block;width:1px;height:56px;margin:14px auto 0;background:linear-gradient(var(--ice),transparent);animation:drip 2.4s ease-in-out infinite}
 @keyframes rise{to{opacity:1;transform:none}}
 @keyframes fade{to{opacity:1}}
@@ -34,7 +35,7 @@ section.wrap{padding:clamp(80px,14vh,160px) clamp(18px,4vw,48px)}
 .intro p em{font-style:normal;color:var(--ice)}
 .list-head{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:28px;color:var(--dim)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:clamp(14px,2vw,28px)}
-.card{position:relative;display:block;cursor:pointer;opacity:0;transform:translateY(30px);transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.2,.7,.1,1)}
+.card{position:relative;display:block;cursor:pointer;opacity:0;transform:translateY(30px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.7,.1,1)}
 .card.in{opacity:1;transform:none}
 .frame{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:2px;background:#0a1016}
 .frame canvas{width:100%;height:100%;display:block;transition:transform 1.6s cubic-bezier(.2,.7,.1,1),filter 1.2s}
@@ -50,7 +51,7 @@ section.wrap{padding:clamp(80px,14vh,160px) clamp(18px,4vw,48px)}
 .card.soon{cursor:default}
 footer{display:flex;justify-content:space-between;padding:28px clamp(18px,4vw,48px) 40px;border-top:1px solid var(--line);color:var(--dim)}
 /* tam ekran sahne */
-#stage{position:fixed;inset:0;z-index:50;background:#000;opacity:0;pointer-events:none;transition:opacity .9s ease}
+#stage{position:fixed;inset:0;z-index:50;background:#000;opacity:0;pointer-events:none;transition:opacity .35s ease}
 #stage.on{opacity:1;pointer-events:auto}
 #stage canvas,#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #stage .bar{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(18px,4vw,48px);z-index:2;transition:opacity 1.2s}
@@ -66,27 +67,26 @@ footer{display:flex;justify-content:space-between;padding:28px clamp(18px,4vw,48
 <body>
 <header>
   <a href="../" class="brand">BABA.</a>
-  <nav class="mono"><a href="#sahneler">Sahneler</a><a href="#" id="soundBtn">Ses: kapalı</a><a href="../">Geri ↗</a></nav>
+  <nav class="mono"><a href="#sahneler">Uygulamalar</a><a href="#" id="soundBtn">Ses: kapalı</a><a href="../">Geri ↗</a></nav>
 </header>
 
 <section id="hero">
   <canvas id="heroCanvas"></canvas>
-  <div class="scroll mono">Nefes al<i></i></div>
   <div class="hero-copy">
     <h1 class="word">ZEN<span>.</span></h1>
-    <p class="hero-side mono"><b>Sakin sahneler koleksiyonu</b>Yavaş hareket, yumuşak ışık, hiçbir hedef yok. Bir sahne seç, ekranı bırak ve sadece izle.</p>
+    <p class="hero-side mono"><b>Seçili uygulamalar</b>Bir karta dokun, tam ekran açılsın.</p>
   </div>
 </section>
 
 <section class="wrap">
   <div class="intro">
     <span class="mono" style="color:var(--dim)">( 01 ) — Hakkında</span>
-    <p>Puan yok, süre yok, kazanmak yok. Sadece <em>ışık, su ve sessizlik</em> için yapılmış küçük dünyalar.</p>
+    <p>Benim seçtiğim, <em>göze iyi gelen</em> sahneler ve uygulamalar.</p>
   </div>
 </section>
 
 <section class="wrap" id="sahneler" style="padding-top:0">
-  <div class="list-head mono"><span>( 02 ) — Sahneler</span><span id="count"></span></div>
+  <div class="list-head mono"><span>( 02 ) — Uygulamalar</span><span id="count"></span></div>
   <div class="grid" id="grid"></div>
 </section>
 
@@ -108,125 +108,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 
 /* Sahne fonksiyonları: (ctx, w, h, t, s) — s: sahneye özel kalıcı durum */
 const Scenes = {
-  // 1 — Buz sisi: yavaşça süzülen soğuk partiküller (hero)
-  mist(c, w, h, t, s) {
-    if (!s.p) { s.p = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random(), r: rnd(.4, 2.2), v: rnd(.2, 1), o: rnd(0, TAU) })); }
-    const g = c.createRadialGradient(w * .5, h * .35, 0, w * .5, h * .35, Math.max(w, h) * .8);
-    g.addColorStop(0, '#16242e'); g.addColorStop(.6, '#081017'); g.addColorStop(1, '#03060a');
-    c.fillStyle = g; c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 3; i++) {
-      const y = h * (.55 + i * .12) + Math.sin(t * .00015 + i) * 20;
-      const fg = c.createLinearGradient(0, y - 120, 0, y + 120);
-      fg.addColorStop(0, 'rgba(185,214,228,0)'); fg.addColorStop(.5, `rgba(185,214,228,${.04 + i * .015})`); fg.addColorStop(1, 'rgba(185,214,228,0)');
-      c.fillStyle = fg; c.fillRect(0, y - 120, w, 240);
-    }
-    for (const p of s.p) {
-      p.y -= p.v * .00008 * 16; if (p.y < -.05) { p.y = 1.05; p.x = Math.random(); }
-      const x = (p.x + Math.sin(t * .0003 + p.o) * .01) * w, y = p.y * h;
-      c.fillStyle = `rgba(220,236,244,${.25 + .5 * Math.sin(t * .001 + p.o) ** 2})`;
-      c.beginPath(); c.arc(x, y, p.r * (w / 1200 + .5), 0, TAU); c.fill();
-    }
-  },
-  // 2 — Gece gölü: ay ışığında dalgalanan su
-  lake(c, w, h, t) {
-    const sky = c.createLinearGradient(0, 0, 0, h * .55);
-    sky.addColorStop(0, '#02050a'); sky.addColorStop(1, '#14283a'); c.fillStyle = sky; c.fillRect(0, 0, w, h * .55);
-    const mx = w * .62, my = h * .3, mr = Math.min(w, h) * .07;
-    const glow = c.createRadialGradient(mx, my, 0, mx, my, mr * 5); glow.addColorStop(0, 'rgba(230,240,250,.35)'); glow.addColorStop(1, 'rgba(230,240,250,0)');
-    c.fillStyle = glow; c.fillRect(0, 0, w, h * .55);
-    c.fillStyle = '#eef4f8'; c.beginPath(); c.arc(mx, my, mr, 0, TAU); c.fill();
-    c.fillStyle = '#050b12'; c.beginPath(); c.moveTo(0, h * .55);
-    for (let x = 0; x <= w; x += 8) c.lineTo(x, h * .55 - 30 - Math.sin(x * .004) * 26 - Math.sin(x * .013) * 8);
-    c.lineTo(w, h * .55); c.fill();
-    const sea = c.createLinearGradient(0, h * .55, 0, h); sea.addColorStop(0, '#0d1c2a'); sea.addColorStop(1, '#02060a');
-    c.fillStyle = sea; c.fillRect(0, h * .55, w, h * .45);
-    for (let i = 0; i < 70; i++) {
-      const k = i / 70, y = h * .56 + k * k * h * .44, len = (8 + k * 60) * (w / 900);
-      const x = mx + Math.sin(t * .0007 + i * 1.7) * (10 + k * 70) * (w / 900);
-      c.strokeStyle = `rgba(230,240,250,${.6 * (1 - k) + .05})`; c.lineWidth = 1 + k * 2;
-      c.beginPath(); c.moveTo(x - len, y); c.lineTo(x + len, y); c.stroke();
-    }
-  },
-  // 3 — Kar: yumuşak kar yağışı ve sisli tepeler
-  snow(c, w, h, t, s) {
-    if (!s.f) s.f = Array.from({ length: 220 }, () => ({ x: Math.random(), y: Math.random(), z: rnd(.3, 1), o: rnd(0, TAU) }));
-    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1b2733'); g.addColorStop(1, '#4b5d6b'); c.fillStyle = g; c.fillRect(0, 0, w, h);
-    [[.62, '#3a4b58', .002], [.72, '#2a3946', .003], [.84, '#1a2631', .0045]].forEach(([b, col, f]) => {
-      c.fillStyle = col; c.beginPath(); c.moveTo(0, h);
-      for (let x = 0; x <= w; x += 10) c.lineTo(x, h * b - Math.sin(x * f + b * 9) * h * .06 - Math.sin(x * f * 3.1) * h * .015);
-      c.lineTo(w, h); c.fill();
-    });
-    for (const p of s.f) {
-      p.y += p.z * .0009; if (p.y > 1.02) { p.y = -.02; p.x = Math.random(); }
-      const x = ((p.x + Math.sin(t * .0005 + p.o) * .015 * p.z) % 1) * w;
-      c.fillStyle = `rgba(255,255,255,${.35 + p.z * .55})`; c.beginPath(); c.arc(x, p.y * h, p.z * 2.2 * (w / 1000 + .4), 0, TAU); c.fill();
-    }
-  },
-  // 4 — Kuzey ışıkları
-  aurora(c, w, h, t, s) {
-    if (!s.st) s.st = Array.from({ length: 160 }, () => [Math.random(), Math.random() * .7, Math.random()]);
-    c.fillStyle = '#02040a'; c.fillRect(0, 0, w, h);
-    for (const [x, y, o] of s.st) { c.fillStyle = `rgba(255,255,255,${.2 + .6 * Math.abs(Math.sin(t * .0008 + o * 9))})`; c.fillRect(x * w, y * h, 1.2, 1.2); }
-    c.globalCompositeOperation = 'lighter';
-    for (let b = 0; b < 3; b++) {
-      for (let x = 0; x < w; x += 3) {
-        const n = Math.sin(x * .004 + t * .0003 * (b + 1) + b) + Math.sin(x * .011 - t * .0002) * .5;
-        const top = h * (.18 + b * .08) + n * h * .07, len = h * (.22 + .1 * Math.sin(x * .006 + t * .0004));
-        const gr = c.createLinearGradient(0, top, 0, top + len);
-        const col = b === 1 ? '36,209,139' : '80,180,200';
-        gr.addColorStop(0, `rgba(${col},0)`); gr.addColorStop(.3, `rgba(${col},.08)`); gr.addColorStop(1, `rgba(${col},0)`);
-        c.fillStyle = gr; c.fillRect(x, top, 3, len);
-      }
-    }
-    c.globalCompositeOperation = 'source-over';
-    c.fillStyle = '#01030a'; c.beginPath(); c.moveTo(0, h);
-    for (let x = 0; x <= w; x += 10) c.lineTo(x, h * .86 - Math.abs(Math.sin(x * .02)) * h * .04);
-    c.lineTo(w, h); c.fill();
-  },
-  // 5 — Taş bahçesi: tırmıklanmış kum çizgileri, yavaşça dönen ışık
-  garden(c, w, h, t) {
-    c.fillStyle = '#d9d2c4'; c.fillRect(0, 0, w, h);
-    const stones = [[.33, .42, .09], [.68, .62, .06], [.52, .78, .035]];
-    c.lineWidth = 1.2;
-    for (let r = 1; r < 60; r++) {
-      c.strokeStyle = `rgba(120,108,90,${.25 + .1 * Math.sin(r + t * .001)})`;
-      for (const [sx, sy, sr] of stones) {
-        const R = Math.min(w, h) * sr + r * 7; if (R > Math.min(w, h) * (sr + .14)) continue;
-        c.beginPath(); c.ellipse(sx * w, sy * h, R, R * .82, 0, 0, TAU); c.stroke();
-      }
-    }
-    for (let y = 0; y < h; y += 9) {
-      c.strokeStyle = 'rgba(120,108,90,.22)'; c.beginPath();
-      for (let x = 0; x <= w; x += 12) {
-        let d = 1e9; for (const [sx, sy, sr] of stones) d = Math.min(d, Math.hypot(x - sx * w, (y - sy * h) / .82) - Math.min(w, h) * (sr + .14));
-        if (d < 0) { c.moveTo(x + 12, y); continue; }
-        c.lineTo(x, y + Math.sin(x * .02 + y * .01) * 1.5);
-      }
-      c.stroke();
-    }
-    const lx = w * (.5 + .4 * Math.cos(t * .00008)), ly = h * (.2 + .1 * Math.sin(t * .00008));
-    for (const [sx, sy, sr] of stones) {
-      const R = Math.min(w, h) * sr, x = sx * w, y = sy * h;
-      c.fillStyle = 'rgba(60,50,40,.18)'; c.beginPath(); c.ellipse(x + (x - lx) * .05, y + R * .5, R * 1.1, R * .4, 0, 0, TAU); c.fill();
-      const g = c.createRadialGradient(x - (x - lx) * .004 * R, y - R * .4, R * .1, x, y, R * 1.1);
-      g.addColorStop(0, '#6d6a66'); g.addColorStop(1, '#25231f'); c.fillStyle = g;
-      c.beginPath(); c.ellipse(x, y, R, R * .8, 0, 0, TAU); c.fill();
-    }
-    const v = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .3, w / 2, h / 2, Math.max(w, h) * .75);
-    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = v; c.fillRect(0, 0, w, h);
-  },
-  // 6 — Okyanus nefesi: 4 sn al / 4 sn ver ritminde nefes halkası
-  breath(c, w, h, t) {
-    const k = (Math.sin(t * TAU / 8000 - Math.PI / 2) + 1) / 2;
-    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0b2238'); g.addColorStop(1, '#03101c'); c.fillStyle = g; c.fillRect(0, 0, w, h);
-    const R = Math.min(w, h) * (.12 + .14 * k);
-    for (let i = 6; i > 0; i--) {
-      c.fillStyle = `rgba(185,214,228,${.035 * i * (.4 + k * .6)})`;
-      c.beginPath(); c.arc(w / 2, h / 2, R + i * Math.min(w, h) * .025, 0, TAU); c.fill();
-    }
-    c.strokeStyle = 'rgba(233,238,242,.7)'; c.lineWidth = 1.5; c.beginPath(); c.arc(w / 2, h / 2, R, 0, TAU); c.stroke();
-  },
-  // 7 — Neon uzay: yıldızlar ve neon halkalı gezegen (GMN-09 önizlemesi)
+  // Neon uzay (GMN-09 önizlemesi / hero): yıldızlar ve neon halkalı gezegen (GMN-09 önizlemesi)
   space(c, w, h, t, s) {
     if (!s.st) s.st = Array.from({ length: 200 }, () => [Math.random(), Math.random(), Math.random()]);
     c.fillStyle = '#02040a'; c.fillRect(0, 0, w, h);
@@ -241,14 +123,7 @@ const Scenes = {
 };
 
 const ZEN = [
-  { title: 'Buz Sisi', sub: 'Ambiyans', draw: Scenes.mist },
-  { title: 'Gece Gölü', sub: 'Su · Ay', draw: Scenes.lake },
-  { title: 'Sessiz Kar', sub: 'Kış', draw: Scenes.snow },
-  { title: 'Kuzey Işıkları', sub: 'Gökyüzü', draw: Scenes.aurora },
-  { title: 'Taş Bahçesi', sub: 'Karesansui', draw: Scenes.garden },
-  { title: 'Nefes', sub: '4 · 4 ritim', draw: Scenes.breath, breathe: true },
   { title: 'GMN-09 Neon Uzay', sub: '3D · Oyun', url: '../games/gemini-neon/index.html', draw: Scenes.space },
-  // Örnek harici uygulama: { title:'Akvaryum', sub:'Uygulama', url:'../games/akvaryum/index.html', draw:Scenes.lake },
 ];
 
 /* ---------- çizim motoru ---------- */
@@ -270,15 +145,15 @@ let frameSkip = 0;
 addEventListener('resize', () => loops.forEach(L => L.fit()));
 
 /* hero */
-const hero = mount(document.getElementById('heroCanvas'), Scenes.mist, .6);
+const hero = mount(document.getElementById('heroCanvas'), Scenes.space, .5);
 hero.visible = true;
 new IntersectionObserver(([e]) => hero.visible = e.isIntersecting).observe(document.getElementById('hero'));
 
 /* kartlar */
 const grid = document.getElementById('grid');
 const io = new IntersectionObserver(es => es.forEach(e => { e.target.classList.toggle('in', e.isIntersecting || e.target.classList.contains('in')); const L = e.target._loop; if (L) L.visible = e.isIntersecting; }), { threshold: .15 });
-const items = [...ZEN, { soon: true }];
-document.getElementById('count').textContent = String(ZEN.length).padStart(2, '0') + ' sahne';
+const items = ZEN;
+document.getElementById('count').textContent = String(ZEN.length).padStart(2, '0') + ' uygulama';
 items.forEach((z, i) => {
   const a = document.createElement('a'); a.className = 'card' + (z.soon ? ' soon' : '');
   a.innerHTML = z.soon
@@ -303,7 +178,7 @@ function openStage(z) {
 function closeStage() {
   stage.classList.remove('on'); document.body.style.overflow = '';
   if (stageLoop) loops.delete(stageLoop); stageLoop = null;
-  setTimeout(() => { stageEl && stageEl.remove(); stageEl = null; }, 900);
+  setTimeout(() => { stageEl && stageEl.remove(); stageEl = null; }, 350);
   hero.visible = scrollY < innerHeight;
 }
 function poke() { stage.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => stage.classList.add('idle'), 2500); }

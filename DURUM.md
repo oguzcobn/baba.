@@ -5,4 +5,5 @@
 - 2026-12-02: ZEN.'e GMN-09 Neon Uzay (games/gemini-neon, Three r128 yerel) eklendi.
 - 2026-12-02: Ana ekran kartlarına ZEN. eklendi (mobil giriş), İş kartı harici adrese.
 - 2026-12-02: Sahip girişi localStorage'da (baba_ok) kalıcı; kilit butonu siler. Davetliler zaten kalıcıydı.
+- 2026-12-02: ZEN. sadece kullanıcının eklediklerini gösteriyor (şimdilik GMN-09); animasyonlar hızlandı, oyun önceden yükleniyor.
 - Sıradaki: ZEN.'e gerçek uygulamalar (ör. akvaryum, geko bahçesi) bağlanabilir.
