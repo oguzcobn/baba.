@@ -1,6 +1,6 @@
 // Görev yürütücü: async görev adımları, bekleme koşulları, başarısızlık & kontrol noktasından tekrar
-import { Ped } from '../entities/ped.js?v=55';
-import { axes } from '../physics/collide.js?v=55';
+import { Ped } from '../entities/ped.js?v=56';
+import { axes } from '../physics/collide.js?v=56';
 
 export class Fail extends Error {}
 export class Cancel extends Error {}
@@ -94,7 +94,8 @@ export class MissionRunner {
       try {
         G.save?.({ chapter: this.chapter.num, mission: this.idx });
         this.state = 'setup'; if (m.setup) await m.setup(this, G);
-        this.state = 'running'; await m.run(this, G, this.S);
+        G.ui.missionInfo?.(`Bölüm ${this.chapter.num} · Görev ${this.idx + 1}/${ms.length}`, m.title || '');
+        this.state = 'running'; await m.run(this, G, this.S); G.ui.missionInfo?.(null);
         this.failIfs = []; this.waiters = []; this.idx++;
         // tamamlanan görevler kalıcı kayda: ödüllerin tekrar verilmesini engellemek için hemen kaydet
         const done = (G.story.doneMissions ||= []); if (m.id && !done.includes(m.id)) done.push(m.id);

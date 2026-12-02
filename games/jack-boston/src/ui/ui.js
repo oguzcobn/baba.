@@ -1,7 +1,7 @@
 // Arayüz: HUD, minimap, konuşma balonları, bildirimler, Ken Burns sinematik diyaloglar, menüler
 import * as THREE from 'three';
-import { t } from '../i18n.js?v=55';
-import { memoryBoxHTML, timelineHTML } from '../systems/memories.js?v=55';
+import { t } from '../i18n.js?v=56';
+import { memoryBoxHTML, timelineHTML } from '../systems/memories.js?v=56';
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
@@ -83,7 +83,15 @@ export class UI {
     if (aimMode) { cross.style.left = G.input.mouse.x + 'px'; cross.style.top = G.input.mouse.y + 'px'; const s = 18 + G.combat.bloom * 160; cross.style.width = cross.style.height = s + 'px'; }
     document.body.style.cursor = aimMode ? 'none' : '';
   }
-  setObjective(t) { this.obj.innerHTML = t || ''; this.obj.style.opacity = t ? 1 : 0; }
+  setObjective(t) {
+    if (t && /^Arabadan in(?!.*\[F\])/.test(t)) t = t.replace(/^Arabadan in/, 'Arabadan in <b>[F]</b>' + (this.touch || matchMedia('(pointer:coarse)').matches ? ' (araç düğmesi)' : ''));
+    this.obj.innerHTML = t || ''; this.obj.style.opacity = t ? 1 : 0; this._mi && this.missionInfo(this._mi[0], this._mi[1]);
+  }
+  missionInfo(head, title) { // sol altta küçük görev detayı: bölüm/görev, başlık ve güncel hedef
+    let el = document.getElementById('missioninfo'); if (!el) { el = document.createElement('div'); el.id = 'missioninfo'; document.body.appendChild(el); }
+    if (head == null) { this._mi = null; el.style.opacity = 0; return; } this._mi = [head, title];
+    el.innerHTML = `<div class="mi-h">${head}</div><div class="mi-t">${title}</div>${this.obj.innerHTML ? `<div class="mi-o">▸ ${this.obj.innerHTML}</div>` : ''}`; el.style.opacity = 1;
+  }
   setPrompt(t) { if (this._lp !== t) { this._lp = t; this.prompt.textContent = t; this.prompt.style.opacity = t ? 1 : 0; } }
   toast(text, kind = '') { const e = el('div', 'toast ' + kind, text); this.toastBox.appendChild(e); this.toasts.push({ el: e, t: 3.2 }); if (this.toasts.length > 5) { const o = this.toasts.shift(); o.el.remove(); } }
   hitMarker() { this.hitT = 0.2; }

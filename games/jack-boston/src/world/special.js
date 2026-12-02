@@ -1,10 +1,10 @@
 // Özel haritalar: Deplasman şehri (stadyumlu küçük şehir) ve Ulusal Park Kamp Alanı
 import * as THREE from 'three';
-import { Batcher } from '../engine/batch.js?v=55';
-import { StaticGrid } from '../physics/collide.js?v=55';
-import * as T from '../engine/textures.js?v=55';
-import { M, initMaterials, lambert } from './materials.js?v=55';
-import { buildBoston } from './boston.js?v=55';
+import { Batcher } from '../engine/batch.js?v=56';
+import { StaticGrid } from '../physics/collide.js?v=56';
+import * as T from '../engine/textures.js?v=56';
+import { M, initMaterials, lambert } from './materials.js?v=56';
+import { buildBoston } from './boston.js?v=56';
 
 export function buildAway(scene) {
   const w = buildBoston(scene, { kind: 'away', vx: [-320, -160, 0, 160, 320], zone: (i, j) => (i === 1 || i === 2) && (j === 1 || j === 2) ? (i === 2 && j === 2 ? 'stadium' : 'downtown') : (j === 0 ? 'alley' : 'downtown') });
@@ -19,8 +19,8 @@ export function buildCamp(scene) {
   const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), pv = new THREE.Vector3();
   gb.plane(M.grass, 0, 0, 0, 900, 900, 10, 10);
   // otoyol (güneyden) + toprak kamp yolu
-  gb.plane(M.road, 0, 0.02, 190, 14, 300, 14, 14, 0);
-  gb.plane(M.dirt, 0, 0.02, 20, 8, 80, 8, 8, 0); gb.plane(M.dirt, 40, 0.02, -10, 80, 8, 8, 8, 0);
+  gb.plane(M.road, 0, 0.02, 201.5, 14, 277, 14, 14, 0);
+  gb.plane(M.dirt, 0, 0.02, 13.5, 8, 67, 8, 8, 0); gb.plane(M.dirt, 40, 0.02, -10, 80, 8, 8, 8, 0);
   gb.plane(M.parking, 0, 0.025, 55, 26, 16, 6, 6);
   // göl
   const lake = new THREE.Mesh(new THREE.CircleGeometry(48, 40), M.water); lake.rotation.x = -Math.PI / 2; lake.position.set(95, 0.05, -70); group.add(lake); addCircle(95, -70, 40);
@@ -44,6 +44,6 @@ export function buildCamp(scene) {
   for (const [x, z] of [[0, -450], [0, 450], [-450, 0], [450, 0]]) addObb(x, z, x ? 6 : 460, x ? 460 : 6, 'edge');
   gb.build(group, { castShadow: false }); b.build(group);
   const nodes = [{ x: 0, z: 330, links: [1], id: 0 }, { x: 0, z: 60, links: [0], id: 1 }];
-  const onRoad = (x, z) => Math.abs(x) < 7 && z > 40 && z < 345;
+  const onRoad = (x, z) => Math.abs(x) < 7 && z > 47 && z < 345;
   return { name: 'camp', group, statics, nodes, sidewalkSegs: [], lamps: [], L, parkSpots: [], heightAt: () => 0, onRoad, surfaceAt: (x, z) => onRoad(x, z) ? 'road' : 'dirt', paintMap: (g, ox, oz) => { g.fillStyle = '#3f6a32'; g.fillRect(0, 0, 2000, 2000); g.fillStyle = '#5aa0b8'; g.beginPath(); g.arc(ox + 95, oz - 70, 48, 0, 7); g.fill(); g.fillStyle = '#8b7355'; g.fillRect(ox - 4, oz - 20, 8, 80); }, water: lake, lighthouse: null, bounds: { x0: -450, x1: 450, z0: -450, z1: 450 } };
 }
