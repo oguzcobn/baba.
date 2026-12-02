@@ -1,21 +1,21 @@
 // JACK: BOSTON'A GİDEN YOL — Oyun çekirdeği
 import * as THREE from 'three';
-import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=57';
-import { FX } from './engine/fx.js?v=57';
-import { Post } from './engine/post.js?v=57';
-import { Audio } from './engine/audio.js?v=57';
-import { Input } from './engine/input.js?v=57';
-import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=57';
-import { buildOakridge, VX, HZ } from './world/oakridge.js?v=57';
-import { buildBoston } from './world/boston.js?v=57';
-import { buildAway, buildCamp } from './world/special.js?v=57';
-import { buildTrabzon, buildYayla } from './world/trabzon.js?v=57';
-import { nightMats, lampMats, M } from './world/materials.js?v=57';
-import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=57';
-import { Vehicle } from './entities/vehicle.js?v=57';
-import { Ped } from './entities/ped.js?v=57';
-import { Police } from './entities/police.js?v=57';
-import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=57';
+import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=58';
+import { FX } from './engine/fx.js?v=58';
+import { Post } from './engine/post.js?v=58';
+import { Audio } from './engine/audio.js?v=58';
+import { Input } from './engine/input.js?v=58';
+import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=58';
+import { buildOakridge, VX, HZ } from './world/oakridge.js?v=58';
+import { buildBoston } from './world/boston.js?v=58';
+import { buildAway, buildCamp } from './world/special.js?v=58';
+import { buildTrabzon, buildYayla } from './world/trabzon.js?v=58';
+import { nightMats, lampMats, M } from './world/materials.js?v=58';
+import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=58';
+import { Vehicle } from './entities/vehicle.js?v=58';
+import { Ped } from './entities/ped.js?v=58';
+import { Police } from './entities/police.js?v=58';
+import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=58';
 
 // Saat anahtar kareleri (huzurlu, sanatsal palet)
 const SKY = [
@@ -206,6 +206,16 @@ export class Game {
     const mat = new THREE.MeshBasicMaterial({ map: (this._mt ||= (() => { const c = document.createElement('canvas'); c.width = 8; c.height = 64; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 64, 0, 0); gr.addColorStop(0, 'rgba(255,255,255,0.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 8, 64); const t = new THREE.CanvasTexture(c); return t; })()), color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
     const m = new THREE.Mesh(this.markerGeo, mat); m.position.set(x, this.world.heightAt(x, z) + 3, z); this.scene.add(m);
     const mk = { x, z, color, mesh: m, label }; this.markers.push(mk); return mk;
+  }
+  // yön oku: oyuncunun etrafında yerde, en son eklenen görev işaretini gösterir; yakına gelince kaybolur
+  updateGuideArrow() {
+    if (!this._garrow) { const sh = new THREE.Shape(); sh.moveTo(0, 1.1); sh.lineTo(0.75, -0.2); sh.lineTo(0.25, -0.2); sh.lineTo(0.25, -0.9); sh.lineTo(-0.25, -0.9); sh.lineTo(-0.25, -0.2); sh.lineTo(-0.75, -0.2); sh.closePath();
+      const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI); this._garrow = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffd36a, transparent: true, opacity: 0.85, depthWrite: false, depthTest: false })); this._garrow.renderOrder = 10; this.scene.add(this._garrow); }
+    const A = this._garrow, mk = this.markers[this.markers.length - 1], P = this.playerCar || this.player;
+    if (!mk || !P) { A.visible = false; return; }
+    const dx = mk.x - P.x, dz = mk.z - P.z, d = Math.hypot(dx, dz); if (d < 9) { A.visible = false; return; }
+    const R = this.playerCar ? 5.5 : 2.6, ux = dx / d, uz = dz / d, s = this.playerCar ? 1.6 : 0.9;
+    A.visible = true; A.position.set(P.x + ux * R, 0.35, P.z + uz * R); A.rotation.y = Math.atan2(ux, uz); A.scale.setScalar(s * (1 + Math.sin(performance.now() / 220) * 0.08));
   }
   removeMarker(mk) { if (!mk) return; this.scene.remove(mk.mesh); this.markers = this.markers.filter(m => m !== mk); }
   clearMarkers() { for (const m of this.markers) this.scene.remove(m.mesh); this.markers = []; }
@@ -619,6 +629,7 @@ export class Game {
     this.managePopulation(dt);
     // işaretler
     for (const m of this.markers) { m.mesh.rotation.y += dt; m.mesh.material.opacity = 0.65 + Math.sin(performance.now() / 300) * 0.2; }
+    this.updateGuideArrow();
     // sonbahar yaprakları
     if (this.season === 'autumn' && Math.random() < dt * 14) { const cx = this.camT.x + (Math.random() - .5) * 70, cz = this.camT.z + (Math.random() - .5) * 45; const col = [[0.85, 0.45, 0.15], [0.9, 0.65, 0.2], [0.7, 0.3, 0.12]][(Math.random() * 3) | 0]; this.fx.smoke.emit({ x: cx, y: 9 + Math.random() * 4, z: cz, vx: this.wind[0] * 2 + (Math.random() - .5), vy: -1.2, vz: this.wind[1] * 2, life: 7, s0: 0.35, s1: 0.35, c0: col, a0: 0.95, a1: 0.8, drag: 0.1 }); }
     if (this.bonfire) { const b = this.bonfire; if (Math.random() < dt * 45) this.fx.fire(b.x, 0.3, b.z, 0.9); if (Math.random() < dt * 6) this.fx.glow.emit({ x: b.x, y: 1, z: b.z, vx: (Math.random() - .5), vy: 2.5 + Math.random() * 2, vz: (Math.random() - .5), life: 1.6, s0: 0.18, s1: 0.05, c0: [1, 0.7, 0.3], a0: 1, a1: 0, floor: false }); this.fireLight.position.set(b.x, 1.6, b.z); this.fireLight.intensity = 9 + Math.sin(performance.now() / 70) * 1.5 + Math.random() * 1.5; }

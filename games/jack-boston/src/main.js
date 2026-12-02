@@ -1,26 +1,26 @@
 // Giriş noktası: menü, kayıt, mod seçimi
-import { chapter6, chapter7, chapter8, chapter9, chapter10 } from './missions/trabzon_story.js?v=57';
-import { Game } from './game.js?v=57';
-import { t, LANG, LANGS, setLang } from './i18n.js?v=57';
-import { installMemory } from './systems/memories.js?v=57';
-import { Activities } from './systems/activities.js?v=57';
-import { UI } from './ui/ui.js?v=57';
-import { MissionRunner } from './missions/runner.js?v=57';
-import { chapter1 } from './missions/chapter1.js?v=57';
-import { chapter2 } from './missions/chapter2.js?v=57';
-import { chapter3 } from './missions/chapter3.js?v=57';
-import { chapter4 } from './missions/chapter4.js?v=57';
-import { chapter5 } from './missions/chapter5.js?v=57';
-import { HomeSystem } from './systems/home.js?v=57';
-import { Jobs } from './systems/jobs.js?v=57';
-import { TouchControls } from './ui/touch.js?v=57';
-import { SideQuests } from './systems/sidequests.js?v=57';
-import { TrabzonSys } from './systems/trabzon.js?v=57';
-import { Phone } from './systems/phone.js?v=57';
-import { Events } from './systems/events.js?v=57';
-import { Trade } from './systems/trade.js?v=57';
-import { Progress } from './systems/progress.js?v=57';
-import { KINDS } from './entities/vehicle.js?v=57';
+import { chapter6, chapter7, chapter8, chapter9, chapter10 } from './missions/trabzon_story.js?v=58';
+import { Game } from './game.js?v=58';
+import { t, LANG, LANGS, setLang } from './i18n.js?v=58';
+import { installMemory } from './systems/memories.js?v=58';
+import { Activities } from './systems/activities.js?v=58';
+import { UI } from './ui/ui.js?v=58';
+import { MissionRunner } from './missions/runner.js?v=58';
+import { chapter1 } from './missions/chapter1.js?v=58';
+import { chapter2 } from './missions/chapter2.js?v=58';
+import { chapter3 } from './missions/chapter3.js?v=58';
+import { chapter4 } from './missions/chapter4.js?v=58';
+import { chapter5 } from './missions/chapter5.js?v=58';
+import { HomeSystem } from './systems/home.js?v=58';
+import { Jobs } from './systems/jobs.js?v=58';
+import { TouchControls } from './ui/touch.js?v=58';
+import { SideQuests } from './systems/sidequests.js?v=58';
+import { TrabzonSys } from './systems/trabzon.js?v=58';
+import { Phone } from './systems/phone.js?v=58';
+import { Events } from './systems/events.js?v=58';
+import { Trade } from './systems/trade.js?v=58';
+import { Progress } from './systems/progress.js?v=58';
+import { KINDS } from './entities/vehicle.js?v=58';
 const CHAPTERS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4, 5: chapter5, 6: chapter6, 7: chapter7, 8: chapter8, 9: chapter9, 10: chapter10 };
 
 const $ = (s) => document.querySelector(s);
@@ -143,7 +143,7 @@ function startFree() {
   ui.toast('Saat akıyor — gece yağmur için bekle ya da Y tuşuna bas. (R: şarjör değiştir)', '');
   addEventListener('keydown', (e) => { if (game.interiorMode) return; if (e.key.toLowerCase() === 'y') { game.setRain(game.rainTarget > 0 ? 0 : 0.8); ui.toast(game.rainTarget ? '🌧 Yağmur başladı' : '☀ Yağmur dindi'); } if (e.key.toLowerCase() === 't') { game.setTime(game.time + 3); } });
 }
-$('#btnStory').textContent = t('newGame'); $('#btnCtl').textContent = t('settings'); $('#menu h1 span').textContent = t('subtitle'); $('#menu .tag').textContent = t('tag'); $('#menu .foot').textContent = 'Sürüm 0.56 · Three.js'; document.documentElement.lang = LANG;
+$('#btnStory').textContent = t('newGame'); $('#btnCtl').textContent = t('settings'); $('#menu h1 span').textContent = t('subtitle'); $('#menu .tag').textContent = t('tag'); $('#menu .foot').textContent = 'Sürüm 0.58 · Three.js'; document.documentElement.lang = LANG;
 $('#btnStory').onclick = () => { if (save?.story && (save.story.act > 1 || save.story.missionIndex > 0) && !confirm(t('confirmNew'))) return; try { const prev = localStorage.getItem(SAVE_KEY); if (prev) localStorage.setItem(BAK_KEY, prev); localStorage.removeItem(SAVE_KEY); } catch (e) { } game.story.garage = []; game.story.queuedChapter = null; startStory(1, 0); };
 function restoreSave() { if (!save) return; if (save.properties) game.home.load(save.properties); if (save.side) { game.side.load(save.side); game.side.onWorld(); } if (save.memories) game.story.memories = save.memories; if (save.tz) game.tz.load(save.tz); if (save.player?.mag) Object.assign(game.mag, save.player.mag); if (save.story?.choices) Object.assign(game.story.choices, save.story.choices); if (save.player) { game.money = save.player.money ?? game.money; Object.assign(game.owned, save.player.owned || {}); Object.assign(game.ammo, save.player.ammo || {}); game.story.peaceRep = save.player.peaceRep ?? 50; game.story.streetRep = save.player.streetRep ?? 10; game.story.hasSimenaPhoto = !!save.player.hasSimenaPhoto; } if (save.story?.extra) Object.assign(game.story, save.story.extra); }
 function continueGame() {

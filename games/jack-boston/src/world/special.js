@@ -1,10 +1,10 @@
 // Özel haritalar: Deplasman şehri (stadyumlu küçük şehir) ve Ulusal Park Kamp Alanı
 import * as THREE from 'three';
-import { Batcher } from '../engine/batch.js?v=57';
-import { StaticGrid } from '../physics/collide.js?v=57';
-import * as T from '../engine/textures.js?v=57';
-import { M, initMaterials, lambert } from './materials.js?v=57';
-import { buildBoston } from './boston.js?v=57';
+import { Batcher } from '../engine/batch.js?v=58';
+import { StaticGrid } from '../physics/collide.js?v=58';
+import * as T from '../engine/textures.js?v=58';
+import { M, initMaterials, lambert } from './materials.js?v=58';
+import { buildBoston } from './boston.js?v=58';
 
 export function buildAway(scene) {
   const w = buildBoston(scene, { kind: 'away', vx: [-320, -160, 0, 160, 320], zone: (i, j) => (i === 1 || i === 2) && (j === 1 || j === 2) ? (i === 2 && j === 2 ? 'stadium' : 'downtown') : (j === 0 ? 'alley' : 'downtown') });
@@ -23,7 +23,7 @@ export function buildCamp(scene) {
   gb.plane(M.dirt, 0, 0.02, 13.5, 8, 67, 8, 8, 0); gb.plane(M.dirt, 40, 0.02, -10, 80, 8, 8, 8, 0);
   gb.plane(M.parking, 0, 0.025, 55, 26, 16, 6, 6);
   // göl
-  const lake = new THREE.Mesh(new THREE.CircleGeometry(48, 40), M.water); lake.rotation.x = -Math.PI / 2; lake.position.set(95, 0.05, -70); group.add(lake); addCircle(95, -70, 40);
+  const lake = new THREE.Mesh(new THREE.CircleGeometry(48, 40), M.water); lake.rotation.x = -Math.PI / 2; lake.position.set(95, 0.05, -70); group.add(lake); addCircle(95, -70, 46);
   gb.plane(M.sand, 95, 0.015, -70, 110, 110, 10, 10);
   // iskele
   b.box(70, 0.1, -40, 3, 0.25, 14, { side: M.wood, top: M.wood }, { mu: 1, mv: 1, mt: 2 }); L.dock = { x: 64, z: -38, name: 'Balık İskelesi' };
