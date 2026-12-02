@@ -1,6 +1,6 @@
 // Görev yürütücü: async görev adımları, bekleme koşulları, başarısızlık & kontrol noktasından tekrar
-import { Ped } from '../entities/ped.js?v=56';
-import { axes } from '../physics/collide.js?v=56';
+import { Ped } from '../entities/ped.js?v=57';
+import { axes } from '../physics/collide.js?v=57';
 
 export class Fail extends Error {}
 export class Cancel extends Error {}
@@ -49,7 +49,9 @@ export class MissionRunner {
   near(x, z, r) { const p = this.game.playerPos(); return Math.hypot(p.x - x, p.z - z) < r; }
   interactAt(getPos, label, r = 2.6) {
     let done = false; const G = this.game;
-    return this.waitUntil(() => { const q = getPos(); if (!done) G.interact = { x: q.x, z: q.z, r, label, fn: () => { done = true; } }; return done; });
+    // hedef yazısı boşsa oyuncu ne yapacağını bilmiyordur: işaret + hedef otomatik
+    let mk = null; if (!G.ui.obj.innerHTML.trim()) { const q = getPos(); mk = this.marker(q.x, q.z); G.ui.setObjective(label.replace(/^\[E\]\s*/, '') + ' — işarete git, <b>[E]</b>'); }
+    return this.waitUntil(() => { const q = getPos(); if (!done) G.interact = { x: q.x, z: q.z, r, label, fn: () => { done = true; } }; return done; }).then(v => { if (mk) { G.removeMarker(mk); G.ui.setObjective(''); } return v; });
   }
   walkTo(p, x, z, speed = 1.6, r = 0.8) { p.ai = (dt) => { const dx = x - p.x, dz = z - p.z; if (Math.hypot(dx, dz) < r) { p.move(0, 0, 0, dt); return; } p.move(dx, dz, speed, dt); }; return this.waitUntil(() => Math.hypot(x - p.x, z - p.z) < r + 0.2); }
   // Yolcu kapısı (sağ taraf, yerel -x)
