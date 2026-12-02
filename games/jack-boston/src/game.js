@@ -1,21 +1,21 @@
 // JACK: BOSTON'A GİDEN YOL — Oyun çekirdeği
 import * as THREE from 'three';
-import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=51';
-import { FX } from './engine/fx.js?v=51';
-import { Post } from './engine/post.js?v=51';
-import { Audio } from './engine/audio.js?v=51';
-import { Input } from './engine/input.js?v=51';
-import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=51';
-import { buildOakridge, VX, HZ } from './world/oakridge.js?v=51';
-import { buildBoston } from './world/boston.js?v=51';
-import { buildAway, buildCamp } from './world/special.js?v=51';
-import { buildTrabzon, buildYayla } from './world/trabzon.js?v=51';
-import { nightMats, lampMats, M } from './world/materials.js?v=51';
-import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=51';
-import { Vehicle } from './entities/vehicle.js?v=51';
-import { Ped } from './entities/ped.js?v=51';
-import { Police } from './entities/police.js?v=51';
-import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=51';
+import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=52';
+import { FX } from './engine/fx.js?v=52';
+import { Post } from './engine/post.js?v=52';
+import { Audio } from './engine/audio.js?v=52';
+import { Input } from './engine/input.js?v=52';
+import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=52';
+import { buildOakridge, VX, HZ } from './world/oakridge.js?v=52';
+import { buildBoston } from './world/boston.js?v=52';
+import { buildAway, buildCamp } from './world/special.js?v=52';
+import { buildTrabzon, buildYayla } from './world/trabzon.js?v=52';
+import { nightMats, lampMats, M } from './world/materials.js?v=52';
+import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=52';
+import { Vehicle } from './entities/vehicle.js?v=52';
+import { Ped } from './entities/ped.js?v=52';
+import { Police } from './entities/police.js?v=52';
+import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=52';
 
 // Saat anahtar kareleri (huzurlu, sanatsal palet)
 const SKY = [
@@ -575,6 +575,10 @@ export class Game {
     if (!this.paused && !this.interiorMode) { try { this.step(dt); } catch (e) { this._errN = (this._errN || 0) + 1; if (this._errN < 5 || this._errN % 300 === 0) console.error('step hatası', e, e.stack); try { this.safetyNet(dt); } catch (e2) { } } }
     const scn = this.interiorMode ? this.interiorMode.scene : this.scene, cam = this.interiorMode ? this.interiorMode.camera : this.camera;
     if (this.interiorMode && !this.paused) this.interiorMode.update(dt);
+    // mesafe ayıklama: kamera hedefinden uzak (sis ötesi) araç/yaya hiç çizilmez — top-down kamerada görünmezler, gölge+frustum maliyeti düşer
+    if (scn === this.scene) { const cx = this.camT.x, cz = this.camT.z, R2 = (this.cullR || 115) ** 2;
+      for (const v of this.vehicles) if (v.mesh && v !== this.playerCar) { const vis = (v.x - cx) ** 2 + (v.z - cz) ** 2 < R2; if (!vis) v.mesh.visible = false; else if (!v.mesh.visible && !v._hidden) v.mesh.visible = true; }
+      for (const p of this.peds) if (p.mesh && p.mesh.visible && (p.x - cx) ** 2 + (p.z - cz) ** 2 > R2) p.mesh.visible = false; }
     if (this.post) this.post.render(scn, cam); else this.renderer.render(scn, cam);
     this.ui.frame(dt);
     this.input.endFrame();

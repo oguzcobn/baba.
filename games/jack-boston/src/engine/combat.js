@@ -1,6 +1,6 @@
 // Dövüş & ateşli silahlar: yakın dövüş vuruşu, hitstop, raycast atış, bloom, kovan, ses yarıçapı
-import { rayCircle, rayObb, axes } from '../physics/collide.js?v=51';
-import { FLEE, ANGRY } from '../world/population.js?v=51';
+import { rayCircle, rayObb, axes } from '../physics/collide.js?v=52';
+import { FLEE, ANGRY } from '../world/population.js?v=52';
 
 // Gerçekçi değerler: rate=atış arası sn, clip=şarjör, reload=sn, range=m, kick=geri tepme, flash=namlu alevi boyu, auto=tam otomatik
 export const WEAPONS = {
