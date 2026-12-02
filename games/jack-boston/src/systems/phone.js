@@ -1,8 +1,8 @@
 // TELEFON (GTA V tarzı) + GARAJ + OTO GALERİ + TAKSİ + GPS
 // [T] telefonu aç/kapat. Uygulamalar: Rehber, Taksi, Garajım, Oto Galeri, Yarışlar, GPS, Görev.
-import { axes } from '../physics/collide.js?v=52';
+import { axes } from '../physics/collide.js?v=53';
 
-import { VEHICLES } from '../config/vehicles.js?v=52';
+import { VEHICLES } from '../config/vehicles.js?v=53';
 export const SHOP = [
   { kind: 'scooter', price: 1500, desc: 'Şehirde vızır vızır, az yakar' }, { kind: 'motor', price: 7000, desc: 'Hızlı, çevik — dikkat, düşebilirsin!' },
   { kind: 'compact', price: 2500, desc: 'Minicik, park derdi yok' }, { kind: 'hatch', price: 3000, desc: 'Ekonomik, çevik' }, { kind: 'classic', price: 3500, desc: 'Krom tamponlu klasik' }, { kind: 'sedan', price: 4500, desc: 'Güvenilir aile arabası' },
@@ -56,7 +56,7 @@ export class Phone {
     let body = '';
     if (view === 'home') {
       const unread = this.msgs().filter(m => !m.read).length; const apps = [['msgs', '📩', 'Mesajlar' + (unread ? ` (${unread})` : '')], ['contacts', '📞', 'Rehber'], ['taxi', '🚕', 'Taksi'], ['fuel', '⛽', 'Yol Yardımı'], ['garage', '🚗', 'Garajım'], ['shop', '🏷', 'Oto Galeri'], ['races', '🏁', 'Yarışlar'], ['gps', '🗺', 'GPS'], ['mission', '🎯', 'Görev'], ['stats', '📊', 'İlerleme'], ['trade', '📦', 'Ticaret'], ['travel', '✈', 'Seyahat']];
-      body = `<div class="ph-grid">${apps.map(([a, i, n]) => `<div class="ph-app" data-a="${a}"><b>${i}</b><span>${n}</span></div>`).join('')}</div><div class="ph-hint">[T] kapat · [Backspace] geri</div>`;
+      body = `<div class="ph-grid">${apps.map(([a, i, n]) => `<div class="ph-app" data-a="${a}"><b>${i}</b><span>${n}</span></div>`).join('')}</div><div class="ph-hint">${this.g.touch ? '<b data-a="__close" style="padding:6px 14px">Kapat ✕</b>' : '[T] kapat · [Backspace] geri'}</div>`;
     } else if (view === 'msgs') {
       const M = this.msgs(); body = `<h3>Mesajlar</h3>${M.length ? M.slice().reverse().map((m, i) => `<div class="ph-row ${m.read ? '' : 'unread'}" data-a="msgOpen" data-k="${M.length - 1 - i}"><b>${m.icon || '💬'}</b><span>${m.from}<small>${m.text.slice(0, 60)}${m.text.length > 60 ? '…' : ''}</small></span></div>`).join('') : '<p>Mesaj yok.</p>'}`;
     } else if (view === 'msg') {
@@ -101,6 +101,7 @@ export class Phone {
     this.el.querySelectorAll('[data-a]').forEach(b => b.onclick = (e) => { e.stopPropagation(); this.act(b.dataset.a, b.dataset.k, b.dataset.c); });
   }
   act(a, k, c) {
+    if (a === '__close') { this.toggle(false); return; } if (a === '__back') { this.show('home'); return; }
     const g = this.g;
     if (['msgs', 'contacts', 'taxi', 'garage', 'shop', 'races', 'gps', 'mission', 'stats', 'home', 'trade', 'travel'].includes(a)) return this.show(a);
     if (a === 'msgOpen') return this.show('msg', +k);
