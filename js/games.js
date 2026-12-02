@@ -10,7 +10,7 @@ const App = (() => {
   const hash = pin => cyrb('lale-ela:' + pin);
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   const storedHash = () => ls.get('baba_pin6_hash', null) || DEFAULT_HASH;
-  let unlocked = false; try { unlocked = sessionStorage.getItem('baba_ok') === '1'; } catch (e) {}
+  let unlocked = false; try { unlocked = localStorage.getItem('baba_ok') === '1' || sessionStorage.getItem('baba_ok') === '1'; } catch (e) {}
   // misafir: sahibinin verdiği davet koduyla bu cihazda açılır
   const norm = n => String(n || '').trim().toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ');
   const inviteCode = name => 'B-' + cyrb('baba-davet:' + norm(name)).slice(0, 6).toUpperCase();
@@ -148,7 +148,7 @@ const App = (() => {
   function askOpen() {
     pinPad('BABA.', pin => {
       if (hash(pin) !== storedHash()) return T('Şifre yanlış, tekrar dene', 'Wrong PIN, please try again');
-      unlocked = true; try { sessionStorage.setItem('baba_ok', '1'); } catch (e) {}
+      unlocked = true; try { localStorage.setItem('baba_ok', '1'); sessionStorage.setItem('baba_ok', '1'); } catch (e) {}
       render(); return true;
     });
   }
@@ -158,7 +158,7 @@ const App = (() => {
       return true;
     }, { msg: T('Bu cihazda kullanılacak yeni 6 haneli şifre', 'New 6-digit PIN for this device') });
   }
-  function lock() { unlocked = false; try { sessionStorage.removeItem('baba_ok'); } catch (e) {} if (location.hash) location.hash = ''; else render(); }
+  function lock() { unlocked = false; try { localStorage.removeItem('baba_ok'); sessionStorage.removeItem('baba_ok'); } catch (e) {} if (location.hash) location.hash = ''; else render(); }
   function guestOut() { guest = null; try { localStorage.removeItem('baba_guest'); } catch (e) {} history.replaceState(null, '', location.pathname); manFor = 'x'; guestUrl(); render(); }
   function toast(t) { const d = document.createElement('div'); d.className = 'bb-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
 

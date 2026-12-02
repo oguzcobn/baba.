@@ -7,7 +7,7 @@
   const DEFAULT_HASH = '2d5een7ghm3';
   const cyrb = (str, seed = 0) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); };
   const stored = () => { try { const v = localStorage.getItem('baba_pin6_hash'); return v ? JSON.parse(v) : DEFAULT_HASH; } catch (e) { return DEFAULT_HASH; } };
-  const isOpen = () => { try { return sessionStorage.getItem('baba_ok') === '1' || (window.parent !== window && window.parent.sessionStorage.getItem('baba_ok') === '1'); } catch (e) { return false; } };
+  const isOpen = () => { try { return localStorage.getItem('baba_ok') === '1' || sessionStorage.getItem('baba_ok') === '1' || (window.parent !== window && window.parent.sessionStorage.getItem('baba_ok') === '1'); } catch (e) { return false; } };
   let waiters = [], open = isOpen();
   function release() { open = true; const w = waiters; waiters = []; w.forEach(f => f()); const ov = document.getElementById('og-ov'); if (ov) ov.remove(); }
   function showLock() {
@@ -30,7 +30,7 @@
       if (k === '⌫') pin = pin.slice(0, -1); else if (pin.length < 6) pin += k;
       dots();
       if (pin.length === 6) {
-        if (cyrb('lale-ela:' + pin) === stored()) { try { sessionStorage.setItem('baba_ok', '1'); } catch (e) {} release(); }
+        if (cyrb('lale-ela:' + pin) === stored()) { try { localStorage.setItem('baba_ok', '1'); sessionStorage.setItem('baba_ok', '1'); } catch (e) {} release(); }
         else { ov.querySelector('.e').textContent = 'Şifre yanlış'; pin = ''; setTimeout(dots, 150); }
       }
     };
