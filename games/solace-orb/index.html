@@ -1,0 +1,3606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Solace Orb — Relaxing Artistic 3D Sphere</title>
+  <style>
+    :root {
+      --bg-inner: #24060b;
+      --bg-outer: #090204;
+      --ui-bg: rgba(15, 18, 32, 0.56);
+      --ui-border: rgba(255, 255, 255, 0.12);
+      --ui-text: rgba(244, 247, 255, 0.92);
+      --ui-muted: rgba(215, 224, 245, 0.62);
+      --accent: #8be9fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ui-text);
+      background: radial-gradient(circle at 50% 48%, var(--bg-inner) 0%, var(--bg-outer) 85%);
+      transition: background 1.2s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    body.orbit-mode #canvas-container {
+      cursor: grab;
+    }
+
+    body.orbit-mode #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    /* Aim & Bow Draw Reticle */
+    #aim-reticle {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 44px;
+      height: 44px;
+      margin-left: -22px;
+      margin-top: -22px;
+      pointer-events: none;
+      z-index: 8;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      will-change: transform;
+    }
+
+    #aim-reticle.visible {
+      opacity: 1;
+    }
+
+    #aim-reticle svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* Top header */
+    .top-bar {
+      position: fixed;
+      top: 20px;
+      left: 22px;
+      right: 22px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 10;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .brand {
+      pointer-events: auto;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--ui-text);
+      text-transform: uppercase;
+      opacity: 0.92;
+    }
+
+    .brand p {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--ui-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--ui-text);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.15s ease, color 0.25s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.active {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.36);
+      color: #ffffff;
+    }
+
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Breathing cue */
+    .breath-cue {
+      position: fixed;
+      bottom: 108px;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      z-index: 9;
+    }
+
+    .breath-cue.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .breath-phase {
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .breath-bar-track {
+      width: 120px;
+      height: 2px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+
+    .breath-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 2px;
+      transition: width 0.08s linear;
+    }
+
+    /* Bottom Dock */
+    .dock-wrapper {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100vw - 24px);
+      z-index: 10;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    /* Unified button-triggered menu popovers */
+    .popover-stack {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      pointer-events: none;
+    }
+
+    .menu-popover,
+    .tune-panel {
+      position: absolute;
+      bottom: 4px;
+      width: min(330px, calc(100vw - 32px));
+      padding: 13px 15px;
+      border-radius: 20px;
+      border: 1px solid var(--ui-border);
+      background: rgba(12, 15, 28, 0.84);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.48);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .menu-popover.open,
+    .tune-panel.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .popover-title {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ui-muted);
+      padding: 0 2px;
+    }
+
+    .popover-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .popover-grid .icon-btn,
+    .popover-grid .pill-btn {
+      width: 100%;
+      justify-content: center;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ui-text);
+    }
+
+    .popover-grid .icon-btn.active,
+    .popover-grid .pill-btn.active {
+      background: rgba(255, 255, 255, 0.19);
+      border-color: rgba(255, 255, 255, 0.36);
+      color: #ffffff;
+    }
+
+    .palette-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 4px 0;
+    }
+
+    .menu-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: transparent;
+      color: var(--ui-text);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .menu-trigger:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .menu-trigger.active {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    .menu-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+    }
+
+    .size-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .size-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--ui-text);
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+
+    .size-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .size-btn:active {
+      transform: scale(0.9);
+    }
+
+    .size-readout {
+      border: none;
+      background: transparent;
+      color: var(--ui-muted);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      padding: 0 5px;
+      cursor: pointer;
+      min-width: 38px;
+      text-align: center;
+    }
+
+    .size-readout:hover {
+      color: var(--ui-text);
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ui-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .slider-header span:last-child {
+      color: var(--ui-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: none;
+      background: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+    }
+
+    .dock {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .divider {
+      width: 1px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .palette-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 2px;
+    }
+
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+    }
+
+    .swatch:hover {
+      transform: scale(1.14);
+    }
+
+    .swatch.active {
+      border-color: #ffffff;
+      transform: scale(1.12);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
+    }
+
+    .mode-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pill-btn {
+      border: none;
+      background: transparent;
+      color: var(--ui-muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      color: var(--ui-text);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .pill-btn.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* Zen Mode */
+    body.zen-mode .top-bar .brand,
+    body.zen-mode .top-actions .non-zen,
+    body.zen-mode .dock-wrapper {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+    }
+
+    body.zen-mode .top-bar {
+      opacity: 0.45;
+    }
+
+    body.zen-mode .top-bar:hover {
+      opacity: 1;
+    }
+
+    body.zen-mode .breath-cue {
+      bottom: 42px;
+    }
+
+    @media (max-width: 640px) {
+      .top-bar {
+        top: 14px;
+        left: 14px;
+        right: 14px;
+      }
+
+      .brand h1 {
+        font-size: 14px;
+      }
+
+      .brand p {
+        font-size: 11px;
+      }
+
+      .icon-btn span.btn-label {
+        display: none;
+      }
+
+      .icon-btn {
+        padding: 0 10px;
+      }
+
+      .dock {
+        border-radius: 22px;
+        padding: 8px 10px;
+        gap: 8px;
+      }
+
+      .divider {
+        display: none;
+      }
+
+      .breath-cue {
+        bottom: 130px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container" aria-label="Interactive relaxing 3D artistic orb"></div>
+
+  <div id="aim-reticle" aria-hidden="true">
+    <svg viewBox="0 0 44 44">
+      <circle cx="22" cy="22" r="16" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"></circle>
+      <circle id="reticle-charge" cx="22" cy="22" r="16" fill="none" stroke="#a6f6ff" stroke-width="2"
+              stroke-dasharray="100.53" stroke-dashoffset="100.53"
+              transform="rotate(-90 22 22)"></circle>
+      <circle cx="22" cy="22" r="2.2" fill="rgba(255,255,255,0.9)"></circle>
+    </svg>
+  </div>
+
+  <header class="top-bar">
+    <div class="brand">
+      <h1>Solace Orb</h1>
+      <p id="hint-text">Click or hold to shoot arrows · Right-drag to orbit</p>
+    </div>
+    <div class="top-actions">
+      <button id="btn-sound" class="icon-btn non-zen" type="button" aria-pressed="false" title="Toggle ambient sound &amp; effects">
+        <svg id="icon-sound-off" viewBox="0 0 24 24">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <svg id="icon-sound-on" viewBox="0 0 24 24" style="display:none;">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <span class="btn-label" id="label-sound">Sound</span>
+      </button>
+
+      <button id="btn-zen" class="icon-btn" type="button" aria-pressed="false" title="Hide controls (H)">
+        <svg id="icon-zen-hide" viewBox="0 0 24 24">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        <svg id="icon-zen-show" viewBox="0 0 24 24" style="display:none;">
+          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+          <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+          <line x1="1" y1="1" x2="23" y2="23"></line>
+        </svg>
+        <span class="btn-label">Zen</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="breath-cue" class="breath-cue" aria-live="polite">
+    <div id="breath-phase" class="breath-phase">Inhale</div>
+    <div class="breath-bar-track">
+      <div id="breath-bar-fill" class="breath-bar-fill"></div>
+    </div>
+  </div>
+
+  <div class="dock-wrapper">
+    <div class="popover-stack">
+      <!-- Actions Popover -->
+      <div id="panel-actions" class="menu-popover" aria-hidden="true">
+        <div class="popover-title">Actions &amp; Effects</div>
+        <div class="popover-grid">
+          <button id="btn-bow" class="icon-btn active" type="button" aria-pressed="true" title="Toggle Arrow / Orbit mode (B)">
+            <svg viewBox="0 0 24 24">
+              <line x1="5" y1="19" x2="19" y2="5"></line>
+              <polyline points="13 5 19 5 19 11"></polyline>
+              <polyline points="5 15 5 19 9 19"></polyline>
+            </svg>
+            <span id="label-bow">Arrow</span>
+          </button>
+
+          <button id="btn-pour" class="icon-btn" type="button" aria-pressed="false" title="Pour from glass to grow &amp; heal (P)">
+            <svg viewBox="0 0 24 24">
+              <path d="M5 4h14l-1.6 14.2a2 2 0 0 1-2 1.8H8.6a2 2 0 0 1-2-1.8L5 4z"></path>
+              <path d="M6.2 11h11.6"></path>
+            </svg>
+            <span id="label-pour">Pour</span>
+          </button>
+
+          <button id="btn-bubble" class="icon-btn" type="button" aria-pressed="false" title="Simmering bubble effect (F)">
+            <svg viewBox="0 0 24 24">
+              <circle cx="9" cy="14" r="4"></circle>
+              <circle cx="16.5" cy="9.5" r="2.8"></circle>
+              <circle cx="13" cy="5" r="1.6"></circle>
+            </svg>
+            <span id="label-bubble">Bubble</span>
+          </button>
+
+          <button id="btn-breathe" class="icon-btn" type="button" aria-pressed="false" title="Sync orb to calming 4-4-6 breathing">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="8"></circle>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <span>Breathe</span>
+          </button>
+
+          <button id="btn-presence" class="icon-btn active" type="button" aria-pressed="true" title="Person pressing from inside the orb (G)" style="grid-column: span 2;">
+            <svg viewBox="0 0 24 24">
+              <path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"></path>
+              <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v6"></path>
+              <path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"></path>
+              <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.7-2.8L3.4 14.5a2 2 0 0 1 3-2.5L8 13.5"></path>
+            </svg>
+            <span id="label-presence">Inside Person</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Palette Popover -->
+      <div id="panel-palette" class="menu-popover" aria-hidden="true">
+        <div class="popover-title">Color Palette</div>
+        <div class="palette-group palette-list" id="palette-group" role="group" aria-label="Color palettes"></div>
+      </div>
+
+      <!-- Form Mode Popover -->
+      <div id="panel-mode" class="menu-popover" aria-hidden="true">
+        <div class="popover-title">Sculpting Form</div>
+        <div class="mode-group popover-grid" id="mode-group" role="group" aria-label="Sculpting modes">
+          <button class="pill-btn active" data-mode="silk" type="button">Silk</button>
+          <button class="pill-btn" data-mode="sculpt" type="button">Sculpt</button>
+          <button class="pill-btn" data-mode="pearl" type="button">Pearl</button>
+          <button class="pill-btn" data-mode="pulse" type="button">Pulse</button>
+        </div>
+      </div>
+
+      <!-- Tune Sliders Popover -->
+      <div id="tune-panel" class="tune-panel" aria-hidden="true">
+        <div class="popover-title">Fine Tune</div>
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>Flow Speed</span>
+            <span id="val-speed">1.0x</span>
+          </div>
+          <input id="slider-speed" type="range" min="0.2" max="2.4" step="0.05" value="1.0" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>Organic Depth</span>
+            <span id="val-depth">0.15</span>
+          </div>
+          <input id="slider-depth" type="range" min="0.04" max="0.45" step="0.01" value="0.15" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>Aura Glow</span>
+            <span id="val-glow">0.85</span>
+          </div>
+          <input id="slider-glow" type="range" min="0.2" max="1.5" step="0.05" value="0.85" />
+        </div>
+      </div>
+    </div>
+
+    <div class="dock" role="toolbar" aria-label="Orb menus and size controls">
+      <button id="btn-menu-actions" class="menu-trigger" type="button" aria-expanded="false">Actions</button>
+      <button id="btn-menu-palette" class="menu-trigger" type="button" aria-expanded="false">
+        <span id="menu-palette-dot" class="menu-dot" style="background: linear-gradient(135deg, #2b0308, #990c1a, #ff5c6c);"></span>
+        <span>Color</span>
+      </button>
+      <button id="btn-menu-mode" class="menu-trigger" type="button" aria-expanded="false">Form</button>
+      <button id="btn-tune" class="menu-trigger" type="button" aria-expanded="false">Tune</button>
+      <div class="divider"></div>
+      <div class="size-group" role="group" aria-label="Orb size controls">
+        <button id="btn-shrink" class="size-btn" type="button" title="Shrink orb (-)" aria-label="Shrink orb">−</button>
+        <button id="btn-size-reset" class="size-readout" type="button" title="Reset size to 100%">100%</button>
+        <button id="btn-grow" class="size-btn" type="button" title="Grow orb (+)" aria-label="Grow orb">+</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../dune/vendor/three.min.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. Curated Artistic Palettes & Form Modes
+      // ============================================================
+      const PALETTES = [
+        {
+          id: 'aurora',
+          name: 'Aurora Silk',
+          swatch: 'linear-gradient(135deg, #2d2a7a, #4cc9f0, #f3a6ff)',
+          bgInner: '#181d38',
+          bgOuter: '#070914',
+          c1: new THREE.Color('#1c1b4b'),
+          c2: new THREE.Color('#3b82b8'),
+          c3: new THREE.Color('#9d6bff'),
+          rim: new THREE.Color('#a6f6ff'),
+          particle: new THREE.Color('#bdeeff')
+        },
+        {
+          id: 'golden',
+          name: 'Golden Hour',
+          swatch: 'linear-gradient(135deg, #5e2748, #e87a5d, #ffe09e)',
+          bgInner: '#2b1824',
+          bgOuter: '#0e070c',
+          c1: new THREE.Color('#441c38'),
+          c2: new THREE.Color('#d46a57'),
+          c3: new THREE.Color('#f7b267'),
+          rim: new THREE.Color('#fff0c2'),
+          particle: new THREE.Color('#ffdca8')
+        },
+        {
+          id: 'biolum',
+          name: 'Deep Tide',
+          swatch: 'linear-gradient(135deg, #0b2545, #18a999, #8ef6e4)',
+          bgInner: '#0d2233',
+          bgOuter: '#040b12',
+          c1: new THREE.Color('#092038'),
+          c2: new THREE.Color('#14888c'),
+          c3: new THREE.Color('#4ce0b3'),
+          rim: new THREE.Color('#b8fff0'),
+          particle: new THREE.Color('#96f7e8')
+        },
+        {
+          id: 'quartz',
+          name: 'Rose Quartz',
+          swatch: 'linear-gradient(135deg, #3c1f3e, #c97b9c, #ffe3ec)',
+          bgInner: '#25172b',
+          bgOuter: '#0c0710',
+          c1: new THREE.Color('#331936'),
+          c2: new THREE.Color('#b05d86'),
+          c3: new THREE.Color('#f2a6c2'),
+          rim: new THREE.Color('#ffe8f2'),
+          particle: new THREE.Color('#ffd6e8')
+        },
+        {
+          id: 'moss',
+          name: 'Moss & Mist',
+          swatch: 'linear-gradient(135deg, #1b312c, #64967d, #e4dfc8)',
+          bgInner: '#152420',
+          bgOuter: '#070d0b',
+          c1: new THREE.Color('#172b26'),
+          c2: new THREE.Color('#4c856b'),
+          c3: new THREE.Color('#b8c49a'),
+          rim: new THREE.Color('#eef2dd'),
+          particle: new THREE.Color('#dbe8cf')
+        },
+        {
+          id: 'blood',
+          name: 'Blood Crimson',
+          swatch: 'linear-gradient(135deg, #2b0308, #990c1a, #ff5c6c)',
+          bgInner: '#24060b',
+          bgOuter: '#090204',
+          c1: new THREE.Color('#2a0409'),
+          c2: new THREE.Color('#8f0d1b'),
+          c3: new THREE.Color('#d92638'),
+          rim: new THREE.Color('#ff7a86'),
+          particle: new THREE.Color('#ff9ca6')
+        }
+      ];
+
+      const MODES = {
+        silk:   { freq: 1.08, amp: 0.15, speed: 0.9,  irid: 1.15, detail: 0.26 },
+        sculpt: { freq: 1.85, amp: 0.29, speed: 0.85, irid: 1.25, detail: 0.62 },
+        pearl:  { freq: 0.78, amp: 0.08, speed: 0.65, irid: 1.50, detail: 0.14 },
+        pulse:  { freq: 1.45, amp: 0.22, speed: 1.30, irid: 1.20, detail: 0.48 }
+      };
+
+      // App state
+      const state = {
+        paletteIndex: 5,
+        mode: 'silk',
+        speedMult: 1.0,
+        depthOverride: 0.15,
+        glowIntensity: 0.85,
+        bowMode: true,
+        pouring: false,
+        bubbling: false,
+        presenceActive: true,
+        orbScale: 1.0,
+        targetOrbScale: 1.0,
+        activeMenu: null,
+        breatheActive: false,
+        breatheStart: 0,
+        soundActive: false,
+        zenMode: false,
+        tuneOpen: false
+      };
+
+      // ============================================================
+      // 2. Web Audio API — Ambient Pad, Chimes & Realistic Arrow/Tear Foley
+      // ============================================================
+      class AmbientSoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.master = null;
+          this.padGain = null;
+          this.padOscs = [];
+          this.noiseBuffer = null;
+          this.isRunning = false;
+          this.scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99];
+          this.lastChimeTime = 0;
+        }
+
+        init() {
+          if (this.ctx) return;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+
+          this.master = this.ctx.createGain();
+          this.master.gain.value = 0.0;
+          this.master.connect(this.ctx.destination);
+
+          // Pre-generate white noise buffer for realistic arrow whoosh & membrane tearing foley
+          const bufLen = this.ctx.sampleRate * 1.5;
+          this.noiseBuffer = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+          const data = this.noiseBuffer.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+
+          // Soft delay feedback loop
+          this.delay = this.ctx.createDelay(1.5);
+          this.delay.delayTime.value = 0.42;
+          this.delayFeedback = this.ctx.createGain();
+          this.delayFeedback.gain.value = 0.36;
+          this.delayFilter = this.ctx.createBiquadFilter();
+          this.delayFilter.type = 'lowpass';
+          this.delayFilter.frequency.value = 1400;
+
+          this.delay.connect(this.delayFilter);
+          this.delayFilter.connect(this.delayFeedback);
+          this.delayFeedback.connect(this.delay);
+          this.delayFilter.connect(this.master);
+
+          // Warm evolving ambient drone pad
+          this.padGain = this.ctx.createGain();
+          this.padGain.gain.value = 0.06;
+          const padFilter = this.ctx.createBiquadFilter();
+          padFilter.type = 'lowpass';
+          padFilter.frequency.value = 520;
+          this.padFilter = padFilter;
+
+          this.padGain.connect(padFilter);
+          padFilter.connect(this.master);
+
+          const padFreqs = [130.81, 196.00, 246.94, 293.66];
+          padFreqs.forEach((f, idx) => {
+            const osc = this.ctx.createOscillator();
+            osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+            osc.frequency.value = f;
+            osc.detune.value = (idx - 1.5) * 4.5;
+
+            const g = this.ctx.createGain();
+            g.gain.value = idx === 0 ? 0.45 : 0.22;
+
+            osc.connect(g);
+            g.connect(this.padGain);
+            osc.start();
+            this.padOscs.push({ osc, baseFreq: f });
+          });
+        }
+
+        setEnabled(enabled) {
+          if (enabled) {
+            this.init();
+            if (!this.ctx) return;
+            if (this.ctx.state === 'suspended') {
+              this.ctx.resume();
+            }
+            const now = this.ctx.currentTime;
+            this.master.gain.cancelScheduledValues(now);
+            this.master.gain.setTargetAtTime(0.68, now, 0.45);
+            this.isRunning = true;
+          } else {
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            this.master.gain.cancelScheduledValues(now);
+            this.master.gain.setTargetAtTime(0.0, now, 0.35);
+            this.isRunning = false;
+            this.stopPouringSound();
+          }
+        }
+
+        updateBreathFilter(breathAmount) {
+          if (!this.ctx || !this.isRunning || !this.padFilter) return;
+          const targetFreq = 380 + breathAmount * 420;
+          this.padFilter.frequency.setTargetAtTime(targetFreq, this.ctx.currentTime, 0.15);
+        }
+
+        playChime(intensity = 1.0, normalizedY = 0.5) {
+          if (!this.ctx || !this.isRunning) return;
+          const now = this.ctx.currentTime;
+          if (now - this.lastChimeTime < 0.08) return;
+          this.lastChimeTime = now;
+
+          const idx = Math.min(
+            this.scale.length - 1,
+            Math.max(0, Math.floor(normalizedY * this.scale.length))
+          );
+          const freq = this.scale[idx];
+
+          const osc = this.ctx.createOscillator();
+          const oscHarmonic = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+
+          oscHarmonic.type = 'triangle';
+          oscHarmonic.frequency.setValueAtTime(freq * 2.0, now);
+
+          const harmonicGain = this.ctx.createGain();
+          harmonicGain.gain.value = 0.12;
+
+          const peak = Math.min(0.22, 0.14 * intensity);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(peak, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
+
+          osc.connect(gain);
+          oscHarmonic.connect(harmonicGain);
+          harmonicGain.connect(gain);
+
+          gain.connect(this.master);
+          gain.connect(this.delay);
+
+          osc.start(now);
+          oscHarmonic.start(now);
+          osc.stop(now + 2.7);
+          oscHarmonic.stop(now + 2.7);
+        }
+
+        playBowRelease(power = 0.8) {
+          if (!this.ctx || !this.isRunning || !this.noiseBuffer) return;
+          const now = this.ctx.currentTime;
+
+          // 1. Bowstring twang
+          const twang = this.ctx.createOscillator();
+          const twangGain = this.ctx.createGain();
+          twang.type = 'triangle';
+          twang.frequency.setValueAtTime(165 + power * 75, now);
+          twang.frequency.exponentialRampToValueAtTime(72, now + 0.16);
+          twangGain.gain.setValueAtTime(0.0001, now);
+          twangGain.gain.exponentialRampToValueAtTime(0.18 * power, now + 0.01);
+          twangGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+          twang.connect(twangGain);
+          twangGain.connect(this.master);
+          twang.start(now);
+          twang.stop(now + 0.24);
+
+          // 2. Airy arrow whoosh
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.Q.value = 3.2;
+          bp.frequency.setValueAtTime(900 + power * 900, now);
+          bp.frequency.exponentialRampToValueAtTime(340, now + 0.24);
+
+          const nGain = this.ctx.createGain();
+          nGain.gain.setValueAtTime(0.0001, now);
+          nGain.gain.exponentialRampToValueAtTime(0.16 * power, now + 0.04);
+          nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+          src.connect(bp);
+          bp.connect(nGain);
+          nGain.connect(this.master);
+          src.start(now);
+          src.stop(now + 0.3);
+        }
+
+        playTearImpact(isExit = false, power = 0.9) {
+          if (!this.ctx || !this.isRunning || !this.noiseBuffer) return;
+          const now = this.ctx.currentTime;
+
+          // 1. Sub-bass elastic thump / membrane punch
+          const thump = this.ctx.createOscillator();
+          const thumpGain = this.ctx.createGain();
+          thump.type = 'sine';
+          thump.frequency.setValueAtTime(isExit ? 150 : 120, now);
+          thump.frequency.exponentialRampToValueAtTime(36, now + 0.22);
+          thumpGain.gain.setValueAtTime(0.0001, now);
+          thumpGain.gain.exponentialRampToValueAtTime((isExit ? 0.26 : 0.22) * power, now + 0.012);
+          thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+          thump.connect(thumpGain);
+          thumpGain.connect(this.master);
+          thump.start(now);
+          thump.stop(now + 0.3);
+
+          // 2. Organic silk/membrane ripping noise burst
+          const rip = this.ctx.createBufferSource();
+          rip.buffer = this.noiseBuffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.Q.value = 2.0;
+          filter.frequency.setValueAtTime(isExit ? 2400 : 1800, now);
+          filter.frequency.exponentialRampToValueAtTime(520, now + 0.34);
+
+          const ripGain = this.ctx.createGain();
+          ripGain.gain.setValueAtTime(0.0001, now);
+          ripGain.gain.exponentialRampToValueAtTime(0.24 * power, now + 0.02);
+          ripGain.gain.exponentialRampToValueAtTime(0.08 * power, now + 0.12);
+          ripGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+
+          rip.connect(filter);
+          filter.connect(ripGain);
+          ripGain.connect(this.master);
+          ripGain.connect(this.delay);
+          rip.start(now);
+          rip.stop(now + 0.4);
+
+          // 3. Ethereal crystalline resonance
+          this.playChime(0.65 * power, isExit ? 0.72 : 0.38);
+        }
+
+        setPouringSound(active) {
+          if (!this.ctx || !this.isRunning || !this.noiseBuffer) {
+            this.stopPouringSound();
+            return;
+          }
+          if (active) {
+            if (this.pourSrc) return;
+            const now = this.ctx.currentTime;
+            const src = this.ctx.createBufferSource();
+            src.buffer = this.noiseBuffer;
+            src.loop = true;
+
+            const bp = this.ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.Q.value = 3.6;
+            bp.frequency.value = 820;
+
+            const lfo = this.ctx.createOscillator();
+            const lfoGain = this.ctx.createGain();
+            lfo.frequency.value = 6.5;
+            lfoGain.gain.value = 240;
+            lfo.connect(lfoGain);
+            lfoGain.connect(bp.frequency);
+            lfo.start(now);
+
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.setTargetAtTime(0.085, now, 0.25);
+
+            src.connect(bp);
+            bp.connect(gain);
+            gain.connect(this.master);
+            gain.connect(this.delay);
+            src.start(now);
+
+            this.pourSrc = src;
+            this.pourLfo = lfo;
+            this.pourGain = gain;
+          } else {
+            this.stopPouringSound();
+          }
+        }
+
+        stopPouringSound() {
+          if (!this.pourSrc) return;
+          try {
+            const now = this.ctx ? this.ctx.currentTime : 0;
+            if (this.pourGain) {
+              this.pourGain.gain.cancelScheduledValues(now);
+              this.pourGain.gain.setTargetAtTime(0.0001, now, 0.12);
+            }
+            const oldSrc = this.pourSrc;
+            const oldLfo = this.pourLfo;
+            setTimeout(() => {
+              try { oldSrc.stop(); } catch (e) {}
+              try { oldLfo.stop(); } catch (e) {}
+            }, 350);
+          } catch (e) {}
+          this.pourSrc = null;
+          this.pourLfo = null;
+          this.pourGain = null;
+        }
+
+        playBubblePop() {
+          if (!this.ctx || !this.isRunning) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const startFreq = 190 + Math.random() * 210;
+          const endFreq = startFreq * (1.85 + Math.random() * 0.75);
+          const dur = 0.065 + Math.random() * 0.055;
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(startFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.07 + Math.random() * 0.05, now + dur * 0.35);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          osc.connect(gain);
+          gain.connect(this.master);
+          gain.connect(this.delay);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        }
+
+        playInsidePush(strength = 0.8) {
+          if (!this.ctx || !this.isRunning) return;
+          const now = this.ctx.currentTime;
+          // Muffled low-frequency membrane stretch / muffled thud from inside
+          const osc = this.ctx.createOscillator();
+          const lp = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(68 + strength * 22, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.42);
+          lp.type = 'lowpass';
+          lp.frequency.value = 180;
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.11 * strength, now + 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+
+          osc.connect(lp);
+          lp.connect(gain);
+          gain.connect(this.master);
+          osc.start(now);
+          osc.stop(now + 0.6);
+        }
+      }
+
+      const soundEngine = new AmbientSoundEngine();
+
+      // ============================================================
+      // 3. Three.js Scene, Camera & Renderer Setup
+      // ============================================================
+      const container = document.getElementById('canvas-container');
+      const scene = new THREE.Scene();
+
+      const camera = new THREE.PerspectiveCamera(
+        42,
+        container.clientWidth / container.clientHeight,
+        0.1,
+        120
+      );
+      camera.position.set(0, 0, 5.65);
+
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      container.appendChild(renderer.domElement);
+
+      // Lights for 3D Arrows & Torn Membrane Shreds
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+      keyLight.position.set(3.5, 4.5, 5.0);
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0x88ccff, 0.75);
+      fillLight.position.set(-4.0, -2.0, 2.5);
+      scene.add(fillLight);
+
+      const ambLight = new THREE.AmbientLight(0x606890, 0.65);
+      scene.add(ambLight);
+
+      // ============================================================
+      // 4. Custom GLSL Shaders for Living Orb + Physical Tearing
+      // ============================================================
+      const SIMPLEX_NOISE_GLSL = `
+        vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+        vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+        vec4 permute(vec4 x) { return mod289(((x * 34.0) + 1.0) * x); }
+        vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+
+        float snoise(vec3 v) {
+          const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);
+          const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+
+          vec3 i  = floor(v + dot(v, C.yyy));
+          vec3 x0 = v - i + dot(i, C.xxx);
+
+          vec3 g = step(x0.yzx, x0.xyz);
+          vec3 l = 1.0 - g;
+          vec3 i1 = min(g.xyz, l.zxy);
+          vec3 i2 = max(g.xyz, l.zxy);
+
+          vec3 x1 = x0 - i1 + C.xxx;
+          vec3 x2 = x0 - i2 + C.yyy;
+          vec3 x3 = x0 - D.yyy;
+
+          i = mod289(i);
+          vec4 p = permute(permute(permute(
+                    i.z + vec4(0.0, i1.z, i2.z, 1.0))
+                  + i.y + vec4(0.0, i1.y, i2.y, 1.0))
+                  + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+
+          float n_ = 0.142857142857;
+          vec3 ns = n_ * D.wyz - D.xzx;
+
+          vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+
+          vec4 x_ = floor(j * ns.z);
+          vec4 y_ = floor(j - 7.0 * x_);
+
+          vec4 x = x_ * ns.x + ns.yyyy;
+          vec4 y = y_ * ns.x + ns.yyyy;
+          vec4 h = 1.0 - abs(x) - abs(y);
+
+          vec4 b0 = vec4(x.xy, y.xy);
+          vec4 b1 = vec4(x.zw, y.zw);
+
+          vec4 s0 = floor(b0) * 2.0 + 1.0;
+          vec4 s1 = floor(b1) * 2.0 + 1.0;
+          vec4 sh = -step(h, vec4(0.0));
+
+          vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;
+          vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;
+
+          vec3 p0 = vec3(a0.xy, h.x);
+          vec3 p1 = vec3(a0.zw, h.y);
+          vec3 p2 = vec3(a1.xy, h.z);
+          vec3 p3 = vec3(a1.zw, h.w);
+
+          vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));
+          p0 *= norm.x;
+          p1 *= norm.y;
+          p2 *= norm.z;
+          p3 *= norm.w;
+
+          vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+          m = m * m;
+          return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
+        }
+      `;
+
+
+      const HAND_SDF_GLSL = `
+        float sdSeg2D(vec2 p, vec2 a, vec2 b) {
+          vec2 pa = p - a;
+          vec2 ba = b - a;
+          float h = clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0);
+          return length(pa - ba * h);
+        }
+
+        float sminHand(float a, float b, float k) {
+          float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+          return mix(b, a, h) - k * h * (1.0 - h);
+        }
+
+        // Articulated 2-joint human finger (knuckle -> mid-joint -> fingertip) with independent curl, sway & dig-in
+        vec3 evalArticulatedFinger(vec2 uv, vec2 base, vec2 dir, float len1, float len2, float rad, float curl, float sway) {
+          // Slight natural lateral finger sway
+          vec2 perp = vec2(-dir.y, dir.x);
+          vec2 d1 = normalize(dir + perp * sway * 0.16);
+          // When a real finger curls toward the palm, projected length foreshortens and bends slightly inward
+          float proj1 = len1 * (1.0 - curl * 0.24);
+          vec2 mid = base + d1 * proj1;
+
+          vec2 d2 = normalize(d1 + perp * (sway * 0.12 - curl * 0.10));
+          float proj2 = len2 * (1.0 - curl * 0.56);
+          vec2 tip = mid + d2 * proj2;
+
+          float seg1 = sdSeg2D(uv, base, mid) - rad;
+          float seg2 = sdSeg2D(uv, mid, tip) - (rad * 0.86);
+          float dFinger = min(seg1, seg2);
+
+          // Rounded fingertip pad digs deeper into the elastic balloon when curled/clawing
+          float dTip = length(uv - tip);
+          float tipDig = exp(-pow(dTip / (rad * 1.95), 2.0)) * (0.36 + curl * 0.44);
+          // Subtle knuckle ridge at mid-joint when bent
+          float midKnuckle = exp(-pow(length(uv - mid) / (rad * 1.7), 2.0)) * (0.12 + curl * 0.18);
+
+          return vec3(dFinger, tipDig, midKnuckle);
+        }
+
+        // Returns vec2(membraneDisplacement, fingertipContactIntensity) for a realistic articulated human hand pressing from inside
+        // gesture: x = gripCurl (0..1), y = wavePhase, z = palmPress (0..1), w = thumbOppose (-1..1)
+        vec2 evalHandImpression(vec3 dir, vec3 center, vec3 handUp, vec3 meta, vec4 gesture) {
+          float pushAmt = meta.x;
+          if (pushAmt <= 0.002) return vec2(0.0);
+          vec3 c = normalize(center);
+          float cosA = dot(dir, c);
+          if (cosA < 0.72) return vec2(0.0);
+
+          float handedness = meta.y;
+          float spread = meta.z;
+
+          vec3 upV = normalize(handUp - c * dot(handUp, c));
+          vec3 rightV = normalize(cross(upV, c)) * handedness;
+
+          vec3 delta = dir - c;
+          vec2 uv = vec2(dot(delta, rightV), dot(delta, upV));
+
+          // Palm (anatomical heel, metacarpal arch, and thenar thumb muscle pad)
+          float dPalmCore = sdSeg2D(uv, vec2(0.0, -0.095), vec2(0.0, 0.048)) - (0.092 + uv.y * 0.17);
+          float dThumbPad = length(uv - vec2(-0.072, -0.062)) - 0.064;
+          float dPalm = sminHand(dPalmCore, dThumbPad, 0.044);
+
+          // Individual per-finger organic wave + curl + micro-sway so every finger moves like a real human hand!
+          float baseCurl = gesture.x;
+          float wPhase   = gesture.y;
+          float palmWt   = gesture.z;
+          float thumbOpp = gesture.w;
+
+          // Each finger has its own staggered human timing (index -> middle -> ring -> pinky wave)
+          float cIndex  = clamp(baseCurl + 0.24 * sin(wPhase + 0.00) + 0.08 * sin(wPhase * 2.3 + 1.1), 0.0, 1.0);
+          float cMiddle = clamp(baseCurl + 0.26 * sin(wPhase - 0.75) + 0.07 * sin(wPhase * 2.1 + 2.4), 0.0, 1.0);
+          float cRing   = clamp(baseCurl + 0.28 * sin(wPhase - 1.50) + 0.09 * sin(wPhase * 1.9 + 0.5), 0.0, 1.0);
+          float cPinky  = clamp(baseCurl + 0.32 * sin(wPhase - 2.30) + 0.10 * sin(wPhase * 2.5 + 3.2), 0.0, 1.0);
+          float cThumb  = clamp(baseCurl * 0.75 + 0.25 * (0.5 + 0.5 * sin(wPhase * 0.85 + 1.8)) + thumbOpp * 0.22, 0.0, 1.0);
+
+          float sIndex  = sin(wPhase * 0.9 + 0.4) * 0.45 - spread * 0.35;
+          float sMiddle = sin(wPhase * 0.8 + 1.7) * 0.25;
+          float sRing   = sin(wPhase * 0.95 + 2.6) * 0.35 + spread * 0.28;
+          float sPinky  = sin(wPhase * 1.1 + 3.8) * 0.50 + spread * 0.55;
+          float sThumb  = -spread * 0.45 + thumbOpp * 0.65;
+
+          // Independent lift/press weight per finger (creates realistic piano-like probing & searching!)
+          float wThumb  = 0.78 + 0.26 * sin(wPhase * 0.85 + 1.2);
+          float wIndex  = 0.76 + 0.30 * sin(wPhase + 0.2);
+          float wMiddle = 0.80 + 0.26 * sin(wPhase - 0.6);
+          float wRing   = 0.74 + 0.30 * sin(wPhase - 1.4);
+          float wPinky  = 0.70 + 0.32 * sin(wPhase - 2.2);
+
+          vec3 fThumb  = evalArticulatedFinger(uv, vec2(-0.088, -0.048), normalize(vec2(-0.78, 0.64)), 0.085, 0.075, 0.024, cThumb,  sThumb);
+          vec3 fIndex  = evalArticulatedFinger(uv, vec2(-0.074,  0.068), normalize(vec2(-0.18, 0.98)), 0.105, 0.088, 0.020, cIndex,  sIndex);
+          vec3 fMiddle = evalArticulatedFinger(uv, vec2(-0.015,  0.080), normalize(vec2(-0.01, 1.00)), 0.118, 0.098, 0.021, cMiddle, sMiddle);
+          vec3 fRing   = evalArticulatedFinger(uv, vec2( 0.044,  0.070), normalize(vec2( 0.13, 0.99)), 0.106, 0.088, 0.019, cRing,   sRing);
+          vec3 fPinky  = evalArticulatedFinger(uv, vec2( 0.092,  0.046), normalize(vec2( 0.28, 0.96)), 0.084, 0.070, 0.016, cPinky,  sPinky);
+
+          // Combine each finger's individual height contribution so one finger can press harder while another lifts!
+          float pThumb  = smoothstep(0.042, -0.014, fThumb.x)  * wThumb;
+          float pIndex  = smoothstep(0.040, -0.014, fIndex.x)  * wIndex;
+          float pMiddle = smoothstep(0.040, -0.014, fMiddle.x) * wMiddle;
+          float pRing   = smoothstep(0.040, -0.014, fRing.x)   * wRing;
+          float pPinky  = smoothstep(0.038, -0.013, fPinky.x)  * wPinky;
+
+          float fingerProtrusion = max(pThumb, max(pIndex, max(pMiddle, max(pRing, pPinky))));
+          float palmProtrusion   = smoothstep(0.055, -0.018, dPalm) * palmWt;
+          float handShape        = max(palmProtrusion, fingerProtrusion);
+
+          float tipDigTotal = max(
+            fThumb.y * wThumb,
+            max(
+              fIndex.y * wIndex,
+              max(fMiddle.y * wMiddle, max(fRing.y * wRing, fPinky.y * wPinky))
+            )
+          );
+          float knuckleTotal = max(
+            fThumb.z * wThumb,
+            max(fIndex.z * wIndex, max(fMiddle.z * wMiddle, max(fRing.z * wRing, fPinky.z * wPinky)))
+          );
+
+          // Broad elastic balloon tenting stretched seamlessly around the palm & fingers
+          float dAllFingers = min(fThumb.x, min(fIndex.x, min(fMiddle.x, min(fRing.x, fPinky.x))));
+          float dHand = sminHand(dPalm, dAllFingers, 0.030);
+          float tentDist = max(0.0, dHand);
+          float elasticTent = exp(-pow(tentDist / 0.21, 2.0)) * (0.48 + 0.14 * palmWt);
+
+          float totalPush = (elasticTent + handShape * 0.56 + tipDigTotal * 0.65 + knuckleTotal * 0.35) * pushAmt;
+          float contactMask = clamp((handShape * 0.78 + tipDigTotal * 1.15 + knuckleTotal * 0.45) * pushAmt, 0.0, 1.45);
+
+          return vec2(totalPush, contactMask);
+        }
+
+        // Anatomical human face pressing outward from inside the elastic membrane,
+        // with sunken eye sockets, sculpted nose, cheekbones, dropping jaw, and articulated "HELP ME" lips.
+        // Returns vec3(membraneDisplacement, contactShadowMask, cavityDarken)
+        vec3 evalFaceImpression(vec3 dir, vec3 center, vec3 faceUp, vec3 meta, vec4 mouth) {
+          float pushAmt = meta.x;
+          if (pushAmt <= 0.002) return vec3(0.0);
+          vec3 c = normalize(center);
+          float cosA = dot(dir, c);
+          if (cosA < 0.72) return vec3(0.0);
+
+          vec3 upV = normalize(faceUp - c * dot(faceUp, c));
+          vec3 rightV = normalize(cross(upV, c));
+
+          vec3 delta = dir - c;
+          vec2 uv = vec2(dot(delta, rightV), dot(delta, upV));
+
+          float mouthOpen  = mouth.x; // 0..1
+          float mouthWidth = mouth.y; // ~0.85..1.35
+          float jawDrop    = mouth.w; // 0..1
+
+          // 1. Cranial / oval face silhouette (stretches down slightly as jaw drops)
+          vec2 faceCenter = vec2(0.0, 0.01 - jawDrop * 0.015);
+          vec2 fScale = vec2(0.21, 0.285 + jawDrop * 0.025);
+          vec2 fNorm = (uv - faceCenter) / fScale;
+          // Taper lower jaw slightly for realistic human oval
+          fNorm.x *= (1.0 + max(0.0, -fNorm.y) * 0.24);
+          float dFace = length(fNorm) - 1.0;
+
+          float faceDome = smoothstep(0.28, -0.35, dFace) * 0.56;
+          float faceTent = exp(-pow(max(0.0, dFace) / 0.55, 2.0)) * 0.44;
+
+          // 2. Forehead & prominent brow ridge
+          float browL = exp(-pow(length((uv - vec2(-0.082, 0.125)) / vec2(0.068, 0.024)), 2.0));
+          float browR = exp(-pow(length((uv - vec2( 0.082, 0.125)) / vec2(0.068, 0.024)), 2.0));
+          float forehead = exp(-pow(length((uv - vec2(0.0, 0.195)) / vec2(0.14, 0.075)), 2.0)) * 0.28;
+          float browRidge = (browL + browR) * 0.22;
+
+          // 3. Sunken orbital eye sockets (concave depressions that make the face unmistakably human!)
+          float eyeL = exp(-pow(length((uv - vec2(-0.084, 0.068)) / vec2(0.048, 0.032)), 2.0));
+          float eyeR = exp(-pow(length((uv - vec2( 0.084, 0.068)) / vec2(0.048, 0.032)), 2.0));
+          float eyeHollows = (eyeL + eyeR) * 0.36;
+
+          // 4. Sculpted nose bridge, prominent nose tip & subtle nostrils
+          float dNoseBridge = sdSeg2D(uv, vec2(0.0, 0.085), vec2(0.0, -0.020)) - 0.016;
+          float noseBridge = smoothstep(0.032, -0.012, dNoseBridge) * 0.38;
+          float noseTip = exp(-pow(length((uv - vec2(0.0, -0.028)) / vec2(0.028, 0.024)), 2.0)) * 0.52;
+          float nostrilL = exp(-pow(length((uv - vec2(-0.030, -0.036)) / vec2(0.018, 0.014)), 2.0)) * 0.18;
+          float nostrilR = exp(-pow(length((uv - vec2( 0.030, -0.036)) / vec2(0.018, 0.014)), 2.0)) * 0.18;
+          float noseTotal = noseBridge + noseTip + nostrilL + nostrilR;
+
+          // 5. Cheekbones (zygomatic arches) pressing outward below the eye sockets
+          float cheekL = exp(-pow(length((uv - vec2(-0.108, -0.012)) / vec2(0.055, 0.048)), 2.0)) * 0.28;
+          float cheekR = exp(-pow(length((uv - vec2( 0.108, -0.012)) / vec2(0.055, 0.048)), 2.0)) * 0.28;
+
+          // 6. Articulated Mouth ("HELP ME" lip sync) — protruding upper & lower lips around a sunken open mouth cavity!
+          float mY = -0.112 - jawDrop * 0.022;
+          float mHalfW = 0.068 * mouthWidth;
+          float mHalfH = 0.008 + mouthOpen * 0.056;
+          vec2 mUV = uv - vec2(0.0, mY);
+
+          // Recessed open mouth interior cavity
+          float dMouthCavity = length(mUV / vec2(max(0.02, mHalfW * 0.88), max(0.006, mHalfH))) - 1.0;
+          float mouthHollow = smoothstep(0.28, -0.45, dMouthCavity) * (0.14 + mouthOpen * 0.52);
+
+          // Sculpted upper lip (with subtle Cupid's bow) & lower lip pressing outward against the balloon
+          float cupidDip = exp(-pow(mUV.x / 0.022, 2.0)) * 0.007;
+          vec2 uLipP = vec2(mUV.x, mUV.y - (mHalfH * 0.92 + 0.012 - cupidDip));
+          float upperLip = exp(-pow(length(uLipP / vec2(mHalfW * 1.05, 0.017)), 2.0)) * (0.28 + mouthOpen * 0.12);
+
+          vec2 lLipP = vec2(mUV.x, mUV.y + (mHalfH * 0.95 + 0.014));
+          float lowerLip = exp(-pow(length(lLipP / vec2(mHalfW * 0.96, 0.019)), 2.0)) * (0.26 + mouthOpen * 0.14);
+
+          // 7. Chin (drops naturally with jaw)
+          float chin = exp(-pow(length((uv - vec2(0.0, -0.205 - jawDrop * 0.042)) / vec2(0.058, 0.042)), 2.0)) * 0.30;
+
+          // Combine total facial relief
+          float relief = faceDome + forehead + browRidge + noseTotal + cheekL + cheekR + upperLip + lowerLip + chin - eyeHollows - mouthHollow;
+          float totalPush = max(0.0, faceTent + relief * 0.82) * pushAmt;
+
+          // Contact shadow mask (prominent features touching membrane) & dark cavity mask (sunken eyes + open mouth)
+          float featureContact = clamp((noseTotal * 0.95 + browRidge * 0.8 + upperLip + lowerLip + cheekL + cheekR + chin * 0.8) * pushAmt, 0.0, 1.3);
+          float cavityShadow = clamp((eyeHollows * 1.25 + mouthHollow * 1.65) * pushAmt, 0.0, 1.0);
+
+          return vec3(totalPush, featureContact, cavityShadow);
+        }
+      `;
+
+      const ORB_VERTEX_SHADER = `
+        uniform float uTime;
+        uniform float uRealTime;
+        uniform float uFreq;
+        uniform float uAmp;
+        uniform float uDetail;
+        uniform float uBreath;
+        uniform float uBubble;
+        uniform float uHasTears;
+        // Two invisible human hands pressing outward from inside the orb
+        uniform vec3 uHandPos[2];
+        uniform vec3 uHandUp[2];
+        uniform vec3 uHandMeta[2]; // x = pushAmount, y = handedness (+1/-1), z = fingerSpread
+        uniform vec4 uHandGesture[2]; // x = gripCurl, y = wavePhase, z = palmPress, w = thumbOppose
+        // Invisible human face pressing outward from inside, mouthing "HELP ME"
+        uniform vec3 uFacePos;
+        uniform vec3 uFaceUp;
+        uniform vec3 uFaceMeta;  // x = pushAmount
+        uniform vec4 uFaceMouth; // x = mouthOpen, y = mouthWidth, z = lipRound, w = jawDrop
+        uniform vec3 uRippleCenters[4];
+        uniform float uRippleTimes[4];
+        uniform float uRippleStrengths[4];
+
+        // Up to 40 simultaneous active physical tear wounds (20 full piercing arrows)
+        uniform vec3 uTearCenters[24];
+        uniform vec4 uTearParams[24]; // x = time, y = power, z = type (-1 entry / +1 exit)
+
+        varying vec3 vNormal;
+        varying vec3 vWorldPos;
+        varying vec3 vLocalPos;
+        varying float vDisplacement;
+        varying float vRippleGlow;
+        varying float vHandPush;
+
+        ${SIMPLEX_NOISE_GLSL}
+        ${HAND_SDF_GLSL}
+
+        float getDisplacement(vec3 p, bool withTears, out float rippleEnergy) {
+          float t = uTime * 0.34;
+          vec3 q = p * uFreq;
+          float n1 = snoise(q + vec3(t, t * 0.72, -t * 0.54));
+          float n2 = snoise(q * 2.15 + vec3(-t * 0.8, n1 * 0.65, t * 0.9)) * uDetail;
+          float baseDisp = (n1 + n2 * 0.48) * uAmp;
+
+          // Subtle harmonic breathing expansion
+          float breathDisp = uBreath * 0.14;
+
+          // Interactive touch & impact ripples
+          float rTotal = 0.0;
+          rippleEnergy = 0.0;
+          for (int i = 0; i < 4; i++) {
+            float age = uTime - uRippleTimes[i];
+            if (age > 0.0 && age < 3.4 && uRippleStrengths[i] > 0.001) {
+              float d = distance(normalize(p), normalize(uRippleCenters[i]));
+              float wave = sin((d * 13.0) - (age * 6.2));
+              float envelope = exp(-age * 1.45) * exp(-abs(d - age * 0.72) * 3.8);
+              float contrib = wave * envelope * uRippleStrengths[i];
+              rTotal += contrib * 0.16;
+              rippleEnergy += abs(contrib);
+            }
+          }
+
+          // Elastic membrane stretching, tenting & curling torn lips around arrow wounds
+          float tearDisp = 0.0;
+          if (withTears && uHasTears > 0.5) {
+          for (int i = 0; i < 24; i++) {
+            float tPower = uTearParams[i].y;
+            if (tPower > 0.001) {
+              float age = uRealTime - uTearParams[i].x;
+              if (age > 0.0 && age < 26.0) {
+                vec3 c = uTearCenters[i];
+                float d = distance(p, c);
+                if (d < 0.46) {
+                  float heal = 1.0 - smoothstep(20.0, 25.5, age);
+                  float openFactor = smoothstep(0.0, 0.07, age) * heal;
+                  float holeR = (0.072 + 0.055 * tPower) * openFactor;
+
+                  float jag = snoise(p * 14.0 + c * 4.5);
+                  float rimRing = exp(-pow((d - holeR * 1.15) / 0.11, 2.0));
+                  float tentPull = exp(-d * 5.2) * exp(-age * 2.8);
+
+                  float dirSign = uTearParams[i].z;
+                  float petalCurl = dirSign * rimRing * (0.14 + 0.08 * jag) * openFactor * tPower;
+                  float elasticTent = dirSign * tentPull * 0.24 * tPower;
+                  float shock = sin(d * 28.0 - age * 30.0) * exp(-age * 4.8) * exp(-d * 4.0) * 0.045 * tPower;
+
+                  tearDisp += petalCurl + elasticTent + shock;
+                  rippleEnergy += rimRing * openFactor * 0.4;
+                }
+              }
+            }
+          }
+          }
+
+          // Rising simmering surface blisters when Bubbling is active
+          float bubbleDisp = 0.0;
+          if (uBubble > 0.005) {
+            float b1 = snoise(vec3(p.x * 4.6, p.y * 4.6 - uRealTime * 2.2, p.z * 4.6));
+            float b2 = snoise(vec3(p.x * 7.8 + 3.1, p.y * 7.8 - uRealTime * 3.1, p.z * 7.8));
+            float blister = (pow(max(0.0, b1), 3.0) * 0.14 + pow(max(0.0, b2), 3.2) * 0.075) * uBubble;
+            bubbleDisp = blister;
+            rippleEnergy += blister * 2.4;
+          }
+
+          // Human hands & face pressing outward from inside — smooth union so membrane drapes naturally without stacking
+          float h0 = evalHandImpression(p, uHandPos[0], uHandUp[0], uHandMeta[0], uHandGesture[0]).x * 0.40;
+          float h1 = evalHandImpression(p, uHandPos[1], uHandUp[1], uHandMeta[1], uHandGesture[1]).x * 0.40;
+          float f0 = evalFaceImpression(p, uFacePos, uFaceUp, uFaceMeta, uFaceMouth).x * 0.42;
+          float bodyDisp = max(f0, max(h0, h1)) + min(f0, max(h0, h1)) * 0.15;
+
+          return baseDisp + breathDisp + rTotal + tearDisp + bubbleDisp + bodyDisp;
+        }
+
+        void main() {
+          vec3 dir = normalize(position);
+          float rippleE = 0.0;
+          float disp = getDisplacement(dir, true, rippleE);
+          vec3 displacedPos = position + normal * disp;
+
+          // Finite-difference normal estimation for smooth organic specular shading
+          vec3 up = abs(dir.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+          vec3 tangent = normalize(cross(up, dir));
+          vec3 bitangent = normalize(cross(dir, tangent));
+          float eps = 0.022;
+          float dummy = 0.0;
+
+          vec3 pT = normalize(dir + tangent * eps);
+          vec3 pB = normalize(dir + bitangent * eps);
+          vec3 posT = pT * (1.35 + getDisplacement(pT, false, dummy));
+          vec3 posB = pB * (1.35 + getDisplacement(pB, false, dummy));
+          vec3 posC = dir * (1.35 + disp);
+
+          vec3 estNormal = normalize(cross(posT - posC, posB - posC));
+          if (dot(estNormal, dir) < 0.0) {
+            estNormal = -estNormal;
+          }
+
+          vNormal = normalize(normalMatrix * estNormal);
+          vec4 worldPosition = modelMatrix * vec4(displacedPos, 1.0);
+          vWorldPos = worldPosition.xyz;
+          vLocalPos = dir;
+          vDisplacement = disp;
+          vRippleGlow = clamp(rippleE * 2.2, 0.0, 1.0);
+          vHandPush = 0.0;
+
+          gl_Position = projectionMatrix * viewMatrix * worldPosition;
+        }
+      `;
+
+      const ORB_FRAGMENT_SHADER = `
+        uniform float uTime;
+        uniform float uRealTime;
+        uniform float uIrid;
+        uniform float uGlow;
+        uniform vec3 uColor1;
+        uniform vec3 uColor2;
+        uniform vec3 uColor3;
+        uniform vec3 uRimColor;
+
+        uniform vec3 uTearCenters[24];
+        uniform vec4 uTearParams[24];
+        uniform float uHasTears;
+        uniform vec3 uHandPos[2];
+        uniform vec3 uHandUp[2];
+        uniform vec3 uHandMeta[2];
+        uniform vec4 uHandGesture[2];
+        uniform vec3 uFacePos;
+        uniform vec3 uFaceUp;
+        uniform vec3 uFaceMeta;
+        uniform vec4 uFaceMouth;
+
+        varying vec3 vNormal;
+        varying vec3 vWorldPos;
+        varying vec3 vLocalPos;
+        varying float vDisplacement;
+        varying float vRippleGlow;
+        varying float vHandPush;
+
+        ${SIMPLEX_NOISE_GLSL}
+        ${HAND_SDF_GLSL}
+
+        void main() {
+          vec3 dir = normalize(vLocalPos);
+
+          // Evaluate physical tear apertures & glowing torn edges
+          float tearEdgeGlow = 0.0;
+          float tearDarken = 0.0;
+
+          if (uHasTears > 0.5) {
+          for (int i = 0; i < 24; i++) {
+            float tPower = uTearParams[i].y;
+            if (tPower > 0.001) {
+              float age = uRealTime - uTearParams[i].x;
+              if (age > 0.0 && age < 26.0) {
+                vec3 c = uTearCenters[i];
+                float d = distance(dir, c);
+                if (d < 0.42) {
+                  float heal = 1.0 - smoothstep(20.0, 25.5, age);
+                  float openFactor = smoothstep(0.0, 0.07, age) * heal;
+                  float baseHoleR = (0.068 + 0.052 * tPower) * openFactor;
+
+                  // Multi-octave ragged tear silhouette
+                  float nCoarse = snoise(dir * 12.0 + c * 3.1);
+                  float nFine = snoise(dir * 30.0 - c * 7.4);
+                  float jaggedEdge = baseHoleR * (1.0 + nCoarse * 0.44 + nFine * 0.18);
+
+                  if (d < jaggedEdge && openFactor > 0.03) {
+                    discard;
+                  }
+
+                  float distFromEdge = d - jaggedEdge;
+                  if (distFromEdge > 0.0 && distFromEdge < 0.16) {
+                    float edgeBand = 1.0 - smoothstep(0.0, 0.042, distFromEdge);
+                    float stretchBand = 1.0 - smoothstep(0.0, 0.14, distFromEdge);
+                    tearEdgeGlow += edgeBand * (1.35 + 0.5 * nFine) * openFactor;
+                    tearDarken += stretchBand * 0.26 * openFactor;
+                  }
+                }
+              }
+            }
+          }
+          }
+
+          vec3 N = normalize(vNormal);
+          // Flip normal for interior cavity walls seen through the torn holes
+          bool isInterior = !gl_FrontFacing;
+          if (isInterior) {
+            N = -N;
+          }
+
+          vec3 V = normalize(cameraPosition - vWorldPos);
+
+          vec3 L1 = normalize(vec3(2.8, 3.2, 3.6));
+          vec3 L2 = normalize(vec3(-3.4, -1.8, 2.0));
+          vec3 L3 = normalize(vec3(0.4, -3.2, -2.5));
+
+          float diff2 = max(dot(N, L2), 0.0);
+          float wrap1 = max((dot(N, L1) + 0.55) / 1.55, 0.0);
+          float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.65);
+
+          float swirl = sin(vLocalPos.x * 2.4 + uTime * 0.25) * cos(vLocalPos.y * 2.1 - uTime * 0.2);
+          float blendA = smoothstep(-0.18, 0.22, vDisplacement * 1.35 + swirl * 0.18);
+          float blendB = smoothstep(0.22, 0.88, wrap1 * 0.55 + fresnel * 0.65);
+
+          vec3 baseCol = mix(uColor1, uColor2, blendA);
+          baseCol = mix(baseCol, uColor3, blendB * 0.52);
+
+          if (isInterior) {
+            // Deep, velvety, softly luminescent inner cavity of the orb
+            vec3 innerCol = mix(uColor1 * 0.45, uColor3 * 0.75, fresnel * 0.75 + 0.15);
+            innerCol += uRimColor * pow(fresnel, 2.2) * 0.32;
+            innerCol += uRimColor * tearEdgeGlow * 0.95;
+            gl_FragColor = vec4(innerCol, 1.0);
+            return;
+          }
+
+          // Subtle pearl iridescence along grazing angles
+          float iridShift = sin((fresnel * 5.2) + vDisplacement * 4.0 + uTime * 0.4) * 0.5 + 0.5;
+          vec3 iridTint = mix(uColor3, uRimColor, iridShift);
+          baseCol += iridTint * fresnel * 0.55 * uIrid * uGlow;
+
+          vec3 lit = baseCol * (0.48 + 0.58 * wrap1 + 0.22 * diff2);
+
+          vec3 H1 = normalize(L1 + V);
+          float spec1 = pow(max(dot(N, H1), 0.0), 42.0);
+          vec3 H2 = normalize(L2 + V);
+          float spec2 = pow(max(dot(N, H2), 0.0), 22.0);
+
+          lit += uRimColor * spec1 * 0.42;
+          lit += uColor3 * spec2 * 0.16;
+
+          float backLight = max(dot(N, L3), 0.0);
+          lit += uColor2 * backLight * 0.18;
+
+          // Ripple luminous highlight
+          lit += uRimColor * vRippleGlow * 0.48;
+
+          // Stretched membrane stress darkening + luminous torn plasma/silk edge
+          lit *= (1.0 - tearDarken * 0.45);
+          lit += mix(uColor3, uRimColor, 0.75) * tearEdgeGlow * 1.15;
+
+          // Per-pixel stretched membrane translucency & shadowed silhouette (strictly non-stacking union)
+          vec2 hRes0 = evalHandImpression(dir, uHandPos[0], uHandUp[0], uHandMeta[0], uHandGesture[0]);
+          vec2 hRes1 = evalHandImpression(dir, uHandPos[1], uHandUp[1], uHandMeta[1], uHandGesture[1]);
+          float pxHandTent = max(hRes0.x, hRes1.x);
+          float pxHandContact = max(hRes0.y, hRes1.y);
+
+          // Evaluate per-pixel human face impression (eye hollows, nose, lips & open mouth cavity)
+          vec3 pxFace = evalFaceImpression(dir, uFacePos, uFaceUp, uFaceMeta, uFaceMouth);
+          float totalTent = clamp(max(pxHandTent, pxFace.x * 0.95), 0.0, 1.35);
+          float totalContact = clamp(max(pxHandContact, pxFace.y * 0.88), 0.0, 1.30);
+
+          // Stretched balloon skin glows softly where pulled taut around the face & hands,
+          // while direct contact zones cast subsurface shadow and eye/mouth hollows sink darkly!
+          float tautHalo = clamp(totalTent * 1.15 - totalContact * 0.55, 0.0, 1.0);
+          lit += mix(uColor3, uRimColor, 0.65) * tautHalo * 0.36;
+          lit *= (1.0 - totalContact * 0.26);
+          lit *= (1.0 - pxFace.z * 0.62); // Deep shadowed eye sockets & open mouth saying "HELP ME"
+          // Glossy stretched-membrane sheen across pressed fingertips, nose tip & lips
+          lit += uRimColor * pow(totalContact, 1.8) * spec1 * 0.55;
+
+          // Gentle rim halo on the surface edge
+          lit += uRimColor * pow(fresnel, 3.6) * 0.42 * uGlow;
+
+          gl_FragColor = vec4(lit, 1.0);
+        }
+      `;
+
+      // Outer atmospheric halo shader
+      const HALO_VERTEX_SHADER = `
+        varying vec3 vNormal;
+        varying vec3 vWorldPos;
+        void main() {
+          vNormal = normalize(normalMatrix * normal);
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `;
+
+      const HALO_FRAGMENT_SHADER = `
+        uniform vec3 uRimColor;
+        uniform float uGlow;
+        uniform float uBreath;
+        varying vec3 vNormal;
+        varying vec3 vWorldPos;
+        void main() {
+          vec3 N = normalize(vNormal);
+          vec3 V = normalize(cameraPosition - vWorldPos);
+          float radial = max(-dot(N, V), 0.0);
+          float intensity = pow(radial, 3.6);
+          float alpha = clamp(intensity * (0.34 + uBreath * 0.12) * uGlow, 0.0, 0.45);
+          gl_FragColor = vec4(uRimColor, alpha);
+        }
+      `;
+
+      // ============================================================
+      // 5. Build Orb, Aura Halo, and Floating Stardust Particles
+      // ============================================================
+      const orbGroup = new THREE.Group();
+      scene.add(orbGroup);
+
+      const initialPalette = PALETTES[5];
+      const initialMode = MODES.silk;
+
+      const orbUniforms = {
+        uTime: { value: 0 },
+        uRealTime: { value: 0 },
+        uFreq: { value: initialMode.freq },
+        uAmp: { value: initialMode.amp },
+        uDetail: { value: initialMode.detail },
+        uIrid: { value: initialMode.irid },
+        uGlow: { value: state.glowIntensity },
+        uBreath: { value: 0 },
+        uBubble: { value: 0 },
+        uHasTears: { value: 0 },
+        uHandPos: {
+          value: [
+            new THREE.Vector3(-0.25, 0.05, 0.96).normalize(),
+            new THREE.Vector3(0.32, 0.12, 0.94).normalize()
+          ]
+        },
+        uHandUp: {
+          value: [
+            new THREE.Vector3(0.15, 0.98, 0.0).normalize(),
+            new THREE.Vector3(-0.18, 0.98, 0.0).normalize()
+          ]
+        },
+        uHandMeta: {
+          value: [
+            new THREE.Vector3(0, -1.0, 0.2),
+            new THREE.Vector3(0, 1.0, 0.2)
+          ]
+        },
+        uHandGesture: {
+          value: [
+            new THREE.Vector4(0.15, 0.0, 0.85, 0.0),
+            new THREE.Vector4(0.15, 2.2, 0.85, 0.0)
+          ]
+        },
+        uFacePos: { value: new THREE.Vector3(0.0, 0.04, 1.0).normalize() },
+        uFaceUp: { value: new THREE.Vector3(0.0, 1.0, 0.0) },
+        uFaceMeta: { value: new THREE.Vector3(0.0, 0.0, 0.0) },
+        uFaceMouth: { value: new THREE.Vector4(0.0, 1.0, 0.0, 0.0) },
+        uColor1: { value: initialPalette.c1.clone() },
+        uColor2: { value: initialPalette.c2.clone() },
+        uColor3: { value: initialPalette.c3.clone() },
+        uRimColor: { value: initialPalette.rim.clone() },
+        uRippleCenters: {
+          value: [
+            new THREE.Vector3(0, 0, 1),
+            new THREE.Vector3(0, 0, 1),
+            new THREE.Vector3(0, 0, 1),
+            new THREE.Vector3(0, 0, 1)
+          ]
+        },
+        uRippleTimes: { value: [-10, -10, -10, -10] },
+        uRippleStrengths: { value: [0, 0, 0, 0] },
+        uTearCenters: {
+          value: Array.from({ length: 24 }, () => new THREE.Vector3(0, 0, 1))
+        },
+        uTearParams: {
+          value: Array.from({ length: 24 }, () => new THREE.Vector4(-50, 0, -1, 0))
+        }
+      };
+
+      const ORB_RADIUS = 1.35;
+      const orbGeometry = new THREE.IcosahedronGeometry(ORB_RADIUS, 36);
+      const orbMaterial = new THREE.ShaderMaterial({
+        vertexShader: ORB_VERTEX_SHADER,
+        fragmentShader: ORB_FRAGMENT_SHADER,
+        uniforms: orbUniforms,
+        side: THREE.DoubleSide
+      });
+      const orbMesh = new THREE.Mesh(orbGeometry, orbMaterial);
+      orbGroup.add(orbMesh);
+
+      // Soft glowing aura shell
+      const haloUniforms = {
+        uRimColor: { value: initialPalette.rim.clone() },
+        uGlow: { value: state.glowIntensity },
+        uBreath: { value: 0 }
+      };
+      const haloGeometry = new THREE.SphereGeometry(2.35, 48, 48);
+      const haloMaterial = new THREE.ShaderMaterial({
+        vertexShader: HALO_VERTEX_SHADER,
+        fragmentShader: HALO_FRAGMENT_SHADER,
+        uniforms: haloUniforms,
+        blending: THREE.AdditiveBlending,
+        side: THREE.BackSide,
+        transparent: true,
+        depthWrite: false
+      });
+      const haloMesh = new THREE.Mesh(haloGeometry, haloMaterial);
+      orbGroup.add(haloMesh);
+
+      // Floating luminous stardust particles
+      const PARTICLE_COUNT = 160;
+      const pPositions = new Float32Array(PARTICLE_COUNT * 3);
+      const pScales = new Float32Array(PARTICLE_COUNT);
+      const pPhases = new Float32Array(PARTICLE_COUNT);
+
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const radius = 2.15 + Math.random() * 3.8;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        pPositions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+        pPositions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+        pPositions[i * 3 + 2] = radius * Math.cos(phi);
+        pScales[i] = 0.6 + Math.random() * 2.2;
+        pPhases[i] = Math.random() * Math.PI * 2;
+      }
+
+      const particleGeo = new THREE.BufferGeometry();
+      particleGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+      particleGeo.setAttribute('aScale', new THREE.BufferAttribute(pScales, 1));
+      particleGeo.setAttribute('aPhase', new THREE.BufferAttribute(pPhases, 1));
+
+      const particleUniforms = {
+        uTime: { value: 0 },
+        uColor: { value: initialPalette.particle.clone() },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 1.5) }
+      };
+
+      const particleMat = new THREE.ShaderMaterial({
+        uniforms: particleUniforms,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexShader: `
+          uniform float uTime;
+          uniform float uPixelRatio;
+          attribute float aScale;
+          attribute float aPhase;
+          varying float vAlpha;
+          void main() {
+            vec3 pos = position;
+            pos.y += sin(uTime * 0.25 + aPhase) * 0.18;
+            pos.x += cos(uTime * 0.18 + aPhase * 1.3) * 0.14;
+            vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+            gl_PointSize = aScale * uPixelRatio * (18.0 / -mvPosition.z);
+            gl_Position = projectionMatrix * mvPosition;
+            vAlpha = 0.28 + 0.45 * (0.5 + 0.5 * sin(uTime * 0.8 + aPhase));
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          varying float vAlpha;
+          void main() {
+            float d = length(gl_PointCoord - vec2(0.5));
+            if (d > 0.5) discard;
+            float soft = smoothstep(0.5, 0.05, d);
+            gl_FragColor = vec4(uColor, soft * vAlpha);
+          }
+        `
+      });
+
+      const particles = new THREE.Points(particleGeo, particleMat);
+      scene.add(particles);
+
+      // ============================================================
+      // 5B. 3D Crystal Glass Cup & Luminous Liquid Pouring System
+      // ============================================================
+      const glassGroup = new THREE.Group();
+      glassGroup.position.set(2.8, 3.6, 0.35);
+      glassGroup.visible = false;
+      scene.add(glassGroup);
+
+      // Glass outer wall (slightly tapered tumbler)
+      const glassWallMat = new THREE.MeshStandardMaterial({
+        color: 0xdff4ff,
+        roughness: 0.08,
+        metalness: 0.15,
+        transparent: true,
+        opacity: 0.26,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const glassWall = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.36, 0.28, 0.86, 32, 1, true),
+        glassWallMat
+      );
+      glassGroup.add(glassWall);
+
+      // Thick glass bottom base
+      const glassBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.27, 0.09, 32),
+        new THREE.MeshStandardMaterial({
+          color: 0xe6f6ff,
+          roughness: 0.1,
+          metalness: 0.2,
+          transparent: true,
+          opacity: 0.42
+        })
+      );
+      glassBase.position.y = -0.39;
+      glassGroup.add(glassBase);
+
+      // Polished glass rim lip
+      const glassRim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.36, 0.014, 12, 36),
+        new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          emissive: 0xa6f6ff,
+          emissiveIntensity: 0.25,
+          roughness: 0.1,
+          metalness: 0.3,
+          transparent: true,
+          opacity: 0.65
+        })
+      );
+      glassRim.rotation.x = Math.PI / 2;
+      glassRim.position.y = 0.43;
+      glassGroup.add(glassRim);
+
+      // Glowing liquid inside the glass
+      const glassLiquidMat = new THREE.MeshStandardMaterial({
+        color: initialPalette.c2.clone(),
+        emissive: initialPalette.c3.clone(),
+        emissiveIntensity: 0.55,
+        roughness: 0.18,
+        metalness: 0.1,
+        transparent: true,
+        opacity: 0.86
+      });
+      const glassLiquid = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32, 0.255, 0.60, 28),
+        glassLiquidMat
+      );
+      glassLiquid.position.y = -0.05;
+      glassGroup.add(glassLiquid);
+
+      // Pouring spout reference point on the left lip of the glass
+      const glassSpoutLocal = new THREE.Vector3(-0.35, 0.42, 0);
+
+      // Dynamic pouring liquid stream particles & splash beads
+      const pourDrops = [];
+      const pourDropGeo = new THREE.SphereGeometry(0.052, 10, 10);
+      let glassPresence = 0; // 0 = hidden off-screen, 1 = tilted and pouring
+      let pourSpawnAccum = 0;
+      let pourRippleAccum = 0;
+
+      // 3D Simmering / Fokurdama Bubbles rising from the orb surface
+      const simmerBubbles = [];
+      const simmerBubbleGeo = new THREE.SphereGeometry(0.068, 14, 14);
+      let bubbleSpawnAccum = 0;
+      let bubbleSoundAccum = 0;
+
+      // ============================================================
+      // 6. Realistic 3D Arrow System, Piercing Physics & Torn Shreds
+      // ============================================================
+      const arrows = [];
+      const shreds = [];
+      let tearSlot = 0;
+
+      // Spring-damped orb recoil physics (linear offset & velocity)
+      const orbRecoilPos = new THREE.Vector3();
+      const orbRecoilVel = new THREE.Vector3();
+
+      // Shared arrow materials & geometries
+      const shaftMat = new THREE.MeshStandardMaterial({
+        color: 0xd8c3a5,
+        roughness: 0.48,
+        metalness: 0.12
+      });
+      const tipMat = new THREE.MeshStandardMaterial({
+        color: 0xe6f0ff,
+        roughness: 0.18,
+        metalness: 0.92
+      });
+      const fletchMat = new THREE.MeshStandardMaterial({
+        color: 0xf0f6ff,
+        emissive: 0x3b82b8,
+        emissiveIntensity: 0.35,
+        roughness: 0.5,
+        side: THREE.DoubleSide
+      });
+
+      function createArrowMesh() {
+        // Ultra-sleek miniature arrow aligned along +Z (tip at +0.18, nock at -0.17)
+        const group = new THREE.Group();
+
+        // Fine slender shaft
+        const shaftGeo = new THREE.CylinderGeometry(0.0038, 0.0044, 0.32, 8);
+        shaftGeo.rotateX(Math.PI / 2);
+        const shaft = new THREE.Mesh(shaftGeo, shaftMat);
+        shaft.position.z = -0.01;
+        group.add(shaft);
+
+        // Sharp miniature broadhead arrowhead
+        const tipGeo = new THREE.ConeGeometry(0.013, 0.062, 4);
+        tipGeo.rotateX(Math.PI / 2);
+        const tip = new THREE.Mesh(tipGeo, tipMat);
+        tip.position.z = 0.175;
+        group.add(tip);
+
+        // Tiny collar ring
+        const collarGeo = new THREE.CylinderGeometry(0.0056, 0.005, 0.015, 8);
+        collarGeo.rotateX(Math.PI / 2);
+        const collar = new THREE.Mesh(collarGeo, tipMat);
+        collar.position.z = 0.14;
+        group.add(collar);
+
+        // 3 Delicate Fletching Feathers
+        const vaneShape = new THREE.Shape();
+        vaneShape.moveTo(0, 0);
+        vaneShape.lineTo(0.058, 0.005);
+        vaneShape.lineTo(0.044, 0.024);
+        vaneShape.lineTo(0.0, 0.016);
+        vaneShape.closePath();
+        const vaneGeo = new THREE.ShapeGeometry(vaneShape);
+        vaneGeo.rotateY(Math.PI / 2);
+
+        for (let i = 0; i < 3; i++) {
+          const vanePivot = new THREE.Group();
+          vanePivot.rotation.z = (i * Math.PI * 2) / 3;
+          const vane = new THREE.Mesh(vaneGeo, fletchMat);
+          vane.position.set(0, 0.0035, -0.115);
+          vanePivot.add(vane);
+          group.add(vanePivot);
+        }
+
+        // Crisp thin luminous slipstream trail behind arrow
+        const trailGeo = new THREE.CylinderGeometry(0.001, 0.006, 0.42, 6, 1, true);
+        trailGeo.rotateX(Math.PI / 2);
+        const trailMat = new THREE.MeshBasicMaterial({
+          color: orbUniforms.uRimColor.value.clone(),
+          transparent: true,
+          opacity: 0.34,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const trail = new THREE.Mesh(trailGeo, trailMat);
+        trail.position.z = -0.34;
+        group.add(trail);
+
+        return { group, trailMat };
+      }
+
+      // Reusable ragged organic geometries for torn membrane chunks & ribbons
+      const shredGeo = new THREE.BufferGeometry();
+      shredGeo.setAttribute(
+        'position',
+        new THREE.BufferAttribute(
+          new Float32Array([
+            0.0, 0.085, 0.0,
+            -0.075, -0.055, 0.02,
+            0.08, -0.04, -0.02
+          ]),
+          3
+        )
+      );
+      shredGeo.computeVertexNormals();
+
+      const shredStripGeo = new THREE.BufferGeometry();
+      shredStripGeo.setAttribute(
+        'position',
+        new THREE.BufferAttribute(
+          new Float32Array([
+            -0.03, 0.11, 0.0,
+            -0.05, -0.09, 0.015,
+            0.045, -0.06, -0.015,
+            -0.03, 0.11, 0.0,
+            0.045, -0.06, -0.015,
+            0.035, 0.08, 0.01
+          ]),
+          3
+        )
+      );
+      shredStripGeo.computeVertexNormals();
+
+      const dropletGeo = new THREE.SphereGeometry(0.032, 8, 8);
+
+      function spawnTearShreds(worldPos, dirVec, isExit, power) {
+        const count = isExit ? 40 : 30;
+        const c1 = orbUniforms.uColor2.value;
+        const c2 = orbUniforms.uColor3.value;
+        const rimColor = orbUniforms.uRimColor.value;
+
+        // Build orthonormal basis perpendicular to the arrow axis so pieces blast strongly SIDEWAYS
+        const upRef = Math.abs(dirVec.y) < 0.92 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+        const sideRight = new THREE.Vector3().crossVectors(dirVec, upRef).normalize();
+        const sideUp = new THREE.Vector3().crossVectors(sideRight, dirVec).normalize();
+
+        for (let i = 0; i < count; i++) {
+          const kind = i % 3; // 0: ragged triangle chunk, 1: elongated torn ribbon, 2: glowing droplet
+          const geom = kind === 0 ? shredGeo : (kind === 1 ? shredStripGeo : dropletGeo);
+
+          const baseMix = c1.clone().lerp(c2, Math.random());
+          const mat = new THREE.MeshStandardMaterial({
+            color: baseMix.lerp(rimColor, Math.random() * 0.48),
+            emissive: rimColor.clone(),
+            emissiveIntensity: isExit ? 0.62 : 0.42,
+            roughness: 0.28,
+            metalness: 0.18,
+            transparent: true,
+            opacity: 0.95,
+            side: THREE.DoubleSide
+          });
+
+          const mesh = new THREE.Mesh(geom, mat);
+
+          // Spawn slightly offset around the tear rim
+          const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
+          const radialDir = new THREE.Vector3()
+            .addScaledVector(sideRight, Math.cos(angle))
+            .addScaledVector(sideUp, Math.sin(angle))
+            .normalize();
+
+          mesh.position.copy(worldPos).addScaledVector(radialDir, 0.05 + Math.random() * 0.08);
+
+          const scale = (kind === 2 ? 0.65 : 0.85) + Math.random() * 1.35;
+          mesh.scale.set(
+            scale * (0.75 + Math.random() * 0.7),
+            scale * (0.75 + Math.random() * 0.7),
+            scale
+          );
+
+          // Strong lateral/radial ejection to the sides + subtle axial kick
+          const lateralSpeed = ((isExit ? 3.8 : 3.2) + Math.random() * 3.8) * (0.7 + power * 0.55);
+          const axialSpeed = (isExit ? (1.2 + Math.random() * 2.2) : (-0.9 + Math.random() * 1.1)) * power;
+
+          const vel = new THREE.Vector3()
+            .addScaledVector(radialDir, lateralSpeed)
+            .addScaledVector(dirVec, axialSpeed);
+
+          scene.add(mesh);
+          shreds.push({
+            mesh,
+            vel,
+            rotVel: new THREE.Vector3(
+              (Math.random() - 0.5) * 18,
+              (Math.random() - 0.5) * 18,
+              (Math.random() - 0.5) * 18
+            ),
+            age: 0,
+            maxAge: 1.55 + Math.random() * 1.15
+          });
+        }
+      }
+
+      function registerTear(worldPoint, isExit, power) {
+        const localDir = orbMesh.worldToLocal(worldPoint.clone()).normalize();
+        const nowT = orbUniforms.uRealTime.value;
+
+        // Find an inactive or already-healed slot first so active tears are never prematurely erased
+        let chosenSlot = -1;
+        for (let i = 0; i < 24; i++) {
+          const idx = (tearSlot + i) % 24;
+          const p = orbUniforms.uTearParams.value[idx];
+          if (p.y <= 0.001 || (nowT - p.x) > 26.0) {
+            chosenSlot = idx;
+            break;
+          }
+        }
+        if (chosenSlot === -1) {
+          chosenSlot = tearSlot;
+        }
+        tearSlot = (chosenSlot + 1) % 24;
+
+        orbUniforms.uTearCenters.value[chosenSlot].copy(localDir);
+        orbUniforms.uTearParams.value[chosenSlot].set(nowT, power, isExit ? 1.0 : -1.0, 0);
+        orbUniforms.uHasTears.value = 1.0;
+
+        // Also trigger a crisp ripple at the wound
+        orbUniforms.uRippleCenters.value[rippleIndex].copy(localDir);
+        orbUniforms.uRippleTimes.value[rippleIndex] = orbUniforms.uTime.value;
+        orbUniforms.uRippleStrengths.value[rippleIndex] = 1.1 * power;
+        rippleIndex = (rippleIndex + 1) % 4;
+      }
+
+      function shootArrowAtNDC(ndcX, ndcY, power = 0.85) {
+        raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), camera);
+
+        // Determine 3D target point: hit on orb if aimed at it, else plane z=0
+        const hits = raycaster.intersectObject(orbMesh);
+        let targetPoint;
+        if (hits.length > 0) {
+          targetPoint = hits[0].point.clone();
+        } else {
+          const planeZ = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+          targetPoint = new THREE.Vector3();
+          raycaster.ray.intersectPlane(planeZ, targetPoint);
+        }
+
+        // Spawn from an artistic foreground vantage offset slightly below/side of camera
+        // so you see the full 3D arrow shaft flying dramatically into and through the orb
+        const sideOffset = (ndcX >= 0 ? 0.55 : -0.55) + (Math.random() - 0.5) * 0.25;
+        const spawnPos = camera.position.clone().add(new THREE.Vector3(sideOffset, -0.42, -0.35));
+
+        const dir = targetPoint.clone().sub(spawnPos).normalize();
+        const speed = 11.5 + power * 10.5;
+        const vel = dir.clone().multiplyScalar(speed);
+
+        const { group, trailMat } = createArrowMesh();
+        group.position.copy(spawnPos);
+        group.lookAt(spawnPos.clone().add(dir));
+        scene.add(group);
+
+        arrows.push({
+          mesh: group,
+          trailMat,
+          pos: spawnPos,
+          vel,
+          power,
+          insideOrb: false,
+          hasEntered: false,
+          hasExited: false,
+          age: 0,
+          maxAge: 4.0
+        });
+
+        soundEngine.playBowRelease(power);
+      }
+
+      // ============================================================
+      // 7. Pointer Interaction: Bow Aim/Draw + Orbit & Ripples
+      // ============================================================
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2();
+      let rippleIndex = 0;
+
+      let isDraggingOrbit = false;
+      let isDrawingBow = false;
+      let bowDrawStart = 0;
+      let bowAimX = 0;
+      let bowAimY = 0;
+      let lastX = 0;
+      let lastY = 0;
+      let dragDistance = 0;
+      let lastDragRipple = 0;
+
+      let rotVelX = 0;
+      let rotVelY = 0.0022;
+      let targetCameraX = 0;
+      let targetCameraY = 0;
+
+      const aimReticle = document.getElementById('aim-reticle');
+      const reticleCharge = document.getElementById('reticle-charge');
+      const RETICLE_CIRCUMFERENCE = 2 * Math.PI * 16;
+
+      function triggerRippleAtClient(clientX, clientY, strength = 1.0, playSound = true) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObject(orbMesh);
+        if (hits.length > 0) {
+          const localHit = orbMesh.worldToLocal(hits[0].point.clone()).normalize();
+          orbUniforms.uRippleCenters.value[rippleIndex].copy(localHit);
+          orbUniforms.uRippleTimes.value[rippleIndex] = orbUniforms.uTime.value;
+          orbUniforms.uRippleStrengths.value[rippleIndex] = strength;
+          rippleIndex = (rippleIndex + 1) % 4;
+
+          if (playSound) {
+            const normY = (pointerNDC.y + 1) * 0.5;
+            soundEngine.playChime(strength, normY);
+          }
+          return true;
+        }
+        return false;
+      }
+
+      const domEl = renderer.domElement;
+
+      domEl.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      domEl.addEventListener('pointerdown', (e) => {
+        const isRightClick = e.button === 2;
+        if (state.bowMode && !isRightClick) {
+          isDrawingBow = true;
+          bowDrawStart = performance.now();
+          bowAimX = e.clientX;
+          bowAimY = e.clientY;
+          aimReticle.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+          aimReticle.classList.add('visible');
+        } else {
+          isDraggingOrbit = true;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          dragDistance = 0;
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        const nx = (e.clientX / window.innerWidth) * 2 - 1;
+        const ny = (e.clientY / window.innerHeight) * 2 - 1;
+        targetCameraX = nx * 0.28;
+        targetCameraY = -ny * 0.22;
+
+        if (state.bowMode) {
+          bowAimX = e.clientX;
+          bowAimY = e.clientY;
+          aimReticle.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+          if (e.target === domEl) {
+            aimReticle.classList.add('visible');
+          } else if (!isDrawingBow) {
+            aimReticle.classList.remove('visible');
+          }
+        } else {
+          aimReticle.classList.remove('visible');
+        }
+
+        if (!isDraggingOrbit) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        dragDistance += Math.hypot(dx, dy);
+
+        rotVelY += dx * 0.00045;
+        rotVelX += dy * 0.00045;
+
+        const now = performance.now();
+        if (now - lastDragRipple > 190) {
+          const hit = triggerRippleAtClient(e.clientX, e.clientY, 0.52, true);
+          if (hit) lastDragRipple = now;
+        }
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (isDrawingBow) {
+          isDrawingBow = false;
+          const holdSec = Math.min(1.1, (performance.now() - bowDrawStart) / 1000);
+          const power = 0.65 + (holdSec / 1.1) * 0.65; // 0.65 (quick snap) to 1.30 (full draw)
+          const rect = domEl.getBoundingClientRect();
+          const ndcX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          const ndcY = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          shootArrowAtNDC(ndcX, ndcY, power);
+          reticleCharge.style.strokeDashoffset = String(RETICLE_CIRCUMFERENCE);
+          return;
+        }
+
+        if (!isDraggingOrbit) return;
+        isDraggingOrbit = false;
+        if (dragDistance < 10 && !state.bowMode) {
+          const hit = triggerRippleAtClient(e.clientX, e.clientY, 1.05, true);
+          if (!hit) {
+            orbUniforms.uRippleCenters.value[rippleIndex].set(0, 0, 1);
+            orbUniforms.uRippleTimes.value[rippleIndex] = orbUniforms.uTime.value;
+            orbUniforms.uRippleStrengths.value[rippleIndex] = 0.7;
+            rippleIndex = (rippleIndex + 1) % 4;
+            soundEngine.playChime(0.7, 0.5);
+          }
+        }
+      });
+
+      domEl.addEventListener('pointerleave', () => {
+        if (!isDrawingBow) {
+          aimReticle.classList.remove('visible');
+        }
+      });
+
+      // Scroll wheel gentle zoom
+      domEl.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camera.position.z = Math.min(7.5, Math.max(3.6, camera.position.z + e.deltaY * 0.0025));
+      }, { passive: false });
+
+      // ============================================================
+      // 8. UI Controls & Smooth Transitions
+      // ============================================================
+      const paletteGroup = document.getElementById('palette-group');
+      const modeButtons = Array.from(document.querySelectorAll('#mode-group .pill-btn'));
+      const btnBow = document.getElementById('btn-bow');
+      const labelBow = document.getElementById('label-bow');
+      const btnPour = document.getElementById('btn-pour');
+      const btnBubble = document.getElementById('btn-bubble');
+      const btnPresence = document.getElementById('btn-presence');
+      const btnMenuActions = document.getElementById('btn-menu-actions');
+      const btnMenuPalette = document.getElementById('btn-menu-palette');
+      const btnMenuMode = document.getElementById('btn-menu-mode');
+      const menuPaletteDot = document.getElementById('menu-palette-dot');
+      const panelActions = document.getElementById('panel-actions');
+      const panelPalette = document.getElementById('panel-palette');
+      const panelMode = document.getElementById('panel-mode');
+      const btnShrink = document.getElementById('btn-shrink');
+      const btnGrow = document.getElementById('btn-grow');
+      const btnSizeReset = document.getElementById('btn-size-reset');
+      const hintText = document.getElementById('hint-text');
+      const btnSound = document.getElementById('btn-sound');
+      const iconSoundOff = document.getElementById('icon-sound-off');
+      const iconSoundOn = document.getElementById('icon-sound-on');
+      const btnBreathe = document.getElementById('btn-breathe');
+      const breathCue = document.getElementById('breath-cue');
+      const breathPhaseEl = document.getElementById('breath-phase');
+      const breathBarFill = document.getElementById('breath-bar-fill');
+      const btnZen = document.getElementById('btn-zen');
+      const iconZenHide = document.getElementById('icon-zen-hide');
+      const iconZenShow = document.getElementById('icon-zen-show');
+      const btnTune = document.getElementById('btn-tune');
+      const tunePanel = document.getElementById('tune-panel');
+
+      const sliderSpeed = document.getElementById('slider-speed');
+      const sliderDepth = document.getElementById('slider-depth');
+      const sliderGlow = document.getElementById('slider-glow');
+      const valSpeed = document.getElementById('val-speed');
+      const valDepth = document.getElementById('val-depth');
+      const valGlow = document.getElementById('val-glow');
+
+      let targetPalette = PALETTES[5];
+      let targetFreq = initialMode.freq;
+      let targetAmp = initialMode.amp;
+      let targetDetail = initialMode.detail;
+      let targetIrid = initialMode.irid;
+
+      function updateBowModeUI() {
+        btnBow.classList.toggle('active', state.bowMode);
+        btnBow.setAttribute('aria-pressed', String(state.bowMode));
+        document.body.classList.toggle('orbit-mode', !state.bowMode);
+        labelBow.textContent = state.bowMode ? 'Arrow' : 'Orbit';
+        hintText.textContent = state.bowMode
+          ? 'Click or hold to shoot arrows · Right-drag to orbit'
+          : 'Drag to orbit · Tap orb to ripple';
+        if (!state.bowMode) {
+          aimReticle.classList.remove('visible');
+        }
+      }
+
+      btnBow.addEventListener('click', () => {
+        state.bowMode = !state.bowMode;
+        updateBowModeUI();
+      });
+
+      function setPouring(active) {
+        state.pouring = active;
+        btnPour.classList.toggle('active', state.pouring);
+        btnPour.setAttribute('aria-pressed', String(state.pouring));
+        soundEngine.setPouringSound(state.pouring);
+      }
+
+      btnPour.addEventListener('click', () => {
+        setPouring(!state.pouring);
+      });
+
+      // Render palette swatches
+      PALETTES.forEach((p, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'swatch' + (idx === state.paletteIndex ? ' active' : '');
+        btn.style.background = p.swatch;
+        btn.title = p.name;
+        btn.setAttribute('aria-label', p.name + ' palette');
+        btn.addEventListener('click', () => {
+          state.paletteIndex = idx;
+          targetPalette = PALETTES[idx];
+          document.documentElement.style.setProperty('--bg-inner', p.bgInner);
+          document.documentElement.style.setProperty('--bg-outer', p.bgOuter);
+          fletchMat.emissive.copy(p.c2);
+          menuPaletteDot.style.background = p.swatch;
+          paletteGroup.querySelectorAll('.swatch').forEach((s, i) => {
+            s.classList.toggle('active', i === idx);
+          });
+          soundEngine.playChime(0.65, 0.2 + idx * 0.16);
+        });
+        paletteGroup.appendChild(btn);
+      });
+
+      // Mode buttons
+      modeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const modeKey = btn.getAttribute('data-mode');
+          const cfg = MODES[modeKey];
+          if (!cfg) return;
+          state.mode = modeKey;
+          targetFreq = cfg.freq;
+          targetAmp = cfg.amp;
+          targetDetail = cfg.detail;
+          targetIrid = cfg.irid;
+
+          state.speedMult = cfg.speed;
+          state.depthOverride = cfg.amp;
+          sliderSpeed.value = cfg.speed.toFixed(2);
+          valSpeed.textContent = cfg.speed.toFixed(1) + 'x';
+          sliderDepth.value = cfg.amp.toFixed(2);
+          valDepth.textContent = cfg.amp.toFixed(2);
+
+          modeButtons.forEach((b) => b.classList.toggle('active', b === btn));
+          soundEngine.playChime(0.75, 0.65);
+        });
+      });
+
+      // Sound toggle
+      btnSound.addEventListener('click', () => {
+        state.soundActive = !state.soundActive;
+        btnSound.classList.toggle('active', state.soundActive);
+        btnSound.setAttribute('aria-pressed', String(state.soundActive));
+        iconSoundOff.style.display = state.soundActive ? 'none' : 'block';
+        iconSoundOn.style.display = state.soundActive ? 'block' : 'none';
+        soundEngine.setEnabled(state.soundActive);
+        if (state.soundActive) {
+          soundEngine.playChime(0.85, 0.55);
+          if (state.pouring) soundEngine.setPouringSound(true);
+        }
+      });
+
+      // Breathe toggle (4s inhale, 4s hold, 6s exhale, 2s rest = 16s cycle)
+      btnBreathe.addEventListener('click', () => {
+        state.breatheActive = !state.breatheActive;
+        state.breatheStart = performance.now();
+        btnBreathe.classList.toggle('active', state.breatheActive);
+        btnBreathe.setAttribute('aria-pressed', String(state.breatheActive));
+        breathCue.classList.toggle('visible', state.breatheActive);
+      });
+
+      // Unified button-triggered menu popover manager
+      const MENU_MAP = {
+        actions: { btn: btnMenuActions, panel: panelActions },
+        palette: { btn: btnMenuPalette, panel: panelPalette },
+        mode:    { btn: btnMenuMode,    panel: panelMode },
+        tune:    { btn: btnTune,        panel: tunePanel }
+      };
+
+      function closeAllMenus() {
+        state.activeMenu = null;
+        state.tuneOpen = false;
+        Object.keys(MENU_MAP).forEach((k) => {
+          MENU_MAP[k].panel.classList.remove('open');
+          MENU_MAP[k].panel.setAttribute('aria-hidden', 'true');
+          MENU_MAP[k].btn.classList.remove('active');
+          MENU_MAP[k].btn.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      function toggleMenu(key) {
+        const wasOpen = state.activeMenu === key;
+        closeAllMenus();
+        if (!wasOpen && MENU_MAP[key]) {
+          state.activeMenu = key;
+          state.tuneOpen = (key === 'tune');
+          MENU_MAP[key].panel.classList.add('open');
+          MENU_MAP[key].panel.setAttribute('aria-hidden', 'false');
+          MENU_MAP[key].btn.classList.add('active');
+          MENU_MAP[key].btn.setAttribute('aria-expanded', 'true');
+        }
+      }
+
+      btnMenuActions.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu('actions'); });
+      btnMenuPalette.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu('palette'); });
+      btnMenuMode.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu('mode'); });
+      btnTune.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu('tune'); });
+
+      // Close open menu when clicking on the canvas
+      domEl.addEventListener('pointerdown', () => {
+        if (state.activeMenu) closeAllMenus();
+      });
+
+      // Bubble (Fokurdama) toggle
+      function setBubbling(active) {
+        state.bubbling = active;
+        btnBubble.classList.toggle('active', state.bubbling);
+        btnBubble.setAttribute('aria-pressed', String(state.bubbling));
+        if (state.bubbling) soundEngine.playBubblePop();
+      }
+      btnBubble.addEventListener('click', () => setBubbling(!state.bubbling));
+
+      function setPresence(active) {
+        state.presenceActive = active;
+        btnPresence.classList.toggle('active', state.presenceActive);
+        btnPresence.setAttribute('aria-pressed', String(state.presenceActive));
+      }
+      btnPresence.addEventListener('click', () => setPresence(!state.presenceActive));
+
+      // Shrink / Grow / Reset Size buttons (supports click and press-and-hold)
+      let sizeHoldDir = 0;
+      function adjustOrbScale(delta) {
+        state.targetOrbScale = Math.min(1.65, Math.max(0.45, state.targetOrbScale + delta));
+      }
+      btnShrink.addEventListener('click', () => adjustOrbScale(-0.12));
+      btnGrow.addEventListener('click', () => adjustOrbScale(0.12));
+      btnSizeReset.addEventListener('click', () => { state.targetOrbScale = 1.0; });
+
+      btnShrink.addEventListener('pointerdown', () => { sizeHoldDir = -1; });
+      btnGrow.addEventListener('pointerdown', () => { sizeHoldDir = 1; });
+      window.addEventListener('pointerup', () => { sizeHoldDir = 0; });
+      window.addEventListener('pointercancel', () => { sizeHoldDir = 0; });
+
+      // Zen mode toggle
+      function toggleZen() {
+        state.zenMode = !state.zenMode;
+        document.body.classList.toggle('zen-mode', state.zenMode);
+        btnZen.classList.toggle('active', state.zenMode);
+        btnZen.setAttribute('aria-pressed', String(state.zenMode));
+        iconZenHide.style.display = state.zenMode ? 'none' : 'block';
+        iconZenShow.style.display = state.zenMode ? 'block' : 'none';
+        if (state.zenMode) closeAllMenus();
+      }
+      btnZen.addEventListener('click', toggleZen);
+
+      // Sliders
+      sliderSpeed.addEventListener('input', (e) => {
+        state.speedMult = parseFloat(e.target.value);
+        valSpeed.textContent = state.speedMult.toFixed(1) + 'x';
+      });
+
+      sliderDepth.addEventListener('input', (e) => {
+        state.depthOverride = parseFloat(e.target.value);
+        targetAmp = state.depthOverride;
+        valDepth.textContent = state.depthOverride.toFixed(2);
+      });
+
+      sliderGlow.addEventListener('input', (e) => {
+        state.glowIntensity = parseFloat(e.target.value);
+        valGlow.textContent = state.glowIntensity.toFixed(2);
+      });
+
+      // Keyboard shortcuts: H for Zen Mode, B for Bow/Orbit toggle, Space to shoot arrow
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.key === 'h' || e.key === 'H') {
+          toggleZen();
+        } else if (e.key === 'b' || e.key === 'B') {
+          state.bowMode = !state.bowMode;
+          updateBowModeUI();
+        } else if (e.key === 'p' || e.key === 'P') {
+          if (!e.repeat) setPouring(!state.pouring);
+        } else if (e.key === 'f' || e.key === 'F') {
+          if (!e.repeat) setBubbling(!state.bubbling);
+        } else if (e.key === 'g' || e.key === 'G') {
+          if (!e.repeat) setPresence(!state.presenceActive);
+        } else if (e.key === '-' || e.key === '_') {
+          adjustOrbScale(-0.1);
+        } else if (e.key === '+' || e.key === '=') {
+          adjustOrbScale(0.1);
+        } else if (e.key === 'Escape') {
+          closeAllMenus();
+        } else if (e.code === 'Space') {
+          e.preventDefault();
+          shootArrowAtNDC((Math.random() - 0.5) * 0.48, (Math.random() - 0.5) * 0.42, 1.05);
+        }
+      });
+
+      // ============================================================
+      // 9. Responsive Resize Handling
+      // ============================================================
+      function handleResize() {
+        const w = container.clientWidth || window.innerWidth;
+        const h = container.clientHeight || window.innerHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+        const pr = Math.min(window.devicePixelRatio || 1, 1.5);
+        renderer.setPixelRatio(pr);
+        particleUniforms.uPixelRatio.value = pr;
+
+        if (w < 480 && camera.position.z < 5.6) {
+          camera.position.z = 5.9;
+        }
+      }
+      window.addEventListener('resize', handleResize);
+      handleResize();
+
+      // ============================================================
+      // 10. Physics Update & Main Animation Loop
+      // ============================================================
+      let lastFrameTime = performance.now();
+      let animTime = 0;
+      let realTime = 0;
+
+      function easeInOutSine(x) {
+        return -(Math.cos(Math.PI * x) - 1) / 2;
+      }
+
+      function computeBreath(nowMs) {
+        if (!state.breatheActive) {
+          return Math.sin(animTime * 0.65) * 0.35;
+        }
+        const elapsed = ((nowMs - state.breatheStart) / 1000) % 16.0;
+        let phaseText = 'Inhale';
+        let progress = 0;
+        let value = 0;
+
+        if (elapsed < 4.0) {
+          phaseText = 'Inhale';
+          progress = elapsed / 4.0;
+          value = easeInOutSine(progress);
+        } else if (elapsed < 8.0) {
+          phaseText = 'Hold';
+          progress = (elapsed - 4.0) / 4.0;
+          value = 1.0;
+        } else if (elapsed < 14.0) {
+          phaseText = 'Exhale';
+          progress = (elapsed - 8.0) / 6.0;
+          value = 1.0 - easeInOutSine(progress);
+        } else {
+          phaseText = 'Rest';
+          progress = (elapsed - 14.0) / 2.0;
+          value = 0.0;
+        }
+
+        breathPhaseEl.textContent = phaseText;
+        breathBarFill.style.width = (progress * 100).toFixed(1) + '%';
+        return value * 1.45 - 0.35;
+      }
+
+      function updateArrowsAndPhysics(dt) {
+        const orbCenter = orbGroup.position;
+        const effectiveRadius = (ORB_RADIUS + orbUniforms.uBreath.value * 0.14) * state.orbScale;
+
+        for (let i = arrows.length - 1; i >= 0; i--) {
+          const a = arrows[i];
+          a.age += dt;
+
+          // Sub-step high-speed arrow motion for accurate entry/exit surface detection
+          const subSteps = 4;
+          const subDt = dt / subSteps;
+
+          for (let s = 0; s < subSteps; s++) {
+            // Gravity arc
+            a.vel.y -= 3.2 * subDt;
+
+            // Viscous drag when slicing through the liquid-silk interior of the orb
+            if (a.insideOrb) {
+              const drag = Math.exp(-3.4 * subDt);
+              a.vel.multiplyScalar(drag);
+            }
+
+            a.pos.addScaledVector(a.vel, subDt);
+
+            // Check arrowhead tip position relative to orb sphere
+            const dirNorm = a.vel.clone().normalize();
+            const tipPos = a.pos.clone().addScaledVector(dirNorm, 0.19);
+            const distToCenter = tipPos.distanceTo(orbCenter);
+
+            if (!a.hasEntered && distToCenter <= effectiveRadius) {
+              // ENTRY PIERCE!
+              a.hasEntered = true;
+              a.insideOrb = true;
+              registerTear(tipPos, false, a.power);
+              spawnTearShreds(tipPos, dirNorm, false, a.power);
+              soundEngine.playTearImpact(false, a.power);
+
+              // Transfer realistic linear recoil + off-center rotational torque to the orb
+              orbRecoilVel.addScaledVector(dirNorm, 0.78 * a.power);
+              const lever = tipPos.clone().sub(orbCenter);
+              const torque = lever.cross(dirNorm);
+              rotVelX += torque.x * 0.014 * a.power;
+              rotVelY += torque.y * 0.014 * a.power;
+            } else if (a.insideOrb && !a.hasExited && distToCenter > effectiveRadius + 0.06) {
+              // EXIT BLOWOUT!
+              a.insideOrb = false;
+              a.hasExited = true;
+              registerTear(tipPos, true, a.power * 1.15);
+              spawnTearShreds(tipPos, dirNorm, true, a.power * 1.15);
+              soundEngine.playTearImpact(true, a.power);
+
+              // Secondary exit tug impulse & slight mass loss from torn flying pieces
+              orbRecoilVel.addScaledVector(dirNorm, 0.42 * a.power);
+              state.targetOrbScale = Math.max(0.72, state.targetOrbScale - 0.016);
+            }
+          }
+
+          a.mesh.position.copy(a.pos);
+          if (a.vel.lengthSq() > 0.001) {
+            a.mesh.lookAt(a.pos.clone().add(a.vel));
+          }
+
+          // Fade slipstream trail as arrow flies away
+          const fade = 1.0 - Math.max(0, (a.age - 1.8) / (a.maxAge - 1.8));
+          a.trailMat.opacity = Math.max(0, 0.34 * fade);
+
+          if (a.age >= a.maxAge || a.pos.length() > 38) {
+            scene.remove(a.mesh);
+            arrows.splice(i, 1);
+          }
+        }
+
+        // Update torn membrane shreds & droplets
+        for (let i = shreds.length - 1; i >= 0; i--) {
+          const sh = shreds[i];
+          sh.age += dt;
+          sh.vel.y -= 3.1 * dt; // Gravity
+          sh.vel.multiplyScalar(Math.exp(-0.95 * dt)); // Air drag
+          sh.mesh.position.addScaledVector(sh.vel, dt);
+          sh.mesh.rotation.x += sh.rotVel.x * dt;
+          sh.mesh.rotation.y += sh.rotVel.y * dt;
+          sh.mesh.rotation.z += sh.rotVel.z * dt;
+
+          const life = 1.0 - sh.age / sh.maxAge;
+          sh.mesh.material.opacity = Math.max(0, life * 0.92);
+          sh.mesh.scale.multiplyScalar(Math.exp(-0.45 * dt));
+
+          if (sh.age >= sh.maxAge) {
+            scene.remove(sh.mesh);
+            sh.mesh.material.dispose();
+            shreds.splice(i, 1);
+          }
+        }
+
+        // Spring-damped orb recoil recovery
+        const springK = 24.0;
+        const damping = 5.8;
+        orbRecoilVel.addScaledVector(orbRecoilPos, -springK * dt);
+        orbRecoilVel.multiplyScalar(Math.exp(-damping * dt));
+        orbRecoilPos.addScaledVector(orbRecoilVel, dt);
+      }
+
+      function updatePouring(dt) {
+        // Sync liquid color in glass with active palette
+        glassLiquidMat.color.copy(orbUniforms.uColor2.value);
+        glassLiquidMat.emissive.copy(orbUniforms.uColor3.value);
+
+        // Smoothly glide glass into pouring position & tilt
+        const targetPres = state.pouring ? 1.0 : 0.0;
+        glassPresence += (targetPres - glassPresence) * Math.min(1, dt * 4.5);
+
+        if (glassPresence > 0.01) {
+          glassGroup.visible = true;
+          const orbTopY = orbGroup.position.y + ORB_RADIUS * state.orbScale;
+          const restPos = new THREE.Vector3(2.9, orbTopY + 2.3, 0.25);
+          const pourPos = new THREE.Vector3(0.95, orbTopY + 1.05, 0.15);
+          glassGroup.position.lerpVectors(restPos, pourPos, glassPresence);
+
+          // Tilt toward the orb as glass arrives
+          const tilt = Math.max(0, (glassPresence - 0.25) / 0.75);
+          glassGroup.rotation.z = tilt * 1.18;
+          glassGroup.rotation.x = tilt * 0.12;
+
+          // Subtle liquid slosh inside glass
+          const fillScale = 0.65 + 0.35 * (1.0 - tilt * 0.45);
+          glassLiquid.scale.y = fillScale;
+          glassLiquid.position.y = -0.34 + fillScale * 0.29;
+        } else {
+          glassGroup.visible = false;
+        }
+
+        // Emit continuous silky liquid stream when glass is tilted
+        if (state.pouring && glassPresence > 0.72) {
+          glassGroup.updateMatrixWorld(true);
+          const spoutWorld = glassSpoutLocal.clone().applyMatrix4(glassGroup.matrixWorld);
+
+          pourSpawnAccum += dt;
+          while (pourSpawnAccum >= 0.018) {
+            pourSpawnAccum -= 0.018;
+            const mat = new THREE.MeshStandardMaterial({
+              color: orbUniforms.uColor2.value.clone().lerp(orbUniforms.uRimColor.value, 0.35 + Math.random() * 0.25),
+              emissive: orbUniforms.uRimColor.value.clone(),
+              emissiveIntensity: 0.55,
+              roughness: 0.14,
+              metalness: 0.12,
+              transparent: true,
+              opacity: 0.92
+            });
+            const drop = new THREE.Mesh(pourDropGeo, mat);
+            drop.position.copy(spoutWorld).add(new THREE.Vector3(
+              (Math.random() - 0.5) * 0.03,
+              (Math.random() - 0.5) * 0.02,
+              (Math.random() - 0.5) * 0.03
+            ));
+            const sDrop = 0.75 + Math.random() * 0.65;
+            drop.scale.set(sDrop * 0.8, sDrop * 1.45, sDrop * 0.8);
+            scene.add(drop);
+
+            // Aim gently toward top center of orb
+            const vel = new THREE.Vector3(
+              -1.15 + (Math.random() - 0.5) * 0.22,
+              -0.45 - Math.random() * 0.3,
+              (Math.random() - 0.5) * 0.18
+            );
+            pourDrops.push({
+              mesh: drop,
+              vel,
+              isSplash: false,
+              age: 0,
+              maxAge: 1.6
+            });
+          }
+        }
+
+        // Update pouring stream droplets & absorption on orb crown
+        const orbCenter = orbGroup.position;
+        const surfaceR = (ORB_RADIUS + orbUniforms.uBreath.value * 0.14) * state.orbScale;
+
+        for (let i = pourDrops.length - 1; i >= 0; i--) {
+          const d = pourDrops[i];
+          d.age += dt;
+          d.vel.y -= 7.2 * dt;
+          d.mesh.position.addScaledVector(d.vel, dt);
+
+          // Stretch falling liquid along its velocity vector for silky stream look
+          if (!d.isSplash) {
+            const spd = d.vel.length();
+            d.mesh.scale.y = Math.min(2.6, 0.9 + spd * 0.28);
+            if (spd > 0.1) {
+              const dir = d.vel.clone().normalize();
+              d.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+            }
+          }
+
+          const dist = d.mesh.position.distanceTo(orbCenter);
+          if (!d.isSplash && dist <= surfaceR + 0.04) {
+            // Liquid absorbed by orb! Grow orb, heal tears, ripple & splash!
+            state.targetOrbScale = Math.min(1.52, state.targetOrbScale + 0.0065);
+
+            // Gently accelerate healing of any open arrow tears as liquid washes over the orb
+            for (let t = 0; t < 24; t++) {
+              const tp = orbUniforms.uTearParams.value[t];
+              if (tp.y > 0.001 && (realTime - tp.x) < 25.5) {
+                tp.x -= 0.18; // Fast-forward healing smoothly
+              }
+            }
+
+            // Periodic soothing top ripple
+            pourRippleAccum += 1;
+            if (pourRippleAccum >= 7) {
+              pourRippleAccum = 0;
+              const localHit = orbMesh.worldToLocal(d.mesh.position.clone()).normalize();
+              orbUniforms.uRippleCenters.value[rippleIndex].copy(localHit);
+              orbUniforms.uRippleTimes.value[rippleIndex] = orbUniforms.uTime.value;
+              orbUniforms.uRippleStrengths.value[rippleIndex] = 0.65;
+              rippleIndex = (rippleIndex + 1) % 4;
+            }
+
+            // Convert some drops into tiny sideways luminous crown splashes
+            if (Math.random() < 0.38) {
+              d.isSplash = true;
+              d.age = 0;
+              d.maxAge = 0.48 + Math.random() * 0.25;
+              const angle = Math.random() * Math.PI * 2;
+              d.vel.set(Math.cos(angle) * (1.2 + Math.random() * 1.4), 1.4 + Math.random() * 1.3, Math.sin(angle) * (1.2 + Math.random() * 1.4));
+              d.mesh.scale.setScalar(0.38 + Math.random() * 0.32);
+            } else {
+              scene.remove(d.mesh);
+              d.mesh.material.dispose();
+              pourDrops.splice(i, 1);
+              continue;
+            }
+          }
+
+          if (d.isSplash) {
+            d.mesh.material.opacity = Math.max(0, (1.0 - d.age / d.maxAge) * 0.85);
+            d.mesh.scale.multiplyScalar(Math.exp(-1.8 * dt));
+          }
+
+          if (d.age >= d.maxAge || d.mesh.position.y < -5.0) {
+            scene.remove(d.mesh);
+            d.mesh.material.dispose();
+            pourDrops.splice(i, 1);
+          }
+        }
+
+        // Smoothly interpolate orb scale & gentle elastic bounce
+        state.orbScale += (state.targetOrbScale - state.orbScale) * Math.min(1, dt * 4.2);
+        orbGroup.scale.setScalar(state.orbScale);
+        btnSizeReset.textContent = Math.round(state.orbScale * 100) + '%';
+      }
+
+      function updateBubblingAndSize(dt) {
+        // Continuous press-and-hold grow/shrink
+        if (sizeHoldDir !== 0) {
+          state.targetOrbScale = Math.min(1.65, Math.max(0.45, state.targetOrbScale + sizeHoldDir * 0.45 * dt));
+        }
+
+        // Smoothly transition shader simmering intensity
+        const targetB = state.bubbling ? 1.0 : 0.0;
+        orbUniforms.uBubble.value += (targetB - orbUniforms.uBubble.value) * Math.min(1, dt * 3.5);
+
+        const orbCenter = orbGroup.position;
+        const surfaceR = (ORB_RADIUS + orbUniforms.uBreath.value * 0.14) * state.orbScale;
+
+        // Spawn rising translucent glowing bubbles from the orb surface
+        if (state.bubbling) {
+          bubbleSpawnAccum += dt;
+          while (bubbleSpawnAccum >= 0.065) {
+            bubbleSpawnAccum -= 0.065;
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos(Math.random() * 1.35 - 0.35); // Mostly upper/side hemisphere
+            const dir = new THREE.Vector3(
+              Math.sin(phi) * Math.cos(theta),
+              Math.cos(phi),
+              Math.sin(phi) * Math.sin(theta)
+            ).normalize();
+
+            const mat = new THREE.MeshStandardMaterial({
+              color: orbUniforms.uRimColor.value.clone().lerp(orbUniforms.uColor3.value, 0.35),
+              emissive: orbUniforms.uRimColor.value.clone(),
+              emissiveIntensity: 0.48,
+              roughness: 0.08,
+              metalness: 0.25,
+              transparent: true,
+              opacity: 0.58
+            });
+
+            const bMesh = new THREE.Mesh(simmerBubbleGeo, mat);
+            bMesh.position.copy(orbCenter).addScaledVector(dir, surfaceR * (0.94 + Math.random() * 0.08));
+            const baseScale = 0.45 + Math.random() * 1.25;
+            bMesh.scale.setScalar(baseScale * 0.3);
+            scene.add(bMesh);
+
+            simmerBubbles.push({
+              mesh: bMesh,
+              vel: new THREE.Vector3(
+                dir.x * (0.35 + Math.random() * 0.4),
+                0.75 + Math.random() * 1.05,
+                dir.z * (0.35 + Math.random() * 0.4)
+              ),
+              baseScale,
+              phase: Math.random() * Math.PI * 2,
+              age: 0,
+              maxAge: 1.15 + Math.random() * 1.1
+            });
+          }
+
+          // Soothing randomized water-bubble "fokur fokur" audio pops
+          bubbleSoundAccum += dt;
+          if (bubbleSoundAccum >= 0.19) {
+            bubbleSoundAccum = -Math.random() * 0.14;
+            soundEngine.playBubblePop();
+          }
+        }
+
+        // Update rising bubbles with wobble & gentle pop
+        for (let i = simmerBubbles.length - 1; i >= 0; i--) {
+          const b = simmerBubbles[i];
+          b.age += dt;
+          const t = b.age / b.maxAge;
+
+          // Buoyant rise + gentle horizontal liquid wobble
+          b.vel.y += 0.45 * dt;
+          b.mesh.position.x += (b.vel.x + Math.sin(b.age * 7.5 + b.phase) * 0.28) * dt;
+          b.mesh.position.y += b.vel.y * dt;
+          b.mesh.position.z += (b.vel.z + Math.cos(b.age * 6.5 + b.phase) * 0.24) * dt;
+
+          // Swell smoothly then pop at the end
+          const swell = t < 0.85
+            ? (0.35 + 0.85 * Math.min(1, t * 2.4))
+            : (1.2 + (t - 0.85) * 2.8);
+          b.mesh.scale.setScalar(b.baseScale * swell);
+          b.mesh.material.opacity = t < 0.82 ? 0.58 : Math.max(0, (1.0 - (t - 0.82) / 0.18) * 0.65);
+
+          if (b.age >= b.maxAge) {
+            scene.remove(b.mesh);
+            b.mesh.material.dispose();
+            simmerBubbles.splice(i, 1);
+          }
+        }
+      }
+
+
+      // ============================================================
+      // 10B. Invisible Person Inside — Realistic Pushing & Sliding Hands
+      // ============================================================
+      const handStates = [
+        {
+          handedness: -1.0, // Viewer-left palm (thumb points inward toward face)
+          phase: 'push',
+          timer: 0.35,
+          duration: 1.75,
+          startWorld: new THREE.Vector3(-0.68, -0.02, 0.73).normalize(),
+          endWorld: new THREE.Vector3(-0.64, -0.24, 0.73).normalize(),
+          tiltAngle: 0.22,
+          push: 0.0,
+          spread: 0.35,
+          curl: 0.18,
+          wavePhase: 0.0,
+          palmPress: 0.65,
+          thumbOppose: 0.0,
+          soundTriggered: false
+        },
+        {
+          handedness: 1.0, // Viewer-right palm (thumb points inward toward face)
+          phase: 'rest',
+          timer: 0.0,
+          duration: 0.45,
+          startWorld: new THREE.Vector3(0.68, 0.02, 0.73).normalize(),
+          endWorld: new THREE.Vector3(0.64, -0.20, 0.74).normalize(),
+          tiltAngle: -0.25,
+          push: 0.0,
+          spread: 0.3,
+          curl: 0.2,
+          wavePhase: 2.6,
+          palmPress: 0.65,
+          thumbOppose: 0.0,
+          soundTriggered: false
+        }
+      ];
+
+      const _awayScratch = new THREE.Vector3();
+      function enforceHandClearance(vec, sideSign, faceDir) {
+        const minLateralX = 0.54;
+        if (sideSign < 0 && vec.x > -minLateralX) vec.x = -minLateralX;
+        if (sideSign > 0 && vec.x < minLateralX) vec.x = minLateralX;
+        vec.z = Math.max(0.42, vec.z);
+        vec.normalize();
+
+        const minAngularDist = 0.64;
+        const dist = vec.distanceTo(faceDir);
+        if (dist < minAngularDist) {
+          _awayScratch.copy(vec).sub(faceDir);
+          if (_awayScratch.lengthSq() < 0.0001) {
+            _awayScratch.set(sideSign, -0.25, 0);
+          }
+          _awayScratch.normalize();
+          vec.copy(faceDir).addScaledVector(_awayScratch, minAngularDist).normalize();
+        }
+        return vec;
+      }
+
+      function pickNextHandTarget(h, idx) {
+        // Natural human stance: hands brace to the left & right flanks of the head, never crossing the face!
+        const sideSign = idx === 0 ? -1.0 : 1.0;
+        const sx = sideSign * (0.62 + Math.random() * 0.20);
+        const sy = -0.18 + Math.random() * 0.32; // Natural chest-to-temple height flanking the face
+        const sz = 0.62 + Math.random() * 0.20;
+        h.startWorld.set(sx, sy, sz).normalize();
+        enforceHandClearance(h.startWorld, sideSign, faceState.worldPos);
+
+        // Slow searching slide downward/outward along the side wall of the balloon
+        const ex = sideSign * (0.58 + Math.random() * 0.24);
+        const ey = sy - (0.14 + Math.random() * 0.22);
+        const ez = 0.60 + Math.random() * 0.22;
+        h.endWorld.set(ex, ey, ez).normalize();
+        enforceHandClearance(h.endWorld, sideSign, faceState.worldPos);
+
+        // Slight inward ergonomic wrist angle (like bracing both palms against glass on either side of your face)
+        h.tiltAngle = sideSign * -0.24 + (Math.random() - 0.5) * 0.16;
+        h.duration = 1.45 + Math.random() * 0.75;
+        h.timer = 0;
+        h.soundTriggered = false;
+      }
+
+      const _invOrbQuat = new THREE.Quaternion();
+      const _curWorldDir = new THREE.Vector3();
+      const _localDir = new THREE.Vector3();
+      const _worldUp = new THREE.Vector3();
+      const _localUp = new THREE.Vector3();
+
+      function updateInsidePresence(dt) {
+        _invOrbQuat.copy(orbGroup.quaternion).invert();
+
+        // Update face position FIRST so hands always know the exact head position and stay strictly clear!
+        updateInsideFace(dt);
+
+        for (let i = 0; i < 2; i++) {
+          const h = handStates[i];
+          const sideSign = i === 0 ? -1.0 : 1.0;
+
+          if (!state.presenceActive) {
+            h.push += (0.0 - h.push) * Math.min(1, dt * 4.5);
+            orbUniforms.uHandMeta.value[i].x = h.push;
+            continue;
+          }
+
+          h.timer += dt;
+
+          if (h.phase === 'rest') {
+            h.push += (0.0 - h.push) * Math.min(1, dt * 11.0);
+            if (h.timer >= h.duration) {
+              h.phase = 'push';
+              pickNextHandTarget(h, i);
+            }
+          } else {
+            const p = Math.min(1.0, h.timer / h.duration);
+            let targetPush = 0.0;
+            if (p < 0.22) {
+              targetPush = easeInOutSine(p / 0.22) * 1.05;
+            } else if (p < 0.76) {
+              const mid = (p - 0.22) / 0.54;
+              targetPush = 0.92 + Math.sin(mid * Math.PI * 3.0) * 0.15;
+            } else {
+              targetPush = (1.0 - easeInOutSine((p - 0.76) / 0.24)) * 0.92;
+            }
+
+            if (!h.soundTriggered && p > 0.12) {
+              h.soundTriggered = true;
+              soundEngine.playInsidePush(0.85);
+              orbRecoilVel.addScaledVector(h.startWorld, 0.22);
+            }
+
+            h.push += (targetPush - h.push) * Math.min(1, dt * 16.0);
+
+            // Slide hand smoothly along its side wall while strictly repelling away from the head
+            const slideT = easeInOutSine(Math.max(0, Math.min(1, (p - 0.15) / 0.75)));
+            _curWorldDir.copy(h.startWorld).lerp(h.endWorld, slideT).normalize();
+            enforceHandClearance(_curWorldDir, sideSign, faceState.worldPos);
+
+            // Realistic 3-stage human hand kinematics
+            let targetPalm = 0.85;
+            let targetCurl = 0.18;
+            let targetSpread = 0.35;
+            let waveSpeed = 3.2;
+
+            if (p < 0.26) {
+              const t0 = p / 0.26;
+              targetPalm = 0.30 + t0 * 0.55;
+              targetCurl = 0.26 - t0 * 0.14;
+              targetSpread = 0.25 + t0 * 0.35;
+              waveSpeed = 9.5;
+            } else if (p < 0.64) {
+              const t1 = (p - 0.26) / 0.38;
+              targetPalm = 0.96;
+              targetCurl = 0.10 + Math.sin(t1 * Math.PI * 2.0) * 0.08;
+              targetSpread = 0.62 + Math.sin(t1 * Math.PI) * 0.35;
+              waveSpeed = 6.2;
+            } else {
+              const t2 = (p - 0.64) / 0.36;
+              targetPalm = 0.92 - t2 * 0.45;
+              targetCurl = 0.16 + Math.sin(t2 * Math.PI) * 0.68;
+              targetSpread = 0.55 - t2 * 0.38;
+              waveSpeed = 8.4;
+            }
+
+            const tremor = Math.sin(realTime * 13.5 + i * 4.1) * 0.012 * h.push;
+            h.wavePhase += dt * waveSpeed;
+            h.palmPress += (targetPalm - h.palmPress) * Math.min(1, dt * 13.0);
+            h.curl += (targetCurl - h.curl) * Math.min(1, dt * 12.5);
+            h.spread += (targetSpread - h.spread) * Math.min(1, dt * 11.5);
+            h.thumbOppose = Math.sin(h.wavePhase * 0.55 + i * 1.9) * 0.75 + h.curl * 0.35;
+
+            const dynTilt = h.tiltAngle + Math.sin(p * Math.PI * 1.5) * 0.14 + tremor * 1.5;
+
+            _localDir.copy(_curWorldDir).applyQuaternion(_invOrbQuat).normalize();
+            _worldUp.set(Math.sin(dynTilt), Math.cos(dynTilt), 0).normalize();
+            _localUp.copy(_worldUp).applyQuaternion(_invOrbQuat).normalize();
+
+            orbUniforms.uHandPos.value[i].copy(_localDir);
+            orbUniforms.uHandUp.value[i].copy(_localUp);
+            orbUniforms.uHandMeta.value[i].set(h.push + tremor, h.handedness, h.spread);
+            orbUniforms.uHandGesture.value[i].set(h.curl, h.wavePhase, h.palmPress, h.thumbOppose);
+
+            if (p >= 1.0) {
+              h.phase = 'rest';
+              h.timer = 0;
+              h.duration = 0.22 + Math.random() * 0.35;
+            }
+          }
+
+          orbUniforms.uHandMeta.value[i].x = h.push;
+        }
+      }
+
+      const faceState = {
+        push: 0.0,
+        cycleTimer: 0.25,
+        mouthOpen: 0.0,
+        mouthWidth: 1.0,
+        jawDrop: 0.0,
+        worldPos: new THREE.Vector3(0.0, 0.03, 1.0).normalize()
+      };
+
+      // Keyframed phoneme lip-sync curve for silently crying out "H-E-L-P ... M-E ..." (2.6s phrase loop)
+      function sampleHelpMeMouth(tNorm) {
+        // tNorm in [0, 1)
+        // 0.00-0.08: breath in / "H-"
+        // 0.08-0.24: "-E-" (wide open)
+        // 0.24-0.34: "-L-" (narrower open)
+        // 0.34-0.44: "-P"  (lips press firmly shut!)
+        // 0.44-0.52: micro-pause
+        // 0.52-0.63: "M-"  (lips press shut for M!)
+        // 0.63-0.86: "-EEE..." (wide stretched open vowel!)
+        // 0.86-1.00: close & exhale
+        let open = 0.08;
+        let width = 1.0;
+        let jaw = 0.08;
+
+        if (tNorm < 0.08) {
+          const u = tNorm / 0.08;
+          open = 0.08 + u * 0.42;
+          width = 0.98 + u * 0.12;
+          jaw = u * 0.35;
+        } else if (tNorm < 0.24) {
+          // "HE-"
+          const u = (tNorm - 0.08) / 0.16;
+          open = 0.50 + Math.sin(u * Math.PI) * 0.42;
+          width = 1.10 + Math.sin(u * Math.PI) * 0.18;
+          jaw = 0.35 + Math.sin(u * Math.PI) * 0.48;
+        } else if (tNorm < 0.34) {
+          // "-L-"
+          const u = (tNorm - 0.24) / 0.10;
+          open = 0.50 * (1.0 - u * 0.55);
+          width = 1.06 - u * 0.16;
+          jaw = 0.35 * (1.0 - u * 0.55);
+        } else if (tNorm < 0.44) {
+          // "-P" bilabial lip closure!
+          open = 0.02;
+          width = 0.88;
+          jaw = 0.04;
+        } else if (tNorm < 0.52) {
+          // Brief breath before "ME"
+          const u = (tNorm - 0.44) / 0.08;
+          open = 0.02 + Math.sin(u * Math.PI) * 0.16;
+          width = 0.92;
+          jaw = 0.08;
+        } else if (tNorm < 0.63) {
+          // "M-" bilabial closure!
+          open = 0.015;
+          width = 0.92;
+          jaw = 0.03;
+        } else if (tNorm < 0.86) {
+          // "-EEE..." desperate wide vowel!
+          const u = (tNorm - 0.63) / 0.23;
+          const env = Math.sin(u * Math.PI);
+          open = 0.14 + env * 0.68;
+          width = 1.02 + env * 0.38;
+          jaw = 0.12 + env * 0.58;
+        } else {
+          // Relaxing closed
+          const u = (tNorm - 0.86) / 0.14;
+          open = 0.14 * (1.0 - u);
+          width = 1.02 - u * 0.06;
+          jaw = 0.12 * (1.0 - u);
+        }
+        return { open, width, jaw };
+      }
+
+      function updateInsideFace(dt) {
+        if (!state.presenceActive) {
+          faceState.push += (0.0 - faceState.push) * Math.min(1, dt * 4.5);
+          orbUniforms.uFaceMeta.value.x = faceState.push;
+          return;
+        }
+
+        faceState.cycleTimer += dt;
+        // Realistic 5.4s cycle: lunge face forward -> rapidly mouth "HELP ME!" -> pull all the way back (completely invisible!)
+        const cyclePos = faceState.cycleTimer % 5.4;
+        let targetPush = 0.0;
+        if (cyclePos < 0.45) {
+          targetPush = easeInOutSine(cyclePos / 0.45) * 1.08;
+        } else if (cyclePos < 3.45) {
+          targetPush = 0.98 + Math.sin(cyclePos * 5.2) * 0.08;
+        } else if (cyclePos < 4.00) {
+          targetPush = (1.0 - easeInOutSine((cyclePos - 3.45) / 0.55)) * 0.96;
+        } else {
+          // Fully pulled back into the orb — zero trace on the surface!
+          targetPush = 0.0;
+        }
+
+        faceState.push += (targetPush - faceState.push) * Math.min(1, dt * 14.0);
+        if (targetPush === 0.0 && faceState.push < 0.006) {
+          faceState.push = 0.0;
+        }
+
+        // Natural human speaking cadence for "HELP ME!" (~1.35s per phrase)
+        const phrasePhase = (faceState.cycleTimer % 1.35) / 1.35;
+        const mTarget = sampleHelpMeMouth(phrasePhase);
+        faceState.mouthOpen  += (mTarget.open  - faceState.mouthOpen)  * Math.min(1, dt * 26.0);
+        faceState.mouthWidth += (mTarget.width - faceState.mouthWidth) * Math.min(1, dt * 22.0);
+        faceState.jawDrop    += (mTarget.jaw   - faceState.jawDrop)    * Math.min(1, dt * 24.0);
+
+        // Lively real-human head turns looking urgently left & right
+        const headSwayX = Math.sin(realTime * 1.45) * 0.09;
+        const headSwayY = 0.12 + Math.sin(realTime * 2.35) * 0.035;
+        const headTilt  = Math.sin(realTime * 1.30) * 0.12;
+        faceState.worldPos.set(headSwayX, headSwayY, 0.99).normalize();
+
+        _localDir.copy(faceState.worldPos).applyQuaternion(_invOrbQuat).normalize();
+        _worldUp.set(Math.sin(headTilt), Math.cos(headTilt), 0).normalize();
+        _localUp.copy(_worldUp).applyQuaternion(_invOrbQuat).normalize();
+
+        orbUniforms.uFacePos.value.copy(_localDir);
+        orbUniforms.uFaceUp.value.copy(_localUp);
+        orbUniforms.uFaceMeta.value.set(faceState.push, 0, 0);
+        orbUniforms.uFaceMouth.value.set(faceState.mouthOpen, faceState.mouthWidth, 0.0, faceState.jawDrop);
+      }
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+
+        const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+        realTime += dt;
+        animTime += dt * state.speedMult;
+
+        orbUniforms.uTime.value = animTime;
+        orbUniforms.uRealTime.value = realTime;
+        particleUniforms.uTime.value = animTime;
+
+        // Update bow charge reticle ring while holding down
+        if (isDrawingBow) {
+          const chargeFrac = Math.min(1.0, (now - bowDrawStart) / 1100);
+          reticleCharge.style.strokeDashoffset = String(RETICLE_CIRCUMFERENCE * (1 - chargeFrac));
+        }
+
+        // Smoothly interpolate colors & shader parameters
+        const lerpRate = Math.min(1, dt * 3.2);
+        orbUniforms.uColor1.value.lerp(targetPalette.c1, lerpRate);
+        orbUniforms.uColor2.value.lerp(targetPalette.c2, lerpRate);
+        orbUniforms.uColor3.value.lerp(targetPalette.c3, lerpRate);
+        orbUniforms.uRimColor.value.lerp(targetPalette.rim, lerpRate);
+        haloUniforms.uRimColor.value.lerp(targetPalette.rim, lerpRate);
+        particleUniforms.uColor.value.lerp(targetPalette.particle, lerpRate);
+
+        orbUniforms.uFreq.value += (targetFreq - orbUniforms.uFreq.value) * lerpRate;
+        orbUniforms.uAmp.value += (targetAmp - orbUniforms.uAmp.value) * lerpRate;
+        orbUniforms.uDetail.value += (targetDetail - orbUniforms.uDetail.value) * lerpRate;
+        orbUniforms.uIrid.value += (targetIrid - orbUniforms.uIrid.value) * lerpRate;
+        orbUniforms.uGlow.value += (state.glowIntensity - orbUniforms.uGlow.value) * lerpRate;
+        haloUniforms.uGlow.value = orbUniforms.uGlow.value;
+
+        // Breath wave
+        const targetBreath = computeBreath(now);
+        orbUniforms.uBreath.value += (targetBreath - orbUniforms.uBreath.value) * Math.min(1, dt * 4.0);
+        haloUniforms.uBreath.value = orbUniforms.uBreath.value;
+
+        const haloScale = 1.0 + orbUniforms.uBreath.value * 0.085;
+        haloMesh.scale.setScalar(haloScale);
+
+        if (state.soundActive) {
+          soundEngine.updateBreathFilter((orbUniforms.uBreath.value + 0.5) * 0.5);
+        }
+
+        // Step arrow ballistics, tearing physics & orb recoil
+        updateArrowsAndPhysics(dt);
+
+        // Step 3D glass cup pouring, liquid stream, orb growth & tear healing
+        updatePouring(dt);
+
+        // Step simmering / fokurdama bubbles & continuous size hold
+        updateBubblingAndSize(dt);
+
+        // Step invisible person inside pressing hands against the balloon membrane
+        updateInsidePresence(dt);
+
+        // Smooth inertial rotation + gentle idle drift
+        orbGroup.rotation.y += rotVelY;
+        orbGroup.rotation.x += rotVelX;
+        rotVelY *= 0.962;
+        rotVelX *= 0.962;
+        if (!isDraggingOrbit) {
+          rotVelY += (0.0022 * state.speedMult - rotVelY) * 0.02;
+          rotVelX += (Math.sin(animTime * 0.3) * 0.0005 - rotVelX) * 0.03;
+        }
+
+        // Combine gentle floating bob + physical arrow recoil offset
+        orbGroup.position.set(
+          orbRecoilPos.x,
+          Math.sin(animTime * 0.65) * 0.06 + orbRecoilPos.y,
+          orbRecoilPos.z
+        );
+
+        // Slow atmospheric stardust rotation
+        particles.rotation.y = animTime * 0.035;
+        particles.rotation.x = Math.sin(animTime * 0.025) * 0.08;
+
+        // Soft camera parallax
+        camera.position.x += (targetCameraX - camera.position.x) * Math.min(1, dt * 2.5);
+        camera.position.y += (targetCameraY - camera.position.y) * Math.min(1, dt * 2.5);
+        camera.lookAt(0, 0, 0);
+
+        renderer.render(scene, camera);
+      }
+
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>

@@ -139,6 +139,16 @@ const Scenes = {
     }
     const ty = Math.round(rows * .82); c.fillStyle = `rgba(80,160,255,${.7 + .2 * Math.sin(t * .003)})`; c.fillRect(0, ty * P, w, P);
   },
+  // Solace Orb önizleme: nefes alan, renk değiştiren yumuşak küre
+  orb(c, w, h, t) {
+    c.fillStyle = '#070912'; c.fillRect(0, 0, w, h);
+    const k = (Math.sin(t * .0008) + 1) / 2, R = Math.min(w, h) * (.22 + .03 * k), cx = w / 2, cy = h / 2, hue = (t * .01) % 360;
+    const halo = c.createRadialGradient(cx, cy, R * .8, cx, cy, R * 2.2); halo.addColorStop(0, `hsla(${hue},80%,65%,.25)`); halo.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = halo; c.fillRect(0, 0, w, h);
+    const g = c.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R);
+    g.addColorStop(0, `hsl(${(hue + 40) % 360},90%,85%)`); g.addColorStop(.55, `hsl(${hue},70%,55%)`); g.addColorStop(1, `hsl(${(hue + 300) % 360},60%,18%)`);
+    c.fillStyle = g; c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.fill();
+  },
   // Neon uzay (GMN-09 önizlemesi / hero): yıldızlar ve neon halkalı gezegen (GMN-09 önizlemesi)
   space(c, w, h, t, s) {
     if (!s.st) s.st = Array.from({ length: 200 }, () => [Math.random(), Math.random(), Math.random()]);
@@ -155,6 +165,7 @@ const Scenes = {
 
 const ZEN = [
   { title: 'GMN-09 Neon Uzay', sub: '3D · Oyun', url: '../games/gemini-neon/index.html', draw: Scenes.space },
+  { title: 'Solace Orb', sub: '3D · Rahatlama', url: '../games/solace-orb/index.html', draw: Scenes.orb },
   { title: 'After Hours', sub: '2.5D · Web', url: 'https://afterhours25d.ai.studio', ext: true, draw: Scenes.night },
   { title: 'Pixel Haven', sub: 'Piksel · Web', url: 'https://pixelhaven1.ai.studio', ext: true, draw: Scenes.pixel },
 ];
