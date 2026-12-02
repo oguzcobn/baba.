@@ -225,6 +225,18 @@ const Scenes = {
       c.beginPath(); c.arc(w / 2, h / 2, R + i * Math.min(w, h) * .025, 0, TAU); c.fill();
     }
     c.strokeStyle = 'rgba(233,238,242,.7)'; c.lineWidth = 1.5; c.beginPath(); c.arc(w / 2, h / 2, R, 0, TAU); c.stroke();
+  },
+  // 7 — Neon uzay: yıldızlar ve neon halkalı gezegen (GMN-09 önizlemesi)
+  space(c, w, h, t, s) {
+    if (!s.st) s.st = Array.from({ length: 200 }, () => [Math.random(), Math.random(), Math.random()]);
+    c.fillStyle = '#02040a'; c.fillRect(0, 0, w, h);
+    for (const [x, y, z] of s.st) { const px = ((x - t * .00002 * z) % 1 + 1) % 1; c.fillStyle = `rgba(200,220,255,${.3 + z * .6})`; c.fillRect(px * w, y * h, 1 + z, 1 + z); }
+    const R = Math.min(w, h) * .22, cx = w * .5, cy = h * .5;
+    const g = c.createRadialGradient(cx - R * .4, cy - R * .4, R * .1, cx, cy, R); g.addColorStop(0, '#f97316'); g.addColorStop(.6, '#e11d48'); g.addColorStop(1, '#2a0614');
+    c.fillStyle = g; c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.fill();
+    c.strokeStyle = `rgba(120,200,255,${.5 + .3 * Math.sin(t * .002)})`; c.lineWidth = 2; c.beginPath(); c.ellipse(cx, cy, R * 1.7, R * .35, -.35, 0, TAU); c.stroke();
+    const a = t * .0006, sx = cx + Math.cos(a) * R * 2.1, sy = cy + Math.sin(a) * R * .9;
+    c.fillStyle = '#9fe8ff'; c.shadowColor = '#5ad1ff'; c.shadowBlur = 14; c.beginPath(); c.arc(sx, sy, 3 + w / 600, 0, TAU); c.fill(); c.shadowBlur = 0;
   }
 };
 
@@ -235,6 +247,7 @@ const ZEN = [
   { title: 'Kuzey Işıkları', sub: 'Gökyüzü', draw: Scenes.aurora },
   { title: 'Taş Bahçesi', sub: 'Karesansui', draw: Scenes.garden },
   { title: 'Nefes', sub: '4 · 4 ritim', draw: Scenes.breath, breathe: true },
+  { title: 'GMN-09 Neon Uzay', sub: '3D · Oyun', url: '../games/gemini-neon/index.html', draw: Scenes.space },
   // Örnek harici uygulama: { title:'Akvaryum', sub:'Uygulama', url:'../games/akvaryum/index.html', draw:Scenes.lake },
 ];
 
