@@ -13,6 +13,7 @@ export class Activities {
   constructor(game) {
     this.g = game; const g = game;
     g.staticInteracts.push({ world: 'trabzon', r: 3.5, cond: () => !g.mission?.busy && !g.playerCar, pos: () => g.world.L.faroz, label: () => '[E] Olta at (balık tut)', fn: () => this.fish() });
+    g.staticInteracts.push({ world: 'oakridge', r: 3.5, cond: () => { this.ensureHoop(); return !g.mission?.busy && !g.playerCar && !this.busy; }, pos: () => this.hoopSpot, label: () => `[E] Basket at (10 atış${g.story.bballBest ? ' · rekor ' + g.story.bballBest : ''})`, fn: () => this.basketball() });
     g.staticInteracts.push({ world: 'yayla', r: 4, cond: () => !g.mission?.busy && !g.playerCar && !this.harvest, pos: () => g.world.L.findik, label: () => '[E] Fındık topla (45 sn)', fn: () => this.hazelnut() });
     g.staticInteracts.push({ world: 'trabzon', r: 3.5, cond: () => !g.playerCar && this.basketCount() > 0, pos: () => g.world.L.balikPazari, label: () => `[E] Balıkları sat (${this.basketCount()} adet · ${this.fmt(this.basketValue())})`, fn: () => this.sell() });
   }
@@ -73,5 +74,40 @@ export class Activities {
           g.ui.toast(`🌰 ${kg} kg fındık toplandı · yevmiye +${this.fmt(wage)} · ${Math.ceil(kg / 4)} çuval kargoya eklendi (📱 Ticaret)`, 'good');
           if (!g.story.firstHazel) { g.story.firstHazel = 1; g.remember?.('🌰 Yaylada ilk fındık hasadı'); } } else g.ui.toast('🌰 Bu sefer eli boş döndün.', ''); g.save?.({}); }
     }, 100);
+  }
+  // Oakridge parkı: basket potası (dünya değişince yeniden kurulur), atış yeri potanın 4.5 m önü
+  ensureHoop() {
+    const g = this.g; if (this.hoopW === g.world) return; this.hoopW = g.world; const P = g.world.L.park; if (!P) return;
+    let c = { x: P.x, z: P.z }; for (let r = 14; r < 40; r += 2) { let ok = false; for (let k = 0; k < 8; k++) { const x = P.x + Math.cos(k) * r, z = P.z + Math.sin(k) * r; if (!g.blockedAt(x, z, 3) && !g.world.onRoad?.(x, z)) { c = { x, z }; ok = true; break; } } if (ok) break; }
+    const G = new THREE.Group(), y = g.world.heightAt?.(c.x, c.z) || 0, L = (col) => new THREE.MeshLambertMaterial({ color: col });
+    const court = new THREE.Mesh(new THREE.PlaneGeometry(8, 9), L(0x8a5236)); court.rotation.x = -Math.PI / 2; court.position.set(0, 0.03, 2.5); court.receiveShadow = true; G.add(court);
+    const line = new THREE.Mesh(new THREE.RingGeometry(3.9, 4.0, 32, 1, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0xf2f2f2 })); line.rotation.x = -Math.PI / 2; line.position.set(0, 0.04, 0.6); G.add(line);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.05, 8), L(0x333a40)); pole.position.set(0, 1.52, -0.4); G.add(pole);
+    const board = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.05, 0.05), L(0xf4f4f4)); board.position.set(0, 3.3, 0); G.add(board);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.02, 6, 16), new THREE.MeshLambertMaterial({ color: 0xe8541c })); rim.rotation.x = Math.PI / 2; rim.position.set(0, 3.05, 0.3); G.add(rim);
+    G.position.set(c.x, y, c.z); g.world.group.add(G); this.hoopPos = { x: c.x, y: y + 3.05, z: c.z + 0.3 }; this.hoopSpot = { x: c.x, z: c.z + 4.8 };
+  }
+  // 10 atış: güç çubuğu salınır, yeşilde bırak → top yay çizer (gerçek zamanlı animasyon), isabet sayılır; 6 sn tepkisizlikte atış kaçar
+  async basketball() {
+    const g = this.g; if (this.busy) return; this.busy = true; g.paused = true; const H = this.hoopPos, p = g.player; p.x = this.hoopSpot.x; p.z = this.hoopSpot.z; p.a = Math.PI; p.sync?.();
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), new THREE.MeshLambertMaterial({ color: 0xd2691e })); g.scene.add(ball);
+    const el = document.createElement('div'); el.style.cssText = 'position:fixed;left:50%;bottom:14%;transform:translateX(-50%);width:min(420px,86vw);background:rgba(20,16,12,.88);border-radius:12px;padding:12px 16px;color:#eee;font:14px Trebuchet MS;z-index:60;text-align:center';
+    document.body.appendChild(el); let made = 0;
+    for (let shot = 1; shot <= 10; shot++) {
+      const zone = shot <= 4 ? 0.22 : shot <= 8 ? 0.16 : 0.11, z0 = 0.3 + Math.random() * (0.55 - zone);
+      el.innerHTML = `<div style="font:16px Georgia;color:#ffb36a">🏀 Atış ${shot}/10 · Basket: ${made}</div><div style="opacity:.8;margin:4px 0 8px">${shot <= 4 ? 'Serbest atış' : shot <= 8 ? 'Orta mesafe' : 'Üçlük'} — <b>[E] / Boşluk</b> ya da dokun</div><div id="bb" style="position:relative;height:20px;background:#2d2620;border-radius:10px;overflow:hidden;cursor:pointer"><div style="position:absolute;left:${z0 * 100}%;width:${zone * 100}%;top:0;bottom:0;background:#3fae5a"></div><div id="bn" style="position:absolute;top:-2px;bottom:-2px;width:4px;background:#fff"></div></div>`;
+      const t = await new Promise((resolve) => { let v = 0, dir = 1, done = false, last = performance.now(); const sp = 1.2 + shot * 0.06;
+        const tick = (now) => { if (done) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; v += dir * sp * dt; if (v > 1) { v = 1; dir = -1; } if (v < 0) { v = 0; dir = 1; } const n = el.querySelector('#bn'); if (n) n.style.left = `calc(${v * 100}% - 2px)`; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+        const fin = () => { if (done) return; done = true; removeEventListener('keydown', key, true); clearTimeout(to); resolve(v); }; const key = (e) => { if (e.code === 'Space' || e.key === 'e' || e.key === 'E') { e.preventDefault(); e.stopPropagation(); fin(); } };
+        addEventListener('keydown', key, true); el.querySelector('#bb').addEventListener('pointerdown', fin); const to = setTimeout(() => { if (!done) { done = true; removeEventListener('keydown', key, true); resolve(-1); } }, 6000); });
+      const ok = t >= z0 && t <= z0 + zone, miss = ok ? 0 : (t < z0 ? -1 : 1) * (0.6 + Math.random() * 0.4); if (ok) made++;
+      const dist = shot <= 4 ? 4.6 : shot <= 8 ? 5.6 : 6.75, sx = H.x, sz = H.z + dist, sy = (g.world.heightAt?.(sx, sz) || 0) + 2.1;
+      await new Promise((r) => { const t0 = performance.now(); const ex = H.x + miss * 0.35, ez = H.z - miss * 0.25; const fr = () => { const u = Math.min(1, (performance.now() - t0) / 900); ball.position.set(sx + (ex - sx) * u, sy + (H.y + 0.15 - sy) * u + Math.sin(u * Math.PI) * 2.2, sz + (ez - sz) * u); if (u < 1) requestAnimationFrame(fr); else { if (ok) { g.audio.pickup?.(); } else g.audio.tone?.({ f0: 220, f1: 150, dur: 0.15, gain: 0.08 }); setTimeout(r, 350); } }; requestAnimationFrame(fr); });
+    }
+    g.scene.remove(ball); el.remove(); g.paused = false; g.clock?.getDelta(); this.busy = false;
+    const best = g.story.bballBest || 0; if (made > best) g.story.bballBest = made;
+    g.ui.toast(`🏀 10 atışta ${made} basket${made > best ? ' — yeni rekor!' : ''}`, made >= 7 ? 'good' : '');
+    if (made >= 8 && !g.story.bballMem) { g.story.bballMem = 1; g.remember?.(`🏀 Oakridge parkında 10 atışta ${made} basket`); }
+    g.save?.({});
   }
 }
