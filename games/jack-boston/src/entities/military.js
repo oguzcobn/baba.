@@ -44,7 +44,7 @@ export class Tank {
     const dist = Math.hypot(pp.x - this.x, pp.z - this.z); this.gun.rotation.x = -Math.min(0.2, dist / 400);
     // ateş: görüş + menzil + kule hizalı → 1.6 sn uyarı → mermi
     this.cool -= dt; const aligned = Math.abs(ta) < 0.12;
-    if (this.aimT > 0) { this.aimT -= dt; this.ring.material.opacity = 0.35 + 0.35 * Math.sin(this.t * 18); if (this.aimT <= 0) this.fire(); }
+    if (this.aimT > 0) { this.aimT -= dt; this.ring.material.opacity = g.a11y?.lowFlash ? 0.55 : 0.35 + 0.35 * Math.sin(this.t * 18); if (this.aimT <= 0) this.fire(); }
     else if (sees && dist < 45 && aligned && this.cool <= 0) { this.aimT = 1.6; this.aimAt = { x: pp.x, z: pp.z }; this.ring.position.x = pp.x; this.ring.position.z = pp.z; g.audio.tone?.({ f0: 900, f1: 1100, dur: 0.15, type: 'square', gain: 0.06 }); }
     else this.ring.material.opacity = 0;
     if (g.audio.ctx && !this.snd) this.audioInit(); if (this.snd) { const dd = Math.hypot(this.x - g.camT.x, this.z - g.camT.z), tt = g.audio.ctx.currentTime; this.snd.g.gain.setTargetAtTime(0.16 * Math.max(0, 1 - dd / 120) ** 1.4, tt, 0.2); this.snd.o.frequency.setTargetAtTime(38 + this.v * 4, tt, 0.2); }

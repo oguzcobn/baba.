@@ -1,21 +1,21 @@
 // JACK: BOSTON'A GİDEN YOL — Oyun çekirdeği
 import * as THREE from 'three';
-import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=53';
-import { FX } from './engine/fx.js?v=53';
-import { Post } from './engine/post.js?v=53';
-import { Audio } from './engine/audio.js?v=53';
-import { Input } from './engine/input.js?v=53';
-import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=53';
-import { buildOakridge, VX, HZ } from './world/oakridge.js?v=53';
-import { buildBoston } from './world/boston.js?v=53';
-import { buildAway, buildCamp } from './world/special.js?v=53';
-import { buildTrabzon, buildYayla } from './world/trabzon.js?v=53';
-import { nightMats, lampMats, M } from './world/materials.js?v=53';
-import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=53';
-import { Vehicle } from './entities/vehicle.js?v=53';
-import { Ped } from './entities/ped.js?v=53';
-import { Police } from './entities/police.js?v=53';
-import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=53';
+import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=54';
+import { FX } from './engine/fx.js?v=54';
+import { Post } from './engine/post.js?v=54';
+import { Audio } from './engine/audio.js?v=54';
+import { Input } from './engine/input.js?v=54';
+import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=54';
+import { buildOakridge, VX, HZ } from './world/oakridge.js?v=54';
+import { buildBoston } from './world/boston.js?v=54';
+import { buildAway, buildCamp } from './world/special.js?v=54';
+import { buildTrabzon, buildYayla } from './world/trabzon.js?v=54';
+import { nightMats, lampMats, M } from './world/materials.js?v=54';
+import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=54';
+import { Vehicle } from './entities/vehicle.js?v=54';
+import { Ped } from './entities/ped.js?v=54';
+import { Police } from './entities/police.js?v=54';
+import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=54';
 
 // Saat anahtar kareleri (huzurlu, sanatsal palet)
 const SKY = [
@@ -63,7 +63,7 @@ export class Game {
     this.headSpot = new THREE.SpotLight(0xfff0d0, 0, 45, 0.55, 0.6, 1.2); this.scene.add(this.headSpot, this.headSpot.target);
     this.fireLight = new THREE.PointLight(0xff9a48, 0, 26, 1.4); this.scene.add(this.fireLight); this.bonfire = null;
     this.season = 'summer'; this.snow = false;
-    this.fx = new FX(this.scene); this.audio = new Audio(); this.input = new Input(R.domElement);
+    this.fx = new FX(this.scene); this.fx.game = this; this.audio = new Audio(); this.input = new Input(R.domElement);
     this.fx.onShellTink = (x, z) => this.audio.tink(x, z);
     this.combat = new Combat(this);
     this.world = buildOakridge(this.scene); this.worldName = 'oakridge';
@@ -112,7 +112,7 @@ export class Game {
   removeVehicle(v) { v._removed = true; const i = this.vehicles.indexOf(v); if (i >= 0) this.vehicles.splice(i, 1); v.dispose(); if (v.driver && v.driver.vehicle === v) this.removePed(v.driver); for (const p of v.passengers) if (!p.persistent) this.removePed(p); }
   removePed(p) { const i = this.peds.indexOf(p); if (i >= 0) this.peds.splice(i, 1); p.dispose(); this.tokens.delete(p); }
   playerPos() { return this.playerCar ? { x: this.playerCar.x, z: this.playerCar.z } : { x: this.player.x, z: this.player.z }; }
-  shake(s) { this.shakeA = Math.min(1.6, this.shakeA + s); }
+  shake(s) { const k = this.a11y?.shake ?? 1; if (!k) return; this.shakeA = Math.min(1.6 * k, this.shakeA + s * k); } // erişilebilirlik: sarsıntı ölçeği
   onRoad(x, z) {
     if (this.world.onRoad) return this.world.onRoad(x, z);
     for (const zr of HZ) { const x0 = zr === 240 ? -347 : -307, x1 = -x0; if (Math.abs(z - zr) < 7 && x > x0 && x < x1) return true; }

@@ -1,6 +1,6 @@
 // Efektler: parçacıklar (duman/kıvılcım/alev/toz), lastik izi, kan lekesi, mermi izi, kovan, enkaz, ışık parlaması
 import * as THREE from 'three';
-import * as T from './textures.js?v=53';
+import * as T from './textures.js?v=54';
 
 const VS = `
 attribute float aSize; attribute vec3 aColor; attribute float aAlpha;
@@ -119,6 +119,7 @@ export class FX {
     this.scene.add(m); this.decals.push(m); if (this.decals.length > 50) this.scene.remove(this.decals.shift());
   }
   flash(x, y, z, intensity = 6, dur = 0.06, color = 0xffc070) {
+    if (this.game?.a11y?.lowFlash) intensity *= 0.25; // erişilebilirlik: parlak flaşları azalt
     const f = this.flashLights[this.flashI++ % this.flashLights.length]; f.l.position.set(x, y, z); f.l.intensity = intensity; f.l.color.set(color); f.t = dur; f.max = intensity; f.dur = dur;
   }
   // namlu alevi: boyutu silaha göre (size), yönlü çekirdek + yan yıldız kıvılcımları + barut dumanı; susturucuda ışık yok, sadece hafif duman

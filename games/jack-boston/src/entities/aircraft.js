@@ -67,7 +67,7 @@ export class Helicopter {
     const sp = Math.hypot(this.vx, this.vz); if (sp > 0.5) { let da = Math.atan2(this.vx, this.vz) - this.a; da = Math.atan2(Math.sin(da), Math.cos(da)); this.a += da * Math.min(1, dt * 1.5); }
     this.G.position.set(this.x, this.y + Math.sin(this.t * 1.3) * 0.25, this.z); this.G.rotation.set(Math.min(0.25, sp * 0.015), this.a, -Math.max(-0.3, Math.min(0.3, (this.vx * Math.cos(this.a) - this.vz * Math.sin(this.a)) * 0.02)));
     this.main.rotation.y += dt * 38; this.tail.rotation.x += dt * 70;
-    const blink = (this.t * 1.2) % 1 < 0.08; this.nav.s.visible = blink; this.nav.r.visible = this.nav.g.visible = true;
+    const blink = (this.t * 1.2) % 1 < 0.08; this.nav.s.visible = g.a11y?.lowFlash ? false : blink; this.nav.r.visible = this.nav.g.visible = true;
     // ışık hedefi: oyuncuya doğru yumuşak süpürme (gecikmeli — anında kilitlenmez)
     const sx = this.sees ? pp.x : this.x + Math.sin(this.t * 0.9) * 10, sz = this.sees ? pp.z : this.z + Math.cos(this.t * 0.7) * 10;
     const near = Math.hypot(pp.x - this.x, pp.z - this.z) < 26; const fx = near ? pp.x : sx, fz = near ? pp.z : sz;
