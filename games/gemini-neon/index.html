@@ -2078,7 +2078,7 @@
 
       // Shared Reusable Debris Materials per Planet Type (eliminates per-shard shader/material overhead!)
       const sharedDebrisMats = {
-        sand: sharedDebrisMats.sand,
+        sand: new THREE.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.92, metalness: 0.02 }),
         mercury: new THREE.MeshPhysicalMaterial({ color: 0xf4f8ff, metalness: 1.0, roughness: 0.03, clearcoat: 1.0, clearcoatRoughness: 0.02, envMapIntensity: 2.6 }),
         slimeA: new THREE.MeshPhysicalMaterial({ color: 0x80ff66, emissive: new THREE.Color(0x128c34), emissiveIntensity: 0.85, roughness: 0.1, metalness: 0.02, clearcoat: 1.0, transparent: true, opacity: 0.88 }),
         slimeB: new THREE.MeshPhysicalMaterial({ color: 0x1ee058, emissive: new THREE.Color(0x128c34), emissiveIntensity: 0.45, roughness: 0.1, metalness: 0.02, clearcoat: 1.0, transparent: true, opacity: 0.88 }),

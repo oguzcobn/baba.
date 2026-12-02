@@ -295,7 +295,7 @@ const stage = document.getElementById('stage'); let stageLoop = null, stageEl = 
 function openStage(z) {
   document.getElementById('stageTitle').textContent = 'ZEN. — ' + z.title;
   stageEl = document.createElement(z.url ? 'iframe' : 'canvas');
-  if (z.url) stageEl.src = z.url; stage.prepend(stageEl);
+  if (z.url) { stageEl.src = z.url; stageEl.allow = 'fullscreen; autoplay'; stageEl.onload = () => stageEl.focus(); } stage.prepend(stageEl);
   if (!z.url) { stageLoop = mount(stageEl, z.draw, .75); stageLoop.visible = true; }
   document.getElementById('breathe').style.display = z.breathe ? '' : 'none';
   stage.classList.add('on'); document.body.style.overflow = 'hidden'; hero.visible = false; poke();
