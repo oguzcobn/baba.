@@ -14,6 +14,7 @@ export class Activities {
     this.g = game; const g = game;
     g.staticInteracts.push({ world: 'trabzon', r: 3.5, cond: () => !g.mission?.busy && !g.playerCar, pos: () => g.world.L.faroz, label: () => '[E] Olta at (balık tut)', fn: () => this.fish() });
     g.staticInteracts.push({ world: 'oakridge', r: 3.5, cond: () => { this.ensureHoop(); return !g.mission?.busy && !g.playerCar && !this.busy; }, pos: () => this.hoopSpot, label: () => `[E] Basket at (10 atış${g.story.bballBest ? ' · rekor ' + g.story.bballBest : ''})`, fn: () => this.basketball() });
+    g.staticInteracts.push({ world: 'boston', r: 3.2, cond: () => !g.mission?.busy && !g.playerCar && !this.busy && (g.story.chapter || 1) >= 3, pos: () => g.world.L.elenaCafe, label: () => '[E] Kafede vardiya al (5 müşteri)', fn: () => this.cafe() });
     g.staticInteracts.push({ world: 'yayla', r: 4, cond: () => !g.mission?.busy && !g.playerCar && !this.harvest, pos: () => g.world.L.findik, label: () => '[E] Fındık topla (45 sn)', fn: () => this.hazelnut() });
     g.staticInteracts.push({ world: 'trabzon', r: 3.5, cond: () => !g.playerCar && this.basketCount() > 0, pos: () => g.world.L.balikPazari, label: () => `[E] Balıkları sat (${this.basketCount()} adet · ${this.fmt(this.basketValue())})`, fn: () => this.sell() });
   }
@@ -36,7 +37,7 @@ export class Activities {
         const tick = (now) => { if (done) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dir * F.sp * dt * 0.9; if (t > 1) { t = 1; dir = -1; } if (t < 0) { t = 0; dir = 1; } const nd = el.querySelector('#fneedle'); if (nd) nd.style.left = `calc(${t * 100}% - 2px)`; requestAnimationFrame(tick); };
         requestAnimationFrame(tick);
         const hit = () => { if (done) return; done = true; cleanup(); resolve(t >= z0 && t <= z0 + F.zone); };
-        const key = (e) => { if (e.code === 'Space' || e.key === 'e' || e.key === 'E') { e.preventDefault(); e.stopPropagation(); hit(); } };
+        const key = (e) => { if (e.code === 'Space' || e.key === 'e' || e.key === 'E') { e.preventDefault(); e.stopImmediatePropagation(); hit(); } };
         const cleanup = () => { removeEventListener('keydown', key, true); el.querySelector('#fbar')?.removeEventListener('pointerdown', hit); clearTimeout(to); };
         addEventListener('keydown', key, true); el.querySelector('#fbar').addEventListener('pointerdown', hit);
         const to = setTimeout(() => { if (!done) { done = true; cleanup(); resolve(false); } }, 6000); // tepki yoksa balık kaçar (asla kilitlenmez)
@@ -98,7 +99,7 @@ export class Activities {
       el.innerHTML = `<div style="font:16px Georgia;color:#ffb36a">🏀 Atış ${shot}/10 · Basket: ${made}</div><div style="opacity:.8;margin:4px 0 8px">${shot <= 4 ? 'Serbest atış' : shot <= 8 ? 'Orta mesafe' : 'Üçlük'} — <b>[E] / Boşluk</b> ya da dokun</div><div id="bb" style="position:relative;height:20px;background:#2d2620;border-radius:10px;overflow:hidden;cursor:pointer"><div style="position:absolute;left:${z0 * 100}%;width:${zone * 100}%;top:0;bottom:0;background:#3fae5a"></div><div id="bn" style="position:absolute;top:-2px;bottom:-2px;width:4px;background:#fff"></div></div>`;
       const t = await new Promise((resolve) => { let v = 0, dir = 1, done = false, last = performance.now(); const sp = 1.2 + shot * 0.06;
         const tick = (now) => { if (done) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; v += dir * sp * dt; if (v > 1) { v = 1; dir = -1; } if (v < 0) { v = 0; dir = 1; } const n = el.querySelector('#bn'); if (n) n.style.left = `calc(${v * 100}% - 2px)`; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
-        const fin = () => { if (done) return; done = true; removeEventListener('keydown', key, true); clearTimeout(to); resolve(v); }; const key = (e) => { if (e.code === 'Space' || e.key === 'e' || e.key === 'E') { e.preventDefault(); e.stopPropagation(); fin(); } };
+        const fin = () => { if (done) return; done = true; removeEventListener('keydown', key, true); clearTimeout(to); resolve(v); }; const key = (e) => { if (e.code === 'Space' || e.key === 'e' || e.key === 'E') { e.preventDefault(); e.stopImmediatePropagation(); fin(); } };
         addEventListener('keydown', key, true); el.querySelector('#bb').addEventListener('pointerdown', fin); const to = setTimeout(() => { if (!done) { done = true; removeEventListener('keydown', key, true); resolve(-1); } }, 6000); });
       const ok = t >= z0 && t <= z0 + zone, miss = ok ? 0 : (t < z0 ? -1 : 1) * (0.6 + Math.random() * 0.4); if (ok) made++;
       const dist = shot <= 4 ? 4.6 : shot <= 8 ? 5.6 : 6.75, sx = H.x, sz = H.z + dist, sy = (g.world.heightAt?.(sx, sz) || 0) + 2.1;
@@ -108,6 +109,34 @@ export class Activities {
     const best = g.story.bballBest || 0; if (made > best) g.story.bballBest = made;
     g.ui.toast(`🏀 10 atışta ${made} basket${made > best ? ' — yeni rekor!' : ''}`, made >= 7 ? 'good' : '');
     if (made >= 8 && !g.story.bballMem) { g.story.bballMem = 1; g.remember?.(`🏀 Oakridge parkında 10 atışta ${made} basket`); }
+    g.save?.({});
+  }
+  // Boston Kampüs Kafesi yarı zamanlı iş: sipariş 2.5 sn görünür, sonra hafızadan sırayla hazırla (1–6 tuşları ya da dokun), Ver ile teslim. Doğru → bahşiş.
+  async cafe() {
+    const g = this.g; if (this.busy) return; this.busy = true; g.paused = true;
+    const MENU = [['☕', 'Espresso'], ['🥛', 'Latte'], ['🫖', 'Çay'], ['🍪', 'Kurabiye'], ['🧁', 'Muffin'], ['🥪', 'Sandviç']];
+    const el = document.createElement('div'); el.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,92vw);background:rgba(28,20,14,.94);border-radius:14px;padding:16px;color:#f2e6d6;font:14px Trebuchet MS;z-index:60;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.6)';
+    document.body.appendChild(el); let good = 0, tips = 0;
+    for (let c = 1; c <= 5; c++) {
+      const n = c <= 2 ? 2 : c <= 4 ? 3 : 4, order = Array.from({ length: n }, () => (Math.random() * MENU.length) | 0);
+      el.innerHTML = `<div style="font:16px Georgia;color:#ffcf8a">☕ Müşteri ${c}/5</div><div style="margin:10px 0;font-size:34px;letter-spacing:6px">${order.map(i => MENU[i][0]).join(' ')}</div><div style="opacity:.75">Siparişi aklında tut…</div>`;
+      await new Promise(r => setTimeout(r, 1300 + n * 450));
+      const pickd = []; const res = await new Promise((resolve) => {
+        const draw = () => { el.innerHTML = `<div style="font:16px Georgia;color:#ffcf8a">☕ Müşteri ${c}/5 — ${n} ürün</div><div style="min-height:44px;margin:8px 0;font-size:30px;letter-spacing:5px">${pickd.map(i => MENU[i][0]).join(' ') || '<span style="font-size:14px;opacity:.6">sırayla seç</span>'}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${MENU.map((m, i) => `<button data-i="${i}" style="padding:8px 4px;border-radius:8px;border:0;background:#4a3524;color:#f2e6d6;font:14px Trebuchet MS;cursor:pointer">${i + 1}. ${m[0]} ${m[1]}</button>`).join('')}</div><div style="margin-top:8px;display:flex;gap:6px;justify-content:center"><button data-x="undo" style="padding:7px 12px;border-radius:8px;border:0;background:#6b4a30;color:#fff">⌫ Geri</button><button data-x="serve" style="padding:7px 16px;border-radius:8px;border:0;background:#3fae5a;color:#fff">Ver (Enter)</button></div>`;
+          el.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => add(+b.dataset.i)); el.querySelector('[data-x=undo]').onclick = () => { pickd.pop(); draw(); }; el.querySelector('[data-x=serve]').onclick = fin; };
+        const add = (i) => { if (pickd.length < 6) { pickd.push(i); g.audio.tone?.({ f0: 900, f1: 1000, dur: 0.04, gain: 0.05 }); draw(); } };
+        let done = false; const fin = () => { if (done) return; done = true; removeEventListener('keydown', key, true); clearTimeout(to); resolve(pickd.length === order.length && pickd.every((v, k) => v === order[k])); };
+        const key = (e) => { const d = +e.key; if (d >= 1 && d <= 6) { e.preventDefault(); e.stopImmediatePropagation(); add(d - 1); } else if (e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); fin(); } else if (e.key === 'Backspace') { e.preventDefault(); e.stopImmediatePropagation(); pickd.pop(); draw(); } };
+        addEventListener('keydown', key, true); draw(); const to = setTimeout(fin, 20000); // süre dolunca teslim edilir (kilit yok)
+      });
+      if (res) { good++; const tp = 2 + n; tips += tp; el.innerHTML = `<div style="font-size:30px">😊</div><div style="color:#7ee08a">Teşekkürler! Bahşiş +${this.fmt(tp)}</div>`; g.audio.pickup?.(); }
+      else el.innerHTML = `<div style="font-size:30px">😕</div><div style="color:#e8846a">Sipariş buydu: ${order.map(i => MENU[i][0]).join(' ')}</div>`;
+      await new Promise(r => setTimeout(r, 1100));
+    }
+    el.remove(); g.paused = false; g.clock?.getDelta(); this.busy = false;
+    const wage = 30 + tips; g.money += wage; g.setTime?.((g.time + 2) % 24);
+    g.ui.toast(`☕ Vardiya bitti: ${good}/5 doğru sipariş · kazanç +${this.fmt(wage)} (bahşiş ${this.fmt(tips)})`, good >= 3 ? 'good' : '');
+    if (!g.story.cafeShift) { g.story.cafeShift = 1; g.remember?.('☕ Kampüs Kafesi\'nde ilk vardiya — önlük, kahve kokusu, ilk bahşiş'); }
     g.save?.({});
   }
 }
