@@ -124,6 +124,21 @@ const Scenes = {
     c.strokeStyle = 'rgba(180,200,255,.35)'; c.lineWidth = 1;
     for (const r of s.r) { r[1] = (r[1] + .012 * r[2]) % 1; const x = r[0] * w, y = r[1] * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 3, y + 14 * r[2]); c.stroke(); }
   },
+  // Pixel Haven önizleme: piksel sanatı tepe, ağaçlar ve kayan bulutlar
+  pixel(c, w, h, t) {
+    const P = Math.max(4, Math.round(Math.min(w, h) / 48)), cols = Math.ceil(w / P), rows = Math.ceil(h / P);
+    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#5b8cff'); g.addColorStop(1, '#ffd1a1'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#fff6d6'; c.fillRect(Math.round(cols * .75) * P, Math.round(rows * .15) * P, P * 4, P * 4);
+    c.fillStyle = 'rgba(255,255,255,.9)';
+    for (let i = 0; i < 4; i++) { const cx = Math.round(((i * .31 + t * .00002 * (i + 1)) % 1.2 - .1) * cols), cy = 4 + i * 3; c.fillRect(cx * P, cy * P, P * 6, P * 2); c.fillRect((cx + 1) * P, (cy - 1) * P, P * 3, P); }
+    for (let x = 0; x < cols; x++) {
+      const top = Math.round(rows * .6 + Math.sin(x * .18) * 3 + Math.sin(x * .05) * 4);
+      c.fillStyle = '#4caf50'; c.fillRect(x * P, top * P, P, P);
+      c.fillStyle = '#7a4a2a'; c.fillRect(x * P, (top + 1) * P, P, (rows - top) * P);
+      if (x % 9 === 3) { c.fillStyle = '#5a3418'; c.fillRect(x * P, (top - 3) * P, P, P * 3); c.fillStyle = '#2e7d32'; c.fillRect((x - 1) * P, (top - 6) * P, P * 3, P * 3); }
+    }
+    const ty = Math.round(rows * .82); c.fillStyle = `rgba(80,160,255,${.7 + .2 * Math.sin(t * .003)})`; c.fillRect(0, ty * P, w, P);
+  },
   // Neon uzay (GMN-09 önizlemesi / hero): yıldızlar ve neon halkalı gezegen (GMN-09 önizlemesi)
   space(c, w, h, t, s) {
     if (!s.st) s.st = Array.from({ length: 200 }, () => [Math.random(), Math.random(), Math.random()]);
@@ -141,6 +156,7 @@ const Scenes = {
 const ZEN = [
   { title: 'GMN-09 Neon Uzay', sub: '3D · Oyun', url: '../games/gemini-neon/index.html', draw: Scenes.space },
   { title: 'After Hours', sub: '2.5D · Web', url: 'https://afterhours25d.ai.studio', ext: true, draw: Scenes.night },
+  { title: 'Pixel Haven', sub: 'Piksel · Web', url: 'https://pixelhaven1.ai.studio', ext: true, draw: Scenes.pixel },
 ];
 
 /* ---------- çizim motoru ---------- */

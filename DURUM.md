@@ -7,4 +7,5 @@
 - 2026-12-02: Sahip girişi localStorage'da (baba_ok) kalıcı; kilit butonu siler. Davetliler zaten kalıcıydı.
 - 2026-12-02: ZEN. sadece kullanıcının eklediklerini gösteriyor (şimdilik GMN-09); animasyonlar hızlandı, oyun önceden yükleniyor.
 - 2026-12-02: ZEN.'e After Hours (harici: afterhours25d.ai.studio, iframe + yeni sekme butonu) eklendi.
+- 2026-12-02: ZEN.'e Pixel Haven (pixelhaven1.ai.studio) eklendi.
 - Sıradaki: ZEN.'e gerçek uygulamalar (ör. akvaryum, geko bahçesi) bağlanabilir.
