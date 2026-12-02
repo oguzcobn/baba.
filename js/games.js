@@ -233,10 +233,11 @@ const App = (() => {
       {id:'today',t:'BUGÜN.<i>'+T('Günlük özet','Daily overview')+'</i>',d:T('CBN görevleri, takvim ve bildirimler','CBN tasks, calendar and notifications'),cls:'c-cbn'},
       {id:'cbn',t:'CBN.<i>'+T('Kişisel asistan','Personal assistant')+'</i>',d:T('Notlar, görevler, AI araçları ve kişisel planlama','Notes, tasks, AI tools and planning'),cls:'c-cbn'},
       {id:'kesfet',t:'KEŞFET.<i>GÜNDEM · AKIŞ · PLAY</i>',d:T('Haberler, kişisel akış ve medya','News, personal feed and media'),cls:'c-gundem'},
+      {id:'zen',href:'zen/',t:'ZEN.<i>'+T('Sakin sahneler','Calm scenes')+'</i>',d:T('Işık, su ve sessizlik; sakin sahneler ve oyunlar','Light, water and silence; calm scenes and games'),cls:'c-foto'},
       ...(isOwner()?[{id:'roman',href:'roman/kitaplik.html',t:T('ROMAN.','NOVELS.'),d:T('Sinematik roman kitaplığı','Cinematic novel library'),cls:'c-foto'}]:[]),
       {id:'hayat',t:'HAYAT.<i>'+T('Seyahat · Fotoğraf','Travel · Photography')+'</i>',d:T('Yolculuklar, fotoğraflar ve anılar','Journeys, photos and memories'),cls:'c-foto'},
       {id:'sosyal',t:'SOSYAL.<i>Messenger · Dost</i>',d:T('Mesajlaşma ve iyi hissetme','Chat and wellbeing'),cls:'c-msn'},
-      ...(isOwner()?[{id:'ismerkez',t:T('İŞ.','WORK.')+'<i>CBN Work</i>',d:T('DSAn ve CBN iş araçları','DSAn and CBN work tools'),cls:'c-is'}]:[]),
+      ...(isOwner()?[{id:'ismerkez',href:'https://oguzcobn.github.io/baba./#is',t:T('İŞ.','WORK.')+'<i>CBN Work</i>',d:T('DSAn ve CBN iş araçları','DSAn and CBN work tools'),cls:'c-is'}]:[]),
       {id:'oyunlar',t:T('OYUNLAR.','GAMES.'),d:T('Mini oyunlar ve futbol','Mini games and football'),cls:'c-oyun'},
       ...(isOwner()?[{id:'ts',t:'TRABZONSPOR.',d:T('Maçlar, kadro ve haberler','Matches, squad and news'),cls:'c-ts'}]:[])
     ];

@@ -3,4 +3,5 @@
 - Yeni sahne/uygulama eklemek: zen/index.html içindeki `ZEN` dizisine satır ekle (`url` verilirse iframe ile açılır).
 - 2026-12-02: Üst menüde İş → https://oguzcobn.github.io/baba./#is; KÖY. menüden kaldırıldı (oyun Oyunlar'da duruyor).
 - 2026-12-02: ZEN.'e GMN-09 Neon Uzay (games/gemini-neon, Three r128 yerel) eklendi.
+- 2026-12-02: Ana ekran kartlarına ZEN. eklendi (mobil giriş), İş kartı harici adrese.
 - Sıradaki: ZEN.'e gerçek uygulamalar (ör. akvaryum, geko bahçesi) bağlanabilir.
