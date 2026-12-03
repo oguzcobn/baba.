@@ -202,17 +202,9 @@ const App = (() => {
     { id: 'yayla-savunmasi', name: ['Trabzon Yayla Savunması', 'Trabzon Highland Defense'], tags: [['Kule Savunma', 'Tower Defense'], ['3D PBR', '3D PBR'], ['Karadeniz', 'Black Sea']], best: () => T('10 dalga · 3D', '10 waves · 3D') },
     { id: 'amsterdam-coffeeshop', name: ['AMSTERDAM. — Coffeeshop İmparatorluğu', 'AMSTERDAM. — Coffeeshop Empire'], tags: [['Market simülasyonu', 'Store sim'], ['3D birinci şahıs', '3D first person'], ['39 karakter', '39 characters']], best: () => T('Jordaan · 3D · +18', 'Jordaan · 3D · 18+') },
     { id: 'kafa-topu', name: ['Kafa Topu: Süper Lig', 'Sports Heads: Süper Lig'], tags: [['Futbol', 'Football'], ['Süper Lig', 'Süper Lig'], ['1v1 / 2P', '1v1 / 2P']], best: () => { const b = ls.get('bb_best_kafa_topu', 0); return b ? b + T(' Kupa', ' Cups') : T('Yeni', 'New'); } },
-    { id: 'age-of-war', name: ["Age of War: Çağlar Savaşı","Age of War"], tags: [["Strateji","Strategy"],["5 çağ","5 eras"],["Üs savunması","Base defense"]], best: () => T('Yeni oyun', 'New game') },
     { id: 'gunblood', name: ["Gunblood: Düello","Gunblood: Duel"], tags: [["Düello","Duel"],["Western","Western"],["Refleks","Reflexes"]], best: () => T('Yeni oyun', 'New game') },
-    { id: 'warfare-1917', name: ["Warfare 1917: Siper Savaşı","Warfare 1917"], tags: [["Strateji","Strategy"],["Siper","Trenches"],["1917","1917"]], best: () => T('Yeni oyun', 'New game') },
-    { id: 'the-waitress', name: ["The Waitress: BABA Kafe","The Waitress: Cafe"], tags: [["Simülasyon","Simulation"],["Kafe","Cafe"],["Servis","Service"]], best: () => T('Yeni oyun', 'New game') },
-    { id: 'fancy-pants-3', name: ["Fancy Pants 3","Fancy Pants 3"], tags: [["Platform","Platformer"],["Macera","Adventure"],["Hız","Speed"]], best: () => T('Yeni oyun', 'New game') },
-    { id: 'territory-war', name: ["Territory War: Bölge Savaşı","Territory War"], tags: [["Strateji","Strategy"],["4v4","4v4"],["Sıra tabanlı","Turn-based"]], best: () => T('Yeni oyun', 'New game') },
-    { id: 'electric-man-2', name: ["Electric Man 2","Electric Man 2"], tags: [["Dövüş","Fighting"],["Arena","Arena"],["Elektrik","Electric"]], best: () => T('Yeni oyun', 'New game') },
     { id: 'wild-ones-world', name: ["Wild Ones: World Edition","Wild Ones: World Edition"], tags: [["Topçu","Artillery"],["15 karakter","15 characters"],["Dünya","World"]], best: () => T('Yeni oyun', 'New game') },
     { id: 'yilan-arenasi', name: ['Yılan Arenası (Slither.io)', 'Snake Arena (Slither.io)'], tags: [['Arcade', 'Arcade'], ['Arena', 'Arena'], ['Neon', 'Neon']], best: () => { const b = ls.get('bb_best_yilan_arenasi', 0); return b ? b.toLocaleString(I18N.locale) : '—'; } },
-    { id: 'gta-vice-city', name: 'GTA: Vice City', tags: [['Aksiyon', 'Action'], ['Klasik', 'Classic'], ['Miniplay', 'Miniplay']], best: () => T('Harici', 'External') },
-    { id: 'tekken-3', name: 'Tekken 3', tags: [['Dövüş', 'Fighting'], ['Arcade', 'Arcade'], ['Miniplay', 'Miniplay']], best: () => T('Harici', 'External') },
     { id: 'hungry-shark', name: ['Aç Köpekbalığı', 'Hungry Shark'], tags: [['Arcade', 'Arcade'], ['Okyanus', 'Ocean'], ['Hayatta Kalma', 'Survival']], best: () => { const b = ls.get('bb_best_hungry_shark', 0); return b ? b.toLocaleString(I18N.locale) : '—'; } },
     { id: 'rota-conference', name: ['ROTA. — Denizcilik Konferansı', 'ROTA. — Maritime Conference'], tags: [['Simülasyon', 'Simulation'], ['Etkinlik Yönetimi', 'Event Management'], ['Operasyon', 'Operations']], best: () => { const r = ls.get('rota_conference_records_v2', null); return r?.bestScore ? r.bestScore + T(' puan', ' points') : T('Yeni görev', 'New mission'); } },
     { id: 'dsan-shipyard', name: ['Damen Tersane Tycoon', 'Damen Shipyard Tycoon'], tags: [['3D Yönetim', '3D Management'], ['Gemi İnşası', 'Shipbuilding'], ['Tersane', 'Shipyard']], best: () => T('Antalya · 3D', 'Antalya · 3D') },
@@ -306,8 +298,6 @@ const App = (() => {
     'yayla-savunmasi': 'img/library/yayla-savunmasi-1280.webp',
     'amsterdam-coffeeshop': 'img/library/amsterdam-coffeeshop-1280.webp',
     'yilan-arenasi': 'img/library/yilan-arenasi-1280.webp',
-    'gta-vice-city': 'img/library/gta-vice-city-1280.webp',
-    'tekken-3': 'img/library/tekken-3-1280.webp',
     'hungry-shark': 'img/library/hungry-shark-1280.webp',
     'dsan-shipyard': 'img/library/dsan-shipyard-1280.webp',
     '2048': 'img/library/2048-1280.webp',
@@ -431,17 +421,8 @@ const App = (() => {
       msgType: 'baba-yilan-arenasi-score', scoreId: 'yilan-arenasi'
     });
   }
-  const EXTERNAL_GAME_URLS = {
-    'age-of-war': 'https://flash-games.io/age-of-war',
-    'warfare-1917': 'https://flash-games.io/warfare-1917',
-    'the-waitress': 'https://flash-games.io/the-waitress',
-    'fancy-pants-3': 'https://flash-games.io/fancy-pants-adventure-3',
-    'territory-war': 'https://flash-games.io/territory-war',
-    'electric-man-2': 'https://flash-games.io/electric-man-2',
-    'gta-vice-city': 'https://www.miniplay.com/game/gta-vice-city',
-    'tekken-3': 'https://www.miniplay.com/game/tekken-3'
-  };
-  const ARCADE_IMPORTED = [{"id":"age-of-war","name":["Age of War: Çağlar Savaşı","Age of War"],"tip":["Strateji","Strategy"]},{"id":"gunblood","name":["Gunblood: Düello","Gunblood: Duel"],"tip":["Düello","Duel"]},{"id":"warfare-1917","name":["Warfare 1917: Siper Savaşı","Warfare 1917"],"tip":["Strateji","Strategy"]},{"id":"the-waitress","name":["The Waitress: BABA Kafe","The Waitress: Cafe"],"tip":["Simülasyon","Simulation"]},{"id":"fancy-pants-3","name":["Fancy Pants 3","Fancy Pants 3"],"tip":["Platform","Platformer"]},{"id":"territory-war","name":["Territory War: Bölge Savaşı","Territory War"],"tip":["Strateji","Strategy"]},{"id":"electric-man-2","name":["Electric Man 2","Electric Man 2"],"tip":["Dövüş","Fighting"]},{"id":"wild-ones-world","name":["Wild Ones: World Edition","Wild Ones: World Edition"],"tip":["Topçu","Artillery"]}];
+  const EXTERNAL_GAME_URLS = {};
+  const ARCADE_IMPORTED = [{"id":"gunblood","name":["Gunblood: Düello","Gunblood: Duel"],"tip":["Düello","Duel"]},{"id":"wild-ones-world","name":["Wild Ones: World Edition","Wild Ones: World Edition"],"tip":["Topçu","Artillery"]}];
   function importedArcadeGame(id) {
     const cfg = ARCADE_IMPORTED.find(g => g.id === id);
     if (!cfg) return;
@@ -462,24 +443,6 @@ const App = (() => {
       tag: T('BABA. ARCADE · Bağımsız oyun', 'BABA. ARCADE · Standalone game'),
       lead: T('ZIP paketinden eklenen oynanabilir oyun. Oynanış için ekrandaki kontrolleri kullan.', 'Playable game imported from the provided archive. Follow the in-game controls.'),
       tip: T('Oyun açılmazsa “Yeni sekmede aç” bağlantısını kullan; mobilde yatay ekran daha rahat olabilir.', 'If the game does not start, use the Open in new tab link; landscape may work best on mobile.')
-    });
-  }
-  function gtaViceCity() {
-    openEmbeddedGame({
-      title: 'GTA: Vice City',
-      url: EXTERNAL_GAME_URLS['gta-vice-city'],
-      tag: T('Klasik Aksiyon · Harici Bağlantı', 'Classic Action · External'),
-      lead: T('Miniplay üzerinden GTA: Vice City. Çerçeve tarayıcı güvenlik politikası nedeniyle açılmazsa “Yeni sekmede aç ↗” butonunu kullan.', 'GTA: Vice City via Miniplay. If the embed is blocked by the site, use “Open in a new tab ↗”.'),
-      tip: T('Harici site içeriği olduğu için tam ekran veya yeni sekmede daha akıcı çalışır.', 'Opens smoothest in a new tab.')
-    });
-  }
-  function tekken3() {
-    openEmbeddedGame({
-      title: 'Tekken 3',
-      url: EXTERNAL_GAME_URLS['tekken-3'],
-      tag: T('Arcade Dövüş · Harici Bağlantı', 'Arcade Fighting · External'),
-      lead: T('Miniplay üzerinden Tekken 3. Çerçeve tarayıcı güvenlik politikası nedeniyle açılmazsa “Yeni sekmede aç ↗” butonunu kullan.', 'Tekken 3 via Miniplay. If the embed is blocked by the site, use “Open in a new tab ↗”.'),
-      tip: T('Harici site içeriği olduğu için tam ekran veya yeni sekmede daha akıcı çalışır.', 'Opens smoothest in a new tab.')
     });
   }
 
@@ -1151,11 +1114,9 @@ const App = (() => {
     else if (r === 'istiklal1919') istiklal1919();
     else if (r === 'vadi') vadi();
     else if (r === 'kafa-topu') kafaTopu();
-    else if (r === 'ates-ve-su' || r === 'wild-ones') { location.replace('#oyunlar'); return; }
+    else if (r === 'ates-ve-su' || r === 'wild-ones' || r === 'age-of-war' || r === 'warfare-1917' || r === 'the-waitress' || r === 'fancy-pants-3' || r === 'territory-war' || r === 'electric-man-2' || r === 'gta-vice-city' || r === 'tekken-3') { location.replace('#oyunlar'); return; }
     else if (r === 'yilan-arenasi') yilanArenasi();
     else if (ARCADE_IMPORTED.some(g => g.id === r)) importedArcadeGame(r);
-    else if (r === 'gta-vice-city') gtaViceCity();
-    else if (r === 'tekken-3') tekken3();
     else if (r === 'hungry-shark') hungryShark();
     else if (r === 'dsan-shipyard') dsanShipyard();
     else if (r === 'rota-conference') rotaConference();
