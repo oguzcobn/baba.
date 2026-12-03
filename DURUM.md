@@ -14,4 +14,5 @@
 - 2026-12-03: SW güncelleme yenilemesi sayfa geçişini iptal ediyordu (beforeunload/pagehide ile düzeltildi); SW yeni sürümde dosyaları eski önbellekten kopyalıyor, tekrar indirmiyor.
 - 2026-12-03: ZEN.'e KIRI (games/kiri; Tailwind derlenip gömüldü, Three yerel) eklendi; kartlarda closeBottom seçeneği.
 - 2026-12-03: ZEN.'e Living Pixel Landscapes (games/pixel-landscapes) eklendi; closeSide seçeneği.
+- 2026-12-03: ZEN.'e Karesansui (games/karesansui; Three + Lucide yerel) eklendi.
 - Sıradaki: ZEN.'e gerçek uygulamalar (ör. akvaryum, geko bahçesi) bağlanabilir.

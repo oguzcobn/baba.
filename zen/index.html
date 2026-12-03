@@ -189,6 +189,22 @@ const Scenes = {
     for (let x = 0; x < cols; x++) { const hh = 4 + ((x * 7) % 5); c.fillStyle = x % 3 ? '#a4543a' : '#c98a5c'; c.fillRect(x * P, Math.round(rows * .62 - hh) * P, P, P * 2); c.fillStyle = '#d8cbb4'; c.fillRect(x * P, Math.round(rows * .62 - hh + 2) * P, P, h); }
     for (let i = 0; i < 9; i++) { const x = Math.round((i * .121 + .03) * cols), y = Math.round(rows * (.72 + (i % 3) * .07)); c.fillStyle = i % 2 ? '#d9822b' : '#b85c1e'; c.fillRect((x - 2) * P, (y - 2) * P, P * 5, P * 4); }
   },
+  // Karesansui önizleme: tırmıklanmış kum, yosunlu taşlar ve süzülen sakura yaprakları
+  sand(c, w, h, t, s) {
+    if (!s.p) s.p = Array.from({ length: 26 }, () => [Math.random(), Math.random(), rnd(.5, 1)]);
+    c.fillStyle = '#cbb999'; c.fillRect(0, 0, w, h);
+    const m = Math.min(w, h), st = [[.35, .45, .08], [.66, .62, .06]];
+    c.strokeStyle = 'rgba(128,105,76,.45)'; c.lineWidth = 1.4;
+    for (let y = 6; y < h; y += m * .03) { c.beginPath(); for (let x = 0; x <= w; x += 8) { let d = 1e9; for (const [sx, sy, sr] of st) d = Math.min(d, Math.hypot(x - sx * w, y - sy * h) - m * (sr + .12)); if (d < 0) { c.moveTo(x + 8, y); continue; } c.lineTo(x, y + Math.sin(x * .02) * 2); } c.stroke(); }
+    for (const [sx, sy, sr] of st) {
+      for (let r = 1; r < 5; r++) { c.beginPath(); c.arc(sx * w, sy * h, m * sr + r * m * .025, 0, TAU); c.stroke(); }
+      const g = c.createRadialGradient(sx * w - m * sr * .3, sy * h - m * sr * .4, 2, sx * w, sy * h, m * sr); g.addColorStop(0, '#7d796e'); g.addColorStop(1, '#38342f');
+      c.fillStyle = g; c.beginPath(); c.ellipse(sx * w, sy * h, m * sr, m * sr * .8, 0, 0, TAU); c.fill();
+      c.fillStyle = '#4f7a3a'; c.beginPath(); c.ellipse(sx * w + m * sr * .2, sy * h - m * sr * .45, m * sr * .55, m * sr * .25, 0, 0, TAU); c.fill();
+    }
+    c.fillStyle = '#ffd1de';
+    for (const p of s.p) { p[0] = (p[0] + .0006 * p[2]) % 1.05; p[1] = (p[1] + .0009 * p[2]) % 1.05; c.beginPath(); c.ellipse(p[0] * w, p[1] * h, 4 * p[2], 2.4 * p[2], t * .002 + p[2] * 9, 0, TAU); c.fill(); }
+  },
   // Neon uzay (GMN-09 önizlemesi / hero): yıldızlar ve neon halkalı gezegen (GMN-09 önizlemesi)
   space(c, w, h, t, s) {
     if (!s.st) s.st = Array.from({ length: 200 }, () => [Math.random(), Math.random(), Math.random()]);
@@ -208,6 +224,7 @@ const ZEN = [
   { title: 'Solace Orb', sub: '3D · Rahatlama', url: '../games/solace-orb/index.html', draw: Scenes.orb },
   { title: 'KIRI', sub: '3D · Kesim Stüdyosu', url: '../games/kiri/index.html', draw: Scenes.kiri, closeBottom: 190 },
   { title: 'Living Pixel Landscapes', sub: 'Piksel · Manzara', url: '../games/pixel-landscapes/index.html', draw: Scenes.town, closeSide: 'right', closeBottom: 76 },
+  { title: 'Karesansui', sub: '3D · Zen Bahçesi', url: '../games/karesansui/index.html', draw: Scenes.sand, closeBottom: 150 },
   { title: 'After Hours', sub: '2.5D · Web', url: 'https://afterhours25d.ai.studio', ext: true, draw: Scenes.night },
   { title: 'Pixel Haven', sub: 'Piksel · Web', url: 'https://pixelhaven1.ai.studio', ext: true, draw: Scenes.pixel },
   { title: 'Kedi', sub: 'Biyomekanik · Web', url: 'https://ai.studio/apps/97b7d03f-04c5-4add-a4f2-18cb4c5159bb', ext: true, draw: Scenes.cat },
