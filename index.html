@@ -167,7 +167,7 @@ body.baba-play-embedded #view .baba-play-frame > iframe {position:absolute;inset
   App.render();
   try{Is.start()}catch(e){}
   try{if(App.user())CBN.start()}catch(e){}
-  if('serviceWorker' in navigator&&location.protocol.startsWith('http')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});let done=false,pend=false;const go=()=>{if(pend&&!done&&document.hidden){done=true;location.reload()}};document.addEventListener('visibilitychange',go);navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){pend=true;go()}})}
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});let done=false,pend=false;const go=()=>{if(pend&&!done&&document.hidden){done=true;location.reload()}};addEventListener('beforeunload',()=>{done=true});addEventListener('pagehide',()=>{done=true});document.addEventListener('visibilitychange',go);navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){pend=true;go()}})}
 </script>
 </body>
 </html>
