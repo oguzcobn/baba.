@@ -181,6 +181,7 @@ const App = (() => {
     { id: 'runaway-cheese', name: ['Peynir Kaçışı 3D', 'Cheese Escape 3D'], tags: [['3D Arcade', '3D Arcade'], ['Fizik', 'Physics'], ['Kovalamaca', 'Chase']], best: () => { try { const v = Number(localStorage.getItem('baba_cheese_best') || 0); return v > 0 ? v + ' m' : T('Yeni', 'New'); } catch (e) { return T('Yeni', 'New'); } } },
     { id: 'sis-hatti', name: ['SİS HATTI. — 02:17', 'FOG LINE. — 02:17'], tags: [['Pixel Art', 'Pixel Art'], ['Hikâye', 'Story'], ['Gizem', 'Mystery']], best: () => { try { const data=JSON.parse(localStorage.getItem('baba_sis_hatti_v1') || '{}'); return data.ending ? T('Hikâye bitti', 'Story completed') : T('4 farklı son', '4 endings'); } catch (_) { return T('4 farklı son', '4 endings'); } } },
     { id: 'jack-boston', name: ['JACK. — Boston\'a Giden Yol', 'JACK. — The Road to Boston'], tags: [['Hikâye', 'Story'], ['Açık dünya', 'Open world'], ['2.5D', '2.5D']], best: () => { try { const d = JSON.parse(localStorage.getItem('jack_boston_save_v1') || 'null'); return d && d.story ? T(`Bölüm ${d.story.act}`, `Chapter ${d.story.act}`) : T('Yeni', 'New'); } catch (_) { return T('Yeni', 'New'); } } },
+    { id: 'human', name: ['HUMAN. — Dijital İnsan', 'HUMAN. — Digital Human'], tags: [['3D', '3D'], ['WebGL', 'WebGL'], ['Stüdyo', 'Studio']], best: () => T('Gerçekçi 3D yüz stüdyosu','Photoreal 3D face studio') },
     { id: 'living-island', name: ['ERGÜN’ÜN ÇİFTLİĞİ — Living Island', 'ERGÜN’S FARM — Living Island'], tags: [['2.5D', '2.5D'], ['Çiftlik', 'Farming'], ['Huzur', 'Cozy']], best: () => T('Yaşayan ada','Living island') },
     { id: 'koy', name: ['KÖY. — İskoç Yayla Bahçesi', 'VILLAGE. — Scottish Highland Garden'], tags: [['3D Yaşam', '3D Life'], ['Huzur', 'Relaxing'], ['Glencoe', 'Glencoe']], best: () => T('Glenmore · 3D', 'Glenmore · 3D') },
     { id: 'surus', name: ['PARK. — Konyaaltı', 'PARK. — Konyaaltı'], tags: [['Park', 'Parking'], ['Simülasyon', 'Simulation']], best: () => T('6 bölüm · C32 AMG', '6 levels · C32 AMG') },
@@ -287,6 +288,7 @@ const App = (() => {
     'istiklal1919': 'img/library/istiklal1919-1280.webp',
     'vadi': 'img/library/vadi-1280.webp',
     'kafa-topu': 'img/library/kafa-topu-1280.webp',
+    'human': 'img/library/human-1280.svg',
     'living-island': 'img/library/living-island-1280.svg',
     'koy': 'img/library/koy-1280.webp',
     'simitci': 'img/library/simitci-1280.webp',
@@ -555,6 +557,9 @@ const App = (() => {
   }
 
   /* ==================== KÖY. / GLENMORE SCOTTISH HIGHLAND GARDEN ==================== */
+  function humanEngine() {
+    openEmbeddedGame({title:'HUMAN. — Dijital İnsan',url:'games/human/index.html?v=1',tag:'BABA. · 3D',lead:T('Gerçek zamanlı, fotogerçekçi dijital insan motoru: cilt, ışık, DSLR kamera ve yüz ifadeleri.','Real-time photoreal digital human engine: skin, lighting, DSLR camera and facial expressions.'),tip:T('Sürükleyerek döndür, tekerlek/iki parmakla yakınlaş. Işık ve kamera ayarlarını paneldeki düğmelerle değiştir. WebGL 2 gerekir.','Drag to rotate, wheel/pinch to zoom. Change light and camera from the panel. Requires WebGL 2.')});
+  }
   function livingIsland() {
     openEmbeddedGame({title:'Ergün’ün Çiftliği — Living Island',url:'games/living-island/index.html?v=9',tag:'BABA. · 2.5D',lead:T('Tropikal adada çiftçilik, ticaret ve yaşayan köy.','Farming, trade and village life on a tropical island.'),tip:T('Tarlaya dokun, görevleri sıraya al. Huzur ve fotoğraf modlarını dene.','Tap crops to queue tasks. Try zen and photo modes.')});
   }
@@ -1157,6 +1162,7 @@ const App = (() => {
     else if (r === 'runaway-cheese') runawayCheese();
     else if (r === 'sis-hatti') sisHatti();
     else if (r === 'jack-boston') jackBoston();
+    else if (r === 'human') humanEngine();
     else if (r === 'living-island') livingIsland();
     else if (r === 'koy') koy();
     else if (r === 'yelken') yelken();

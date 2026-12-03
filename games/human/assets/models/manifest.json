@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": "1.0.0",
+  "activeCharacterId": "lee-perry-smith-fallback",
+  "characters": [
+    {
+      "id": "lee-perry-smith-fallback",
+      "displayName": "Infinite 3D Head Scan (Lee Perry-Smith)",
+      "status": "ready",
+      "role": "photogrammetry_verified_baseline",
+      "sourceUrl": "https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/LeePerrySmith",
+      "license": "CC BY 3.0 Unported",
+      "attribution": "Infinite, 3D Head Scan by Lee Perry-Smith (Infinite-Realities, http://www.ir-ltd.net/), CC BY 3.0.",
+      "modelPath": "assets/models/fallback/LeePerrySmith.glb",
+      "scaleMeters": 1.0,
+      "capabilities": {
+        "photogrammetry": true,
+        "facsBlendshapes": false,
+        "skeletalRig": false,
+        "separateEyes": false,
+        "hairCards": false,
+        "mouthInterior": false,
+        "ageMorphs": false
+      },
+      "textures": {
+        "albedo": "assets/textures/leeperrysmith/Map-COL.jpg",
+        "normal": "assets/textures/leeperrysmith/Infinite-Level_02_Tangent_SmoothUV.jpg",
+        "specular": "assets/textures/leeperrysmith/Map-SPEC.jpg",
+        "flipY": true
+      }
+    },
+    {
+      "id": "facecap-arkit52",
+      "displayName": "FaceCap 52-Blendshape FACS Head",
+      "status": "ready",
+      "role": "facs_animation_verified_baseline",
+      "sourceUrl": "https://github.com/mrdoob/three.js/blob/dev/examples/models/gltf/facecap.glb",
+      "license": "Three.js Example Asset (Attribution required; non-commercial check recommended before commercial sale)",
+      "attribution": "FaceCap ARKit 52-Blendshape Head via Three.js Examples.",
+      "modelPath": "assets/models/facs/facecap.glb",
+      "scaleMeters": 1.0,
+      "capabilities": {
+        "photogrammetry": false,
+        "facsBlendshapes": true,
+        "skeletalRig": false,
+        "separateEyes": false,
+        "hairCards": false,
+        "mouthInterior": false,
+        "ageMorphs": false
+      }
+    },
+    {
+      "id": "metahuman-hero",
+      "displayName": "MetaHuman Hero (Manual Export)",
+      "status": "awaiting_manual_export",
+      "role": "primary_hero",
+      "sourceUrl": "https://www.metahuman.com/",
+      "license": "Unreal Engine EULA (free <$1M revenue; usable in any engine as of UE 5.6+) + MIT (OpenRigLogic)",
+      "attribution": "Created with Unreal Engine MetaHuman (Epic Games, Inc.).",
+      "modelPath": "assets/models/hero/metahuman_head.glb",
+      "scaleMeters": 1.0,
+      "capabilities": {
+        "photogrammetry": true,
+        "facsBlendshapes": true,
+        "skeletalRig": true,
+        "separateEyes": true,
+        "hairCards": true,
+        "mouthInterior": true,
+        "ageMorphs": false
+      }
+    },
+    {
+      "id": "hsrd100-primary",
+      "displayName": "HSRD-100 Photogrammetry Scan (Digital Reality Lab)",
+      "status": "awaiting_download",
+      "role": "primary_open_scan",
+      "sourceUrl": "https://huggingface.co/datasets/digitalrealitylab/HSRD-100",
+      "license": "CC BY 4.0",
+      "attribution": "Digital Reality Lab (2025), HSRD-100: 100 High-Quality 3D Human Scans Dataset, CC BY 4.0.",
+      "modelPath": "assets/models/hsrd100/head_lod1.glb",
+      "scaleMeters": 1.0,
+      "capabilities": {
+        "photogrammetry": true,
+        "facsBlendshapes": false,
+        "skeletalRig": false,
+        "separateEyes": false,
+        "hairCards": false,
+        "mouthInterior": false,
+        "ageMorphs": false
+      }
+    },
+    {
+      "id": "ict-facekit-mit",
+      "displayName": "USC ICT-FaceKit (MIT 53-Shape FACS)",
+      "status": "awaiting_download",
+      "role": "primary_open_facs_rig",
+      "sourceUrl": "https://github.com/USC-ICT/ICT-FaceKit",
+      "license": "MIT License (Neutral + 53 Expression Shapes tier only)",
+      "attribution": "ICT-FaceKit by USC Institute for Creative Technologies (MIT License).",
+      "modelPath": "assets/models/ict-facekit/ict_facekit_arkit53.glb",
+      "scaleMeters": 1.0,
+      "capabilities": {
+        "photogrammetry": false,
+        "facsBlendshapes": true,
+        "skeletalRig": false,
+        "separateEyes": true,
+        "hairCards": false,
+        "mouthInterior": false,
+        "ageMorphs": false
+      }
+    }
+  ]
+}
