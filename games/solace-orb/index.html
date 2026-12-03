@@ -274,6 +274,28 @@
       gap: 8px;
     }
 
+    .proj-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .proj-grid .pill-btn {
+      padding: 7px 4px;
+      font-size: 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ui-text);
+      text-align: center;
+    }
+
+    .proj-grid .pill-btn.active {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.42);
+      color: #ffffff;
+    }
+
     .popover-grid .icon-btn,
     .popover-grid .pill-btn {
       width: 100%;
@@ -632,7 +654,14 @@
     <div class="popover-stack">
       <!-- Actions Popover -->
       <div id="panel-actions" class="menu-popover" aria-hidden="true">
-        <div class="popover-title">Actions &amp; Effects</div>
+        <div class="popover-title">Projectile (1–4)</div>
+        <div class="proj-grid" id="projectile-group" role="group" aria-label="Projectile selector">
+          <button class="pill-btn active" data-proj="arrow" type="button" title="Arrow (1)">Arrow</button>
+          <button class="pill-btn" data-proj="gun" type="button" title="Gun / Bullet (2)">Gun</button>
+          <button class="pill-btn" data-proj="ball" type="button" title="Ball — slow sticks, fast enters (3)">Ball</button>
+          <button class="pill-btn" data-proj="stone" type="button" title="Stone — slow sticks, fast enters (4)">Stone</button>
+        </div>
+        <div class="popover-title" style="margin-top:2px;">Actions &amp; Effects</div>
         <div class="popover-grid">
           <button id="btn-bow" class="icon-btn active" type="button" aria-pressed="true" title="Toggle Arrow / Orbit mode (B)">
             <svg viewBox="0 0 24 24">
@@ -839,6 +868,7 @@
         depthOverride: 0.15,
         glowIntensity: 0.85,
         bowMode: true,
+        projectileType: 'arrow',
         pouring: false,
         bubbling: false,
         presenceActive: true,
@@ -1189,6 +1219,82 @@
           gain.connect(this.master);
           osc.start(now);
           osc.stop(now + 0.6);
+        }
+
+        playGunshot() {
+          if (!this.ctx || !this.isRunning || !this.noiseBuffer) return;
+          const now = this.ctx.currentTime;
+          // Sharp supersonic crack
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const hp = this.ctx.createBiquadFilter();
+          hp.type = 'bandpass';
+          hp.Q.value = 1.1;
+          hp.frequency.setValueAtTime(2200, now);
+          hp.frequency.exponentialRampToValueAtTime(320, now + 0.16);
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.exponentialRampToValueAtTime(0.42, now + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+          src.connect(hp);
+          hp.connect(g);
+          g.connect(this.master);
+          g.connect(this.delay);
+          src.start(now);
+          src.stop(now + 0.24);
+
+          // Punchy low muzzle boom
+          const osc = this.ctx.createOscillator();
+          const og = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.exponentialRampToValueAtTime(38, now + 0.14);
+          og.gain.setValueAtTime(0.0001, now);
+          og.gain.exponentialRampToValueAtTime(0.32, now + 0.006);
+          og.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+          osc.connect(og);
+          og.connect(this.master);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+
+        playThrowWhoosh(power = 0.7) {
+          if (!this.ctx || !this.isRunning || !this.noiseBuffer) return;
+          const now = this.ctx.currentTime;
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.Q.value = 2.4;
+          bp.frequency.setValueAtTime(420 + power * 480, now);
+          bp.frequency.exponentialRampToValueAtTime(180, now + 0.18);
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.exponentialRampToValueAtTime(0.14 * power, now + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.20);
+          src.connect(bp);
+          bp.connect(g);
+          g.connect(this.master);
+          src.start(now);
+          src.stop(now + 0.22);
+        }
+
+        playBluntStick(isStone = false) {
+          if (!this.ctx || !this.isRunning) return;
+          const now = this.ctx.currentTime;
+          // Wet viscous slap / sticky thud when ball or stone adheres to the surface
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(isStone ? 105 : 145, now);
+          osc.frequency.exponentialRampToValueAtTime(44, now + 0.19);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.exponentialRampToValueAtTime(0.24, now + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+          osc.connect(g);
+          g.connect(this.master);
+          osc.start(now);
+          osc.stop(now + 0.26);
         }
       }
 
@@ -1585,11 +1691,12 @@
             float tPower = uTearParams[i].y;
             if (tPower > 0.001) {
               float age = uRealTime - uTearParams[i].x;
-              if (age > 0.0 && age < 26.0) {
+              if (age > 0.0 && age < 14.0) {
                 vec3 c = uTearCenters[i];
                 float d = distance(p, c);
                 if (d < 0.46) {
-                  float heal = 1.0 - smoothstep(20.0, 25.5, age);
+                  // Damage stays fresh briefly, then visibly shrinks & heals smoothly from 3.5s to 13.5s
+                  float heal = 1.0 - smoothstep(3.5, 13.5, age);
                   float openFactor = smoothstep(0.0, 0.07, age) * heal;
                   float holeR = (0.072 + 0.055 * tPower) * openFactor;
 
@@ -1601,8 +1708,10 @@
                   float petalCurl = dirSign * rimRing * (0.14 + 0.08 * jag) * openFactor * tPower;
                   float elasticTent = dirSign * tentPull * 0.24 * tPower;
                   float shock = sin(d * 28.0 - age * 30.0) * exp(-age * 4.8) * exp(-d * 4.0) * 0.045 * tPower;
+                  // Deep inward sculpted puncture cavity into the dense solid interior (never hollow!)
+                  float craterDip = -smoothstep(holeR * 1.15, 0.0, d) * 0.075 * openFactor * tPower;
 
-                  tearDisp += petalCurl + elasticTent + shock;
+                  tearDisp += petalCurl + elasticTent + shock + craterDip;
                   rippleEnergy += rimRing * openFactor * 0.4;
                 }
               }
@@ -1700,20 +1809,23 @@
         void main() {
           vec3 dir = normalize(vLocalPos);
 
-          // Evaluate physical tear apertures & glowing torn edges
+          // Evaluate solid puncture cavities & wet torn edges (dense full interior, zero hollow discard!)
           float tearEdgeGlow = 0.0;
           float tearDarken = 0.0;
+          float insideWound = 0.0;
+          float woundDepth = 0.0;
 
           if (uHasTears > 0.5) {
           for (int i = 0; i < 24; i++) {
             float tPower = uTearParams[i].y;
             if (tPower > 0.001) {
               float age = uRealTime - uTearParams[i].x;
-              if (age > 0.0 && age < 26.0) {
+              if (age > 0.0 && age < 14.0) {
                 vec3 c = uTearCenters[i];
                 float d = distance(dir, c);
                 if (d < 0.42) {
-                  float heal = 1.0 - smoothstep(20.0, 25.5, age);
+                  // Damage stays fresh briefly, then visibly shrinks & heals smoothly from 3.5s to 13.5s
+                  float heal = 1.0 - smoothstep(3.5, 13.5, age);
                   float openFactor = smoothstep(0.0, 0.07, age) * heal;
                   float baseHoleR = (0.068 + 0.052 * tPower) * openFactor;
 
@@ -1723,15 +1835,18 @@
                   float jaggedEdge = baseHoleR * (1.0 + nCoarse * 0.44 + nFine * 0.18);
 
                   if (d < jaggedEdge && openFactor > 0.03) {
-                    discard;
-                  }
-
-                  float distFromEdge = d - jaggedEdge;
-                  if (distFromEdge > 0.0 && distFromEdge < 0.16) {
-                    float edgeBand = 1.0 - smoothstep(0.0, 0.042, distFromEdge);
-                    float stretchBand = 1.0 - smoothstep(0.0, 0.14, distFromEdge);
-                    tearEdgeGlow += edgeBand * (1.35 + 0.5 * nFine) * openFactor;
-                    tearDarken += stretchBand * 0.26 * openFactor;
+                    float normR = clamp(d / max(jaggedEdge, 0.001), 0.0, 1.0);
+                    insideWound = max(insideWound, openFactor);
+                    woundDepth = max(woundDepth, (1.0 - normR * normR) * openFactor);
+                    tearEdgeGlow += smoothstep(0.65, 1.0, normR) * (1.15 + 0.4 * nFine) * openFactor;
+                  } else {
+                    float distFromEdge = d - jaggedEdge;
+                    if (distFromEdge > 0.0 && distFromEdge < 0.16) {
+                      float edgeBand = 1.0 - smoothstep(0.0, 0.042, distFromEdge);
+                      float stretchBand = 1.0 - smoothstep(0.0, 0.14, distFromEdge);
+                      tearEdgeGlow += edgeBand * (1.25 + 0.45 * nFine) * openFactor;
+                      tearDarken += stretchBand * 0.28 * openFactor;
+                    }
                   }
                 }
               }
@@ -1819,6 +1934,20 @@
 
           // Gentle rim halo on the surface edge
           lit += uRimColor * pow(fresnel, 3.6) * 0.42 * uGlow;
+
+          // Rich, dense, glistening SOLID inner gel/pulp packed right up to the cut (never a black void!)
+          if (insideWound > 0.01) {
+            float fibers = snoise(dir * 24.0 + vec3(0.0, uTime * 0.35, 0.0)) * 0.5 + 0.5;
+            float veins  = snoise(dir * 42.0 - vec3(uTime * 0.2, 0.0, 0.0)) * 0.5 + 0.5;
+            // Vivid, illuminated solid core material (brighter & juicier than outer skin, never black!)
+            vec3 innerSolid = mix(uColor2 * 1.15, uColor3 * 1.38, fibers * 0.7 + veins * 0.3);
+            vec3 innerCore  = mix(uColor2 * 0.88, uColor3 * 1.05, veins);
+            vec3 woundCol   = mix(innerSolid, innerCore, smoothstep(0.25, 0.95, woundDepth) * 0.55);
+            // Glossy wet specular highlights across the solid exposed interior + glowing torn lip
+            woundCol += uRimColor * (0.14 + spec1 * 0.65 + veins * 0.14);
+            woundCol += mix(uColor3, uRimColor, 0.55) * tearEdgeGlow * 0.55;
+            lit = mix(lit, woundCol, smoothstep(0.0, 0.08, insideWound));
+          }
 
           gl_FragColor = vec4(lit, 1.0);
         }
@@ -1928,7 +2057,7 @@
         vertexShader: ORB_VERTEX_SHADER,
         fragmentShader: ORB_FRAGMENT_SHADER,
         uniforms: orbUniforms,
-        side: THREE.DoubleSide
+        side: THREE.FrontSide
       });
       const orbMesh = new THREE.Mesh(orbGeometry, orbMaterial);
       orbGroup.add(orbMesh);
@@ -2195,6 +2324,93 @@
         return { group, trailMat };
       }
 
+      // Shared materials & geometries for Gun Bullet, Ball, and Stone
+      const bulletMat = new THREE.MeshStandardMaterial({
+        color: 0xf4c46b,
+        emissive: 0xff8a2b,
+        emissiveIntensity: 0.45,
+        roughness: 0.22,
+        metalness: 0.92
+      });
+      const ballMat = new THREE.MeshStandardMaterial({
+        color: 0xe2e8f5,
+        roughness: 0.22,
+        metalness: 0.35
+      });
+      const stoneMat = new THREE.MeshStandardMaterial({
+        color: 0x7c828d,
+        roughness: 0.88,
+        metalness: 0.08,
+        flatShading: true
+      });
+      const ballGeo = new THREE.SphereGeometry(0.115, 20, 20);
+      const stoneGeo = new THREE.DodecahedronGeometry(0.105, 0);
+
+      function createBulletMesh() {
+        const group = new THREE.Group();
+        const bodyGeo = new THREE.CylinderGeometry(0.011, 0.012, 0.055, 8);
+        bodyGeo.rotateX(Math.PI / 2);
+        group.add(new THREE.Mesh(bodyGeo, bulletMat));
+
+        const noseGeo = new THREE.ConeGeometry(0.011, 0.032, 8);
+        noseGeo.rotateX(Math.PI / 2);
+        const nose = new THREE.Mesh(noseGeo, bulletMat);
+        nose.position.z = 0.042;
+        group.add(nose);
+
+        // Hot supersonic tracer streak
+        const trailGeo = new THREE.CylinderGeometry(0.002, 0.011, 0.85, 6, 1, true);
+        trailGeo.rotateX(Math.PI / 2);
+        const trailMat = new THREE.MeshBasicMaterial({
+          color: 0xffc46b,
+          transparent: true,
+          opacity: 0.72,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const trail = new THREE.Mesh(trailGeo, trailMat);
+        trail.position.z = -0.45;
+        group.add(trail);
+
+        return { group, trailMat };
+      }
+
+      function createBallMesh() {
+        const group = new THREE.Group();
+        const mat = ballMat.clone();
+        mat.color.copy(orbUniforms.uRimColor.value).lerp(new THREE.Color(0xffffff), 0.55);
+        const sphere = new THREE.Mesh(ballGeo, mat);
+        group.add(sphere);
+
+        const trailMat = new THREE.MeshBasicMaterial({
+          color: orbUniforms.uRimColor.value.clone(),
+          transparent: true,
+          opacity: 0.18,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        return { group, trailMat };
+      }
+
+      function createStoneMesh() {
+        const group = new THREE.Group();
+        const rock = new THREE.Mesh(stoneGeo, stoneMat);
+        rock.scale.set(
+          0.85 + Math.random() * 0.35,
+          0.75 + Math.random() * 0.35,
+          0.85 + Math.random() * 0.35
+        );
+        group.add(rock);
+
+        const trailMat = new THREE.MeshBasicMaterial({
+          color: 0xaaaaaa,
+          transparent: true,
+          opacity: 0.0,
+          depthWrite: false
+        });
+        return { group, trailMat };
+      }
+
       // Reusable ragged organic geometries for torn membrane chunks & ribbons
       const shredGeo = new THREE.BufferGeometry();
       shredGeo.setAttribute(
@@ -2306,7 +2522,7 @@
         for (let i = 0; i < 24; i++) {
           const idx = (tearSlot + i) % 24;
           const p = orbUniforms.uTearParams.value[idx];
-          if (p.y <= 0.001 || (nowT - p.x) > 26.0) {
+          if (p.y <= 0.001 || (nowT - p.x) > 14.0) {
             chosenSlot = idx;
             break;
           }
@@ -2346,29 +2562,68 @@
         const sideOffset = (ndcX >= 0 ? 0.55 : -0.55) + (Math.random() - 0.5) * 0.25;
         const spawnPos = camera.position.clone().add(new THREE.Vector3(sideOffset, -0.42, -0.35));
 
+        const pType = state.projectileType || 'arrow';
         const dir = targetPoint.clone().sub(spawnPos).normalize();
-        const speed = 11.5 + power * 10.5;
-        const vel = dir.clone().multiplyScalar(speed);
 
-        const { group, trailMat } = createArrowMesh();
+        let speed = 11.5 + power * 10.5;
+        let created;
+        let tipOffset = 0.19;
+        let grav = 3.2;
+
+        if (pType === 'gun') {
+          speed = 28.0 + power * 14.0;
+          created = createBulletMesh();
+          tipOffset = 0.06;
+          grav = 0.45;
+          soundEngine.playGunshot();
+        } else if (pType === 'ball') {
+          speed = 6.2 + (power - 0.65) * 18.5; // Slow click ~6.2 (sticks!), fast hold ~18.2 (enters!)
+          created = createBallMesh();
+          tipOffset = 0.115;
+          grav = 4.6;
+          soundEngine.playThrowWhoosh(power);
+        } else if (pType === 'stone') {
+          speed = 6.8 + (power - 0.65) * 19.5; // Slow click ~6.8 (sticks!), fast hold ~19.5 (enters!)
+          created = createStoneMesh();
+          tipOffset = 0.105;
+          grav = 5.4;
+          soundEngine.playThrowWhoosh(power);
+        } else {
+          created = createArrowMesh();
+          soundEngine.playBowRelease(power);
+        }
+
+        const vel = dir.clone().multiplyScalar(speed);
+        const { group, trailMat } = created;
         group.position.copy(spawnPos);
         group.lookAt(spawnPos.clone().add(dir));
         scene.add(group);
 
         arrows.push({
+          type: pType,
           mesh: group,
           trailMat,
           pos: spawnPos,
           vel,
           power,
+          tipOffset,
+          grav,
+          spin: new THREE.Vector3(
+            (Math.random() - 0.5) * 10,
+            (Math.random() - 0.5) * 10,
+            (Math.random() - 0.5) * 10
+          ),
+          phase: 'flying', // 'flying' | 'inside' | 'stuck' | 'falling'
+          stuckLocalDir: new THREE.Vector3(),
+          stuckTimer: 0,
+          stuckMaxTime: 1.55 + Math.random() * 0.85,
+          slideSpeed: 0.12,
           insideOrb: false,
           hasEntered: false,
           hasExited: false,
           age: 0,
-          maxAge: 4.0
+          maxAge: pType === 'gun' ? 2.4 : 6.0
         });
-
-        soundEngine.playBowRelease(power);
       }
 
       // ============================================================
@@ -2526,6 +2781,7 @@
       const btnPour = document.getElementById('btn-pour');
       const btnBubble = document.getElementById('btn-bubble');
       const btnPresence = document.getElementById('btn-presence');
+      const projButtons = Array.from(document.querySelectorAll('#projectile-group .pill-btn'));
       const btnMenuActions = document.getElementById('btn-menu-actions');
       const btnMenuPalette = document.getElementById('btn-menu-palette');
       const btnMenuMode = document.getElementById('btn-menu-mode');
@@ -2563,18 +2819,46 @@
       let targetDetail = initialMode.detail;
       let targetIrid = initialMode.irid;
 
+      const PROJ_LABELS = {
+        arrow: 'Arrow',
+        gun:   'Gun',
+        ball:  'Ball',
+        stone: 'Stone'
+      };
+
+      const PROJ_HINTS = {
+        arrow: 'Click or hold to shoot arrows · Right-drag to orbit',
+        gun:   'Click to fire bullets · Right-drag to orbit',
+        ball:  'Tap to stick & slide · Hold to throw fast inside',
+        stone: 'Tap to stick & slide · Hold to throw fast inside'
+      };
+
       function updateBowModeUI() {
         btnBow.classList.toggle('active', state.bowMode);
         btnBow.setAttribute('aria-pressed', String(state.bowMode));
         document.body.classList.toggle('orbit-mode', !state.bowMode);
-        labelBow.textContent = state.bowMode ? 'Arrow' : 'Orbit';
+        labelBow.textContent = state.bowMode ? PROJ_LABELS[state.projectileType] : 'Orbit';
         hintText.textContent = state.bowMode
-          ? 'Click or hold to shoot arrows · Right-drag to orbit'
+          ? PROJ_HINTS[state.projectileType]
           : 'Drag to orbit · Tap orb to ripple';
         if (!state.bowMode) {
           aimReticle.classList.remove('visible');
         }
       }
+
+      function selectProjectile(type) {
+        if (!PROJ_LABELS[type]) return;
+        state.projectileType = type;
+        state.bowMode = true;
+        projButtons.forEach((b) => b.classList.toggle('active', b.getAttribute('data-proj') === type));
+        updateBowModeUI();
+      }
+
+      projButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectProjectile(btn.getAttribute('data-proj'));
+        });
+      });
 
       btnBow.addEventListener('click', () => {
         state.bowMode = !state.bowMode;
@@ -2777,6 +3061,14 @@
           if (!e.repeat) setBubbling(!state.bubbling);
         } else if (e.key === 'g' || e.key === 'G') {
           if (!e.repeat) setPresence(!state.presenceActive);
+        } else if (e.key === '1') {
+          selectProjectile('arrow');
+        } else if (e.key === '2') {
+          selectProjectile('gun');
+        } else if (e.key === '3') {
+          selectProjectile('ball');
+        } else if (e.key === '4') {
+          selectProjectile('stone');
         } else if (e.key === '-' || e.key === '_') {
           adjustOrbScale(-0.1);
         } else if (e.key === '+' || e.key === '=') {
@@ -2859,66 +3151,134 @@
         for (let i = arrows.length - 1; i >= 0; i--) {
           const a = arrows[i];
           a.age += dt;
+          const isBlunt = a.type === 'ball' || a.type === 'stone';
 
-          // Sub-step high-speed arrow motion for accurate entry/exit surface detection
-          const subSteps = 4;
-          const subDt = dt / subSteps;
+          if (a.phase === 'stuck') {
+            // Sticky viscous adhesion: slowly slide downward along the orb's curved surface, then detach & fall!
+            a.stuckTimer += dt;
+            // Convert current local stuck direction to world space, slide downward along tangent, convert back
+            const worldSurfDir = a.stuckLocalDir.clone().applyQuaternion(orbGroup.quaternion).normalize();
+            const downTangent = new THREE.Vector3(0, -1, 0)
+              .addScaledVector(worldSurfDir, worldSurfDir.y) // Project gravity onto surface tangent
+              .normalize();
+            a.slideSpeed = Math.min(0.75, a.slideSpeed + 0.22 * dt);
+            worldSurfDir.addScaledVector(downTangent, a.slideSpeed * dt).normalize();
+            a.stuckLocalDir.copy(worldSurfDir).applyQuaternion(orbGroup.quaternion.clone().invert()).normalize();
 
-          for (let s = 0; s < subSteps; s++) {
-            // Gravity arc
-            a.vel.y -= 3.2 * subDt;
+            // Position slightly nestled into the sticky skin
+            const adhereRadius = effectiveRadius + a.tipOffset * 0.52;
+            a.pos.copy(orbCenter).addScaledVector(worldSurfDir, adhereRadius);
+            a.mesh.position.copy(a.pos);
+            // Slow viscous roll as it slides down the orb
+            a.mesh.rotation.x += a.slideSpeed * 2.2 * dt;
+            a.mesh.rotation.z += a.slideSpeed * 0.9 * dt;
 
-            // Viscous drag when slicing through the liquid-silk interior of the orb
-            if (a.insideOrb) {
-              const drag = Math.exp(-3.4 * subDt);
-              a.vel.multiplyScalar(drag);
+            // Peel off and fall once it slides near the bottom rim or after sticky dwell time
+            if (worldSurfDir.y < -0.68 || a.stuckTimer >= a.stuckMaxTime) {
+              a.phase = 'falling';
+              a.vel.set(worldSurfDir.x * 0.65, -0.55 - a.slideSpeed * 1.4, worldSurfDir.z * 0.55);
+            }
+          } else if (a.phase === 'falling') {
+            a.vel.y -= 6.8 * dt;
+            a.pos.addScaledVector(a.vel, dt);
+            a.mesh.position.copy(a.pos);
+            a.mesh.rotation.x += a.spin.x * 0.4 * dt;
+            a.mesh.rotation.y += a.spin.y * 0.4 * dt;
+          } else {
+            // 'flying' or 'inside'
+            const subSteps = a.type === 'gun' ? 8 : 4;
+            const subDt = dt / subSteps;
+
+            for (let s = 0; s < subSteps; s++) {
+              a.vel.y -= a.grav * subDt;
+
+              if (a.insideOrb) {
+                // Blunt objects experience heavier viscous drag inside so they visibly sink/embed inside!
+                const dragRate = isBlunt ? 5.8 : (a.type === 'gun' ? 1.2 : 3.4);
+                a.vel.multiplyScalar(Math.exp(-dragRate * subDt));
+                // Embedded slow-sinking blunt object gently sinks downward inside the orb
+                if (isBlunt && a.vel.length() < 0.85) {
+                  a.vel.y -= 1.2 * subDt;
+                }
+              }
+
+              a.pos.addScaledVector(a.vel, subDt);
+
+              const dirNorm = a.vel.clone().normalize();
+              const tipPos = a.pos.clone().addScaledVector(dirNorm, a.tipOffset);
+              const distToCenter = tipPos.distanceTo(orbCenter);
+
+              if (!a.hasEntered && distToCenter <= effectiveRadius) {
+                const pierceThreshold = a.type === 'ball' ? 0.92 : (a.type === 'stone' ? 0.88 : 0.0);
+
+                if (isBlunt && a.power < pierceThreshold) {
+                  // TOO SLOW TO PIERCE -> STICK TO SURFACE & SLOWLY SLIDE DOWN!
+                  a.hasEntered = true;
+                  a.phase = 'stuck';
+                  const surfNorm = a.pos.clone().sub(orbCenter).normalize();
+                  a.stuckLocalDir.copy(surfNorm).applyQuaternion(orbGroup.quaternion.clone().invert()).normalize();
+
+                  // Big soft elastic ripple & sticky thud
+                  orbUniforms.uRippleCenters.value[rippleIndex].copy(a.stuckLocalDir);
+                  orbUniforms.uRippleTimes.value[rippleIndex] = orbUniforms.uTime.value;
+                  orbUniforms.uRippleStrengths.value[rippleIndex] = 1.35 * a.power;
+                  rippleIndex = (rippleIndex + 1) % 4;
+
+                  soundEngine.playBluntStick(a.type === 'stone');
+                  orbRecoilVel.addScaledVector(dirNorm, 0.52 * a.power);
+                  const lever = tipPos.clone().sub(orbCenter);
+                  const torque = lever.cross(dirNorm);
+                  rotVelX += torque.x * 0.012 * a.power;
+                  rotVelY += torque.y * 0.012 * a.power;
+                  break;
+                }
+
+                // FAST ENOUGH (or Arrow / Gun) -> PIERCE / ENTER INSIDE!
+                a.hasEntered = true;
+                a.insideOrb = true;
+                a.phase = 'inside';
+                const woundPower = a.type === 'gun' ? a.power * 0.72 : (isBlunt ? a.power * 1.15 : a.power);
+                registerTear(tipPos, false, woundPower);
+                spawnTearShreds(tipPos, dirNorm, false, woundPower);
+                soundEngine.playTearImpact(false, a.power);
+
+                const recoilMult = a.type === 'gun' ? 0.55 : (isBlunt ? 1.15 : 0.78);
+                orbRecoilVel.addScaledVector(dirNorm, recoilMult * a.power);
+                const lever = tipPos.clone().sub(orbCenter);
+                const torque = lever.cross(dirNorm);
+                rotVelX += torque.x * 0.014 * a.power;
+                rotVelY += torque.y * 0.014 * a.power;
+              } else if (a.insideOrb && !a.hasExited && distToCenter > effectiveRadius + 0.06) {
+                // EXIT BLOWOUT!
+                a.insideOrb = false;
+                a.hasExited = true;
+                a.phase = 'flying';
+                const exitPower = a.type === 'gun' ? a.power * 0.85 : a.power * 1.15;
+                registerTear(tipPos, true, exitPower);
+                spawnTearShreds(tipPos, dirNorm, true, exitPower);
+                soundEngine.playTearImpact(true, a.power);
+
+                orbRecoilVel.addScaledVector(dirNorm, 0.42 * a.power);
+                state.targetOrbScale = Math.max(0.72, state.targetOrbScale - 0.016);
+              }
             }
 
-            a.pos.addScaledVector(a.vel, subDt);
-
-            // Check arrowhead tip position relative to orb sphere
-            const dirNorm = a.vel.clone().normalize();
-            const tipPos = a.pos.clone().addScaledVector(dirNorm, 0.19);
-            const distToCenter = tipPos.distanceTo(orbCenter);
-
-            if (!a.hasEntered && distToCenter <= effectiveRadius) {
-              // ENTRY PIERCE!
-              a.hasEntered = true;
-              a.insideOrb = true;
-              registerTear(tipPos, false, a.power);
-              spawnTearShreds(tipPos, dirNorm, false, a.power);
-              soundEngine.playTearImpact(false, a.power);
-
-              // Transfer realistic linear recoil + off-center rotational torque to the orb
-              orbRecoilVel.addScaledVector(dirNorm, 0.78 * a.power);
-              const lever = tipPos.clone().sub(orbCenter);
-              const torque = lever.cross(dirNorm);
-              rotVelX += torque.x * 0.014 * a.power;
-              rotVelY += torque.y * 0.014 * a.power;
-            } else if (a.insideOrb && !a.hasExited && distToCenter > effectiveRadius + 0.06) {
-              // EXIT BLOWOUT!
-              a.insideOrb = false;
-              a.hasExited = true;
-              registerTear(tipPos, true, a.power * 1.15);
-              spawnTearShreds(tipPos, dirNorm, true, a.power * 1.15);
-              soundEngine.playTearImpact(true, a.power);
-
-              // Secondary exit tug impulse & slight mass loss from torn flying pieces
-              orbRecoilVel.addScaledVector(dirNorm, 0.42 * a.power);
-              state.targetOrbScale = Math.max(0.72, state.targetOrbScale - 0.016);
+            a.mesh.position.copy(a.pos);
+            if (isBlunt) {
+              a.mesh.rotation.x += a.spin.x * dt;
+              a.mesh.rotation.y += a.spin.y * dt;
+              a.mesh.rotation.z += a.spin.z * dt;
+            } else if (a.vel.lengthSq() > 0.001) {
+              a.mesh.lookAt(a.pos.clone().add(a.vel));
             }
           }
 
-          a.mesh.position.copy(a.pos);
-          if (a.vel.lengthSq() > 0.001) {
-            a.mesh.lookAt(a.pos.clone().add(a.vel));
-          }
-
-          // Fade slipstream trail as arrow flies away
+          // Fade slipstream trail as projectile flies away
           const fade = 1.0 - Math.max(0, (a.age - 1.8) / (a.maxAge - 1.8));
-          a.trailMat.opacity = Math.max(0, 0.34 * fade);
+          const baseOp = a.type === 'gun' ? 0.72 : (isBlunt ? 0.14 : 0.34);
+          a.trailMat.opacity = Math.max(0, baseOp * fade);
 
-          if (a.age >= a.maxAge || a.pos.length() > 38) {
+          if (a.age >= a.maxAge || a.pos.length() > 38 || a.pos.y < -8.0) {
             scene.remove(a.mesh);
             arrows.splice(i, 1);
           }
@@ -2952,6 +3312,21 @@
         orbRecoilVel.addScaledVector(orbRecoilPos, -springK * dt);
         orbRecoilVel.multiplyScalar(Math.exp(-damping * dt));
         orbRecoilPos.addScaledVector(orbRecoilVel, dt);
+
+        // Once all arrow damage has naturally healed away, disable tear shader loop for max FPS
+        if (orbUniforms.uHasTears.value > 0.5) {
+          let anyActive = false;
+          for (let t = 0; t < 24; t++) {
+            const tp = orbUniforms.uTearParams.value[t];
+            if (tp.y > 0.001 && (realTime - tp.x) < 14.0) {
+              anyActive = true;
+              break;
+            }
+          }
+          if (!anyActive) {
+            orbUniforms.uHasTears.value = 0.0;
+          }
+        }
       }
 
       function updatePouring(dt) {
@@ -3054,7 +3429,7 @@
             // Gently accelerate healing of any open arrow tears as liquid washes over the orb
             for (let t = 0; t < 24; t++) {
               const tp = orbUniforms.uTearParams.value[t];
-              if (tp.y > 0.001 && (realTime - tp.x) < 25.5) {
+              if (tp.y > 0.001 && (realTime - tp.x) < 13.8) {
                 tp.x -= 0.18; // Fast-forward healing smoothly
               }
             }
@@ -3528,6 +3903,9 @@
         if (isDrawingBow) {
           const chargeFrac = Math.min(1.0, (now - bowDrawStart) / 1100);
           reticleCharge.style.strokeDashoffset = String(RETICLE_CIRCUMFERENCE * (1 - chargeFrac));
+          const isBlunt = state.projectileType === 'ball' || state.projectileType === 'stone';
+          const willPenetrate = chargeFrac >= 0.42;
+          reticleCharge.setAttribute('stroke', (isBlunt && willPenetrate) ? '#ff9e64' : '#a6f6ff');
         }
 
         // Smoothly interpolate colors & shader parameters

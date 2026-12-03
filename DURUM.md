@@ -10,4 +10,5 @@
 - 2026-12-02: ZEN.'e Pixel Haven (pixelhaven1.ai.studio) eklendi.
 - 2026-12-02: ZEN.'e Solace Orb (games/solace-orb, Three r128 yerel) eklendi.
 - 2026-12-02: ZEN.'e Kedi (ai.studio editör linki) eklendi.
+- 2026-12-03: Solace Orb yeni sürümle güncellendi.
 - Sıradaki: ZEN.'e gerçek uygulamalar (ör. akvaryum, geko bahçesi) bağlanabilir.
