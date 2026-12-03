@@ -521,7 +521,7 @@ const App = (() => {
 
   /* ==================== KÖY. / GLENMORE SCOTTISH HIGHLAND GARDEN ==================== */
   function humanEngine() {
-    openEmbeddedGame({title:'HUMAN. — Dijital İnsan',url:'games/human/index.html?v=3',tag:'BABA. · 3D',lead:T('Gerçek zamanlı, fotogerçekçi dijital insan motoru: cilt, ışık, DSLR kamera ve yüz ifadeleri.','Real-time photoreal digital human engine: skin, lighting, DSLR camera and facial expressions.'),tip:T('Sürükleyerek döndür, tekerlek/iki parmakla yakınlaş. Işık ve kamera ayarlarını paneldeki düğmelerle değiştir. WebGL 2 gerekir.','Drag to rotate, wheel/pinch to zoom. Change light and camera from the panel. Requires WebGL 2.')});
+    openEmbeddedGame({title:'HUMAN. — Dijital İnsan',url:'games/human/index.html?v=4',tag:'BABA. · 3D',lead:T('Gerçek zamanlı, fotogerçekçi dijital insan motoru. Yeni: 🎯 Fırlat Oyunu — taş, top, yumurta, pasta at; kafa fizikle sarsılır, yüz kaslarıyla tepki verir.','Real-time photoreal digital human engine: skin, lighting, DSLR camera and facial expressions.'),tip:T('Sürükleyerek döndür, tekerlek/iki parmakla yakınlaş. Işık ve kamera ayarlarını paneldeki düğmelerle değiştir. WebGL 2 gerekir.','Drag to rotate, wheel/pinch to zoom. Change light and camera from the panel. Requires WebGL 2.')});
   }
   function livingIsland() {
     openEmbeddedGame({title:'Ergün’ün Çiftliği — Living Island',url:'games/living-island/index.html?v=9',tag:'BABA. · 2.5D',lead:T('Tropikal adada çiftçilik, ticaret ve yaşayan köy.','Farming, trade and village life on a tropical island.'),tip:T('Tarlaya dokun, görevleri sıraya al. Huzur ve fotoğraf modlarını dene.','Tap crops to queue tasks. Try zen and photo modes.')});
