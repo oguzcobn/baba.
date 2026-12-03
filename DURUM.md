@@ -17,3 +17,4 @@
 - 2026-12-03: ZEN.'e Karesansui (games/karesansui; Three + Lucide yerel) eklendi.
 - 2026-12-03: ZEN.'den Kedi kartı kaldırıldı.
 - Sıradaki: ZEN.'e gerçek uygulamalar (ör. akvaryum, geko bahçesi) bağlanabilir.
+- 2026-12-03: ZEN.'e Ecosystem — A Living World (games/ecosystem, tek dosya, dış bağlantısız) eklendi.
