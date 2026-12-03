@@ -1,0 +1,3216 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KIRI — Rahatlatıcı 3D Kesim Stüdyosu</title>
+  <style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.visible{visibility:visible}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.bottom-0{bottom:0}.left-0{left:0}.left-1\/2{left:50%}.left-3{left:.75rem}.right-0{right:0}.top-0{top:0}.top-16{top:4rem}.top-\[70px\]{top:70px}.z-10{z-index:10}.mx-0\.5{margin-left:.125rem;margin-right:.125rem}.my-1{margin-top:.25rem;margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mr-0\.5{margin-right:.125rem}.mr-1{margin-right:.25rem}.mt-0\.5{margin-top:.125rem}.mt-2\.5{margin-top:.625rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-3\.5{height:.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-px{height:1px}.w-3\.5{width:.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-\[230px\]{width:230px}.w-full{width:100%}.w-px{width:1px}.min-w-0{min-width:0}.max-w-\[680px\]{max-width:680px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.resize{resize:both}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-t{border-top-width:1px}.border-black\/10{border-color:rgba(0,0,0,.1)}.border-black\/15{border-color:rgba(0,0,0,.15)}.bg-\[\#2c2825\]{--tw-bg-opacity:1;background-color:rgb(44 40 37/var(--tw-bg-opacity,1))}.bg-\[\#d9480f\]{--tw-bg-opacity:1;background-color:rgb(217 72 15/var(--tw-bg-opacity,1))}.bg-black\/5{background-color:rgba(0,0,0,.05)}.bg-current{background-color:currentColor}.p-1\.5{padding:.375rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.px-0\.5{padding-left:.125rem;padding-right:.125rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.pt-1{padding-top:.25rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.font-sans{font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji}.text-\[10\.5px\]{font-size:10.5px}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9\.5px\]{font-size:9.5px}.text-\[9px\]{font-size:9px}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-none{line-height:1}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-\[0\.14em\]{letter-spacing:.14em}.tracking-\[0\.16em\]{letter-spacing:.16em}.tracking-wide{letter-spacing:.025em}.text-\[\#faf6f0\]{--tw-text-opacity:1;color:rgb(250 246 240/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.opacity-10{opacity:.1}.opacity-15{opacity:.15}.opacity-55{opacity:.55}.opacity-60{opacity:.6}.opacity-65{opacity:.65}.opacity-75{opacity:.75}.opacity-85{opacity:.85}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.blur{--tw-blur:blur(8px)}.blur,.invert{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.invert{--tw-invert:invert(100%)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-filter{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-300{transition-duration:.3s}.hover\:bg-black\/5:hover{background-color:rgba(0,0,0,.05)}@media (min-width:640px){.sm\:left-4{left:1rem}.sm\:block{display:block}.sm\:inline{display:inline}.sm\:w-\[250px\]{width:250px}.sm\:grid-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}.sm\:p-3{padding:.75rem}.sm\:p-4{padding:1rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-xs{font-size:.75rem;line-height:1rem}}@media (min-width:768px){.md\:inline{display:inline}}</style>
+  <script src="../dune/vendor/three.min.js"></script>
+  <script>if (typeof THREE === "undefined") { document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>'); }</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f4efe6;
+      color: #2c2825;
+      touch-action: none;
+    }
+    .font-serif-display {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+    #webgl-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    #blade-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .glass-panel {
+      background: rgba(255, 252, 247, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 10px 32px rgba(44, 38, 32, 0.09);
+      transition: background-color 0.35s ease, border-color 0.35s ease;
+    }
+    .glass-panel-dark {
+      background: rgba(20, 22, 29, 0.76);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.35);
+      transition: background-color 0.35s ease, border-color 0.35s ease;
+    }
+    .ctrl-btn {
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ctrl-btn:active {
+      transform: scale(0.94);
+    }
+    /* Animated Tab System */
+    .tab-bar {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: rgba(0, 0, 0, 0.055);
+      border-radius: 14px;
+      padding: 3px;
+    }
+    .dark-theme .tab-bar {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    #tab-indicator {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc(25% - 1.5px);
+      border-radius: 11px;
+      background: #2c2825;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+      z-index: 0;
+    }
+    .dark-theme #tab-indicator {
+      background: #f3efe9;
+    }
+    .tab-trigger {
+      position: relative;
+      z-index: 1;
+      transition: color 0.22s ease;
+    }
+    .tab-trigger.active {
+      color: #faf6f0;
+    }
+    .dark-theme .tab-trigger.active {
+      color: #161820;
+    }
+    .tab-pane {
+      display: none;
+      animation: tabFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .tab-pane.active {
+      display: block;
+    }
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .chip-card {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      border: 1.5px solid transparent;
+    }
+    .chip-card:hover {
+      transform: translateY(-1.5px);
+      background: rgba(0, 0, 0, 0.045);
+    }
+    .dark-theme .chip-card:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .chip-card.active {
+      border-color: #2c2825;
+      background: rgba(44, 40, 37, 0.08);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07);
+    }
+    .dark-theme .chip-card.active {
+      border-color: #f3efe9;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    #dock-body {
+      transition: max-height 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, margin 0.28s ease;
+      max-height: 220px;
+      opacity: 1;
+      overflow: hidden;
+    }
+    #dock-body.collapsed {
+      max-height: 0;
+      opacity: 0;
+      margin-top: 0 !important;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .cursor-slice { cursor: crosshair; }
+    .cursor-orbit { cursor: grab; }
+    .cursor-orbit:active { cursor: grabbing; }
+    #hint-pill { transition: opacity 0.6s ease, transform 0.6s ease; }
+  </style>
+</head>
+<body class="cursor-slice">
+  <div id="webgl-container"></div>
+  <canvas id="blade-canvas"></canvas>
+
+  <!-- Minimalist Top Action Bar -->
+  <header class="fixed top-0 left-0 right-0 z-10 pointer-events-none p-3 sm:p-4 flex items-center justify-between gap-2">
+    <!-- Brand & Compact Counter -->
+    <div id="brand-card" class="glass-panel pointer-events-auto rounded-2xl px-3.5 py-2 flex items-center gap-3">
+      <div class="flex items-baseline gap-1.5">
+        <h1 class="font-serif-display text-xl sm:text-2xl font-medium tracking-wide leading-none">KIRI</h1>
+        <span class="text-[10px] uppercase tracking-[0.16em] opacity-55 font-medium hidden sm:inline">Stüdyo</span>
+      </div>
+      <div class="h-4 w-px bg-current opacity-15"></div>
+      <div class="flex items-center gap-2.5 text-[11px]">
+        <div class="flex items-center gap-1">
+          <span class="opacity-55">Kesim</span>
+          <span id="cut-count" class="font-semibold tabular-nums">0</span>
+        </div>
+        <div class="flex items-center gap-1">
+          <span class="opacity-55">Parça</span>
+          <span id="piece-count" class="font-semibold tabular-nums">1</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clean Single-Line Quick Actions -->
+    <div id="top-controls" class="glass-panel pointer-events-auto rounded-2xl p-1.5 flex items-center gap-1">
+      <button id="btn-mode" type="button" title="Mod Değiştir: Kes / El (Tut) / Orbit (Space veya H)" class="ctrl-btn px-2.5 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 bg-[#2c2825] text-[#faf6f0]">
+        <svg id="icon-mode-slice" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="2"/><path d="M14.5 9.5 19 14"/></svg>
+        <svg id="icon-mode-hand" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+        <svg id="icon-mode-orbit" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span id="label-mode">Kes</span>
+      </button>
+
+      <button id="btn-autoslice" type="button" title="Ritimli Otomatik Dilimle (A)" class="ctrl-btn px-2.5 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 hover:bg-black/5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="4" x2="6" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="18" y1="4" x2="18" y2="20"/></svg>
+        <span class="hidden sm:inline">Dilimle</span>
+      </button>
+
+      <button id="btn-heal" type="button" title="Zamanı Geri Sar / Birleştir (Z)" class="ctrl-btn px-2.5 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 hover:bg-black/5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 19 2 12 11 5 11 19"/><polygon points="22 19 13 12 22 5 22 19"/></svg>
+        <span class="hidden sm:inline">Geri Sar</span>
+      </button>
+
+      <button id="btn-reset" type="button" title="Yeni Obje (R)" class="ctrl-btn px-2.5 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 hover:bg-black/5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        <span class="hidden md:inline">Yenile</span>
+      </button>
+
+      <div class="h-4 w-px bg-current opacity-15 mx-0.5"></div>
+
+      <button id="btn-sound" type="button" title="Sesi Aç / Kapat (M)" class="ctrl-btn p-1.5 rounded-xl hover:bg-black/5">
+        <svg id="icon-sound-on" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <svg id="icon-sound-off" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Live Physics Lab Telemetry Panel (Collapsible) -->
+  <aside id="lab-card" class="glass-panel fixed top-[70px] left-3 sm:left-4 z-10 pointer-events-auto rounded-2xl px-3 py-2.5 w-[230px] sm:w-[250px] text-[10.5px] leading-snug hidden sm:block">
+    <div class="flex items-center justify-between mb-1.5">
+      <span class="uppercase tracking-[0.14em] font-semibold opacity-65 text-[9.5px]">Fizik Telemetri (SI)</span>
+      <span id="lab-grav-badge" class="px-1.5 py-0.5 rounded-md bg-black/5 font-mono text-[9.5px] font-semibold whitespace-nowrap">g = 9.81 m/s²</span>
+    </div>
+    <div class="space-y-1 font-mono">
+      <div class="flex justify-between gap-2"><span class="opacity-60 font-sans">Yoğunluk (ρ)</span><span id="lab-rho" class="font-semibold">1050 kg/m³</span></div>
+      <div class="flex justify-between gap-2"><span class="opacity-60 font-sans">Sürtünme (μₖ)</span><span id="lab-mu" class="font-semibold">0.25</span></div>
+      <div class="flex justify-between gap-2"><span class="opacity-60 font-sans">Toplam Kütle</span><span id="lab-mass" class="font-semibold">0.00 kg</span></div>
+      <div class="flex justify-between gap-2"><span class="opacity-60 font-sans">Son Kesit (m₁/m₂)</span><span id="lab-split" class="font-semibold">—</span></div>
+      <div class="h-px bg-current opacity-10 my-1"></div>
+      <div class="flex justify-between gap-2"><span class="opacity-60 font-sans">Viskozite (η)</span><span id="lab-eta" class="font-semibold">10000 mPa·s</span></div>
+      <div class="flex justify-between gap-2"><span class="opacity-60 font-sans">Reynolds (Re)</span><span id="lab-re" class="font-semibold">—</span></div>
+      <div class="flex justify-between gap-2"><span class="opacity-60 font-sans">Akış Rejimi</span><span id="lab-regime" class="font-semibold font-sans">Laminer</span></div>
+    </div>
+  </aside>
+
+  <!-- Subtle Floating Hint -->
+  <div id="hint-pill" class="fixed top-16 left-1/2 -translate-x-1/2 z-10 pointer-events-none">
+    <div id="hint-inner" class="glass-panel rounded-full px-4 py-1.5 text-[11px] sm:text-xs tracking-wide opacity-85 whitespace-nowrap">
+      Kesmek için sürükle · Döndürmek için sağ tıkla · Sekmelerden madde &amp; sıvı seç
+    </div>
+  </div>
+
+  <!-- Animated Tabbed Bottom Studio Dock -->
+  <footer class="fixed bottom-0 left-0 right-0 z-10 pointer-events-none p-2.5 sm:p-4 flex justify-center">
+    <div id="bottom-dock" class="glass-panel pointer-events-auto rounded-2xl p-2.5 sm:p-3 w-full max-w-[680px]">
+      <!-- Tab Header + Active Summary + Collapse Toggle -->
+      <div class="flex items-center gap-2">
+        <div class="tab-bar flex-1" role="tablist">
+          <div id="tab-indicator"></div>
+          <button type="button" data-tab="material" role="tab" class="tab-trigger active py-1.5 px-2 text-[11px] sm:text-xs font-medium rounded-xl truncate">Materyal</button>
+          <button type="button" data-tab="liquid" role="tab" class="tab-trigger py-1.5 px-2 text-[11px] sm:text-xs font-medium rounded-xl truncate">Sıvı</button>
+          <button type="button" data-tab="product" role="tab" class="tab-trigger py-1.5 px-2 text-[11px] sm:text-xs font-medium rounded-xl truncate">Ürün</button>
+          <button type="button" data-tab="studio" role="tab" class="tab-trigger py-1.5 px-2 text-[11px] sm:text-xs font-medium rounded-xl truncate">Stüdyo</button>
+        </div>
+
+        <button id="btn-toggle-dock" type="button" title="Paneli Daralt / Genişlet" class="ctrl-btn p-1.5 rounded-xl hover:bg-black/5 shrink-0">
+          <svg id="icon-dock-chevron" class="w-4 h-4 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </div>
+
+      <!-- Animated Tab Content Body -->
+      <div id="dock-body" class="mt-2.5">
+        <!-- TAB 1: 10 Real Materials / Elements -->
+        <div id="pane-material" class="tab-pane active">
+          <div id="material-grid" class="grid grid-cols-5 gap-1.5"></div>
+        </div>
+
+        <!-- TAB 2: 10 Real Liquids with Distinct Viscosities -->
+        <div id="pane-liquid" class="tab-pane">
+          <div class="flex items-center justify-between mb-1.5 px-0.5">
+            <span id="active-liquid-label" class="text-[11px] font-medium opacity-75">Bal · Çok Yoğun</span>
+            <button id="btn-flow" type="button" class="ctrl-btn px-2.5 py-0.5 rounded-lg text-[11px] font-medium bg-[#2c2825] text-[#faf6f0]">Akış: Açık</button>
+          </div>
+          <div id="liquid-grid" class="grid grid-cols-5 gap-1.5"></div>
+        </div>
+
+        <!-- TAB 3: 6 Products / Forms -->
+        <div id="pane-product" class="tab-pane">
+          <div class="flex items-center justify-between mb-1.5 px-0.5">
+            <span class="text-[11px] opacity-65">Kesilecek 3D Ürün Formu</span>
+            <button id="btn-cores" type="button" class="ctrl-btn px-2.5 py-0.5 rounded-lg text-[11px] font-medium bg-[#2c2825] text-[#faf6f0]">Sürpriz İnci: Açık</button>
+          </div>
+          <div id="product-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5"></div>
+        </div>
+
+        <!-- TAB 4: Blade, Lighting, Ambient Sound, Slow-Mo, Drift -->
+        <div id="pane-studio" class="tab-pane">
+          <div class="flex flex-col gap-2 text-[11px]">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1">
+                <span class="opacity-55 mr-1">Bıçak:</span>
+                <button data-blade="katana" type="button" class="blade-btn ctrl-btn px-2.5 py-1 rounded-lg font-medium hover:bg-black/5">Katana</button>
+                <button data-blade="hotknife" type="button" class="blade-btn ctrl-btn px-2.5 py-1 rounded-lg font-medium bg-[#d9480f] text-white">Sıcak Bıçak</button>
+                <button data-blade="wire" type="button" class="blade-btn ctrl-btn px-2.5 py-1 rounded-lg font-medium hover:bg-black/5">Kil Teli</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button id="btn-slowmo" type="button" title="Ağır Çekim (S)" class="ctrl-btn px-2.5 py-1 rounded-lg font-medium hover:bg-black/5">Ağır Çekim</button>
+                <button id="btn-spin" type="button" title="Yavaş Döndürme" class="ctrl-btn px-2.5 py-1 rounded-lg font-medium hover:bg-black/5">Döndür</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1 flex-wrap">
+                <span class="opacity-55 mr-1">Işık:</span>
+                <button data-atmo="0" type="button" class="atmo-btn ctrl-btn px-2 py-1 rounded-lg font-medium bg-[#2c2825] text-[#faf6f0]">Galeri</button>
+                <button data-atmo="1" type="button" class="atmo-btn ctrl-btn px-2 py-1 rounded-lg font-medium hover:bg-black/5">Altın Saat</button>
+                <button data-atmo="2" type="button" class="atmo-btn ctrl-btn px-2 py-1 rounded-lg font-medium hover:bg-black/5">Gece Neon</button>
+                <button data-atmo="3" type="button" class="atmo-btn ctrl-btn px-2 py-1 rounded-lg font-medium hover:bg-black/5">Japon Bahçesi</button>
+                <button data-atmo="4" type="button" class="atmo-btn ctrl-btn px-2 py-1 rounded-lg font-medium hover:bg-black/5">Müze</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="opacity-55 mr-0.5">Ses:</span>
+                <button id="btn-ambient" type="button" title="Ambiyans Ses Katmanı (N)" class="ctrl-btn px-2.5 py-1 rounded-lg font-medium hover:bg-black/5">
+                  <span id="label-ambient">Sessiz</span>
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-black/10">
+              <div class="flex items-center gap-1 flex-wrap">
+                <span class="opacity-55 mr-0.5">Yer Çekimi:</span>
+                <button data-grav="earth" type="button" class="grav-btn ctrl-btn px-2 py-0.5 rounded-lg font-medium bg-[#2c2825] text-[#faf6f0]">Dünya</button>
+                <button data-grav="moon" type="button" class="grav-btn ctrl-btn px-2 py-0.5 rounded-lg font-medium hover:bg-black/5">Ay</button>
+                <button data-grav="mars" type="button" class="grav-btn ctrl-btn px-2 py-0.5 rounded-lg font-medium hover:bg-black/5">Mars</button>
+                <button data-grav="jupiter" type="button" class="grav-btn ctrl-btn px-2 py-0.5 rounded-lg font-medium hover:bg-black/5">Jüpiter</button>
+                <button data-grav="zero" type="button" class="grav-btn ctrl-btn px-2 py-0.5 rounded-lg font-medium hover:bg-black/5">0-G</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button id="btn-vectors" type="button" title="3D Hız Vektörlerini Göster (V)" class="ctrl-btn px-2 py-0.5 rounded-lg font-medium hover:bg-black/5">Vektör</button>
+                <button id="btn-lab-toggle" type="button" title="Fizik Telemetri Panelini Aç/Kapat" class="ctrl-btn px-2 py-0.5 rounded-lg font-medium bg-[#2c2825] text-[#faf6f0]">Lab</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. PROCEDURAL ASMR AUDIO ENGINE (Web Audio API)
+      // =========================================================================
+      class ZenAudio {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+          this.noiseBuffer = null;
+          this.glideGain = null;
+          this.glideFilter = null;
+          this.glideActive = false;
+          this.pentatonic = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+          this.noteIdx = 0;
+          this.ambientMode = 'off';
+          this.ambientNodes = [];
+          this.ambientMaster = null;
+          this.ambientInterval = null;
+        }
+
+        ensureContext() {
+          if (!this.enabled) return false;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return false;
+            this.ctx = new AudioCtx();
+            this._buildNoiseBuffer();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return true;
+        }
+
+        _buildNoiseBuffer() {
+          const sr = this.ctx.sampleRate;
+          const length = sr * 2;
+          const buffer = this.ctx.createBuffer(1, length, sr);
+          const data = buffer.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < length; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.06;
+            b6 = white * 0.115926;
+          }
+          this.noiseBuffer = buffer;
+        }
+
+        startGlide() {
+          if (!this.ensureContext() || !this.noiseBuffer || this.glideActive) return;
+          const now = this.ctx.currentTime;
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          src.loop = true;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1200, now);
+          filter.Q.setValueAtTime(2.6, now);
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.0001, now);
+
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          src.start(now);
+
+          this.glideSrc = src;
+          this.glideFilter = filter;
+          this.glideGain = gain;
+          this.glideActive = true;
+        }
+
+        updateGlide(speedPx, onSurface, matSpec) {
+          if (!this.glideActive || !this.ctx || !this.enabled) return;
+          const now = this.ctx.currentTime;
+          const norm = Math.min(1, speedPx / 40);
+          if (onSurface && matSpec) {
+            const baseF = matSpec.frictionFreq || 1100;
+            const qVal = matSpec.hardness > 0.65 ? 4.8 : 2.3;
+            this.glideGain.gain.setTargetAtTime(0.032 + norm * 0.2, now, 0.025);
+            this.glideFilter.frequency.setTargetAtTime(baseF + norm * 1100, now, 0.025);
+            this.glideFilter.Q.setTargetAtTime(qVal, now, 0.04);
+          } else {
+            this.glideGain.gain.setTargetAtTime(0.008 + norm * 0.07, now, 0.04);
+            this.glideFilter.frequency.setTargetAtTime(950 + norm * 1600, now, 0.04);
+            this.glideFilter.Q.setTargetAtTime(1.8, now, 0.05);
+          }
+        }
+
+        stopGlide() {
+          if (!this.glideActive || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          try {
+            this.glideGain.gain.setTargetAtTime(0.0001, now, 0.04);
+            const srcRef = this.glideSrc;
+            setTimeout(() => { try { srcRef.stop(); } catch (e) {} }, 140);
+          } catch (e) {}
+          this.glideActive = false;
+        }
+
+        playSlice(matSpec) {
+          if (!this.ensureContext()) return;
+          const now = this.ctx.currentTime;
+          const hard = matSpec ? matSpec.hardness : 0.4;
+          const isMetallic = matSpec && matSpec.soundType === 'metal';
+          const isGlass = matSpec && (matSpec.soundType === 'glass' || matSpec.soundType === 'stone');
+
+          if (this.noiseBuffer) {
+            const src = this.ctx.createBufferSource();
+            src.buffer = this.noiseBuffer;
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(1100 + hard * 2200, now);
+            filter.frequency.exponentialRampToValueAtTime(480 + hard * 600, now + 0.18);
+            filter.Q.setValueAtTime(1.8 + hard * 2.5, now);
+
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.25, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.22);
+
+            src.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            src.start(now, Math.random() * 0.8, 0.25);
+          }
+
+          // Pentatonic harmonic resonance tailored to material acoustics
+          const baseFreq = this.pentatonic[this.noteIdx % this.pentatonic.length];
+          this.noteIdx = (this.noteIdx + (Math.random() > 0.35 ? 1 : 2)) % this.pentatonic.length;
+
+          const osc = this.ctx.createOscillator();
+          const over = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          const og = this.ctx.createGain();
+
+          osc.type = isMetallic || isGlass ? 'sine' : 'triangle';
+          over.type = 'sine';
+          const pitchMult = isMetallic ? 1.5 : (isGlass ? 2.0 : 1.0);
+          osc.frequency.setValueAtTime(baseFreq * pitchMult, now);
+          over.frequency.setValueAtTime(baseFreq * pitchMult * (isMetallic ? 2.756 : 2.0), now);
+          og.gain.setValueAtTime(isMetallic ? 0.26 : (isGlass ? 0.18 : 0.08), now);
+
+          const decay = isMetallic ? 1.35 : (isGlass ? 0.95 : 0.58);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.095, now + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+
+          osc.connect(g);
+          over.connect(og);
+          og.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(now);
+          over.start(now);
+          osc.stop(now + decay + 0.05);
+          over.stop(now + decay + 0.05);
+        }
+
+        playReleaseExhale(matSpec) {
+          if (!this.ensureContext()) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(matSpec && matSpec.hardness > 0.6 ? 140 : 102, now);
+          osc.frequency.exponentialRampToValueAtTime(46, now + 0.14);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.11, now + 0.014);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+
+        playCrispyCrack() {
+          if (!this.ensureContext() || !this.noiseBuffer) return;
+          const now = this.ctx.currentTime;
+          for (let i = 0; i < 4; i++) {
+            const delay = i * 0.02 + Math.random() * 0.01;
+            const src = this.ctx.createBufferSource();
+            src.buffer = this.noiseBuffer;
+            const bp = this.ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(2800 + Math.random() * 2400, now + delay);
+            bp.Q.setValueAtTime(3.2, now + delay);
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(0.001, now + delay);
+            g.gain.linearRampToValueAtTime(0.3 - i * 0.05, now + delay + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.0008, now + delay + 0.04);
+            src.connect(bp);
+            bp.connect(g);
+            g.connect(this.ctx.destination);
+            src.start(now + delay, Math.random() * 1.1, 0.05);
+          }
+        }
+
+        playHotSizzle() {
+          if (!this.ensureContext() || !this.noiseBuffer) return;
+          const now = this.ctx.currentTime;
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          src.loop = true;
+          const hp = this.ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.setValueAtTime(3300, now);
+          hp.frequency.exponentialRampToValueAtTime(1850, now + 1.0);
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.2, now + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + 1.15);
+          src.connect(hp);
+          hp.connect(g);
+          g.connect(this.ctx.destination);
+          src.start(now, Math.random() * 0.5);
+          src.stop(now + 1.2);
+        }
+
+        playWireSlice() {
+          if (!this.ensureContext()) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(860, now);
+          osc.frequency.exponentialRampToValueAtTime(640, now + 0.25);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.05, now + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.32);
+        }
+
+        playOozeFlow(viscosity) {
+          if (!this.ensureContext() || !this.noiseBuffer) return;
+          const now = this.ctx.currentTime;
+          const v = typeof viscosity === 'number' ? viscosity : 0.7;
+          const dur = 2.2 + v * 2.0;
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          src.loop = true;
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(Math.max(180, 1700 - v * 1300), now);
+          bp.frequency.exponentialRampToValueAtTime(Math.max(140, 440 - v * 240), now + dur * 0.9);
+          bp.Q.setValueAtTime(1.5 + v * 3.5, now);
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.19 - v * 0.08, now + 0.14 + v * 0.18);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+          src.connect(bp);
+          bp.connect(g);
+          g.connect(this.ctx.destination);
+          src.start(now, Math.random() * 0.5);
+          src.stop(now + dur + 0.1);
+        }
+
+        playGemClink(intensity) {
+          if (!this.ensureContext()) return;
+          const now = this.ctx.currentTime;
+          const notes = [1046.5, 1174.66, 1318.5, 1567.98, 1760.0];
+          const freq = notes[Math.floor(Math.random() * notes.length)];
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(Math.min(0.05, 0.015 + intensity * 0.022), now + 0.005);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        }
+
+        playDropBloop() {
+          if (!this.ensureContext()) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          const f = 320 + Math.random() * 200;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now);
+          osc.frequency.exponentialRampToValueAtTime(f * 1.45, now + 0.06);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.016, now + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+
+        playSoftTap(intensity, matSpec) {
+          if (!this.ensureContext()) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          const isMetal = matSpec && matSpec.soundType === 'metal';
+          osc.type = 'sine';
+          const f = isMetal ? (620 + Math.random() * 180) : (150 + Math.random() * 60);
+          osc.frequency.setValueAtTime(f, now);
+          osc.frequency.exponentialRampToValueAtTime(isMetal ? f * 0.96 : 75, now + (isMetal ? 0.26 : 0.08));
+          g.gain.setValueAtTime(Math.min(0.055, 0.014 + intensity * 0.028), now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + (isMetal ? 0.28 : 0.09));
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + (isMetal ? 0.3 : 0.1));
+        }
+
+        playReverseSwell(durationSec) {
+          if (!this.ensureContext()) return;
+          const now = this.ctx.currentTime;
+          const dur = durationSec || 1.45;
+          [261.63, 329.63, 392.0, 523.25].forEach((f, idx) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f * 0.88, now);
+            osc.frequency.exponentialRampToValueAtTime(f, now + dur * 0.94);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.exponentialRampToValueAtTime(0.03, now + dur * 0.88);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.3);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(now + idx * 0.05);
+            osc.stop(now + dur + 0.35);
+          });
+        }
+
+        playFreshChime() {
+          if (!this.ensureContext()) return;
+          const now = this.ctx.currentTime;
+          [261.63, 329.63, 392.0].forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.05);
+            g.gain.setValueAtTime(0.0001, now + i * 0.05);
+            g.gain.linearRampToValueAtTime(0.04, now + i * 0.05 + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.05 + 0.55);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(now + i * 0.05);
+            osc.stop(now + i * 0.05 + 0.6);
+          });
+        }
+
+        stopAmbient() {
+          if (this.ambientInterval) {
+            clearInterval(this.ambientInterval);
+            this.ambientInterval = null;
+          }
+          if (this.ambientMaster && this.ctx) {
+            const now = this.ctx.currentTime;
+            const oldMaster = this.ambientMaster;
+            const oldNodes = this.ambientNodes.slice();
+            try {
+              oldMaster.gain.cancelScheduledValues(now);
+              oldMaster.gain.setValueAtTime(Math.max(0.0001, oldMaster.gain.value), now);
+              oldMaster.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+            } catch (e) {}
+            setTimeout(() => {
+              oldNodes.forEach((n) => {
+                try { if (n.stop) n.stop(); } catch (e) {}
+                try { if (n.disconnect) n.disconnect(); } catch (e) {}
+              });
+              try { oldMaster.disconnect(); } catch (e) {}
+            }, 380);
+          }
+          this.ambientMaster = null;
+          this.ambientNodes = [];
+        }
+
+        setAmbient(mode) {
+          this.ambientMode = mode;
+          this.stopAmbient();
+          if (mode === 'off' || !this.enabled || !this.ensureContext()) return;
+
+          const now = this.ctx.currentTime;
+          const master = this.ctx.createGain();
+          master.gain.setValueAtTime(0.0001, now);
+          master.gain.linearRampToValueAtTime(1.0, now + 0.7);
+          master.connect(this.ctx.destination);
+          this.ambientMaster = master;
+
+          if (mode === 'rain' && this.noiseBuffer) {
+            const src = this.ctx.createBufferSource();
+            src.buffer = this.noiseBuffer;
+            src.loop = true;
+            const lp = this.ctx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.setValueAtTime(1200, now);
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(0.22, now);
+            src.connect(lp); lp.connect(g); g.connect(master);
+            src.start(now);
+            this.ambientNodes.push(src, lp, g);
+          } else if (mode === 'fire' && this.noiseBuffer) {
+            const src = this.ctx.createBufferSource();
+            src.buffer = this.noiseBuffer;
+            src.loop = true;
+            const lp = this.ctx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.setValueAtTime(175, now);
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(0.42, now);
+            src.connect(lp); lp.connect(g); g.connect(master);
+            src.start(now);
+            this.ambientNodes.push(src, lp, g);
+            this.ambientInterval = setInterval(() => {
+              if (!this.enabled || !this.ctx || !this.ambientMaster || Math.random() > 0.45) return;
+              const t = this.ctx.currentTime;
+              const pop = this.ctx.createBufferSource();
+              pop.buffer = this.noiseBuffer;
+              const bp = this.ctx.createBiquadFilter();
+              bp.type = 'bandpass';
+              bp.frequency.setValueAtTime(1800 + Math.random() * 2400, t);
+              bp.Q.setValueAtTime(3.2, t);
+              const pg = this.ctx.createGain();
+              pg.gain.setValueAtTime(0.001, t);
+              pg.gain.linearRampToValueAtTime(0.14, t + 0.004);
+              pg.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+              pop.connect(bp); bp.connect(pg); pg.connect(this.ambientMaster);
+              pop.start(t, Math.random() * 1.2, 0.035);
+            }, 220);
+          } else if (mode === 'chimes' && this.noiseBuffer) {
+            const notes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+            const ring = () => {
+              if (!this.enabled || !this.ctx || !this.ambientMaster) return;
+              const t = this.ctx.currentTime;
+              const f = notes[Math.floor(Math.random() * notes.length)];
+              const osc = this.ctx.createOscillator();
+              const cg = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(f, t);
+              cg.gain.setValueAtTime(0.0001, t);
+              cg.gain.linearRampToValueAtTime(0.035, t + 0.02);
+              cg.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+              osc.connect(cg); cg.connect(this.ambientMaster);
+              osc.start(t); osc.stop(t + 2.3);
+            };
+            ring();
+            this.ambientInterval = setInterval(() => { if (Math.random() < 0.65) ring(); }, 1500);
+          } else if (mode === 'drone') {
+            const lp = this.ctx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.setValueAtTime(400, now);
+            const padG = this.ctx.createGain();
+            padG.gain.setValueAtTime(0.026, now);
+            lp.connect(padG); padG.connect(master);
+            this.ambientNodes.push(lp, padG);
+            [130.81, 196.0, 293.66, 329.63].forEach((freq, idx) => {
+              const osc = this.ctx.createOscillator();
+              osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+              osc.frequency.setValueAtTime(freq, now);
+              osc.detune.setValueAtTime((idx - 1.5) * 4.2, now);
+              osc.connect(lp);
+              osc.start(now);
+              this.ambientNodes.push(osc);
+            });
+          }
+        }
+      }
+
+      const audio = new ZenAudio();
+
+      // =========================================================================
+      // 2. FAST 256px PROCEDURAL TEXTURES & 10 REAL-WORLD MATERIALS / ELEMENTS
+      // =========================================================================
+      function createProcTex(drawFn, size = 256) {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        drawFn(ctx, size);
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      function buildRealMaterials() {
+        // 1. Sabun (Artisan Soap)
+        const soapExt = createProcTex((c, s) => {
+          const g = c.createLinearGradient(0, 0, s, s);
+          g.addColorStop(0, '#f3e5f5'); g.addColorStop(0.5, '#fae0d8'); g.addColorStop(1, '#d8f0e8');
+          c.fillStyle = g; c.fillRect(0, 0, s, s);
+        });
+        const soapInt = createProcTex((c, s) => {
+          const g = c.createRadialGradient(s/2, s/2, 8, s/2, s/2, s*0.65);
+          g.addColorStop(0, '#fffaf7'); g.addColorStop(0.45, '#f6cce0'); g.addColorStop(0.8, '#cdebe0'); g.addColorStop(1, '#e1d1f5');
+          c.fillStyle = g; c.fillRect(0, 0, s, s);
+        });
+
+        // 2. Çikolata (Tempered Dark Chocolate)
+        const chocExt = createProcTex((c, s) => {
+          const g = c.createLinearGradient(0, 0, s, s);
+          g.addColorStop(0, '#4e2716'); g.addColorStop(1, '#2b1208');
+          c.fillStyle = g; c.fillRect(0, 0, s, s);
+          for (let i = 0; i < 350; i++) {
+            c.fillStyle = i % 6 === 0 ? 'rgba(245,200,90,0.25)' : 'rgba(255,230,210,0.05)';
+            c.fillRect(Math.random()*s, Math.random()*s, 2, 2);
+          }
+        });
+        const chocInt = createProcTex((c, s) => {
+          c.fillStyle = '#3c1b0e'; c.fillRect(0, 0, s, s);
+          const g = c.createRadialGradient(s/2, s/2, 8, s/2, s/2, s*0.46);
+          g.addColorStop(0, '#f6dfb8'); g.addColorStop(0.55, '#c28858'); g.addColorStop(0.86, '#5c2e19'); g.addColorStop(1, '#36160a');
+          c.fillStyle = g; c.fillRect(0, 0, s, s);
+        });
+
+        // 3. Kil / Seramik (Terracotta Clay)
+        const clayExt = createProcTex((c, s) => {
+          c.fillStyle = '#c8886b'; c.fillRect(0, 0, s, s);
+          for (let i = 0; i < 800; i++) {
+            c.fillStyle = i % 2 === 0 ? 'rgba(90,52,36,0.09)' : 'rgba(255,240,225,0.09)';
+            c.fillRect(Math.random()*s, Math.random()*s, 2, 2);
+          }
+        });
+        const clayInt = createProcTex((c, s) => {
+          c.fillStyle = '#d9a48a'; c.fillRect(0, 0, s, s);
+          const cols = ['#8fa588', '#e6c5b0', '#b8765c', '#f0e2d3'];
+          for (let i = 0; i < 14; i++) {
+            c.beginPath();
+            const yb = (i / 14) * s;
+            c.moveTo(0, yb);
+            for (let x = 0; x <= s; x += 16) c.lineTo(x, yb + Math.sin(x * 0.03 + i) * 14);
+            c.lineTo(s, s); c.lineTo(0, s); c.closePath();
+            c.fillStyle = cols[i % cols.length]; c.fill();
+          }
+        });
+
+        // 4. Buz (Glacial Ice)
+        const iceTex = createProcTex((c, s) => {
+          const g = c.createLinearGradient(0, 0, s, s);
+          g.addColorStop(0, '#e8fbff'); g.addColorStop(0.5, '#b4e8f8'); g.addColorStop(1, '#d9f5ff');
+          c.fillStyle = g; c.fillRect(0, 0, s, s);
+          c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 1.5;
+          for (let i = 0; i < 14; i++) {
+            c.beginPath();
+            c.moveTo(Math.random()*s, Math.random()*s);
+            c.lineTo(Math.random()*s, Math.random()*s);
+            c.stroke();
+          }
+        });
+
+        // 5. Jöle (Fruit Gelatin)
+        const jellyTex = createProcTex((c, s) => {
+          const g = c.createLinearGradient(0, 0, 0, s);
+          g.addColorStop(0, '#ffae63'); g.addColorStop(0.5, '#ff6b8b'); g.addColorStop(1, '#e8508f');
+          c.fillStyle = g; c.fillRect(0, 0, s, s);
+          for (let i = 0; i < 24; i++) {
+            c.beginPath();
+            c.arc(Math.random()*s, Math.random()*s, 2 + Math.random()*6, 0, Math.PI*2);
+            c.fillStyle = 'rgba(255,255,255,0.24)'; c.fill();
+          }
+        });
+
+        // 6. Mermer (Carrara Marble)
+        const marbleTex = createProcTex((c, s) => {
+          c.fillStyle = '#f4f2ee'; c.fillRect(0, 0, s, s);
+          for (let i = 0; i < 12; i++) {
+            c.beginPath();
+            let x = Math.random()*s, y = 0;
+            c.moveTo(x, y);
+            for (let k = 0; k < 8; k++) {
+              x += (Math.random() - 0.5) * 44;
+              y += s / 7;
+              c.lineTo(x, y);
+            }
+            c.strokeStyle = i % 3 === 0 ? 'rgba(130,136,146,0.38)' : 'rgba(175,180,188,0.25)';
+            c.lineWidth = 1.5 + (i % 3);
+            c.stroke();
+          }
+        });
+
+        // 7. Meşe Ahşap (Oak Wood)
+        const woodExt = createProcTex((c, s) => {
+          c.fillStyle = '#b98350'; c.fillRect(0, 0, s, s);
+          for (let i = 0; i < 26; i++) {
+            c.strokeStyle = i % 2 === 0 ? 'rgba(92,54,24,0.28)' : 'rgba(225,182,132,0.22)';
+            c.lineWidth = 3 + (i % 4);
+            c.beginPath();
+            const y = (i / 26) * s;
+            c.moveTo(0, y);
+            c.bezierCurveTo(s*0.35, y+8, s*0.65, y-8, s, y);
+            c.stroke();
+          }
+        });
+        const woodInt = createProcTex((c, s) => {
+          c.fillStyle = '#d4a373'; c.fillRect(0, 0, s, s);
+          for (let r = s * 0.6; r > 6; r -= 10) {
+            c.beginPath();
+            c.arc(s/2, s/2, r, 0, Math.PI*2);
+            c.strokeStyle = 'rgba(110,66,30,0.34)';
+            c.lineWidth = 2.5;
+            c.stroke();
+          }
+        });
+
+        // 8. Bakır (Copper — Cu)
+        const copperTex = createProcTex((c, s) => {
+          const g = c.createLinearGradient(0, 0, s, s);
+          g.addColorStop(0, '#e38c61'); g.addColorStop(0.5, '#c4683f'); g.addColorStop(1, '#9e4c2a');
+          c.fillStyle = g; c.fillRect(0, 0, s, s);
+          for (let i = 0; i < 180; i++) {
+            c.fillStyle = 'rgba(255,220,195,0.08)';
+            c.fillRect(0, Math.random()*s, s, 1);
+          }
+        });
+
+        // 9. Altın (24k Gold — Au)
+        const goldTex = createProcTex((c, s) => {
+          const g = c.createLinearGradient(0, 0, s, s);
+          g.addColorStop(0, '#ffe382'); g.addColorStop(0.5, '#e8b332'); g.addColorStop(1, '#bd8515');
+          c.fillStyle = g; c.fillRect(0, 0, s, s);
+        });
+
+        // 10. Obsidyen (Volcanic Glass)
+        const obsExt = createProcTex((c, s) => {
+          c.fillStyle = '#181a21'; c.fillRect(0, 0, s, s);
+        });
+        const obsInt = createProcTex((c, s) => {
+          const g = c.createRadialGradient(s/2, s/2, 6, s/2, s/2, s*0.6);
+          g.addColorStop(0, '#3e2d5c'); g.addColorStop(0.45, '#193545'); g.addColorStop(0.8, '#171922'); g.addColorStop(1, '#0d0e13');
+          c.fillStyle = g; c.fillRect(0, 0, s, s);
+        });
+
+        // 3-Layer Surprise Pastry Interior
+        const layeredInt = createProcTex((c, s) => {
+          const cx = s/2, cy = s/2;
+          c.fillStyle = '#38190d'; c.fillRect(0, 0, s, s);
+          const gMid = c.createRadialGradient(cx, cy, s*0.16, cx, cy, s*0.45);
+          gMid.addColorStop(0, '#fff7e8'); gMid.addColorStop(0.55, '#f9e3c8'); gMid.addColorStop(0.86, '#d9e6c3'); gMid.addColorStop(1, '#38190d');
+          c.beginPath(); c.arc(cx, cy, s*0.46, 0, Math.PI*2); c.fillStyle = gMid; c.fill();
+          const gCore = c.createRadialGradient(cx, cy, 3, cx, cy, s*0.19);
+          gCore.addColorStop(0, '#fff0a6'); gCore.addColorStop(0.6, '#f0a614'); gCore.addColorStop(1, '#c96e1c');
+          c.beginPath(); c.arc(cx, cy, s*0.19, 0, Math.PI*2); c.fillStyle = gCore; c.fill();
+        });
+
+        return {
+          soap: {
+            name: 'Sabun', trait: 'Yumuşak', swatch: 'linear-gradient(135deg,#f3e5f5,#fae0d8,#cdebe0)',
+            density: 1050, muK: 0.25, hardness: 0.2, restitution: 0.14, floorGrip: 0.78, wobble: 0.0, crispy: false, soundType: 'soft', frictionFreq: 1050,
+            bladeColor: '#c9a4eb', particleColors: ['#f3e5f5', '#fae0d8', '#cdebe0'],
+            ext: new THREE.MeshPhysicalMaterial({ map: soapExt, roughness: 0.3, metalness: 0.0, clearcoat: 0.25 }),
+            int: new THREE.MeshPhysicalMaterial({ map: soapInt, roughness: 0.2, metalness: 0.0, clearcoat: 0.4 })
+          },
+          chocolate: {
+            name: 'Çikolata', trait: 'Çıtır', swatch: 'linear-gradient(135deg,#66341d,#3b1a0c)',
+            density: 1320, muK: 0.35, hardness: 0.55, restitution: 0.20, floorGrip: 0.78, wobble: 0.0, crispy: true, soundType: 'crisp', frictionFreq: 1600,
+            bladeColor: '#d9915b', particleColors: ['#4e2716', '#3b1a0c', '#c28858'],
+            ext: new THREE.MeshPhysicalMaterial({ map: chocExt, roughness: 0.16, metalness: 0.04, clearcoat: 0.88 }),
+            int: new THREE.MeshPhysicalMaterial({ map: chocInt, roughness: 0.24, metalness: 0.02, clearcoat: 0.55 })
+          },
+          clay: {
+            name: 'Kil', trait: 'Mat & Ağır', swatch: 'linear-gradient(135deg,#d9a48a,#b8765c,#8fa588)',
+            density: 1900, muK: 0.55, hardness: 0.35, restitution: 0.09, floorGrip: 0.72, wobble: 0.0, crispy: false, soundType: 'soft', frictionFreq: 780,
+            bladeColor: '#d98a6c', particleColors: ['#c8886b', '#8fa588', '#f0e2d3'],
+            ext: new THREE.MeshStandardMaterial({ map: clayExt, roughness: 0.82, metalness: 0.02 }),
+            int: new THREE.MeshStandardMaterial({ map: clayInt, roughness: 0.52, metalness: 0.03 })
+          },
+          ice: {
+            name: 'Buz', trait: 'Kaygan', swatch: 'linear-gradient(135deg,#ffffff,#a8e6ff,#5ec2e8)',
+            density: 917, muK: 0.03, hardness: 0.78, restitution: 0.32, floorGrip: 0.94, wobble: 0.0, crispy: true, soundType: 'glass', frictionFreq: 2500,
+            bladeColor: '#7ee6ff', particleColors: ['#e8fbff', '#b4e8f8', '#ffffff'],
+            ext: new THREE.MeshPhysicalMaterial({ map: iceTex, roughness: 0.05, metalness: 0.02, clearcoat: 1.0, transparent: true, opacity: 0.78 }),
+            int: new THREE.MeshPhysicalMaterial({ map: iceTex, roughness: 0.03, metalness: 0.04, clearcoat: 1.0, transparent: true, opacity: 0.84 })
+          },
+          jelly: {
+            name: 'Jöle', trait: 'Titrek', swatch: 'linear-gradient(135deg,#ffae63,#ff6b8b)',
+            density: 1120, muK: 0.20, hardness: 0.1, restitution: 0.48, floorGrip: 0.82, wobble: 1.3, crispy: false, soundType: 'soft', frictionFreq: 540,
+            bladeColor: '#ff708d', particleColors: ['#ffae63', '#ff6b8b', '#ffe099'],
+            ext: new THREE.MeshPhysicalMaterial({ map: jellyTex, roughness: 0.06, metalness: 0.0, clearcoat: 1.0, transparent: true, opacity: 0.85 }),
+            int: new THREE.MeshPhysicalMaterial({ map: jellyTex, roughness: 0.04, metalness: 0.0, clearcoat: 1.0, transparent: true, opacity: 0.9 })
+          },
+          marble: {
+            name: 'Mermer', trait: 'Sert Taş', swatch: 'linear-gradient(135deg,#ffffff,#e6e3dd,#a8adb8)',
+            density: 2710, muK: 0.32, hardness: 0.85, restitution: 0.38, floorGrip: 0.8, wobble: 0.0, crispy: false, soundType: 'stone', frictionFreq: 2150,
+            bladeColor: '#b8c4d4', particleColors: ['#f4f2ee', '#cfd3db', '#ffffff'],
+            ext: new THREE.MeshPhysicalMaterial({ map: marbleTex, roughness: 0.18, metalness: 0.03, clearcoat: 0.65 }),
+            int: new THREE.MeshPhysicalMaterial({ map: marbleTex, roughness: 0.12, metalness: 0.04, clearcoat: 0.82 })
+          },
+          wood: {
+            name: 'Ahşap', trait: 'Doğal Meşe', swatch: 'linear-gradient(135deg,#d4a373,#8f5a2b)',
+            density: 740, muK: 0.40, hardness: 0.58, restitution: 0.35, floorGrip: 0.76, wobble: 0.0, crispy: false, soundType: 'wood', frictionFreq: 1250,
+            bladeColor: '#d9a166', particleColors: ['#d4a373', '#b98350', '#8f5a2b'],
+            ext: new THREE.MeshStandardMaterial({ map: woodExt, roughness: 0.72, metalness: 0.02 }),
+            int: new THREE.MeshStandardMaterial({ map: woodInt, roughness: 0.58, metalness: 0.02 })
+          },
+          copper: {
+            name: 'Bakır', trait: 'Element Cu', swatch: 'linear-gradient(135deg,#f5a97f,#c4683f,#8a3c1d)',
+            density: 8960, muK: 0.28, hardness: 0.8, restitution: 0.30, floorGrip: 0.82, wobble: 0.0, crispy: false, soundType: 'metal', frictionFreq: 2400,
+            bladeColor: '#f5a97f', particleColors: ['#e38c61', '#c4683f', '#ffd8bd'],
+            ext: new THREE.MeshStandardMaterial({ map: copperTex, roughness: 0.24, metalness: 0.94 }),
+            int: new THREE.MeshStandardMaterial({ map: copperTex, roughness: 0.14, metalness: 0.97 })
+          },
+          gold: {
+            name: 'Altın', trait: 'Element Au', swatch: 'linear-gradient(135deg,#fff3b0,#f0b92b,#9c6b08)',
+            density: 19320, muK: 0.30, hardness: 0.72, restitution: 0.22, floorGrip: 0.8, wobble: 0.0, crispy: false, soundType: 'metal', frictionFreq: 2050,
+            bladeColor: '#ffd866', particleColors: ['#ffe382', '#e8b332', '#ffffff'],
+            ext: new THREE.MeshStandardMaterial({ map: goldTex, roughness: 0.16, metalness: 0.98 }),
+            int: new THREE.MeshStandardMaterial({ map: goldTex, roughness: 0.1, metalness: 1.0 })
+          },
+          obsidian: {
+            name: 'Obsidyen', trait: 'Volkanik Cam', swatch: 'linear-gradient(135deg,#3e2d5c,#193545,#0d0e13)',
+            density: 2400, muK: 0.22, hardness: 0.94, restitution: 0.42, floorGrip: 0.84, wobble: 0.0, crispy: true, soundType: 'glass', frictionFreq: 2950,
+            bladeColor: '#9e7bff', particleColors: ['#2a233d', '#193545', '#68529e'],
+            ext: new THREE.MeshPhysicalMaterial({ map: obsExt, roughness: 0.06, metalness: 0.18, clearcoat: 1.0 }),
+            int: new THREE.MeshPhysicalMaterial({ map: obsInt, roughness: 0.04, metalness: 0.24, clearcoat: 1.0 })
+          },
+          _layered: {
+            ext: new THREE.MeshPhysicalMaterial({ map: chocExt, roughness: 0.14, metalness: 0.06, clearcoat: 0.95 }),
+            int: new THREE.MeshPhysicalMaterial({ map: layeredInt, roughness: 0.18, metalness: 0.02, clearcoat: 0.72 }),
+            shardMat: new THREE.MeshPhysicalMaterial({ color: 0x3b1c0f, roughness: 0.16, metalness: 0.06, clearcoat: 0.9 })
+          }
+        };
+      }
+
+      const MATERIAL_KEYS = ['soap', 'chocolate', 'clay', 'ice', 'jelly', 'marble', 'wood', 'copper', 'gold', 'obsidian'];
+      const materials = buildRealMaterials();
+
+      // =========================================================================
+      // 3. 10 DISTINCT LIQUIDS WITH AUTHENTIC VISCOSITY & FLUID PHYSICS
+      // =========================================================================
+      const LIQUIDS = {
+        water: { name: 'Su', tag: '1 mPa·s', rho: 998, eta: 0.001, gamma: 72.8, swatch: 'radial-gradient(circle at 30% 30%,#fff,#8be0ff 48%,#3aa7d6)', viscosity: 0.05, jetSpeed: 3.85, gravityScale: 1.0, drainDuration: 3.2, streamScale: 0.92, splashiness: 1.0, rippleiness: 1.0, coiling: 0.0, beadMode: false, moundHeight: 0.65, spreadSpeed: 5.5, mat: new THREE.MeshPhysicalMaterial({ color: 0xaee6ff, emissive: 0x124766, emissiveIntensity: 0.14, roughness: 0.03, metalness: 0.02, clearcoat: 1.0, transparent: true, opacity: 0.76, side: THREE.DoubleSide }) },
+        mercury: { name: 'Cıva', tag: '1.5 mPa·s · Ağır', rho: 13534, eta: 0.0015, gamma: 486.5, swatch: 'radial-gradient(circle at 32% 28%,#fff,#d4dbe3 42%,#576273)', viscosity: 0.12, jetSpeed: 3.35, gravityScale: 1.38, drainDuration: 3.0, streamScale: 0.85, splashiness: 0.8, rippleiness: 0.15, coiling: 0.0, beadMode: true, moundHeight: 2.8, spreadSpeed: 2.2, mat: new THREE.MeshStandardMaterial({ color: 0xe3e9f0, emissive: 0x262c36, emissiveIntensity: 0.2, roughness: 0.05, metalness: 0.98, side: THREE.DoubleSide }) },
+        milk: { name: 'Süt', tag: '2 mPa·s', rho: 1030, eta: 0.002, gamma: 50.0, swatch: 'radial-gradient(circle at 30% 30%,#fff,#f8f5ee 65%,#e2dcd0)', viscosity: 0.22, jetSpeed: 3.05, gravityScale: 0.98, drainDuration: 3.6, streamScale: 0.96, splashiness: 0.68, rippleiness: 0.6, coiling: 0.0, beadMode: false, moundHeight: 0.95, spreadSpeed: 4.4, mat: new THREE.MeshPhysicalMaterial({ color: 0xfbf8f1, emissive: 0x2b2822, emissiveIntensity: 0.08, roughness: 0.12, clearcoat: 0.85, side: THREE.DoubleSide }) },
+        oliveoil: { name: 'Zeytinyağı', tag: '84 mPa·s', rho: 918, eta: 0.084, gamma: 32.0, swatch: 'radial-gradient(circle at 30% 30%,#f4f1a2,#b8b836 55%,#6e7a1f)', viscosity: 0.35, jetSpeed: 2.5, gravityScale: 0.9, drainDuration: 4.1, streamScale: 0.95, splashiness: 0.28, rippleiness: 0.4, coiling: 0.1, beadMode: false, moundHeight: 1.1, spreadSpeed: 3.4, mat: new THREE.MeshPhysicalMaterial({ color: 0xc8c93a, emissive: 0x3b3d08, emissiveIntensity: 0.18, roughness: 0.06, clearcoat: 1.0, transparent: true, opacity: 0.86, side: THREE.DoubleSide }) },
+        syrup: { name: 'Şurup', tag: '450 mPa·s', rho: 1280, eta: 0.45, gamma: 55.0, swatch: 'radial-gradient(circle at 30% 30%,#ff9eb5,#d91c4e 55%,#7a0926)', viscosity: 0.48, jetSpeed: 2.0, gravityScale: 0.82, drainDuration: 4.6, streamScale: 1.02, splashiness: 0.15, rippleiness: 0.2, coiling: 0.24, beadMode: false, moundHeight: 1.5, spreadSpeed: 2.5, mat: new THREE.MeshPhysicalMaterial({ color: 0xd91c4e, emissive: 0x52061b, emissiveIntensity: 0.24, roughness: 0.06, clearcoat: 1.0, transparent: true, opacity: 0.88, side: THREE.DoubleSide }) },
+        chocolate: { name: 'Çikolata', tag: '2800 mPa·s', rho: 1260, eta: 2.8, gamma: 36.0, swatch: 'radial-gradient(circle at 30% 30%,#8c5a3c,#4b2816 58%,#241007)', viscosity: 0.64, jetSpeed: 1.45, gravityScale: 0.72, drainDuration: 5.2, streamScale: 1.15, splashiness: 0.03, rippleiness: 0.06, coiling: 0.55, beadMode: false, moundHeight: 2.4, spreadSpeed: 1.65, mat: new THREE.MeshPhysicalMaterial({ color: 0x4b2412, emissive: 0x1a0a04, emissiveIntensity: 0.16, roughness: 0.14, clearcoat: 0.92, side: THREE.DoubleSide }) },
+        caramel: { name: 'Karamel', tag: '5500 mPa·s', rho: 1360, eta: 5.5, gamma: 45.0, swatch: 'radial-gradient(circle at 30% 30%,#ffd28a,#c97324 58%,#7d3c09)', viscosity: 0.74, jetSpeed: 1.16, gravityScale: 0.64, drainDuration: 5.6, streamScale: 1.12, splashiness: 0.0, rippleiness: 0.0, coiling: 0.78, beadMode: false, moundHeight: 2.9, spreadSpeed: 1.25, mat: new THREE.MeshPhysicalMaterial({ color: 0xc96e1c, emissive: 0x4a2204, emissiveIntensity: 0.22, roughness: 0.08, clearcoat: 1.0, transparent: true, opacity: 0.93, side: THREE.DoubleSide }) },
+        honey: { name: 'Bal', tag: '10000 mPa·s', rho: 1420, eta: 10.0, gamma: 60.0, swatch: 'radial-gradient(circle at 30% 30%,#fff0a6,#f0a818 52%,#b56506)', viscosity: 0.84, jetSpeed: 0.88, gravityScale: 0.54, drainDuration: 6.2, streamScale: 1.16, splashiness: 0.0, rippleiness: 0.0, coiling: 1.0, beadMode: false, moundHeight: 3.5, spreadSpeed: 0.88, mat: new THREE.MeshPhysicalMaterial({ color: 0xf0a614, emissive: 0x6b3d02, emissiveIntensity: 0.28, roughness: 0.05, clearcoat: 1.0, transparent: true, opacity: 0.9, side: THREE.DoubleSide }) },
+        gold: { name: 'Erimiş Altın', tag: '17.3 g/cm³', rho: 17310, eta: 0.0054, gamma: 1140.0, swatch: 'radial-gradient(circle at 30% 30%,#fff7cc,#f5c23b 48%,#9e6b0b)', viscosity: 0.9, jetSpeed: 0.72, gravityScale: 0.62, drainDuration: 6.5, streamScale: 1.22, splashiness: 0.0, rippleiness: 0.0, coiling: 0.85, beadMode: false, moundHeight: 3.8, spreadSpeed: 0.72, mat: new THREE.MeshStandardMaterial({ color: 0xffcf40, emissive: 0x7a4c05, emissiveIntensity: 0.45, roughness: 0.1, metalness: 0.92, side: THREE.DoubleSide }) },
+        lava: { name: 'Lav', tag: '100 Pa·s', rho: 2650, eta: 100.0, gamma: 360.0, swatch: 'radial-gradient(circle at 32% 30%,#fff078,#ff5714 48%,#7a1208 82%)', viscosity: 0.97, jetSpeed: 0.48, gravityScale: 0.42, drainDuration: 7.4, streamScale: 1.32, splashiness: 0.0, rippleiness: 0.0, coiling: 0.65, beadMode: false, moundHeight: 4.6, spreadSpeed: 0.45, mat: new THREE.MeshStandardMaterial({ color: 0xff4500, emissive: 0xff5a0a, emissiveIntensity: 0.92, roughness: 0.32, metalness: 0.08, side: THREE.DoubleSide }) }
+      };
+
+      const PRODUCTS = [
+        { key: 'layered', name: '3-Katman', sub: 'Çıtır Kabuk' },
+        { key: 'pipe', name: 'Boru', sub: 'Sıvı Kanalı' },
+        { key: 'monolith', name: 'Blok', sub: 'Klasik Bar' },
+        { key: 'gem', name: 'Kristal', sub: 'Çokgen' },
+        { key: 'torus', name: 'Halka', sub: 'Kıvrımlı' },
+        { key: 'zen', name: 'Zen Taşı', sub: '3 Katlı' }
+      ];
+
+      // =========================================================================
+      // 4. HIGH-PERFORMANCE THREE.JS SCENE, LIGHTING & EBRU PLINTH
+      // =========================================================================
+      const container = document.getElementById('webgl-container');
+      const scene = new THREE.Scene();
+      let currentMatKey = 'soap';
+      let currentLiquidKey = 'honey';
+      let currentFormKey = 'pipe';
+
+      scene.background = new THREE.Color(0xf4efe6);
+      scene.fog = new THREE.Fog(0xf4efe6, 14, 30);
+
+      const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 80);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      // Cap DPR at 1.5 for crisp visuals + locked 60fps performance
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+      container.appendChild(renderer.domElement);
+
+      const hemiLight = new THREE.HemisphereLight(0xfffcf6, 0xc9bfb2, 0.85);
+      scene.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight(0xfff5e8, 1.08);
+      keyLight.position.set(5.5, 9.5, 6.0);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.width = 1024;
+      keyLight.shadow.mapSize.height = 1024;
+      keyLight.shadow.camera.near = 2;
+      keyLight.shadow.camera.far = 22;
+      const dShadow = 5.2;
+      keyLight.shadow.camera.left = -dShadow;
+      keyLight.shadow.camera.right = dShadow;
+      keyLight.shadow.camera.top = dShadow;
+      keyLight.shadow.camera.bottom = -dShadow;
+      keyLight.shadow.bias = -0.0006;
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0xdbeafe, 0.48);
+      rimLight.position.set(-6, 4.5, -5);
+      scene.add(rimLight);
+
+      const fillLight = new THREE.PointLight(0xffeedb, 0.35, 16);
+      fillLight.position.set(-3, 2, 5);
+      scene.add(fillLight);
+
+      const heatGlowLight = new THREE.PointLight(0xff5e1a, 0, 7.5);
+      scene.add(heatGlowLight);
+      let heatGlowIntensity = 0;
+
+      // Gallery Plinth
+      const FLOOR_Y = -1.35;
+      const plinthMat = new THREE.MeshStandardMaterial({ color: 0xeae3d7, roughness: 0.85, metalness: 0.02 });
+      const plinth = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.65, 0.36, 56), plinthMat);
+      plinth.position.y = FLOOR_Y - 0.18;
+      plinth.receiveShadow = true;
+      scene.add(plinth);
+
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.06, side: THREE.DoubleSide });
+      const plinthRing = new THREE.Mesh(new THREE.RingGeometry(3.85, 3.89, 56), ringMat);
+      plinthRing.rotation.x = -Math.PI / 2;
+      plinthRing.position.y = FLOOR_Y + 0.002;
+      scene.add(plinthRing);
+
+      // Live Ebru Marbling Canvas (384px + throttled GPU upload for blazing performance)
+      const EBRU_SIZE = 384;
+      const EBRU_WORLD_RADIUS = 4.35;
+      const ebruCanvas = document.createElement('canvas');
+      ebruCanvas.width = EBRU_SIZE;
+      ebruCanvas.height = EBRU_SIZE;
+      const ebruCtx = ebruCanvas.getContext('2d');
+      const ebruTex = new THREE.CanvasTexture(ebruCanvas);
+      let ebruDirty = false;
+      let frameCounter = 0;
+
+      const ebruMat = new THREE.MeshPhysicalMaterial({
+        map: ebruTex, transparent: true, opacity: 0.94, roughness: 0.08, clearcoat: 1.0, depthWrite: false
+      });
+      const ebruDisc = new THREE.Mesh(new THREE.CircleGeometry(EBRU_WORLD_RADIUS, 56), ebruMat);
+      ebruDisc.rotation.x = -Math.PI / 2;
+      ebruDisc.position.y = FLOOR_Y + 0.004;
+      ebruDisc.receiveShadow = true;
+      scene.add(ebruDisc);
+
+      const ebruBlobs = [];
+      function clearEbruCanvas() {
+        ebruCtx.clearRect(0, 0, EBRU_SIZE, EBRU_SIZE);
+        ebruBlobs.length = 0;
+        ebruMat.opacity = 0.94;
+        ebruTex.needsUpdate = true;
+        ebruDirty = false;
+      }
+
+      function paintEbruDrop(wx, wz, worldRadius, liq) {
+        const px = ((wx / (EBRU_WORLD_RADIUS * 2)) + 0.5) * EBRU_SIZE;
+        const py = ((wz / (EBRU_WORLD_RADIUS * 2)) + 0.5) * EBRU_SIZE;
+        const pxR = Math.max(4, (worldRadius / (EBRU_WORLD_RADIUS * 2)) * EBRU_SIZE * (2.5 - liq.viscosity * 0.85));
+        const hex = '#' + liq.mat.color.getHexString();
+
+        ebruCtx.save();
+        const grad = ebruCtx.createRadialGradient(px, py, pxR * 0.1, px, py, pxR);
+        grad.addColorStop(0, hex);
+        grad.addColorStop(0.7, hex);
+        grad.addColorStop(1, hex + '00');
+        ebruCtx.globalAlpha = liq.beadMode ? 0.5 : (0.35 + liq.viscosity * 0.24);
+        ebruCtx.beginPath();
+        ebruCtx.arc(px, py, pxR, 0, Math.PI * 2);
+        ebruCtx.fillStyle = grad;
+        ebruCtx.fill();
+
+        // Cross-liquid Ebru swirl veins
+        for (let i = ebruBlobs.length - 1; i >= Math.max(0, ebruBlobs.length - 14); i--) {
+          const other = ebruBlobs[i];
+          if (other.liq === liq) continue;
+          const dx = px - other.x, dy = py - other.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < pxR + other.r * 1.15 && dist > 1) {
+            const otherHex = '#' + other.liq.mat.color.getHexString();
+            const midX = (px + other.x) * 0.5, midY = (py + other.y) * 0.5;
+            const ang = Math.atan2(dy, dx);
+            const sr = Math.min(pxR, other.r) * 0.9;
+            for (let s = 0; s < 2; s++) {
+              const a0 = ang + (s === 0 ? -0.5 : 0.5);
+              ebruCtx.beginPath();
+              ebruCtx.moveTo(px + Math.cos(a0) * pxR * 0.3, py + Math.sin(a0) * pxR * 0.3);
+              ebruCtx.quadraticCurveTo(midX + Math.cos(a0 + 1.1) * sr * 1.2, midY + Math.sin(a0 + 1.1) * sr * 1.2, midX + Math.cos(a0 + 2.1) * sr, midY + Math.sin(a0 + 2.1) * sr);
+              ebruCtx.strokeStyle = s === 0 ? hex : otherHex;
+              ebruCtx.globalAlpha = 0.52;
+              ebruCtx.lineWidth = Math.max(1.5, sr * 0.14);
+              ebruCtx.lineCap = 'round';
+              ebruCtx.stroke();
+            }
+            break;
+          }
+        }
+        ebruCtx.restore();
+        ebruBlobs.push({ x: px, y: py, r: pxR, liq });
+        if (ebruBlobs.length > 44) ebruBlobs.shift();
+        ebruDirty = true;
+      }
+
+      function paintEbruStreak(wx, wz, vx, vz) {
+        if (ebruBlobs.length === 0 || Math.hypot(vx, vz) < 0.3) return;
+        const px = ((wx / (EBRU_WORLD_RADIUS * 2)) + 0.5) * EBRU_SIZE;
+        const py = ((wz / (EBRU_WORLD_RADIUS * 2)) + 0.5) * EBRU_SIZE;
+        let nearest = null, bestD = 30;
+        for (let i = ebruBlobs.length - 1; i >= 0; i--) {
+          const d = Math.hypot(ebruBlobs[i].x - px, ebruBlobs[i].y - py);
+          if (d < bestD) { bestD = d; nearest = ebruBlobs[i]; }
+        }
+        if (!nearest) return;
+        ebruCtx.save();
+        ebruCtx.beginPath();
+        ebruCtx.moveTo(px, py);
+        ebruCtx.lineTo(px + vx * 5.5, py + vz * 5.5);
+        ebruCtx.strokeStyle = '#' + nearest.liq.mat.color.getHexString();
+        ebruCtx.globalAlpha = 0.22;
+        ebruCtx.lineWidth = 4;
+        ebruCtx.lineCap = 'round';
+        ebruCtx.stroke();
+        ebruCtx.restore();
+        ebruDirty = true;
+      }
+
+      // =========================================================================
+      // 5. CAMERA ORBIT & TACTILE FEEDBACK
+      // =========================================================================
+      const orbit = { theta: 0.62, phi: 1.06, radius: 6.1, targetTheta: 0.62, targetPhi: 1.06, targetRadius: 6.1, lookAt: new THREE.Vector3(0, -0.42, 0) };
+      const tactile = { hitStop: 0, releaseBreath: 0, shakeAmp: 0, shakePhase: 0, onSurface: false, surfaceX: 0, surfaceY: 0, lastVibeMs: 0 };
+
+      function triggerTactileCutFeedback(matSpec, bladeKey) {
+        const h = matSpec ? matSpec.hardness : 0.4;
+        const bFactor = bladeKey === 'wire' ? 0.55 : (bladeKey === 'hotknife' ? 0.85 : 1.0);
+        tactile.hitStop = (0.025 + h * 0.042) * bFactor;
+        tactile.releaseBreath = 1.0;
+        tactile.shakeAmp = (0.014 + h * 0.018) * bFactor;
+        tactile.shakePhase = Math.random() * Math.PI * 2;
+        audio.playReleaseExhale(matSpec);
+        try { if (navigator.vibrate) navigator.vibrate(h > 0.6 ? 16 : 10); } catch (e) {}
+      }
+
+      function updateCamera(dt) {
+        if (state.autoSpin && !pointer.isOrbiting && !pointer.isSlicing) orbit.targetTheta += dt * 0.22;
+        const damp = 1 - Math.exp(-8 * dt);
+        orbit.theta += (orbit.targetTheta - orbit.theta) * damp;
+        orbit.phi += (orbit.targetPhi - orbit.phi) * damp;
+        orbit.radius += (orbit.targetRadius - orbit.radius) * damp;
+
+        let sx = 0, sy = 0;
+        if (tactile.shakeAmp > 0.0005) {
+          tactile.shakePhase += dt * 62;
+          sx = Math.cos(tactile.shakePhase) * tactile.shakeAmp;
+          sy = Math.sin(tactile.shakePhase * 1.3) * tactile.shakeAmp;
+          tactile.shakeAmp *= Math.exp(-15 * dt);
+        } else tactile.shakeAmp = 0;
+
+        if (tactile.releaseBreath > 0.006) {
+          tactile.releaseBreath *= Math.exp(-7.5 * dt);
+          const targetFov = 42 + Math.sin(tactile.releaseBreath * Math.PI) * 0.4;
+          if (Math.abs(camera.fov - targetFov) > 0.015) {
+            camera.fov = targetFov;
+            camera.updateProjectionMatrix();
+          }
+        } else if (camera.fov !== 42) {
+          camera.fov = 42;
+          camera.updateProjectionMatrix();
+        }
+
+        const sinPhi = Math.sin(orbit.phi);
+        camera.position.set(
+          orbit.lookAt.x + orbit.radius * sinPhi * Math.sin(orbit.theta) + sx,
+          orbit.lookAt.y + orbit.radius * Math.cos(orbit.phi) + sy,
+          orbit.lookAt.z + orbit.radius * sinPhi * Math.cos(orbit.theta)
+        );
+        camera.lookAt(orbit.lookAt);
+      }
+
+      // =========================================================================
+      // 6. PLANAR 3D MESH SLICER (WITH EAR-CLIPPING CAPS)
+      // =========================================================================
+      function normalizeToTwoGroupGeometry(rawGeo) {
+        const geo = rawGeo.index ? rawGeo.toNonIndexed() : rawGeo.clone();
+        geo.computeVertexNormals();
+        const posCount = geo.attributes.position.count;
+        if (!geo.attributes.uv) {
+          const uvs = new Float32Array(posCount * 2);
+          const pos = geo.attributes.position;
+          for (let i = 0; i < posCount; i++) {
+            uvs[i * 2] = pos.getX(i) * 0.5 + 0.5;
+            uvs[i * 2 + 1] = pos.getY(i) * 0.5 + 0.5;
+          }
+          geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+        }
+        geo.clearGroups();
+        geo.addGroup(0, posCount, 0);
+        return geo;
+      }
+
+      function sliceGeometryByPlane(geometry, localPlane) {
+        const posAttr = geometry.attributes.position;
+        const uvAttr = geometry.attributes.uv;
+        const triCount = Math.floor(posAttr.count / 3);
+        const triMat = new Uint8Array(triCount);
+        if (geometry.groups) {
+          for (let g = 0; g < geometry.groups.length; g++) {
+            const grp = geometry.groups[g];
+            const sT = Math.floor(grp.start / 3);
+            const eT = Math.floor((grp.start + grp.count) / 3);
+            for (let t = sT; t < eT && t < triCount; t++) triMat[t] = grp.materialIndex || 0;
+          }
+        }
+
+        const posExt = [], posExtUv = [], posInt = [], posIntUv = [];
+        const negExt = [], negExtUv = [], negInt = [], negIntUv = [];
+        const cutSegments = [];
+        const v0 = new THREE.Vector3(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
+        const uv0 = new THREE.Vector2(), uv1 = new THREE.Vector2(), uv2 = new THREE.Vector2();
+        const pushTri = (pA, uA, a, b, c, ua, ub, uc) => {
+          pA.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+          uA.push(ua.x, ua.y, ub.x, ub.y, uc.x, uc.y);
+        };
+
+        const EPS = 1e-6;
+        let hasPos = false, hasNeg = false;
+
+        for (let t = 0; t < triCount; t++) {
+          const i0 = t * 3, i1 = i0 + 1, i2 = i0 + 2;
+          v0.fromBufferAttribute(posAttr, i0);
+          v1.fromBufferAttribute(posAttr, i1);
+          v2.fromBufferAttribute(posAttr, i2);
+          uv0.fromBufferAttribute(uvAttr, i0);
+          uv1.fromBufferAttribute(uvAttr, i1);
+          uv2.fromBufferAttribute(uvAttr, i2);
+
+          const d0 = localPlane.distanceToPoint(v0);
+          const d1 = localPlane.distanceToPoint(v1);
+          const d2 = localPlane.distanceToPoint(v2);
+          const p0 = d0 >= -EPS, p1 = d1 >= -EPS, p2 = d2 >= -EPS;
+          const isInt = triMat[t] === 1;
+
+          if (p0 && p1 && p2) {
+            hasPos = true;
+            if (isInt) pushTri(posInt, posIntUv, v0, v1, v2, uv0, uv1, uv2);
+            else pushTri(posExt, posExtUv, v0, v1, v2, uv0, uv1, uv2);
+          } else if (!p0 && !p1 && !p2) {
+            hasNeg = true;
+            if (isInt) pushTri(negInt, negIntUv, v0, v1, v2, uv0, uv1, uv2);
+            else pushTri(negExt, negExtUv, v0, v1, v2, uv0, uv1, uv2);
+          } else {
+            hasPos = true; hasNeg = true;
+            const verts = [v0.clone(), v1.clone(), v2.clone()];
+            const uvs = [uv0.clone(), uv1.clone(), uv2.clone()];
+            const dists = [d0, d1, d2], flags = [p0, p1, p2];
+            const loneIsPos = ((p0 ? 1 : 0) + (p1 ? 1 : 0) + (p2 ? 1 : 0)) === 1;
+            let lIdx = 0;
+            for (let k = 0; k < 3; k++) { if (flags[k] === loneIsPos) { lIdx = k; break; } }
+            const a = verts[lIdx], b = verts[(lIdx + 1) % 3], c = verts[(lIdx + 2) % 3];
+            const ua = uvs[lIdx], ub = uvs[(lIdx + 1) % 3], uc = uvs[(lIdx + 2) % 3];
+            const da = dists[lIdx], db = dists[(lIdx + 1) % 3], dc = dists[(lIdx + 2) % 3];
+            const tAB = da / (da - db), tAC = da / (da - dc);
+            const ab = new THREE.Vector3().lerpVectors(a, b, tAB);
+            const ac = new THREE.Vector3().lerpVectors(a, c, tAC);
+            const uAB = new THREE.Vector2().lerpVectors(ua, ub, tAB);
+            const uAC = new THREE.Vector2().lerpVectors(ua, uc, tAC);
+
+            if (loneIsPos) {
+              if (isInt) {
+                pushTri(posInt, posIntUv, a, ab, ac, ua, uAB, uAC);
+                pushTri(negInt, negIntUv, ab, b, c, uAB, ub, uc);
+                pushTri(negInt, negIntUv, ab, c, ac, uAB, uc, uAC);
+              } else {
+                pushTri(posExt, posExtUv, a, ab, ac, ua, uAB, uAC);
+                pushTri(negExt, negExtUv, ab, b, c, uAB, ub, uc);
+                pushTri(negExt, negExtUv, ab, c, ac, uAB, uc, uAC);
+              }
+              cutSegments.push([ab, ac]);
+            } else {
+              if (isInt) {
+                pushTri(negInt, negIntUv, a, ab, ac, ua, uAB, uAC);
+                pushTri(posInt, posIntUv, ab, b, c, uAB, ub, uc);
+                pushTri(posInt, posIntUv, ab, c, ac, uAB, uc, uAC);
+              } else {
+                pushTri(negExt, negExtUv, a, ab, ac, ua, uAB, uAC);
+                pushTri(posExt, posExtUv, ab, b, c, uAB, ub, uc);
+                pushTri(posExt, posExtUv, ab, c, ac, uAB, uc, uAC);
+              }
+              cutSegments.push([ac, ab]);
+            }
+          }
+        }
+
+        if (!hasPos || !hasNeg || cutSegments.length < 3) return null;
+
+        const n = localPlane.normal.clone().normalize();
+        const refUp = Math.abs(n.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+        const basisU = new THREE.Vector3().crossVectors(refUp, n).normalize();
+        const basisV = new THREE.Vector3().crossVectors(n, basisU).normalize();
+        const planeOrigin = n.clone().multiplyScalar(-localPlane.constant);
+        const to2D = (pt) => { const rel = pt.clone().sub(planeOrigin); return new THREE.Vector2(rel.dot(basisU), rel.dot(basisV)); };
+
+        const used = new Uint8Array(cutSegments.length);
+        const loops3D = [];
+        const MATCH_EPS = 1e-3;
+        for (let i = 0; i < cutSegments.length; i++) {
+          if (used[i]) continue;
+          used[i] = 1;
+          const loop = [cutSegments[i][0], cutSegments[i][1]];
+          let safety = 0;
+          while (safety++ < cutSegments.length + 2) {
+            const tail = loop[loop.length - 1];
+            if (loop.length >= 3 && tail.distanceTo(loop[0]) < MATCH_EPS) { loop.pop(); break; }
+            let bestIdx = -1, bestDist = MATCH_EPS * 6, rev = false;
+            for (let j = 0; j < cutSegments.length; j++) {
+              if (used[j]) continue;
+              const dS = tail.distanceTo(cutSegments[j][0]);
+              if (dS < bestDist) { bestDist = dS; bestIdx = j; rev = false; }
+              const dE = tail.distanceTo(cutSegments[j][1]);
+              if (dE < bestDist) { bestDist = dE; bestIdx = j; rev = true; }
+            }
+            if (bestIdx === -1) break;
+            used[bestIdx] = 1;
+            const nextPt = rev ? cutSegments[bestIdx][0] : cutSegments[bestIdx][1];
+            if (nextPt.distanceTo(tail) > 1e-5) loop.push(nextPt);
+          }
+          if (loop.length >= 3) loops3D.push(loop);
+        }
+
+        for (let l = 0; l < loops3D.length; l++) {
+          const pts3D = loops3D[l], pts2D = pts3D.map(to2D);
+          const clean3D = [], clean2D = [];
+          for (let k = 0; k < pts2D.length; k++) {
+            const prev = clean2D[clean2D.length - 1];
+            if (!prev || prev.distanceTo(pts2D[k]) > 1e-4) { clean2D.push(pts2D[k]); clean3D.push(pts3D[k]); }
+          }
+          if (clean2D.length < 3) continue;
+          let faces = [];
+          try { faces = THREE.ShapeUtils.triangulateShape(clean2D, []); } catch (e) { continue; }
+          const uvScale = 0.42;
+          for (let f = 0; f < faces.length; f++) {
+            const [ia, ib, ic] = faces[f];
+            const A = clean3D[ia], B = clean3D[ib], C = clean3D[ic];
+            const uA = new THREE.Vector2(clean2D[ia].x * uvScale + 0.5, clean2D[ia].y * uvScale + 0.5);
+            const uB = new THREE.Vector2(clean2D[ib].x * uvScale + 0.5, clean2D[ib].y * uvScale + 0.5);
+            const uC = new THREE.Vector2(clean2D[ic].x * uvScale + 0.5, clean2D[ic].y * uvScale + 0.5);
+            const aligns = new THREE.Vector3().subVectors(B, A).cross(new THREE.Vector3().subVectors(C, A)).dot(n) >= 0;
+            if (aligns) {
+              pushTri(negInt, negIntUv, A, B, C, uA, uB, uC);
+              pushTri(posInt, posIntUv, A, C, B, uA, uC, uB);
+            } else {
+              pushTri(posInt, posIntUv, A, B, C, uA, uB, uC);
+              pushTri(negInt, negIntUv, A, C, B, uA, uC, uB);
+            }
+          }
+        }
+
+        const buildHalf = (eP, eU, iP, iU) => {
+          if (eP.length + iP.length < 9) return null;
+          const posAll = new Float32Array(eP.length + iP.length);
+          posAll.set(eP, 0); posAll.set(iP, eP.length);
+          const uvAll = new Float32Array(eU.length + iU.length);
+          uvAll.set(eU, 0); uvAll.set(iU, eU.length);
+          const g = new THREE.BufferGeometry();
+          g.setAttribute('position', new THREE.BufferAttribute(posAll, 3));
+          g.setAttribute('uv', new THREE.BufferAttribute(uvAll, 2));
+          g.clearGroups();
+          const eV = eP.length / 3, iV = iP.length / 3;
+          if (eV > 0) g.addGroup(0, eV, 0);
+          if (iV > 0) g.addGroup(eV, iV, 1);
+          g.computeVertexNormals();
+          g.computeBoundingBox();
+          g.computeBoundingSphere();
+          return g;
+        };
+
+        const posGeo = buildHalf(posExt, posExtUv, posInt, posIntUv);
+        const negGeo = buildHalf(negExt, negExtUv, negInt, negIntUv);
+        if (!posGeo || !negGeo) return null;
+
+        const cutPointsLocal = [];
+        for (let l = 0; l < loops3D.length; l++) {
+          const lp = loops3D[l];
+          const c = new THREE.Vector3();
+          for (let k = 0; k < lp.length; k++) c.add(lp[k]);
+          c.divideScalar(lp.length);
+          cutPointsLocal.push(c);
+          const step = Math.max(1, Math.floor(lp.length / 6));
+          for (let k = 0; k < lp.length; k += step) cutPointsLocal.push(new THREE.Vector3().lerpVectors(c, lp[k], 0.55));
+        }
+        return { posGeo, negGeo, cutPointsLocal };
+      }
+
+      // =========================================================================
+      // 7. STATE, SHARED POOLED GEOMETRIES & ENTITIES (60FPS OPTIMIZED)
+      // =========================================================================
+      const GRAVITY_PRESETS = {
+        earth: { label: 'Dünya', g: 9.81 },
+        moon: { label: 'Ay', g: 1.62 },
+        mars: { label: 'Mars', g: 3.72 },
+        jupiter: { label: 'Jüpiter', g: 24.79 },
+        zero: { label: '0-G', g: 0.0 }
+      };
+
+      const state = {
+        mode: 'slice',
+        blade: 'hotknife',
+        gravityKey: 'earth',
+        gravityVal: 9.81,
+        showVectors: false,
+        flowEnabled: true,
+        coresEnabled: true,
+        slowMo: false,
+        autoSpin: false,
+        healing: false,
+        healElapsed: 0,
+        healDuration: 1.5,
+        autoSlicing: false,
+        autoSliceTimer: 0,
+        autoSlicePlan: [],
+        autoSliceTarget: null,
+        cutCount: 0,
+        hasSlicedOnce: false
+      };
+
+      const pieces = [];
+      const particles = [];
+      const flowEmitters = [];
+      const flowDrops = [];
+      const flowPuddles = [];
+      const flowRipples = [];
+      const steamPuffs = [];
+      const emberSparks = [];
+      const hiddenCores = [];
+
+      const MAX_PIECES = 26;
+      const MAX_DROPS = 110;
+      const MAX_PUDDLES = 32;
+      const MAX_RIPPLES = 18;
+
+      // Pre-allocated shared geometries (zero per-particle allocation)
+      const sharedDropGeo = new THREE.SphereGeometry(1, 10, 8);
+      const sharedPuddleGeo = new THREE.CylinderGeometry(1, 1.08, 0.014, 24);
+      const sharedRippleGeo = new THREE.RingGeometry(0.84, 1.0, 24);
+      sharedRippleGeo.rotateX(-Math.PI / 2);
+      const sharedSteamGeo = new THREE.SphereGeometry(1, 8, 6);
+      const sharedPearlGeo = new THREE.SphereGeometry(1, 14, 10);
+      const sharedCrystalGeo = new THREE.OctahedronGeometry(1, 0);
+      const sharedShardGeo = new THREE.TetrahedronGeometry(1, 0);
+      sharedShardGeo.scale(1.35, 0.35, 1.05);
+
+      const CORE_STYLES = [
+        { geo: sharedPearlGeo, mat: new THREE.MeshPhysicalMaterial({ color: 0xfff8ee, emissive: 0x2e2520, emissiveIntensity: 0.14, roughness: 0.14, metalness: 0.12, clearcoat: 1.0 }) },
+        { geo: sharedPearlGeo, mat: new THREE.MeshPhysicalMaterial({ color: 0xfbd5e5, emissive: 0x3b1828, emissiveIntensity: 0.16, roughness: 0.12, clearcoat: 1.0 }) },
+        { geo: sharedPearlGeo, mat: new THREE.MeshPhysicalMaterial({ color: 0x56d8e8, emissive: 0x0f4d5c, emissiveIntensity: 0.35, roughness: 0.04, clearcoat: 1.0, transparent: true, opacity: 0.88 }) },
+        { geo: sharedPearlGeo, mat: new THREE.MeshStandardMaterial({ color: 0xffd25a, emissive: 0x5c3c05, emissiveIntensity: 0.25, roughness: 0.12, metalness: 0.95 }) },
+        { geo: sharedCrystalGeo, mat: new THREE.MeshPhysicalMaterial({ color: 0xc299ff, emissive: 0x4b1d96, emissiveIntensity: 0.55, roughness: 0.08, clearcoat: 1.0 }) },
+        { geo: sharedCrystalGeo, mat: new THREE.MeshPhysicalMaterial({ color: 0x4ce6a6, emissive: 0x0d5c3b, emissiveIntensity: 0.48, roughness: 0.08, clearcoat: 1.0 }) }
+      ];
+
+      // Scratch math objects (zero per-frame GC churn)
+      const _tmpVert = new THREE.Vector3();
+      const _axisScratch = new THREE.Vector3();
+      const _dqScratch = new THREE.Quaternion();
+      const _dropUp = new THREE.Vector3(0, 1, 0);
+      const _dropDir = new THREE.Vector3();
+      const _impactPos = new THREE.Vector3();
+      const _streamPt = new THREE.Vector3();
+      const _streamTan = new THREE.Vector3();
+      const _streamN = new THREE.Vector3();
+      const _streamB = new THREE.Vector3();
+      const _streamRef = new THREE.Vector3();
+      const _wOrigin = new THREE.Vector3();
+      const _wOut = new THREE.Vector3();
+      const _v0Scratch = new THREE.Vector3();
+      const _lowestContact = { minY: 0, cx: 0, cz: 0 };
+
+      // Exact 3D mesh volume via signed tetrahedron sum: V = |sum v0 · (v1 x v2)| / 6
+      // Scale convention: 1 scene unit = 0.10 m (10 cm), so 1 scene unit³ = 0.001 m³ (1 liter)
+      function computeExactVolumeM3(geometry) {
+        const pos = geometry.attributes.position;
+        if (!pos || pos.count < 3) return 0.0001;
+        let vol6 = 0;
+        for (let i = 0; i < pos.count; i += 3) {
+          const ax = pos.getX(i), ay = pos.getY(i), az = pos.getZ(i);
+          const bx = pos.getX(i + 1), by = pos.getY(i + 1), bz = pos.getZ(i + 1);
+          const cx = pos.getX(i + 2), cy = pos.getY(i + 2), cz = pos.getZ(i + 2);
+          vol6 += ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx);
+        }
+        const sceneVol = Math.abs(vol6) / 6.0;
+        return Math.max(0.00002, sceneVol * 0.001);
+      }
+
+      function createPieceObject(geometry, position, quaternion, velocity, angVel, homePos, homeQuat, isLayered) {
+        const matSpec = materials[currentMatKey];
+        const useLayered = Boolean(isLayered);
+        const mesh = new THREE.Mesh(geometry, useLayered ? [materials._layered.ext, materials._layered.int] : [matSpec.ext, matSpec.int]);
+        mesh.position.copy(position);
+        mesh.quaternion.copy(quaternion);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+
+        geometry.computeBoundingBox();
+        const size = new THREE.Vector3();
+        geometry.boundingBox.getSize(size);
+        const approxRadius = Math.max(0.08, size.length() * 0.35);
+        const volumeM3 = computeExactVolumeM3(geometry);
+        const rho = useLayered ? 1320 : (matSpec.density || 1050);
+        const massKg = Math.max(0.02, volumeM3 * rho);
+
+        const velArrow = new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), position, 0.01, 0x0ea5e9, 0.14, 0.08);
+        velArrow.visible = false;
+        scene.add(velArrow);
+
+        const posAttr = geometry.attributes.position;
+        const uniqueVerts = [];
+        const seen = new Set();
+        const step = posAttr.count > 900 ? 3 : 1;
+        for (let i = 0; i < posAttr.count; i += step) {
+          const vx = posAttr.getX(i), vy = posAttr.getY(i), vz = posAttr.getZ(i);
+          const key = ((vx * 160) | 0) + ',' + ((vy * 160) | 0) + ',' + ((vz * 160) | 0);
+          if (!seen.has(key)) { seen.add(key); uniqueVerts.push(vx, vy, vz); }
+        }
+
+        const piece = {
+          mesh,
+          verts: new Float32Array(uniqueVerts),
+          velocity: velocity ? velocity.clone() : new THREE.Vector3(),
+          angVel: angVel ? angVel.clone() : new THREE.Vector3(),
+          approxRadius,
+          volumeM3,
+          massKg,
+          velArrow,
+          resting: false,
+          anchoredUntilCut: false,
+          isLayered: useLayered,
+          homePos: homePos ? homePos.clone() : position.clone(),
+          homeQuat: homeQuat ? homeQuat.clone() : quaternion.clone(),
+          healStartPos: new THREE.Vector3(),
+          healStartQuat: new THREE.Quaternion(),
+          wobble: matSpec.wobble || 0,
+          wobblePhase: Math.random() * Math.PI * 2,
+          spawnScale: 0.01
+        };
+        pieces.push(piece);
+        return piece;
+      }
+
+      function clearFluids() {
+        for (let i = 0; i < flowEmitters.length; i++) {
+          if (flowEmitters[i].streamMesh) {
+            scene.remove(flowEmitters[i].streamMesh);
+            flowEmitters[i].streamMesh.geometry.dispose();
+          }
+        }
+        flowEmitters.length = 0;
+        for (let i = 0; i < flowDrops.length; i++) scene.remove(flowDrops[i].mesh);
+        flowDrops.length = 0;
+        for (let i = 0; i < flowPuddles.length; i++) scene.remove(flowPuddles[i].mesh);
+        flowPuddles.length = 0;
+        for (let i = 0; i < flowRipples.length; i++) { scene.remove(flowRipples[i].mesh); flowRipples[i].mesh.material.dispose(); }
+        flowRipples.length = 0;
+        for (let i = 0; i < steamPuffs.length; i++) { scene.remove(steamPuffs[i].mesh); steamPuffs[i].mesh.material.dispose(); }
+        steamPuffs.length = 0;
+        for (let i = 0; i < emberSparks.length; i++) { scene.remove(emberSparks[i].mesh); emberSparks[i].mesh.material.dispose(); }
+        emberSparks.length = 0;
+        for (let i = 0; i < hiddenCores.length; i++) scene.remove(hiddenCores[i].mesh);
+        hiddenCores.length = 0;
+        heatGlowIntensity = 0;
+        heatGlowLight.intensity = 0;
+        clearEbruCanvas();
+      }
+
+      function clearPieces() {
+        for (let i = 0; i < pieces.length; i++) {
+          scene.remove(pieces[i].mesh);
+          if (pieces[i].velArrow) scene.remove(pieces[i].velArrow);
+          pieces[i].mesh.geometry.dispose();
+        }
+        pieces.length = 0;
+        state.healing = false;
+        state.healElapsed = 0;
+        hand.active = false; hand.piece = null; hand.core = null;
+        stopAutoSlice();
+        clearFluids();
+      }
+
+      function createRoundedBoxGeo(w, h, d, segs = 3, r = 0.16) {
+        const geo = new THREE.BoxGeometry(w, h, d, segs * 2, segs * 2, segs * 2);
+        const pos = geo.attributes.position;
+        const v = new THREE.Vector3();
+        const half = new THREE.Vector3(w / 2 - r, h / 2 - r, d / 2 - r);
+        for (let i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i);
+          const cx = Math.max(-half.x, Math.min(half.x, v.x));
+          const cy = Math.max(-half.y, Math.min(half.y, v.y));
+          const cz = Math.max(-half.z, Math.min(half.z, v.z));
+          const dx = v.x - cx, dy = v.y - cy, dz = v.z - cz;
+          const len = Math.hypot(dx, dy, dz);
+          if (len > 1e-5) pos.setXYZ(i, cx + (dx / len) * r, cy + (dy / len) * r, cz + (dz / len) * r);
+        }
+        return normalizeToTwoGroupGeometry(geo);
+      }
+
+      function spawnHiddenCoresForForm(formKey) {
+        if (!state.coresEnabled) return;
+        const positions = [];
+        if (formKey === 'layered' || formKey === 'pipe') {
+          for (let i = 0; i < 10; i++) {
+            const frac = (i + 0.5) / 10;
+            positions.push(new THREE.Vector3(-1.15 + frac * 2.3, FLOOR_Y + 1.3, (Math.random() - 0.5) * 0.22));
+          }
+        } else if (formKey === 'monolith') {
+          for (let i = 0; i < 10; i++) positions.push(new THREE.Vector3((Math.random() - 0.5) * 1.65, FLOOR_Y + 0.8 + (Math.random() - 0.5) * 0.65, (Math.random() - 0.5) * 0.55));
+        } else if (formKey === 'gem') {
+          for (let i = 0; i < 10; i++) positions.push(new THREE.Vector3((Math.random() - 0.5) * 0.9, FLOOR_Y + 1.15 + (Math.random() - 0.5) * 0.75, (Math.random() - 0.5) * 0.75));
+        } else if (formKey === 'torus') {
+          for (let i = 0; i < 10; i++) {
+            const ang = (i / 10) * Math.PI * 2;
+            const pt = new THREE.Vector3(Math.cos(ang), Math.sin(ang), 0).applyEuler(new THREE.Euler(0.42, 0.2, 0));
+            pt.y += FLOOR_Y + 1.12;
+            positions.push(pt);
+          }
+        } else if (formKey === 'zen') {
+          [FLOOR_Y + 0.46, FLOOR_Y + 1.24, FLOOR_Y + 1.88].forEach((cy, idx) => {
+            for (let k = 0; k < 4 - idx; k++) positions.push(new THREE.Vector3((Math.random() - 0.5) * 0.55, cy, (Math.random() - 0.5) * 0.55));
+          });
+        }
+        positions.forEach((pos, idx) => {
+          const style = CORE_STYLES[idx % CORE_STYLES.length];
+          const mesh = new THREE.Mesh(style.geo, style.mat);
+          const radius = 0.085 + Math.random() * 0.035;
+          mesh.scale.setScalar(radius);
+          mesh.position.copy(pos);
+          mesh.castShadow = true;
+          mesh.visible = false;
+          scene.add(mesh);
+          hiddenCores.push({ mesh, radius, homePos: pos.clone(), healStartPos: new THREE.Vector3(), vel: new THREE.Vector3(), rotVel: new THREE.Vector3(), released: false });
+        });
+      }
+
+      function spawnSculpture(formKey) {
+        clearPieces();
+        currentFormKey = formKey;
+        state.cutCount = 0;
+
+        if (formKey === 'layered') {
+          const geo = createRoundedBoxGeo(2.8, 1.36, 1.32, 4, 0.32);
+          const p = createPieceObject(geo, new THREE.Vector3(0, FLOOR_Y + 1.3, 0), new THREE.Quaternion(), null, null, null, null, true);
+          p.resting = true; p.anchoredUntilCut = true;
+        } else if (formKey === 'pipe') {
+          const raw = new THREE.CylinderGeometry(0.54, 0.54, 3.1, 24, 4, false);
+          raw.rotateZ(Math.PI / 2);
+          const p = createPieceObject(normalizeToTwoGroupGeometry(raw), new THREE.Vector3(0, FLOOR_Y + 1.32, 0), new THREE.Quaternion());
+          p.resting = true; p.anchoredUntilCut = true;
+        } else if (formKey === 'monolith') {
+          const p = createPieceObject(createRoundedBoxGeo(2.5, 1.5, 1.4, 3, 0.16), new THREE.Vector3(0, FLOOR_Y + 0.76, 0), new THREE.Quaternion());
+          p.resting = true;
+        } else if (formKey === 'gem') {
+          const p = createPieceObject(normalizeToTwoGroupGeometry(new THREE.IcosahedronGeometry(1.2, 1)), new THREE.Vector3(0, FLOOR_Y + 1.15, 0), new THREE.Quaternion());
+          p.resting = true;
+        } else if (formKey === 'torus') {
+          const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.42, 0.2, 0));
+          const p = createPieceObject(normalizeToTwoGroupGeometry(new THREE.TorusGeometry(1.02, 0.4, 16, 36)), new THREE.Vector3(0, FLOOR_Y + 1.12, 0), q);
+          p.resting = true;
+        } else if (formKey === 'zen') {
+          [
+            { rx: 1.12, ry: 0.46, rz: 0.98, y: FLOOR_Y + 0.46 },
+            { rx: 0.8, ry: 0.4, rz: 0.74, y: FLOOR_Y + 1.24 },
+            { rx: 0.52, ry: 0.32, rz: 0.48, y: FLOOR_Y + 1.88 }
+          ].forEach((s) => {
+            const raw = new THREE.SphereGeometry(1, 18, 14);
+            raw.scale(s.rx, s.ry, s.rz);
+            const p = createPieceObject(normalizeToTwoGroupGeometry(raw), new THREE.Vector3(0, s.y, 0), new THREE.Quaternion());
+            p.resting = true; p.anchoredUntilCut = true;
+          });
+        }
+        spawnHiddenCoresForForm(formKey);
+        updateHUDCounters();
+      }
+
+      // =========================================================================
+      // 8. EFFECTS & FLUID PHYSICS (10 LIQUIDS, COILING HONEY, MERCURY BEADS)
+      // =========================================================================
+      function spawnCutParticles(worldPoint, worldNormal, tangent, isCrispy) {
+        const matSpec = materials[currentMatKey];
+        const count = isCrispy ? 16 : 12;
+        for (let i = 0; i < count; i++) {
+          const col = matSpec.particleColors[i % matSpec.particleColors.length];
+          const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.3, transparent: true, opacity: 0.92 });
+          const m = new THREE.Mesh(isCrispy ? sharedShardGeo : sharedCrystalGeo, mat);
+          const sz = isCrispy ? (0.032 + Math.random() * 0.038) : (0.022 + Math.random() * 0.032);
+          m.scale.setScalar(sz);
+          m.position.copy(worldPoint).addScaledVector(tangent, (Math.random() - 0.5) * 1.2).addScaledVector(worldNormal, (Math.random() - 0.5) * 0.12);
+          const vel = new THREE.Vector3().addScaledVector(worldNormal, (Math.random() - 0.5) * 2.4).addScaledVector(tangent, (Math.random() - 0.5) * 1.2);
+          vel.y += 0.85 + Math.random() * 1.3;
+          scene.add(m);
+          particles.push({ mesh: m, vel, rotVel: new THREE.Vector3(Math.random() * 8, Math.random() * 8, Math.random() * 8), life: 0, maxLife: 1.15 + Math.random() * 0.5 });
+        }
+      }
+
+      function spawnHotKnifeEffects(worldPoint, worldNormal, tangent) {
+        heatGlowLight.color.setHex(0xff5e1a);
+        heatGlowLight.position.copy(worldPoint).add(new THREE.Vector3(0, 0.25, 0));
+        heatGlowIntensity = 2.4;
+
+        for (let i = 0; i < 10; i++) {
+          const mat = new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xffe4cc : 0xf6f3ee, transparent: true, opacity: 0.32, depthWrite: false });
+          const puff = new THREE.Mesh(sharedSteamGeo, mat);
+          puff.position.copy(worldPoint).addScaledVector(tangent, (Math.random() - 0.5) * 1.1).addScaledVector(worldNormal, (Math.random() - 0.5) * 0.14);
+          const startR = 0.06 + Math.random() * 0.07;
+          puff.scale.setScalar(startR);
+          scene.add(puff);
+          steamPuffs.push({ mesh: puff, vel: new THREE.Vector3((Math.random() - 0.5) * 0.22, 0.42 + Math.random() * 0.4, (Math.random() - 0.5) * 0.22), startR, life: 0, maxLife: 1.4 + Math.random() * 0.9 });
+        }
+        for (let i = 0; i < 12; i++) {
+          const mat = new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xffb347 : 0xff5e1a, transparent: true, opacity: 1.0 });
+          const spark = new THREE.Mesh(sharedDropGeo, mat);
+          spark.position.copy(worldPoint).addScaledVector(tangent, (Math.random() - 0.5) * 1.2);
+          spark.scale.setScalar(0.015 + Math.random() * 0.014);
+          scene.add(spark);
+          emberSparks.push({ mesh: spark, vel: new THREE.Vector3().addScaledVector(worldNormal, (Math.random() - 0.5) * 2.4).addScaledVector(tangent, (Math.random() - 0.5) * 1.5).add(new THREE.Vector3(0, 0.8 + Math.random() * 1.4, 0)), life: 0, maxLife: 0.5 + Math.random() * 0.45 });
+        }
+      }
+
+      const STREAM_SEGS = 12;
+      const STREAM_RADIAL = 8;
+      function createDynamicStreamMesh(mat) {
+        const ringVerts = STREAM_RADIAL + 1;
+        const vertCount = (STREAM_SEGS + 1) * ringVerts;
+        const indices = [];
+        for (let i = 0; i < STREAM_SEGS; i++) {
+          for (let j = 0; j < STREAM_RADIAL; j++) {
+            const a = i * ringVerts + j, b = (i + 1) * ringVerts + j, c = (i + 1) * ringVerts + (j + 1), d = i * ringVerts + (j + 1);
+            indices.push(a, b, d, b, c, d);
+          }
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(vertCount * 3), 3));
+        geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(vertCount * 3), 3));
+        geo.setIndex(indices);
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.frustumCulled = false;
+        scene.add(mesh);
+        return mesh;
+      }
+
+      function updateParabolicStreamMesh(mesh, origin, v0, gravityY, maxT, nozzleRadius, timeSec, liq, coilPhase) {
+        const posAttr = mesh.geometry.attributes.position;
+        const normAttr = mesh.geometry.attributes.normal;
+        const ringVerts = STREAM_RADIAL + 1;
+        const v0Speed = Math.max(0.22, v0.length());
+        const visc = liq.viscosity;
+
+        for (let i = 0; i <= STREAM_SEGS; i++) {
+          const frac = i / STREAM_SEGS;
+          const t = frac * maxT;
+          let px = origin.x + v0.x * t;
+          let py = origin.y + v0.y * t + 0.5 * gravityY * t * t;
+          let pz = origin.z + v0.z * t;
+
+          if (liq.coiling > 0.05 && frac > 0.62) {
+            const coilBlend = Math.pow((frac - 0.62) / 0.38, 1.6);
+            const coilAmp = 0.085 * liq.coiling * coilBlend;
+            const coilAng = timeSec * (6.8 - visc * 2.4) + frac * 7.5 + coilPhase;
+            px += Math.cos(coilAng) * coilAmp;
+            pz += Math.sin(coilAng) * coilAmp;
+          }
+          _streamPt.set(px, Math.max(FLOOR_Y + 0.01, py), pz);
+          _streamTan.set(v0.x, v0.y + gravityY * t, v0.z);
+          const speed = Math.max(0.18, _streamTan.length());
+          _streamTan.divideScalar(speed);
+
+          const continuityR = nozzleRadius * Math.pow(v0Speed / speed, 0.38 + visc * 0.28);
+          const wave = 1 + Math.sin(frac * 12 - timeSec * (20 - visc * 14)) * 0.08 * (1 - visc * 0.55);
+          const footFlare = (visc > 0.55 && frac > 0.86) ? (1 + (frac - 0.86) * 3.5 * visc) : 1.0;
+          const r = Math.max(0.014, continuityR * wave * footFlare);
+
+          if (Math.abs(_streamTan.y) < 0.92) _streamRef.set(0, 1, 0);
+          else _streamRef.set(1, 0, 0);
+          _streamN.crossVectors(_streamRef, _streamTan).normalize();
+          _streamB.crossVectors(_streamTan, _streamN).normalize();
+
+          for (let j = 0; j <= STREAM_RADIAL; j++) {
+            const ang = (j / STREAM_RADIAL) * Math.PI * 2;
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            const nx = _streamN.x * ca + _streamB.x * sa;
+            const ny = _streamN.y * ca + _streamB.y * sa;
+            const nz = _streamN.z * ca + _streamB.z * sa;
+            const idx = i * ringVerts + j;
+            posAttr.setXYZ(idx, _streamPt.x + nx * r, _streamPt.y + ny * r, _streamPt.z + nz * r);
+            normAttr.setXYZ(idx, nx, ny, nz);
+          }
+        }
+        posAttr.needsUpdate = true;
+        normAttr.needsUpdate = true;
+      }
+
+      function spawnWaterDrop(pos, vel, radius, liq) {
+        if (flowDrops.length >= MAX_DROPS) {
+          scene.remove(flowDrops.shift().mesh);
+        }
+        const dropMesh = new THREE.Mesh(sharedDropGeo, liq.mat);
+        dropMesh.position.copy(pos);
+        dropMesh.scale.setScalar(radius);
+        scene.add(dropMesh);
+        flowDrops.push({ mesh: dropMesh, vel: vel.clone(), radius, liq, mat: liq.mat, age: 0, bounced: false });
+      }
+
+      function spawnWaterRipple(x, z, mat) {
+        if (flowRipples.length >= MAX_RIPPLES) {
+          const old = flowRipples.shift();
+          scene.remove(old.mesh); old.mesh.material.dispose();
+        }
+        const rMat = new THREE.MeshBasicMaterial({
+          color: mat.color ? mat.color.clone().lerp(new THREE.Color(0xffffff), 0.45) : 0xdcf4ff,
+          transparent: true, opacity: 0.5, side: THREE.DoubleSide
+        });
+        const ring = new THREE.Mesh(sharedRippleGeo, rMat);
+        ring.position.set(x, FLOOR_Y + 0.014, z);
+        ring.scale.setScalar(0.06);
+        scene.add(ring);
+        flowRipples.push({ mesh: ring, maxRadius: 0.52 + Math.random() * 0.3, age: 0, maxAge: 0.8 + Math.random() * 0.25 });
+      }
+
+      function spawnFlowPuddle(x, z, radius, liq) {
+        paintEbruDrop(x, z, radius, liq);
+        for (let i = 0; i < flowPuddles.length; i++) {
+          const pd = flowPuddles[i];
+          if (pd.liq !== liq) continue;
+          const dist = Math.hypot(pd.mesh.position.x - x, pd.mesh.position.z - z);
+          const mergeDist = liq.beadMode ? (pd.targetRadius + radius * 1.3) : (pd.targetRadius * 0.88 + radius * 1.7);
+          const maxR = liq.beadMode ? 0.22 : (1.25 - liq.viscosity * 0.45);
+          if (dist < mergeDist && pd.targetRadius < maxR) {
+            pd.targetRadius = Math.min(maxR, Math.hypot(pd.targetRadius, radius * (liq.beadMode ? 0.72 : 1.05)));
+            pd.targetHeight = Math.min(liq.moundHeight * 2.1, pd.targetHeight + 0.14 * liq.moundHeight);
+            pd.ripple = 0.85;
+            return;
+          }
+        }
+        if (flowPuddles.length >= MAX_PUDDLES) scene.remove(flowPuddles.shift().mesh);
+        const puddleMesh = new THREE.Mesh(liq.beadMode ? sharedDropGeo : sharedPuddleGeo, liq.mat);
+        puddleMesh.position.set(x, FLOOR_Y + (liq.beadMode ? radius * 0.75 : (0.006 + (flowPuddles.length % 10) * 0.0005)), z);
+        puddleMesh.receiveShadow = true;
+        const startR = radius * 0.9;
+        const targetR = liq.beadMode ? Math.min(0.14, radius * 1.35) : radius * (2.5 - liq.viscosity * 1.1 + Math.random() * 0.5);
+        puddleMesh.scale.set(startR, liq.beadMode ? startR * 0.72 : liq.moundHeight, startR);
+        scene.add(puddleMesh);
+        flowPuddles.push({ mesh: puddleMesh, liq, currentRadius: startR, targetRadius: targetR, currentHeight: liq.beadMode ? startR * 0.72 : liq.moundHeight * 0.6, targetHeight: liq.beadMode ? targetR * 0.72 : liq.moundHeight, ripple: 0.8, age: 0 });
+      }
+
+      function spawnFlowEmitter(piece, localPoints, localOutNormal, liquidKey) {
+        if (!state.flowEnabled || !localPoints || localPoints.length === 0) return;
+        const liq = LIQUIDS[liquidKey] || LIQUIDS.honey;
+        const center = localPoints[0];
+        let maxR = 0.08;
+        for (let i = 1; i < localPoints.length; i++) { const d = localPoints[i].distanceTo(center); if (d > maxR) maxR = d; }
+        const nozzleRadius = Math.max(0.055, Math.min(0.16, maxR * 0.45)) * liq.streamScale;
+        const streamMesh = createDynamicStreamMesh(liq.mat);
+        flowEmitters.push({
+          piece, originLocal: center.clone(), localOutNormal: localOutNormal.clone().normalize(),
+          nozzleRadius, liq, mat: liq.mat, streamMesh, elapsed: 0, duration: liq.drainDuration,
+          frontT: 0.01, splashAccum: 0, rippleAccum: 0, dripAccum: 0, coilPhase: Math.random() * Math.PI * 2
+        });
+
+        piece.mesh.updateMatrixWorld(true);
+        const worldOrigin = center.clone().applyMatrix4(piece.mesh.matrixWorld);
+        const worldOut = localOutNormal.clone().applyQuaternion(piece.mesh.quaternion).normalize();
+        const burstCount = Math.round(3 + (1 - liq.viscosity) * 8);
+        for (let i = 0; i < burstCount; i++) {
+          const v = worldOut.clone().multiplyScalar(liq.jetSpeed * (0.45 + Math.random() * 0.5));
+          const sp = (1 - liq.viscosity * 0.85) * 1.0;
+          v.x += (Math.random() - 0.5) * sp; v.y += (0.1 + Math.random() * 0.55) * (1 - liq.viscosity * 0.7); v.z += (Math.random() - 0.5) * sp;
+          spawnWaterDrop(worldOrigin, v, (0.024 + Math.random() * 0.022) * (0.85 + liq.viscosity * 0.65), liq);
+        }
+      }
+
+      function releaseHiddenCoresNearPlane(worldPlane, cutCenter, planeNormal) {
+        if (!state.coresEnabled) return;
+        let count = 0;
+        for (let i = 0; i < hiddenCores.length; i++) {
+          const c = hiddenCores[i];
+          if (c.released) continue;
+          if (Math.abs(worldPlane.distanceToPoint(c.homePos)) < 0.55 && c.homePos.distanceTo(cutCenter) < 1.55) {
+            c.released = true; c.mesh.visible = true; c.mesh.position.copy(c.homePos);
+            const side = worldPlane.distanceToPoint(c.homePos) >= 0 ? 1 : -1;
+            c.vel.copy(planeNormal).multiplyScalar(side * (0.85 + Math.random() * 1.0));
+            c.vel.x += (Math.random() - 0.5) * 0.65; c.vel.y += 0.35 + Math.random() * 0.6; c.vel.z += (Math.random() - 0.5) * 0.65;
+            c.rotVel.set((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7);
+            count++;
+          }
+        }
+        if (count > 0) audio.playGemClink(0.75);
+      }
+
+      let lastBloopTime = 0;
+      function stepFluids(simDt) {
+        const g = -state.gravityVal;
+        const nowSec = performance.now() * 0.001;
+
+        for (let i = flowEmitters.length - 1; i >= 0; i--) {
+          const em = flowEmitters[i];
+          if (!pieces.includes(em.piece) || (em.elapsed += simDt) >= em.duration) {
+            scene.remove(em.streamMesh); em.streamMesh.geometry.dispose();
+            flowEmitters.splice(i, 1);
+            continue;
+          }
+          const liq = em.liq, liqG = g * liq.gravityScale;
+          const remain = Math.max(0, 1 - em.elapsed / em.duration);
+          const pressure = Math.pow(remain, 0.65 + liq.viscosity * 0.35);
+
+          em.piece.mesh.updateMatrixWorld(true);
+          _wOrigin.copy(em.originLocal).applyMatrix4(em.piece.mesh.matrixWorld);
+          _wOut.copy(em.localOutNormal).applyQuaternion(em.piece.mesh.quaternion).normalize();
+          _v0Scratch.copy(_wOut).multiplyScalar(0.14 + liq.jetSpeed * pressure).addScaledVector(em.piece.velocity, 0.2);
+
+          const h = Math.max(0.02, _wOrigin.y - (FLOOR_Y + 0.01));
+          const tHit = Math.abs(liqG) > 0.05
+            ? (-_v0Scratch.y + Math.sqrt(Math.max(0, _v0Scratch.y * _v0Scratch.y - 2 * liqG * h))) / (-liqG)
+            : 0.75;
+          em.frontT = Math.min(tHit, em.frontT + simDt * (4.2 - liq.viscosity * 3.1));
+
+          if (remain > 0.12 && _wOrigin.y > FLOOR_Y + 0.05) {
+            em.streamMesh.visible = true;
+            updateParabolicStreamMesh(em.streamMesh, _wOrigin, _v0Scratch, liqG, Math.max(0.02, Math.min(tHit, em.frontT)), em.nozzleRadius * (0.32 + 0.68 * pressure), nowSec, liq, em.coilPhase);
+            if (em.frontT >= tHit * 0.92) {
+              _impactPos.set(_wOrigin.x + _v0Scratch.x * tHit, FLOOR_Y + 0.02, _wOrigin.z + _v0Scratch.z * tHit);
+              if (Math.hypot(_impactPos.x, _impactPos.z) < 4.25) {
+                if (liq.splashiness > 0.02) {
+                  em.splashAccum += (10 + 24 * pressure) * liq.splashiness * simDt;
+                  while (em.splashAccum >= 1) {
+                    em.splashAccum -= 1;
+                    const ang = Math.random() * Math.PI * 2, spd = (0.4 + Math.random() * 1.0) * (0.4 + 0.6 * pressure);
+                    spawnWaterDrop(_impactPos, new THREE.Vector3(Math.cos(ang) * spd + _v0Scratch.x * 0.15, (0.6 + Math.random() * 1.1) * (0.45 + 0.55 * pressure), Math.sin(ang) * spd + _v0Scratch.z * 0.15), (0.016 + Math.random() * 0.02) * (liq.beadMode ? 1.35 : 1.0), liq);
+                  }
+                }
+                em.rippleAccum += (3.2 + 3.6 * pressure) * simDt;
+                while (em.rippleAccum >= 1) {
+                  em.rippleAccum -= 1;
+                  if (liq.rippleiness > 0.05 && Math.random() < liq.rippleiness) spawnWaterRipple(_impactPos.x, _impactPos.z, liq.mat);
+                  const jit = liq.coiling * 0.06;
+                  spawnFlowPuddle(_impactPos.x + (Math.random() - 0.5) * jit, _impactPos.z + (Math.random() - 0.5) * jit, 0.042 + 0.032 * pressure, liq);
+                }
+              }
+            }
+          } else {
+            em.streamMesh.visible = false;
+            em.dripAccum += (5.5 - liq.viscosity * 3.2) * simDt;
+            while (em.dripAccum >= 1) {
+              em.dripAccum -= 1;
+              spawnWaterDrop(_wOrigin, _wOut.clone().multiplyScalar(0.15 + Math.random() * 0.18), 0.026 + liq.viscosity * 0.018, liq);
+            }
+          }
+        }
+
+        for (let i = flowDrops.length - 1; i >= 0; i--) {
+          const d = flowDrops[i], liq = d.liq;
+          d.age += simDt;
+          d.vel.y += g * liq.gravityScale * simDt;
+          d.mesh.position.addScaledVector(d.vel, simDt);
+          const speed = d.vel.length();
+          if (speed > 0.14 && !liq.beadMode) {
+            _dropDir.copy(d.vel).divideScalar(speed);
+            d.mesh.quaternion.setFromUnitVectors(_dropUp, _dropDir);
+            const stretch = Math.min(2.4, 1 + speed * (0.2 + liq.viscosity * 0.3));
+            const sq = 1 / Math.sqrt(stretch);
+            d.mesh.scale.set(d.radius * sq, d.radius * stretch, d.radius * sq);
+          } else d.mesh.scale.setScalar(d.radius);
+
+          if (d.mesh.position.y <= FLOOR_Y + d.radius * 0.6) {
+            const rad = Math.hypot(d.mesh.position.x, d.mesh.position.z);
+            if (liq.beadMode && !d.bounced && Math.abs(d.vel.y) > 0.9 && rad < 4.2) {
+              d.bounced = true; d.mesh.position.y = FLOOR_Y + d.radius * 0.65;
+              d.vel.y = Math.abs(d.vel.y) * 0.38; d.vel.x *= 0.82; d.vel.z *= 0.82;
+              continue;
+            }
+            if (rad < 4.3) {
+              spawnFlowPuddle(d.mesh.position.x, d.mesh.position.z, d.radius * 1.15, liq);
+              const nowMs = performance.now();
+              if (nowMs - lastBloopTime > 120) { lastBloopTime = nowMs; audio.playDropBloop(); }
+            }
+            scene.remove(d.mesh); flowDrops.splice(i, 1);
+            continue;
+          }
+          if (d.age > 5.5) { scene.remove(d.mesh); flowDrops.splice(i, 1); }
+        }
+
+        for (let i = flowRipples.length - 1; i >= 0; i--) {
+          const rp = flowRipples[i];
+          rp.age += simDt;
+          if (rp.age >= rp.maxAge) { scene.remove(rp.mesh); rp.mesh.material.dispose(); flowRipples.splice(i, 1); continue; }
+          const t = rp.age / rp.maxAge;
+          rp.mesh.scale.setScalar(0.06 + (rp.maxRadius - 0.06) * (1 - Math.pow(1 - t, 2.2)));
+          rp.mesh.material.opacity = 0.5 * (1 - t);
+        }
+
+        for (let i = 0; i < flowPuddles.length; i++) {
+          const pd = flowPuddles[i], liq = pd.liq;
+          pd.age += simDt;
+          const er = 1 - Math.exp(-liq.spreadSpeed * simDt);
+          pd.currentRadius += (pd.targetRadius - pd.currentRadius) * er;
+          pd.currentHeight += (pd.targetHeight - pd.currentHeight) * er;
+          pd.ripple *= Math.exp(-(4.5 - liq.viscosity * 2.5) * simDt);
+          const wob = 1 + Math.sin(pd.age * (12 - liq.viscosity * 6)) * 0.03 * pd.ripple;
+          if (liq.beadMode) {
+            pd.mesh.position.y = FLOOR_Y + pd.currentRadius * 0.65;
+            pd.mesh.scale.set(pd.currentRadius * wob, pd.currentRadius * 0.72, pd.currentRadius / wob);
+          } else {
+            pd.mesh.scale.set(pd.currentRadius * wob, pd.currentHeight + pd.ripple * 0.25, pd.currentRadius / wob);
+          }
+        }
+
+        if (heatGlowIntensity > 0.01) {
+          heatGlowIntensity *= Math.exp(-2.2 * simDt);
+          heatGlowLight.intensity = heatGlowIntensity;
+        } else if (heatGlowLight.intensity !== 0) heatGlowLight.intensity = 0;
+
+        for (let i = steamPuffs.length - 1; i >= 0; i--) {
+          const sp = steamPuffs[i];
+          if ((sp.life += simDt) >= sp.maxLife) { scene.remove(sp.mesh); sp.mesh.material.dispose(); steamPuffs.splice(i, 1); continue; }
+          const t = sp.life / sp.maxLife;
+          sp.mesh.position.addScaledVector(sp.vel, simDt);
+          const r = sp.startR * (1 + t * 2.6);
+          sp.mesh.scale.set(r, r * 0.85, r);
+          sp.mesh.material.opacity = 0.32 * (1 - t) * (1 - t);
+        }
+
+        for (let i = emberSparks.length - 1; i >= 0; i--) {
+          const es = emberSparks[i];
+          if ((es.life += simDt) >= es.maxLife) { scene.remove(es.mesh); es.mesh.material.dispose(); emberSparks.splice(i, 1); continue; }
+          es.vel.y -= 5.2 * simDt;
+          es.mesh.position.addScaledVector(es.vel, simDt);
+          es.mesh.material.opacity = 1 - es.life / es.maxLife;
+        }
+
+        // Hidden core pearls/marbles/crystals rolling physics
+        for (let i = 0; i < hiddenCores.length; i++) {
+          const c = hiddenCores[i];
+          if (!c.released) continue;
+          if (hand.active && hand.core === c) {
+            const f = 1 - Math.exp(-18 * simDt);
+            const px = c.mesh.position.x, py = c.mesh.position.y, pz = c.mesh.position.z;
+            c.mesh.position.lerp(handTargetPos, f);
+            const inv = simDt > 0.001 ? 1 / simDt : 60;
+            c.vel.set(Math.max(-6, Math.min(6, (c.mesh.position.x - px) * inv * 0.65)), Math.max(-6, Math.min(6, (c.mesh.position.y - py) * inv * 0.65)), Math.max(-6, Math.min(6, (c.mesh.position.z - pz) * inv * 0.65)));
+            continue;
+          }
+          c.vel.y += g * simDt;
+          c.mesh.position.addScaledVector(c.vel, simDt);
+          c.mesh.rotation.x += (c.rotVel.x + c.vel.z * 4.5) * simDt;
+          c.mesh.rotation.z += (c.rotVel.z - c.vel.x * 4.5) * simDt;
+          c.rotVel.multiplyScalar(Math.exp(-2.2 * simDt));
+          const minY = FLOOR_Y + c.radius;
+          if (c.mesh.position.y < minY) {
+            const imp = Math.abs(c.vel.y);
+            c.mesh.position.y = minY;
+            if (imp > 0.75) {
+              c.vel.y = imp * 0.44;
+              const nowMs = performance.now();
+              if (nowMs - lastBloopTime > 80) { lastBloopTime = nowMs; audio.playGemClink(imp * 0.3); }
+            } else c.vel.y = 0;
+            const rf = Math.exp(-1.55 * simDt);
+            c.vel.x *= rf; c.vel.z *= rf;
+          }
+          const rad = Math.hypot(c.mesh.position.x, c.mesh.position.z);
+          if (rad > 4.05) {
+            const nx = c.mesh.position.x / rad, nz = c.mesh.position.z / rad;
+            c.mesh.position.x = nx * 4.05; c.mesh.position.z = nz * 4.05;
+            const dot = c.vel.x * nx + c.vel.z * nz;
+            if (dot > 0) { c.vel.x -= 1.6 * dot * nx; c.vel.z -= 1.6 * dot * nz; }
+          }
+        }
+      }
+
+      // =========================================================================
+      // 9. TACTILE HAND, EXACT VERTEX GRAVITY, STACKING & REVERSE-TIME HEAL
+      // =========================================================================
+      const handRaycaster = new THREE.Raycaster();
+      const handDragPlane = new THREE.Plane();
+      const handTargetPos = new THREE.Vector3();
+      const handGrabOffset = new THREE.Vector3();
+      const hand = { active: false, piece: null, core: null, lastDipMs: 0 };
+
+      function computeLowestContact(piece) {
+        const verts = piece.verts, mesh = piece.mesh, q = mesh.quaternion;
+        const px = mesh.position.x, py = mesh.position.y, pz = mesh.position.z;
+        const sx = mesh.scale.x, sy = mesh.scale.y, sz = mesh.scale.z;
+        let minY = Infinity, sumX = 0, sumZ = 0, cnt = 0;
+        for (let i = 0; i < verts.length; i += 3) {
+          _tmpVert.set(verts[i] * sx, verts[i + 1] * sy, verts[i + 2] * sz).applyQuaternion(q);
+          const wy = _tmpVert.y + py;
+          if (wy < minY - 0.012) { minY = wy; sumX = _tmpVert.x + px; sumZ = _tmpVert.z + pz; cnt = 1; }
+          else if (wy <= minY + 0.012) { sumX += _tmpVert.x + px; sumZ += _tmpVert.z + pz; cnt++; }
+        }
+        _lowestContact.minY = minY === Infinity ? py : minY;
+        _lowestContact.cx = cnt > 0 ? sumX / cnt : px;
+        _lowestContact.cz = cnt > 0 ? sumZ / cnt : pz;
+        return _lowestContact;
+      }
+
+      function getHighestWorldY(piece) {
+        const verts = piece.verts, mesh = piece.mesh, q = mesh.quaternion, py = mesh.position.y;
+        const sx = mesh.scale.x, sy = mesh.scale.y, sz = mesh.scale.z;
+        let maxY = -Infinity;
+        for (let i = 0; i < verts.length; i += 3) {
+          _tmpVert.set(verts[i] * sx, verts[i + 1] * sy, verts[i + 2] * sz).applyQuaternion(q);
+          if (_tmpVert.y + py > maxY) maxY = _tmpVert.y + py;
+        }
+        return maxY === -Infinity ? py : maxY;
+      }
+
+      function startHealReverse() {
+        stopAutoSlice();
+        if (state.healing || state.cutCount === 0 || pieces.length === 0) { audio.playSoftTap(0.4); return; }
+        state.healing = true; state.healElapsed = 0;
+        state.healDuration = state.slowMo ? 2.3 : 1.45;
+        for (let i = 0; i < pieces.length; i++) {
+          const p = pieces[i];
+          p.healStartPos.copy(p.mesh.position); p.healStartQuat.copy(p.mesh.quaternion);
+          p.velocity.set(0, 0, 0); p.angVel.set(0, 0, 0); p.resting = false;
+        }
+        for (let i = 0; i < flowPuddles.length; i++) {
+          flowPuddles[i].healStartPos = flowPuddles[i].mesh.position.clone();
+          flowPuddles[i].healStartR = flowPuddles[i].currentRadius;
+          flowPuddles[i].healStartH = flowPuddles[i].currentHeight;
+        }
+        for (let i = 0; i < flowDrops.length; i++) flowDrops[i].healStartPos = flowDrops[i].mesh.position.clone();
+        for (let i = 0; i < hiddenCores.length; i++) if (hiddenCores[i].released) hiddenCores[i].healStartPos.copy(hiddenCores[i].mesh.position);
+        for (let i = 0; i < flowEmitters.length; i++) { scene.remove(flowEmitters[i].streamMesh); flowEmitters[i].streamMesh.geometry.dispose(); }
+        flowEmitters.length = 0;
+        audio.playReverseSwell(state.healDuration);
+      }
+
+      function stepHealReverse(dt) {
+        state.healElapsed += dt;
+        const rawT = Math.min(1, state.healElapsed / state.healDuration);
+        const eased = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+        const liftArc = Math.sin(rawT * Math.PI) * 0.34;
+        const centerHome = _wOrigin.set(0, 0, 0);
+        for (let i = 0; i < pieces.length; i++) {
+          const p = pieces[i];
+          p.mesh.position.lerpVectors(p.healStartPos, p.homePos, eased);
+          p.mesh.position.y += liftArc;
+          p.mesh.quaternion.slerpQuaternions(p.healStartQuat, p.homeQuat, eased);
+          centerHome.add(p.homePos);
+        }
+        if (pieces.length > 0) centerHome.divideScalar(pieces.length);
+        const pull = Math.pow(rawT, 1.35);
+        ebruMat.opacity = Math.max(0, 0.94 * (1 - pull));
+        for (let i = 0; i < flowPuddles.length; i++) {
+          const pd = flowPuddles[i];
+          if (!pd.healStartPos) continue;
+          pd.mesh.position.lerpVectors(pd.healStartPos, centerHome, pull * 0.85);
+          const sh = Math.max(0.001, 1 - pull);
+          if (pd.liq.beadMode) pd.mesh.scale.setScalar(pd.healStartR * sh);
+          else pd.mesh.scale.set(pd.healStartR * sh, pd.healStartH * sh, pd.healStartR * sh);
+        }
+        for (let i = 0; i < flowDrops.length; i++) {
+          const d = flowDrops[i];
+          if (!d.healStartPos) continue;
+          d.mesh.position.lerpVectors(d.healStartPos, centerHome, pull);
+          d.mesh.scale.setScalar(Math.max(0.001, d.radius * (1 - pull)));
+        }
+        for (let i = 0; i < hiddenCores.length; i++) {
+          const c = hiddenCores[i];
+          if (!c.released) continue;
+          c.mesh.position.lerpVectors(c.healStartPos, c.homePos, eased);
+          c.mesh.position.y += liftArc * 0.8;
+          if (rawT > 0.85) c.mesh.scale.setScalar(Math.max(0.001, c.radius * (1 - (rawT - 0.85) / 0.15)));
+        }
+        if (rawT >= 1) {
+          spawnSculpture(currentFormKey);
+          for (let i = 0; i < pieces.length; i++) { pieces[i].spawnScale = 1; pieces[i].mesh.scale.set(1, 1, 1); }
+          audio.playFreshChime();
+        }
+      }
+
+      function stepPhysics(dt) {
+        if (state.healing) { stepHealReverse(dt); return; }
+
+        let hitFactor = 1.0;
+        if (tactile.hitStop > 0) {
+          tactile.hitStop = Math.max(0, tactile.hitStop - dt);
+          hitFactor = 0.16;
+        }
+        const simDt = dt * (state.slowMo ? 0.34 : 1.0) * hitFactor;
+        const gravity = -state.gravityVal;
+        const matSpec = materials[currentMatKey];
+
+        if (state.autoSlicing) {
+          state.autoSliceTimer -= dt;
+          if (state.autoSliceTimer <= 0) {
+            performAutoSliceStep();
+            state.autoSliceTimer = state.slowMo ? 0.65 : 0.36;
+          }
+        }
+
+        for (let i = 0; i < pieces.length; i++) {
+          const p = pieces[i];
+          if (p.spawnScale < 1) {
+            p.spawnScale = Math.min(1, p.spawnScale + dt * 5.5);
+            p.mesh.scale.setScalar(1 - Math.pow(1 - p.spawnScale, 3));
+          }
+          if (p.wobble > 0.01) {
+            p.wobble *= Math.exp(-3.0 * simDt);
+            p.wobblePhase += simDt * 18;
+            const s = 1 + Math.sin(p.wobblePhase) * 0.06 * p.wobble;
+            p.mesh.scale.set(s, 1 / Math.sqrt(s), s);
+          } else if (p.spawnScale >= 1) p.mesh.scale.set(1, 1, 1);
+
+          if (hand.active && hand.piece === p) {
+            const follow = 1 - Math.exp(-16 * dt);
+            const px = p.mesh.position.x, py = p.mesh.position.y, pz = p.mesh.position.z;
+            p.mesh.position.lerp(handTargetPos, follow);
+            const inv = dt > 0.001 ? 1 / dt : 60;
+            p.velocity.set(Math.max(-6, Math.min(6, (p.mesh.position.x - px) * inv * 0.65)), Math.max(-6, Math.min(6, (p.mesh.position.y - py) * inv * 0.65)), Math.max(-6, Math.min(6, (p.mesh.position.z - pz) * inv * 0.65)));
+            p.angVel.multiplyScalar(0.85);
+            p.resting = false; p.anchoredUntilCut = false;
+            const dip = computeLowestContact(p);
+            if (dip.minY <= FLOOR_Y + 0.14) {
+              if (dip.minY < FLOOR_Y) p.mesh.position.y += (FLOOR_Y - dip.minY);
+              paintEbruStreak(p.mesh.position.x, p.mesh.position.z, p.velocity.x * 1.4, p.velocity.z * 1.4);
+              const nowMs = performance.now();
+              if (nowMs - hand.lastDipMs > 120 && p.velocity.length() > 0.35) {
+                hand.lastDipMs = nowMs;
+                const liq = LIQUIDS[currentLiquidKey];
+                spawnWaterRipple(p.mesh.position.x, p.mesh.position.z, liq.mat);
+                paintEbruDrop(p.mesh.position.x, p.mesh.position.z, 0.06, liq);
+                audio.playDropBloop();
+              }
+            }
+            continue;
+          }
+
+          if (p.anchoredUntilCut) continue;
+
+          // Support Y: plinth FLOOR_Y or top of another piece for Zen tower stacking
+          let supportY = FLOOR_Y;
+          for (let j = 0; j < pieces.length; j++) {
+            if (j === i) continue;
+            const other = pieces[j];
+            if (hand.active && hand.piece === other) continue;
+            if (Math.hypot(p.mesh.position.x - other.mesh.position.x, p.mesh.position.z - other.mesh.position.z) < (p.approxRadius + other.approxRadius) * 0.68 && other.mesh.position.y < p.mesh.position.y) {
+              const topY = getHighestWorldY(other);
+              if (topY > supportY && topY <= p.mesh.position.y + 0.08) supportY = topY;
+            }
+          }
+
+          const pre = computeLowestContact(p);
+          if (p.resting && pre.minY > supportY + 0.018) p.resting = false;
+          if (p.resting) continue;
+
+          p.velocity.y += gravity * simDt;
+          p.mesh.position.addScaledVector(p.velocity, simDt);
+
+          const angSpeed = p.angVel.length();
+          if (angSpeed > 1e-4) {
+            _axisScratch.copy(p.angVel).divideScalar(angSpeed);
+            _dqScratch.setFromAxisAngle(_axisScratch, angSpeed * simDt);
+            p.mesh.quaternion.premultiply(_dqScratch).normalize();
+          }
+
+          const hDamp = Math.exp(-0.5 * simDt);
+          p.velocity.x *= hDamp; p.velocity.z *= hDamp;
+          p.angVel.multiplyScalar(Math.exp(-1.8 * simDt));
+
+          const contact = computeLowestContact(p);
+          if (contact.minY <= supportY) {
+            const impact = Math.abs(p.velocity.y);
+            p.mesh.position.y += (supportY - contact.minY);
+            if (impact > 0.85) audio.playSoftTap(impact * 0.28, matSpec);
+
+            const dx = p.mesh.position.x - contact.cx, dz = p.mesh.position.z - contact.cz;
+            const overhang = Math.hypot(dx, dz);
+            if (overhang > 0.06) {
+              p.angVel.x += dz * 5.2 * simDt;
+              p.angVel.z -= dx * 5.2 * simDt;
+            }
+            if (p.velocity.y < 0) p.velocity.y = impact > 0.42 ? -p.velocity.y * matSpec.restitution : 0;
+            paintEbruStreak(p.mesh.position.x, p.mesh.position.z, p.velocity.x, p.velocity.z);
+            // Real Coulomb kinetic friction: a_f = -mu_k * g (Ice mu_k=0.03 glides; Clay mu_k=0.55 stops fast!)
+            const hSpeed = Math.hypot(p.velocity.x, p.velocity.z);
+            if (hSpeed > 1e-4) {
+              const muK = p.isLayered ? 0.35 : (matSpec.muK || 0.25);
+              const decel = muK * Math.max(1.0, state.gravityVal) * simDt * 3.2;
+              const newSpd = Math.max(0, hSpeed - decel);
+              const ratio = newSpd / hSpeed;
+              p.velocity.x *= ratio;
+              p.velocity.z *= ratio;
+            }
+            p.angVel.multiplyScalar(Math.exp(-(2.5 + (matSpec.muK || 0.25) * 8) * simDt));
+
+            if (Math.abs(p.velocity.y) < 0.06 && p.velocity.lengthSq() < 0.006 && p.angVel.lengthSq() < 0.015 && overhang <= 0.09) {
+              p.velocity.set(0, 0, 0); p.angVel.set(0, 0, 0); p.resting = true;
+            }
+          }
+
+          const radial = Math.hypot(p.mesh.position.x, p.mesh.position.z);
+          if (radial > 3.9) {
+            const pull = 3.9 / radial;
+            p.mesh.position.x *= pull; p.mesh.position.z *= pull;
+            p.velocity.x *= -0.35; p.velocity.z *= -0.35;
+          }
+        }
+
+        // Mass-weighted Newton's 3rd Law pairwise collision & 3D velocity vector update
+        for (let i = 0; i < pieces.length; i++) {
+          const p = pieces[i];
+          if (p.velArrow) {
+            const spd = p.velocity.length();
+            if (state.showVectors && spd > 0.12) {
+              p.velArrow.visible = true;
+              p.velArrow.position.copy(p.mesh.position);
+              _axisScratch.copy(p.velocity).divideScalar(spd);
+              p.velArrow.setDirection(_axisScratch);
+              p.velArrow.setLength(Math.min(1.6, spd * 0.32), 0.16, 0.08);
+            } else {
+              p.velArrow.visible = false;
+            }
+          }
+
+          for (let j = i + 1; j < pieces.length; j++) {
+            const a = pieces[i], b = pieces[j];
+            if (a.resting && b.resting) continue;
+            const dx = b.mesh.position.x - a.mesh.position.x, dz = b.mesh.position.z - a.mesh.position.z;
+            const dSq = dx * dx + dz * dz, minSep = (a.approxRadius + b.approxRadius) * 0.62;
+            if (Math.abs(b.mesh.position.y - a.mesh.position.y) < minSep && dSq > 1e-6 && dSq < minSep * minSep) {
+              const dist = Math.sqrt(dSq);
+              const nx = dx / dist, nz = dz / dist;
+              const invMa = 1 / (a.massKg || 1), invMb = 1 / (b.massKg || 1);
+              const invSum = invMa + invMb;
+              const corr = (minSep - dist) * 0.28 / invSum;
+              a.mesh.position.x -= nx * corr * invMa; a.mesh.position.z -= nz * corr * invMa;
+              b.mesh.position.x += nx * corr * invMb; b.mesh.position.z += nz * corr * invMb;
+
+              const rvx = b.velocity.x - a.velocity.x, rvz = b.velocity.z - a.velocity.z;
+              const vn = rvx * nx + rvz * nz;
+              if (vn < 0) {
+                const jImp = -(1 + matSpec.restitution) * vn / invSum;
+                a.velocity.x -= nx * jImp * invMa; a.velocity.z -= nz * jImp * invMa;
+                b.velocity.x += nx * jImp * invMb; b.velocity.z += nz * jImp * invMb;
+              }
+            }
+          }
+        }
+
+        stepFluids(simDt);
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          if ((pt.life += simDt) >= pt.maxLife) {
+            scene.remove(pt.mesh); pt.mesh.material.dispose(); particles.splice(i, 1); continue;
+          }
+          pt.vel.y -= 4.2 * simDt;
+          pt.mesh.position.addScaledVector(pt.vel, simDt);
+          pt.mesh.rotation.x += pt.rotVel.x * simDt;
+          pt.mesh.rotation.y += pt.rotVel.y * simDt;
+          pt.mesh.material.opacity = Math.max(0, 1 - pt.life / pt.maxLife);
+        }
+      }
+
+      // =========================================================================
+      // 10. AUTO-SLICE & MANUAL SLICING
+      // =========================================================================
+      function stopAutoSlice() {
+        state.autoSlicing = false;
+        state.autoSlicePlan.length = 0;
+        state.autoSliceTarget = null;
+        if (btnAutoSlice) setToggleStyle(btnAutoSlice, false);
+      }
+
+      function getWorldXBounds(piece) {
+        const verts = piece.verts, mesh = piece.mesh, q = mesh.quaternion, px = mesh.position.x;
+        let minX = Infinity, maxX = -Infinity;
+        for (let i = 0; i < verts.length; i += 3) {
+          _tmpVert.set(verts[i], verts[i + 1], verts[i + 2]).applyQuaternion(q);
+          const wx = _tmpVert.x + px;
+          if (wx < minX) minX = wx; if (wx > maxX) maxX = wx;
+        }
+        return { minX, maxX };
+      }
+
+      function startAutoSlice() {
+        if (state.healing) return;
+        if (state.autoSlicing) { stopAutoSlice(); return; }
+        let target = null, bestSpan = 0;
+        for (let i = 0; i < pieces.length; i++) {
+          const b = getWorldXBounds(pieces[i]);
+          if (b.maxX - b.minX > bestSpan) { bestSpan = b.maxX - b.minX; target = pieces[i]; }
+        }
+        if (!target || bestSpan < 0.75) {
+          spawnSculpture(currentFormKey);
+          for (let i = 0; i < pieces.length; i++) { pieces[i].spawnScale = 1; pieces[i].mesh.scale.set(1, 1, 1); }
+          target = pieces[0];
+          const b = getWorldXBounds(target); bestSpan = b.maxX - b.minX;
+        }
+        const bounds = getWorldXBounds(target);
+        const count = Math.max(5, Math.min(7, Math.round(bestSpan / 0.36)));
+        const step = (bounds.maxX - bounds.minX) / (count + 1);
+        const plan = [];
+        for (let k = 1; k <= count; k++) plan.push(bounds.maxX - step * k);
+        target.velocity.set(0, 0, 0); target.angVel.set(0, 0, 0);
+        target.anchoredUntilCut = true; target.resting = true;
+        state.autoSlicing = true; state.autoSlicePlan = plan; state.autoSliceTarget = target; state.autoSliceTimer = 0.04;
+        setToggleStyle(btnAutoSlice, true);
+      }
+
+      function performAutoSliceStep() {
+        const target = state.autoSliceTarget;
+        if (!target || !pieces.includes(target) || state.autoSlicePlan.length === 0) {
+          if (target && pieces.includes(target)) { target.anchoredUntilCut = false; target.resting = false; }
+          stopAutoSlice(); return;
+        }
+        const cutX = state.autoSlicePlan.shift();
+        const isLast = state.autoSlicePlan.length === 0;
+        const planeNormal = new THREE.Vector3(1, 0, 0);
+        const cutOrigin = new THREE.Vector3(cutX, target.mesh.position.y, target.mesh.position.z);
+        const worldPlane = new THREE.Plane().setFromNormalAndCoplanarPoint(planeNormal, cutOrigin);
+
+        const topW = new THREE.Vector3(cutX, target.mesh.position.y + 1.0, target.mesh.position.z).project(camera);
+        const botW = new THREE.Vector3(cutX, target.mesh.position.y - 1.0, target.mesh.position.z).project(camera);
+        const sx1 = (topW.x * 0.5 + 0.5) * window.innerWidth, sy1 = (-topW.y * 0.5 + 0.5) * window.innerHeight;
+        const sx2 = (botW.x * 0.5 + 0.5) * window.innerWidth, sy2 = (-botW.y * 0.5 + 0.5) * window.innerHeight;
+        const nowMs = performance.now();
+        trail.length = 0;
+        for (let k = 0; k <= 7; k++) { const f = k / 7; trail.push({ x: sx1 + (sx2 - sx1) * f, y: sy1 + (sy2 - sy1) * f, t: nowMs - (7 - k) * 14 }); }
+
+        target.mesh.updateMatrixWorld(true);
+        const localPlane = worldPlane.clone().applyMatrix4(new THREE.Matrix4().copy(target.mesh.matrixWorld).invert());
+        const result = sliceGeometryByPlane(target.mesh.geometry, localPlane);
+        if (!result) { if (isLast) { target.anchoredUntilCut = false; target.resting = false; stopAutoSlice(); } return; }
+
+        const idx = pieces.indexOf(target);
+        if (idx !== -1) { scene.remove(target.mesh); if (target.velArrow) scene.remove(target.velArrow); target.mesh.geometry.dispose(); pieces.splice(idx, 1); }
+
+        const matSpec = materials[currentMatKey];
+        let nextMain = null;
+        [{ geo: result.posGeo, sign: 1 }, { geo: result.negGeo, sign: -1 }].forEach(({ geo, sign }) => {
+          const cLoc = new THREE.Vector3();
+          geo.boundingBox.getCenter(cLoc);
+          geo.translate(-cLoc.x, -cLoc.y, -cLoc.z);
+          geo.computeBoundingBox(); geo.computeBoundingSphere();
+          const newPos = target.mesh.position.clone().add(cLoc.clone().applyQuaternion(target.mesh.quaternion));
+          const halfHome = target.homePos.clone().add(cLoc.clone().applyQuaternion(target.homeQuat));
+          const cutPts = result.cutPointsLocal.map((pt) => pt.clone().sub(cLoc));
+          const outN = localPlane.normal.clone().multiplyScalar(-sign).normalize();
+
+          if (sign === 1) {
+            const wafer = createPieceObject(geo, newPos, target.mesh.quaternion, new THREE.Vector3(0.68, 0.14, (Math.random() - 0.5) * 0.16), new THREE.Vector3(0, 0, -1.7), halfHome, target.homeQuat, target.isLayered);
+            wafer.spawnScale = 1; wafer.mesh.scale.set(1, 1, 1);
+            if (target.isLayered || matSpec.wobble > 0) wafer.wobble = Math.max(0.85, matSpec.wobble);
+            spawnFlowEmitter(wafer, cutPts, outN, currentLiquidKey);
+          } else {
+            const body = createPieceObject(geo, newPos, target.mesh.quaternion, isLast ? new THREE.Vector3(-0.35, 0.05, 0) : new THREE.Vector3(), isLast ? new THREE.Vector3(0, 0, 0.85) : new THREE.Vector3(), halfHome, target.homeQuat, target.isLayered);
+            body.spawnScale = 1; body.mesh.scale.set(1, 1, 1);
+            if (!isLast) { body.anchoredUntilCut = true; body.resting = true; nextMain = body; }
+            spawnFlowEmitter(body, cutPts, outN, currentLiquidKey);
+          }
+        });
+
+        releaseHiddenCoresNearPlane(worldPlane, cutOrigin, planeNormal);
+        const swipeTan = new THREE.Vector3(0, -1, 0);
+        if (target.isLayered || matSpec.crispy) { spawnCutParticles(cutOrigin, planeNormal, swipeTan, true); audio.playCrispyCrack(); }
+        if (state.blade === 'hotknife') { spawnHotKnifeEffects(cutOrigin, planeNormal, swipeTan); audio.playHotSizzle(); }
+        else { spawnCutParticles(cutOrigin, planeNormal, swipeTan, false); if (state.blade === 'wire') audio.playWireSlice(); }
+        audio.playSlice(matSpec);
+        triggerTactileCutFeedback(matSpec, state.blade);
+        if (state.flowEnabled) audio.playOozeFlow(LIQUIDS[currentLiquidKey].viscosity);
+
+        state.cutCount++; hideHintOnce(); updateHUDCounters();
+        if (isLast || !nextMain) stopAutoSlice(); else state.autoSliceTarget = nextMain;
+      }
+
+      function screenToNDC(x, y) { return new THREE.Vector2((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1); }
+      function pointToSegDist(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1, dy = y2 - y1, lSq = dx * dx + dy * dy;
+        if (lSq < 1e-6) return Math.hypot(px - x1, py - y1);
+        const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lSq));
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      }
+
+      function performSlice(startX, startY, endX, endY) {
+        if (state.healing || Math.hypot(endX - startX, endY - startY) < 28) return;
+        const ndcA = screenToNDC(startX, startY), ndcB = screenToNDC(endX, endY);
+        const rayA = new THREE.Vector3(ndcA.x, ndcA.y, 0.5).unproject(camera).sub(camera.position).normalize();
+        const rayB = new THREE.Vector3(ndcB.x, ndcB.y, 0.5).unproject(camera).sub(camera.position).normalize();
+        const planeNormal = new THREE.Vector3().crossVectors(rayA, rayB);
+        if (planeNormal.lengthSq() < 1e-8) return;
+        planeNormal.normalize();
+
+        const worldPlane = new THREE.Plane().setFromNormalAndCoplanarPoint(planeNormal, camera.position);
+        const swipeTan = new THREE.Vector3().subVectors(rayB, rayA).normalize();
+        const newPieces = [], toRemove = [];
+        const matSpec = materials[currentMatKey];
+        let cutAny = 0, anyCrispy = false;
+
+        for (let i = 0; i < pieces.length; i++) {
+          const p = pieces[i];
+          if (p.approxRadius < 0.14) continue;
+          const proj = p.mesh.position.clone().project(camera);
+          const sx = (proj.x * 0.5 + 0.5) * window.innerWidth, sy = (-proj.y * 0.5 + 0.5) * window.innerHeight;
+          const sRad = (p.approxRadius / Math.max(1, camera.position.distanceTo(p.mesh.position))) * window.innerHeight * 0.85;
+          if (pointToSegDist(sx, sy, startX, startY, endX, endY) > sRad + 36) continue;
+
+          p.mesh.updateMatrixWorld(true);
+          const localPlane = worldPlane.clone().applyMatrix4(new THREE.Matrix4().copy(p.mesh.matrixWorld).invert());
+          const result = sliceGeometryByPlane(p.mesh.geometry, localPlane);
+          if (!result) continue;
+
+          cutAny++; toRemove.push(i);
+          if (p.isLayered || matSpec.crispy) anyCrispy = true;
+
+          const rhoPiece = p.isLayered ? 1320 : (matSpec.density || 1050);
+          const mPos = Math.max(0.02, computeExactVolumeM3(result.posGeo) * rhoPiece);
+          const mNeg = Math.max(0.02, computeExactVolumeM3(result.negGeo) * rhoPiece);
+          const mTot = mPos + mNeg;
+          // Conservation of Momentum: J = const -> dv_pos = +J/mPos, dv_neg = -J/mNeg (small fragment recoils faster!)
+          const basePush = state.blade === 'wire' ? 0.26 : (state.blade === 'hotknife' ? 0.55 : 0.78);
+          updateLastSplitTelemetry(mPos, mNeg);
+
+          [{ geo: result.posGeo, sign: 1, mSelf: mPos, mOther: mNeg }, { geo: result.negGeo, sign: -1, mSelf: mNeg, mOther: mPos }].forEach(({ geo, sign, mSelf, mOther }) => {
+            const cLoc = new THREE.Vector3();
+            geo.boundingBox.getCenter(cLoc);
+            geo.translate(-cLoc.x, -cLoc.y, -cLoc.z);
+            geo.computeBoundingBox(); geo.computeBoundingSphere();
+            const newPos = p.mesh.position.clone().add(cLoc.clone().applyQuaternion(p.mesh.quaternion));
+            const halfHome = p.homePos.clone().add(cLoc.clone().applyQuaternion(p.homeQuat));
+            const recoilScale = Math.min(2.2, (mOther / mTot) * 2.0) * Math.max(0.45, Math.min(1.25, Math.pow(1200 / rhoPiece, 0.22)));
+            const sepVel = p.velocity.clone().addScaledVector(planeNormal, sign * basePush * recoilScale).addScaledVector(swipeTan, state.blade === 'wire' ? 0.05 : 0.14);
+            sepVel.y += state.blade === 'wire' ? 0.04 : 0.08;
+            const angVel = new THREE.Vector3((Math.random() - 0.5) * 1.1, (Math.random() - 0.5) * 1.1, (Math.random() - 0.5) * 1.1).addScaledVector(swipeTan, sign * 0.55 * recoilScale);
+            newPieces.push({ geo, pos: newPos, quat: p.mesh.quaternion.clone(), vel: sepVel, angVel, homePos: halfHome, homeQuat: p.homeQuat.clone(), isLayered: p.isLayered, cutPts: result.cutPointsLocal.map((pt) => pt.clone().sub(cLoc)), cutOutNormal: localPlane.normal.clone().multiplyScalar(-sign).normalize() });
+          });
+
+          releaseHiddenCoresNearPlane(worldPlane, p.mesh.position, planeNormal);
+          if (state.blade === 'hotknife') spawnHotKnifeEffects(p.mesh.position, planeNormal, swipeTan);
+          else spawnCutParticles(p.mesh.position, planeNormal, swipeTan, p.isLayered || matSpec.crispy);
+        }
+
+        if (cutAny > 0) {
+          for (let k = toRemove.length - 1; k >= 0; k--) { const rm = pieces[toRemove[k]]; scene.remove(rm.mesh); if (rm.velArrow) scene.remove(rm.velArrow); rm.mesh.geometry.dispose(); pieces.splice(toRemove[k], 1); }
+          for (let i = 0; i < pieces.length; i++) { pieces[i].anchoredUntilCut = false; pieces[i].resting = false; }
+          for (let k = 0; k < newPieces.length; k++) {
+            const np = newPieces[k];
+            const created = createPieceObject(np.geo, np.pos, np.quat, np.vel, np.angVel, np.homePos, np.homeQuat, np.isLayered);
+            created.spawnScale = 1; created.mesh.scale.set(1, 1, 1);
+            if (np.isLayered || matSpec.wobble > 0) created.wobble = Math.max(0.85, matSpec.wobble);
+            spawnFlowEmitter(created, np.cutPts, np.cutOutNormal, currentLiquidKey);
+          }
+          while (pieces.length > MAX_PIECES) {
+            let sIdx = 0;
+            for (let i = 1; i < pieces.length; i++) if (pieces[i].approxRadius < pieces[sIdx].approxRadius) sIdx = i;
+            scene.remove(pieces[sIdx].mesh); if (pieces[sIdx].velArrow) scene.remove(pieces[sIdx].velArrow); pieces[sIdx].mesh.geometry.dispose(); pieces.splice(sIdx, 1);
+          }
+
+          state.cutCount++; hideHintOnce();
+          audio.playSlice(matSpec);
+          triggerTactileCutFeedback(matSpec, state.blade);
+          if (anyCrispy) audio.playCrispyCrack();
+          if (state.blade === 'hotknife') audio.playHotSizzle();
+          else if (state.blade === 'wire') audio.playWireSlice();
+          if (state.flowEnabled) audio.playOozeFlow(LIQUIDS[currentLiquidKey].viscosity);
+          updateHUDCounters();
+        }
+      }
+
+      // =========================================================================
+      // 11. SILKY 2D BLADE OVERLAY & INPUTS
+      // =========================================================================
+      const bladeCanvas = document.getElementById('blade-canvas');
+      const bctx = bladeCanvas.getContext('2d');
+      const trail = [];
+
+      function resizeCanvases() {
+        const w = window.innerWidth, h = window.innerHeight;
+        camera.aspect = w / h; camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        bladeCanvas.width = w * dpr; bladeCanvas.height = h * dpr;
+        bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvases);
+      resizeCanvases();
+
+      function renderBladeTrail(nowMs) {
+        bctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        const matSpec = materials[currentMatKey];
+        if (pointer.isSlicing) {
+          bctx.save();
+          bctx.beginPath();
+          if (state.blade === 'wire') {
+            bctx.moveTo(pointer.startX, pointer.startY); bctx.lineTo(pointer.currX, pointer.currY);
+            bctx.strokeStyle = '#64748b'; bctx.globalAlpha = 0.85; bctx.lineWidth = 1.3; bctx.stroke();
+          } else {
+            bctx.setLineDash([5, 6]);
+            bctx.moveTo(pointer.startX, pointer.startY); bctx.lineTo(pointer.currX, pointer.currY);
+            bctx.strokeStyle = state.blade === 'hotknife' ? '#ff5e1a' : matSpec.bladeColor;
+            bctx.globalAlpha = 0.55; bctx.lineWidth = 1.6; bctx.stroke();
+          }
+          bctx.restore();
+        }
+
+        const life = state.blade === 'hotknife' ? 300 : 220;
+        while (trail.length > 0 && nowMs - trail[0].t > life) trail.shift();
+        if (trail.length >= 2 && state.blade !== 'wire') {
+          bctx.save(); bctx.lineCap = 'round';
+          for (let i = 1; i < trail.length; i++) {
+            const p0 = trail[i - 1], p1 = trail[i], age = 1 - (nowMs - p1.t) / life;
+            if (age <= 0) continue;
+            bctx.beginPath(); bctx.moveTo(p0.x, p0.y); bctx.lineTo(p1.x, p1.y);
+            bctx.strokeStyle = state.blade === 'hotknife' ? '#ff5500' : matSpec.bladeColor;
+            bctx.globalAlpha = age * 0.45; bctx.lineWidth = age * (state.blade === 'hotknife' ? 14 : 9); bctx.stroke();
+            bctx.beginPath(); bctx.moveTo(p0.x, p0.y); bctx.lineTo(p1.x, p1.y);
+            bctx.strokeStyle = state.blade === 'hotknife' ? '#fff8cc' : '#ffffff';
+            bctx.globalAlpha = age * 0.92; bctx.lineWidth = age * 2.5; bctx.stroke();
+          }
+          bctx.restore();
+        }
+
+        if (pointer.isSlicing && tactile.onSurface) {
+          bctx.save();
+          bctx.beginPath();
+          bctx.arc(tactile.surfaceX, tactile.surfaceY, 10 + Math.sin(nowMs * 0.03) * 2, 0, Math.PI * 2);
+          bctx.strokeStyle = state.blade === 'hotknife' ? '#ffae2b' : '#ffffff';
+          bctx.globalAlpha = 0.72; bctx.lineWidth = 1.8; bctx.stroke();
+          bctx.restore();
+        }
+      }
+
+      const pointer = { isSlicing: false, isOrbiting: false, startX: 0, startY: 0, currX: 0, currY: 0, lastX: 0, lastY: 0 };
+      const domEl = renderer.domElement;
+      domEl.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      domEl.addEventListener('pointerdown', (e) => {
+        audio.ensureContext();
+        const wantOrbit = state.mode === 'orbit' || e.button === 2 || e.shiftKey;
+        const wantHand = !wantOrbit && state.mode === 'hand';
+        pointer.startX = pointer.currX = pointer.lastX = e.clientX;
+        pointer.startY = pointer.currY = pointer.lastY = e.clientY;
+
+        if (wantOrbit) { pointer.isOrbiting = true; pointer.isSlicing = false; }
+        else if (wantHand && !state.healing) {
+          handRaycaster.setFromCamera(screenToNDC(e.clientX, e.clientY), camera);
+          const hits = handRaycaster.intersectObjects(pieces.map((p) => p.mesh).concat(hiddenCores.filter((c) => c.released).map((c) => c.mesh)), false);
+          if (hits.length > 0) {
+            const hit = hits[0];
+            const hp = pieces.find((p) => p.mesh === hit.object) || null;
+            const hc = hp ? null : (hiddenCores.find((c) => c.mesh === hit.object) || null);
+            if (hp || hc) {
+              hand.active = true; hand.piece = hp; hand.core = hc;
+              const objPos = hp ? hp.mesh.position : hc.mesh.position;
+              const camDir = new THREE.Vector3(); camera.getWorldDirection(camDir);
+              handDragPlane.setFromNormalAndCoplanarPoint(camDir.negate(), hit.point);
+              handGrabOffset.copy(objPos).sub(hit.point);
+              handTargetPos.copy(objPos); handTargetPos.y += 0.28;
+              if (hp) { hp.anchoredUntilCut = false; hp.resting = false; audio.playSoftTap(0.5, materials[currentMatKey]); }
+              else audio.playGemClink(0.5);
+            }
+          } else pointer.isOrbiting = true;
+          pointer.isSlicing = false;
+        } else {
+          pointer.isSlicing = true; pointer.isOrbiting = false;
+          trail.length = 0; trail.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+          audio.startGlide();
+        }
+        domEl.setPointerCapture(e.pointerId);
+      });
+
+      domEl.addEventListener('pointermove', (e) => {
+        const dx = e.clientX - pointer.lastX, dy = e.clientY - pointer.lastY;
+        pointer.currX = e.clientX; pointer.currY = e.clientY;
+        if (hand.active) {
+          handRaycaster.setFromCamera(screenToNDC(e.clientX, e.clientY), camera);
+          const hitPt = new THREE.Vector3();
+          if (handRaycaster.ray.intersectPlane(handDragPlane, hitPt)) {
+            handTargetPos.copy(hitPt).add(handGrabOffset);
+            handTargetPos.y = Math.max(FLOOR_Y + 0.06, Math.min(3.2, handTargetPos.y));
+            const r = Math.hypot(handTargetPos.x, handTargetPos.z);
+            if (r > 4.0) { handTargetPos.x *= 4.0 / r; handTargetPos.z *= 4.0 / r; }
+          }
+        } else if (pointer.isOrbiting) {
+          orbit.targetTheta -= dx * 0.0068;
+          orbit.targetPhi = Math.max(0.28, Math.min(1.46, orbit.targetPhi - dy * 0.0055));
+        } else if (pointer.isSlicing) {
+          handRaycaster.setFromCamera(screenToNDC(e.clientX, e.clientY), camera);
+          const onSurf = handRaycaster.intersectObjects(pieces.map((p) => p.mesh), false).length > 0;
+          tactile.onSurface = onSurf; tactile.surfaceX = e.clientX; tactile.surfaceY = e.clientY;
+          trail.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+          audio.updateGlide(Math.hypot(dx, dy), onSurf, materials[currentMatKey]);
+        }
+        pointer.lastX = e.clientX; pointer.lastY = e.clientY;
+      });
+
+      function endPointer(e) {
+        if (hand.active) { hand.active = false; hand.piece = null; hand.core = null; }
+        if (pointer.isSlicing) {
+          tactile.onSurface = false; audio.stopGlide();
+          performSlice(pointer.startX, pointer.startY, pointer.currX, pointer.currY);
+        }
+        pointer.isSlicing = false; pointer.isOrbiting = false;
+        try { domEl.releasePointerCapture(e.pointerId); } catch (err) {}
+      }
+      domEl.addEventListener('pointerup', endPointer);
+      domEl.addEventListener('pointercancel', endPointer);
+      domEl.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        orbit.targetRadius = Math.max(3.5, Math.min(11.5, orbit.targetRadius + e.deltaY * 0.0045));
+      }, { passive: false });
+
+      // =========================================================================
+      // 12. ANIMATED TABBED UI BUILDER & STUDIO CONTROLS
+      // =========================================================================
+      const ATMOSPHERES = [
+        { bgHex: 0xf4efe6, bgCss: '#f4efe6', plinthHex: 0xeae3d7, darkUI: false, hemiSky: 0xfffcf6, hemiGround: 0xc9bfb2, hemiInt: 0.85, keyColor: 0xfff5e8, keyInt: 1.08, keyPos: [5.5, 9.5, 6.0], rimColor: 0xdbeafe, rimInt: 0.48, fogNear: 14, fogFar: 30, exposure: 1.08 },
+        { bgHex: 0xf5d9c3, bgCss: '#f5d9c3', plinthHex: 0xebd1be, darkUI: false, hemiSky: 0xffdfb8, hemiGround: 0xa6746e, hemiInt: 0.78, keyColor: 0xff9e4a, keyInt: 1.38, keyPos: [8.5, 4.2, 5.2], rimColor: 0xd89ef5, rimInt: 0.68, fogNear: 11, fogFar: 26, exposure: 1.14 },
+        { bgHex: 0x0b101d, bgCss: '#0b101d', plinthHex: 0x131a2c, darkUI: true, hemiSky: 0x3b82f6, hemiGround: 0x1e1038, hemiInt: 0.58, keyColor: 0x4ef2f2, keyInt: 1.25, keyPos: [5.0, 8.2, 5.5], rimColor: 0xe84aff, rimInt: 1.15, fogNear: 10, fogFar: 24, exposure: 1.18 },
+        { bgHex: 0xe2ece6, bgCss: '#e2ece6', plinthHex: 0xd3dfd8, darkUI: false, hemiSky: 0xf0faf5, hemiGround: 0x99afa3, hemiInt: 0.92, keyColor: 0xf4fff8, keyInt: 0.88, keyPos: [4.2, 10.0, 4.8], rimColor: 0xa7e3d0, rimInt: 0.55, fogNear: 8.5, fogFar: 21, exposure: 1.05 },
+        { bgHex: 0x111216, bgCss: '#111216', plinthHex: 0x1c1e24, darkUI: true, hemiSky: 0x454954, hemiGround: 0x121318, hemiInt: 0.45, keyColor: 0xfff0d4, keyInt: 1.62, keyPos: [3.6, 11.2, 4.2], rimColor: 0x9db4d4, rimInt: 0.58, fogNear: 12, fogFar: 26, exposure: 1.1 }
+      ];
+
+      const cutCountEl = document.getElementById('cut-count');
+      const pieceCountEl = document.getElementById('piece-count');
+      const btnMode = document.getElementById('btn-mode');
+      const labelMode = document.getElementById('label-mode');
+      const iconModeSlice = document.getElementById('icon-mode-slice');
+      const iconModeHand = document.getElementById('icon-mode-hand');
+      const iconModeOrbit = document.getElementById('icon-mode-orbit');
+      const btnAutoSlice = document.getElementById('btn-autoslice');
+      const btnHeal = document.getElementById('btn-heal');
+      const btnReset = document.getElementById('btn-reset');
+      const btnSound = document.getElementById('btn-sound');
+      const iconSoundOn = document.getElementById('icon-sound-on');
+      const iconSoundOff = document.getElementById('icon-sound-off');
+      const btnFlow = document.getElementById('btn-flow');
+      const btnCores = document.getElementById('btn-cores');
+      const btnSlowMo = document.getElementById('btn-slowmo');
+      const btnSpin = document.getElementById('btn-spin');
+      const btnAmbient = document.getElementById('btn-ambient');
+      const labelAmbient = document.getElementById('label-ambient');
+      const activeLiquidLabel = document.getElementById('active-liquid-label');
+      const dockBody = document.getElementById('dock-body');
+      const iconDockChevron = document.getElementById('icon-dock-chevron');
+
+      const labCard = document.getElementById('lab-card');
+      const labGravBadge = document.getElementById('lab-grav-badge');
+      const labRho = document.getElementById('lab-rho');
+      const labMu = document.getElementById('lab-mu');
+      const labMass = document.getElementById('lab-mass');
+      const labSplit = document.getElementById('lab-split');
+      const labEta = document.getElementById('lab-eta');
+      const labRe = document.getElementById('lab-re');
+      const labRegime = document.getElementById('lab-regime');
+
+      function fmtMass(kg) {
+        return kg >= 1.0 ? (kg.toFixed(2) + ' kg') : (Math.round(kg * 1000) + ' g');
+      }
+
+      function updateLastSplitTelemetry(m1, m2) {
+        if (labSplit) labSplit.textContent = fmtMass(m1) + ' / ' + fmtMass(m2);
+      }
+
+      function updateLabTelemetry() {
+        const m = materials[currentMatKey];
+        const l = LIQUIDS[currentLiquidKey];
+        if (labGravBadge) labGravBadge.textContent = 'g = ' + state.gravityVal.toFixed(2) + ' m/s²';
+        if (labRho) labRho.textContent = m.density + ' kg/m³';
+        if (labMu) labMu.textContent = m.muK.toFixed(2);
+        let totalM = 0;
+        for (let i = 0; i < pieces.length; i++) totalM += (pieces[i].massKg || 0);
+        if (labMass) labMass.textContent = fmtMass(totalM);
+        if (labEta) {
+          const mPas = l.eta * 1000;
+          labEta.textContent = mPas >= 1000 ? (mPas.toFixed(0) + ' mPa·s') : (mPas.toFixed(1) + ' mPa·s');
+        }
+        // Compute real Reynolds number Re = (rho * v * D) / eta (typical pipe opening D = 0.04 m)
+        const vReal = Math.max(0.05, l.jetSpeed * 0.45 * Math.sqrt(Math.max(0.1, state.gravityVal) / 9.81));
+        const Re = (l.rho * vReal * 0.04) / l.eta;
+        if (labRe) labRe.textContent = Re >= 1000 ? Math.round(Re).toLocaleString('tr-TR') : (Re >= 10 ? Re.toFixed(1) : Re.toFixed(2));
+        if (labRegime) {
+          labRegime.textContent = Re > 2300 ? 'Türbülanslı' : (Re > 400 ? 'Geçişli' : (l.coiling > 0.6 ? 'Laminer · Sarmal' : 'Laminer'));
+        }
+      }
+
+      function updateHUDCounters() {
+        cutCountEl.textContent = String(state.cutCount);
+        pieceCountEl.textContent = String(pieces.length);
+        updateLabTelemetry();
+      }
+
+      function hideHintOnce() {
+        if (state.hasSlicedOnce) return;
+        state.hasSlicedOnce = true;
+        const hint = document.getElementById('hint-pill');
+        if (hint) { hint.style.opacity = '0'; hint.style.transform = 'translate(-50%,-8px)'; }
+      }
+
+      function setToggleStyle(btn, active) {
+        btn.classList.toggle('bg-[#2c2825]', active);
+        btn.classList.toggle('text-[#faf6f0]', active);
+        btn.classList.toggle('hover:bg-black/5', !active);
+      }
+
+      // Build 10 Material Cards
+      const matGrid = document.getElementById('material-grid');
+      MATERIAL_KEYS.forEach((key) => {
+        const m = materials[key];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.material = key;
+        btn.className = 'chip-card rounded-xl px-2 py-1.5 flex items-center gap-1.5 text-left' + (key === currentMatKey ? ' active' : '');
+        btn.innerHTML = '<span class="w-5 h-5 rounded-full shrink-0 border border-black/15" style="background:' + m.swatch + '"></span>' +
+          '<div class="min-w-0 leading-tight"><div class="text-[11px] font-medium truncate">' + m.name + '</div><div class="text-[9px] opacity-55 truncate hidden sm:block">' + m.trait + '</div></div>';
+        btn.addEventListener('click', () => selectMaterial(key));
+        matGrid.appendChild(btn);
+      });
+
+      // Build 10 Liquid Cards
+      const liqGrid = document.getElementById('liquid-grid');
+      Object.keys(LIQUIDS).forEach((key) => {
+        const l = LIQUIDS[key];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.liquid = key;
+        btn.className = 'chip-card rounded-xl px-2 py-1.5 flex items-center gap-1.5 text-left' + (key === currentLiquidKey ? ' active' : '');
+        btn.innerHTML = '<span class="w-5 h-5 rounded-full shrink-0 border border-black/15" style="background:' + l.swatch + '"></span>' +
+          '<div class="min-w-0 leading-tight"><div class="text-[11px] font-medium truncate">' + l.name + '</div><div class="text-[9px] opacity-55 truncate hidden sm:block">' + l.tag + '</div></div>';
+        btn.addEventListener('click', () => selectLiquid(key));
+        liqGrid.appendChild(btn);
+      });
+
+      // Build 6 Product Cards
+      const prodGrid = document.getElementById('product-grid');
+      PRODUCTS.forEach((pr) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.form = pr.key;
+        btn.className = 'chip-card rounded-xl px-2 py-2 flex flex-col items-center justify-center text-center' + (pr.key === currentFormKey ? ' active' : '');
+        btn.innerHTML = '<div class="text-[11px] font-semibold leading-tight">' + pr.name + '</div><div class="text-[9px] opacity-55 mt-0.5">' + pr.sub + '</div>';
+        btn.addEventListener('click', () => selectProduct(pr.key));
+        prodGrid.appendChild(btn);
+      });
+
+      function selectMaterial(key) {
+        if (!materials[key]) return;
+        currentMatKey = key;
+        const m = materials[key];
+        for (let i = 0; i < pieces.length; i++) {
+          pieces[i].isLayered = false;
+          pieces[i].mesh.material = [m.ext, m.int];
+          if (m.wobble > 0) pieces[i].wobble = m.wobble;
+        }
+        for (let i = 0; i < pieces.length; i++) {
+          pieces[i].massKg = Math.max(0.02, (pieces[i].volumeM3 || 0.001) * m.density);
+        }
+        matGrid.querySelectorAll('.chip-card').forEach((b) => b.classList.toggle('active', b.dataset.material === key));
+        updateLabTelemetry();
+        audio.playSoftTap(0.55, m);
+      }
+
+      function selectLiquid(key) {
+        if (!LIQUIDS[key]) return;
+        currentLiquidKey = key;
+        const l = LIQUIDS[key];
+        activeLiquidLabel.textContent = l.name + ' · ' + l.tag;
+        liqGrid.querySelectorAll('.chip-card').forEach((b) => b.classList.toggle('active', b.dataset.liquid === key));
+        updateLabTelemetry();
+        audio.playDropBloop();
+      }
+
+      function selectProduct(key) {
+        currentFormKey = key;
+        prodGrid.querySelectorAll('.chip-card').forEach((b) => b.classList.toggle('active', b.dataset.form === key));
+        spawnSculpture(key);
+        audio.playFreshChime();
+      }
+
+      function applyAtmosphere(idx) {
+        const a = ATMOSPHERES[idx] || ATMOSPHERES[0];
+        scene.background.setHex(a.bgHex);
+        scene.fog.color.setHex(a.bgHex); scene.fog.near = a.fogNear; scene.fog.far = a.fogFar;
+        document.body.style.background = a.bgCss;
+        renderer.toneMappingExposure = a.exposure;
+        hemiLight.color.setHex(a.hemiSky); hemiLight.groundColor.setHex(a.hemiGround); hemiLight.intensity = a.hemiInt;
+        keyLight.color.setHex(a.keyColor); keyLight.intensity = a.keyInt; keyLight.position.set(a.keyPos[0], a.keyPos[1], a.keyPos[2]);
+        rimLight.color.setHex(a.rimColor); rimLight.intensity = a.rimInt;
+        plinthMat.color.setHex(a.plinthHex);
+        ringMat.color.setHex(a.darkUI ? 0xffffff : 0x000000);
+        ringMat.opacity = a.darkUI ? 0.09 : 0.06;
+
+        document.querySelectorAll('#brand-card, #top-controls, #bottom-dock, #hint-inner, #lab-card').forEach((el) => {
+          el.classList.toggle('glass-panel-dark', a.darkUI);
+          el.classList.toggle('glass-panel', !a.darkUI);
+        });
+        document.body.classList.toggle('dark-theme', a.darkUI);
+        document.body.style.color = a.darkUI ? '#f3efe9' : '#2c2825';
+        document.querySelectorAll('.atmo-btn').forEach((b) => setToggleStyle(b, Number(b.dataset.atmo) === idx));
+      }
+
+      // Animated Tab Switching
+      const TAB_ORDER = ['material', 'liquid', 'product', 'studio'];
+      const tabIndicator = document.getElementById('tab-indicator');
+      let dockCollapsed = false;
+
+      function switchTab(tabKey) {
+        const idx = TAB_ORDER.indexOf(tabKey);
+        if (idx === -1) return;
+        tabIndicator.style.transform = 'translateX(' + (idx * 100) + '%)';
+        document.querySelectorAll('.tab-trigger').forEach((t) => t.classList.toggle('active', t.dataset.tab === tabKey));
+        document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === 'pane-' + tabKey));
+        if (dockCollapsed) toggleDock(false);
+      }
+
+      function toggleDock(forceCollapse) {
+        dockCollapsed = typeof forceCollapse === 'boolean' ? forceCollapse : !dockCollapsed;
+        dockBody.classList.toggle('collapsed', dockCollapsed);
+        iconDockChevron.style.transform = dockCollapsed ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+
+      document.querySelectorAll('.tab-trigger').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('btn-toggle-dock').addEventListener('click', () => toggleDock());
+
+      // Mode, Blade, Studio Controls
+      const MODES = ['slice', 'hand', 'orbit'];
+      function setMode(m) {
+        state.mode = m;
+        document.body.classList.toggle('cursor-slice', m === 'slice');
+        document.body.classList.toggle('cursor-orbit', m !== 'slice');
+        labelMode.textContent = m === 'slice' ? 'Kes' : (m === 'hand' ? 'El' : 'Orbit');
+        iconModeSlice.classList.toggle('hidden', m !== 'slice');
+        iconModeHand.classList.toggle('hidden', m !== 'hand');
+        iconModeOrbit.classList.toggle('hidden', m !== 'orbit');
+      }
+      btnMode.addEventListener('click', () => setMode(MODES[(MODES.indexOf(state.mode) + 1) % MODES.length]));
+      btnAutoSlice.addEventListener('click', () => { audio.ensureContext(); startAutoSlice(); });
+      btnHeal.addEventListener('click', () => startHealReverse());
+      btnReset.addEventListener('click', () => { spawnSculpture(currentFormKey); audio.playFreshChime(); });
+
+      btnFlow.addEventListener('click', () => {
+        state.flowEnabled = !state.flowEnabled;
+        btnFlow.textContent = state.flowEnabled ? 'Akış: Açık' : 'Akış: Kapalı';
+        setToggleStyle(btnFlow, state.flowEnabled);
+        if (!state.flowEnabled) flowEmitters.length = 0;
+      });
+
+      btnCores.addEventListener('click', () => {
+        state.coresEnabled = !state.coresEnabled;
+        btnCores.textContent = state.coresEnabled ? 'Sürpriz İnci: Açık' : 'Sürpriz İnci: Kapalı';
+        setToggleStyle(btnCores, state.coresEnabled);
+        if (state.coresEnabled && hiddenCores.length === 0) spawnHiddenCoresForForm(currentFormKey);
+      });
+
+      btnSlowMo.addEventListener('click', () => { state.slowMo = !state.slowMo; setToggleStyle(btnSlowMo, state.slowMo); });
+      btnSpin.addEventListener('click', () => { state.autoSpin = !state.autoSpin; setToggleStyle(btnSpin, state.autoSpin); });
+
+      document.querySelectorAll('.blade-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const bk = btn.dataset.blade;
+          state.blade = bk;
+          document.querySelectorAll('.blade-btn').forEach((b) => {
+            b.classList.remove('bg-[#2c2825]', 'bg-[#d9480f]', 'text-[#faf6f0]', 'text-white', 'hover:bg-black/5');
+            if (b.dataset.blade === bk) b.classList.add(bk === 'hotknife' ? 'bg-[#d9480f]' : 'bg-[#2c2825]', bk === 'hotknife' ? 'text-white' : 'text-[#faf6f0]');
+            else b.classList.add('hover:bg-black/5');
+          });
+          if (bk === 'hotknife') audio.playHotSizzle(); else if (bk === 'wire') audio.playWireSlice(); else audio.playSoftTap(0.5);
+        });
+      });
+
+      document.querySelectorAll('.atmo-btn').forEach((btn) => {
+        btn.addEventListener('click', () => { applyAtmosphere(Number(btn.dataset.atmo)); audio.playSoftTap(0.45); });
+      });
+
+      document.querySelectorAll('.grav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const gk = btn.dataset.grav;
+          if (!GRAVITY_PRESETS[gk]) return;
+          state.gravityKey = gk;
+          state.gravityVal = GRAVITY_PRESETS[gk].g;
+          document.querySelectorAll('.grav-btn').forEach((b) => setToggleStyle(b, b.dataset.grav === gk));
+          // Wake resting pieces if switching to 0-G or lighter/heavier gravity
+          for (let i = 0; i < pieces.length; i++) {
+            if (!pieces[i].anchoredUntilCut) pieces[i].resting = false;
+            if (gk === 'zero' && !pieces[i].anchoredUntilCut) pieces[i].velocity.y += 0.35;
+          }
+          updateLabTelemetry();
+          audio.playSoftTap(0.45);
+        });
+      });
+
+      const btnVectors = document.getElementById('btn-vectors');
+      btnVectors.addEventListener('click', () => {
+        state.showVectors = !state.showVectors;
+        setToggleStyle(btnVectors, state.showVectors);
+      });
+
+      const btnLabToggle = document.getElementById('btn-lab-toggle');
+      let labVisible = true;
+      btnLabToggle.addEventListener('click', () => {
+        labVisible = !labVisible;
+        if (labCard) {
+          labCard.classList.toggle('hidden', !labVisible);
+          labCard.classList.toggle('sm:block', labVisible);
+        }
+        setToggleStyle(btnLabToggle, labVisible);
+      });
+
+      const AMBIENT_MODES = [{ k: 'off', l: 'Sessiz' }, { k: 'rain', l: 'Yağmur' }, { k: 'fire', l: 'Şömine' }, { k: 'chimes', l: 'Rüzgar Çanı' }, { k: 'drone', l: 'Zen Pedi' }];
+      let ambIdx = 0;
+      function cycleAmbient() {
+        ambIdx = (ambIdx + 1) % AMBIENT_MODES.length;
+        const item = AMBIENT_MODES[ambIdx];
+        labelAmbient.textContent = item.l;
+        setToggleStyle(btnAmbient, item.k !== 'off');
+        if (item.k !== 'off' && !audio.enabled) { audio.enabled = true; iconSoundOn.classList.remove('hidden'); iconSoundOff.classList.add('hidden'); }
+        audio.setAmbient(item.k);
+      }
+      btnAmbient.addEventListener('click', cycleAmbient);
+
+      btnSound.addEventListener('click', () => {
+        audio.enabled = !audio.enabled;
+        iconSoundOn.classList.toggle('hidden', !audio.enabled);
+        iconSoundOff.classList.toggle('hidden', audio.enabled);
+        if (!audio.enabled) { audio.stopGlide(); audio.stopAmbient(); }
+        else if (audio.ambientMode !== 'off') audio.setAmbient(audio.ambientMode);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') { e.preventDefault(); setMode(MODES[(MODES.indexOf(state.mode) + 1) % MODES.length]); }
+        else if (e.key === 'h' || e.key === 'H') setMode(state.mode === 'hand' ? 'slice' : 'hand');
+        else if (e.key === 'a' || e.key === 'A') { audio.ensureContext(); startAutoSlice(); }
+        else if (e.key === 'z' || e.key === 'Z') startHealReverse();
+        else if (e.key === 'r' || e.key === 'R') { spawnSculpture(currentFormKey); audio.playFreshChime(); }
+        else if (e.key === 's' || e.key === 'S') { state.slowMo = !state.slowMo; setToggleStyle(btnSlowMo, state.slowMo); }
+        else if (e.key === 'v' || e.key === 'V') btnVectors.click();
+        else if (e.key === 'n' || e.key === 'N') cycleAmbient();
+        else if (e.key === 'm' || e.key === 'M') btnSound.click();
+      });
+
+      // =========================================================================
+      // 13. MAIN LOOP (THROTTLED EBRU GPU UPLOAD, LOCKED 60FPS)
+      // =========================================================================
+      let lastTime = performance.now();
+      let animId = null;
+
+      function animate(now) {
+        animId = requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        frameCounter++;
+
+        updateCamera(dt);
+        stepPhysics(dt);
+
+        if (ebruDirty && (frameCounter & 1) === 0) {
+          ebruTex.needsUpdate = true;
+          ebruDirty = false;
+        }
+
+        renderer.render(scene, camera);
+        renderBladeTrail(now);
+      }
+
+      window.addEventListener('load', () => {
+        if (animId !== null) cancelAnimationFrame(animId);
+        applyAtmosphere(0);
+        spawnSculpture('pipe');
+        for (let i = 0; i < pieces.length; i++) { pieces[i].spawnScale = 1; pieces[i].mesh.scale.set(1, 1, 1); }
+        updateCamera(1);
+        renderer.render(scene, camera);
+        lastTime = performance.now();
+        animate(lastTime);
+      });
+    })();
+  </script>
+</body>
+</html>

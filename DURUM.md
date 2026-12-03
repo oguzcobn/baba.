@@ -12,4 +12,5 @@
 - 2026-12-02: ZEN.'e Kedi (ai.studio editör linki) eklendi.
 - 2026-12-03: Solace Orb yeni sürümle güncellendi.
 - 2026-12-03: SW güncelleme yenilemesi sayfa geçişini iptal ediyordu (beforeunload/pagehide ile düzeltildi); SW yeni sürümde dosyaları eski önbellekten kopyalıyor, tekrar indirmiyor.
+- 2026-12-03: ZEN.'e KIRI (games/kiri; Tailwind derlenip gömüldü, Three yerel) eklendi; kartlarda closeBottom seçeneği.
 - Sıradaki: ZEN.'e gerçek uygulamalar (ör. akvaryum, geko bahçesi) bağlanabilir.

@@ -164,6 +164,20 @@ const Scenes = {
     c.lineWidth = 5 * s; [[28, 0], [20, .5], [-26, .25], [-34, .75]].forEach(([lx, o]) => { const a = Math.sin(ph + o * TAU) * .45; c.beginPath(); c.moveTo(lx * s, 6 * s); c.lineTo((lx + Math.sin(a) * 26) * s, (6 + Math.cos(a) * 26) * s); c.stroke(); });
     c.restore();
   },
+  // KIRI önizleme: kaide üstünde dilimlenen pastel blok
+  kiri(c, w, h, t) {
+    c.fillStyle = '#f4efe6'; c.fillRect(0, 0, w, h);
+    const m = Math.min(w, h), cx = w / 2, fy = h * .66;
+    c.fillStyle = '#e4dccf'; c.beginPath(); c.ellipse(cx, fy + m * .05, m * .42, m * .09, 0, 0, TAU); c.fill();
+    const n = 6, bw = m * .09, ph = (t * .0004) % 1;
+    for (let i = 0; i < n; i++) {
+      const off = (i - (n - 1) / 2), sep = Math.max(0, Math.sin(ph * Math.PI)) * m * .025 * off;
+      const x = cx + off * bw + sep - bw / 2, y = fy - m * .2;
+      const g = c.createLinearGradient(x, y, x + bw, y + m * .2); g.addColorStop(0, '#f3e5f5'); g.addColorStop(.5, '#fae0d8'); g.addColorStop(1, '#cdebe0');
+      c.fillStyle = g; c.fillRect(x, y, bw - 2, m * .2);
+      c.fillStyle = 'rgba(240,166,20,.55)'; c.fillRect(x + bw - 4, y + m * .02, 2, m * .2);
+    }
+  },
   // Neon uzay (GMN-09 önizlemesi / hero): yıldızlar ve neon halkalı gezegen (GMN-09 önizlemesi)
   space(c, w, h, t, s) {
     if (!s.st) s.st = Array.from({ length: 200 }, () => [Math.random(), Math.random(), Math.random()]);
@@ -181,6 +195,7 @@ const Scenes = {
 const ZEN = [
   { title: 'GMN-09 Neon Uzay', sub: '3D · Oyun', url: '../games/gemini-neon/index.html', draw: Scenes.space },
   { title: 'Solace Orb', sub: '3D · Rahatlama', url: '../games/solace-orb/index.html', draw: Scenes.orb },
+  { title: 'KIRI', sub: '3D · Kesim Stüdyosu', url: '../games/kiri/index.html', draw: Scenes.kiri, closeBottom: 190 },
   { title: 'After Hours', sub: '2.5D · Web', url: 'https://afterhours25d.ai.studio', ext: true, draw: Scenes.night },
   { title: 'Pixel Haven', sub: 'Piksel · Web', url: 'https://pixelhaven1.ai.studio', ext: true, draw: Scenes.pixel },
   { title: 'Kedi', sub: 'Biyomekanik · Web', url: 'https://ai.studio/apps/97b7d03f-04c5-4add-a4f2-18cb4c5159bb', ext: true, draw: Scenes.cat },
@@ -233,7 +248,7 @@ function openStage(z) {
   if (z.url) { stageEl.src = z.url; stageEl.allow = 'fullscreen; autoplay'; stageEl.onload = () => stageEl.focus(); } stage.prepend(stageEl);
   if (!z.url) { stageLoop = mount(stageEl, z.draw, .75); stageLoop.visible = true; }
   document.getElementById('breathe').style.display = z.breathe ? '' : 'none';
-  stage.classList.toggle('app', !!z.url); const xl = document.getElementById('extLink'); xl.style.display = z.ext ? '' : 'none'; if (z.ext) xl.href = z.url; stage.classList.add('on'); document.body.style.overflow = 'hidden'; hero.visible = false; poke();
+  stage.classList.toggle('app', !!z.url); stage.querySelector('.bar').style.bottom = z.closeBottom ? `calc(${z.closeBottom}px + env(safe-area-inset-bottom))` : ''; const xl = document.getElementById('extLink'); xl.style.display = z.ext ? '' : 'none'; if (z.ext) xl.href = z.url; stage.classList.add('on'); document.body.style.overflow = 'hidden'; hero.visible = false; poke();
 }
 function closeStage() {
   stage.classList.remove('on'); document.body.style.overflow = '';
