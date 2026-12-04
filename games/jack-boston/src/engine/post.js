@@ -165,12 +165,15 @@ export class Post {
   }
 
   dispose() {
-    this.rt.dispose();
-    this.bloomX?.dispose();
-    this.bloomY?.dispose();
-    this.blur?.dispose();
-    this.mat.dispose();
-    this.quad.geometry.dispose();
+    try {
+      this.rt.dispose();
+      this.rt.depthTexture?.dispose();
+      this.bloomX?.dispose();
+      this.bloomY?.dispose();
+      this.blur?.dispose();
+      this.mat.dispose();
+      this.quad.geometry.dispose();
+    } catch { }
   }
 
   resize() {
