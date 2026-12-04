@@ -1475,13 +1475,25 @@
   let riderGroup = null;
   let brakeLightMat = null;
 
+  const paintDust = { value: 0 };
   function buildVehicleMesh(spec, paintHex) {
+    paintDust.value = clamp(Number(saveState.dustByVehicle[spec.id]) || 0, 0, 1);
     while (vehicleRoot.children.length) vehicleRoot.remove(vehicleRoot.children[0]);
     wheelMeshes = [];
     armMeshes = [];
     riderGroup = null;
 
     const bodyMat = new THREE.MeshStandardMaterial({ color: paintHex || spec.color, roughness: 0.34, metalness: 0.22 });
+    bodyMat.onBeforeCompile = shader => {
+      shader.uniforms.dustAmount = paintDust;
+      shader.vertexShader = 'attribute float dustMask; varying float vDustMask;\n' +
+        shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vDustMask = dustMask;');
+      shader.fragmentShader = 'uniform float dustAmount; varying float vDustMask;\n' +
+        shader.fragmentShader
+          .replace('#include <color_fragment>', '#include <color_fragment>\n float coat = dustAmount * vDustMask; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.49, 0.32, 0.16), coat);')
+          .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.9, coat);')
+          .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor *= 1.0 - coat;');
+    };
     const darkMat = new THREE.MeshStandardMaterial({ color: 0x1a1f28, roughness: 0.62, metalness: 0.45 });
     const metalMat = new THREE.MeshStandardMaterial({ color: 0xd8e0ea, roughness: 0.32, metalness: 0.45 });
     const springMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.32, metalness: 0.6 });
@@ -1646,6 +1658,20 @@
     }
 
     // Headlights & Brake Lights
+    // Bake the height mask in chassis space so it stays attached while the car banks.
+    chassis.traverse(part => {
+      if (part.material !== bodyMat) return;
+      part.updateMatrix();
+      const positions = part.geometry.attributes.position;
+      const mask = new Float32Array(positions.count);
+      const point = new THREE.Vector3();
+      for (let i = 0; i < positions.count; i++) {
+        point.fromBufferAttribute(positions, i).applyMatrix4(part.matrix);
+        mask[i] = 1 - THREE.MathUtils.smoothstep(point.y, spec.wheelR, spec.wheelR * 4);
+      }
+      part.geometry.setAttribute('dustMask', new THREE.BufferAttribute(mask, 1));
+    });
+
     const hlW = spec.wheels === 2 ? 0.0 : W * 0.34;
     const hlZ = L * 0.48;
     if (spec.wheels === 2) {
@@ -2103,6 +2129,7 @@
   const saveState = {
     credits: 2500,
     unlocked: ['trophy', 'sport_atv', 'mx_bike', 'utv', 'pickup'],
+    dustByVehicle: {},
     vehicleId: 'trophy',
     upgrades: { eng: 1, susp: 1, tire: 1 },
     paint: '#b23a26'
@@ -2115,6 +2142,8 @@
       if (saveState.paint === '#e11d48') saveState.paint = '#b23a26';   // referans: tuğla kırmızısı
     }
   } catch (e) {}
+  if (!saveState.dustByVehicle || typeof saveState.dustByVehicle !== 'object') saveState.dustByVehicle = {};
+  window.addEventListener('pagehide', persistSave);
   function persistSave() {
     try { localStorage.setItem('dune_sim_save_v1', JSON.stringify(saveState)); } catch (e) {}
   }
@@ -2494,6 +2523,8 @@
           // Layer 3: FPS-independent fine dust plume emission (suppressed on wet sand)
           if (soil.moisture < 0.48) {
             const dustPerSec = clamp((wheelMotion * 2.4 + Math.abs(slip) * 16.0) * (1 - soil.moisture * 1.8), 0, 30);
+            paintDust.value = Math.min(1, paintDust.value + dustPerSec * dt / (1200 * spec.wheels));
+            saveState.dustByVehicle[spec.id] = paintDust.value;
             ws.dustAcc += dustPerSec * dt;
             while (ws.dustAcc >= 1.0) {
               ws.dustAcc -= 1.0;

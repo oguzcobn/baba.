@@ -1445,6 +1445,22 @@
 
   // --- COUPLED OCEAN FRAGMENT SHADER (Supports Both Above-Water & Underwater Snell's Window!) ---
   const OCEAN_FS = COMMON_ATMO_GLSL + `
+  // Fade unresolved cloud detail toward its mean, preserving reflection brightness.
+  float reflectedClouds(vec2 p, float distanceToEye) {
+    mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+    float value = 0.0, weight = 0.5;
+    float detailRange = 2000.0;
+    for (int octave = 0; octave < 4; octave++) {
+      float detail = octave < 2 ? 1.0 : 1.0 - smoothstep(detailRange, detailRange * 2.0, distanceToEye);
+      float sampleValue = 0.5;
+      if (detail > 0.0) sampleValue = mix(0.5, noise2D(p), detail);
+      value += weight * sampleValue;
+      p = rot * p * 2.03 + vec2(13.7, 7.3);
+      weight *= 0.5;
+      detailRange *= 0.5;
+    }
+    return value;
+  }
   in vec3 vWorldPos;
   in vec3 vNormal;
   in float vFoam;
@@ -1549,7 +1565,7 @@
     vec3 reflSky = fastSkyColor(R, uSunDir, uMieScale);
     if (uCloudCover > 0.02 && R.y > 0.01) {
       vec2 cuv = R.xz * (2600.0 / (R.y + 0.08)) * 0.00022 + vec2(uTime * 0.0045, uTime * 0.002);
-      float cdens = smoothstep(1.0 - uCloudCover * 0.85, 1.05 - uCloudCover * 0.25, fbmClouds(cuv)) * smoothstep(0.01, 0.16, R.y);
+      float cdens = smoothstep(1.0 - uCloudCover * 0.85, 1.05 - uCloudCover * 0.25, reflectedClouds(cuv, vDist)) * smoothstep(0.01, 0.16, R.y);
       vec3 cTint = mix(vec3(0.28, 0.36, 0.54), mix(vec3(1.0, 0.52, 0.28), vec3(1.0, 0.96, 0.90), smoothstep(0.0, 0.35, uSunDir.y)), dayFactor);
       reflSky = mix(reflSky, cTint * mix(0.25, 1.4, dayFactor), clamp(cdens * 0.75, 0.0, 0.85));
     }
