@@ -78,6 +78,7 @@
   /* modallar */
   .modal { inset:0; display:none; align-items:center; justify-content:center; flex-direction:column; background:rgba(8,9,14,.82); pointer-events:auto; text-align:center; }
   .modal.show { display:flex; }
+  body:has(#pausebox.show) #ui { z-index:11; }
   #pausebox { z-index:11; overflow-y:auto; }
   #pausebox .qrow > label { display:inline-flex; align-items:center; gap:5px; padding:5px; }
   .modal h2 { font:400 44px Georgia; letter-spacing:4px; margin:0 0 16px; color:var(--gold); }
