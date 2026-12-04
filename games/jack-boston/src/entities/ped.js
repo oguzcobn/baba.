@@ -1,7 +1,7 @@
 // İnsan karakter: prosedürel dokulu low-poly gövde, yürüme/koşma/vuruş/düşme animasyonları
 import * as THREE from 'three';
-import * as T from '../engine/textures.js?v=59';
-import { buildWeapon } from './weapons3d.js?v=59';
+import * as T from '../engine/textures.js?v=60';
+import { buildWeapon } from './weapons3d.js?v=58';
 
 const SKINS = ['#f1c9a5', '#e0ac85', '#c68e64', '#8d5a3b', '#f6d7bf', '#b97c55'];
 const HAIRS = ['#2b1d14', '#4a3020', '#7a5a35', '#c9a36a', '#1a1a1a', '#8a3b1f', '#5a5a5a'];
@@ -87,7 +87,7 @@ export class Ped {
     this.hand = new THREE.Group(); this.hand.position.set(0, -0.32, 0.04); this.elbows[0].add(this.hand);
     this.setWeaponMesh(this.weapon);
     // yumuşak gölge
-    const sh = new THREE.Mesh(G('pshadow', () => { const p = new THREE.PlaneGeometry(1.1, 1.1); p.rotateX(-Math.PI / 2); return p; }), Ped.shadowMat || (Ped.shadowMat = new THREE.MeshBasicMaterial({ map: T.softDotTex(), color: 0, transparent: true, opacity: 0.4, depthWrite: false })));
+    const sh = new THREE.Mesh(G('pshadow', () => { const p = new THREE.PlaneGeometry(1.1, 1.1); p.rotateX(-Math.PI / 2); return p; }), Ped.shadowMat || (Ped.shadowMat = new THREE.MeshBasicMaterial({ map: T.softDotTex(), color: 0, transparent: true, opacity: 0.35, depthWrite: false })));
     sh.position.y = 0.05; sh.renderOrder = 1; g.add(sh); this.shadow = sh;
     // seçim halkası (görev karakterleri)
     this.sync();

@@ -1,6 +1,6 @@
 // Görev yürütücü: async görev adımları, bekleme koşulları, başarısızlık & kontrol noktasından tekrar
-import { Ped } from '../entities/ped.js?v=59';
-import { axes } from '../physics/collide.js?v=59';
+import { Ped } from '../entities/ped.js?v=60';
+import { axes } from '../physics/collide.js?v=58';
 
 export class Fail extends Error {}
 export class Cancel extends Error {}

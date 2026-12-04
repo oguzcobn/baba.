@@ -1,26 +1,26 @@
 // Giriş noktası: menü, kayıt, mod seçimi
-import { chapter6, chapter7, chapter8, chapter9, chapter10 } from './missions/trabzon_story.js?v=59';
-import { Game } from './game.js?v=59';
-import { t, LANG, LANGS, setLang } from './i18n.js?v=59';
-import { installMemory } from './systems/memories.js?v=59';
-import { Activities } from './systems/activities.js?v=59';
+import { chapter6, chapter7, chapter8, chapter9, chapter10 } from './missions/trabzon_story.js?v=58';
+import { Game } from './game.js?v=60';
+import { t, LANG, LANGS, setLang } from './i18n.js?v=58';
+import { installMemory } from './systems/memories.js?v=58';
+import { Activities } from './systems/activities.js?v=58';
 import { UI } from './ui/ui.js?v=59';
-import { MissionRunner } from './missions/runner.js?v=59';
-import { chapter1 } from './missions/chapter1.js?v=59';
-import { chapter2 } from './missions/chapter2.js?v=59';
-import { chapter3 } from './missions/chapter3.js?v=59';
-import { chapter4 } from './missions/chapter4.js?v=59';
-import { chapter5 } from './missions/chapter5.js?v=59';
-import { HomeSystem } from './systems/home.js?v=59';
-import { Jobs } from './systems/jobs.js?v=59';
-import { TouchControls } from './ui/touch.js?v=59';
-import { SideQuests } from './systems/sidequests.js?v=59';
-import { TrabzonSys } from './systems/trabzon.js?v=59';
-import { Phone } from './systems/phone.js?v=59';
-import { Events } from './systems/events.js?v=59';
-import { Trade } from './systems/trade.js?v=59';
-import { Progress } from './systems/progress.js?v=59';
-import { KINDS } from './entities/vehicle.js?v=59';
+import { MissionRunner } from './missions/runner.js?v=58';
+import { chapter1 } from './missions/chapter1.js?v=58';
+import { chapter2 } from './missions/chapter2.js?v=58';
+import { chapter3 } from './missions/chapter3.js?v=58';
+import { chapter4 } from './missions/chapter4.js?v=58';
+import { chapter5 } from './missions/chapter5.js?v=58';
+import { HomeSystem } from './systems/home.js?v=58';
+import { Jobs } from './systems/jobs.js?v=58';
+import { TouchControls } from './ui/touch.js?v=58';
+import { SideQuests } from './systems/sidequests.js?v=58';
+import { TrabzonSys } from './systems/trabzon.js?v=60';
+import { Phone } from './systems/phone.js?v=58';
+import { Events } from './systems/events.js?v=58';
+import { Trade } from './systems/trade.js?v=58';
+import { Progress } from './systems/progress.js?v=58';
+import { KINDS } from './entities/vehicle.js?v=60';
 const CHAPTERS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4, 5: chapter5, 6: chapter6, 7: chapter7, 8: chapter8, 9: chapter9, 10: chapter10 };
 
 const $ = (s) => document.querySelector(s);
@@ -154,13 +154,15 @@ function continueGame() {
 }
 $('#btnFree').onclick = startFree;
 $('#btnContinue').onclick = continueGame;
-$('#btnCtl').onclick = () => { const m = $('#pausebox'); m.classList.add('show'); const draw = () => { const opts = [['auto', t('qAuto')], ['high', t('qHigh')], ['medium', t('qMed')], ['low', t('qLow')], ['verylow', t('qVLow')]];
+$('#btnCtl').onclick = () => { const m = $('#pausebox'); m.classList.add('show'); const draw = () => { const opts = [['auto', t('qAuto')], ['ultra', 'Ultra'], ['high', t('qHigh')], ['medium', t('qMed')], ['low', t('qLow')], ['verylow', t('qVLow')]];
   m.innerHTML = `<h2>${t('settings')}</h2><div class="qrow"><div class="qlab">${t('gfx')}</div>${opts.map(([k, n]) => `<button class="q ${game.qualityPref === k ? 'on' : ''}" data-q="${k}">${n}</button>`).join('')}<div class="qgpu">${t('gpu')}: ${(game.gpuName || '?').replace(/</g, '')}</div></div>
+  ${ui.visualEffectsHTML()}
   <div class="qrow"><div class="qlab">${t('sound')}</div><button class="q ${game.audio.musicOn ? 'on' : ''}" id="sMusic">${t('music')}: ${game.audio.musicOn ? t('on') : t('off')}</button><button class="q" id="sVolD">${t('volDown')}</button><button class="q" id="sVolU">${t('volUp')}</button><div class="qgpu">${t('volume')}: ${Math.round((game.audio.userVol ?? 1) * 100)}%</div></div>
   <div class="qrow"><div class="qlab">ERİŞİLEBİLİRLİK</div><button class="q" data-a11y="shake">Sarsıntı: ${({ 1: 'Normal', 0.4: 'Az', 0: 'Kapalı' })[game.a11y.shake ?? 1]}</button><button class="q ${game.a11y.lowFlash ? 'on' : ''}" data-a11y="lowFlash">Az yanıp sönme: ${game.a11y.lowFlash ? 'Açık' : 'Kapalı'}</button><button class="q" data-a11y="text">Yazı boyutu: ${({ 1: 'Normal', 1.2: 'Büyük', 1.4: 'Çok büyük' })[game.a11y.text || 1]}</button></div>
   <div class="qrow"><div class="qlab">HIZ BİRİMİ</div><button class="q ${game.units !== 'mph' ? 'on' : ''}" data-u="kmh">km/sa</button><button class="q ${game.units === 'mph' ? 'on' : ''}" data-u="mph">mph</button></div>
   <div class="qrow"><div class="qlab">${t('save')}</div><button class="q" id="sExp">${t('exportSave')}</button><button class="q" id="sImp">${t('importSave')}</button></div>
   <button id="ctrls2">${t('controls')}</button><button id="back2">${t('back')}</button>`;
+  ui.bindVisualEffects(m);
   m.querySelectorAll('button.q[data-q]').forEach(b => b.onclick = () => { game.setQualityPref(b.dataset.q); draw(); });
   m.querySelectorAll('button[data-a11y]').forEach(b => b.onclick = () => { const A = game.a11y, k = b.dataset.a11y;
     if (k === 'shake') A.shake = ({ 1: 0.4, 0.4: 0, 0: 1 })[A.shake ?? 1]; else if (k === 'lowFlash') A.lowFlash = !A.lowFlash; else A.text = ({ 1: 1.2, 1.2: 1.4, 1.4: 1 })[A.text || 1];

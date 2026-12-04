@@ -78,6 +78,9 @@
   /* modallar */
   .modal { inset:0; display:none; align-items:center; justify-content:center; flex-direction:column; background:rgba(8,9,14,.82); pointer-events:auto; text-align:center; }
   .modal.show { display:flex; }
+  body:has(#pausebox.show) #ui { z-index:11; }
+  #pausebox { z-index:11; overflow-y:auto; }
+  #pausebox .qrow > label { display:inline-flex; align-items:center; gap:5px; padding:5px; }
   .modal h2 { font:400 44px Georgia; letter-spacing:4px; margin:0 0 16px; color:var(--gold); }
   .modal p { font:italic 19px Georgia; max-width:640px; }
   .modal button, #menu button { pointer-events:auto; display:block; margin:9px auto; min-width:280px; padding:13px 26px; font:700 17px 'Trebuchet MS'; letter-spacing:2px; color:#1d1a16; background:var(--gold); border:0; border-radius:30px; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.4); transition:transform .15s; }
@@ -245,6 +248,6 @@
   <div class="foot">v2.4 · Olaylar, tuning, ticaret, başarımlar · Three.js</div>
 </div>
 <script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
-<script type="module" src="./src/main.js?v=59"></script>
+<script type="module" src="./src/main.js?v=60"></script>
 </body>
 </html>

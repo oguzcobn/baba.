@@ -1,10 +1,10 @@
 // Araç: bisiklet sürüş modeli, OBB gövde, bölgesel görünür hasar (göçük/çizik/far/tampon), duman/alev/bozulma
 import * as THREE from 'three';
-import { xrayMat } from './ped.js?v=59';
-import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=59';
-import { VEHICLES, kindFromSpec, driveStep } from '../config/vehicles.js?v=59';
-import * as T from '../engine/textures.js?v=59';
-import { axes } from '../physics/collide.js?v=59';
+import { xrayMat } from './ped.js?v=60';
+import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=60';
+import { VEHICLES, kindFromSpec, driveStep } from '../config/vehicles.js?v=58';
+import * as T from '../engine/textures.js?v=60';
+import { axes } from '../physics/collide.js?v=58';
 
 // Şekil parametreleri: bh gövde yüksekliği, cl kabin boyu (oran), cz kabin kayması, ch kabin yüksekliği, tx/tz kabin daralması, wr teker yarıçapı, bed kasa, spoiler, rack, box (kamyonet kasası)
 export const KINDS = {
@@ -41,11 +41,11 @@ export const CAR_COLORS = ['#27355B', '#8e2f2f', '#d9d4c7', '#2f5a4a', '#c9a646'
 
 const tmpV = new THREE.Vector3();
 
-function bodyMaterials(color, kind) {
-  const side = new THREE.MeshPhongMaterial({ map: T.carBodyTex(color, kind), shininess: 70, specular: 0x555555, vertexColors: true });
-  const top = new THREE.MeshPhongMaterial({ map: T.carTopTex(color, kind), shininess: 80, specular: 0x666666, vertexColors: true });
-  const front = new THREE.MeshPhongMaterial({ map: T.grilleTex(color), shininess: 50, vertexColors: true });
-  const back = new THREE.MeshPhongMaterial({ color: new THREE.Color(color).multiplyScalar(0.8), shininess: 50, vertexColors: true });
+function bodyMaterials(color, kind, standard) {
+  const side = paintMaterial(0xffffff, 1, standard, T.carBodyTex(color, kind));
+  const top = paintMaterial(0xffffff, 1, standard, T.carTopTex(color, kind));
+  const front = paintMaterial(0xffffff, 0.6, standard, T.grilleTex(color));
+  const back = paintMaterial(new THREE.Color(color).multiplyScalar(0.8), 1, standard);
   const bottom = new THREE.MeshLambertMaterial({ color: 0x111111 });
   return [side, side, top, bottom, front, back];
 }
@@ -78,6 +78,7 @@ export class Vehicle {
     game.scene.add(this.mesh);
   }
   build() {
+    this.simplePaint = this.game.simpleVehiclePaint;
     const K = this.K, W = K.w, L = K.l;
     const g = new THREE.Group(); this.mesh = g; this.body = new THREE.Group(); g.add(this.body);
     const isPickup = !!K.bed; const BH = K.bh || 0.72, WR = K.wr || 0.36, lift = WR - 0.36;
@@ -88,7 +89,7 @@ export class Vehicle {
       const inset = this.kind === 'bus' ? 2.0 : this.kind === 'limo' ? 1.0 : 0.85; shell = buildShell(K.shape || this.kind, W, L, WR, [L / 2 - inset, -(L / 2 - inset)], liveryFor(this.kind, shapeFor(K.shape || this.kind))); this.shell = shell;
       const bg = shell.body; bg.computeBoundingBox(); const bcy = (bg.boundingBox.min.y + bg.boundingBox.max.y) / 2; bg.translate(0, -bcy, 0);
       this.bodyGeo = bg; this.bodyOrig = Float32Array.from(bg.attributes.position.array);
-      const paint = paintMaterial(this.color, this.kind === 'bus' || this.kind === 'van' ? 0.6 : 1); this.paintMat = paint; this.mats = [paint, paint, paint, new THREE.MeshLambertMaterial({ color: 0x111111 }), paint, paint];
+      const paint = paintMaterial(this.color, this.kind === 'bus' || this.kind === 'van' ? 0.6 : 1, this.simplePaint); this.paintMat = paint; this.mats = [paint, paint, paint, new THREE.MeshLambertMaterial({ color: 0x111111 }), paint, paint];
       const body = new THREE.Mesh(bg, paint); body.position.y = bcy + lift; body.castShadow = true; body.receiveShadow = true; this.body.add(body); this.bodyMesh = body;
       const cgm = shell.cab; cgm.computeBoundingBox(); const ccy = (cgm.boundingBox.min.y + cgm.boundingBox.max.y) / 2; cgm.translate(0, -ccy, 0);
       this.cabGeo = cgm; this.cabOrig = Float32Array.from(cgm.attributes.position.array); this.paintCabRoof(this.color);
@@ -104,7 +105,7 @@ export class Vehicle {
     for (let i = 0; i < p.count; i++) { const z = p.getZ(i), y = p.getY(i), x = p.getX(i); const e = Math.abs(z) / (L / 2); if (e > 0.85 && y > 0) p.setY(i, y - (e - 0.85) * 0.9); if (e > 0.9) p.setX(i, x * 0.96); }
     bodyGeo.computeVertexNormals();
     this.bodyGeo = bodyGeo; this.bodyOrig = Float32Array.from(p.array);
-    this.mats = bodyMaterials(this.color, this.kind);
+    this.mats = bodyMaterials(this.color, this.kind, this.simplePaint);
     const body = new THREE.Mesh(bodyGeo, this.mats); body.position.y = 0.26 + BH / 2 + lift; body.castShadow = true; this.body.add(body); this.bodyMesh = body; topY = 0.26 + BH + lift;
     cl = isPickup ? L * 0.36 : L * (K.cl || 0.5); cz = isPickup ? L * 0.08 : L * (K.cz ?? -0.04); CH = K.ch || 0.62;
     const cabGeo = new THREE.BoxGeometry(K.bike ? BW * 1.1 : W * 0.9, CH, cl, 2, 1, 3);
@@ -113,7 +114,7 @@ export class Vehicle {
     cabGeo.computeVertexNormals();
     const cc = new Float32Array(cp.count * 3).fill(1); cabGeo.setAttribute('color', new THREE.BufferAttribute(cc, 3));
     this.cabGeo = cabGeo; this.cabOrig = Float32Array.from(cp.array);
-    const glass = new THREE.MeshPhongMaterial({ map: T.glassTex(), shininess: 120, specular: 0xaaaaaa, vertexColors: true });
+    const glass = glassMaterial(T.glassTex());
     this.glassMat = glass;
     const roof = this.mats[2];
     const seatM = K.bike ? new THREE.MeshLambertMaterial({ color: 0x1c1a18 }) : null; const cab = new THREE.Mesh(cabGeo, K.bike ? seatM : [glass, glass, roof, glass, glass, glass]); cab.position.set(0, topY + CH / 2 - 0.02, cz); cab.castShadow = true; this.body.add(cab); this.cabMesh = cab;
@@ -144,8 +145,8 @@ export class Vehicle {
     if (K.bike) this.buildBikeParts(topY, BW, L);
     for (const s of (K.bike ? [] : [1, -1])) { const b = new THREE.Mesh(new THREE.BoxGeometry(SH ? W * 0.86 : W * 1.02, SH ? 0.14 : 0.22, SH ? 0.14 : 0.22), bm); b.position.set(0, (SH ? 0.36 : 0.42) + lift, s * (L / 2 + (SH ? -0.02 : 0.06))); b.castShadow = true; this.body.add(b); this.bumpers[s > 0 ? 'front' : 'rear'] = b; }
     // farlar / stoplar
-    this.headMat = new THREE.MeshBasicMaterial({ color: 0xfff4d0 });
-    this.tailMat = new THREE.MeshBasicMaterial({ color: 0x8a1010 });
+    this.headMat = new THREE.MeshStandardMaterial({ color: 0xfff0d4, emissive: 0xfff0d4, emissiveIntensity: 0, toneMapped: false });
+    this.tailMat = new THREE.MeshStandardMaterial({ color: 0x8a1010, emissive: 0xff2b1a, emissiveIntensity: 0, toneMapped: false });
     this.lights = { fl: null, fr: null, rl: null, rr: null };
     const hlG = new THREE.BoxGeometry(0.36, 0.16, 0.06);
     for (const sx of [1, -1]) {
@@ -160,7 +161,7 @@ export class Vehicle {
     // tekerlekler
     this.wheels = [];
     const wg = new THREE.CylinderGeometry(WR, WR, this.kind === 'bus' ? 0.34 : K.bike ? 0.13 : 0.26, 14); wg.rotateZ(Math.PI / 2);
-    const tm = [new THREE.MeshLambertMaterial({ map: T.tireTex() }), new THREE.MeshLambertMaterial({ map: T.rimTex() }), new THREE.MeshLambertMaterial({ map: T.rimTex() })];
+    const tm = [new THREE.MeshStandardMaterial({ map: T.tireTex(), roughness: 0.9 }), new THREE.MeshLambertMaterial({ map: T.rimTex() }), new THREE.MeshLambertMaterial({ map: T.rimTex() })];
     for (const [sx, sz] of (K.bike ? [[0, 1], [0, -1]] : [[1, 1], [-1, 1], [1, -1], [-1, -1]])) {
       const piv = new THREE.Group(); piv.position.set(sx * (W / 2 - 0.08), WR, sz * (L / 2 - (this.kind === 'bus' ? 2.0 : K.bike ? WR + 0.02 : 0.85))); const wm = new THREE.Mesh(wg, tm); wm.castShadow = true; piv.add(wm); (K.bike ? this.body : g).add(piv);
       this.wheels.push({ piv, wm, front: sz > 0, sx, sz });
@@ -178,10 +179,27 @@ export class Vehicle {
     this.cone = new THREE.Mesh(new THREE.PlaneGeometry(9, 18), new THREE.MeshBasicMaterial({ map: T.headlightConeTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 }));
     this.cone.rotation.x = -Math.PI / 2; this.cone.rotation.z = Math.PI; this.cone.position.set(0, 0.12, L / 2 + 8.5); if (K.bike) this.cone.scale.set(0.6, 0.85, 1); this.cone.renderOrder = 3; g.add(this.cone);
     // gölge lekesi (yumuşak)
-    const sh = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.5, L * 1.25), new THREE.MeshBasicMaterial({ map: T.softDotTex(), color: 0x000000, transparent: true, opacity: 0.45, depthWrite: false }));
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.5, L * 1.25), new THREE.MeshBasicMaterial({ map: T.softDotTex(), color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }));
     sh.rotation.x = -Math.PI / 2; sh.position.y = 0.06; sh.renderOrder = 1; g.add(sh);
     this.sync();
   }
+  setPaintQuality(simple) {
+    if (this.simplePaint === simple) return;
+    this.simplePaint = simple;
+    const previous = this.mats;
+    if (this.shell) {
+      const finish = this.kind === 'bus' || this.kind === 'van' ? 0.6 : 1;
+      this.paintMat = paintMaterial(this.paintMat.color, finish, simple);
+      this.mats = previous.map((mat, i) => i === 3 ? mat : this.paintMat);
+      this.bodyMesh.material = this.paintMat;
+    } else {
+      this.mats = bodyMaterials(this.color, this.kind, simple);
+      this.bodyMesh.material = this.mats;
+      if (Array.isArray(this.cabMesh.material)) this.cabMesh.material[2] = this.mats[2];
+    }
+    for (const material of new Set(previous)) if (!this.mats.includes(material)) material.dispose();
+  }
+
   paintCabRoof(color) {
     if (!this.shell) return; const c = new THREE.Color(color), A = this.cabGeo.attributes.color, roof = new Set(this.shell.roofIdx);
     for (let k = 0; k < A.count; k++) roof.has(k) ? A.setXYZ(k, c.r, c.g, c.b) : A.setXYZ(k, 0.05, 0.07, 0.1); A.needsUpdate = true; this._cabCol = Float32Array.from(A.array);
@@ -296,6 +314,9 @@ export class Vehicle {
     const night = env.night;
     this.cone.material.opacity = night && this.headlightsOk && !this.exploded && (this.driver || this.ai) ? 0.55 * (this.lights.fl.visible && this.lights.fr.visible ? 1 : 0.55) : 0;
     const braking = inp.brake > 0 && vF > 0.5;
+    const illuminated = night && (this.driver || this.ai || this.lightsOn) && !this.exploded;
+    for (const k of ['fl', 'fr']) this.lights[k].material.emissiveIntensity = illuminated ? 3.5 : 0;
+    for (const k of ['rl', 'rr']) this.lights[k].material.emissiveIntensity = braking ? 3.0 : illuminated ? 1.4 : 0;
     for (const k of ['rl', 'rr']) this.lights[k].material.color.set(braking ? 0xff2a2a : night && this.driver ? 0xb81818 : 0x6a1010);
     if (this.flares) { const lit = (night || env.wet) && !this.exploded && (this.driver || this.ai || this.lightsOn), fl = 0.92 + Math.random() * 0.08;
       for (const [src, sp, ty] of this.flares) { const on = lit && src.visible && (ty === 'h' || night || braking); sp.visible = on; if (on) sp.scale.setScalar(ty === 'h' ? (this.K.bike ? 2.2 : 2.6) * fl * (night ? 1 : 0.7) : braking ? 1.9 : 1.05); } }
@@ -382,7 +403,7 @@ export class Vehicle {
     if (newColor) {
       this.color = newColor;
       if (this.shell) { this.paintMat.color.set(newColor); this.paintCabRoof(newColor); }
-      else { const nm = bodyMaterials(newColor, this.kind); this.bodyMesh.material = nm; this.mats = nm; this.cabMesh.material = [this.glassMat, this.glassMat, nm[2], this.glassMat, this.glassMat, this.glassMat]; }
+      else { const nm = bodyMaterials(newColor, this.kind, this.simplePaint); this.bodyMesh.material = nm; this.mats = nm; this.cabMesh.material = [this.glassMat, this.glassMat, nm[2], this.glassMat, this.glassMat, this.glassMat]; }
     }
     this.glassMat.color.set(0xffffff);
   }
