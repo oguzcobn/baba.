@@ -120,9 +120,12 @@ export class Post {
           float brightness = dot(color, vec3(0.2126, 0.7152, 0.0722));
           float shadows = 1.0 - smoothstep(0.05, 0.55, brightness);
           float highlights = smoothstep(0.45, 0.95, brightness);
-          color = (color - 0.5) * 1.08 + 0.5;
-          color += shadows * vec3(-0.020, -0.012, 0.020) * (vec3(26.0, 39.0, 64.0) / 64.0);
-          color += highlights * (vec3(255.0, 224.0, 181.0) / 255.0 - 0.84) * 0.11;
+          color = (color - 0.5) * mix(1.08, 1.035, night) + 0.5;
+          vec3 shadowTint = vec3(18.0, 32.0, 58.0) / 255.0;
+          vec3 highlightTint = vec3(255.0, 220.0, 168.0) / 255.0;
+          vec3 shadowGrade = shadowTint * (brightness / 0.121);
+          color = mix(color, shadowGrade, shadows * night * 0.45);
+          color = mix(color, brightness * highlightTint, highlights * 0.15);
           if (grain > 0.0) {
             vec3 p = fract(vec3(gl_FragCoord.xy, grainFrame) * 0.1031);
             p += dot(p, p.yzx + 33.33);
@@ -177,7 +180,12 @@ export class Post {
     this.r.setRenderTarget(this.rt);
     this.r.render(scene, camera);
 
-    if (this.composer) this.composer.render();
+    if (this.composer) {
+      this.bloom.threshold = THREE.MathUtils.lerp(0.82, 0.90, u.night.value);
+      this.bloom.strength = THREE.MathUtils.lerp(0.55, 0.40, u.night.value);
+      this.bloom.radius = THREE.MathUtils.lerp(0.60, 0.55, u.night.value);
+      this.composer.render();
+    }
 
     this.r.setRenderTarget(null);
     this.r.render(this.qs, this.qc);

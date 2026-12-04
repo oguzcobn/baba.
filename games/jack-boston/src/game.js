@@ -1,27 +1,27 @@
 // JACK: BOSTON'A GİDEN YOL — Oyun çekirdeği
 import * as THREE from 'three';
-import { setAniso, setAssetTextureSize, reloadAssetTextures, softDotTex, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=60';
-import { FX } from './engine/fx.js?v=58';
-import { WorldEnvironment } from './engine/environment.js?v=60';
-import { Post } from './engine/post.js?v=60';
+import { setAniso, setAssetTextureSize, reloadAssetTextures, softDotTex, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=61';
+import { FX } from './engine/fx.js?v=61';
+import { WorldEnvironment } from './engine/environment.js?v=61';
+import { Post } from './engine/post.js?v=61';
 import { Audio } from './engine/audio.js?v=58';
 import { Input } from './engine/input.js?v=58';
-import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=58';
-import { buildOakridge, VX, HZ } from './world/oakridge.js?v=60';
-import { buildBoston } from './world/boston.js?v=60';
-import { buildAway, buildCamp } from './world/special.js?v=58';
-import { buildTrabzon, buildYayla } from './world/trabzon.js?v=60';
-import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment } from './world/materials.js?v=60';
-import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=58';
-import { Vehicle } from './entities/vehicle.js?v=60';
-import { Ped } from './entities/ped.js?v=60';
-import { Police } from './entities/police.js?v=58';
+import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=61';
+import { buildOakridge, VX, HZ } from './world/oakridge.js?v=61';
+import { buildBoston } from './world/boston.js?v=61';
+import { buildAway, buildCamp } from './world/special.js?v=61';
+import { buildTrabzon, buildYayla } from './world/trabzon.js?v=61';
+import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment, setDetailedWeather } from './world/materials.js?v=61';
+import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=61';
+import { Vehicle } from './entities/vehicle.js?v=61';
+import { Ped } from './entities/ped.js?v=61';
+import { Police } from './entities/police.js?v=61';
 import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=58';
 
 // Key, fill, fog and exposure are interpolated on the same clock.
-const DAY = { sun: '#fff1d6', si: 2.2, sky: '#8ec5fc', gnd: '#5c4a3a', hi: 0.7, fog: '#c8d8e8', density: 0.004, exposure: 1.05, lamp: 0, ibl: 0 };
+const DAY = { sun: '#fff1d6', si: 2.2, sky: '#8ec5fc', gnd: '#5c4a3a', hi: 0.7, fog: '#c8d8e8', density: 0.004, exposure: 0.93, lamp: 0, ibl: 0 };
 const DUSK = { sun: '#ff9e5e', si: 2.4, sky: '#5b4b8a', gnd: '#2e2238', hi: 0.85, fog: '#8a5c78', density: 0.009, exposure: 0.95, lamp: 0.38, ibl: 0.22 };
-const NIGHT = { sun: '#6e8ec2', si: 0.65, sky: '#182642', gnd: '#0d1320', hi: 0.45, fog: '#121c30', density: 0.013, exposure: 0.85, lamp: 1, ibl: 1 };
+const NIGHT = { sun: '#5a7eb8', si: 0.65, sky: '#1b2d4f', gnd: '#0a111f', hi: 0.55, fog: '#0e182b', density: 0.011, exposure: 0.85, lamp: 1, ibl: 1 };
 const SKY = [
   { ...NIGHT, h: 0, el: 40, background: '#1d2640' },
   { ...NIGHT, h: 5.5, el: 8, background: '#3d4460' },
@@ -33,6 +33,8 @@ const SKY = [
   { ...NIGHT, h: 20.5, el: 30, background: '#2d3150' },
   { ...NIGHT, h: 24, el: 40, background: '#1d2640' },
 ];
+const NIGHT_KEY = new THREE.Color(NIGHT.sun), NIGHT_SKY = new THREE.Color(NIGHT.sky);
+const NIGHT_GROUND = new THREE.Color(NIGHT.gnd), NIGHT_FOG = new THREE.Color(NIGHT.fog);
 const C = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
 
 const HIGH_QUALITY = { label: 'Yüksek', pr: 1.75, mobilePr: 1.6, shadow: 2048, soft: true, post: 4, hdr: true, pop: 1, far: 1 };
@@ -68,8 +70,8 @@ export class Game {
     this.scene.fog = new THREE.FogExp2(0xc8d8e8, 0.004);
     this.scene.background = new THREE.Color(0xcfe0ea);
     this.worldEnvironment = new WorldEnvironment(R, this.scene);
-    this.streetLights = [new THREE.PointLight(0xffaa44, 0, 14, 2), new THREE.PointLight(0xffaa44, 0, 14, 2)];
-    this.scene.add(...this.streetLights);
+    this.streetLights = Array.from({ length: 2 }, () => new THREE.SpotLight(0xffaa44, 0, 14, Math.PI / 3, 0.85, 2));
+    for (const light of this.streetLights) this.scene.add(light, light.target);
     // oyuncu farı (spot) — gece
     this.headSpot = new THREE.SpotLight(0xfff0d4, 0, 45, 0.55, 0.6, 1.2); this.scene.add(this.headSpot, this.headSpot.target);
     this.fireLight = new THREE.PointLight(0xff9a48, 0, 26, 1.4); this.scene.add(this.fireLight); this.bonfire = null;
@@ -163,7 +165,7 @@ export class Game {
   }
   updateAtmosphere(dt) {
     const { x, z } = this.camT;
-    const localEffects = !this.mobile || this.quality === 'high' || this.quality === 'ultra';
+    const localEffects = this.detailedWeather;
     this.dust.visible = this.lampLevel < 0.82 && this.rain < 0.15 && localEffects;
     if (this.dust.visible) {
       const positions = this.dust.geometry.attributes.position;
@@ -185,8 +187,12 @@ export class Game {
     this.streetLights.forEach((light, i) => {
       light.visible = localEffects;
       const lamp = nearest[i]?.[0];
-      light.intensity = lamp ? 3.5 * this.lampLevel : 0;
-      if (lamp) light.position.set(lamp.hx ?? lamp.x, (lamp.hy ?? 6.15) - 0.35, lamp.hz ?? lamp.z);
+      light.intensity = lamp ? 3.2 * this.lampLevel : 0;
+      if (lamp) {
+        const x = lamp.hx ?? lamp.x, z = lamp.hz ?? lamp.z;
+        light.position.set(x, (lamp.hy ?? 6.15) - 0.35, z);
+        light.target.position.set(x, this.world.heightAt(x, z), z);
+      }
     });
   }
   startReload() {
@@ -198,25 +204,29 @@ export class Game {
     this.time = ((h % 24) + 24) % 24; let a = SKY[0], b = SKY[1];
     for (let i = 0; i < SKY.length - 1; i++) if (this.time >= SKY[i].h && this.time <= SKY[i + 1].h) { a = SKY[i]; b = SKY[i + 1]; break; }
     const t = (this.time - a.h) / (b.h - a.h || 1); const L = (k) => a[k] + (b[k] - a[k]) * t;
+    this.atmosphereRain = this.rain;
+    const storm = THREE.MathUtils.smoothstep(this.rain, 0.15, 0.75);
     const rainDim = 1 - this.rain * 0.35;
-    this.sun.color.copy(C(a.sun, b.sun, t)); this.sun.intensity = L('si') * rainDim;
-    this.hemi.color.copy(C(a.sky, b.sky, t)); this.hemi.groundColor.copy(C(a.gnd, b.gnd, t)); this.hemi.intensity = L('hi') * (1 - this.rain * 0.15);
-    const rainFog = new THREE.Color('#5a6270');
-    this.scene.fog.color.copy(C(a.fog, b.fog, t)).lerp(rainFog, this.rain * 0.35);
-    this.scene.fog.density = (L('density') + this.rain * 0.003) / (this.world?.fogScale || 1);
-    this.scene.background.copy(C(a.background, b.background, t)).lerp(rainFog, this.rain * 0.35);
-    this.environmentIbl = L('ibl');
+    this.sun.color.copy(C(a.sun, b.sun, t)).lerp(NIGHT_KEY, storm * 0.72);
+    this.sun.intensity = L('si') * rainDim;
+    this.hemi.color.copy(C(a.sky, b.sky, t)).lerp(NIGHT_SKY, storm * 0.84);
+    this.hemi.groundColor.copy(C(a.gnd, b.gnd, t)).lerp(NIGHT_GROUND, storm * 0.84);
+    this.hemi.intensity = L('hi') * (1 - this.rain * 0.15);
+    this.scene.fog.color.copy(C(a.fog, b.fog, t)).lerp(NIGHT_FOG, storm);
+    this.scene.fog.density = (L('density') + this.rain * 0.002) / (this.world?.fogScale || 1);
+    this.scene.background.copy(C(a.background, b.background, t)).lerp(NIGHT_FOG, storm * 0.6);
+    this.environmentIbl = Math.max(L('ibl'), storm * 0.88);
     this.worldEnvironment.update(this.environmentIbl, !this.paused);
-    this.scene.environmentIntensity = THREE.MathUtils.lerp(0.85, 0.65, L('ibl'));
+    this.scene.environmentIntensity = THREE.MathUtils.lerp(0.85, 0.54, this.environmentIbl);
     setReflectiveEnvironment(this.scene.environment);
     updateSurfaceWeather(this.rain, L('lamp'));
     this.sunEl = THREE.MathUtils.degToRad(L('el')); this.sunAz = THREE.MathUtils.degToRad(this.time < 12 ? 120 : 235);
     const lamp = Math.min(1, L('lamp') + this.rain * 0.4);
-    this.lampLevel = lamp; this.env.night = lamp > 0.5; this.renderer.toneMappingExposure = L('exposure'); if (this.post) { this.post.mat.uniforms.warm.value = Math.max(0, 1 - lamp) * (this.time > 16 ? 1 : 0.4); this.post.mat.uniforms.night.value = lamp; }
-    for (const m of nightMats) m.emissiveIntensity = lamp * (m.userData.nightGain ?? 2.5);
+    this.lampLevel = lamp; this.env.night = lamp > 0.5; this.renderer.toneMappingExposure = L('exposure'); if (this.post) { this.post.mat.uniforms.warm.value = Math.max(0, 1 - lamp) * (this.time > 16 ? 1 : 0.4); this.post.mat.uniforms.night.value = Math.max(lamp, storm * 0.85); }
+    for (const m of nightMats) m.emissiveIntensity = lamp * (m.userData.nightGain ?? 2.2);
     for (const m of lampMats) m.emissiveIntensity = lamp * 3.5;
     this.lampGlare(lamp);
-    M.lightPool.opacity = lamp * 0.55;
+    M.lightPool.opacity = lamp * 0.35;
     const lh = this.world.lighthouse?.userData; if (lh) { lh.beam.material.uniforms.opacity.value = lamp * 0.32; lh.lampRoom.material.emissiveIntensity = 0.3 + lamp * 3.5; }
   }
   setSeason(sn) {
@@ -226,7 +236,7 @@ export class Game {
     M.foliage.forEach((m, i) => { m.map = fol ? foliageTex(fol[i]) : this._folMaps[i]; m.needsUpdate = true; });
     M.grass.map = sn === 'winter' ? snowTex() : grassTex(); M.grass.color.set(sn === 'autumn' ? '#e6d49a' : '#ffffff'); M.grass.needsUpdate = true;
     M.hedge.color.set(sn === 'winter' ? '#d8e2e6' : sn === 'autumn' ? '#c89050' : '#ffffff');
-    this.rainLines.material.color.set(this.snow ? 0xffffff : 0xb8c8d8); this.rainLines.material.opacity = this.snow ? 0.9 : 0.45;
+    this.rainLines.material.color.set(this.snow ? 0xffffff : 0xb8d0ec); this.rainLines.material.opacity = this.snow ? 0.9 : 0.3;
   }
   setBonfire(x, z) {
     if (this.bonfire) { this.scene.remove(this.bonfire.mesh); this.bonfire = null; this.fireLight.intensity = 0; }
@@ -239,53 +249,103 @@ export class Game {
   }
   setRain(v, instant = false) { this.rainTarget = v; if (instant) this.rain = v; }
   initRain() {
-    const N = 1800; const g = new THREE.BufferGeometry(); this.rainPos = new Float32Array(N * 6); this.rainN = N; this.drops = [];
-    for (let i = 0; i < N; i++) this.drops.push({ x: (Math.random() - .5) * 120, y: Math.random() * 50, z: (Math.random() - .5) * 120, s: 38 + Math.random() * 12 });
-    g.setAttribute('position', new THREE.BufferAttribute(this.rainPos, 3).setUsage(THREE.DynamicDrawUsage)); this.rainGeo = g;
-    this.rainLines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xb8c8d8, transparent: true, opacity: 0.45, depthWrite: false })); this.rainLines.frustumCulled = false; this.scene.add(this.rainLines);
+    const count = 500;
+    this.rainPos = new Float32Array(count * 6);
+    this.drops = Array.from({ length: count }, () => ({
+      x: Math.random() * 48 - 24, y: Math.random() * 28, z: Math.random() * 38 - 19,
+      speed: 25 + Math.random() * 10,
+    }));
+    this.rainGeo = new THREE.BufferGeometry();
+    this.rainGeo.setAttribute('position', new THREE.BufferAttribute(this.rainPos, 3).setUsage(THREE.DynamicDrawUsage));
+    this.rainLines = new THREE.LineSegments(this.rainGeo, new THREE.LineBasicMaterial({
+      color: 0xb8d0ec, transparent: true, opacity: 0.3, depthWrite: false,
+    }));
+    this.rainLines.frustumCulled = false;
+    this.rainLines.visible = false;
+    this.scene.add(this.rainLines);
+
     const ring = new THREE.RingGeometry(0.82, 1, 12);
     ring.rotateX(-Math.PI / 2);
-    this.rainRings = new THREE.InstancedMesh(ring, new THREE.MeshBasicMaterial({
-      color: 0x98b4cb, transparent: true, opacity: 0.25, depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    }), 40);
+    this.ringOpacity = new THREE.InstancedBufferAttribute(new Float32Array(50), 1).setUsage(THREE.DynamicDrawUsage);
+    ring.setAttribute('ringOpacity', this.ringOpacity);
+    const material = new THREE.MeshBasicMaterial({
+      color: 0x98b4cb, transparent: true, opacity: 0.25, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    material.onBeforeCompile = shader => {
+      shader.vertexShader = 'attribute float ringOpacity; varying float vRingOpacity;\n' +
+        shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRingOpacity = ringOpacity;');
+      shader.fragmentShader = 'varying float vRingOpacity;\n' +
+        shader.fragmentShader.replace('#include <opaque_fragment>', 'diffuseColor.a *= vRingOpacity;\n#include <opaque_fragment>');
+    };
+    this.rainRings = new THREE.InstancedMesh(ring, material, this.ringOpacity.count);
     this.rainRings.frustumCulled = false;
     this.rainRings.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.rainRings.count = 0;
     this.scene.add(this.rainRings);
     this.ringTransform = new THREE.Matrix4();
     this.ringDrops = [];
-
   }
   updateRain(dt) {
-    this.rain += (this.rainTarget - this.rain) * Math.min(1, dt * 0.5); const on = this.rain > 0.05; this.rainLines.visible = on; this.env.wet = this.rain > 0.3;
+    this.rain += (this.rainTarget - this.rain) * Math.min(1, dt * 0.5);
+    const on = this.rain > 0.05;
+    this.rainLines.visible = on;
+    this.env.wet = this.rain > 0.3;
     this.audio.setRain(this.rain > 0.3 && !this.snow ? this.rain : this.snow ? 0.1 : 0);
     updateSurfaceWeather(this.rain, this.lampLevel);
-    this.rainRings.visible = on && !this.snow && !this.mobileLowEffects;
-    if (!on) { this.ringDrops.length = 0; return; }
-    const cx = this.camT.x, cz = this.camT.z; const n = Math.floor(this.rainN * this.rain);
+    const rings = on && !this.snow && this.detailedWeather;
+    this.rainRings.visible = rings;
+    if (!rings) this.ringDrops.length = this.rainRings.count = 0;
+    if (!on) return;
+
+    const { x: cx, z: cz } = this.camT;
+    const baseY = this.camH ?? this.world.heightAt(cx, cz);
+    const density = this.detailedWeather ? 500 : 210;
+    const n = Math.floor(density * this.rain);
+    const snow = this.snow;
+    this.rainLines.material.opacity = snow ? 0.9 : THREE.MathUtils.lerp(0.22, 0.35, this.rain);
+    const fall = snow ? 0.07 : 1;
     for (let i = 0; i < n; i++) {
-      const d = this.drops[i]; const sm = this.snow ? 0.07 : 1; d.y -= d.s * dt * sm; d.x += this.wind[0] * (this.snow ? 1.5 + Math.sin(d.s + d.y * 0.3) * 2 : 4) * dt; d.z += this.wind[1] * 4 * dt * sm;
-      let wx = cx + ((d.x - cx + 60) % 120 + 120) % 120 - 60, wz = cz + ((d.z - cz + 60) % 120 + 120) % 120 - 60;
-      if (d.y < 0 && this.rainRings.visible && i % 11 === 0 &&
-          this.ringDrops.length < 40 && Math.abs(wx - cx) < 30 && Math.abs(wz - cz) < 30) {
-        this.ringDrops.push({ x: wx, z: wz, y: this.world.heightAt(wx, wz) + 0.23, age: 0 });
+      const d = this.drops[i];
+      d.y -= d.speed * dt * fall;
+      d.x += this.wind[0] * (snow ? 1.5 + Math.sin(d.speed + d.y * 0.3) * 2 : 4) * dt;
+      d.z += this.wind[1] * 4 * dt * fall;
+      const x = cx + THREE.MathUtils.euclideanModulo(d.x - cx + 24, 48) - 24;
+      const z = cz + THREE.MathUtils.euclideanModulo(d.z - cz + 19, 38) - 19;
+      if (d.y < 0) {
+        if (rings && this.ringDrops.length < this.ringOpacity.count &&
+            Math.abs(x - cx) < 18 && Math.abs(z - cz) < 12) {
+          this.ringDrops.push({ x, z, y: this.world.heightAt(x, z) + 0.085, age: 0 });
+        }
+        d.y = 14 + Math.random() * 14;
+        d.x = x;
+        d.z = z;
       }
-      if (d.y < 0) { d.y = 40 + Math.random() * 10; d.x = wx; d.z = wz; if (!this.snow && Math.random() < 0.25 && Math.abs(wx - cx) < 40 && Math.abs(wz - cz) < 30) this.fx.glow.emit({ x: wx, y: 0.1, z: wz, vy: 1, life: 0.15, s0: 0.25, s1: 0.05, c0: [0.6, 0.65, 0.7], a0: 0.5, a1: 0 }); }
-      const o = i * 6; this.rainPos[o] = wx; this.rainPos[o + 1] = d.y; this.rainPos[o + 2] = wz; const ln = this.snow ? 0.12 : 1.1; this.rainPos[o + 3] = wx - this.wind[0] * 0.2 * (this.snow ? 0.1 : 1); this.rainPos[o + 4] = d.y + ln; this.rainPos[o + 5] = wz - this.wind[1] * 0.2 * (this.snow ? 0.1 : 1);
+      const offset = i * 6;
+      this.rainPos[offset] = x;
+      this.rainPos[offset + 1] = baseY + d.y;
+      this.rainPos[offset + 2] = z;
+      this.rainPos[offset + 3] = x - this.wind[0] * 0.29;
+      this.rainPos[offset + 4] = baseY + d.y + (snow ? 0.12 : 1.18);
+      this.rainPos[offset + 5] = z - this.wind[1] * 0.29;
     }
+    this.rainGeo.setDrawRange(0, n * 2);
+    this.rainGeo.attributes.position.needsUpdate = true;
+    if (!rings) return;
+
     let count = 0;
     for (const drop of this.ringDrops) {
       drop.age += dt;
-      if (drop.age > 0.42) continue;
+      if (drop.age >= 0.4) continue;
       this.ringDrops[count] = drop;
-      const size = 0.10 + drop.age * 1.35;
+      const progress = drop.age / 0.4;
+      const size = 0.10 + progress * 0.5;
       this.ringTransform.makeScale(size, 1, size).setPosition(drop.x, drop.y, drop.z);
-      this.rainRings.setMatrixAt(count++, this.ringTransform);
+      this.rainRings.setMatrixAt(count, this.ringTransform);
+      this.ringOpacity.setX(count++, Math.min(1, progress * 8) * (1 - progress) ** 2);
     }
     this.ringDrops.length = this.rainRings.count = count;
     this.rainRings.instanceMatrix.needsUpdate = true;
-    this.rainGeo.setDrawRange(0, n * 2); this.rainGeo.attributes.position.needsUpdate = true;
+    this.ringOpacity.needsUpdate = true;
   }
   // ------------------------------------------------ görev işaretleri
   addMarker(x, z, color = 0xffd36a, label) {
@@ -349,6 +409,9 @@ export class Game {
     const Q = QUALITY[level] || QUALITY.high, R = this.renderer; this.quality = level;
     this.simpleVehiclePaint = this.mobile && this.quality !== 'ultra';
     this.mobileLowEffects = this.mobile && Q.post === 0;
+    this.detailedWeather = !this.mobile || level === 'high' || level === 'ultra';
+    setDetailedWeather(this.detailedWeather);
+    this.rainRings.visible = this.detailedWeather && this.rain > 0.05 && !this.snow;
     setAssetTextureSize(this.mobileLowEffects ? 512 : 1024, this.mobile);
     this.streetLightTimer = 0;
     this.updateAtmosphere(0);
@@ -366,7 +429,7 @@ export class Game {
         this.post = new Post(R, samples, Q.hdr, bloom, this.effects);
         this.post.resize();
         const lamp = this.lampLevel ?? 0;
-        this.post.mat.uniforms.night.value = lamp;
+        this.post.mat.uniforms.night.value = Math.max(lamp, THREE.MathUtils.smoothstep(this.rain, 0.15, 0.75) * 0.85);
         this.post.mat.uniforms.warm.value = Math.max(0, 1 - lamp) * (this.time > 16 ? 1 : 0.4);
       } catch (error) {
         this.post?.dispose();
@@ -739,7 +802,7 @@ export class Game {
     M.windTime.value += dt;
     if (this.hitstop > 0) { this.hitstop -= dt; this.updateCamera(dt); return; }
     if (this.timeScale) this.setTime(this.time + dt * this.timeScale);
-    else if (Math.abs(this.rain - this.rainTarget) > 0.01) this.setTime(this.time);
+    else if (Math.abs(this.rain - this.atmosphereRain) > 0.01) this.setTime(this.time);
     this.updateRain(dt);
     this.updatePlayer(dt);
     // YZ

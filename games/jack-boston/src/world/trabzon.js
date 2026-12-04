@@ -5,8 +5,8 @@
 import * as THREE from 'three';
 import { Batcher } from '../engine/batch.js?v=58';
 import { StaticGrid } from '../physics/collide.js?v=58';
-import * as T from '../engine/textures.js?v=60';
-import { M, initMaterials, litMat, lambert, addFacadeImage } from './materials.js?v=60';
+import * as T from '../engine/textures.js?v=61';
+import { M, initMaterials, litMat, lambert, addFacadeImage } from './materials.js?v=61';
 
 const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const gauss = (x, z, cx, cz, r) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (2 * r * r));
