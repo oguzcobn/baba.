@@ -1,4 +1,8 @@
 import * as THREE from 'three';
+import { EffectComposer } from '../../lib/addons/postprocessing/EffectComposer.js';
+import { ShaderPass } from '../../lib/addons/postprocessing/ShaderPass.js';
+import { UnrealBloomPass } from '../../lib/addons/postprocessing/UnrealBloomPass.js';
+import { CopyShader } from '../../lib/addons/shaders/CopyShader.js';
 
 const fullscreenVertex = `
   varying vec2 vUv;
@@ -17,44 +21,17 @@ export class Post {
     this.rt = new THREE.WebGLRenderTarget(size.x, size.y, { samples, depthTexture, type });
 
     if (bloom) {
-      this.bloomX = new THREE.WebGLRenderTarget(1, 1, { type, depthBuffer: false });
-      this.bloomY = this.bloomX.clone();
-      this.blur = new THREE.ShaderMaterial({
-        vertexShader: fullscreenVertex,
-        uniforms: {
-          source: { value: null },
-          stride: { value: new THREE.Vector2() },
-          threshold: { value: 1.15 },
-          extract: { value: true },
-        },
-        depthTest: false,
-        depthWrite: false,
-        toneMapped: false,
-        fragmentShader: `
-          varying vec2 vUv;
-          uniform sampler2D source;
-          uniform vec2 stride;
-          uniform float threshold;
-          uniform bool extract;
-
-          vec3 tap(vec2 uv) {
-            vec3 color = texture2D(source, uv).rgb;
-            if (!extract) return color;
-            float brightness = max(color.r, max(color.g, color.b));
-            float knee = 0.3;
-            float soft = clamp(brightness - threshold + knee, 0.0, 2.0 * knee);
-            soft = soft * soft / (4.0 * knee);
-            return color * max(soft, brightness - threshold) / max(brightness, 0.0001);
-          }
-
-          void main() {
-            vec3 color = tap(vUv) * 0.227027;
-            color += (tap(vUv + stride * 1.384615) + tap(vUv - stride * 1.384615)) * 0.316216;
-            color += (tap(vUv + stride * 3.230769) + tap(vUv - stride * 3.230769)) * 0.070270;
-            gl_FragColor = vec4(color, 1.0);
-          }
-        `,
-      });
+      const buffer = new THREE.WebGLRenderTarget(1, 1, { type, depthBuffer: false });
+      this.composer = new EffectComposer(renderer, buffer);
+      this.composer.renderToScreen = false;
+      this.composer.setPixelRatio(1);
+      // Copy the resolved scene into the bloom chain. FXAA still samples the
+      // full-resolution scene and adds only the composited glow atlas.
+      this.bloomInput = new ShaderPass(CopyShader, 'unused');
+      this.bloomInput.uniforms.tDiffuse.value = this.rt.texture;
+      this.bloom = new UnrealBloomPass(new THREE.Vector2(32, 32), 0.55, 0.6, 0.82);
+      this.composer.addPass(this.bloomInput);
+      this.composer.addPass(this.bloom);
     }
 
     this.mat = new THREE.ShaderMaterial({
@@ -65,7 +42,7 @@ export class Post {
       uniforms: {
         tColor: { value: this.rt.texture },
         tDepth: { value: depthTexture },
-        tBloom: { value: this.bloomY?.texture ?? null },
+        tBloom: { value: this.bloom?.renderTargetsHorizontal[0].texture ?? null },
         res: { value: size },
         cameraNear: { value: 2 },
         cameraFar: { value: 700 },
@@ -129,11 +106,11 @@ export class Post {
             color *= 1.0 - 0.92 * edge * step(depth, cameraFar * 0.6);
           }
           #ifdef BLOOM
-          color += texture2D(tBloom, vUv).rgb * mix(0.22, 0.44, night);
+          color += texture2D(tBloom, vUv).rgb;
           #endif
 
           vec2 vignette = vUv - 0.5;
-          color *= 1.0 - dot(vignette, vignette) * 0.55;
+          color *= 1.0 - dot(vignette, vignette) * 0.35;
           color = mix(color, color * vec3(1.06, 1.0, 0.92), warm);
           gl_FragColor = vec4(color, 1.0);
           #include <tonemapping_fragment>
@@ -144,8 +121,8 @@ export class Post {
           float shadows = 1.0 - smoothstep(0.05, 0.55, brightness);
           float highlights = smoothstep(0.45, 0.95, brightness);
           color = (color - 0.5) * 1.08 + 0.5;
-          color *= 1.0 + shadows * vec3(-0.035, 0.0, 0.08)
-                       + highlights * vec3(0.045, 0.012, -0.04);
+          color += shadows * vec3(-0.020, -0.012, 0.020) * (vec3(26.0, 39.0, 64.0) / 64.0);
+          color += highlights * (vec3(255.0, 224.0, 181.0) / 255.0 - 0.84) * 0.11;
           if (grain > 0.0) {
             vec3 p = fract(vec3(gl_FragCoord.xy, grainFrame) * 0.1031);
             p += dot(p, p.yzx + 33.33);
@@ -168,9 +145,9 @@ export class Post {
     try {
       this.rt.dispose();
       this.rt.depthTexture?.dispose();
-      this.bloomX?.dispose();
-      this.bloomY?.dispose();
-      this.blur?.dispose();
+      this.composer?.dispose();
+      this.bloomInput?.dispose();
+      this.bloom?.dispose();
       this.mat.dispose();
       this.quad.geometry.dispose();
     } catch { }
@@ -180,11 +157,9 @@ export class Post {
     const size = this.r.getDrawingBufferSize(this.mat.uniforms.res.value);
     this.rt.setSize(size.x, size.y);
     this.mat.uniforms.px.value = Math.max(1, this.r.getPixelRatio() * 1.1);
-    if (this.bloomX) {
-      const w = Math.max(1, Math.floor(size.x / 2));
-      const h = Math.max(1, Math.floor(size.y / 2));
-      this.bloomX.setSize(w, h);
-      this.bloomY.setSize(w, h);
+    if (this.composer) {
+      // UnrealBloomPass starts its pyramid at half of this input.
+      this.composer.setSize(Math.max(32, Math.floor(size.x / 2)), Math.max(32, Math.floor(size.y / 2)));
     }
   }
 
@@ -202,23 +177,7 @@ export class Post {
     this.r.setRenderTarget(this.rt);
     this.r.render(scene, camera);
 
-    if (this.blur) {
-      const blur = this.blur.uniforms;
-      this.quad.material = this.blur;
-      blur.source.value = this.rt.texture;
-      blur.extract.value = true;
-      blur.threshold.value = THREE.MathUtils.lerp(1.15, 0.8, u.night.value);
-      blur.stride.value.set(1.5 / this.bloomX.width, 0);
-      this.r.setRenderTarget(this.bloomX);
-      this.r.render(this.qs, this.qc);
-
-      blur.source.value = this.bloomX.texture;
-      blur.extract.value = false;
-      blur.stride.value.set(0, 1.5 / this.bloomY.height);
-      this.r.setRenderTarget(this.bloomY);
-      this.r.render(this.qs, this.qc);
-      this.quad.material = this.mat;
-    }
+    if (this.composer) this.composer.render();
 
     this.r.setRenderTarget(null);
     this.r.render(this.qs, this.qc);

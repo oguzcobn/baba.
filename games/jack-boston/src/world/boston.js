@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Batcher } from '../engine/batch.js?v=58';
 import { StaticGrid } from '../physics/collide.js?v=58';
 import * as T from '../engine/textures.js?v=58';
-import { M, initMaterials, litMat, lambert } from './materials.js?v=58';
+import { M, initMaterials, litMat, lambert, addFacadeImage } from './materials.js?v=58';
 
 export const BVX = [-480, -320, -160, 0, 160, 320, 480];
 export const BHZ = [-480, -320, -160, 0, 160, 320, 480];
@@ -71,7 +71,7 @@ export function buildBoston(scene, cfg = {}) {
     const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, b = B(cx, cz);
     const floors = o.floors || 2, style = o.style || (r() < .65 ? 'brick' : 'paint'); const color = o.color || T.palettes.brick[(r() * 6) | 0]; const pcol = style === 'paint' ? (o.pcol || T.palettes.paint[(r() * 7) | 0]) : color;
     const v = (r() * 15) | 0, aw = o.awning || ['#2f6f5e', '#8e2f2f', '#2f4a7a', '#7a5a2f', '#5a2f6a', '#1f1f22'][(r() * 6) | 0];
-    const up = litMat(`bu${style}${pcol}${v % 3}`, T.upperFacadeTex(style, pcol, v % 3), T.upperFacadeTex(style, pcol, v % 3, true));
+    const up = litMat(`bu${style}${pcol}${v % 3}`, T.upperFacadeTex(style, pcol, v % 3), T.upperFacadeTex(style, pcol, v % 3, true), style === 'brick');
     const sf = litMat(`bs${color}${v}${o.name}${aw}`, T.storefrontTex(color, v, o.name, aw), T.storefrontTex(color, v, o.name, aw, true));
     const roof = r() < .5 ? M.roofFlat : M.roofFlat2; const mats = { side: up }; mats[front] = sf;
     const uh = (floors - 1) * 3.5; b.box(cx, 0, cz, w, 4, d, floors === 1 ? { ...mats, top: roof } : mats, { mu: 6, mv: 4 });
@@ -79,6 +79,7 @@ export function buildBoston(scene, cfg = {}) {
     const H = 4 + uh; parapet(b, cx, cz, w, d, H, up); roofJunk(b, cx, cz, w, d, H);
     if (o.neon) { const nm = neonMat(o.neon, o.neonCol || '#ff4fa0'); if (front === 'pz') b.box(cx, 4.3, z1 + 0.15, Math.min(w - 2, 10), 1.4, 0.2, { pz: nm }, { uFixed: true, vFixed: true }); if (front === 'nz') b.box(cx, 4.3, z0 - 0.15, Math.min(w - 2, 10), 1.4, 0.2, { nz: nm }, { uFixed: true, vFixed: true }); if (front === 'px') b.box(x1 + .15, 4.3, cz, .2, 1.4, Math.min(d - 2, 10), { px: nm }, { uFixed: true, vFixed: true }); if (front === 'nx') b.box(x0 - .15, 4.3, cz, .2, 1.4, Math.min(d - 2, 10), { nx: nm }, { uFixed: true, vFixed: true }); }
     if (o.sign) { const sm = signMat(o.sign, o.signBg); const sw = Math.min(w - 2, 16); if (front === 'pz') b.box(cx, H - .2, z1 + .1, sw, 1.8, .3, { pz: sm }, { uFixed: true, vFixed: true }); if (front === 'nz') b.box(cx, H - .2, z0 - .1, sw, 1.8, .3, { nz: sm }, { uFixed: true, vFixed: true }); if (front === 'px') b.box(x1 + .1, H - .2, cz, .3, 1.8, sw, { px: sm }, { uFixed: true, vFixed: true }); if (front === 'nx') b.box(x0 - .1, H - .2, cz, .3, 1.8, sw, { nx: sm }, { uFixed: true, vFixed: true }); }
+    if (o.photo) addFacadeImage(b, o.photo, front, cx, 2.1, cz, w, d);
     addObb(cx, cz, w / 2, d / 2); return { cx, cz, w, d, H };
   }
   function warehouse(cx, cz, w, d, h, o = {}) {
@@ -118,7 +119,7 @@ export function buildBoston(scene, cfg = {}) {
         shop(cx - 34, cx + 34, z1 - 30, z1 - 6, 'pz', { floors: 5, style: 'paint', pcol: '#e2e2de', color: '#b0b0ac', name: 'HOSPITAL', sign: 'Mass General', signBg: '#7a1f1f', awning: '#b8312f' });
         L.hospital = { x: cx, z: z1 + 3, name: 'Mass General (Hastane)' }; L.ambulanceSpot = { x: cx + 40, z: z1 + 5.2, a: Math.PI / 2 };
       } else if (kind === 'boston' && i === 0 && j === 3) {
-        shop(x0 + 6, x0 + 40, z0, z0 + 22, 'nz', { floors: 2, color: '#9a6248', name: 'CAMPUS CAFE', sign: 'Elena\'s Corner Café', awning: '#2f6f5e' });
+        shop(x0 + 6, x0 + 40, z0, z0 + 22, 'nz', { floors: 2, color: '#9a6248', name: 'CAMPUS CAFE', photo: 1, sign: 'Elena\'s Corner Café', awning: '#2f6f5e' });
         L.elenaCafe = { x: x0 + 23, z: z0 - 4, name: 'Kampüs Kafesi' };
         ground.plane(M.plaza, cx + 10, 0.02, cz + 20, 70, 60, 6, 6);
       } else {
@@ -130,7 +131,7 @@ export function buildBoston(scene, cfg = {}) {
       ground.plane(M.parking, cx, 0.01, cz, x1 - x0, z1 - z0, 6, 6);
       if (kind === 'boston' && j === 2) { // Barlar Sokağı: z=160 yolunun kuzeyi (blok güney sırası) neon
         const names = [['THE ANCHOR', '#4fd0ff'], ['RED LION', '#ff4f4f'], ['BLUE NOTE', '#4f7fff'], ['MCGEE\'S', '#4fff8f'], ['LUCKY 7', '#ffd04f']];
-        ringRow(i, j, { floors: [2, 3], south: [{ from: x0, to: x0 + 22, o: { neon: names[i % 5][0], neonCol: names[i % 5][1], awning: '#1f1f22' } }, { from: x0 + 22, to: x0 + 44, o: { neon: names[(i + 2) % 5][0], neonCol: names[(i + 2) % 5][1], awning: '#1f1f22' } }, { from: x0 + 44, to: x0 + 66, o: { neon: names[(i + 3) % 5][0], neonCol: names[(i + 3) % 5][1], awning: '#1f1f22' } }] });
+        ringRow(i, j, { floors: [2, 3], south: [{ from: x0, to: x0 + 22, o: { neon: names[i % 5][0], photo: i === 2 ? 3 : null, neonCol: names[i % 5][1], awning: '#1f1f22' } }, { from: x0 + 22, to: x0 + 44, o: { neon: names[(i + 2) % 5][0], photo: i === 2 ? 2 : null, neonCol: names[(i + 2) % 5][1], awning: '#1f1f22' } }, { from: x0 + 44, to: x0 + 66, o: { neon: names[(i + 3) % 5][0], photo: i === 2 ? 4 : null, neonCol: names[(i + 3) % 5][1], awning: '#1f1f22' } }] });
         if (i === 2) L.bars = { x: x0 + 33, z: z1 + 3, name: 'Barlar Sokağı' };
       } else if (kind === 'boston' && i === 2 && j === 1) {
         ringRow(i, j, { floors: [4, 6], south: [{ from: x0, to: x0 + 26, o: { floors: 5, name: 'STUDIO APTS', sign: 'Downtown Stüdyo', awning: '#2f4a7a' } }] });
@@ -145,7 +146,7 @@ export function buildBoston(scene, cfg = {}) {
       L.stadium = { x: cx, z: z0 - 4, name: 'Stadyum' }; L.stadiumC = { x: cx, z: cz };
     } else if (z === 'alley') {
       ground.plane(M.dirt, cx, 0.01, cz, x1 - x0, z1 - z0, 6, 6);
-      const ro = ringRow(i, j, { floors: [2, 4], depth: 22, o: { style: 'brick', awning: '#3a3a3a' }, north: kind === 'boston' && i === 4 && j === 1 ? [{ from: x0 + 30, to: x0 + 56, o: { name: 'FIGHT CLUB', neon: 'THE PIT', neonCol: '#ff6a2a', floors: 2 } }] : [], south: kind === 'boston' && i === 4 && j === 1 ? [{ from: x0 + 40, to: x0 + 62, o: { name: 'PAWN & GUNS', sign: 'Rusty\'s Pawn & Guns', signBg: '#3a1a1a', floors: 2 } }] : kind === 'boston' && i === 5 && j === 1 ? [{ from: x0 + 20, to: x0 + 44, o: { name: 'THE CELLAR', neon: 'CELLAR', neonCol: '#c04fff', floors: 3 } }] : [] });
+      const ro = ringRow(i, j, { floors: [2, 4], depth: 22, o: { style: 'brick', awning: '#3a3a3a' }, north: kind === 'boston' && i === 4 && j === 1 ? [{ from: x0 + 30, to: x0 + 56, o: { name: 'FIGHT CLUB', neon: 'THE PIT', neonCol: '#ff6a2a', floors: 2 } }] : [], south: kind === 'boston' && i === 4 && j === 1 ? [{ from: x0 + 40, to: x0 + 62, o: { name: 'PAWN & GUNS', sign: 'Rusty\'s Pawn & Guns', signBg: '#3a1a1a', floors: 2 } }] : kind === 'boston' && i === 5 && j === 1 ? [{ from: x0 + 20, to: x0 + 44, o: { name: 'THE CELLAR', photo: 7, neon: 'CELLAR', neonCol: '#c04fff', floors: 3 } }] : [] });
       if (kind === 'boston' && i === 4 && j === 1) { L.fightClub = { x: x0 + 43, z: z0 - 4, name: 'Yeraltı Dövüş Kulübü' }; L.gunShop = { x: x0 + 51, z: z1 + 3, name: 'Silah Satıcısı' }; }
       if (kind === 'boston' && i === 5 && j === 1) L.vinceBar = { x: x0 + 32, z: z1 + 3, name: 'The Cellar (Vince)' };
       for (let k = 0; k < 6; k++) { const dx = x0 + 30 + r() * (x1 - x0 - 60), dz = z0 + 30 + r() * (z1 - z0 - 60); B(dx, dz).box(dx, 0, dz, 2.4, 1.4, 1.4, { side: lambert('dump', T.upperFacadeTex('metal', '#3f6a4a', 1)), top: M.darkMetal }, { mu: 2.4, mv: 1.4 }); addObb(dx, dz, 1.2, 0.7); }

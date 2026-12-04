@@ -155,7 +155,7 @@ export function buildOakridge(scene) {
     const floors = o.floors || 1 + ((r() * 3) | 0), color = o.color || T.palettes.brick[(r() * 6) | 0];
     const style = o.style || (r() < 0.6 ? 'brick' : 'paint'); const pcol = style === 'paint' ? T.palettes.paint[(r() * 7) | 0] : color;
     const v = (r() * 15) | 0, aw = o.awning || ['#2f6f5e', '#8e2f2f', '#2f4a7a', '#7a5a2f', '#5a2f6a'][(r() * 5) | 0];
-    const up = litMat(`u${style}${pcol}${v % 3}`, T.upperFacadeTex(style, pcol, v % 3), T.upperFacadeTex(style, pcol, v % 3, true));
+    const up = litMat(`u${style}${pcol}${v % 3}`, T.upperFacadeTex(style, pcol, v % 3), T.upperFacadeTex(style, pcol, v % 3, true), style === 'brick');
     const sf = litMat(`s${color}${v}${o.name}${aw}`, T.storefrontTex(color, v, o.name, aw), T.storefrontTex(color, v, o.name, aw, true));
     const roof = r() < .5 ? M.roofFlat : M.roofFlat2;
     const mats = { side: up }; mats[frontKey[front]] = sf;
@@ -302,7 +302,7 @@ export function buildOakridge(scene) {
   // (1,0) Lise
   {
     const { x0, x1, z0, z1 } = lot(1, 0); ground.plane(M.grass, (x0 + x1) / 2, 0.01, (z0 + z1) / 2, x1 - x0, z1 - z0, 10, 10);
-    const sb = litMat('school', T.upperFacadeTex('brick', '#9a5a46', 1), T.upperFacadeTex('brick', '#9a5a46', 1, true));
+    const sb = litMat('school', T.upperFacadeTex('brick', '#9a5a46', 1), T.upperFacadeTex('brick', '#9a5a46', 1, true), true);
     const b = B(-75, -200); b.box(-75, 0, z1 - 22, 90, 8, 26, { side: sb, top: M.roofFlat }, { mu: 6, mv: 3.5 }); parapet(b, -75, z1 - 22, 90, 26, 8, sb);
     b.box(-75, 8, z1 - 9.2, 22, 2.2, 0.4, { pz: signMat('OAKRIDGE HIGH', '#7a2121', '#f6e7c1') }, { uFixed: true, vFixed: true });
     roofJunk(b, -75, z1 - 22, 90, 26, 8); addObb(-75, z1 - 22, 45, 13);
@@ -339,6 +339,9 @@ export function buildOakridge(scene) {
     ground.plane(M.plaza, -75, 0.025, -75, 72, 52, 6, 6);
     const b = B(-75, -75); const fG = new THREE.CylinderGeometry(4.5, 5, 0.8, 20); b.geom(M.conc, fG, mtx.compose(pv.set(-75, 0.4, -75), q.identity(), sc));
     const fw = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 0.1, 20), M.water); fw.position.set(-75, 0.82, -75); group.add(fw);
+    const foam = new THREE.Mesh(new THREE.RingGeometry(3.86, 3.99, 48),
+      new THREE.MeshBasicMaterial({ color: 0xd8edf2, transparent: true, opacity: 0.25, depthWrite: false }));
+    foam.rotation.x = -Math.PI / 2; foam.position.set(-75, 0.885, -75); group.add(foam);
     b.geom(M.white, new THREE.CylinderGeometry(0.4, 0.8, 3, 8), mtx.compose(pv.set(-75, 1.5, -75), q, sc)); addCircle(-75, -75, 5.2);
     for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; tree(-75 + Math.cos(a) * 20, -75 + Math.sin(a) * 16, 1); }
     L.square = { x: -75, z: -75, name: 'Kasaba Meydanı' };
@@ -432,10 +435,32 @@ export function buildOakridge(scene) {
     const stripe = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d'); for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#b8312f' : '#f2efe6'; x.fillRect(0, i * 32, 64, 32); } return T.toTex(c); })();
     const tower = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 3.6, 20, 20, 1, true), new THREE.MeshLambertMaterial({ map: stripe })); tower.position.y = 11.2; tower.castShadow = true; lighthouse.add(tower);
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.6, 20), M.darkMetal); cap.position.y = 21.4; lighthouse.add(cap);
-    const lampRoom = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 2.4, 16), new THREE.MeshLambertMaterial({ color: 0xfff1c0, emissive: 0xffd27a, emissiveIntensity: 0.3, transparent: true, opacity: 0.85 })); lampRoom.position.y = 22.9; lighthouse.add(lampRoom);
+    const lampRoom = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 2.4, 16), new THREE.MeshLambertMaterial({ color: 0xfff1c0, emissive: 0xffd27a, emissiveIntensity: 0.3, toneMapped: false, transparent: true, opacity: 0.85 })); lampRoom.position.y = 22.9; lighthouse.add(lampRoom);
     const dome = new THREE.Mesh(new THREE.ConeGeometry(2.6, 2.2, 16), M.red); dome.position.y = 25.2; lighthouse.add(dome);
-    const beamTex = T.headlightConeTex();
-    const beam = new THREE.Mesh(new THREE.PlaneGeometry(10, 60), new THREE.MeshBasicMaterial({ map: beamTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0, side: THREE.DoubleSide }));
+    const beam = new THREE.Mesh(new THREE.ConeGeometry(10, 60, 24, 1, true), new THREE.ShaderMaterial({
+      uniforms: { opacity: { value: 0 } },
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide, toneMapped: false,
+      vertexShader: `
+        varying vec2 beamUV;
+        varying vec3 beamNormal, beamView;
+        void main() {
+          beamUV = uv;
+          vec4 p = modelViewMatrix * vec4(position, 1.0);
+          beamNormal = normalMatrix * normal;
+          beamView = -p.xyz;
+          gl_Position = projectionMatrix * p;
+        }`,
+      fragmentShader: `
+        varying vec2 beamUV;
+        varying vec3 beamNormal, beamView;
+        uniform float opacity;
+        void main() {
+          float softEdge = smoothstep(0.04, 0.75, abs(dot(normalize(beamNormal), normalize(beamView))));
+          float fade = smoothstep(0.03, 0.9, beamUV.y);
+          gl_FragColor = vec4(1.0, 0.72, 0.34, opacity * fade * softEdge);
+        }`,
+    }));
     beam.rotation.x = -Math.PI / 2; beam.position.set(0, 22.9, 30); const pivot = new THREE.Group(); pivot.position.y = 0; pivot.add(beam); lighthouse.add(pivot);
     lighthouse.userData = { pivot, beam, lampRoom };
     addCircle(368, 280, 4);

@@ -93,13 +93,12 @@ function capEnds(g, N, M) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
 }
 
-// Paylaşılan ortam yansıması (gökyüzü/ufuk/zemin gradyanı) — boyalı yüzeylere parlak yansıma verir
-let ENV = null;
-export function envTexture() {
-  if (ENV) return ENV; const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d');
-  const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, '#4a6584'); g.addColorStop(0.45, '#9aaabb'); g.addColorStop(0.5, '#d8d2c6'); g.addColorStop(0.53, '#3a3835'); g.addColorStop(1, '#151413');
-  x.fillStyle = g; x.fillRect(0, 0, 256, 128); x.fillStyle = 'rgba(255,255,255,0.5)'; for (let i = 0; i < 6; i++) x.fillRect(20 + i * 40, 30 + (i % 2) * 8, 18, 3);
-  ENV = new THREE.CanvasTexture(c); ENV.mapping = THREE.EquirectangularReflectionMapping; ENV.colorSpace = THREE.SRGBColorSpace; return ENV;
+export function paintMaterial(color, finish = 1, standard = false, map = null) {
+  const options = { color, map, metalness: 0.35, roughness: 0.32, vertexColors: true };
+  return standard ? new THREE.MeshStandardMaterial(options)
+    : new THREE.MeshPhysicalMaterial({ ...options, clearcoat: 0.6 * finish, clearcoatRoughness: 0.2 });
 }
-export function paintMaterial(color, finish = 1) { return new THREE.MeshPhongMaterial({ color: new THREE.Color(color), shininess: 80 * finish, specular: 0x555555, envMap: envTexture(), reflectivity: 0.1 * finish, combine: THREE.MixOperation, vertexColors: true }); }
-export function glassMaterial() { return new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 70, specular: 0x666666, envMap: envTexture(), reflectivity: 0.09, combine: THREE.MixOperation, vertexColors: true }); }
+
+export function glassMaterial(map = null) {
+  return new THREE.MeshStandardMaterial({ map, color: 0xffffff, metalness: 0.17, roughness: 0.08, vertexColors: true });
+}

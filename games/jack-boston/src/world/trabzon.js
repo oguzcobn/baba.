@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { Batcher } from '../engine/batch.js?v=58';
 import { StaticGrid } from '../physics/collide.js?v=58';
 import * as T from '../engine/textures.js?v=58';
-import { M, initMaterials, litMat, lambert } from './materials.js?v=58';
+import { M, initMaterials, litMat, lambert, addFacadeImage } from './materials.js?v=58';
 
 const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const gauss = (x, z, cx, cz, r) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (2 * r * r));
@@ -119,6 +119,7 @@ export function buildTrabzon(scene) {
     if (o.tile) { b.box(cx, top, cz, w + 0.8, 0.5, d + 0.8, { side: tileRoof, top: tileRoof }, { mu: 4, mv: 1, mt: 4 }); }
     else for (let i = 0; i < 2; i++) b.box(cx + (r() - .5) * (w - 4), top, cz + (r() - .5) * (d - 4), 1.2, 1.2, 1.2, { side: M.metalBox, top: M.roofMetal }, { mu: 1.2, mv: 1.2 });
     if (o.sign) { const sm = lambert('tzsign' + o.sign, signTex(o.sign, o.signBg || '#6e1a2e', '#f2e3bd')); b.box(cx, hi + 4.2, cz + (front === 'nz' ? -d / 2 - 0.15 : d / 2 + 0.15), Math.min(w - 2, 14), 1.4, 0.2, { [front]: sm }, { uFixed: true, vFixed: true }); }
+    if (o.photo) addFacadeImage(b, o.photo, front, cx, hi + 2.1, cz, w, d);
     addObb(cx, cz, w / 2, d / 2); return top;
   }
   function woodHouse(cx, cz, o = {}) {
@@ -170,7 +171,7 @@ export function buildTrabzon(scene) {
   L.cayBahcesi = { x: 30, z: -93, name: 'Meydan Çay Bahçesi' };
   // Uzun Sokak: yayalara açık cadde (araç girmez) — kendi bloğunda, yollardan uzak
   { const xs = [-121, -104.5, -88, -71.5, -55, -38.5]; const shops = ['TRABZONSPOR STORE', 'KUYMAKÇI', 'SÜRMENE BIÇAK', 'AKÇAABAT KÖFTE', 'KEMENÇE ATÖLYESİ', 'VAKFIKEBİR EKMEK'];
-    xs.forEach((x, k) => apt(x, -66, 14, 12, 4, { front: 'nz', shop: shops[k], awning: k % 2 ? '#4aa3d9' : '#6e1a2e', color: palette[k] }));
+    xs.forEach((x, k) => apt(x, -66, 14, 12, 4, { front: 'nz', shop: shops[k], photo: ({ 1: 5, 3: 6, 5: 8 })[k], awning: k % 2 ? '#4aa3d9' : '#6e1a2e', color: palette[k] }));
     xs.forEach((x, k) => apt(x, -96, 14, 12, 3 + (k % 3), { tile: k % 2 === 0 }));
     strip(roadB, M.plaza, H, -128, -80, -32, -80, 14, 0.12, 6, false);
     L.firin = { x: -38.5, z: -77, name: 'Vakfıkebir Fırını' }; L.tsStore = { x: -121, z: -77, name: 'Trabzonspor Store' }; L.uzunSokak = { x: -80, z: -80, name: 'Uzun Sokak' }; }

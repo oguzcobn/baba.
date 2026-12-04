@@ -69,10 +69,11 @@ function asphaltBase(ctx, w, h, r, base = '#3b3e44') {
 }
 
 // Yol: genişlik boyunca 14m, uzunluk boyunca 14m (V yönünde tekrar eder)
-export function roadTex() {
-  return cached('road', () => {
+export function roadTex(markingsOnly = false) {
+  return cached(markingsOnly ? 'road-markings' : 'road', () => {
     const w = 512, h = 512, c = canvas(w, h), ctx = c.getContext('2d'), r = rng(7);
     asphaltBase(ctx, w, h, r);
+    if (markingsOnly) ctx.clearRect(0, 0, w, h);
     const ppm = w / 14;
     // kenar çizgileri
     ctx.fillStyle = 'rgba(230,230,225,0.85)';
@@ -80,7 +81,7 @@ export function roadTex() {
     // çift sarı orta şerit (aşınmış)
     ctx.fillStyle = '#e0b532';
     ctx.fillRect(w / 2 - 0.28 * ppm, 0, 0.13 * ppm, h); ctx.fillRect(w / 2 + 0.15 * ppm, 0, 0.13 * ppm, h);
-    noise(ctx, w, h, 900, ['rgba(59,62,68,0.9)'], 1, 3, r); // aşınma
+    if (!markingsOnly) noise(ctx, w, h, 900, ['rgba(59,62,68,0.9)'], 1, 3, r); // aşınma
     // rögar kapağı
     const mx = w * 0.27, my = h * 0.6;
     ctx.fillStyle = '#2a2b2e'; ctx.beginPath(); ctx.arc(mx, my, 0.45 * ppm, 0, 7); ctx.fill();
@@ -94,10 +95,11 @@ export function roadTex() {
   });
 }
 
-export function intersectionTex() {
-  return cached('inter', () => {
+export function intersectionTex(markingsOnly = false) {
+  return cached(markingsOnly ? 'inter-markings' : 'inter', () => {
     const w = 512, h = 512, c = canvas(w, h), ctx = c.getContext('2d'), r = rng(11);
     asphaltBase(ctx, w, h, r);
+    if (markingsOnly) ctx.clearRect(0, 0, w, h);
     const ppm = w / 14;
     ctx.fillStyle = 'rgba(235,235,230,0.88)';
     const stripe = (vertical, pos) => {
@@ -107,7 +109,7 @@ export function intersectionTex() {
       }
     };
     stripe(false, 0.2 * ppm); stripe(false, h - 2.4 * ppm); stripe(true, 0.2 * ppm); stripe(true, w - 2.4 * ppm);
-    noise(ctx, w, h, 1200, ['rgba(59,62,68,0.85)'], 1, 3, r);
+    if (!markingsOnly) noise(ctx, w, h, 1200, ['rgba(59,62,68,0.85)'], 1, 3, r);
     return toTex(c, { repeat: false });
   });
 }
@@ -585,5 +587,75 @@ export function snowTex() {
     noise(ctx, w, w, 3000, ['#dfe8ee', '#ffffff', '#d2dde6'], 0.5, 1.5, r);
     for (let i = 0; i < 60; i++) { ctx.fillStyle = 'rgba(90,120,70,0.35)'; ctx.fillRect(r() * w, r() * w, 1.5, 3); }
     return toTex(c);
+  });
+}
+
+// Keep one GPU texture per file. The decoded image can be restored after a quality change.
+const imageAssets = new Map();
+let assetSize = 1024;
+
+function updateAsset({ image, texture }) {
+  // WebGL stores dimensions at allocation, so release the previous GPU copy
+  // before reusing the texture handle with a different image size.
+  if (texture.image) texture.dispose();
+  const scale = Math.min(1, assetSize / Math.max(image.width, image.height));
+  if (scale === 1) texture.image = image;
+  else {
+    const resized = canvas(Math.round(image.width * scale), Math.round(image.height * scale));
+    resized.getContext('2d').drawImage(image, 0, 0, resized.width, resized.height);
+    texture.image = resized;
+  }
+  texture.needsUpdate = true;
+}
+
+export function setAssetTextureSize(size) {
+  if (assetSize === size) return;
+  assetSize = size;
+  for (const asset of imageAssets.values()) if (asset.image) updateAsset(asset);
+}
+
+export function imageAsset(path, { srgb = true, repeat = true } = {}) {
+  if (!imageAssets.has(path)) {
+    const texture = new THREE.Texture();
+    texture.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    texture.anisotropy = Math.min(ANISO, 8);
+    if (repeat) texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    const asset = { texture, image: null };
+    asset.ready = new THREE.ImageLoader().loadAsync(new URL('../../assets/' + path, import.meta.url).href)
+      .then(image => {
+        asset.image = image;
+        updateAsset(asset);
+        return texture;
+      });
+    imageAssets.set(path, asset);
+  }
+  return imageAssets.get(path).ready;
+}
+
+export function pbrMaps(name) {
+  const packed = imageAsset('tex/' + name + '_ao_rough.png', { srgb: false })
+    .then(texture => [texture, texture])
+    .catch(() => imageAsset('tex/' + name + '_rough.jpg', { srgb: false }).then(texture => [texture, null]));
+  return Promise.all([
+    imageAsset('tex/' + name + '_diff.jpg'),
+    imageAsset('tex/' + name + '_nor.jpg', { srgb: false }),
+    packed,
+  ]);
+}
+
+export function waterNormalTex() {
+  return cached('water-normal', () => {
+    const c = canvas(128, 128), ctx = c.getContext('2d'), pixels = ctx.createImageData(128, 128);
+    for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) {
+      const u = x * Math.PI / 64, v = y * Math.PI / 64;
+      const dx = 0.20 * Math.cos(3 * u + 2 * v) + 0.14 * Math.sin(5 * u - 3 * v);
+      const dy = 0.19 * Math.sin(4 * v + u) + 0.15 * Math.cos(2 * v - 2 * u);
+      const i = (y * 128 + x) * 4;
+      pixels.data.set([128 + dx * 127, 128 + dy * 127, 252, 255], i);
+    }
+    ctx.putImageData(pixels, 0, 0);
+    const texture = toTex(c, { srgb: false });
+    texture.repeat.set(30, 12);
+    return texture;
   });
 }

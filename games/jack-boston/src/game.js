@@ -1,7 +1,8 @@
 // JACK: BOSTON'A GİDEN YOL — Oyun çekirdeği
 import * as THREE from 'three';
-import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=58';
+import { setAniso, setAssetTextureSize, softDotTex, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=58';
 import { FX } from './engine/fx.js?v=58';
+import { WorldEnvironment } from './engine/environment.js';
 import { Post } from './engine/post.js?v=59';
 import { Audio } from './engine/audio.js?v=58';
 import { Input } from './engine/input.js?v=58';
@@ -10,24 +11,27 @@ import { buildOakridge, VX, HZ } from './world/oakridge.js?v=58';
 import { buildBoston } from './world/boston.js?v=58';
 import { buildAway, buildCamp } from './world/special.js?v=58';
 import { buildTrabzon, buildYayla } from './world/trabzon.js?v=58';
-import { nightMats, lampMats, M } from './world/materials.js?v=58';
+import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment } from './world/materials.js?v=58';
 import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=58';
 import { Vehicle } from './entities/vehicle.js?v=58';
 import { Ped } from './entities/ped.js?v=58';
 import { Police } from './entities/police.js?v=58';
 import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=58';
 
-// Saat anahtar kareleri (huzurlu, sanatsal palet)
+// Key, fill, fog and exposure are interpolated on the same clock.
+const DAY = { sun: '#fff1d6', si: 2.2, sky: '#8ec5fc', gnd: '#5c4a3a', hi: 0.7, fog: '#c8d8e8', density: 0.004, exposure: 1.05, lamp: 0, ibl: 0 };
+const DUSK = { sun: '#ff9e5e', si: 2.4, sky: '#5b4b8a', gnd: '#2e2238', hi: 0.85, fog: '#8a5c78', density: 0.009, exposure: 0.95, lamp: 0.38, ibl: 0.22 };
+const NIGHT = { sun: '#6e8ec2', si: 0.65, sky: '#182642', gnd: '#0d1320', hi: 0.45, fog: '#121c30', density: 0.013, exposure: 0.85, lamp: 1, ibl: 1 };
 const SKY = [
-  { h: 0, sun: '#7d90c4', si: 0.55, el: 40, sky: '#6f80b8', gnd: '#3a3c48', hi: 1.55, fog: '#1d2640', lamp: 1 },
-  { h: 5.5, sun: '#8a8fb8', si: 0.5, el: 8, sky: '#7a84a8', gnd: '#3a3c42', hi: 1.3, fog: '#3d4460', lamp: 1 },
-  { h: 7, sun: '#ffc89a', si: 1.6, el: 14, sky: '#c9b8c8', gnd: '#5a5048', hi: 0.8, fog: '#d9c2b6', lamp: 0.2 },
-  { h: 10, sun: '#fff1dc', si: 2.4, el: 50, sky: '#bcd6ea', gnd: '#6a6a5a', hi: 1.0, fog: '#cfe0ea', lamp: 0 },
-  { h: 15, sun: '#fff0d6', si: 2.3, el: 45, sky: '#bcd4e6', gnd: '#6a6a5a', hi: 1.0, fog: '#d3e0e8', lamp: 0 },
-  { h: 17.5, sun: '#ffbf7a', si: 2.1, el: 20, sky: '#f0c9a6', gnd: '#6a5040', hi: 0.85, fog: '#f2c9a4', lamp: 0.1 },
-  { h: 19, sun: '#ff8f5a', si: 1.4, el: 7, sky: '#d48a7e', gnd: '#4a3a40', hi: 0.7, fog: '#c88a80', lamp: 0.6 },
-  { h: 20.5, sun: '#8a8ac0', si: 0.6, el: 30, sky: '#7080b8', gnd: '#3a3a46', hi: 1.5, fog: '#2d3150', lamp: 1 },
-  { h: 24, sun: '#7d90c4', si: 0.55, el: 40, sky: '#6f80b8', gnd: '#3a3c48', hi: 1.55, fog: '#1d2640', lamp: 1 },
+  { ...NIGHT, h: 0, el: 40, background: '#1d2640' },
+  { ...NIGHT, h: 5.5, el: 8, background: '#3d4460' },
+  { ...DUSK, h: 7, el: 14, lamp: 0.2, background: '#d9c2b6' },
+  { ...DAY, h: 10, el: 50, background: '#cfe0ea' },
+  { ...DAY, h: 15, el: 45, background: '#d3e0e8' },
+  { ...DUSK, h: 17.5, el: 18, background: '#f2c9a4' },
+  { ...DUSK, h: 19, el: 7, lamp: 0.6, ibl: 0.65, background: '#c88a80' },
+  { ...NIGHT, h: 20.5, el: 30, background: '#2d3150' },
+  { ...NIGHT, h: 24, el: 40, background: '#1d2640' },
 ];
 const C = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
 
@@ -56,12 +60,16 @@ export class Game {
     // ışıklar
     this.hemi = new THREE.HemisphereLight(0xbcd6ea, 0x6a6a5a, 1); this.scene.add(this.hemi);
     this.sun = new THREE.DirectionalLight(0xffffff, 2); this.sun.castShadow = true;
-    const sc = this.sun.shadow.camera; sc.left = -70; sc.right = 70; sc.top = 70; sc.bottom = -70; sc.near = 10; sc.far = 300;
-    this.sun.shadow.mapSize.set(this.mobile ? 1024 : 2048, this.mobile ? 1024 : 2048); this.sun.shadow.bias = -0.0006; this.sun.shadow.normalBias = 0.04;
+    const sc = this.sun.shadow.camera; sc.left = -35; sc.right = 35; sc.top = 35; sc.bottom = -35; sc.near = 10; sc.far = 300;
+    this.sun.shadow.mapSize.set(this.mobile ? 1024 : 2048, this.mobile ? 1024 : 2048); this.sun.shadow.bias = -0.0005; this.sun.shadow.normalBias = 0.03; this.sun.shadow.radius = 3.5;
     this.scene.add(this.sun, this.sun.target);
-    this.scene.fog = new THREE.Fog(0xcfe0ea, 140, 420);
+    this.scene.fog = new THREE.FogExp2(0xc8d8e8, 0.004);
+    this.scene.background = new THREE.Color(0xcfe0ea);
+    this.worldEnvironment = new WorldEnvironment(R, this.scene);
+    this.streetLights = [new THREE.PointLight(0xffaa44, 0, 14, 2), new THREE.PointLight(0xffaa44, 0, 14, 2)];
+    this.scene.add(...this.streetLights);
     // oyuncu farı (spot) — gece
-    this.headSpot = new THREE.SpotLight(0xfff0d0, 0, 45, 0.55, 0.6, 1.2); this.scene.add(this.headSpot, this.headSpot.target);
+    this.headSpot = new THREE.SpotLight(0xfff0d4, 0, 45, 0.55, 0.6, 1.2); this.scene.add(this.headSpot, this.headSpot.target);
     this.fireLight = new THREE.PointLight(0xff9a48, 0, 26, 1.4); this.scene.add(this.fireLight); this.bonfire = null;
     this.season = 'summer'; this.snow = false;
     this.fx = new FX(this.scene); this.fx.game = this; this.audio = new Audio(); this.input = new Input(R.domElement);
@@ -80,6 +88,14 @@ export class Game {
       onExplosion: (x, z, src) => this.explosionDamage(x, z, src),
     };
     this.initRain();
+    const dust = new THREE.BufferGeometry();
+    dust.setAttribute('position', new THREE.BufferAttribute(new Float32Array(96 * 3), 3).setUsage(THREE.DynamicDrawUsage));
+    this.dust = new THREE.Points(dust, new THREE.PointsMaterial({
+      color: 0xffe4a0, size: 0.12, map: softDotTex(), transparent: true, opacity: 0.4, depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }));
+    this.dust.frustumCulled = false;
+    this.scene.add(this.dust);
     // oyuncu
     this.player = new Ped(this, { x: 0, z: 0, isPlayer: true, role: 'player', name: 'Jack', look: { skin: '#f1c9a5', hair: '#2a1d14', shirt: '#3a4a78', pants: '#3a4a66', shirtKind: 'jacket', beard: false } });
     this.player.persistent = true; this.playerCar = null; this.lastCar = null;
@@ -98,6 +114,7 @@ export class Game {
     for (const v of [...this.vehicles]) this.removeVehicle(v);
     for (const p of [...this.peds]) this.removePed(p);
     this.clearMarkers(); this.setBonfire(); this.police.clear(); this.police.units = []; this.police.foot = []; this.tokens.clear(); this.lastCar = null;
+    this.ringDrops.length = 0; this.rainRings.count = 0;
     this.scene.remove(this.world.group);
     this.world.group.traverse(o => { if (o.geometry) o.geometry.dispose(); });
     this.world = name === 'boston' ? buildBoston(this.scene) : name === 'away' ? buildAway(this.scene) : name === 'camp' ? buildCamp(this.scene) : name === 'trabzon' ? buildTrabzon(this.scene) : name === 'yayla' ? buildYayla(this.scene) : buildOakridge(this.scene);
@@ -142,6 +159,32 @@ export class Game {
       this._glare.frustumCulled = false; this._glare.renderOrder = 3; this.scene.add(this._glare); }
     this._glare.visible = lamp > 0.35; this._glareMat.opacity = Math.min(1, (lamp - 0.35) * 2.2);
   }
+  updateAtmosphere(dt) {
+    const { x, z } = this.camT;
+    this.dust.visible = this.lampLevel < 0.82 && this.rain < 0.15 && !this.simpleVehiclePaint;
+    if (this.dust.visible) {
+      const positions = this.dust.geometry.attributes.position;
+      for (let i = 0; i < positions.count; i++) {
+        const px = x + ((i * 7.31) % 64) - 32 + Math.sin(i + M.windTime.value * 0.45) * 2.5;
+        const pz = z + ((i * 13.83) % 64) - 32 + Math.cos(i + M.windTime.value * 0.28) * 1.8;
+        positions.setXYZ(i, px, this.world.heightAt(px, pz) + 0.8 + ((i * 1.81) % 5), pz);
+      }
+      positions.needsUpdate = true;
+    }
+
+    this.streetLightTimer = (this.streetLightTimer ?? 0) - dt;
+    if (this.streetLightTimer > 0) return;
+    this.streetLightTimer = 0.2;
+    const nearest = this.lampLevel > 0.25 && !this.simpleVehiclePaint
+      ? (this.world.lamps || []).map(lamp => [lamp, (lamp.x - x) ** 2 + (lamp.z - z) ** 2])
+        .filter(([, distance]) => distance < 45 ** 2).sort((a, b) => a[1] - b[1])
+      : [];
+    this.streetLights.forEach((light, i) => {
+      const lamp = nearest[i]?.[0];
+      light.intensity = lamp ? 3.5 * this.lampLevel : 0;
+      if (lamp) light.position.set(lamp.hx ?? lamp.x, (lamp.hy ?? 6.15) - 0.35, lamp.hz ?? lamp.z);
+    });
+  }
   startReload() {
     const p = this.player, W = WEAPONS[p.weapon]; if (!W || W.melee || p.reloadT > 0) return;
     const k = W.ammoKey; if ((this.mag[p.weapon] || 0) >= W.clip || !((this.ammo[k] || 0) > 0)) return;
@@ -154,16 +197,22 @@ export class Game {
     const rainDim = 1 - this.rain * 0.35;
     this.sun.color.copy(C(a.sun, b.sun, t)); this.sun.intensity = L('si') * rainDim;
     this.hemi.color.copy(C(a.sky, b.sky, t)); this.hemi.groundColor.copy(C(a.gnd, b.gnd, t)); this.hemi.intensity = L('hi') * (1 - this.rain * 0.15);
-    const fog = C(a.fog, b.fog, t).lerp(new THREE.Color('#5a6270'), this.rain * 0.35); this.scene.fog.color.copy(fog); this.scene.background = fog;
-    this.scene.fog.near = (140 - this.rain * 50) * (this.world?.fogScale || 1); this.scene.fog.far = (420 - this.rain * 140) * (this.world?.fogScale || 1);
+    const rainFog = new THREE.Color('#5a6270');
+    this.scene.fog.color.copy(C(a.fog, b.fog, t)).lerp(rainFog, this.rain * 0.35);
+    this.scene.fog.density = (L('density') + this.rain * 0.003) / (this.world?.fogScale || 1);
+    this.scene.background.copy(C(a.background, b.background, t)).lerp(rainFog, this.rain * 0.35);
+    this.worldEnvironment.update(THREE.MathUtils.smoothstep(L('ibl'), 0, 1));
+    this.scene.environmentIntensity = THREE.MathUtils.lerp(0.85, 0.65, L('ibl'));
+    setReflectiveEnvironment(this.scene.environment);
+    updateSurfaceWeather(this.rain, L('lamp'));
     this.sunEl = THREE.MathUtils.degToRad(L('el')); this.sunAz = THREE.MathUtils.degToRad(this.time < 12 ? 120 : 235);
     const lamp = Math.min(1, L('lamp') + this.rain * 0.4);
-    this.lampLevel = lamp; this.env.night = lamp > 0.5; this.renderer.toneMappingExposure = 1.05 + lamp * 0.3; if (this.post) { this.post.mat.uniforms.warm.value = Math.max(0, 1 - lamp) * (this.time > 16 ? 1 : 0.4); this.post.mat.uniforms.night.value = lamp; }
-    for (const m of nightMats) m.emissiveIntensity = lamp * 0.95;
-    for (const m of lampMats) m.emissiveIntensity = lamp * 2.2;
+    this.lampLevel = lamp; this.env.night = lamp > 0.5; this.renderer.toneMappingExposure = L('exposure'); if (this.post) { this.post.mat.uniforms.warm.value = Math.max(0, 1 - lamp) * (this.time > 16 ? 1 : 0.4); this.post.mat.uniforms.night.value = lamp; }
+    for (const m of nightMats) m.emissiveIntensity = lamp * (m.userData.nightGain ?? 2.5);
+    for (const m of lampMats) m.emissiveIntensity = lamp * 3.5;
     this.lampGlare(lamp);
     M.lightPool.opacity = lamp * 0.55;
-    const lh = this.world.lighthouse?.userData; if (lh) lh.beam.material.opacity = lamp * 0.35; if (lh) lh.lampRoom.material.emissiveIntensity = 0.3 + lamp * 1.5;
+    const lh = this.world.lighthouse?.userData; if (lh) { lh.beam.material.uniforms.opacity.value = lamp * 0.32; lh.lampRoom.material.emissiveIntensity = 0.3 + lamp * 3.5; }
   }
   setSeason(sn) {
     this.season = sn; this.snow = sn === 'winter';
@@ -189,17 +238,48 @@ export class Game {
     for (let i = 0; i < N; i++) this.drops.push({ x: (Math.random() - .5) * 120, y: Math.random() * 50, z: (Math.random() - .5) * 120, s: 38 + Math.random() * 12 });
     g.setAttribute('position', new THREE.BufferAttribute(this.rainPos, 3).setUsage(THREE.DynamicDrawUsage)); this.rainGeo = g;
     this.rainLines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xb8c8d8, transparent: true, opacity: 0.45, depthWrite: false })); this.rainLines.frustumCulled = false; this.scene.add(this.rainLines);
+    const ring = new THREE.RingGeometry(0.82, 1, 12);
+    ring.rotateX(-Math.PI / 2);
+    this.rainRings = new THREE.InstancedMesh(ring, new THREE.MeshBasicMaterial({
+      color: 0x98b4cb, transparent: true, opacity: 0.25, depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }), 40);
+    this.rainRings.frustumCulled = false;
+    this.rainRings.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.rainRings.count = 0;
+    this.scene.add(this.rainRings);
+    this.ringTransform = new THREE.Matrix4();
+    this.ringDrops = [];
+
   }
   updateRain(dt) {
     this.rain += (this.rainTarget - this.rain) * Math.min(1, dt * 0.5); const on = this.rain > 0.05; this.rainLines.visible = on; this.env.wet = this.rain > 0.3;
     this.audio.setRain(this.rain > 0.3 && !this.snow ? this.rain : this.snow ? 0.1 : 0);
-    if (!on) return; const cx = this.camT.x, cz = this.camT.z; const n = Math.floor(this.rainN * this.rain);
+    updateSurfaceWeather(this.rain, this.lampLevel);
+    this.rainRings.visible = on && !this.snow && !this.simpleVehiclePaint;
+    if (!on) { this.ringDrops.length = 0; return; }
+    const cx = this.camT.x, cz = this.camT.z; const n = Math.floor(this.rainN * this.rain);
     for (let i = 0; i < n; i++) {
       const d = this.drops[i]; const sm = this.snow ? 0.07 : 1; d.y -= d.s * dt * sm; d.x += this.wind[0] * (this.snow ? 1.5 + Math.sin(d.s + d.y * 0.3) * 2 : 4) * dt; d.z += this.wind[1] * 4 * dt * sm;
       let wx = cx + ((d.x - cx + 60) % 120 + 120) % 120 - 60, wz = cz + ((d.z - cz + 60) % 120 + 120) % 120 - 60;
+      if (d.y < 0 && this.rainRings.visible && i % 11 === 0 &&
+          this.ringDrops.length < 40 && Math.abs(wx - cx) < 30 && Math.abs(wz - cz) < 30) {
+        this.ringDrops.push({ x: wx, z: wz, y: this.world.heightAt(wx, wz) + 0.23, age: 0 });
+      }
       if (d.y < 0) { d.y = 40 + Math.random() * 10; d.x = wx; d.z = wz; if (!this.snow && Math.random() < 0.25 && Math.abs(wx - cx) < 40 && Math.abs(wz - cz) < 30) this.fx.glow.emit({ x: wx, y: 0.1, z: wz, vy: 1, life: 0.15, s0: 0.25, s1: 0.05, c0: [0.6, 0.65, 0.7], a0: 0.5, a1: 0 }); }
       const o = i * 6; this.rainPos[o] = wx; this.rainPos[o + 1] = d.y; this.rainPos[o + 2] = wz; const ln = this.snow ? 0.12 : 1.1; this.rainPos[o + 3] = wx - this.wind[0] * 0.2 * (this.snow ? 0.1 : 1); this.rainPos[o + 4] = d.y + ln; this.rainPos[o + 5] = wz - this.wind[1] * 0.2 * (this.snow ? 0.1 : 1);
     }
+    let count = 0;
+    for (const drop of this.ringDrops) {
+      drop.age += dt;
+      if (drop.age > 0.42) continue;
+      this.ringDrops[count] = drop;
+      const size = 0.10 + drop.age * 1.35;
+      this.ringTransform.makeScale(size, 1, size).setPosition(drop.x, drop.y, drop.z);
+      this.rainRings.setMatrixAt(count++, this.ringTransform);
+    }
+    this.ringDrops.length = this.rainRings.count = count;
+    this.rainRings.instanceMatrix.needsUpdate = true;
     this.rainGeo.setDrawRange(0, n * 2); this.rainGeo.attributes.position.needsUpdate = true;
   }
   // ------------------------------------------------ görev işaretleri
@@ -262,6 +342,9 @@ export class Game {
   }
   applyQuality(level, silent) {
     const Q = QUALITY[level] || QUALITY.high, R = this.renderer; this.quality = level;
+    this.simpleVehiclePaint = this.mobile && Q.post === 0;
+    setAssetTextureSize(this.simpleVehiclePaint ? 512 : 1024);
+    for (const vehicle of this.vehicles) vehicle.setPaintQuality(this.simpleVehiclePaint);
     const maxPixelRatio = this.mobile ? (Q.mobilePr ?? Q.pr) : Q.pr;
     R.setPixelRatio(Math.min(devicePixelRatio, maxPixelRatio)); R.setSize(innerWidth, innerHeight);
     const sh = Q.shadow; this.sun.castShadow = sh > 0;
@@ -681,10 +764,13 @@ export class Game {
     if (this.bonfire) { const b = this.bonfire; if (Math.random() < dt * 45) this.fx.fire(b.x, 0.3, b.z, 0.9); if (Math.random() < dt * 6) this.fx.glow.emit({ x: b.x, y: 1, z: b.z, vx: (Math.random() - .5), vy: 2.5 + Math.random() * 2, vz: (Math.random() - .5), life: 1.6, s0: 0.18, s1: 0.05, c0: [1, 0.7, 0.3], a0: 1, a1: 0, floor: false }); this.fireLight.position.set(b.x, 1.6, b.z); this.fireLight.intensity = 9 + Math.sin(performance.now() / 70) * 1.5 + Math.random() * 1.5; }
     // fener ışını
     if (this.world.lighthouse) this.world.lighthouse.userData.pivot.rotation.y += dt * 0.7;
-    this.world.water.material.map.offset.x += dt * 0.004; this.world.water.material.map.offset.y += dt * 0.006;
+    const normal = M.water.normalMap;
+    normal.offset.x += dt * 0.07;
+    normal.offset.y += dt * 0.037;
+    this.updateAtmosphere(dt);
     // oyuncu farı
     const pc = this.playerCar;
-    if (pc && this.env.night && pc.headlightsOk) { const { fx, fz } = axes(pc.a); this.headSpot.intensity = 60; this.headSpot.position.set(pc.x + fx * 2.4, 1.6, pc.z + fz * 2.4); this.headSpot.target.position.set(pc.x + fx * 20, 0, pc.z + fz * 20); }
+    if (pc && this.env.night && pc.headlightsOk) { const { fx, fz } = axes(pc.a); this.headSpot.intensity = 60; this.headSpot.position.set(pc.x + fx * 2.4, this.world.heightAt(pc.x, pc.z) + 1.4, pc.z + fz * 2.4); this.headSpot.target.position.set(pc.x + fx * 20, this.world.heightAt(pc.x + fx * 20, pc.z + fz * 20), pc.z + fz * 20); }
     else this.headSpot.intensity = 0;
     if (this.mission) this.mission.update(dt);
     this.side?.update(dt); this.tz?.update(dt); this.phone?.update(dt); this.events?.update(dt); this.trade?.update(dt); this.progress?.update(dt);
