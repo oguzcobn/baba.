@@ -177,7 +177,12 @@ export class Post {
     this.r.setRenderTarget(this.rt);
     this.r.render(scene, camera);
 
-    if (this.composer) this.composer.render();
+    if (this.composer) {
+      // Broad sunlight on matte surfaces should not create an emissive halo.
+      this.bloom.threshold = THREE.MathUtils.lerp(1.2, 0.82, u.night.value);
+      this.bloom.strength = THREE.MathUtils.lerp(0.18, 0.55, u.night.value);
+      this.composer.render();
+    }
 
     this.r.setRenderTarget(null);
     this.r.render(this.qs, this.qc);

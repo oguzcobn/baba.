@@ -1,25 +1,25 @@
 // JACK: BOSTON'A GİDEN YOL — Oyun çekirdeği
 import * as THREE from 'three';
-import { setAniso, setAssetTextureSize, reloadAssetTextures, softDotTex, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=60';
-import { FX } from './engine/fx.js?v=58';
+import { setAniso, setAssetTextureSize, reloadAssetTextures, softDotTex, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=64';
+import { FX } from './engine/fx.js?v=64';
 import { WorldEnvironment } from './engine/environment.js?v=60';
-import { Post } from './engine/post.js?v=60';
+import { Post } from './engine/post.js?v=64';
 import { Audio } from './engine/audio.js?v=58';
 import { Input } from './engine/input.js?v=58';
-import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=58';
-import { buildOakridge, VX, HZ } from './world/oakridge.js?v=60';
-import { buildBoston } from './world/boston.js?v=60';
-import { buildAway, buildCamp } from './world/special.js?v=58';
-import { buildTrabzon, buildYayla } from './world/trabzon.js?v=60';
-import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment } from './world/materials.js?v=60';
-import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=58';
-import { Vehicle } from './entities/vehicle.js?v=60';
-import { Ped } from './entities/ped.js?v=60';
-import { Police } from './entities/police.js?v=58';
+import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=64';
+import { buildOakridge, VX, HZ } from './world/oakridge.js?v=64';
+import { buildBoston } from './world/boston.js?v=64';
+import { buildAway, buildCamp } from './world/special.js?v=64';
+import { buildTrabzon, buildYayla } from './world/trabzon.js?v=64';
+import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment } from './world/materials.js?v=64';
+import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=64';
+import { Vehicle } from './entities/vehicle.js?v=64';
+import { Ped } from './entities/ped.js?v=64';
+import { Police } from './entities/police.js?v=64';
 import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=58';
 
 // Key, fill, fog and exposure are interpolated on the same clock.
-const DAY = { sun: '#fff1d6', si: 2.2, sky: '#8ec5fc', gnd: '#5c4a3a', hi: 0.7, fog: '#c8d8e8', density: 0.004, exposure: 1.05, lamp: 0, ibl: 0 };
+const DAY = { sun: '#fff1d6', si: 2.2, sky: '#8ec5fc', gnd: '#5c4a3a', hi: 0.7, fog: '#c8d8e8', density: 0.004, exposure: 0.93, lamp: 0, ibl: 0 };
 const DUSK = { sun: '#ff9e5e', si: 2.4, sky: '#5b4b8a', gnd: '#2e2238', hi: 0.85, fog: '#8a5c78', density: 0.009, exposure: 0.95, lamp: 0.38, ibl: 0.22 };
 const NIGHT = { sun: '#6e8ec2', si: 0.65, sky: '#182642', gnd: '#0d1320', hi: 0.45, fog: '#121c30', density: 0.013, exposure: 0.85, lamp: 1, ibl: 1 };
 const SKY = [
@@ -207,7 +207,7 @@ export class Game {
     this.scene.background.copy(C(a.background, b.background, t)).lerp(rainFog, this.rain * 0.35);
     this.environmentIbl = L('ibl');
     this.worldEnvironment.update(this.environmentIbl, !this.paused);
-    this.scene.environmentIntensity = THREE.MathUtils.lerp(0.85, 0.65, L('ibl'));
+    this.scene.environmentIntensity = THREE.MathUtils.lerp(0.75, 0.65, L('ibl'));
     setReflectiveEnvironment(this.scene.environment);
     updateSurfaceWeather(this.rain, L('lamp'));
     this.sunEl = THREE.MathUtils.degToRad(L('el')); this.sunAz = THREE.MathUtils.degToRad(this.time < 12 ? 120 : 235);

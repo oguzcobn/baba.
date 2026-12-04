@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import { Batcher } from '../engine/batch.js?v=58';
 import { StaticGrid } from '../physics/collide.js?v=58';
-import * as T from '../engine/textures.js?v=60';
-import { M, initMaterials, litMat, lambert } from './materials.js?v=60';
+import * as T from '../engine/textures.js?v=64';
+import { M, initMaterials, litMat, lambert } from './materials.js?v=64';
 
 export const VX = [-300, -150, 0, 150, 300];
 export const HZ = [-300, -150, 0, 150, 240];
