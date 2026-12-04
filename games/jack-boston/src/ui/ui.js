@@ -233,11 +233,29 @@ export class UI {
   failScreen(reason) {
     return new Promise(res => { const f = $('#failbox'); f.innerHTML = `<h2>GÖREV BAŞARISIZ</h2><p>${reason}</p><button id="retry">Tekrar Dene</button>`; f.classList.add('show'); this.game.paused = true; $('#retry').onclick = () => { f.classList.remove('show'); this.game.paused = false; res(); }; });
   }
+  visualEffectsHTML() {
+    const { outline, grainEnabled, grain } = this.game.effects;
+    return `<div class="qrow"><div class="qlab">GÖRSEL EFEKTLER</div>
+      <label><input type="checkbox" data-effect="outline" ${outline ? 'checked' : ''}> Çizgi roman konturu</label>
+      <label><input type="checkbox" data-effect="grainEnabled" ${grainEnabled ? 'checked' : ''}> Film greni</label>
+      <label>Gren yoğunluğu <input type="range" data-effect="grain" min="0" max="1" step="0.05" value="${grain}"></label>
+    </div>`;
+  }
+  bindVisualEffects(menu) {
+    menu.querySelectorAll('[data-effect]').forEach(input => {
+      const update = () => this.game.setVisualEffects({
+        [input.dataset.effect]: input.type === 'checkbox' ? input.checked : input.valueAsNumber,
+      });
+      if (input.type === 'range') input.oninput = update;
+      else input.onchange = update;
+    });
+  }
   pause() {
     const G = this.game; if (this.cineActive) return; G.paused = true; const m = $('#pausebox'); m.classList.add('show');
-    const opts = [['auto', t('qAuto')], ['high', t('qHigh')], ['medium', t('qMed')], ['low', t('qLow')], ['verylow', t('qVLow')]];
-    m.innerHTML = `<h2>${t('paused')}</h2>${G.progress ? `<div class="qlab" style="text-align:center;color:#ffd36a;font:700 14px Trebuchet MS;letter-spacing:2px;margin-bottom:6px">%${G.progress.percent().toFixed(1).replace('.', ',')} ${t('completed')} · 🏅 ${Object.keys(G.story.ach || {}).length} ${t('achievements')}</div>` : ''}<button id="resume">${t('resume')}</button><button id="mBox">📦 Anı Kutusu</button><button id="mLife">🕰 Hayat Çizgisi</button>${G.mission?.active ? `<button id="mRestart">${t('restartMission')}</button>` : ''}<div class="qrow"><div class="qlab">GRAFİK ${G.qualityPref === 'auto' ? '· şu an: ' + ({ high: 'Yüksek', medium: 'Orta', low: 'Düşük', verylow: 'Çok Düşük' })[G.quality] : ''}${G.fps ? ' · ' + Math.round(G.fps) + ' FPS' : ''}</div>${opts.map(([k, n]) => `<button class="q ${G.qualityPref === k ? 'on' : ''}" data-q="${k}">${n}</button>`).join('')}<div class="qgpu">Ekran kartı: ${(G.gpuName || '?').replace(/</g, '')}${G.softGPU ? '<br><b style="color:#ff8a7a">Donanım hızlandırma kapalı — tarayıcı ayarlarından açın</b>' : ''}</div></div><button id="ctrls">Kontroller</button><button id="tomenu">Ana Menü</button>`;
+    const opts = [['auto', t('qAuto')], ['ultra', 'Ultra'], ['high', t('qHigh')], ['medium', t('qMed')], ['low', t('qLow')], ['verylow', t('qVLow')]];
+    m.innerHTML = `<h2>${t('paused')}</h2>${G.progress ? `<div class="qlab" style="text-align:center;color:#ffd36a;font:700 14px Trebuchet MS;letter-spacing:2px;margin-bottom:6px">%${G.progress.percent().toFixed(1).replace('.', ',')} ${t('completed')} · 🏅 ${Object.keys(G.story.ach || {}).length} ${t('achievements')}</div>` : ''}<button id="resume">${t('resume')}</button><button id="mBox">📦 Anı Kutusu</button><button id="mLife">🕰 Hayat Çizgisi</button>${G.mission?.active ? `<button id="mRestart">${t('restartMission')}</button>` : ''}<div class="qrow"><div class="qlab">GRAFİK ${G.qualityPref === 'auto' ? '· şu an: ' + ({ ultra: 'Ultra', high: 'Yüksek', medium: 'Orta', low: 'Düşük', verylow: 'Çok Düşük' })[G.quality] : ''}${G.fps ? ' · ' + Math.round(G.fps) + ' FPS' : ''}</div>${opts.map(([k, n]) => `<button class="q ${G.qualityPref === k ? 'on' : ''}" data-q="${k}">${n}</button>`).join('')}<div class="qgpu">Ekran kartı: ${(G.gpuName || '?').replace(/</g, '')}${G.softGPU ? '<br><b style="color:#ff8a7a">Donanım hızlandırma kapalı — tarayıcı ayarlarından açın</b>' : ''}</div></div>${this.visualEffectsHTML()}<button id="ctrls">Kontroller</button><button id="tomenu">Ana Menü</button>`;
     m.querySelectorAll('button.q').forEach(b => b.onclick = () => { G.setQualityPref(b.dataset.q); m.querySelectorAll('button.q').forEach(x => x.classList.toggle('on', x === b)); });
+    this.bindVisualEffects(m);
     $('#resume').onclick = () => { m.classList.remove('show'); G.paused = false; G.clock.getDelta(); };
     $('#mLife').onclick = () => { m.innerHTML = timelineHTML(G); $('#mbBack').onclick = () => { m.classList.remove('show'); this.pause(); }; };
     $('#mBox').onclick = () => { const back = m.innerHTML; m.innerHTML = memoryBoxHTML(G); $('#mbBack').onclick = () => { m.classList.remove('show'); this.pause(); }; };
