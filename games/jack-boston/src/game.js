@@ -1,20 +1,20 @@
 // JACK: BOSTON'A GİDEN YOL — Oyun çekirdeği
 import * as THREE from 'three';
-import { setAniso, setAssetTextureSize, softDotTex, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=58';
+import { setAniso, setAssetTextureSize, reloadAssetTextures, softDotTex, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=60';
 import { FX } from './engine/fx.js?v=58';
-import { WorldEnvironment } from './engine/environment.js';
-import { Post } from './engine/post.js?v=59';
+import { WorldEnvironment } from './engine/environment.js?v=60';
+import { Post } from './engine/post.js?v=60';
 import { Audio } from './engine/audio.js?v=58';
 import { Input } from './engine/input.js?v=58';
 import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=58';
-import { buildOakridge, VX, HZ } from './world/oakridge.js?v=58';
-import { buildBoston } from './world/boston.js?v=58';
+import { buildOakridge, VX, HZ } from './world/oakridge.js?v=60';
+import { buildBoston } from './world/boston.js?v=60';
 import { buildAway, buildCamp } from './world/special.js?v=58';
-import { buildTrabzon, buildYayla } from './world/trabzon.js?v=58';
-import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment } from './world/materials.js?v=58';
+import { buildTrabzon, buildYayla } from './world/trabzon.js?v=60';
+import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment } from './world/materials.js?v=60';
 import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=58';
-import { Vehicle } from './entities/vehicle.js?v=58';
-import { Ped } from './entities/ped.js?v=58';
+import { Vehicle } from './entities/vehicle.js?v=60';
+import { Ped } from './entities/ped.js?v=60';
 import { Police } from './entities/police.js?v=58';
 import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=58';
 
@@ -49,6 +49,8 @@ export class Game {
     this.WEAPONS = WEAPONS;
     const R = this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
     this.mobile = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+    setAssetTextureSize(1024, this.mobile);
+    R.domElement.addEventListener('webglcontextrestored', reloadAssetTextures);
     R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.outputColorSpace = THREE.SRGBColorSpace;
     R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
     container.appendChild(R.domElement); setAniso(R.capabilities.getMaxAnisotropy());
@@ -60,7 +62,7 @@ export class Game {
     // ışıklar
     this.hemi = new THREE.HemisphereLight(0xbcd6ea, 0x6a6a5a, 1); this.scene.add(this.hemi);
     this.sun = new THREE.DirectionalLight(0xffffff, 2); this.sun.castShadow = true;
-    const sc = this.sun.shadow.camera; sc.left = -35; sc.right = 35; sc.top = 35; sc.bottom = -35; sc.near = 10; sc.far = 300;
+    const sc = this.sun.shadow.camera; sc.left = -50; sc.right = 50; sc.top = 50; sc.bottom = -50; sc.near = 10; sc.far = 300;
     this.sun.shadow.mapSize.set(this.mobile ? 1024 : 2048, this.mobile ? 1024 : 2048); this.sun.shadow.bias = -0.0005; this.sun.shadow.normalBias = 0.03; this.sun.shadow.radius = 3.5;
     this.scene.add(this.sun, this.sun.target);
     this.scene.fog = new THREE.FogExp2(0xc8d8e8, 0.004);
@@ -161,7 +163,8 @@ export class Game {
   }
   updateAtmosphere(dt) {
     const { x, z } = this.camT;
-    this.dust.visible = this.lampLevel < 0.82 && this.rain < 0.15 && !this.simpleVehiclePaint;
+    const localEffects = !this.mobile || this.quality === 'high' || this.quality === 'ultra';
+    this.dust.visible = this.lampLevel < 0.82 && this.rain < 0.15 && localEffects;
     if (this.dust.visible) {
       const positions = this.dust.geometry.attributes.position;
       for (let i = 0; i < positions.count; i++) {
@@ -175,11 +178,12 @@ export class Game {
     this.streetLightTimer = (this.streetLightTimer ?? 0) - dt;
     if (this.streetLightTimer > 0) return;
     this.streetLightTimer = 0.2;
-    const nearest = this.lampLevel > 0.25 && !this.simpleVehiclePaint
+    const nearest = this.lampLevel > 0.25 && localEffects
       ? (this.world.lamps || []).map(lamp => [lamp, (lamp.x - x) ** 2 + (lamp.z - z) ** 2])
         .filter(([, distance]) => distance < 45 ** 2).sort((a, b) => a[1] - b[1])
       : [];
     this.streetLights.forEach((light, i) => {
+      light.visible = localEffects;
       const lamp = nearest[i]?.[0];
       light.intensity = lamp ? 3.5 * this.lampLevel : 0;
       if (lamp) light.position.set(lamp.hx ?? lamp.x, (lamp.hy ?? 6.15) - 0.35, lamp.hz ?? lamp.z);
@@ -201,7 +205,8 @@ export class Game {
     this.scene.fog.color.copy(C(a.fog, b.fog, t)).lerp(rainFog, this.rain * 0.35);
     this.scene.fog.density = (L('density') + this.rain * 0.003) / (this.world?.fogScale || 1);
     this.scene.background.copy(C(a.background, b.background, t)).lerp(rainFog, this.rain * 0.35);
-    this.worldEnvironment.update(THREE.MathUtils.smoothstep(L('ibl'), 0, 1));
+    this.environmentIbl = L('ibl');
+    this.worldEnvironment.update(this.environmentIbl, !this.paused);
     this.scene.environmentIntensity = THREE.MathUtils.lerp(0.85, 0.65, L('ibl'));
     setReflectiveEnvironment(this.scene.environment);
     updateSurfaceWeather(this.rain, L('lamp'));
@@ -256,7 +261,7 @@ export class Game {
     this.rain += (this.rainTarget - this.rain) * Math.min(1, dt * 0.5); const on = this.rain > 0.05; this.rainLines.visible = on; this.env.wet = this.rain > 0.3;
     this.audio.setRain(this.rain > 0.3 && !this.snow ? this.rain : this.snow ? 0.1 : 0);
     updateSurfaceWeather(this.rain, this.lampLevel);
-    this.rainRings.visible = on && !this.snow && !this.simpleVehiclePaint;
+    this.rainRings.visible = on && !this.snow && !this.mobileLowEffects;
     if (!on) { this.ringDrops.length = 0; return; }
     const cx = this.camT.x, cz = this.camT.z; const n = Math.floor(this.rainN * this.rain);
     for (let i = 0; i < n; i++) {
@@ -342,8 +347,11 @@ export class Game {
   }
   applyQuality(level, silent) {
     const Q = QUALITY[level] || QUALITY.high, R = this.renderer; this.quality = level;
-    this.simpleVehiclePaint = this.mobile && Q.post === 0;
-    setAssetTextureSize(this.simpleVehiclePaint ? 512 : 1024);
+    this.simpleVehiclePaint = this.mobile && this.quality !== 'ultra';
+    this.mobileLowEffects = this.mobile && Q.post === 0;
+    setAssetTextureSize(this.mobileLowEffects ? 512 : 1024, this.mobile);
+    this.streetLightTimer = 0;
+    this.updateAtmosphere(0);
     for (const vehicle of this.vehicles) vehicle.setPaintQuality(this.simpleVehiclePaint);
     const maxPixelRatio = this.mobile ? (Q.mobilePr ?? Q.pr) : Q.pr;
     R.setPixelRatio(Math.min(devicePixelRatio, maxPixelRatio)); R.setSize(innerWidth, innerHeight);
@@ -718,6 +726,8 @@ export class Game {
     if (scn === this.scene) { const cx = this.camT.x, cz = this.camT.z, R2 = (this.cullR || 115) ** 2;
       for (const v of this.vehicles) if (v.mesh && v !== this.playerCar) { const d2 = (v.x - cx) ** 2 + (v.z - cz) ** 2, vis = d2 < R2; if (!vis) v.mesh.visible = false; else { if (!v.mesh.visible && !v._hidden) v.mesh.visible = true; v.setLod?.(d2 > 3000 && !v.siren); } }
       for (const p of this.peds) if (p.mesh && p.mesh.visible && (p.x - cx) ** 2 + (p.z - cz) ** 2 > R2) p.mesh.visible = false; }
+    if (!this.paused) this.worldEnvironment.update(this.environmentIbl, true);
+    setReflectiveEnvironment(this.scene.environment);
     if (this.post) this.post.render(scn, cam); else this.renderer.render(scn, cam);
     this.ui.frame(dt);
     this.input.endFrame();

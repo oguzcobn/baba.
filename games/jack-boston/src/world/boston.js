@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import { Batcher } from '../engine/batch.js?v=58';
 import { StaticGrid } from '../physics/collide.js?v=58';
-import * as T from '../engine/textures.js?v=58';
-import { M, initMaterials, litMat, lambert, addFacadeImage } from './materials.js?v=58';
+import * as T from '../engine/textures.js?v=60';
+import { M, initMaterials, litMat, lambert, addFacadeImage } from './materials.js?v=60';
 
 export const BVX = [-480, -320, -160, 0, 160, 320, 480];
 export const BHZ = [-480, -320, -160, 0, 160, 320, 480];

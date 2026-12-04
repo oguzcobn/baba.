@@ -1,6 +1,6 @@
 // Giriş noktası: menü, kayıt, mod seçimi
 import { chapter6, chapter7, chapter8, chapter9, chapter10 } from './missions/trabzon_story.js?v=58';
-import { Game } from './game.js?v=59';
+import { Game } from './game.js?v=60';
 import { t, LANG, LANGS, setLang } from './i18n.js?v=58';
 import { installMemory } from './systems/memories.js?v=58';
 import { Activities } from './systems/activities.js?v=58';
@@ -15,12 +15,12 @@ import { HomeSystem } from './systems/home.js?v=58';
 import { Jobs } from './systems/jobs.js?v=58';
 import { TouchControls } from './ui/touch.js?v=58';
 import { SideQuests } from './systems/sidequests.js?v=58';
-import { TrabzonSys } from './systems/trabzon.js?v=58';
+import { TrabzonSys } from './systems/trabzon.js?v=60';
 import { Phone } from './systems/phone.js?v=58';
 import { Events } from './systems/events.js?v=58';
 import { Trade } from './systems/trade.js?v=58';
 import { Progress } from './systems/progress.js?v=58';
-import { KINDS } from './entities/vehicle.js?v=58';
+import { KINDS } from './entities/vehicle.js?v=60';
 const CHAPTERS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4, 5: chapter5, 6: chapter6, 7: chapter7, 8: chapter8, 9: chapter9, 10: chapter10 };
 
 const $ = (s) => document.querySelector(s);

@@ -1,6 +1,6 @@
 // Ortak malzemeler + gece ışıklı pencere maskeleri
 import * as THREE from 'three';
-import * as T from '../engine/textures.js?v=58';
+import * as T from '../engine/textures.js?v=60';
 
 export const nightMats = [];   // gece emissive yoğunluğu değişen malzemeler
 export const lampMats = [];    // lamba başları
@@ -32,8 +32,8 @@ function useSurface(material, name, metres, overlay = null) {
   const asphalt = name === 'asphalt';
   const brick = name === 'red_brick';
   const mode = overlay ? (brick ? 'facade' : 'markings') : 'plain';
-  T.pbrMaps(name).then(([map, normalMap, [roughnessMap, aoMap]]) => {
-    Object.assign(material, { map, normalMap, roughnessMap, aoMap, aoMapIntensity: 0.55 });
+  T.pbrMaps(name).then(([map, normalMap, roughnessMap]) => {
+    Object.assign(material, { map, normalMap, roughnessMap });
     material.onBeforeCompile = shader => {
       shader.uniforms.surfaceTile = { value: metres };
       shader.uniforms.surfaceWet = asphalt ? wetness : { value: 0 };
@@ -48,9 +48,6 @@ function useSurface(material, name, metres, overlay = null) {
             ? vec2(vSurfaceWorld.x, -vSurfaceWorld.z)
             : vec2(dot(vSurfaceWorld.xz, normalize(vec2(axis.z, -axis.x))), vSurfaceWorld.y);
           vMapUv = vNormalMapUv = vRoughnessMapUv = surfaceUV / surfaceTile;
-          #ifdef USE_AOMAP
-            vAoMapUv = vRoughnessMapUv;
-          #endif
         `);
       shader.fragmentShader = 'uniform float surfaceWet; uniform sampler2D surfaceOverlay; varying vec3 vSurfaceWorld; varying vec2 vSurfaceUV;\n' +
         shader.fragmentShader.replace('#include <map_fragment>', `

@@ -21,13 +21,3 @@ Tüm dosyalar Poly Haven API’sinden 1K çözünürlükte indirildi. JPG dosyal
 | `cobblestone_diff.jpg` | [Cobblestone Floor 02](https://polyhaven.com/a/cobblestone_floor_02) | CC0 |
 | `cobblestone_nor.jpg` | [Cobblestone Floor 02](https://polyhaven.com/a/cobblestone_floor_02) | CC0 |
 | `cobblestone_rough.jpg` | [Cobblestone Floor 02](https://polyhaven.com/a/cobblestone_floor_02) | CC0 |
-
-Aşama 2 kanal paketleri Poly Haven AO haritasını R kanalında, mevcut roughness haritasını G kanalında saklar.
-
-| Dosya | Poly Haven varlığı | Lisans |
-| --- | --- | --- |
-| `asphalt_ao_rough.png` | [Poly Haven — asphalt_01](https://polyhaven.com/a/asphalt_01) | CC0 |
-| `sidewalk_ao_rough.png` | [Poly Haven — precast_stone_paving](https://polyhaven.com/a/precast_stone_paving) | CC0 |
-| `red_brick_ao_rough.png` | [Poly Haven — red_brick](https://polyhaven.com/a/red_brick) | CC0 |
-| `concrete_wall_ao_rough.png` | [Poly Haven — concrete_wall_006](https://polyhaven.com/a/concrete_wall_006) | CC0 |
-| `cobblestone_ao_rough.png` | [Poly Haven — cobblestone_floor_02](https://polyhaven.com/a/cobblestone_floor_02) | CC0 |

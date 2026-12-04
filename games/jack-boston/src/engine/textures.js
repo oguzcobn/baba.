@@ -590,15 +590,15 @@ export function snowTex() {
   });
 }
 
-// Keep one GPU texture per file. The decoded image can be restored after a quality change.
+// Keep one GPU texture per file and retain decoded originals only on desktop.
 const imageAssets = new Map();
 let assetSize = 1024;
+let mobileAssets = false;
 
-function updateAsset({ image, texture }) {
-  // WebGL stores dimensions at allocation, so release the previous GPU copy
-  // before reusing the texture handle with a different image size.
-  if (texture.image) texture.dispose();
+function updateAsset(texture, image) {
   const scale = Math.min(1, assetSize / Math.max(image.width, image.height));
+  // The previous WebGL allocation has a fixed size.
+  if (texture.version) texture.dispose();
   if (scale === 1) texture.image = image;
   else {
     const resized = canvas(Math.round(image.width * scale), Math.round(image.height * scale));
@@ -608,10 +608,30 @@ function updateAsset({ image, texture }) {
   texture.needsUpdate = true;
 }
 
-export function setAssetTextureSize(size) {
+function loadAsset(asset) {
+  if (asset.loading) return asset.loading;
+  asset.loading = new THREE.ImageLoader().loadAsync(asset.url)
+    .then(image => {
+      if (!mobileAssets) asset.image = image;
+      updateAsset(asset.texture, image);
+      return asset.texture;
+    })
+    .finally(() => { asset.loading = null; });
+  return asset.loading;
+}
+
+export function setAssetTextureSize(size, mobile) {
+  mobileAssets = mobile;
   if (assetSize === size) return;
   assetSize = size;
-  for (const asset of imageAssets.values()) if (asset.image) updateAsset(asset);
+  reloadAssetTextures();
+}
+
+export function reloadAssetTextures() {
+  for (const asset of imageAssets.values()) {
+    if (asset.image) updateAsset(asset.texture, asset.image);
+    else loadAsset(asset).catch(() => { /* Keep the last uploaded texture. */ });
+  }
 }
 
 export function imageAsset(path, { srgb = true, repeat = true } = {}) {
@@ -620,26 +640,19 @@ export function imageAsset(path, { srgb = true, repeat = true } = {}) {
     texture.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     texture.anisotropy = Math.min(ANISO, 8);
     if (repeat) texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-    const asset = { texture, image: null };
-    asset.ready = new THREE.ImageLoader().loadAsync(new URL('../../assets/' + path, import.meta.url).href)
-      .then(image => {
-        asset.image = image;
-        updateAsset(asset);
-        return texture;
-      });
+    if (mobileAssets) texture.onUpdate = () => { texture.image = null; };
+    const asset = { texture, image: null, url: new URL('../../assets/' + path, import.meta.url).href, loading: null };
+    asset.ready = loadAsset(asset);
     imageAssets.set(path, asset);
   }
   return imageAssets.get(path).ready;
 }
 
 export function pbrMaps(name) {
-  const packed = imageAsset('tex/' + name + '_ao_rough.png', { srgb: false })
-    .then(texture => [texture, texture])
-    .catch(() => imageAsset('tex/' + name + '_rough.jpg', { srgb: false }).then(texture => [texture, null]));
   return Promise.all([
     imageAsset('tex/' + name + '_diff.jpg'),
     imageAsset('tex/' + name + '_nor.jpg', { srgb: false }),
-    packed,
+    imageAsset('tex/' + name + '_rough.jpg', { srgb: false }),
   ]);
 }
 
