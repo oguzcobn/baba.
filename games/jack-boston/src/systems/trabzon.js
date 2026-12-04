@@ -2,7 +2,7 @@
 // Not: Çeteler tamamen kurgusaldır. Mahallelerin sakinleri sıcak, misafirperver insanlar olarak gösterilir; çete küçük bir azınlıktır.
 import * as THREE from 'three';
 import { tzTalk, tzLine } from '../world/trabzon_dialog.js?v=58';
-import { Ped } from '../entities/ped.js?v=60';
+import { Ped } from '../entities/ped.js?v=64';
 
 export const GANGS = {
   yali: { name: 'Yalı Kurtları', color: '#3a7ac8', look: () => ({ skin: '#e0b898', hair: '#1a1a1a', shirt: ['#1e3a5a', '#2a2a2e', '#34506e'][(Math.random() * 3) | 0], pants: '#1a1a1e', shirtKind: 'jacket', beard: Math.random() < .5 }) },

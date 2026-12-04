@@ -76,10 +76,10 @@ export function roadTex(markingsOnly = false) {
     if (markingsOnly) ctx.clearRect(0, 0, w, h);
     const ppm = w / 14;
     // kenar çizgileri
-    ctx.fillStyle = 'rgba(230,230,225,0.85)';
+    ctx.fillStyle = 'rgba(166,168,163,0.86)';
     ctx.fillRect(0.45 * ppm, 0, 0.14 * ppm, h); ctx.fillRect(w - 0.59 * ppm, 0, 0.14 * ppm, h);
     // çift sarı orta şerit (aşınmış)
-    ctx.fillStyle = '#e0b532';
+    ctx.fillStyle = '#b79036';
     ctx.fillRect(w / 2 - 0.28 * ppm, 0, 0.13 * ppm, h); ctx.fillRect(w / 2 + 0.15 * ppm, 0, 0.13 * ppm, h);
     if (!markingsOnly) noise(ctx, w, h, 900, ['rgba(59,62,68,0.9)'], 1, 3, r); // aşınma
     // rögar kapağı
@@ -101,14 +101,16 @@ export function intersectionTex(markingsOnly = false) {
     asphaltBase(ctx, w, h, r);
     if (markingsOnly) ctx.clearRect(0, 0, w, h);
     const ppm = w / 14;
-    ctx.fillStyle = 'rgba(235,235,230,0.88)';
+    ctx.fillStyle = 'rgba(173,175,170,0.86)';
+    ctx.beginPath();
     const stripe = (vertical, pos) => {
       for (let i = 0; i < 9; i++) {
         const a = 0.9 * ppm + i * 1.4 * ppm;
-        if (vertical) ctx.fillRect(pos, a, 2.2 * ppm, 0.7 * ppm); else ctx.fillRect(a, pos, 0.7 * ppm, 2.2 * ppm);
+        if (vertical) ctx.rect(pos, a, 2.2 * ppm, 0.7 * ppm); else ctx.rect(a, pos, 0.7 * ppm, 2.2 * ppm);
       }
     };
     stripe(false, 0.2 * ppm); stripe(false, h - 2.4 * ppm); stripe(true, 0.2 * ppm); stripe(true, w - 2.4 * ppm);
+    ctx.fill();
     if (!markingsOnly) noise(ctx, w, h, 1200, ['rgba(59,62,68,0.85)'], 1, 3, r);
     return toTex(c, { repeat: false });
   });

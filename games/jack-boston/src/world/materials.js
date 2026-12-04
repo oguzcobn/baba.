@@ -1,6 +1,6 @@
 // Ortak malzemeler + gece ışıklı pencere maskeleri
 import * as THREE from 'three';
-import * as T from '../engine/textures.js?v=60';
+import * as T from '../engine/textures.js?v=64';
 
 export const nightMats = [];   // gece emissive yoğunluğu değişen malzemeler
 export const lampMats = [];    // lamba başları
@@ -63,11 +63,12 @@ function useSurface(material, name, metres, overlay = null) {
             }
           ` : mode === 'markings' ? `
             vec4 paint = texture2D(surfaceOverlay, vSurfaceUV);
-            diffuseColor.rgb = mix(diffuseColor.rgb, paint.rgb, paint.a * 0.92);
+            diffuseColor.rgb = mix(diffuseColor.rgb * 0.84, paint.rgb, paint.a * 0.92);
           ` : ''}
         `).replace('#include <roughnessmap_fragment>', `
           float surfaceRoughness = texture2D(roughnessMap, vRoughnessMapUv).g;
           float roughnessFactor = roughness * mix(mix(0.87, 1.0, surfaceRoughness), 1.0, surfaceWet);
+          ${mode === 'markings' ? 'roughnessFactor = mix(roughnessFactor, 0.82, paint.a);' : ''}
         `);
     };
     material.customProgramCacheKey = () => 'surface-' + mode;
