@@ -1,10 +1,10 @@
 // Giriş noktası: menü, kayıt, mod seçimi
 import { chapter6, chapter7, chapter8, chapter9, chapter10 } from './missions/trabzon_story.js?v=58';
-import { Game } from './game.js?v=58';
+import { Game } from './game.js?v=59';
 import { t, LANG, LANGS, setLang } from './i18n.js?v=58';
 import { installMemory } from './systems/memories.js?v=58';
 import { Activities } from './systems/activities.js?v=58';
-import { UI } from './ui/ui.js?v=58';
+import { UI } from './ui/ui.js?v=59';
 import { MissionRunner } from './missions/runner.js?v=58';
 import { chapter1 } from './missions/chapter1.js?v=58';
 import { chapter2 } from './missions/chapter2.js?v=58';
@@ -143,7 +143,7 @@ function startFree() {
   ui.toast('Saat akıyor — gece yağmur için bekle ya da Y tuşuna bas. (R: şarjör değiştir)', '');
   addEventListener('keydown', (e) => { if (game.interiorMode) return; if (e.key.toLowerCase() === 'y') { game.setRain(game.rainTarget > 0 ? 0 : 0.8); ui.toast(game.rainTarget ? '🌧 Yağmur başladı' : '☀ Yağmur dindi'); } if (e.key.toLowerCase() === 't') { game.setTime(game.time + 3); } });
 }
-$('#btnStory').textContent = t('newGame'); $('#btnCtl').textContent = t('settings'); $('#menu h1 span').textContent = t('subtitle'); $('#menu .tag').textContent = t('tag'); $('#menu .foot').textContent = 'Sürüm 0.58 · Three.js'; document.documentElement.lang = LANG;
+$('#btnStory').textContent = t('newGame'); $('#btnCtl').textContent = t('settings'); $('#menu h1 span').textContent = t('subtitle'); $('#menu .tag').textContent = t('tag'); $('#menu .foot').textContent = 'Sürüm 0.59 · Three.js'; document.documentElement.lang = LANG;
 $('#btnStory').onclick = () => { if (save?.story && (save.story.act > 1 || save.story.missionIndex > 0) && !confirm(t('confirmNew'))) return; try { const prev = localStorage.getItem(SAVE_KEY); if (prev) localStorage.setItem(BAK_KEY, prev); localStorage.removeItem(SAVE_KEY); } catch (e) { } game.story.garage = []; game.story.queuedChapter = null; startStory(1, 0); };
 function restoreSave() { if (!save) return; if (save.properties) game.home.load(save.properties); if (save.side) { game.side.load(save.side); game.side.onWorld(); } if (save.memories) game.story.memories = save.memories; if (save.tz) game.tz.load(save.tz); if (save.player?.mag) Object.assign(game.mag, save.player.mag); if (save.story?.choices) Object.assign(game.story.choices, save.story.choices); if (save.player) { game.money = save.player.money ?? game.money; Object.assign(game.owned, save.player.owned || {}); Object.assign(game.ammo, save.player.ammo || {}); game.story.peaceRep = save.player.peaceRep ?? 50; game.story.streetRep = save.player.streetRep ?? 10; game.story.hasSimenaPhoto = !!save.player.hasSimenaPhoto; } if (save.story?.extra) Object.assign(game.story, save.story.extra); }
 function continueGame() {

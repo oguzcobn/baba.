@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=58';
 import { FX } from './engine/fx.js?v=58';
-import { Post } from './engine/post.js?v=58';
+import { Post } from './engine/post.js?v=59';
 import { Audio } from './engine/audio.js?v=58';
 import { Input } from './engine/input.js?v=58';
 import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=58';
