@@ -1,21 +1,21 @@
 // JACK: BOSTON'A GİDEN YOL — Oyun çekirdeği
 import * as THREE from 'three';
-import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=58';
-import { FX } from './engine/fx.js?v=58';
+import { setAniso, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=59';
+import { FX } from './engine/fx.js?v=59';
 import { Post } from './engine/post.js?v=59';
-import { Audio } from './engine/audio.js?v=58';
-import { Input } from './engine/input.js?v=58';
-import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=58';
-import { buildOakridge, VX, HZ } from './world/oakridge.js?v=58';
-import { buildBoston } from './world/boston.js?v=58';
-import { buildAway, buildCamp } from './world/special.js?v=58';
-import { buildTrabzon, buildYayla } from './world/trabzon.js?v=58';
-import { nightMats, lampMats, M } from './world/materials.js?v=58';
-import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=58';
-import { Vehicle } from './entities/vehicle.js?v=58';
-import { Ped } from './entities/ped.js?v=58';
-import { Police } from './entities/police.js?v=58';
-import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=58';
+import { Audio } from './engine/audio.js?v=59';
+import { Input } from './engine/input.js?v=59';
+import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=59';
+import { buildOakridge, VX, HZ } from './world/oakridge.js?v=59';
+import { buildBoston } from './world/boston.js?v=59';
+import { buildAway, buildCamp } from './world/special.js?v=59';
+import { buildTrabzon, buildYayla } from './world/trabzon.js?v=59';
+import { nightMats, lampMats, M } from './world/materials.js?v=59';
+import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=59';
+import { Vehicle } from './entities/vehicle.js?v=59';
+import { Ped } from './entities/ped.js?v=59';
+import { Police } from './entities/police.js?v=59';
+import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=59';
 
 // Saat anahtar kareleri (huzurlu, sanatsal palet)
 const SKY = [
@@ -31,10 +31,8 @@ const SKY = [
 ];
 const C = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
 
-const HIGH_QUALITY = { label: 'Yüksek', pr: 1.75, mobilePr: 1.6, shadow: 2048, soft: true, post: 4, hdr: true, pop: 1, far: 1 };
 const QUALITY = {
-  ultra: { ...HIGH_QUALITY, label: 'Ultra', pr: 2, mobilePr: 2 },
-  high: HIGH_QUALITY,
+  high: { label: 'Yüksek', pr: 1.75, shadow: 2048, soft: true, post: 4, hdr: true, pop: 1, far: 1 },
   medium: { label: 'Orta', pr: 1.25, shadow: 1024, soft: false, post: 2, hdr: false, pop: 0.85, far: 0.9 },
   low: { label: 'Düşük', pr: 1.0, shadow: 1024, soft: false, post: 0, hdr: false, pop: 0.7, far: 0.8 },
   verylow: { label: 'Çok Düşük', pr: 0.75, shadow: 0, soft: false, post: 0, hdr: false, pop: 0.55, far: 0.7 },
@@ -45,10 +43,11 @@ export class Game {
     this.WEAPONS = WEAPONS;
     const R = this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
     this.mobile = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+    R.setPixelRatio(Math.min(devicePixelRatio, this.mobile ? 1.35 : 1.75)); R.setSize(innerWidth, innerHeight);
     R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.outputColorSpace = THREE.SRGBColorSpace;
     R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
     container.appendChild(R.domElement); setAniso(R.capabilities.getMaxAnisotropy());
-    this.post = null;
+    try { this.post = new Post(R); this.post.resize(); } catch (e) { console.warn('post kapalı', e); this.post = null; }
     try { const gl = R.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info'); this.gpuName = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch (e) { this.gpuName = '?'; }
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 2, 700);
@@ -246,76 +245,31 @@ export class Game {
   // ---------------- GRAFİK KALİTESİ (otomatik / yüksek / orta / düşük / çok düşük)
   initQuality() {
     let pref = 'auto'; try { pref = localStorage.getItem('jack_quality') || 'auto'; } catch (e) { }
-    this.effects = { outline: false, grainEnabled: false, grain: 0.6 };
-    try {
-      const saved = JSON.parse(localStorage.getItem('jack_visual_effects'));
-      this.effects.outline = saved?.outline === true;
-      this.effects.grainEnabled = saved?.grainEnabled === true;
-      if (Number.isFinite(saved?.grain)) this.effects.grain = THREE.MathUtils.clamp(saved.grain, 0, 1);
-    } catch { }
-    this.qualityPref = pref === 'auto' || Object.prototype.hasOwnProperty.call(QUALITY, pref) ? pref : 'auto';
-    const g = (this.gpuName || '').toLowerCase();
+    this.qualityPref = pref; const g = (this.gpuName || '').toLowerCase();
     this.softGPU = /swiftshader|llvmpipe|basic render|software/.test(g); this.weakGPU = /intel|uhd|iris|hd graphics|mali|adreno|powervr|radeon\(tm\) graphics|vega 8/.test(g);
-    const start = this.qualityPref !== 'auto' ? this.qualityPref : this.mobile ? 'medium' : this.softGPU ? 'verylow' : this.weakGPU ? 'medium' : 'high';
+    const start = pref !== 'auto' ? pref : this.softGPU ? 'verylow' : this.mobile ? 'medium' : this.weakGPU ? 'medium' : 'high';
     this.applyQuality(start, true);
     if (this.softGPU) setTimeout(() => this.ui.toast('⚠ Tarayıcıda <b>donanım hızlandırma kapalı</b> görünüyor — oyun ekran kartını kullanamıyor. Ayarlar → Sistem → "Grafik hızlandırmayı kullan" açın.', 'bad'), 2500);
   }
   applyQuality(level, silent) {
     const Q = QUALITY[level] || QUALITY.high, R = this.renderer; this.quality = level;
-    const maxPixelRatio = this.mobile ? (Q.mobilePr ?? Q.pr) : Q.pr;
-    R.setPixelRatio(Math.min(devicePixelRatio, maxPixelRatio)); R.setSize(innerWidth, innerHeight);
+    R.setPixelRatio(Math.min(devicePixelRatio, this.mobile ? Math.min(Q.pr, 1.35) : Q.pr)); R.setSize(innerWidth, innerHeight);
     const sh = Q.shadow; this.sun.castShadow = sh > 0;
     if (sh && this.sun.shadow.mapSize.x !== sh) { this.sun.shadow.mapSize.set(sh, sh); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
     const type = Q.soft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap; if (R.shadowMap.type !== type) { R.shadowMap.type = type; R.shadowMap.needsUpdate = true; this.scene?.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); }
     if (this.post) { this.post.dispose?.(); this.post = null; }
-    if (Q.post !== 0) {
-      try {
-        const samples = this.mobile ? Math.min(2, Q.post) : Q.post;
-        const bloom = Q.hdr && (!this.mobile || level === 'high' || level === 'ultra');
-        this.post = new Post(R, samples, Q.hdr, bloom, this.effects);
-        this.post.resize();
-        const lamp = this.lampLevel ?? 0;
-        this.post.mat.uniforms.night.value = lamp;
-        this.post.mat.uniforms.warm.value = Math.max(0, 1 - lamp) * (this.time > 16 ? 1 : 0.4);
-      } catch (error) {
-        this.post?.dispose();
-        this.post = null;
-        console.warn('Grafik efektleri başlatılamadı', error);
-      }
-    }
+    if (Q.post) { try { this.post = new Post(R, this.mobile ? Math.min(2, Q.post) : Q.post, Q.hdr, Q.hdr && !this.mobile); this.post.resize(); } catch (e) { this.post = null; } }
     if (this.pop) { this.pop.trafficTarget = Math.round((this.mobile ? 10 : 14) * Q.pop); this.pop.pedTarget = Math.round((this.mobile ? 22 : 30) * Q.pop); }
     this.qFar = Q.far; this.camera.far = 700 * Q.far; this.camera.updateProjectionMatrix(); if (this.post) this.post.mat.uniforms.cameraFar.value = this.camera.far;
-    this._fps = { t: 0, n: 0, sinceChange: 0, stableSamples: 0 };
+    this._fps = { t: 0, n: 0, hold: 4 };
     if (!silent) this.ui.toast(`🖥 Grafik: <b>${Q.label}</b>`);
   }
   setQualityPref(pref) { this.qualityPref = pref; try { localStorage.setItem('jack_quality', pref); } catch (e) { } this.applyQuality(pref === 'auto' ? this.quality : pref); }
-  setVisualEffects(effects) {
-    Object.assign(this.effects, effects);
-    this.post?.setEffects(this.effects);
-    try { localStorage.setItem('jack_visual_effects', JSON.stringify(this.effects)); } catch { }
-  }
   monitorFps(rawDt) {
-    if (this.paused || document.hidden || this.qualityPref !== 'auto' || rawDt > 0.5) return;
-    const F = this._fps;
-    F.t += rawDt;
-    F.n++;
-    F.sinceChange += rawDt;
-    if (F.t < 3) return;
-
-    const fps = Math.round((F.n / F.t) * 100) / 100;
-    F.t = 0;
-    F.n = 0;
-    this.fps = fps;
-    // Bekleme sırasında da ölçerek 30 FPS kilidini ilk düşüşten önce yakala.
-    F.stableSamples = fps >= 25 && fps <= 34 ? F.stableSamples + 1 : 0;
-    if (F.sinceChange < 10 || F.stableSamples >= 3 || fps >= 40) return;
-
-    const order = ['ultra', 'high', 'medium', 'low', 'verylow'];
-    const index = order.indexOf(this.quality);
-    if (index < 0 || index === order.length - 1) return;
-    const next = order[index + 1];
-    this.applyQuality(next, true);
-    this.ui.toast(`🖥 Akıcılık için grafik kalitesi düşürüldü: <b>${QUALITY[next].label}</b> (Duraklat → Grafik)`);
+    if (this.paused || document.hidden || this.qualityPref !== 'auto') return; const F = this._fps || (this._fps = { t: 0, n: 0, hold: 4 });
+    if (rawDt > 0.5) return; F.t += rawDt; F.n++; if (F.hold > 0) { F.hold -= rawDt; F.t = 0; F.n = 0; return; }
+    if (F.t >= 3) { const fps = F.n / F.t; F.t = 0; F.n = 0; this.fps = fps; const order = ['high', 'medium', 'low', 'verylow'], i = order.indexOf(this.quality);
+      if (fps < 40 && i < order.length - 1) { this.applyQuality(order[i + 1], true); this.ui.toast(`🖥 Akıcılık için grafik kalitesi düşürüldü: <b>${QUALITY[order[i + 1]].label}</b> (Duraklat → Grafik)`); } }
   }
   // DRIFT PUANI: kayarak virajı al → puan birikir, kombo büyür; drift bitince paraya döner. Çarparsan puan yanar.
   updateDrift(v, dt) {
