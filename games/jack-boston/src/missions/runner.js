@@ -1,15 +1,19 @@
 // Görev yürütücü: async görev adımları, bekleme koşulları, başarısızlık & kontrol noktasından tekrar
 import { Ped } from '../entities/ped.js?v=60';
-import { axes } from '../physics/collide.js?v=58';
+import { axes } from '../physics/collide.js?v=62';
 
 export class Fail extends Error {}
 export class Cancel extends Error {}
 
 export class MissionRunner {
   constructor(game, chapter) {
-    this.game = game; this.chapter = chapter; this.waiters = []; this.failIfs = []; this.spawned = []; this.active = false; this.S = {}; this.idx = 0; this.state = 'idle'; // idle|setup|running|failed|complete|cancelled
+    this.game = game; this.chapter = chapter; this.waiters = []; this.failIfs = []; this.spawned = []; this.active = false; this.S = {}; this.idx = 0; this.state = 'idle'; this.abort = new AbortController(); // idle|setup|running|failed|complete|cancelled
   }
-  waitUntil(pred) { return new Promise((res, rej) => this.waiters.push({ pred, res, rej })); }
+  waitUntil(pred) {
+    if (this.cancelled) return Promise.reject(this.abort.signal.reason);
+    if (this.failing) return Promise.reject(new Fail(this.failReason));
+    return new Promise((res, rej) => this.waiters.push({ pred, res, rej }));
+  }
   wait(sec) { let t = 0; return this.waitUntil(() => (t += this.dt || 0) >= sec); }
   failIf(pred, reason) { const f = { pred, reason }; this.failIfs.push(f); return f; }
   update(dt) {
@@ -26,7 +30,18 @@ export class MissionRunner {
   // Takılma kurtarma: aktif görevi temiz biçimde kontrol noktasından (kurulumdan) yeniden başlat
   restart() { if (!this.active || this.failing) return false; this.restartReq = true; this.fail('Görev yeniden başlatıldı'); return true; }
   // Güvenli iptal: bekleyenleri reddet, oluşturulanları temizle, döngüden çık
-  cancel() { this.cancelled = true; this.state = 'cancelled'; const ws = this.waiters; this.waiters = []; for (const w of ws) w.rej(new Cancel('cancel')); this.cleanup([]); this.active = false; }
+  cancel() {
+    if (this.cancelled) return;
+    this.cancelled = true;
+    this.state = 'cancelled';
+    this.active = false;
+    const reason = new Cancel('cancel');
+    this.abort.abort(reason);
+    const ws = this.waiters;
+    this.waiters = [];
+    for (const w of ws) w.rej(reason);
+    this.cleanup([]);
+  }
   // Yol arkadaşları: görevde seni takip eden dost karakterler (p.companion) sen bir araca binince yürüyüp binsin, inince insin
   companions(dt) {
     const G = this.game, car = G.playerCar;
@@ -42,7 +57,7 @@ export class MissionRunner {
   }
   // ------- yardımcılar
   spawn(o) { const p = new Ped(this.game, { ...o, persistent: true }); this.game.peds.push(p); this.spawned.push(p); return p; }
-  despawn(p) { if (!p) return; this.game.removePed(p); this.spawned = this.spawned.filter(q => q !== p); }
+  despawn(p) { if (!p) return; if (this.game.peds.includes(p)) this.game.removePed(p); this.spawned = this.spawned.filter(q => q !== p); }
   car(o) { const v = this.game.addVehicle(o); v.persistent = true; this.spawned.push(v); return v; }
   marker(x, z, color) { return this.game.addMarker(x, z, color); }
   inCar(car) { return this.game.playerCar === car; }
@@ -82,22 +97,39 @@ export class MissionRunner {
   board(p, car) { p.ai = null; p.vehicle = car; if (!car.passengers.includes(p)) car.passengers.push(p); this.game.audio.door(); }
   unboard(p, car, side = -1) { const { rx, rz } = axes(car.a); p.vehicle = null; car.passengers = car.passengers.filter(q => q !== p); p.x = car.x + rx * side * (car.hx + 0.8) + Math.sin(car.a) * (Math.random() - .5); p.z = car.z + rz * side * (car.hx + 0.8) + Math.cos(car.a) * (Math.random() - .5); p.a = car.a; this.game.audio.door(); }
   cleanup(keep = []) {
-    for (const e of this.spawned) { if (keep.includes(e)) continue; if (e.passengers !== undefined) { if (e === this.game.playerCar) this.game.exitVehicle(); this.game.removeVehicle(e); } else this.game.removePed(e); }
+    const G = this.game;
+    for (const e of this.spawned) {
+      if (keep.includes(e)) continue;
+      if (e.passengers !== undefined) {
+        if (e === G.playerCar) G.exitVehicle();
+        if (G.vehicles.includes(e)) G.removeVehicle(e);
+      } else if (G.peds.includes(e)) {
+        if (e.vehicle) {
+          e.vehicle.passengers = e.vehicle.passengers.filter(p => p !== e);
+          if (e.vehicle.driver === e) e.vehicle.driver = null;
+        }
+        G.removePed(e);
+      }
+    }
     this.spawned = this.spawned.filter(e => keep.includes(e));
     if (this.onCleanup) { try { this.onCleanup(); } catch (e) { } this.onCleanup = null; }
     this.game.clearMarkers(); this.failIfs = []; this.waiters = []; this.game.interact = null; this.game.ui.setObjective(''); this.game.camOverride = null;
   }
   async run(startIdx = 0) {
+    if (this.cancelled) return;
     const G = this.game; this.active = true; this.idx = startIdx;
     const ms = this.chapter.missions;
     while (this.idx < ms.length) {
+      this.start = null;
       const m = ms[this.idx]; this.failing = false; this.missionId = m.id;
       if (this.cancelled) return;
       try {
         G.save?.({ chapter: this.chapter.num, mission: this.idx });
         this.state = 'setup'; if (m.setup) await m.setup(this, G);
+        if (this.cancelled) return;
+        this.start = { world: G.worldName, ...G.playerPos() };
         G.ui.missionInfo?.(`Bölüm ${this.chapter.num} · Görev ${this.idx + 1}/${ms.length}`, m.title || '');
-        this.state = 'running'; await m.run(this, G, this.S); G.ui.missionInfo?.(null);
+        this.state = 'running'; await m.run(this, G, this.S); if (this.cancelled) return; G.ui.missionInfo?.(null);
         this.failIfs = []; this.waiters = []; this.idx++;
         // tamamlanan görevler kalıcı kayda: ödüllerin tekrar verilmesini engellemek için hemen kaydet
         const done = (G.story.doneMissions ||= []); if (m.id && !done.includes(m.id)) done.push(m.id);
@@ -110,7 +142,9 @@ export class MissionRunner {
         if (!(e instanceof Fail)) { console.error(e); this.failReason = 'Beklenmeyen hata: ' + e.message; }
         this.active = false; G.ui.banner('GÖREV BAŞARISIZ', '#e2574c', this.failReason);
         await new Promise(r => setTimeout(r, 1600));
-        await G.ui.failScreen(this.failReason);
+        if (this.cancelled) return;
+        await G.ui.failScreen(this.failReason, this);
+        if (this.cancelled) return;
         this.cleanup([]); this.S = {}; G.police.clear(); this.active = true;
         await G.ui.fade(1);
       }

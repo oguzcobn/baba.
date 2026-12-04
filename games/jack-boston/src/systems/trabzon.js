@@ -90,7 +90,7 @@ export class TrabzonSys {
   provoke(zid) { const g = this.g; for (const q of this.gangPeds) if (q.zone === zid && !q.dead && q.ai) { q.ai = null; q.target = g.player; q.state = 'fight'; } if (this.hostileZone !== zid) { this.hostileZone = zid; g.ui.toast('⚠ Çete sana saldırıyor!', 'bad'); } }
   // ---------- bölge savaşı (3 dalga)
   startWar(zid) {
-    const g = this.g; const gid = this.owner[zid]; this.war = { zid, gid, wave: 0, foes: [], t: 0 }; for (const q of this.gangPeds) if (q.zone === zid && !q.dead) { q.ai = null; q.target = g.player; }
+    const g = this.g; const gid = this.owner[zid]; this.war = { zid, gid, wave: 0, foes: [], t: 0, runner: g.mission?.active ? g.mission : null }; for (const q of this.gangPeds) if (q.zone === zid && !q.dead) { q.ai = null; q.target = g.player; }
     g.ui.banner('BÖLGE SAVAŞI', GANGS[gid].color, `${GANGS[gid].name} — 3 dalgayı püskürt`); g.audio.horn();
     for (const c of this.crew) c.say('Arkandayuk abi!', 2.5);
   }
@@ -100,7 +100,12 @@ export class TrabzonSys {
     if (!W.foes.length) {
       if (W.wave >= 3) { this.owner[W.zid] = 'jack'; this.war = null; g.story.streetRep = (g.story.streetRep || 0) + 6; g.story.peaceRep = (g.story.peaceRep || 0) - 2; g.ui.banner('BÖLGE SENİN', JACK_COLOR, Z.name + ' artık ' + GANGS[W.gid].name + '\'nın değil'); g.ui.setObjective(''); g.money += 1500; g.save?.({}); this.onTurfWon?.(W.zid); return; }
       W.t -= dt; if (W.t > 0) return; W.wave++; W.t = 3;
-      for (let k = 0; k < 3 + W.wave; k++) { const s = this.randPoint(Z, 22, 45) || { x: g.player.x + 25, z: g.player.z }; W.foes.push(this.spawnGang(W.gid, s.x, s.z, W.zid, true)); }
+      for (let k = 0; k < 3 + W.wave; k++) {
+        const s = this.randPoint(Z, 22, 45) || { x: g.player.x + 25, z: g.player.z };
+        const foe = this.spawnGang(W.gid, s.x, s.z, W.zid, true);
+        W.foes.push(foe);
+        if (W.runner) W.runner.spawned.push(foe);
+      }
       g.ui.toast(`Dalga ${W.wave}/3 geliyor!`, 'bad');
     }
     g.ui.setObjective(`⚔ Bölge savaşı — Dalga ${W.wave}/3 · Kalan: ${W.foes.length}`);

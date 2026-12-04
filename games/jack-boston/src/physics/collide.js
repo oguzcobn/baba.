@@ -72,6 +72,17 @@ export class StaticGrid {
         const k = this.key(i, j); if (!this.map.has(k)) this.map.set(k, []); this.map.get(k).push(item);
       }
   }
+  remove(item) {
+    const index = this.items.indexOf(item);
+    if (index < 0) return;
+    this.items.splice(index, 1);
+    for (const [key, bucket] of this.map) {
+      const i = bucket.indexOf(item);
+      if (i < 0) continue;
+      bucket.splice(i, 1);
+      if (!bucket.length) this.map.delete(key);
+    }
+  }
   query(x, z, R, out = []) {
     out.length = 0; const c = this.cell; const seen = this._seen || (this._seen = new Set()); seen.clear();
     for (let i = Math.floor((x - R) / c); i <= Math.floor((x + R) / c); i++)

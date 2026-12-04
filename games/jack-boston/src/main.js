@@ -1,26 +1,26 @@
 // Giriş noktası: menü, kayıt, mod seçimi
 import { chapter6, chapter7, chapter8, chapter9, chapter10 } from './missions/trabzon_story.js?v=58';
-import { Game } from './game.js?v=60';
+import { Game } from './game.js?v=62';
 import { t, LANG, LANGS, setLang } from './i18n.js?v=58';
 import { installMemory } from './systems/memories.js?v=58';
 import { Activities } from './systems/activities.js?v=58';
-import { UI } from './ui/ui.js?v=59';
-import { MissionRunner } from './missions/runner.js?v=58';
-import { chapter1 } from './missions/chapter1.js?v=58';
+import { UI } from './ui/ui.js?v=62';
+import { MissionRunner } from './missions/runner.js?v=62';
+import { chapter1 } from './missions/chapter1.js?v=62';
 import { chapter2 } from './missions/chapter2.js?v=58';
 import { chapter3 } from './missions/chapter3.js?v=58';
-import { chapter4 } from './missions/chapter4.js?v=58';
-import { chapter5 } from './missions/chapter5.js?v=58';
+import { chapter4 } from './missions/chapter4.js?v=62';
+import { chapter5 } from './missions/chapter5.js?v=62';
 import { HomeSystem } from './systems/home.js?v=58';
 import { Jobs } from './systems/jobs.js?v=58';
 import { TouchControls } from './ui/touch.js?v=58';
-import { SideQuests } from './systems/sidequests.js?v=58';
-import { TrabzonSys } from './systems/trabzon.js?v=60';
-import { Phone } from './systems/phone.js?v=58';
-import { Events } from './systems/events.js?v=58';
+import { SideQuests } from './systems/sidequests.js?v=62';
+import { TrabzonSys } from './systems/trabzon.js?v=62';
+import { Phone } from './systems/phone.js?v=62';
+import { Events } from './systems/events.js?v=62';
 import { Trade } from './systems/trade.js?v=58';
 import { Progress } from './systems/progress.js?v=58';
-import { KINDS } from './entities/vehicle.js?v=60';
+import { KINDS } from './entities/vehicle.js?v=62';
 const CHAPTERS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4, 5: chapter5, 6: chapter6, 7: chapter7, 8: chapter8, 9: chapter9, 10: chapter10 };
 
 const $ = (s) => document.querySelector(s);
@@ -56,10 +56,18 @@ function loadSave() {
 }
 game.story = { chapter: 1, choices: { oakridgeNightRace: null, tommyRevenge: null, vinceFate: null }, peaceRep: 50, streetRep: 10 };
 installMemory(game); try { game.a11y = JSON.parse(localStorage.getItem('jack_a11y')) || {}; } catch { game.a11y = {}; } document.documentElement.style.setProperty('--ui-scale', game.a11y.text || 1); try { game.units = localStorage.getItem('jack_units') || 'kmh'; } catch { game.units = 'kmh'; }
-game.save = (o) => {
+game.save = (o = {}) => {
+  const suspended = game.suspendedMission;
+  const act = suspended?.chapter ?? o.chapter ?? (game.story.queuedChapter || game.story.chapter);
+  const missionIndex = suspended?.idx ?? o.mission ?? 0;
+  const roam = suspended && {
+    start: suspended.start,
+    position: { ...game.playerPos(), a: game.playerCar?.a ?? game.player.a },
+    time: game.time, rain: game.rain, season: game.season, day: ui.day,
+  };
   const data = {
     version: SAVE_VER, savedAt: Date.now(),
-    story: { queued: !!o.queued || (!!game.story.queuedChapter && o.chapter === undefined), act: o.chapter ?? (game.story.queuedChapter || game.story.chapter), missionIndex: o.mission ?? 0, extra: Object.fromEntries(['tlConverted', 'garage', 'simenaPhotoInBox', 'ownsYaylaHouse', 'prayed', 'stats', 'ach', 'msgs', 'cargo', 'tradeLog', 'tradeProfit', 'dayCount', 'raceMsg', 'bestDrift', 'takedowns', 'escapes', 'eventsDone', 'tuned', 'everOwned', 'doneMissions', 'chaptersDone', 'tutorialDone', 'memMeta', 'decisions', 'fish', 'fishStats', 'firstHazel', 'bballBest', 'bballMem', 'cafeShift'].filter(k => game.story[k] !== undefined).map(k => [k, game.story[k]])), missionId: CHAPTERS[o.chapter ?? game.story.chapter]?.missions[o.mission ?? 0]?.id, choices: game.story.choices },
+    story: { queued: !suspended && (!!o.queued || (!!game.story.queuedChapter && o.chapter === undefined)), act, missionIndex, ...(roam ? { suspendedMission: roam } : {}), extra: Object.fromEntries(['tlConverted', 'garage', 'simenaPhotoInBox', 'ownsYaylaHouse', 'prayed', 'stats', 'ach', 'msgs', 'cargo', 'tradeLog', 'tradeProfit', 'dayCount', 'raceMsg', 'bestDrift', 'takedowns', 'escapes', 'eventsDone', 'tuned', 'everOwned', 'doneMissions', 'chaptersDone', 'tutorialDone', 'memMeta', 'decisions', 'fish', 'fishStats', 'firstHazel', 'bballBest', 'bballMem', 'cafeShift'].filter(k => game.story[k] !== undefined).map(k => [k, game.story[k]])), missionId: CHAPTERS[act]?.missions[missionIndex]?.id, choices: game.story.choices },
     player: { name: 'Jack', age: AGE[o.chapter ?? (game.story.queuedChapter || game.story.chapter)] || 16, mag: game.mag, money: game.money, hp: 100, peaceRep: game.story.peaceRep, streetRep: game.story.streetRep, wantedStars: 0, hasSimenaPhoto: !!game.story.hasSimenaPhoto, simenaPhotoInBox: false, weapons: Object.keys(game.owned), ammo: game.ammo, owned: game.owned }, world: game.worldName, properties: game.home.dump(), side: game.side.dump(), tz: game.tz.dump(), memories: game.story.memories || [],
   };
   try { const prev = localStorage.getItem(SAVE_KEY); if (prev && readKey(SAVE_KEY)) localStorage.setItem(BAK_KEY, prev); localStorage.setItem(SAVE_KEY, JSON.stringify(data)); game._saveErr = 0; }
@@ -83,7 +91,7 @@ const save = loadSave();
   row.querySelectorAll('button').forEach(b => b.onclick = () => { if (+b.dataset.n === SLOT) return; try { localStorage.setItem('jack_slot', b.dataset.n); } catch { } location.reload(); });
   $('#btnStory').before(row);
 }
-if (save?.story && (save.story.act > 1 || save.story.missionIndex > 0 || save.story.queued || save.memories?.length)) { const b = $('#btnContinue'); b.style.display = 'block'; b.textContent = save.story.queued ? t('contFree', { n: save.story.act }) : CHAPTERS[save.story.act] ? t('contCh', { n: save.story.act, m: save.story.missionIndex + 1 }) : t('contRoam'); }
+if (save?.story && (save.story.act > 1 || save.story.missionIndex > 0 || save.story.queued || save.story.suspendedMission || save.memories?.length)) { const b = $('#btnContinue'); b.style.display = 'block'; b.textContent = save.story.suspendedMission ? 'Devam Et — serbest dolaşım' : save.story.queued ? t('contFree', { n: save.story.act }) : CHAPTERS[save.story.act] ? t('contCh', { n: save.story.act, m: save.story.missionIndex + 1 }) : t('contRoam'); }
 const DEV = /[?&]dev/.test(location.search); if (!DEV) { $('#btnFree').style.display = 'none'; }
 const bc2 = document.createElement('button'); bc2.className = 'ghost'; bc2.textContent = 'BÖLÜM 2 — SİMENA'; $('#btnStory').after(bc2); bc2.onclick = () => startStory(2, 0);
 const bc4 = document.createElement('button'); bc4.className = 'ghost'; bc4.textContent = 'BÖLÜM 4 — AMERİKA TURU';
@@ -133,6 +141,126 @@ game.queueChapter = (n) => {
 };
 game.startQueued = (n) => { if (!n || game.mission) return; if (qMarker) { game.removeMarker(qMarker); qMarker = null; } game.story.queuedChapter = null; ui.setObjective(''); runChapter(n, 0); };
 game.staticInteracts.push({ world: 'any', r: 4, cond: () => !!game.story.queuedChapter && !game.mission && !!QSTART[game.story.queuedChapter] && game.worldName === QSTART[game.story.queuedChapter][0], pos: () => game.world.L[QSTART[game.story.queuedChapter][1]], label: () => `[E] ▶ Bölüm ${game.story.queuedChapter}'e başla`, fn: () => game.startQueued(game.story.queuedChapter) });
+// A suspended mission keeps its own start point even if the player travels elsewhere.
+const worlds = new Set(['oakridge', 'boston', 'away', 'camp', 'trabzon', 'yayla']);
+const validPosition = p => Number.isFinite(p?.x) && Number.isFinite(p?.z);
+const moveTo = ({ x, z, a }) => {
+  Object.assign(game.player, { x, z, vx: 0, vz: 0, y: 0 });
+  if (Number.isFinite(a)) game.player.a = a;
+  game.camT.set(x, 0, z);
+  game.camH = game.world.heightAt(x, z);
+};
+let returnMarker;
+game.refreshMissionReturn = () => {
+  const pending = game.suspendedMission;
+  if (returnMarker) { game.removeMarker(returnMarker); returnMarker = null; }
+  if (!pending) return;
+  if (game.worldName === pending.start.world) {
+    returnMarker = game.addMarker(pending.start.x, pending.start.z, 0xffd36a);
+  }
+  game.missionReturnObjective = `Hazır olunca göreve dön: <b>${pending.title}</b>`;
+  ui.setObjective('');
+};
+game.canLeaveMission = (runner = game.mission) =>
+  Boolean(runner && runner === game.mission && !runner.cancelled && !game.cutscene &&
+    !game.interiorMode && !game.tz?.match && (runner.state === 'running' || runner.state === 'failed'));
+
+game.leaveMission = (runner = game.mission) => {
+  if (!game.canLeaveMission(runner) || !confirm('Görevden çıkılsın mı? Görev başından tekrar başlar.')) return false;
+  const position = { ...game.playerPos(), a: game.playerCar?.a ?? game.player.a };
+  const chapter = runner.chapter.num, idx = runner.idx;
+  const start = runner.start ?? { world: game.worldName, ...position };
+  game.suspendedMission = { chapter, idx, start, title: runner.chapter.missions[idx].title };
+  runner.cancel();
+  game.mission = null;
+  game.story.queuedChapter = null;
+  game.story.chapter = chapter;
+  game.police.clear();
+  game.police.enabled = game.worldName !== 'camp' && game.worldName !== 'yayla';
+  game.tz.endJob();
+  if (game.tz.war?.runner === runner) game.tz.war = null;
+  game.tz.gangPeds = game.tz.gangPeds.filter(ped => game.peds.includes(ped));
+  game.tz.crew = game.tz.crew.filter(ped => game.peds.includes(ped));
+  game.lockCar = false;
+  game.carFilter = null;
+  game.photoOverride = null;
+  game.onPolaroid = null;
+  game.dying = false;
+  game.hitstop = 0;
+  game.setBonfire();
+  const p = game.player;
+  if (p.dead || p.down || p.hp <= 0) p.hp = Math.max(50, p.hp);
+  Object.assign(p, { dead: false, down: false, fly: null, pose: null, cover: false, attackT: -1, stagger: 0 });
+  p.root.rotation.set(0, 0, 0);
+  p.root.position.y = 0;
+  if (!game.playerCar) moveTo(position);
+  ui.missionInfo(null);
+  ui.meter(null);
+  ui.setPrompt('');
+  game.phone.toggle(false);
+  game.timeScale = 0.02;
+  game.refreshMissionReturn();
+  game.save();
+  game.paused = false;
+  game.clock.getDelta();
+  return true;
+};
+game.resumeSuspendedMission = () => {
+  const pending = game.suspendedMission;
+  if (!pending || game.mission || game.cutscene || game.interiorMode || game.paused || game.dying) return false;
+  if (game.jobs.busy || game.side.active || game.tz.job || game.tz.war) {
+    ui.toast('Göreve dönmeden önce mevcut etkinliği bitir.', 'warn');
+    return false;
+  }
+  game.phone.toggle(false);
+  game.events.end();
+  game.loadWorld(pending.start.world);
+  if (game.playerCar) game.exitVehicle();
+  moveTo(pending.start);
+  game.suspendedMission = null;
+  game.missionReturnObjective = null;
+  game.interact = null;
+  game.refreshMissionReturn();
+  ui.setObjective('');
+  const runner = new MissionRunner(game, CHAPTERS[pending.chapter]);
+  runner.retry = true;
+  game.mission = runner;
+  runner.run(pending.idx);
+  return true;
+};
+game.staticInteracts.unshift({
+  world: 'any', r: 2.6,
+  cond: () => Boolean(returnMarker) && !game.mission,
+  pos: () => game.suspendedMission.start,
+  label: () => '[E] Göreve Dön',
+  fn: () => game.resumeSuspendedMission(),
+});
+addEventListener('pagehide', () => { if (game.suspendedMission) game.save(); });
+
+function restoreSuspendedMission(story) {
+  const roam = story.suspendedMission;
+  const missions = CHAPTERS[story.act]?.missions;
+  const byId = story.missionId && missions?.findIndex(mission => mission.id === story.missionId);
+  const idx = typeof byId === 'number' && byId >= 0 ? byId : story.missionIndex;
+  const mission = missions?.[idx];
+  if (!mission || !worlds.has(roam?.start?.world) || !validPosition(roam.start)) return false;
+  const world = worlds.has(save.world) ? save.world : roam.start.world;
+  game.story.chapter = Number(story.act);
+  game.suspendedMission = { chapter: Number(story.act), idx, start: roam.start, title: mission.title };
+  begin();
+  game.loadWorld(world);
+  const L = game.world.L;
+  const fallback = world === roam.start.world ? roam.start : L.jackHomeTz || L.dorm || L.jackHome || L.campSpot || { x: 0, z: 0 };
+  moveTo(validPosition(roam.position) ? roam.position : fallback);
+  if (['summer', 'spring', 'autumn', 'winter'].includes(roam.season)) game.setSeason(roam.season);
+  if (Number.isFinite(roam.rain)) game.setRain(Math.max(0, Math.min(1, roam.rain)), true);
+  if (Number.isFinite(roam.time)) game.setTime(roam.time);
+  if (Number.isInteger(roam.day)) ui.day = roam.day;
+  game.timeScale = 0.02;
+  game.police.clear();
+  game.refreshMissionReturn();
+  return true;
+}
 function startFreeRoam() { game.mission = null; game.timeScale = 0.02; ui.toast('Serbest dolaşım — Oakridge senin.', 'good'); }
 function startFree() {
   begin(); const L = game.world.L;
@@ -144,10 +272,11 @@ function startFree() {
   addEventListener('keydown', (e) => { if (game.interiorMode) return; if (e.key.toLowerCase() === 'y') { game.setRain(game.rainTarget > 0 ? 0 : 0.8); ui.toast(game.rainTarget ? '🌧 Yağmur başladı' : '☀ Yağmur dindi'); } if (e.key.toLowerCase() === 't') { game.setTime(game.time + 3); } });
 }
 $('#btnStory').textContent = t('newGame'); $('#btnCtl').textContent = t('settings'); $('#menu h1 span').textContent = t('subtitle'); $('#menu .tag').textContent = t('tag'); $('#menu .foot').textContent = 'Sürüm 0.59 · Three.js'; document.documentElement.lang = LANG;
-$('#btnStory').onclick = () => { if (save?.story && (save.story.act > 1 || save.story.missionIndex > 0) && !confirm(t('confirmNew'))) return; try { const prev = localStorage.getItem(SAVE_KEY); if (prev) localStorage.setItem(BAK_KEY, prev); localStorage.removeItem(SAVE_KEY); } catch (e) { } game.story.garage = []; game.story.queuedChapter = null; startStory(1, 0); };
+$('#btnStory').onclick = () => { if (save?.story && (save.story.act > 1 || save.story.missionIndex > 0 || save.story.suspendedMission) && !confirm(t('confirmNew'))) return; try { const prev = localStorage.getItem(SAVE_KEY); if (prev) localStorage.setItem(BAK_KEY, prev); localStorage.removeItem(SAVE_KEY); } catch (e) { } game.story.garage = []; game.story.queuedChapter = null; startStory(1, 0); };
 function restoreSave() { if (!save) return; if (save.properties) game.home.load(save.properties); if (save.side) { game.side.load(save.side); game.side.onWorld(); } if (save.memories) game.story.memories = save.memories; if (save.tz) game.tz.load(save.tz); if (save.player?.mag) Object.assign(game.mag, save.player.mag); if (save.story?.choices) Object.assign(game.story.choices, save.story.choices); if (save.player) { game.money = save.player.money ?? game.money; Object.assign(game.owned, save.player.owned || {}); Object.assign(game.ammo, save.player.ammo || {}); game.story.peaceRep = save.player.peaceRep ?? 50; game.story.streetRep = save.player.streetRep ?? 10; game.story.hasSimenaPhoto = !!save.player.hasSimenaPhoto; } if (save.story?.extra) Object.assign(game.story, save.story.extra); }
 function continueGame() {
   const s = save.story; restoreSave();
+  if (s.suspendedMission && restoreSuspendedMission(s)) return;
   if (s.queued && QSTART[s.act]) { begin(); const [w, key] = QSTART[s.act]; game.loadWorld(w); const p = game.world.L[key] || game.world.L.jackHome; game.player.x = p.x + 2; game.player.z = p.z + 2; game.camT.set(game.player.x, 0, game.player.z); game.setTime(12); game.queueChapter(s.act); return; }
   if (CHAPTERS[s.act]) { startStory(s.act, s.missionIndex); return; }
   begin(); game.story.chapter = s.act; const w = save.world === 'yayla' ? 'trabzon' : save.world || 'oakridge'; game.loadWorld(w); const L = game.world.L; const sp = L.jackHomeTz || L.dorm || L.jackHome; game.player.x = sp.x; game.player.z = sp.z; game.camT.set(sp.x, 0, sp.z); startFreeRoam();

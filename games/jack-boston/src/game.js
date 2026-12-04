@@ -6,17 +6,17 @@ import { WorldEnvironment } from './engine/environment.js?v=60';
 import { Post } from './engine/post.js?v=60';
 import { Audio } from './engine/audio.js?v=58';
 import { Input } from './engine/input.js?v=58';
-import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=58';
-import { buildOakridge, VX, HZ } from './world/oakridge.js?v=60';
-import { buildBoston } from './world/boston.js?v=60';
-import { buildAway, buildCamp } from './world/special.js?v=58';
-import { buildTrabzon, buildYayla } from './world/trabzon.js?v=60';
+import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=62';
+import { buildOakridge, VX, HZ } from './world/oakridge.js?v=62';
+import { buildBoston } from './world/boston.js?v=62';
+import { buildAway, buildCamp } from './world/special.js?v=62';
+import { buildTrabzon, buildYayla } from './world/trabzon.js?v=62';
 import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment } from './world/materials.js?v=60';
-import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=58';
-import { Vehicle } from './entities/vehicle.js?v=60';
+import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=62';
+import { Vehicle } from './entities/vehicle.js?v=62';
 import { Ped } from './entities/ped.js?v=60';
-import { Police } from './entities/police.js?v=58';
-import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=58';
+import { Police } from './entities/police.js?v=62';
+import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=62';
 
 // Key, fill, fog and exposure are interpolated on the same clock.
 const DAY = { sun: '#fff1d6', si: 2.2, sky: '#8ec5fc', gnd: '#5c4a3a', hi: 0.7, fog: '#c8d8e8', density: 0.004, exposure: 1.05, lamp: 0, ibl: 0 };
@@ -124,6 +124,7 @@ export class Game {
     this.pop = new Population(this); this.pop.enabled = name !== 'camp'; this.police.enabled = name !== 'camp' && name !== 'yayla'; if (name === 'yayla') this.pop.trafficTarget = 3;
     for (const s of this.world.parkSpots) { const v = this.addVehicle({ x: s.x, z: s.z, a: s.a, kind: (() => { let k; do k = pickKind(this.worldName); while (k === 'bus' || k === 'taxi'); return k; })(), parked: true }); v.persistent = true; }
     this.ui.buildMap(this.world); this.setTime(this.time); this.side?.onWorld(); this.tz?.onWorld(); this.phone?.onWorld();
+    this.refreshMissionReturn?.();
   }
   resize() { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); this.renderer.setSize(innerWidth, innerHeight); this.post?.resize(); }
   // ------------------------------------------------ yardımcılar
@@ -550,11 +551,13 @@ export class Game {
   }
   onPlayerDeath() {
     if (this.dying) return; this.dying = true; this.ui.toast('YARALANDIN', 'bad');
-    setTimeout(() => { this.dying = false; if (this.mission && this.mission.active) this.mission.fail('Jack ağır yaralandı.'); else this.respawn('hospital'); }, 2200);
+    const mission = this.mission;
+    setTimeout(() => { if (this.mission !== mission) return; this.dying = false; if (mission?.active) mission.fail('Jack ağır yaralandı.'); else this.respawn('hospital'); }, 2200);
   }
   busted() {
     if (this.dying) return; this.dying = true; this.ui.banner('TUTUKLANDIN', '#4a7fd4');
-    setTimeout(() => { this.dying = false; if (this.mission && this.mission.active) this.mission.fail('Polis Jack\'i yakaladı.'); else { this.money = Math.max(0, this.money - 50); this.respawn('police'); } }, 2200);
+    const mission = this.mission;
+    setTimeout(() => { if (this.mission !== mission) return; this.dying = false; if (mission?.active) mission.fail('Polis Jack\'i yakaladı.'); else { this.money = Math.max(0, this.money - 50); this.respawn('police'); } }, 2200);
   }
   respawn(where) {
     const p = this.player; const L = this.world.L; let s = where === 'police' ? (L.police || L.hospital) : (L.hospital || L.square || L.dorm || L.campSpot || { x: 0, z: 0 });

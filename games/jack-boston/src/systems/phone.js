@@ -1,6 +1,6 @@
 // TELEFON (GTA V tarzı) + GARAJ + OTO GALERİ + TAKSİ + GPS
 // [T] telefonu aç/kapat. Uygulamalar: Rehber, Taksi, Garajım, Oto Galeri, Yarışlar, GPS, Görev.
-import { axes } from '../physics/collide.js?v=58';
+import { axes } from '../physics/collide.js?v=62';
 
 import { VEHICLES } from '../config/vehicles.js?v=58';
 export const SHOP = [
@@ -55,7 +55,7 @@ export class Phone {
     const back = view !== 'home' ? `<div class="ph-back" data-a="home">‹ Geri</div>` : '';
     let body = '';
     if (view === 'home') {
-      const unread = this.msgs().filter(m => !m.read).length; const apps = [['msgs', '📩', 'Mesajlar' + (unread ? ` (${unread})` : '')], ['contacts', '📞', 'Rehber'], ['taxi', '🚕', 'Taksi'], ['fuel', '⛽', 'Yol Yardımı'], ['garage', '🚗', 'Garajım'], ['shop', '🏷', 'Oto Galeri'], ['races', '🏁', 'Yarışlar'], ['gps', '🗺', 'GPS'], ['mission', '🎯', 'Görev'], ['stats', '📊', 'İlerleme'], ['trade', '📦', 'Ticaret'], ['travel', '✈', 'Seyahat']];
+      const unread = this.msgs().filter(m => !m.read).length; const apps = [['msgs', '📩', 'Mesajlar' + (unread ? ` (${unread})` : '')], ['contacts', '📞', 'Rehber'], ['taxi', '🚕', 'Taksi'], ['fuel', '⛽', 'Yol Yardımı'], ['garage', '🚗', 'Garajım'], ['shop', '🏷', 'Oto Galeri'], ['races', '🏁', 'Yarışlar'], ['gps', '🗺', 'GPS'], ['mission', '🎯', g.suspendedMission ? 'Göreve Dön' : 'Görev'], ['stats', '📊', 'İlerleme'], ['trade', '📦', 'Ticaret'], ['travel', '✈', 'Seyahat']];
       body = `<div class="ph-grid">${apps.map(([a, i, n]) => `<div class="ph-app" data-a="${a}"><b>${i}</b><span>${n}</span></div>`).join('')}</div><div class="ph-hint">${this.g.touch ? '<b data-a="__close" style="padding:6px 14px">Kapat ✕</b>' : '[T] kapat · [Backspace] geri'}</div>`;
     } else if (view === 'msgs') {
       const M = this.msgs(); body = `<h3>Mesajlar</h3>${M.length ? M.slice().reverse().map((m, i) => `<div class="ph-row ${m.read ? '' : 'unread'}" data-a="msgOpen" data-k="${M.length - 1 - i}"><b>${m.icon || '💬'}</b><span>${m.from}<small>${m.text.slice(0, 60)}${m.text.length > 60 ? '…' : ''}</small></span></div>`).join('') : '<p>Mesaj yok.</p>'}`;
@@ -94,7 +94,7 @@ export class Phone {
       const L = g.world.L; const pts = Object.entries(L).filter(([k, p]) => p && p.name && p.x !== undefined);
       body = `<h3>GPS</h3>${this.waypoint ? '<div class="ph-btn" data-a="gpsClear">Hedefi kaldır</div>' : ''}${pts.map(([k, p]) => `<div class="ph-row" data-a="gpsSet" data-k="${k}"><b>📍</b><span>${p.name}</span></div>`).join('')}`;
     } else if (view === 'mission') {
-      const q = g.story.queuedChapter; body = `<h3>Görev</h3>${g.mission?.active ? `<p>Şu an görevdesin.</p>` : q ? `<p>Sıradaki: <b>Bölüm ${q}</b></p><p class="ph-note">Hazır olduğunda başlat. Önce yarışlara, işlere, gezmeye vakit ayırabilirsin.</p><div class="ph-btn" data-a="startCh">Bölüm ${q}'i başlat</div>` : g.story.chapter >= 11 ? '<p>Hikâye tamamlandı 🎉 Şehir senin.</p>' : '<p>Görev bekleniyor…</p>'}`;
+      const q = g.story.queuedChapter; body = `<h3>Görev</h3>${g.mission?.active ? `<p>Şu an görevdesin.</p>` : g.suspendedMission ? `<p>${g.suspendedMission.title}</p><div class="ph-btn" data-a="resumeMission">Göreve Dön</div>` : q ? `<p>Sıradaki: <b>Bölüm ${q}</b></p><p class="ph-note">Hazır olduğunda başlat. Önce yarışlara, işlere, gezmeye vakit ayırabilirsin.</p><div class="ph-btn" data-a="startCh">Bölüm ${q}'i başlat</div>` : g.story.chapter >= 11 ? '<p>Hikâye tamamlandı 🎉 Şehir senin.</p>' : '<p>Görev bekleniyor…</p>'}`;
     } else if (view === 'stats') { body = g.progress ? g.progress.html(arg || this.progTab || 'genel') : '';
     }
     this.el.innerHTML = `<div class="ph-screen">${top}${back}<div class="ph-body">${body}</div></div>`;
@@ -125,6 +125,7 @@ export class Phone {
     if (a === 'gpsSet') { const p = g.world.L[k]; this.setWaypoint(p.x, p.z, p.name); this.toggle(false); return; }
     if (a === 'gpsClear') { this.setWaypoint(null); return this.show('gps'); }
     if (a === 'raceGo') { const r = g.side.raceList()[+k]; const p = g.world.L[r.loc]; if (p) this.setWaypoint(p.x, p.z, r.name); this.toggle(false); return; }
+    if (a === 'resumeMission') return g.resumeSuspendedMission();
     if (a === 'startCh') { const q = g.story.queuedChapter; this.toggle(false); g.startQueued?.(q); return; }
   }
   msgs() { return (this.g.story.msgs ||= []); }

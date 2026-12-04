@@ -1,6 +1,6 @@
 // BÖLÜM 4: ÖZGÜRLÜK, DEPLASMANLAR VE AMERİKA TURU
 import * as THREE from 'three';
-import { angDiff } from '../world/population.js?v=58';
+import { angDiff } from '../world/population.js?v=62';
 // Not: paketteki ch4_*/ch5_* görselleri hatalı (eski sahnelerin kopyası) — doğruları gelene kadar görselsiz sinematik
 export const PLACEHOLDER = new Set();
 const IMG = (f) => PLACEHOLDER.has(f) ? null : `assets/scenes/${f}?v=26`;
@@ -89,7 +89,15 @@ export const chapter4 = {
         leo.ai = (dt) => { const d = Math.hypot(G.player.x - leo.x, G.player.z - leo.z); if (d > 3) leo.move(G.player.x - leo.x, G.player.z - leo.z, 4.5, dt); else leo.move(0, 0, 0, dt); };
         const cs = L.campSpot;
         await R.interactAt(() => cs, '[E] Çadırı kur', 4);
-        const tent = new THREE.Mesh(new THREE.ConeGeometry(2.2, 2.2, 4), new THREE.MeshLambertMaterial({ color: 0xd9a03a })); tent.position.set(cs.x + 4, 1.1, cs.z - 3); tent.rotation.y = Math.PI / 4; tent.castShadow = true; G.scene.add(tent); R.onCleanup = () => G.scene.remove(tent); G.world.statics.add({ type: 'circle', x: cs.x + 4, z: cs.z - 3, r: 1.8 });
+        const tent = new THREE.Mesh(new THREE.ConeGeometry(2.2, 2.2, 4), new THREE.MeshLambertMaterial({ color: 0xd9a03a })); tent.position.set(cs.x + 4, 1.1, cs.z - 3); tent.rotation.y = Math.PI / 4; tent.castShadow = true; G.scene.add(tent);
+        const grid = G.world.statics, footprint = { type: 'circle', x: cs.x + 4, z: cs.z - 3, r: 1.8 };
+        grid.add(footprint);
+        R.onCleanup = () => {
+          G.scene.remove(tent);
+          grid.remove(footprint);
+          tent.geometry.dispose();
+          tent.material.dispose();
+        };
         G.ui.toast('⛺ Çadır kuruldu.'); G.setTime(19.2);
         await R.interactAt(() => ({ x: cs.x, z: cs.z }), '[E] Kamp ateşini yak', 3);
         G.setBonfire(cs.x, cs.z); G.audio.pickup();
