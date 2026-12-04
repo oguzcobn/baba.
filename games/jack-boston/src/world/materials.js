@@ -1,6 +1,6 @@
 // Ortak malzemeler + gece ışıklı pencere maskeleri
 import * as THREE from 'three';
-import * as T from '../engine/textures.js?v=60';
+import * as T from '../engine/textures.js?v=61';
 
 export const nightMats = [];   // gece emissive yoğunluğu değişen malzemeler
 export const lampMats = [];    // lamba başları
@@ -27,6 +27,9 @@ export function lambert(key, tex, opts = {}) {
 
 const wetness = { value: 0 };
 const environmentStrength = 0.75;
+const detailedWeather = { value: true };
+
+export function setDetailedWeather(enabled) { detailedWeather.value = enabled; }
 
 function useSurface(material, name, metres, overlay = null) {
   const asphalt = name === 'asphalt';
@@ -37,6 +40,7 @@ function useSurface(material, name, metres, overlay = null) {
     material.onBeforeCompile = shader => {
       shader.uniforms.surfaceTile = { value: metres };
       shader.uniforms.surfaceWet = asphalt ? wetness : { value: 0 };
+      if (asphalt) shader.uniforms.surfacePuddles = detailedWeather;
       if (overlay) shader.uniforms.surfaceOverlay = { value: overlay };
       shader.vertexShader = 'uniform float surfaceTile; varying vec3 vSurfaceWorld; varying vec2 vSurfaceUV;\n' +
         shader.vertexShader.replace('#include <uv_vertex>', `
@@ -49,7 +53,7 @@ function useSurface(material, name, metres, overlay = null) {
             : vec2(dot(vSurfaceWorld.xz, normalize(vec2(axis.z, -axis.x))), vSurfaceWorld.y);
           vMapUv = vNormalMapUv = vRoughnessMapUv = surfaceUV / surfaceTile;
         `);
-      shader.fragmentShader = 'uniform float surfaceWet; uniform sampler2D surfaceOverlay; varying vec3 vSurfaceWorld; varying vec2 vSurfaceUV;\n' +
+      shader.fragmentShader = 'uniform bool surfacePuddles; uniform float surfaceWet; uniform sampler2D surfaceOverlay; varying vec3 vSurfaceWorld; varying vec2 vSurfaceUV;\n' +
         shader.fragmentShader.replace('#include <map_fragment>', `
           #include <map_fragment>
           vec2 macro = vSurfaceWorld.xz * 0.13 + vSurfaceWorld.y * 0.11;
@@ -68,6 +72,15 @@ function useSurface(material, name, metres, overlay = null) {
         `).replace('#include <roughnessmap_fragment>', `
           float surfaceRoughness = texture2D(roughnessMap, vRoughnessMapUv).g;
           float roughnessFactor = roughness * mix(mix(0.87, 1.0, surfaceRoughness), 1.0, surfaceWet);
+          ${asphalt ? `
+            if (surfacePuddles && surfaceWet > 0.0) {
+              vec2 puddleUV = vSurfaceWorld.xz * 0.48;
+              float basin = sin(puddleUV.x + cos(puddleUV.y * 0.73)) * sin(puddleUV.y * 1.3);
+              float puddle = smoothstep(0.2, 0.7, basin + (0.5 - surfaceRoughness) * 0.38);
+              float wetRoughness = mix(0.28, 0.06, puddle);
+              roughnessFactor = mix(roughnessFactor, wetRoughness, surfaceWet);
+            }
+          ` : ''}
         `);
     };
     material.customProgramCacheKey = () => 'surface-' + mode;
@@ -85,10 +98,12 @@ function surface(name, fallback, metres, overlay) {
 export function updateSurfaceWeather(rain, lamp) {
   wetness.value = THREE.MathUtils.smoothstep(rain, 0.3, 0.75);
   for (const road of [M.road, M.inter]) {
-    road.roughness = THREE.MathUtils.lerp(0.92, 0.15, wetness.value);
-    road.normalScale.setScalar(THREE.MathUtils.lerp(0.8, 0.16, wetness.value));
-    road.envMapIntensity = THREE.MathUtils.lerp(environmentStrength, 1.2, wetness.value);
+    road.roughness = THREE.MathUtils.lerp(0.92, 0.19, wetness.value);
+    road.normalScale.setScalar(THREE.MathUtils.lerp(0.8, 0.4, wetness.value));
+    road.metalness = 0.08 * wetness.value;
+    road.envMapIntensity = THREE.MathUtils.lerp(environmentStrength, 1.4, wetness.value);
   }
+  M.fountain.color.set(0x2b6d8c).lerp(waterNightColor, lamp * 0.72);
   M.water.color.set('#70a6ac').lerp(waterNightColor, lamp);
 }
 
@@ -100,7 +115,7 @@ export function addFacadeImage(batcher, id, side, cx, y, cz, w, d, size = 2.8) {
     const mat = new THREE.MeshStandardMaterial({ emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.75, toneMapped: false });
     mat.visible = false;
     mat.userData.noShadow = true;
-    mat.userData.nightGain = [4, 7].includes(id) ? 0.5 : 2.8;
+    mat.userData.nightGain = [4, 7].includes(id) ? 0.35 : 1.5;
     nightMats.push(mat);
     mcache.set(key, mat);
     T.imageAsset('signs/sign_' + String(id).padStart(2, '0') + '.jpg', { repeat: false }).then(texture => {
@@ -137,6 +152,9 @@ export function initMaterials() {
   M.conc = surface('concrete_wall', T.concreteTex(), 6.4);
   M.parking = surface('concrete_wall', T.concreteTex(true), 6.4);
   M.plaza = surface('cobblestone', T.plazaTex(), 4.3);
+  M.plaza.color.setRGB(0.83, 0.83, 0.83, THREE.SRGBColorSpace);
+  M.plaza.normalScale.set(0.9, 0.9);
+  M.plaza.roughness = 0.85;
   M.roofFlat = lambert('rf1', T.roofTex('flat', '#6d6a66', 0));
   M.roofFlat2 = lambert('rf2', T.roofTex('flat', '#55585c', 1));
   M.roofMetal = lambert('rm', T.roofTex('metal', '#8a9096', 0));
@@ -171,24 +189,33 @@ export function initMaterials() {
   const normal = T.waterNormalTex();
   M.water = new THREE.MeshPhysicalMaterial({
     map: T.waterTex(), normalMap: normal, normalScale: new THREE.Vector2(0.55, 0.55),
-    color: 0x70a6ac, transparent: true, opacity: 0.91, roughness: 0.10, metalness: 0.1,
+    color: 0x70a6ac, transparent: true, opacity: 0.91, roughness: 0.10, metalness: 0.1, envMapIntensity: 1.5,
   });
   M.water.map.repeat.set(60, 12);
-  M.water.onBeforeCompile = shader => {
-    shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>',
+  const waveShader = shader => {
+    shader.uniforms.detailedWater = detailedWeather;
+    shader.fragmentShader = 'uniform bool detailedWater;\n' + shader.fragmentShader.replace('#include <normal_fragment_maps>',
       THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;',
-        `vec2 crossWave = texture2D(normalMap, vNormalMapUv.yx * vec2(-0.79, 0.83)).xy * 2.0 - 1.0;
-         mapN.xy = (mapN.xy + crossWave.yx * 0.65) * normalScale;`));
+        `if (detailedWater) {
+           vec2 crossWave = texture2D(normalMap, vNormalMapUv.yx * vec2(-0.79, 0.83)).xy * 2.0 - 1.0;
+           mapN.xy += crossWave.yx * 0.65;
+         }
+         mapN.xy *= normalScale;`));
   };
+  M.water.onBeforeCompile = waveShader;
+  M.fountain = new THREE.MeshPhysicalMaterial({
+    color: 0x2b6d8c, normalMap: normal, normalScale: new THREE.Vector2(0.68, 0.68),
+    roughness: 0.08, metalness: 0.1, envMapIntensity: 1.5, transparent: true, opacity: 0.87,
+  });
+  M.fountain.onBeforeCompile = waveShader;
   M.lightPool = new THREE.MeshBasicMaterial({ map: T.lightPoolTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 });
   M.lightPool.userData.noShadow = true;
 }
 
 export function setReflectiveEnvironment(texture) {
-  for (const [material, intensity] of [[M.water, 1.5], [M.road, 0.75], [M.inter, 0.75]]) {
+  for (const material of [M.water, M.fountain, M.road, M.inter]) {
     if (material.envMap === texture) continue;
     material.envMap = texture;
-    material.envMapIntensity = intensity;
     material.needsUpdate = true;
   }
 }
