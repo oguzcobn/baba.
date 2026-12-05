@@ -2,7 +2,7 @@
 import { Ped } from './ped.js?v=64';
 import { Helicopter } from './aircraft.js?v=58';
 import { Tank } from './military.js?v=58';
-import { axes } from '../physics/collide.js?v=58';
+import { axes } from '../physics/collide.js?v=65';
 import { angDiff } from '../world/population.js?v=64';
 
 const CRIME = {

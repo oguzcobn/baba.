@@ -16,7 +16,7 @@ import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=
 import { Vehicle } from './entities/vehicle.js?v=64';
 import { Ped } from './entities/ped.js?v=64';
 import { Police } from './entities/police.js?v=64';
-import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=58';
+import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=65';
 
 // Key, fill, fog and exposure are interpolated on the same clock.
 const DAY = { sun: '#fff1d6', si: 2.2, sky: '#8ec5fc', gnd: '#5c4a3a', hi: 0.7, fog: '#c8d8e8', density: 0.004, exposure: 0.93, lamp: 0, ibl: 0 };

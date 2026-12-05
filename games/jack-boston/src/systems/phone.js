@@ -1,6 +1,6 @@
 // TELEFON (GTA V tarzı) + GARAJ + OTO GALERİ + TAKSİ + GPS
 // [T] telefonu aç/kapat. Uygulamalar: Rehber, Taksi, Garajım, Oto Galeri, Yarışlar, GPS, Görev.
-import { axes } from '../physics/collide.js?v=58';
+import { axes } from '../physics/collide.js?v=65';
 
 import { VEHICLES } from '../config/vehicles.js?v=58';
 export const SHOP = [

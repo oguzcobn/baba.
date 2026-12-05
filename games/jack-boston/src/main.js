@@ -5,7 +5,7 @@ import { t, LANG, LANGS, setLang } from './i18n.js?v=58';
 import { installMemory } from './systems/memories.js?v=58';
 import { Activities } from './systems/activities.js?v=58';
 import { UI } from './ui/ui.js?v=59';
-import { MissionRunner } from './missions/runner.js?v=64';
+import { MissionRunner } from './missions/runner.js?v=65';
 import { chapter1 } from './missions/chapter1.js?v=64';
 import { chapter2 } from './missions/chapter2.js?v=64';
 import { chapter3 } from './missions/chapter3.js?v=58';
@@ -21,6 +21,7 @@ import { Events } from './systems/events.js?v=64';
 import { Trade } from './systems/trade.js?v=58';
 import { Progress } from './systems/progress.js?v=58';
 import { KINDS } from './entities/vehicle.js?v=64';
+import { SAVE_VER, AGE, validSave, migrate, checkSave, freshStory } from './systems/savefmt.js?v=65';
 const CHAPTERS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4, 5: chapter5, 6: chapter6, 7: chapter7, 8: chapter8, 9: chapter9, 10: chapter10 };
 
 const $ = (s) => document.querySelector(s);
@@ -34,20 +35,15 @@ let game;
 try { game = new Game($('#game'), ui); }
 catch (e) { $('#loading').textContent = 'WebGL başlatılamadı: ' + e.message; throw e; }
 ui.buildMap(game.world);
-window.game = game; // hata ayıklama
+// Geliştirici araçları yalnız yerel sunucuda ?dev ile ya da cihazda bilinçli açılan bayrakla (jack_dev=1) görünür
+const DEV = /[?&]dev(=|&|$)/.test(location.search) && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || (() => { try { return localStorage.getItem('jack_dev') === '1'; } catch { return false; } })());
+if (DEV) window.game = game; // hata ayıklama (üretimde global yok)
 game.activities = new Activities(game); game.home = new HomeSystem(game); game.jobs = new Jobs(game); game.home.register(); game.jobs.register(); new SideQuests(game); game.side.register(); game.side.onWorld(); new TrabzonSys(game); game.tz.register(); new Phone(game, KINDS); new Events(game); new Trade(game); new Progress(game);
 
 // kayıt (config/save_schema.json yapısına uygun)
 // Kayıt v2: sürümlü şema + göç, son geçerli kaydın yedeği, bozuk kayıttan kurtarma, dışa/içe aktarma
-const SAVE_VER = 2, BAK_KEY = SAVE_KEY + '_bak';
-const AGE = { 1: 16, 2: 16, 3: 18, 4: 20, 5: 22, 6: 24, 7: 25, 8: 26, 9: 28, 10: 30 };
-const validSave = (d) => d && typeof d === 'object' && d.story && Number.isFinite(+d.story.act);
-function migrate(d) {
-  if (!d) return d; const v = parseInt(d.version) || 1;
-  if (v < 2) { d.player = d.player || {}; d.player.age = AGE[d.story.act] || 16; d.player.mag = d.player.mag || {}; d.version = SAVE_VER; }
-  return d;
-}
-function readKey(k) { try { const d = JSON.parse(localStorage.getItem(k)); return validSave(d) ? migrate(d) : null; } catch { return null; } }
+const BAK_KEY = SAVE_KEY + '_bak'; // SAVE_VER/AGE/validSave/migrate: systems/savefmt.js
+function readKey(k) { try { return migrate(JSON.parse(localStorage.getItem(k))); } catch { return null; } }
 function loadSave() {
   const main = readKey(SAVE_KEY); if (main) return main;
   const bak = readKey(BAK_KEY); // ana kayıt bozuk/eksikse son geçerli yedekten dön (asla sessizce silme)
@@ -56,17 +52,29 @@ function loadSave() {
 }
 game.story = { chapter: 1, choices: { oakridgeNightRace: null, tommyRevenge: null, vinceFate: null }, peaceRep: 50, streetRep: 10 };
 installMemory(game); try { game.a11y = JSON.parse(localStorage.getItem('jack_a11y')) || {}; } catch { game.a11y = {}; } document.documentElement.style.setProperty('--ui-scale', game.a11y.text || 1); try { game.units = localStorage.getItem('jack_units') || 'kmh'; } catch { game.units = 'kmh'; }
-game.save = (o) => {
-  const data = {
+game.save = (o = {}) => {
+  let data; try { data = {
     version: SAVE_VER, savedAt: Date.now(),
     story: { queued: !!o.queued || (!!game.story.queuedChapter && o.chapter === undefined), act: o.chapter ?? (game.story.queuedChapter || game.story.chapter), missionIndex: o.mission ?? 0, extra: Object.fromEntries(['tlConverted', 'garage', 'simenaPhotoInBox', 'ownsYaylaHouse', 'prayed', 'stats', 'ach', 'msgs', 'cargo', 'tradeLog', 'tradeProfit', 'dayCount', 'raceMsg', 'bestDrift', 'takedowns', 'escapes', 'eventsDone', 'tuned', 'everOwned', 'doneMissions', 'chaptersDone', 'tutorialDone', 'memMeta', 'decisions', 'fish', 'fishStats', 'firstHazel', 'bballBest', 'bballMem', 'cafeShift'].filter(k => game.story[k] !== undefined).map(k => [k, game.story[k]])), missionId: CHAPTERS[o.chapter ?? game.story.chapter]?.missions[o.mission ?? 0]?.id, choices: game.story.choices },
     player: { name: 'Jack', age: AGE[o.chapter ?? (game.story.queuedChapter || game.story.chapter)] || 16, mag: game.mag, money: game.money, hp: 100, peaceRep: game.story.peaceRep, streetRep: game.story.streetRep, wantedStars: 0, hasSimenaPhoto: !!game.story.hasSimenaPhoto, simenaPhotoInBox: false, weapons: Object.keys(game.owned), ammo: game.ammo, owned: game.owned }, world: game.worldName, properties: game.home.dump(), side: game.side.dump(), tz: game.tz.dump(), memories: game.story.memories || [],
   };
-  try { const prev = localStorage.getItem(SAVE_KEY); if (prev && readKey(SAVE_KEY)) localStorage.setItem(BAK_KEY, prev); localStorage.setItem(SAVE_KEY, JSON.stringify(data)); game._saveErr = 0; }
-  catch (e) { if (!game._saveErr) ui.toast(t('saveFail'), 'bad'); game._saveErr = 1; console.error('save failed', e); }
+    const raw = JSON.stringify(data);
+    const prev = localStorage.getItem(SAVE_KEY);
+    if (prev && readKey(SAVE_KEY)) { try { localStorage.setItem(BAK_KEY, prev); } catch (e) { console.warn('yedek yazılamadı', e); } } // yedek hatası ana kaydı engellemez
+    localStorage.setItem(SAVE_KEY, raw);
+    if (localStorage.getItem(SAVE_KEY) !== raw) throw new Error('kayıt doğrulanamadı');
+    if (DEV) { const errs = checkSave(data); if (errs.length) console.warn('kayıt şeması uyumsuz:', errs); }
+    if (game._saveErr) ui.toast('✔ Kayıt tekrar çalışıyor.', 'good');
+    game._saveErr = 0; game.lastSave = { ok: true, at: data.savedAt }; return true;
+  } catch (e) {
+    // sessiz kalma: her başarısızlıkta işaretle, uyarıyı en fazla 20 sn'de bir göster
+    const now = Date.now(); game._saveErr = (game._saveErr || 0) + 1; game.lastSave = { ok: false, at: now, error: String(e?.message || e) };
+    if (!game._saveWarnAt || now - game._saveWarnAt > 20000) { game._saveWarnAt = now; ui.toast(t('saveFail'), 'bad'); }
+    console.error('save failed', e); return false;
+  }
 };
 game.exportSave = () => { const raw = localStorage.getItem(SAVE_KEY); if (!raw) { ui.toast(t('noExport')); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([raw], { type: 'application/json' })); a.download = `jack_kayit_${new Date().toISOString().slice(0, 10)}.json`; a.click(); };
-game.importSave = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = async () => { try { const d = migrate(JSON.parse(await i.files[0].text())); if (!validSave(d)) throw 0; const prev = localStorage.getItem(SAVE_KEY); if (prev) localStorage.setItem(BAK_KEY, prev); localStorage.setItem(SAVE_KEY, JSON.stringify(d)); location.reload(); } catch { ui.toast(t('badImport'), 'bad'); } }; i.click(); };
+game.importSave = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = async () => { try { const d = migrate(JSON.parse(await i.files[0].text())); if (!d) throw 0; const prev = localStorage.getItem(SAVE_KEY); if (prev) localStorage.setItem(BAK_KEY, prev); localStorage.setItem(SAVE_KEY, JSON.stringify(d)); location.reload(); } catch { ui.toast(t('badImport'), 'bad'); } }; i.click(); };
 
 // dokunmatik (yatay, CTW düzeni)
 const IS_TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -75,7 +83,7 @@ if (IS_TOUCH) { game.touch = new TouchControls(game); game.pop.trafficTarget = 1
 // menü
 const menu = $('#menu'); menu.style.backgroundImage = 'url(assets/scenes/ch1_03_lighthouse_sunset.jpg)';
 $('#loading').style.display = 'none'; menu.style.display = 'flex';
-const save = loadSave();
+let save = loadSave();
 { // menüde yuva seçici: her yuvanın özeti görünür, tıklayınca o yuvaya geçer
   const sum = (n) => { try { const d = JSON.parse(localStorage.getItem(slotKey(n))); return d?.story ? `${t('chapter', { n: d.story.act })}${d.savedAt ? ' · ' + new Date(d.savedAt).toLocaleDateString('tr-TR') : ''}` : t('empty'); } catch { return t('corrupt'); } };
   const row = document.createElement('div'); row.className = 'slotrow';
@@ -84,7 +92,7 @@ const save = loadSave();
   $('#btnStory').before(row);
 }
 if (save?.story && (save.story.act > 1 || save.story.missionIndex > 0 || save.story.queued || save.memories?.length)) { const b = $('#btnContinue'); b.style.display = 'block'; b.textContent = save.story.queued ? t('contFree', { n: save.story.act }) : CHAPTERS[save.story.act] ? t('contCh', { n: save.story.act, m: save.story.missionIndex + 1 }) : t('contRoam'); }
-const DEV = /[?&]dev/.test(location.search); if (!DEV) { $('#btnFree').style.display = 'none'; }
+if (!DEV) { $('#btnFree').style.display = 'none'; }
 const bc2 = document.createElement('button'); bc2.className = 'ghost'; bc2.textContent = 'BÖLÜM 2 — SİMENA'; $('#btnStory').after(bc2); bc2.onclick = () => startStory(2, 0);
 const bc4 = document.createElement('button'); bc4.className = 'ghost'; bc4.textContent = 'BÖLÜM 4 — AMERİKA TURU';
 const bc3 = document.createElement('button'); bc3.className = 'ghost'; bc3.textContent = 'BÖLÜM 3 — BOSTON'; bc2.after(bc3); bc3.onclick = () => { game.money = Math.max(game.money, 400); startStory(3, 0); };
@@ -144,7 +152,7 @@ function startFree() {
   addEventListener('keydown', (e) => { if (game.interiorMode) return; if (e.key.toLowerCase() === 'y') { game.setRain(game.rainTarget > 0 ? 0 : 0.8); ui.toast(game.rainTarget ? '🌧 Yağmur başladı' : '☀ Yağmur dindi'); } if (e.key.toLowerCase() === 't') { game.setTime(game.time + 3); } });
 }
 $('#btnStory').textContent = t('newGame'); $('#btnCtl').textContent = t('settings'); $('#menu h1 span').textContent = t('subtitle'); $('#menu .tag').textContent = t('tag'); $('#menu .foot').textContent = 'Sürüm 0.59 · Three.js'; document.documentElement.lang = LANG;
-$('#btnStory').onclick = () => { if (save?.story && (save.story.act > 1 || save.story.missionIndex > 0) && !confirm(t('confirmNew'))) return; try { const prev = localStorage.getItem(SAVE_KEY); if (prev) localStorage.setItem(BAK_KEY, prev); localStorage.removeItem(SAVE_KEY); } catch (e) { } game.story.garage = []; game.story.queuedChapter = null; startStory(1, 0); };
+$('#btnStory').onclick = () => { if (save?.story && (save.story.act > 1 || save.story.missionIndex > 0) && !confirm(t('confirmNew'))) return; try { const prev = localStorage.getItem(SAVE_KEY); if (prev) localStorage.setItem(BAK_KEY, prev); localStorage.removeItem(SAVE_KEY); } catch (e) { } save = null; Object.assign(game.story, freshStory()); delete game.story.extra; startStory(1, 0); };
 function restoreSave() { if (!save) return; if (save.properties) game.home.load(save.properties); if (save.side) { game.side.load(save.side); game.side.onWorld(); } if (save.memories) game.story.memories = save.memories; if (save.tz) game.tz.load(save.tz); if (save.player?.mag) Object.assign(game.mag, save.player.mag); if (save.story?.choices) Object.assign(game.story.choices, save.story.choices); if (save.player) { game.money = save.player.money ?? game.money; Object.assign(game.owned, save.player.owned || {}); Object.assign(game.ammo, save.player.ammo || {}); game.story.peaceRep = save.player.peaceRep ?? 50; game.story.streetRep = save.player.streetRep ?? 10; game.story.hasSimenaPhoto = !!save.player.hasSimenaPhoto; } if (save.story?.extra) Object.assign(game.story, save.story.extra); }
 function continueGame() {
   const s = save.story; restoreSave();

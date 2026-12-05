@@ -1,7 +1,7 @@
 // Özel haritalar: Deplasman şehri (stadyumlu küçük şehir) ve Ulusal Park Kamp Alanı
 import * as THREE from 'three';
 import { Batcher } from '../engine/batch.js?v=58';
-import { StaticGrid } from '../physics/collide.js?v=58';
+import { StaticGrid } from '../physics/collide.js?v=65';
 import * as T from '../engine/textures.js?v=64';
 import { M, initMaterials, lambert } from './materials.js?v=64';
 import { buildBoston } from './boston.js?v=64';

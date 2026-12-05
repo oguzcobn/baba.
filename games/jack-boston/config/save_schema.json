@@ -1,68 +1,46 @@
 {
-  "version": "1.0.0",
-  "story": {
-    "act": 1,
-    "missionId": "ch1_m01_pasli_motor",
-    "choices": {
-      "oakridgeNightRace": null,
-      "tommyRevenge": null,
-      "vinceFate": null
-    }
-  },
-  "player": {
-    "name": "Jack",
-    "age": 16,
-    "money": 150,
-    "hp": 100,
-    "peaceRep": 50,
-    "streetRep": 10,
-    "wantedStars": 0,
-    "hasSimenaPhoto": false,
-    "simenaPhotoInBox": false,
-    "weapons": [
-      "fists"
-    ],
-    "ammo": {
-      "pistol9mm": 0,
-      "silenced9mm": 0,
-      "shotgun": 0
-    }
-  },
-  "garage": [
-    {
-      "id": "sedan_88",
-      "name": "1988 Oakridge Sedan",
-      "color": "#27355B",
-      "hp": 100,
-      "engineLvl": 1,
-      "brakesLvl": 1
-    }
-  ],
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Jack: Boston'a Giden Yol — kayıt dosyası (v2)",
+  "description": "localStorage anahtarı jack_boston_save_v1 (yuva 2/3: _s2/_s3). Üreten: src/main.js game.save. Göç ve doğrulama: src/systems/savefmt.js. tests/jack-boston-core.cjs bu şemayı gerçek kayıt çıktısıyla karşılaştırır.",
+  "type": "object",
+  "required": ["version", "savedAt", "story", "player", "memories"],
   "properties": {
-    "oakridge_home": {
-      "owned": true,
-      "musicTrack": "sunset_lofi",
-      "furniture": []
+    "version": { "const": 2 },
+    "savedAt": { "type": "number" },
+    "world": { "type": "string", "enum": ["oakridge", "boston", "trabzon", "yayla"] },
+    "story": {
+      "type": "object",
+      "required": ["act", "missionIndex", "queued", "choices", "extra"],
+      "properties": {
+        "act": { "type": "integer", "minimum": 1, "maximum": 11 },
+        "missionIndex": { "type": "integer", "minimum": 0 },
+        "missionId": { "type": "string" },
+        "queued": { "type": "boolean" },
+        "choices": { "type": "object" },
+        "extra": { "type": "object" }
+      }
     },
-    "boston_dorm": {
-      "owned": false,
-      "musicTrack": "rainy_jazz",
-      "furniture": []
+    "player": {
+      "type": "object",
+      "required": ["money", "peaceRep", "streetRep", "owned", "ammo"],
+      "properties": {
+        "name": { "type": "string" },
+        "age": { "type": "integer", "minimum": 16 },
+        "money": { "type": "number", "minimum": 0 },
+        "hp": { "type": "number" },
+        "peaceRep": { "type": "number" },
+        "streetRep": { "type": "number" },
+        "wantedStars": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "hasSimenaPhoto": { "type": "boolean" },
+        "weapons": { "type": "array", "items": { "type": "string" } },
+        "owned": { "type": "object" },
+        "ammo": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } },
+        "mag": { "type": "object" }
+      }
     },
-    "boston_studio": {
-      "owned": false,
-      "musicTrack": "rainy_jazz",
-      "furniture": []
-    },
-    "boston_campus_house": {
-      "owned": false,
-      "musicTrack": "acoustic_evening",
-      "furniture": []
-    },
-    "boston_harbor_loft": {
-      "owned": false,
-      "musicTrack": "sunset_lofi",
-      "furniture": []
-    }
+    "properties": { "type": "object" },
+    "side": { "type": "object" },
+    "tz": { "type": "object" },
+    "memories": { "type": "array" }
   }
 }

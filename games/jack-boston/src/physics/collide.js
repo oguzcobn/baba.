@@ -55,7 +55,11 @@ export function circleVsObb(px, pz, rad, o) {
 
 export function circleVsCircle(ax, az, ar, bx, bz, br) {
   const dx = bx - ax, dz = bz - az, d2 = dx * dx + dz * dz, r = ar + br;
-  if (d2 >= r * r) return null; const d = Math.sqrt(d2) || 0.0001;
+  if (d2 >= r * r) return null;
+  // Merkezler çakışırsa (d≈0) yön tanımsızdır: eski kod sıfır normal döndürüp cisimleri iç içe kilitliyordu.
+  // Deterministik bir eksen (+x) seçilir; derinlik tam toplam yarıçap olur.
+  if (d2 < 1e-10) return { nx: 1, nz: 0, depth: r, cx: ax + ar, cz: az };
+  const d = Math.sqrt(d2);
   return { nx: dx / d, nz: dz / d, depth: r - d, cx: ax + dx / d * ar, cz: az + dz / d * ar };
 }
 
