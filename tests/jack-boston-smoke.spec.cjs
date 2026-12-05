@@ -77,7 +77,7 @@ test('kayıt yazılamazsa oyuncu uyarılır ve durum işaretlenir (sessiz hata y
 test('game.save çıktısı şemaya uygun (checkSave temiz)', async ({ page }) => {
   await open(page);
   const errs = await page.evaluate(async () => {
-    const { checkSave } = await import('./src/systems/savefmt.js?v=66');
+    const { checkSave } = await import('./src/systems/savefmt.js?v=70');
     game.save({ chapter: 2, mission: 1 });
     return checkSave(JSON.parse(localStorage.getItem('jack_boston_save_v1')));
   });
@@ -87,7 +87,7 @@ test('game.save çıktısı şemaya uygun (checkSave temiz)', async ({ page }) =
 test('NPC yürüme beklemesi takılırsa zaman aşımıyla çözülür', async ({ page }) => {
   await open(page);
   const r = await page.evaluate(async () => {
-    const { MissionRunner } = await import('./src/missions/runner.js?v=66');
+    const { MissionRunner } = await import('./src/missions/runner.js?v=70');
     const R = new MissionRunner(game, { num: 0, missions: [] }); R.active = true;
     const p = { x: 0, z: 0, dead: false, move() { } }; // hiç hareket edemeyen NPC
     let result = 'bekliyor'; R.walkTo(p, 10, 0, 2).then(v => result = v);
@@ -101,7 +101,7 @@ test('NPC yürüme beklemesi takılırsa zaman aşımıyla çözülür', async (
 test('oyuncu beklemeleri (zaman aşımı verilmemiş) kendiliğinden çözülmez', async ({ page }) => {
   await open(page);
   const pending = await page.evaluate(async () => {
-    const { MissionRunner } = await import('./src/missions/runner.js?v=66');
+    const { MissionRunner } = await import('./src/missions/runner.js?v=70');
     const R = new MissionRunner(game, { num: 0, missions: [] }); R.active = true;
     let done = false; R.waitUntil(() => false).then(() => done = true);
     for (let i = 0; i < 60 * 120; i++) R.update(1 / 60);
@@ -131,7 +131,7 @@ test('görevden çık → serbest dolaşım → kayıt → yeniden aç → Devam
   // serbest dolaşımda kazanılan para kalıcı olmalı
   const saved = await page.evaluate(async () => {
     game.money += 777; game.save();
-    const { checkSave } = await import('./src/systems/savefmt.js?v=66');
+    const { checkSave } = await import('./src/systems/savefmt.js?v=70');
     const d = JSON.parse(localStorage.getItem('jack_boston_save_v1'));
     return { d, errs: checkSave(d) };
   });
@@ -160,7 +160,7 @@ test('görevden çık → serbest dolaşım → kayıt → yeniden aç → Devam
 test('iptal edilen görevin beklemeleri sonradan tetiklenmez (sızıntı yok)', async ({ page }) => {
   await open(page);
   const r = await page.evaluate(async () => {
-    const { MissionRunner } = await import('./src/missions/runner.js?v=66');
+    const { MissionRunner } = await import('./src/missions/runner.js?v=70');
     const R = new MissionRunner(game, { num: 0, missions: [] }); R.active = true;
     let resolved = false, rejected = false;
     R.waitUntil(() => true).then(() => resolved = true, () => rejected = true);
@@ -235,4 +235,47 @@ test('Oakridge yüksek kalitede kare başına çizim çağrısı bütçe içinde
   console.log('Oakridge çizim çağrısı/kare:', r);
   expect(r.quality).toBe('high');
   expect(r.avgCalls).toBeLessThan(300); // Faz 03 öncesi ölçüm: ~238 (aynı noktalar), tekerlek birleştirme sonrası daha düşük
+});
+
+// ---------------- Faz 04: PBR malzemeler
+test('masaüstünde dünya yüzeyleri PBR (Lambert kalmadı)', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(() => { const t = {}; game.world.group.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) t[m.type] = (t[m.type] || 0) + 1; }); return { pbr: game.pbr, t }; });
+  console.log('malzeme türleri:', r);
+  expect(r.pbr).toBe(true);
+  expect(r.t.MeshLambertMaterial || 0).toBeLessThanOrEqual(5); // birkaç özel nesne (fener, saha) bilinçli olarak kalabilir
+});
+
+test('telefonda Orta kalite seçiliyse hafif (Lambert) malzeme korunur', async ({ browser }) => {
+  const ctx = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => localStorage.setItem('jack_quality', 'medium'));
+  await page.goto(BASE + '?dev'); await expect(page.locator('#menu')).toBeVisible({ timeout: 60_000 });
+  const r = await page.evaluate(() => { let lam = 0, std = 0; game.world.group.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) { if (m.type === 'MeshLambertMaterial') lam++; if (m.type === 'MeshStandardMaterial') std++; } }); return { pbr: game.pbr, lam, std }; });
+  expect(r.pbr).toBe(false);
+  expect(r.lam).toBeGreaterThan(r.std);
+  await ctx.close();
+});
+
+// ---------------- Faz 06: oynanış dengesi
+test('Vince deposu: düşmanlar dalga hâlinde gelir, can paketi iyileştirir', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => { document.querySelector('#menu').style.display = 'none'; game.paused = false; game.ui.skipAll = true; game.startChapter(4, 2); });
+  await page.waitForFunction(() => game.mission?.chapter?.num === 4 && game.mission.idx === 2 && game.mission.state === 'running', null, { timeout: 30_000 });
+  // depoya ışınlan, araçtan in
+  await page.evaluate(() => { if (game.playerCar) game.exitVehicle(); const d = game.world.L.vinceDepot; game.player.x = d.x; game.player.z = d.z + 24; game.camT.set(d.x, 0, d.z + 24); });
+  await page.waitForFunction(() => game.mission.spawned.filter(p => p.role === 'gang').length > 0, null, { timeout: 20_000 });
+  const w1 = await page.evaluate(() => game.mission.spawned.filter(p => p.role === 'gang' && !p.dead).length);
+  expect(w1).toBe(4); // eskiden 10'u aynı anda
+  // can paketi
+  const healed = await page.evaluate(async () => { const R = game.mission, k = R.pickups[0]; game.player.hp = 30; game.player.x = k.x; game.player.z = k.z; await new Promise(r => setTimeout(r, 400)); return { hp: game.player.hp, left: R.pickups.length }; });
+  expect(healed.hp).toBeGreaterThanOrEqual(79);
+  expect(healed.left).toBe(1);
+  // dalgaları temizle → toplam 10 düşman, sonra kovalamaca aşaması
+  for (let wave = 0; wave < 3; wave++) {
+    await page.evaluate(() => { game.player.invuln = true; for (const p of game.mission.spawned) if (p.role === 'gang' && !p.dead) { p.hp = 0; p.dead = true; } });
+    await page.waitForTimeout(600);
+  }
+  const r = await page.evaluate(() => ({ total: game.mission.spawned.filter(p => p.role === 'gang').length, alive: game.mission.spawned.filter(p => p.role === 'gang' && !p.dead).length, obj: game.ui.obj.textContent }));
+  expect(r.total).toBe(10); expect(r.alive).toBe(0);
 });

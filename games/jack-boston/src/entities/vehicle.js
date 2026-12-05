@@ -1,10 +1,10 @@
 // Araç: bisiklet sürüş modeli, OBB gövde, bölgesel görünür hasar (göçük/çizik/far/tampon), duman/alev/bozulma
 import * as THREE from 'three';
-import { xrayMat } from './ped.js?v=64';
-import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=60';
-import { VEHICLES, kindFromSpec, driveStep } from '../config/vehicles.js?v=58';
-import * as T from '../engine/textures.js?v=66';
-import { axes } from '../physics/collide.js?v=66';
+import { xrayMat } from './ped.js?v=69';
+import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=69';
+import { VEHICLES, kindFromSpec, driveStep } from '../config/vehicles.js?v=69';
+import * as T from '../engine/textures.js?v=69';
+import { axes } from '../physics/collide.js?v=69';
 
 // Şekil parametreleri: bh gövde yüksekliği, cl kabin boyu (oran), cz kabin kayması, ch kabin yüksekliği, tx/tz kabin daralması, wr teker yarıçapı, bed kasa, spoiler, rack, box (kamyonet kasası)
 export const KINDS = {
@@ -194,8 +194,30 @@ export class Vehicle {
       this.sirenGlow.rotation.x = -Math.PI / 2; this.sirenGlow.position.y = 0.3; g.add(this.sirenGlow);
     }
     // far ışık konisi (zemin, gece)
-    this.cone = new THREE.Mesh(new THREE.PlaneGeometry(9, 18), new THREE.MeshBasicMaterial({ map: T.headlightConeTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 }));
-    this.cone.rotation.x = -Math.PI / 2; this.cone.rotation.z = Math.PI; this.cone.position.set(0, 0.12, L / 2 + 8.5); if (K.bike) this.cone.scale.set(0.6, 0.85, 1); this.cone.renderOrder = 3; g.add(this.cone);
+    this.cone = new THREE.Mesh(new THREE.PlaneGeometry(9, 18), new THREE.ShaderMaterial({
+      uniforms: { beamOpacity: { value: 0 }, beamColor: { value: new THREE.Color('#ffe9c2') } },
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+      vertexShader: `
+        varying vec2 beamUv;
+        void main() {
+          beamUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        varying vec2 beamUv;
+        uniform vec3 beamColor;
+        uniform float beamOpacity;
+        void main() {
+          float width = mix(0.11, 0.50, beamUv.y);
+          float horizontal = 1.0 - smoothstep(0.0, width, abs(beamUv.x - 0.5));
+          float axial = smoothstep(0.0, 0.10, beamUv.y) * (1.0 - smoothstep(0.18, 1.0, beamUv.y));
+          gl_FragColor = vec4(beamColor, beamOpacity * horizontal * axial);
+          #include <colorspace_fragment>
+        }
+      `,
+    }));
+    this.cone.rotation.x = -Math.PI / 2; this.cone.rotation.z = Math.PI; this.cone.position.set(0, 0.12, L / 2 + 8.5); if (K.bike) this.cone.scale.set(0.6, 0.85, 1); this.cone.renderOrder = 3; this.cone.visible = false; g.add(this.cone);
     // gölge lekesi (yumuşak)
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.5, L * 1.25), new THREE.MeshBasicMaterial({ map: T.softDotTex(), color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }));
     sh.rotation.x = -Math.PI / 2; sh.position.y = 0.06; sh.renderOrder = 1; g.add(sh);
@@ -330,7 +352,9 @@ export class Vehicle {
     }
     // farlar
     const night = env.night;
-    this.cone.material.opacity = night && this.headlightsOk && !this.exploded && (this.driver || this.ai) ? 0.55 * (this.lights.fl.visible && this.lights.fr.visible ? 1 : 0.55) : 0;
+    this.cone.visible = Boolean(night && this.headlightsOk && !this.exploded && (this.driver || this.ai));
+    this.cone.material.uniforms.beamOpacity.value = this.cone.visible
+      ? 0.28 * (this.lights.fl.visible && this.lights.fr.visible ? 1 : 0.55) : 0;
     const braking = inp.brake > 0 && vF > 0.5;
     const illuminated = night && (this.driver || this.ai || this.lightsOn) && !this.exploded;
     for (const k of ['fl', 'fr']) this.lights[k].material.emissiveIntensity = illuminated ? 3.5 : 0;
@@ -437,6 +461,6 @@ export class Vehicle {
     // Araca özel tüm geometriler GPU'dan bırakılır (eskiden yalnız gövde/kabin bırakılıyordu → trafik araçları her silinişte ~2 geometri sızdırıyordu)
     const shared = new Set(_wheelGeos.values());
     this.mesh.traverse(o => { if (o.geometry && !shared.has(o.geometry)) o.geometry.dispose(); });
-    this.bodyGeo?.dispose(); this.cabGeo?.dispose();
+    this.bodyGeo?.dispose(); this.cabGeo?.dispose(); this.cone?.material.dispose(); // far konisi araca özel ShaderMaterial
   }
 }

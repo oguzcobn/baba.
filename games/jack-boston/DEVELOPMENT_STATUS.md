@@ -60,5 +60,40 @@
 
 **Açık konular:** Oakridge'de 879 farklı malzeme (malzeme/doku atlasıyla azaltılabilir, büyük iş); yayalarda gerçek + leke gölgesi birlikte; gerçek cihazda FPS ölçümü yok.
 
+## Faz 04 — PBR malzemeler (1. tur) ✅ (2026-12-05)
+
+**Birleştirilen:** Codex #117 (gece ışığı, yağmur, su ve far konisi rötuşları), Faz 01–03 ile birleştirildi. Bloom'da gündüz değerleri #120'den (mat yüzeyde hale yok), gece değerleri #117'den. #115 kapatıldı (#116 ile mükerrer, sıkıştırılmamış 8 MB görsel).
+
+**Bulgu:** Dünya malzemelerinin çoğu MeshLambertMaterial idi (Oakridge 522, Boston 835, Trabzon 386 mesh): pürüzlülük/metallik ve HDRI ortam yansıması yok → "oyuncak" görünüm.
+
+**Yapılanlar**
+- `world/materials.js` içinde tek fabrika `worldMat()`: PBR açıkken MeshStandardMaterial; anahtar adından yüzey tahmini (metal sac/konteyner/vinç: rough 0.55 metal 0.45; tabela/neon: rough 0.35; diğer: rough 0.86). `lambert()`, cephe `litMat()` ve ortak M.* malzemeleri bu fabrikayı kullanıyor.
+- PBR kararı dünya kurulmadan önce verilir: masaüstünde her zaman; telefonda yalnız kullanıcı Yüksek/Ultra seçtiyse. Kalite değişince "yeniden açınca uygulanır" bildirimi.
+- Tüm modül sürümleri ?v=69'a çekildi (birleştirmeler sonrası tutarlı önbellek kırma).
+
+**Ölçüm (yüksek kalite, gece):** çizim çağrısı Oakridge 294 / Boston 158 / Trabzon 149 (değişmedi); shader programı 62→65; `step()` 2–3,5 ms; SwiftShader kare süresi önceki ölçümle aynı aralıkta.
+
+**Görsel doğrulama:** Boston yurt önü gündüz/gece önce-sonra görüntüsü alındı; bu karede yol/kaldırım zaten PBR olduğundan fark direk ve bina cephesinde sınırlı. Bina yoğun bölgelerde referans karşılaştırması yapılmadı.
+
+**Testler:** core 12/12, tarayıcı 15/15 (yeni: masaüstü PBR, telefon Orta kalitede Lambert).
+
+**Açık konular:** Cephe dokularında ayrı pürüzlülük/normal haritası yok (cam ve duvar aynı pürüzlülükte); araç gövdeleri dışındaki özel nesnelerde (fener, saha) birkaç Lambert kaldı; gerçek telefonda PBR maliyeti ölçülmedi.
+
+## Faz 05 — Işık, gölge, yansıma (1. tur) ✅ (2026-12-05)
+- **Cephe camları:** gece-ışığı maskesinden pürüzlülük haritası üretiliyor; pencere pikselleri ≈0.14 pürüzlülükle HDRI'yi yansıtıyor, duvar 0.88 mat (yalnız PBR açıkken).
+- **Gölge titremesi:** güneş gölge kamerası ışık uzayında gölge dokusu texel ızgarasına oturtuluyor; kamera kaydıkça gölge kenarları yüzmüyor.
+- Doğrulama: oyun hatasız açılıyor ve tüm testler geçiyor; titreme azalması için otomatik görsel ölçüm yapılmadı (gerçek ekranda gözle kontrol önerilir).
+
+## Faz 06 — Oynanış, görevler, menüler (1. tur) ✅ (2026-12-05)
+- **Görev taraması:** 45 görevin hepsi kayıttan (bölüm, görev) başlatılıp 5 sn çalıştırıldı → çökme yok (`tests/jack-boston-missions.spec.cjs`, CI'da).
+- **İptal gürültüsü:** görevden çıkınca arka planda bırakılan beklemeler "Uncaught (in promise) cancel" üretiyordu → giderildi.
+- **Vince'in deposu (Bölüm 4 · Görev 3) dengesi:** 10 silahlı düşman aynı anda saldırıyordu (oyuncu sürekli ölüyordu). Artık 3 dalga (4+3+3), pompalı yalnız son dalgada, düşman hasarı ×0.6→×0.5, siper hattında 2 can paketi (+50).
+- **Yeni görev yardımcıları:** `R.medkit(x, z, can)` ve `R.waves(gruplar, spawn)` — diğer zor çatışmalarda da kullanılabilir.
+- **Telefon (yatay, ≤500 px yükseklik) menüleri:** görev afişi üstteki düğmelerin altına girip kesiliyordu → görev kutusu görünürken gizleniyor, değilse daraltılmış; duraklat menüsü 624 px'ten ~395 px'e (kaydırmasız) üç sütunlu düzen.
+
+**Testler:** core 12/12, smoke 16/16, görev taraması 1/1 (45 görev).
+
+**Açık konular:** "Animasyonları düzelt" için somut bir kusur tespit edilmedi (iskelet animasyon Faz 11); kullanıcıdan örnek istenmeli. Diğer çok düşmanlı çatışmalar (Bölüm 3 pusu, Trabzon liman savunması) henüz dengelenmedi. Görev taraması yalnız ilk 5 sn'yi kapsıyor, görev sonuna kadar otomatik oynatma yok.
+
 ## Devam noktası
-Faz 04 — PBR malzemeler ve doku kalitesi. Önce açık PR #117 (Aşama 7 ışık/yağmur rötuşları) ve #115 (tabelalar; #116 ile mükerrer) değerlendirilecek.
+Faz 07 — Gerçekçi araç sürüşü ve süspansiyon (sabit zaman adımlı fizik). Önce kullanıcıdan: bozuk görünen animasyon/menü örnekleri ve gerçek telefonda FPS ekran görüntüsü.
