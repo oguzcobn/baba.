@@ -215,10 +215,21 @@ const palettes = {
 };
 export { palettes };
 
+const windowColors = ['#ffb866', '#ffd49e', '#ff9b42'].map(hex => new THREE.Color(hex));
+
+function windowGlow(r) {
+  if (r() < 0.35) return null;
+  const color = windowColors[Math.floor(r() * windowColors.length)].clone();
+  const gain = 1.2 + r();
+  // RGB encodes each pane's gain relative to the shared material's 2.2 maximum.
+  return [color.multiplyScalar(gain / 2.2).getStyle(), color.multiplyScalar(0.48).getStyle()];
+}
+
 function drawWindow(ctx, x, y, w, h, r, lit = false, frame = '#efe9de') {
   ctx.fillStyle = frame; ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
   const g = ctx.createLinearGradient(x, y, x + w, y + h);
-  if (lit && r() < 0.5) { g.addColorStop(0, '#ffd890'); g.addColorStop(1, '#e8a85a'); }
+  const glow = windowGlow(rng(Math.floor(r() * 0xffffffff)));
+  if (lit && glow) { g.addColorStop(0, glow[0]); g.addColorStop(1, glow[1]); }
   else { g.addColorStop(0, '#5c7a94'); g.addColorStop(0.45, '#2c3e52'); g.addColorStop(1, '#40566b'); }
   ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
   ctx.fillStyle = 'rgba(255,255,255,0.18)';
@@ -273,16 +284,18 @@ export function storefrontTex(color, variant = 0, name = null, awning = '#2f6f5e
     brickPattern(ctx, w, h, shade(color, -0.1), r);
     // vitrin camı
     const g = ctx.createLinearGradient(0, 50, 0, 120);
-    if (night) { g.addColorStop(0, '#ffe2a8'); g.addColorStop(1, '#d9964f'); }
+    const glow = windowGlow(rng(2718 + variant * 813));
+    const lit = night && glow;
+    if (lit) { g.addColorStop(0, glow[0]); g.addColorStop(1, glow[1]); }
     else { g.addColorStop(0, '#6e8ea8'); g.addColorStop(1, '#2b3a49'); }
     ctx.fillStyle = '#2b2622'; ctx.fillRect(10, 48, 120, 74);
     ctx.fillStyle = g; ctx.fillRect(14, 52, 112, 66);
     // vitrin içi silüetler
-    for (let i = 0; i < 6; i++) { ctx.fillStyle = `rgba(${night ? '120,70,30' : '20,25,30'},0.45)`; ctx.fillRect(20 + i * 17, 88 + r() * 10, 10, 30); }
+    for (let i = 0; i < 6; i++) { ctx.fillStyle = `rgba(${lit ? '120,70,30' : '20,25,30'},0.45)`; ctx.fillRect(20 + i * 17, 88 + r() * 10, 10, 30); }
     ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.beginPath(); ctx.moveTo(14, 110); ctx.lineTo(70, 52); ctx.lineTo(90, 52); ctx.lineTo(30, 118); ctx.fill();
     // kapı
     ctx.fillStyle = '#3a2a20'; ctx.fillRect(140, 50, 40, 74);
-    ctx.fillStyle = night ? '#ffcf7a' : '#4f6a80'; ctx.fillRect(146, 56, 28, 36);
+    ctx.fillStyle = lit ? glow[1] : '#4f6a80'; ctx.fillRect(146, 56, 28, 36);
     ctx.fillStyle = '#c9a646'; ctx.fillRect(172, 92, 4, 4);
     // tente (çizgili)
     for (let i = 0; i < 12; i++) { ctx.fillStyle = i % 2 ? awning : '#efe6d4'; ctx.fillRect(4 + i * 15.5, 30, 15.5, 16); }
@@ -291,7 +304,7 @@ export function storefrontTex(color, variant = 0, name = null, awning = '#2f6f5e
     // tabela
     ctx.fillStyle = '#1f2a33'; ctx.fillRect(18, 6, 156, 20);
     ctx.strokeStyle = '#c9a646'; ctx.lineWidth = 2; ctx.strokeRect(19, 7, 154, 18);
-    ctx.fillStyle = night ? '#ffe9b0' : '#f2e3bd'; ctx.font = 'bold 14px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#f2e3bd'; ctx.font = 'bold 14px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(name || shopNames[(variant * 7) % shopNames.length], 96, 17);
     return toTex(c);
   });
@@ -516,9 +529,13 @@ export function smokeTex() {
 export function lightPoolTex() {
   return cached('lightpool', () => {
     const c = canvas(128, 128), ctx = c.getContext('2d');
-    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-    g.addColorStop(0, 'rgba(255,210,140,0.9)'); g.addColorStop(0.5, 'rgba(255,180,100,0.35)'); g.addColorStop(1, 'rgba(255,170,90,0)');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+    const pixels = ctx.createImageData(128, 128);
+    for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) {
+      const d = Math.hypot(x - 63.5, y - 63.5) / 63.5;
+      const alpha = Math.pow(Math.max(0, 1 - d), 2.5);
+      pixels.data.set([255, 185, 103, Math.round(alpha * 255)], (y * 128 + x) * 4);
+    }
+    ctx.putImageData(pixels, 0, 0);
     return toTex(c, { repeat: false });
   });
 }
