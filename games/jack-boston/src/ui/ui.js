@@ -107,6 +107,7 @@ export class UI {
   }
   missionInfo(head, title) { // sol altta küçük görev detayı: bölüm/görev, başlık ve güncel hedef
     let el = document.getElementById('missioninfo'); if (!el) { el = document.createElement('div'); el.id = 'missioninfo'; document.body.appendChild(el); }
+    document.body.classList.toggle('mi-on', head != null);
     if (head == null) { this._mi = null; el.style.opacity = 0; return; } this._mi = [head, title];
     el.innerHTML = `<div class="mi-h">${head}</div><div class="mi-t">${title}</div>${this.obj.innerHTML ? `<div class="mi-o">▸ ${this.obj.innerHTML}</div>` : ''}`; el.style.opacity = 1;
   }

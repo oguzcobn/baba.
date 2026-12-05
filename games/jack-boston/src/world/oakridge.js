@@ -1,9 +1,9 @@
 // OAKRIDGE KASABASI — prosedürel dokulu harita, yol ağı, kaldırımlar, binalar, sahil, fener, seyir tepesi
 import * as THREE from 'three';
-import { Batcher } from '../engine/batch.js?v=69';
-import { StaticGrid } from '../physics/collide.js?v=69';
-import * as T from '../engine/textures.js?v=69';
-import { M, initMaterials, litMat, lambert } from './materials.js?v=69';
+import { Batcher } from '../engine/batch.js?v=70';
+import { StaticGrid } from '../physics/collide.js?v=70';
+import * as T from '../engine/textures.js?v=70';
+import { M, initMaterials, litMat, lambert } from './materials.js?v=70';
 
 export const VX = [-300, -150, 0, 150, 300];
 export const HZ = [-300, -150, 0, 150, 240];

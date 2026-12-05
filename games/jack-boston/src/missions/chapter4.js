@@ -129,15 +129,18 @@ export const chapter4 = {
         await goTo(R, G, L.vinceDepot.x, L.vinceDepot.z + 24, '<b>Liman — Vince\'in deposu</b>na git', 10);
         if (G.playerCar) { G.ui.setObjective('Arabadan in — siper al <b>[C]</b>'); await R.waitUntil(() => !G.playerCar); }
         const dx = L.vinceDepot.x, dz = L.vinceDepot.z; const foes = [];
-        const spots = [[-14, -4], [-8, -10], [0, -6], [8, -10], [14, -4], [-20, 6], [20, 6], [0, -16], [-26, -12], [26, -12]];
-        for (const [ox, oz] of spots) { const f = R.spawn({ x: dx + ox, z: dz + oz, role: 'gang', look: { skin: '#e0c0a0', hair: '#1a1a1a', shirt: '#1f1f22', pants: '#1a1a1e', shirtKind: 'jacket' }, weapon: Math.random() < 0.25 ? 'shotgun' : 'pistol', hp: 80 }); f.target = G.player; f.dmgMul = 0.6; f.blip = '#ff4040'; foes.push(f); }
+        // Denge: 10 silahlı düşman aynı anda saldırıyordu (oyuncu sürekli ölüyordu). Artık 3 dalga (4+3+3), pompalı yalnız son dalgada; iki can paketi siper hattında.
+        const gangLook = { skin: '#e0c0a0', hair: '#1a1a1a', shirt: '#1f1f22', pants: '#1a1a1e', shirtKind: 'jacket' };
+        const spawnFoe = ([ox, oz, shotgun]) => { const f = R.spawn({ x: dx + ox, z: dz + oz, role: 'gang', look: gangLook, weapon: shotgun ? 'shotgun' : 'pistol', hp: 80 }); f.target = G.player; f.dmgMul = 0.5; f.blip = '#ff4040'; foes.push(f); return f; };
+        const waveGroups = [[[-14, -4], [-8, -10], [8, -10], [14, -4]], [[-20, 6], [20, 6], [0, -16]], [[-26, -12, true], [26, -12, true], [0, -6]]];
+        R.medkit(dx - 18, dz + 16); R.medkit(dx + 18, dz + 16);
         const vince = R.spawn({ name: 'Vince', look: VINCE, role: 'story', x: dx, z: dz - 3 }); vince.invuln = true; vince.noTalk = true; vince.ai = (dt) => { vince.move(0, 0, 0, dt); vince.faceTo(Math.atan2(G.player.x - vince.x, G.player.z - vince.z), dt); };
         const leo = R.spawn({ name: 'Leo', look: LEO, role: 'story', x: dx + 3, z: dz - 2 }); leo.invuln = true; leo.noTalk = true; leo.state = 'sit';
         vince.say('Yalnız gel dedim, değil mi? …Öldürün onu!', 3);
         G.ui.setObjective('Vince\'in adamlarını temizle! (Siper: C · Nişan: sağ tık · Silahlar: 1-5)');
         await R.wait(1.2); vince.ai = (dt) => { const tx = dx + 40, tz = dz - 30; vince.move(tx - vince.x, tz - vince.z, 6, dt); };
         const vcar = R.car({ kind: 'muscle', color: '#141416', x: dx + 44, z: dz - 34, a: 0 });
-        await R.waitUntil(() => foes.every(f => f.dead));
+        await R.waves(waveGroups, (spot, i) => spawnFoe(spot));
         G.ui.setObjective(''); leo.state = 'idle'; await G.ui.subtitle('Leo', 'Jack! Vince arkadan kaçıyor — siyah arabaya bindi!', 2.4);
         R.despawn(vince); const vd = R.spawn({ name: 'Vince', look: VINCE, role: 'story', x: vcar.x, z: vcar.z }); vd.vehicle = vcar; vcar.driver = vd; vcar.persistent = true;
         let route = null, ri = 0, rep = 0;
