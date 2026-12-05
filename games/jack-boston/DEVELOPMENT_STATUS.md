@@ -21,5 +21,22 @@
 - Görevden çıkıp serbest dolaşıma dönme özelliği henüz yok (istendi, Faz 02 adayı).
 - Mobil cihazda gerçek FPS ölçümü yapılmadı.
 
+## Faz 02 — Görev ilerlemesi ve kalıcı kayıt ✅ (2026-12-05)
+
+**Yapılanlar**
+- Codex PR #118 (görevden çık / serbest dolaşım / göreve dön) ve #119 (evden çıkınca tekrar içeri girme hatası) Faz 01 değişiklikleriyle birleştirildi; çakışmalar çözüldü (kayıt `try` koruması + askıya alınmış görev alanı birlikte, `waitUntil` hem iptal kontrolü hem zaman aşımı).
+- Askıya alınan görev kayda `story.suspendedMission` olarak yazılıyor; şema ve `checkSave` ile uyumlu.
+- İptal edilen görevin bekleyen adımları reddediliyor, sonradan çağrılan beklemeler hemen reddediliyor (görev sızıntısı yok).
+- Yeni oyun askıdaki görevi de temizliyor.
+
+**Testler** (bu ortamda ölçüldü)
+- `node tests/jack-boston-core.cjs` → 12/12
+- `npx playwright test tests/jack-boston-smoke.spec.cjs` → 11/11 (~66 sn). Yeni: görevden çık → kaydet → sayfayı yeniden aç → Devam Et → göreve dön (para korunuyor, aynı görev indeksi); iptal sızıntısı; kayıt yuvası izolasyonu; bozuk kayıttan yedekle kurtarma.
+
+**Açık konular**
+- "Tüm düşmanları etkisiz hâle getir" beklemelerinde (chapter3/4, trabzon_story) erişilemeyen bir düşman görevi kilitleyebilir; oyuncu artık Duraklat → Görevden Çık veya Görevi yeniden başlat ile kurtulabiliyor, ama otomatik koruma yok.
+- Bölüm akışları uçtan uca otomatik oynatılmadı (yalnız Bölüm 1 başlangıcı ve görev askıya alma test edildi).
+- Mobil cihazda gerçek FPS ölçümü yapılmadı.
+
 ## Devam noktası
-Faz 02 — Görev ilerlemesi ve kalıcı kayıt: görevden çık/geri dön, bölüm dosyalarındaki beklemelerin taranması, kayıt yuvaları arası geçiş testleri.
+Faz 03 — Three.js render hattı optimizasyonu: önce masaüstü/mobil FPS ölçüm aracı (game.fps kaydı + test), sonra çizim çağrısı/doku belleği profili. Açık PR'lar: #117 (Aşama 7 ışık rötuşları), #115 (tabelalar, #116 ile büyük ölçüde mükerrer) — Faz 03'te değerlendirilecek.

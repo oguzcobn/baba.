@@ -109,3 +109,88 @@ test('oyuncu beklemeleri (zaman aşımı verilmemiş) kendiliğinden çözülmez
   });
   expect(pending).toBe(true);
 });
+
+// ---------------- Faz 02: görev ilerlemesi ve kalıcı kayıt
+async function startNewGame(page) {
+  page.on('dialog', d => d.accept());
+  await page.click('#btnStory');
+  await page.waitForFunction(() => game.mission?.state === 'running', null, { timeout: 45_000 });
+}
+
+test('görevden çık → serbest dolaşım → kayıt → yeniden aç → Devam Et → göreve dön', async ({ page }) => {
+  const errors = await open(page);
+  await startNewGame(page);
+  const left = await page.evaluate(() => {
+    const idx = game.mission.idx, ch = game.mission.chapter.num;
+    const ok = game.leaveMission();
+    return { ok, idx, ch, mission: game.mission, pending: game.suspendedMission && { chapter: game.suspendedMission.chapter, idx: game.suspendedMission.idx } };
+  });
+  expect(left.ok).toBe(true);
+  expect(left.mission).toBe(null);
+  expect(left.pending).toEqual({ chapter: left.ch, idx: left.idx });
+  // serbest dolaşımda kazanılan para kalıcı olmalı
+  const saved = await page.evaluate(async () => {
+    game.money += 777; game.save();
+    const { checkSave } = await import('./src/systems/savefmt.js?v=66');
+    const d = JSON.parse(localStorage.getItem('jack_boston_save_v1'));
+    return { d, errs: checkSave(d) };
+  });
+  expect(saved.errs).toEqual([]);
+  expect(saved.d.story.suspendedMission?.start?.world).toBeTruthy();
+  expect(saved.d.story.missionIndex).toBe(left.idx);
+  const money = saved.d.player.money;
+
+  await page.reload(); await expect(page.locator('#menu')).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('#btnContinue')).toContainText('serbest dolaşım');
+  await page.click('#btnContinue');
+  await page.waitForFunction(() => !!game.suspendedMission, null, { timeout: 30_000 });
+  const restored = await page.evaluate(() => ({ money: game.money, mission: game.mission, pending: { chapter: game.suspendedMission.chapter, idx: game.suspendedMission.idx } }));
+  expect(restored.mission).toBeFalsy();
+  expect(restored.money).toBe(money);
+  expect(restored.pending).toEqual({ chapter: left.ch, idx: left.idx });
+
+  const resumed = await page.evaluate(() => { const ok = game.resumeSuspendedMission(); return { ok, idx: game.mission?.idx, ch: game.mission?.chapter.num, pending: game.suspendedMission }; });
+  expect(resumed.ok).toBe(true);
+  expect([resumed.ch, resumed.idx]).toEqual([left.ch, left.idx]);
+  expect(resumed.pending).toBe(null);
+  await page.waitForFunction(() => game.mission?.state === 'running', null, { timeout: 30_000 });
+  expect(errors).toEqual([]);
+});
+
+test('iptal edilen görevin beklemeleri sonradan tetiklenmez (sızıntı yok)', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(async () => {
+    const { MissionRunner } = await import('./src/missions/runner.js?v=66');
+    const R = new MissionRunner(game, { num: 0, missions: [] }); R.active = true;
+    let resolved = false, rejected = false;
+    R.waitUntil(() => true).then(() => resolved = true, () => rejected = true);
+    R.cancel(); R.update(1 / 60);
+    let late = 'none'; await R.waitUntil(() => true).then(() => late = 'resolved', () => late = 'rejected');
+    await null; return { resolved, rejected, late, waiters: R.waiters.length };
+  });
+  expect(r).toEqual({ resolved: false, rejected: true, late: 'rejected', waiters: 0 });
+});
+
+test('kayıt yuvaları birbirini etkilemez', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(() => {
+    const other = JSON.stringify({ version: 2, savedAt: 5, story: { act: 4, missionIndex: 2, queued: false, choices: {}, extra: {} }, player: { money: 1, owned: {}, ammo: {} }, memories: [] });
+    localStorage.setItem('jack_boston_save_v1_s2', other);
+    game.save({ chapter: 1, mission: 0 });
+    return localStorage.getItem('jack_boston_save_v1_s2') === other;
+  });
+  expect(r).toBe(true);
+  await page.evaluate(() => localStorage.setItem('jack_slot', '2'));
+  await page.reload(); await expect(page.locator('#menu')).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('#btnContinue')).toBeVisible();
+  await expect(page.locator('.slot.on')).toContainText('2');
+});
+
+test('bozuk ana kayıt yedekten kurtarılır, bozuk veri silinmez', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => { game.save({ chapter: 2, mission: 3 }); game.save({ chapter: 2, mission: 3 }); localStorage.setItem('jack_boston_save_v1', '{bozuk'); });
+  await page.reload(); await expect(page.locator('#menu')).toBeVisible({ timeout: 60_000 });
+  const r = await page.evaluate(() => ({ corrupt: localStorage.getItem('jack_boston_save_v1_corrupt'), cont: document.querySelector('#btnContinue').style.display }));
+  expect(r.corrupt).toBe('{bozuk');
+  expect(r.cont).toBe('block');
+});
