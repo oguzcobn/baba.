@@ -77,7 +77,7 @@ test('kayıt yazılamazsa oyuncu uyarılır ve durum işaretlenir (sessiz hata y
 test('game.save çıktısı şemaya uygun (checkSave temiz)', async ({ page }) => {
   await open(page);
   const errs = await page.evaluate(async () => {
-    const { checkSave } = await import('./src/systems/savefmt.js?v=71');
+    const { checkSave } = await import('./src/systems/savefmt.js?v=73');
     game.save({ chapter: 2, mission: 1 });
     return checkSave(JSON.parse(localStorage.getItem('jack_boston_save_v1')));
   });
@@ -87,7 +87,7 @@ test('game.save çıktısı şemaya uygun (checkSave temiz)', async ({ page }) =
 test('NPC yürüme beklemesi takılırsa zaman aşımıyla çözülür', async ({ page }) => {
   await open(page);
   const r = await page.evaluate(async () => {
-    const { MissionRunner } = await import('./src/missions/runner.js?v=71');
+    const { MissionRunner } = await import('./src/missions/runner.js?v=73');
     const R = new MissionRunner(game, { num: 0, missions: [] }); R.active = true;
     const p = { x: 0, z: 0, dead: false, move() { } }; // hiç hareket edemeyen NPC
     let result = 'bekliyor'; R.walkTo(p, 10, 0, 2).then(v => result = v);
@@ -101,7 +101,7 @@ test('NPC yürüme beklemesi takılırsa zaman aşımıyla çözülür', async (
 test('oyuncu beklemeleri (zaman aşımı verilmemiş) kendiliğinden çözülmez', async ({ page }) => {
   await open(page);
   const pending = await page.evaluate(async () => {
-    const { MissionRunner } = await import('./src/missions/runner.js?v=71');
+    const { MissionRunner } = await import('./src/missions/runner.js?v=73');
     const R = new MissionRunner(game, { num: 0, missions: [] }); R.active = true;
     let done = false; R.waitUntil(() => false).then(() => done = true);
     for (let i = 0; i < 60 * 120; i++) R.update(1 / 60);
@@ -131,7 +131,7 @@ test('görevden çık → serbest dolaşım → kayıt → yeniden aç → Devam
   // serbest dolaşımda kazanılan para kalıcı olmalı
   const saved = await page.evaluate(async () => {
     game.money += 777; game.save();
-    const { checkSave } = await import('./src/systems/savefmt.js?v=71');
+    const { checkSave } = await import('./src/systems/savefmt.js?v=73');
     const d = JSON.parse(localStorage.getItem('jack_boston_save_v1'));
     return { d, errs: checkSave(d) };
   });
@@ -160,7 +160,7 @@ test('görevden çık → serbest dolaşım → kayıt → yeniden aç → Devam
 test('iptal edilen görevin beklemeleri sonradan tetiklenmez (sızıntı yok)', async ({ page }) => {
   await open(page);
   const r = await page.evaluate(async () => {
-    const { MissionRunner } = await import('./src/missions/runner.js?v=71');
+    const { MissionRunner } = await import('./src/missions/runner.js?v=73');
     const R = new MissionRunner(game, { num: 0, missions: [] }); R.active = true;
     let resolved = false, rejected = false;
     R.waitUntil(() => true).then(() => resolved = true, () => rejected = true);
@@ -264,7 +264,7 @@ test('Vince deposu: düşmanlar dalga hâlinde gelir, can paketi iyileştirir', 
   await page.waitForFunction(() => game.mission?.chapter?.num === 4 && game.mission.idx === 2 && game.mission.state === 'running', null, { timeout: 30_000 });
   // depoya ışınlan, araçtan in
   await page.evaluate(() => { if (game.playerCar) game.exitVehicle(); const d = game.world.L.vinceDepot; game.player.x = d.x; game.player.z = d.z + 24; game.camT.set(d.x, 0, d.z + 24); });
-  await page.waitForFunction(() => game.mission.spawned.filter(p => p.role === 'gang').length > 0, null, { timeout: 20_000 });
+  await page.waitForFunction(() => game.mission.spawned.filter(p => p.role === 'gang').length > 0, null, { timeout: 45_000 }); // telefon konuşması + Vince repliği ~22 sn
   const w1 = await page.evaluate(() => game.mission.spawned.filter(p => p.role === 'gang' && !p.dead).length);
   expect(w1).toBe(4); // eskiden 10'u aynı anda
   // can paketi
@@ -312,4 +312,82 @@ test('gerçekçi sürüş: yanal ivme ≤2 g, fren 100→0 ≥25 m; arcade eski 
   expect(m.real.lat).toBeLessThanOrEqual(2.0); expect(m.real.lat).toBeGreaterThan(1.5);
   expect(m.real.brake).toBeGreaterThanOrEqual(25);
   expect(m.arc.lat).toBeGreaterThan(3); expect(m.arc.brake).toBeLessThan(20);
+});
+
+// ---------------- Adım 1: GTA tarzı aranma (ısı, tanık, görüş hattı)
+async function policeLab(page) {
+  await page.evaluate(() => {
+    game.paused = true; game.pop.trafficTarget = 0; game.pop.pedTarget = 0;
+    for (const v of [...game.vehicles]) game.removeVehicle(v); for (const p of [...game.peds]) game.removePed?.(p); game.peds.length = 0;
+    game.police.clear(); game.police.enabled = true; game.player.x = 0; game.player.z = 0;
+    window.__tick = (sec) => { for (let i = 0; i < Math.round(sec * 30); i++) game.police.clock += 1 / 30, game.police.update(1 / 30); };
+    window.__civ = (x, z, role = 'civ') => { const P = game.player.constructor; const q = new P(game, { x, z }); q.role = role; game.peds.push(q); return q; };
+  });
+}
+test('polise 5 yumruk (3 sn) 1 yıldız verir; polis öldürmek 2 yıldız', async ({ page }) => {
+  await open(page); await policeLab(page);
+  const r = await page.evaluate(() => {
+    const P = game.police; for (let i = 0; i < 5; i++) { P.crime('hitCop', 0, 0, {}); P.clock += 0.6; }
+    const punches = P.stars; P.clear(); P._last = {};
+    P.crime('killCop', 0, 0, {}); const kill = P.stars; return { punches, kill };
+  });
+  expect(r.punches).toBe(1); // eski sistem: 5
+  expect(r.kill).toBe(2);
+});
+test('tanık yoksa suç yıldız vermez; tanık arar → yıldız; tanık susturulursa ihbar yok', async ({ page }) => {
+  await open(page); await policeLab(page);
+  const r = await page.evaluate(() => {
+    const P = game.police;
+    P.crime('murder', 0, 0, {}); const alone = P.stars;
+    P._last = {}; const w = __civ(8, 0); P.crime('assault', 0, 0, {}); const pendingNow = P.stars; __tick(8); const afterCall = P.stars;
+    P.clear(); P._last = {}; const w2 = __civ(-8, 0); P.crime('assault', 0, 0, {}); w2.dead = true; w.dead = true; __tick(8); const silenced = P.stars;
+    return { alone, pendingNow, afterCall, silenced };
+  });
+  expect(r).toEqual({ alone: 0, pendingNow: 0, afterCall: 1, silenced: 0 });
+});
+test('görev senaryosu çağrısı (opts yok) eskisi gibi anında işler', async ({ page }) => {
+  await open(page); await policeLab(page);
+  expect(await page.evaluate(() => { game.police.crime('murder', 0, 0); return game.police.stars; })).toBe(2);
+});
+test('polis duvarın arkasını görmez (görüş hattı)', async ({ page }) => {
+  await open(page); await policeLab(page);
+  const r = await page.evaluate(() => {
+    const P = game.police; const cop = __civ(10, 0, 'police');
+    const open = P.copSees(0, 0, 40);
+    const real = game.world.statics; game.world.statics = { raycast: () => 3, query: (x, z, r, o = []) => (o.length = 0, o) };
+    const blocked = P.copSees(0, 0, 40); game.world.statics = real; return { open, blocked };
+  });
+  expect(r).toEqual({ open: true, blocked: false });
+});
+
+// ---------------- Adım 2: zıplama
+test('zıplama: tepe ~0,8–1,0 m, yere iner; araba kaputunun üstünden geçer; 2 m duvardan geçmez', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(() => {
+    game.paused = true; game.pop.trafficTarget = 0; game.pop.pedTarget = 0; for (const v of [...game.vehicles]) game.removeVehicle(v); game.peds.length = 0;
+    game.env.heightAt = () => 0; game.world.heightAt = () => 0;
+    const p = game.player; p.x = 0; p.z = 0; p.vx = p.vz = 0; p.air = null;
+    const step = (n, fn) => { for (let i = 0; i < n; i++) { fn?.(); p.update(1 / 60, game.env); game.advancePhysics(1 / 60); } };
+    // dikey zıplama
+    p.jump(); let peak = 0, t = 0; while (p.air && t < 120) { step(1); peak = Math.max(peak, p.y); t++; }
+    const stand = { peak, air: t / 60, landed: !p.air };
+    // koşarak arabanın üstünden
+    const car = game.addVehicle({ kind: 'sedan', x: 0, z: 6, a: Math.PI / 2 }); game.vehicles = [car];
+    p.x = 0; p.z = 0; p.a = 0; step(40, () => p.move(0, 1, 7.6, 1 / 60)); p.jump(); step(60, () => p.move(0, 1, 7.6, 1 / 60));
+    const overCar = p.z; game.removeVehicle(car);
+    // aynı koşu, zıplamadan → arabada durur
+    const car2 = game.addVehicle({ kind: 'sedan', x: 0, z: 6, a: Math.PI / 2 }); game.vehicles = [car2];
+    p.x = 0; p.z = 0; p.air = null; step(100, () => p.move(0, 1, 7.6, 1 / 60)); const blocked = p.z; game.removeVehicle(car2);
+    // bina duvarı (etiketsiz statik) zıplayınca da geçilmez
+    const real = game.world.statics; const wall = { type: 'obb', x: 0, z: 6, hx: 4, hz: 0.3, a: 0, tag: 'bld' };
+    game.world.statics = { query: (x, z, rr, o = []) => { o.length = 0; o.push(wall); return o; }, raycast: () => 99 };
+    p.x = 0; p.z = 0; p.air = null; step(40, () => p.move(0, 1, 7.6, 1 / 60)); p.jump(); step(60, () => p.move(0, 1, 7.6, 1 / 60)); const wallZ = p.z; game.world.statics = real;
+    return { stand, overCar, blocked, wallZ };
+  });
+  console.log('zıplama:', JSON.stringify(r));
+  expect(r.stand.landed).toBe(true);
+  expect(r.stand.peak).toBeGreaterThan(0.7); expect(r.stand.peak).toBeLessThan(1.1);
+  expect(r.overCar).toBeGreaterThan(8);   // arabanın öbür tarafına geçti
+  expect(r.blocked).toBeLessThan(5.5);    // zıplamadan araba engeller
+  expect(r.wallZ).toBeLessThan(6);        // duvar aşılmaz
 });

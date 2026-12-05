@@ -1,22 +1,22 @@
 // JACK: BOSTON'A GİDEN YOL — Oyun çekirdeği
 import * as THREE from 'three';
-import { setAniso, setAssetTextureSize, reloadAssetTextures, softDotTex, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=71';
-import { FX } from './engine/fx.js?v=71';
-import { WorldEnvironment } from './engine/environment.js?v=71';
-import { Post } from './engine/post.js?v=71';
-import { Audio } from './engine/audio.js?v=71';
-import { Input } from './engine/input.js?v=71';
-import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=71';
-import { buildOakridge, VX, HZ } from './world/oakridge.js?v=71';
-import { buildBoston } from './world/boston.js?v=71';
-import { buildAway, buildCamp } from './world/special.js?v=71';
-import { buildTrabzon, buildYayla } from './world/trabzon.js?v=71';
-import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment, setDetailedWeather, setPbr } from './world/materials.js?v=71';
-import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=71';
-import { Vehicle } from './entities/vehicle.js?v=71';
-import { Ped } from './entities/ped.js?v=71';
-import { Police } from './entities/police.js?v=71';
-import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=71';
+import { setAniso, setAssetTextureSize, reloadAssetTextures, softDotTex, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=73';
+import { FX } from './engine/fx.js?v=73';
+import { WorldEnvironment } from './engine/environment.js?v=73';
+import { Post } from './engine/post.js?v=73';
+import { Audio } from './engine/audio.js?v=73';
+import { Input } from './engine/input.js?v=73';
+import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=73';
+import { buildOakridge, VX, HZ } from './world/oakridge.js?v=73';
+import { buildBoston } from './world/boston.js?v=73';
+import { buildAway, buildCamp } from './world/special.js?v=73';
+import { buildTrabzon, buildYayla } from './world/trabzon.js?v=73';
+import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment, setDetailedWeather, setPbr } from './world/materials.js?v=73';
+import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=73';
+import { Vehicle } from './entities/vehicle.js?v=73';
+import { Ped } from './entities/ped.js?v=73';
+import { Police } from './entities/police.js?v=73';
+import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=73';
 
 // Key, fill, fog and exposure are interpolated on the same clock.
 const DAY = { sun: '#fff1d6', si: 2.2, sky: '#8ec5fc', gnd: '#5c4a3a', hi: 0.7, fog: '#c8d8e8', density: 0.004, exposure: 0.93, lamp: 0, ibl: 0 };
@@ -375,7 +375,7 @@ export class Game {
     if (v.driver && !v.driver.isPlayer) {
       // araba çalma — sürücüyü indir
       const d = this.pop.ejectDriver(v, true); if (d) { d.knock(Math.cos(v.a) * 3, -Math.sin(v.a) * 3, 2); d.say('Arabam!', 2); }
-      this.police.crime('carjack', v.x, v.z); if (v.isPolice) this.police.crime('hitCop', v.x, v.z);
+      this.police.crime('carjack', v.x, v.z, { victim: v.driver }); if (v.isPolice) this.police.crime('hitCop', v.x, v.z, {});
     }
     v.ai = null; v.driver = p; p.vehicle = v; this.playerCar = v; this.lastCar = v; v.parked = false; this.audio.door();
     p.attackT = -1; this.tokens.clear();
@@ -609,6 +609,7 @@ export class Game {
       if (this.interact && Math.hypot(this.interact.x - p.x, this.interact.z - p.z) < (this.interact.r || 2.5)) { const f = this.interact.fn; this.interact = null; f(); }
       else if (ped && ped.state !== 'fight') this.talkTo(ped);
     }
+    if (I.hit(' ') && !this.playerCar) p.jump();
     if (I.hit('f') && car && !this.lockCar && !car.exploded) { if (!this.carFilter || this.carFilter(car)) this.enterVehicle(car); }
   }
   talkTo(q) {
@@ -706,6 +707,7 @@ export class Game {
       if (p.fly) continue;
       for (const v of vs) {
         if (Math.abs(v.x - p.x) > 4 || Math.abs(v.z - p.z) > 4) continue;
+        if (p.air && p.air.h > 0.75 && (v.K?.mass || 1200) < 3000) continue; // kaputun/bagajın üstünden atlar (otobüs/kamyon hariç)
         const c = circleVsObb(p.x, p.z, p.radius, v.obb()); if (!c) continue;
         // temas noktasındaki araç hızı
         const rxp = c.cx - v.x, rzp = c.cz - v.z; const pvx = v.vx + v.w * rzp, pvz = v.vz - v.w * rxp;
@@ -716,6 +718,7 @@ export class Game {
       }
       this.world.statics.query(p.x, p.z, 1.5, tmp);
       for (const s of tmp) {
+        if (p.air && p.air.h > 0.5 && (s.tag === 'fence' || s.tag === 'low')) continue; // alçak çit/bariyer
         const c = s.type === 'obb' ? circleVsObb(p.x, p.z, p.radius, s) : circleVsCircle(s.x, s.z, s.r, p.x, p.z, p.radius);
         if (c) { p.x += c.nx * c.depth; p.z += c.nz * c.depth; }
       }
@@ -732,11 +735,11 @@ export class Game {
       if (!p.fly) p.knock(v.vx * 1.05 + c.nx * 2, v.vz * 1.05 + c.nz * 2, 3 + sp * 0.35);
       this.fx.bloodBurst(p.x, 1, p.z, c.nx, c.nz); this.audio.punch(p.x, p.z, true); this.audio.crash(p.x, p.z, 3);
       v.vx *= 0.9; v.vz *= 0.9; v.applyDamage(1.5, 'front', 0, v.hz, 4, this.env);
-      if (byPlayer) { this.shake(0.4); if (p.role === 'civ' || p.role === 'story') this.police.crime(p.dead ? 'murder' : 'runover', p.x, p.z); if (p.role === 'police') this.police.crime('killCop', p.x, p.z); }
+      if (byPlayer) { this.shake(0.4); if (p.role === 'civ' || p.role === 'story') this.police.crime(p.dead ? 'murder' : 'runover', p.x, p.z, { victim: p }); if (p.role === 'police') this.police.crime('killCop', p.x, p.z, { victim: p }); }
     } else {
       // düşük hız: sendelet / it
       p.x += c.nx * (c.depth + 0.25); p.z += c.nz * (c.depth + 0.25); p.stagger = 0.5;
-      if (sp > 4.2) { p.knock(c.nx * sp * 0.7, c.nz * sp * 0.7, 2.5); this.combat.damagePed(p, byPlayer ? this.player : null, sp * 2.5, c.nx, c.nz, 'car'); if (byPlayer && p.role === 'civ') this.police.crime('runover', p.x, p.z); }
+      if (sp > 4.2) { p.knock(c.nx * sp * 0.7, c.nz * sp * 0.7, 2.5); this.combat.damagePed(p, byPlayer ? this.player : null, sp * 2.5, c.nx, c.nz, 'car'); if (byPlayer && p.role === 'civ') this.police.crime('runover', p.x, p.z, { victim: p }); }
       else if (p.role === 'civ' && p.state === 'walk' && Math.random() < 0.05) p.say('Dikkat etsene!', 1.5);
     }
   }
@@ -765,7 +768,7 @@ export class Game {
       if (now - (A._lastFx || 0) > 90) { A._lastFx = now; this.fx.sparks(c.cx, 0.7, c.cz, Math.min(24, 4 + (-vn) * 1.5), -c.nx, -c.nz); this.audio.crash(c.cx, c.cz, -vn); if (-vn > 7) this.fx.dust(c.cx, c.cz, 4); }
       A.impact(c.cx, c.cz, -c.nx, -c.nz, B ? dvA * 1.15 : -vn * 0.72, this.env);
       if (B) B.impact(c.cx, c.cz, c.nx, c.nz, dvB * 1.15, this.env);
-      const pc = this.playerCar; if ((A === pc || B === pc) && -vn > 3) { this.shake(Math.min(0.9, -vn * 0.06)); const other = A === pc ? B : A; if (pc && other?.isPolice && other.driver && !other.driver.isPlayer) this.police.crime('ramCop', pc.x, pc.z); if (other?.ai?.type === 'traffic') { other.ai.panic = 4; other.driver?.say(['Hey!!', 'Kör müsün?!', 'Arabam!'][(Math.random() * 3) | 0], 2); } }
+      const pc = this.playerCar; if ((A === pc || B === pc) && -vn > 3) { this.shake(Math.min(0.9, -vn * 0.06)); const other = A === pc ? B : A; if (pc && other?.isPolice && other.driver && !other.driver.isPlayer) this.police.crime('ramCop', pc.x, pc.z, {}); if (other?.ai?.type === 'traffic') { other.ai.panic = 4; other.driver?.say(['Hey!!', 'Kör müsün?!', 'Arabam!'][(Math.random() * 3) | 0], 2); } }
     }
   }
   // ------------------------------------------------ nüfus yönetimi
