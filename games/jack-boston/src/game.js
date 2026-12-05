@@ -1,22 +1,22 @@
 // JACK: BOSTON'A GİDEN YOL — Oyun çekirdeği
 import * as THREE from 'three';
-import { setAniso, setAssetTextureSize, reloadAssetTextures, softDotTex, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=70';
-import { FX } from './engine/fx.js?v=70';
-import { WorldEnvironment } from './engine/environment.js?v=70';
-import { Post } from './engine/post.js?v=70';
-import { Audio } from './engine/audio.js?v=70';
-import { Input } from './engine/input.js?v=70';
-import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=70';
-import { buildOakridge, VX, HZ } from './world/oakridge.js?v=70';
-import { buildBoston } from './world/boston.js?v=70';
-import { buildAway, buildCamp } from './world/special.js?v=70';
-import { buildTrabzon, buildYayla } from './world/trabzon.js?v=70';
-import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment, setDetailedWeather, setPbr } from './world/materials.js?v=70';
-import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=70';
-import { Vehicle } from './entities/vehicle.js?v=70';
-import { Ped } from './entities/ped.js?v=70';
-import { Police } from './entities/police.js?v=70';
-import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=70';
+import { setAniso, setAssetTextureSize, reloadAssetTextures, softDotTex, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=71';
+import { FX } from './engine/fx.js?v=71';
+import { WorldEnvironment } from './engine/environment.js?v=71';
+import { Post } from './engine/post.js?v=71';
+import { Audio } from './engine/audio.js?v=71';
+import { Input } from './engine/input.js?v=71';
+import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=71';
+import { buildOakridge, VX, HZ } from './world/oakridge.js?v=71';
+import { buildBoston } from './world/boston.js?v=71';
+import { buildAway, buildCamp } from './world/special.js?v=71';
+import { buildTrabzon, buildYayla } from './world/trabzon.js?v=71';
+import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment, setDetailedWeather, setPbr } from './world/materials.js?v=71';
+import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=71';
+import { Vehicle } from './entities/vehicle.js?v=71';
+import { Ped } from './entities/ped.js?v=71';
+import { Police } from './entities/police.js?v=71';
+import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=71';
 
 // Key, fill, fog and exposure are interpolated on the same clock.
 const DAY = { sun: '#fff1d6', si: 2.2, sky: '#8ec5fc', gnd: '#5c4a3a', hi: 0.7, fog: '#c8d8e8', density: 0.004, exposure: 0.93, lamp: 0, ibl: 0 };
@@ -53,6 +53,7 @@ export class Game {
     this.mobile = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
     setAssetTextureSize(1024, this.mobile);
     // PBR malzemeler: masaüstünde her zaman; telefonda yalnız kullanıcı Yüksek/Ultra seçtiyse (dünya kurulmadan önce karar verilir)
+    try { this.handling = localStorage.getItem('jack_handling') === 'arcade' ? 'arcade' : 'realistic'; } catch { this.handling = 'realistic'; }
     { let pref = 'auto'; try { pref = localStorage.getItem('jack_quality') || 'auto'; } catch { } this.pbr = !this.mobile || pref === 'high' || pref === 'ultra'; setPbr(this.pbr); }
     R.domElement.addEventListener('webglcontextrestored', reloadAssetTextures);
     R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.outputColorSpace = THREE.SRGBColorSpace;
@@ -665,6 +666,21 @@ export class Game {
     return 'Bir daha hiç konuşmadık. Ama gülüşü hâlâ burada, bu küçük karenin içinde.';
   }
   // ------------------------------------------------ fizik
+  // Sabit zaman adımı (1/120 sn): sonuç kare hızından bağımsız (30/60/144 FPS aynı yol). Araç gövdeleri iki fizik
+  // adımı arasında enterpolasyonla çizilir; yüksek yenileme hızlı ekranlarda takılma olmaz.
+  advancePhysics(dt) {
+    const STEP = 1 / 120;
+    this._pacc = Math.min((this._pacc || 0) + dt, STEP * 8); this.fdt = STEP;
+    while (this._pacc >= STEP - 1e-9) {
+      for (const v of this.vehicles) { v._px = v.x; v._pz = v.z; v._py = v.y; v._pa = v.a; }
+      this.physics(STEP); this._pacc -= STEP;
+    }
+    const al = Math.max(0, Math.min(1, this._pacc / STEP));
+    for (const v of this.vehicles) if (v.mesh && v._px !== undefined) {
+      let da = v.a - v._pa; da = Math.atan2(Math.sin(da), Math.cos(da));
+      v.mesh.position.set(v._px + (v.x - v._px) * al, v._py + (v.y - v._py) * al, v._pz + (v.z - v._pz) * al); v.mesh.rotation.y = v._pa + da * al;
+    }
+  }
   physics(dt) {
     const vs = this.vehicles, tmp = [];
     for (const v of vs) v.update(dt, this.env);
@@ -836,7 +852,7 @@ export class Game {
     for (const v of this.vehicles) { if (v.ai?.type === 'traffic') this.pop.updateTrafficCar(v, dt); else if (v.ai?.fn) v.ai.fn(dt); }
     this.police.update(dt);
     // fizik (2 alt adım)
-    this.fdt = dt / 2; this.physics(dt / 2); this.physics(dt / 2); this.safetyNet(dt);
+    this.advancePhysics(dt); this.safetyNet(dt);
     // motor/scooter kazası: sert çarpmada sürücü fırlar
     for (const v of this.vehicles) if (v.ejectT) { const dv = v.ejectT; v.ejectT = 0; const d = v.driver; if (!d) continue;
       if (d === this.player) { this.exitVehicle(); this.player.knock(v.vx * 0.9 + 0.01, v.vz * 0.9, 4.5); this.player.hp -= Math.min(45, dv * 2.2); this.ui.toast('🏍 Motordan düştün!', 'bad'); if (this.player.hp <= 0) this.onPlayerDeath(); }
