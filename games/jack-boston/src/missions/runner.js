@@ -1,6 +1,6 @@
 // Görev yürütücü: async görev adımları, bekleme koşulları, başarısızlık & kontrol noktasından tekrar
-import { Ped } from '../entities/ped.js?v=66';
-import { axes } from '../physics/collide.js?v=66';
+import { Ped } from '../entities/ped.js?v=71';
+import { axes } from '../physics/collide.js?v=71';
 
 export class Fail extends Error {}
 export class Cancel extends Error {}
@@ -14,7 +14,24 @@ export class MissionRunner {
   waitUntil(pred, opts = null) {
     if (this.cancelled) return Promise.reject(this.abort.signal.reason);
     if (this.failing) return Promise.reject(new Fail(this.failReason));
-    return new Promise((res, rej) => this.waiters.push({ pred, res, rej, t: 0, timeout: opts?.timeout ?? Infinity, onTimeout: opts?.onTimeout }));
+    const pr = new Promise((res, rej) => this.waiters.push({ pred, res, rej, t: 0, timeout: opts?.timeout ?? Infinity, onTimeout: opts?.onTimeout }));
+    pr.catch(() => { }); // arka planda bırakılan beklemeler iptalde "yakalanmamış hata" üretmesin; await edenler yine reddi alır
+    return pr;
+  }
+  // Can paketi: oyuncu üstünden geçince can verir (zor çatışmalar için). Görev bitince/iptalde temizlenir.
+  medkit(x, z, amount = 50) {
+    const mk = this.game.addMarker(x, z, 0x3ddc84); const kit = { mk, x, z, amount, taken: false };
+    (this.pickups ||= []).push(kit); return kit;
+  }
+  // Dalga hâlinde düşman: groups = [[spot,...], ...]; bir dalgada en fazla `left` kişi kalınca sıradaki gelir. Tümü ölünce çözülür.
+  async waves(groups, spawnOne, left = 1) {
+    const all = [];
+    for (let i = 0; i < groups.length; i++) {
+      const wave = groups[i].map(spawnOne); all.push(...wave);
+      if (i < groups.length - 1) await this.waitUntil(() => wave.filter(f => !f.dead).length <= left);
+    }
+    await this.waitUntil(() => all.every(f => f.dead));
+    return all;
   }
   wait(sec) { let t = 0; return this.waitUntil(() => (t += this.dt || 0) >= sec); }
   failIf(pred, reason) { const f = { pred, reason }; this.failIfs.push(f); return f; }
@@ -22,6 +39,10 @@ export class MissionRunner {
     this.dt = dt; if (!this.active) return;
     for (const f of this.failIfs) if (f.pred()) { this.fail(f.reason); return; }
     this.companions(dt);
+    if (this.pickups?.length) { const p = this.game.player, G = this.game;
+      for (const k of this.pickups) if (!k.taken && !p.dead && Math.hypot(p.x - k.x, p.z - k.z) < 2.2) {
+        k.taken = true; p.hp = Math.min(100, p.hp + k.amount); G.removeMarker(k.mk); G.audio.pickup?.(); G.ui.toast('➕ Can +' + k.amount, 'good'); }
+      this.pickups = this.pickups.filter(k => !k.taken); }
     const ws = this.waiters; this.waiters = [];
     for (const w of ws) {
       let ok = false; try { ok = w.pred(); } catch (e) { console.error(e); }
@@ -127,7 +148,7 @@ export class MissionRunner {
     }
     this.spawned = this.spawned.filter(e => keep.includes(e));
     if (this.onCleanup) { try { this.onCleanup(); } catch (e) { } this.onCleanup = null; }
-    this.game.clearMarkers(); this.failIfs = []; this.waiters = []; this.game.interact = null; this.game.ui.setObjective(''); this.game.camOverride = null;
+    this.pickups = []; this.game.clearMarkers(); this.failIfs = []; this.waiters = []; this.game.interact = null; this.game.ui.setObjective(''); this.game.camOverride = null;
   }
   async run(startIdx = 0) {
     if (this.cancelled) return;

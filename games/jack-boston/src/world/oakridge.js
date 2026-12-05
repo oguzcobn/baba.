@@ -1,9 +1,9 @@
 // OAKRIDGE KASABASI — prosedürel dokulu harita, yol ağı, kaldırımlar, binalar, sahil, fener, seyir tepesi
 import * as THREE from 'three';
-import { Batcher } from '../engine/batch.js?v=58';
-import { StaticGrid } from '../physics/collide.js?v=66';
-import * as T from '../engine/textures.js?v=66';
-import { M, initMaterials, litMat, lambert } from './materials.js?v=66';
+import { Batcher } from '../engine/batch.js?v=71';
+import { StaticGrid } from '../physics/collide.js?v=71';
+import * as T from '../engine/textures.js?v=71';
+import { M, initMaterials, litMat, lambert } from './materials.js?v=71';
 
 export const VX = [-300, -150, 0, 150, 300];
 export const HZ = [-300, -150, 0, 150, 240];
@@ -338,7 +338,7 @@ export function buildOakridge(scene) {
     shops(1, 1, {});
     ground.plane(M.plaza, -75, 0.025, -75, 72, 52, 6, 6);
     const b = B(-75, -75); const fG = new THREE.CylinderGeometry(4.5, 5, 0.8, 20); b.geom(M.conc, fG, mtx.compose(pv.set(-75, 0.4, -75), q.identity(), sc));
-    const fw = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 0.1, 20), M.water); fw.position.set(-75, 0.82, -75); group.add(fw);
+    const fw = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 0.1, 20), M.fountain); fw.position.set(-75, 0.82, -75); group.add(fw);
     const foam = new THREE.Mesh(new THREE.RingGeometry(3.86, 3.99, 48),
       new THREE.MeshBasicMaterial({ color: 0xd8edf2, transparent: true, opacity: 0.25, depthWrite: false }));
     foam.rotation.x = -Math.PI / 2; foam.position.set(-75, 0.885, -75); group.add(foam);

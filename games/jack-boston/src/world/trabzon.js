@@ -3,10 +3,10 @@
 // Merkez: Meydan, Uzun Sokak, Fatih Camii, Gülbahar Hatun, İskender Paşa | Boztepe (yüksek) | Liman, Forum AVM, Değirmendere.
 // + ayrı harita: YAYLA (sisli virajlı yol, köy, göl, serender, köy camisi, düğün alanı).
 import * as THREE from 'three';
-import { Batcher } from '../engine/batch.js?v=58';
-import { StaticGrid } from '../physics/collide.js?v=66';
-import * as T from '../engine/textures.js?v=66';
-import { M, initMaterials, litMat, lambert, addFacadeImage } from './materials.js?v=66';
+import { Batcher } from '../engine/batch.js?v=71';
+import { StaticGrid } from '../physics/collide.js?v=71';
+import * as T from '../engine/textures.js?v=71';
+import { M, initMaterials, litMat, lambert, addFacadeImage } from './materials.js?v=71';
 
 const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const gauss = (x, z, cx, cz, r) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (2 * r * r));

@@ -60,5 +60,58 @@
 
 **Açık konular:** Oakridge'de 879 farklı malzeme (malzeme/doku atlasıyla azaltılabilir, büyük iş); yayalarda gerçek + leke gölgesi birlikte; gerçek cihazda FPS ölçümü yok.
 
+## Faz 04 — PBR malzemeler (1. tur) ✅ (2026-12-05)
+
+**Birleştirilen:** Codex #117 (gece ışığı, yağmur, su ve far konisi rötuşları), Faz 01–03 ile birleştirildi. Bloom'da gündüz değerleri #120'den (mat yüzeyde hale yok), gece değerleri #117'den. #115 kapatıldı (#116 ile mükerrer, sıkıştırılmamış 8 MB görsel).
+
+**Bulgu:** Dünya malzemelerinin çoğu MeshLambertMaterial idi (Oakridge 522, Boston 835, Trabzon 386 mesh): pürüzlülük/metallik ve HDRI ortam yansıması yok → "oyuncak" görünüm.
+
+**Yapılanlar**
+- `world/materials.js` içinde tek fabrika `worldMat()`: PBR açıkken MeshStandardMaterial; anahtar adından yüzey tahmini (metal sac/konteyner/vinç: rough 0.55 metal 0.45; tabela/neon: rough 0.35; diğer: rough 0.86). `lambert()`, cephe `litMat()` ve ortak M.* malzemeleri bu fabrikayı kullanıyor.
+- PBR kararı dünya kurulmadan önce verilir: masaüstünde her zaman; telefonda yalnız kullanıcı Yüksek/Ultra seçtiyse. Kalite değişince "yeniden açınca uygulanır" bildirimi.
+- Tüm modül sürümleri ?v=69'a çekildi (birleştirmeler sonrası tutarlı önbellek kırma).
+
+**Ölçüm (yüksek kalite, gece):** çizim çağrısı Oakridge 294 / Boston 158 / Trabzon 149 (değişmedi); shader programı 62→65; `step()` 2–3,5 ms; SwiftShader kare süresi önceki ölçümle aynı aralıkta.
+
+**Görsel doğrulama:** Boston yurt önü gündüz/gece önce-sonra görüntüsü alındı; bu karede yol/kaldırım zaten PBR olduğundan fark direk ve bina cephesinde sınırlı. Bina yoğun bölgelerde referans karşılaştırması yapılmadı.
+
+**Testler:** core 12/12, tarayıcı 15/15 (yeni: masaüstü PBR, telefon Orta kalitede Lambert).
+
+**Açık konular:** Cephe dokularında ayrı pürüzlülük/normal haritası yok (cam ve duvar aynı pürüzlülükte); araç gövdeleri dışındaki özel nesnelerde (fener, saha) birkaç Lambert kaldı; gerçek telefonda PBR maliyeti ölçülmedi.
+
+## Faz 05 — Işık, gölge, yansıma (1. tur) ✅ (2026-12-05)
+- **Cephe camları:** gece-ışığı maskesinden pürüzlülük haritası üretiliyor; pencere pikselleri ≈0.14 pürüzlülükle HDRI'yi yansıtıyor, duvar 0.88 mat (yalnız PBR açıkken).
+- **Gölge titremesi:** güneş gölge kamerası ışık uzayında gölge dokusu texel ızgarasına oturtuluyor; kamera kaydıkça gölge kenarları yüzmüyor.
+- Doğrulama: oyun hatasız açılıyor ve tüm testler geçiyor; titreme azalması için otomatik görsel ölçüm yapılmadı (gerçek ekranda gözle kontrol önerilir).
+
+## Faz 06 — Oynanış, görevler, menüler (1. tur) ✅ (2026-12-05)
+- **Görev taraması:** 45 görevin hepsi kayıttan (bölüm, görev) başlatılıp 5 sn çalıştırıldı → çökme yok (`tests/jack-boston-missions.spec.cjs`, CI'da).
+- **İptal gürültüsü:** görevden çıkınca arka planda bırakılan beklemeler "Uncaught (in promise) cancel" üretiyordu → giderildi.
+- **Vince'in deposu (Bölüm 4 · Görev 3) dengesi:** 10 silahlı düşman aynı anda saldırıyordu (oyuncu sürekli ölüyordu). Artık 3 dalga (4+3+3), pompalı yalnız son dalgada, düşman hasarı ×0.6→×0.5, siper hattında 2 can paketi (+50).
+- **Yeni görev yardımcıları:** `R.medkit(x, z, can)` ve `R.waves(gruplar, spawn)` — diğer zor çatışmalarda da kullanılabilir.
+- **Telefon (yatay, ≤500 px yükseklik) menüleri:** görev afişi üstteki düğmelerin altına girip kesiliyordu → görev kutusu görünürken gizleniyor, değilse daraltılmış; duraklat menüsü 624 px'ten ~395 px'e (kaydırmasız) üç sütunlu düzen.
+
+**Testler:** core 12/12, smoke 16/16, görev taraması 1/1 (45 görev).
+
+**Açık konular:** "Animasyonları düzelt" için somut bir kusur tespit edilmedi (iskelet animasyon Faz 11); kullanıcıdan örnek istenmeli. Diğer çok düşmanlı çatışmalar (Bölüm 3 pusu, Trabzon liman savunması) henüz dengelenmedi. Görev taraması yalnız ilk 5 sn'yi kapsıyor, görev sonuna kadar otomatik oynatma yok.
+
+## Faz 07 — Araç sürüşü ve sabit adımlı fizik ✅ (2026-12-05)
+
+**Ölçüm** (düz yol, sedan; tarayıcıda `advancePhysics` ile)
+| | Önce | Sonra (Gerçekçi) | Arcade |
+|---|---|---|---|
+| 6 sn tam gaz + direksiyon: 30 vs 144 FPS konum farkı | 16–54 cm | 0 cm | 0 cm |
+| 90 km/s tam direksiyon yanal ivme | 3,64 g | 1,87 g | 3,59 g |
+| 100→0 km/s fren mesafesi | 15,9 m (2,3 g) | 28,7 m | 15,9 m |
+
+**Yapılanlar**
+- `Game.advancePhysics(dt)`: 1/120 sn sabit zaman adımı + biriktirici (en fazla 8 adım/kare); araç gövdeleri iki adım arasında enterpolasyonla çiziliyor.
+- Gerçekçi sürüş (yalnız oyuncunun aracı, motosiklet hariç): lastik yanal kuvveti doyuyor (≈1,9 g kuru sedan; ıslak ×0,62, çim/toprak ×0,6, kum ×0,45), limitte önden kayma, frenle girişte ön aks yüklenmesi (+%10), fren de tutuş sınırında.
+- Ayarlar → **SÜRÜŞ: Gerçekçi / Arcade** (varsayılan Gerçekçi, `jack_handling`). Yapay zekâ araçları (trafik, polis, görev kaçışları) arcade fizikte kalıyor; görev dengesi bozulmadı (45 görev taraması geçti).
+
+**Testler:** core 12/12, smoke 18/18 (yeni: kare hızı bağımsızlığı, sürüş ölçümleri), görev taraması 45/45.
+
+**Açık konular:** Boyuna dinamik (hızlanma/son hız) değiştirilmedi — sedan düz yolda ~84 km/s'te dengeleniyor, katalogdaki maxV (111 km/s) değerine ulaşmıyor; gerçek motor/vites eğrisi (`K.spec`) yalnız bazı katalog araçlarında var. Görsel süspansiyon (yalpa/baş vurma) mevcut basit modelde kaldı. Gerçek cihazda sürüş hissi oyuncu tarafından denenmeli.
+
 ## Devam noktası
-Faz 04 — PBR malzemeler ve doku kalitesi. Önce açık PR #117 (Aşama 7 ışık/yağmur rötuşları) ve #115 (tabelalar; #116 ile mükerrer) değerlendirilecek.
+Faz 08 — Motor sesi, hasar ve araç özelleştirme. Önce oyuncunun "Gerçekçi" sürüş geri bildirimi (çok mu kaygan/zor?) alınmalı; gerekirse 1,9 g sınırı ayarlanır (`vehicle.js` latMax).
