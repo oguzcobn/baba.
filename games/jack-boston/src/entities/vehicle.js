@@ -1,10 +1,10 @@
 // Araç: bisiklet sürüş modeli, OBB gövde, bölgesel görünür hasar (göçük/çizik/far/tampon), duman/alev/bozulma
 import * as THREE from 'three';
-import { xrayMat } from './ped.js?v=64';
-import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=60';
-import { VEHICLES, kindFromSpec, driveStep } from '../config/vehicles.js?v=58';
-import * as T from '../engine/textures.js?v=66';
-import { axes } from '../physics/collide.js?v=66';
+import { xrayMat } from './ped.js?v=73';
+import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=73';
+import { VEHICLES, kindFromSpec, driveStep } from '../config/vehicles.js?v=73';
+import * as T from '../engine/textures.js?v=73';
+import { axes } from '../physics/collide.js?v=73';
 
 // Şekil parametreleri: bh gövde yüksekliği, cl kabin boyu (oran), cz kabin kayması, ch kabin yüksekliği, tx/tz kabin daralması, wr teker yarıçapı, bed kasa, spoiler, rack, box (kamyonet kasası)
 export const KINDS = {
@@ -194,8 +194,30 @@ export class Vehicle {
       this.sirenGlow.rotation.x = -Math.PI / 2; this.sirenGlow.position.y = 0.3; g.add(this.sirenGlow);
     }
     // far ışık konisi (zemin, gece)
-    this.cone = new THREE.Mesh(new THREE.PlaneGeometry(9, 18), new THREE.MeshBasicMaterial({ map: T.headlightConeTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 }));
-    this.cone.rotation.x = -Math.PI / 2; this.cone.rotation.z = Math.PI; this.cone.position.set(0, 0.12, L / 2 + 8.5); if (K.bike) this.cone.scale.set(0.6, 0.85, 1); this.cone.renderOrder = 3; g.add(this.cone);
+    this.cone = new THREE.Mesh(new THREE.PlaneGeometry(9, 18), new THREE.ShaderMaterial({
+      uniforms: { beamOpacity: { value: 0 }, beamColor: { value: new THREE.Color('#ffe9c2') } },
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+      vertexShader: `
+        varying vec2 beamUv;
+        void main() {
+          beamUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        varying vec2 beamUv;
+        uniform vec3 beamColor;
+        uniform float beamOpacity;
+        void main() {
+          float width = mix(0.11, 0.50, beamUv.y);
+          float horizontal = 1.0 - smoothstep(0.0, width, abs(beamUv.x - 0.5));
+          float axial = smoothstep(0.0, 0.10, beamUv.y) * (1.0 - smoothstep(0.18, 1.0, beamUv.y));
+          gl_FragColor = vec4(beamColor, beamOpacity * horizontal * axial);
+          #include <colorspace_fragment>
+        }
+      `,
+    }));
+    this.cone.rotation.x = -Math.PI / 2; this.cone.rotation.z = Math.PI; this.cone.position.set(0, 0.12, L / 2 + 8.5); if (K.bike) this.cone.scale.set(0.6, 0.85, 1); this.cone.renderOrder = 3; this.cone.visible = false; g.add(this.cone);
     // gölge lekesi (yumuşak)
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.5, L * 1.25), new THREE.MeshBasicMaterial({ map: T.softDotTex(), color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }));
     sh.rotation.x = -Math.PI / 2; sh.position.y = 0.06; sh.renderOrder = 1; g.add(sh);
@@ -264,7 +286,9 @@ export class Vehicle {
       this.rpm = ds.rpm; this.gear = ds.gear; this.wheelSpin2 = ds.slip;
     } else if (inp.throttle > 0) { if (vF < maxV) vF += power * inp.throttle * dt * (1 - Math.max(0, vF) / (maxV * 1.15)); }
     if (inp.brake > 0) {
-      if (vF > 0.8) vF -= 22 * (K.brk || 1) * inp.brake * dt; else if (vF > -K.maxV * 0.3) vF -= power * 0.7 * inp.brake * dt;
+      // gerçekçi modda fren de lastik sınırıyla (≈1,15 g kuru; ıslakta/çimde düşer) — 100 km/s'ten ~34 m; arcade: eski 22 m/s²
+      const brakeDecel = this.driver?.isPlayer && this.game?.handling !== 'arcade' && !K.bike ? Math.min(22 * (K.brk || 1), 9.81 * 1.15 * (K.grip * (env.wet && surf === 'road' ? 0.62 : 1) * (surf === 'sand' ? 0.45 : surf === 'grass' || surf === 'dirt' ? 0.6 : 1)) / 8.5 * (K.brk || 1)) : 22 * (K.brk || 1);
+      if (vF > 0.8) vF -= brakeDecel * inp.brake * dt; else if (vF > -K.maxV * 0.3) vF -= power * 0.7 * inp.brake * dt;
     }
     if (this.owned) { this.km = (this.km || 0) + Math.abs(vF) * dt / 1000; if (this.rec) { this.rec.km = this.km; this.rec.hp = this.hp; this.rec.fuel = this.fuel; } } // kilometre + durum kaydı
     // yakıt/batarya: yalnız oyuncunun kullandığı araçta; ~25 dk tam gazda biter; görev sırasında %5'te sabitlenir (görev kilitlenmesin)
@@ -283,14 +307,20 @@ export class Vehicle {
     }
     // yanal tutuş
     let grip = K.grip * (env.wet && surf === 'road' ? 0.62 : 1) * (surf === 'sand' ? 0.45 : surf === 'grass' || surf === 'dirt' ? 0.6 : 1);
+    // Gerçekçi sürüş (oyuncunun aracı, ayarlardan kapatılabilir): lastik yanal kuvveti doyar. En fazla ≈1,9 g (kuru, sedan);
+    // ıslakta, çimde, kumda orantılı düşer. Frenle girişte ön aksa yük biner → tutuş %10 artar (ağırlık transferi).
+    const realistic = !!this.driver?.isPlayer && this.game?.handling !== 'arcade' && !K.bike;
+    const latMax = realistic ? 9.81 * 1.9 * (grip / 8.5) * (inp.brake > 0 && vF > 5 ? 1.1 : 1) : Infinity;
     if (inp.hand) grip *= 0.16;
     if (inp.throttle > 0 && Math.abs(inp.steer) > 0.3 && vF > 8) grip *= (K.rg || 1);
     const slip = Math.abs(vR);
-    vR *= Math.exp(-grip * dt);
+    const dec = vR * (1 - Math.exp(-grip * dt));
+    vR -= realistic && !inp.hand ? Math.sign(dec) * Math.min(Math.abs(dec), latMax * dt) : dec; // tutuş sınırını aşan yanal hız kayma olarak kalır
     // direksiyon
     const steerTarget = inp.steer * 0.62 / (1 + Math.abs(vF) * 0.045);
     this.steer += (steerTarget - this.steer) * Math.min(1, dt * 7);
-    const yawTarget = -vF * Math.tan(this.steer) / (K.l * 0.6) * (K.turn || 1);
+    let yawTarget = -vF * Math.tan(this.steer) / (K.l * 0.6) * (K.turn || 1);
+    if (realistic && !inp.hand) { const wMax = latMax * 1.08 / Math.max(Math.abs(vF), 3); yawTarget = Math.max(-wMax, Math.min(wMax, yawTarget)); } // limitte hafif önden kayma
     const yawResp = inp.hand ? 3.5 : 9;
     this.w += (yawTarget * (inp.hand ? 1.35 : 1) - this.w) * Math.min(1, dt * yawResp);
     this.vx = fx * vF + rx * vR; this.vz = fz * vF + rz * vR;
@@ -330,7 +360,9 @@ export class Vehicle {
     }
     // farlar
     const night = env.night;
-    this.cone.material.opacity = night && this.headlightsOk && !this.exploded && (this.driver || this.ai) ? 0.55 * (this.lights.fl.visible && this.lights.fr.visible ? 1 : 0.55) : 0;
+    this.cone.visible = Boolean(night && this.headlightsOk && !this.exploded && (this.driver || this.ai));
+    this.cone.material.uniforms.beamOpacity.value = this.cone.visible
+      ? 0.28 * (this.lights.fl.visible && this.lights.fr.visible ? 1 : 0.55) : 0;
     const braking = inp.brake > 0 && vF > 0.5;
     const illuminated = night && (this.driver || this.ai || this.lightsOn) && !this.exploded;
     for (const k of ['fl', 'fr']) this.lights[k].material.emissiveIntensity = illuminated ? 3.5 : 0;
@@ -437,6 +469,6 @@ export class Vehicle {
     // Araca özel tüm geometriler GPU'dan bırakılır (eskiden yalnız gövde/kabin bırakılıyordu → trafik araçları her silinişte ~2 geometri sızdırıyordu)
     const shared = new Set(_wheelGeos.values());
     this.mesh.traverse(o => { if (o.geometry && !shared.has(o.geometry)) o.geometry.dispose(); });
-    this.bodyGeo?.dispose(); this.cabGeo?.dispose();
+    this.bodyGeo?.dispose(); this.cabGeo?.dispose(); this.cone?.material.dispose(); // far konisi araca özel ShaderMaterial
   }
 }

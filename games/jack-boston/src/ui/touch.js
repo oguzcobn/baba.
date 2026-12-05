@@ -17,6 +17,7 @@ export class TouchControls {
         <b data-k="f" class="mid" id="tc-f">BİN</b>
         <b data-k="e" class="mid gold" id="tc-e">E</b>
         <b data-k="c" class="sm">SİPER</b>
+        <b data-k=" " class="sm" id="tc-jump">ZIPLA</b>
         <b data-k="tab" class="sm" id="tc-w">SİLAH</b>
         <b data-k="g" class="sm" id="tc-g">EKİP</b>
       </div>

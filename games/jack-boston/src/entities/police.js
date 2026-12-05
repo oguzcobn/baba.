@@ -1,44 +1,83 @@
 // Polis & aranma sistemi (GTA: Chinatown Wars tarzı): 1-5 yıldız, devriye, takip, barikat, polis arabası saf dışı bırakarak yıldız düşürme
-import { Ped } from './ped.js?v=64';
-import { Helicopter } from './aircraft.js?v=58';
-import { Tank } from './military.js?v=58';
-import { axes } from '../physics/collide.js?v=66';
-import { angDiff } from '../world/population.js?v=66';
+import { Ped } from './ped.js?v=73';
+import { Helicopter } from './aircraft.js?v=73';
+import { Tank } from './military.js?v=73';
+import { axes } from '../physics/collide.js?v=73';
+import { angDiff } from '../world/population.js?v=73';
 
+// GTA tarzı aranma: her suç ISI (heat) puanı ekler; yıldız ısı eşiğiyle artar, her vuruşta değil.
+// witness: yıldız yokken suçu bir polis ya da sivil tanık görmeli (tanık birkaç saniye sonra polisi arar; susturulursa/kaçırılırsa ihbar yok).
+// cool: aynı suç türü bu süre içinde tekrarlanırsa tek olay sayılır (yumruk serisi = 1 saldırı). min: verilecek en az yıldız.
 const CRIME = {
-  assault: { stars: 1, needCop: true, radius: 35 },
-  carjack: { stars: 1, needCop: true, radius: 40 },
-  shooting: { stars: 1, needCop: true, radius: 70 },
-  runover: { stars: 1, needCop: false },
-  murder: { stars: 2, needCop: false },
-  hitCop: { stars: 1, needCop: false, add: 1 },
-  ramCop: { stars: 1, needCop: false },
-  killCop: { stars: 3, needCop: false, add: 1 },
+  assault:  { heat: 10, witness: true,  radius: 35, cool: 2.5, min: 1 },
+  carjack:  { heat: 15, witness: true,  radius: 40, cool: 2,   min: 1 },
+  shooting: { heat: 20, witness: true,  radius: 70, cool: 3,   min: 1 },
+  runover:  { heat: 25, witness: true,  radius: 45, cool: 1.5, min: 1 },
+  murder:   { heat: 40, witness: true,  radius: 50, cool: 0.5, min: 1, scripted: 2 }, // görev senaryosu (opts'suz) eskisi gibi 2★
+  hitCop:   { heat: 15, witness: false, cool: 2.5, min: 1 },
+  ramCop:   { heat: 15, witness: false, cool: 2,   min: 1 },
+  killCop:  { heat: 70, witness: false, cool: 0.5, min: 2 },
 };
+export const HEAT_STARS = [0, 10, 60, 140, 260, 420]; // 1★ … 5★ eşikleri
+export const starsForHeat = (h) => { let s = 0; for (let i = 1; i < HEAT_STARS.length; i++) if (h >= HEAT_STARS[i]) s = i; return s; };
 
 export class Police {
   constructor(game) { this.game = game; this.stars = 0; this.heat = 0; this.units = []; this.foot = []; this.lostT = 0; this.takedowns = 0; this.barricadeT = 0; this.flash = 0; this.spawnT = 0; this.enabled = true; this.bustT = 0; }
+  // Görüş hattı: aradaki bina/duvar (statik engel) görüşü keser
+  los(ax, az, bx, bz) {
+    const dx = bx - ax, dz = bz - az, d = Math.hypot(dx, dz); if (d < 1.5) return true;
+    const st = this.game.world?.statics; if (!st?.raycast) return true;
+    return st.raycast(ax, az, dx / d, dz / d, d) >= d - 1.2;
+  }
+  copSees(x, z, r) {
+    for (const p of this.game.peds) if (p.role === 'police' && !p.dead && !p.down && Math.hypot(p.x - x, p.z - z) < r && this.los(p.x, p.z, x, z)) return true;
+    for (const v of this.game.vehicles) if (v.isPolice && v.driver && !v.broken && Math.hypot(v.x - x, v.z - z) < r && this.los(v.x, v.z, x, z)) return true;
+    return false;
+  }
+  findWitness(x, z, r, victim) {
+    let best = null, bd = r;
+    for (const p of this.game.peds) {
+      if (p.dead || p.down || p.vehicle || !(p.role === 'civ' || p === victim)) continue;
+      const d = Math.hypot(p.x - x, p.z - z); if (d < bd && this.los(p.x, p.z, x, z)) { best = p; bd = d; }
+    }
+    return best;
+  }
   copNear(x, z, r) {
     for (const p of this.game.peds) if (p.role === 'police' && !p.dead && Math.hypot(p.x - x, p.z - z) < r) return true;
     for (const v of this.game.vehicles) if (v.isPolice && v.driver && !v.broken && Math.hypot(v.x - x, v.z - z) < r) return true;
     return false;
   }
-  crime(type, x, z) {
+  // opts verilirse (oyun içi suçlar) tanık/tekrar kuralları uygulanır; opts'suz çağrı (görev senaryosu) eskisi gibi doğrudan işler.
+  crime(type, x, z, opts = null) {
     if (!this.enabled) return; const c = CRIME[type]; if (!c) return;
-    if (c.needCop && !this.copNear(x, z, c.radius) && this.stars === 0) return;
-    const prev = this.stars;
-    let ns = Math.max(this.stars, c.stars); if (c.add && this.stars > 0) ns = this.stars + c.add;
-    if (type === 'murder' && this.stars >= 2) { this.heat += 1; if (this.heat >= 3) { ns = this.stars + 1; this.heat = 0; } }
-    this.stars = Math.min(5, ns); this.lostT = 0; this.search = null; this.lastSeen = { x, z };
+    if (opts) {
+      this._last ||= {}; const t = this.clock || 0;
+      if (this._last[type] !== undefined && t - this._last[type] < c.cool) return; this._last[type] = t;
+      if (this.stars === 0 && c.witness && !this.copSees(x, z, c.radius)) {
+        const w = this.findWitness(x, z, 28, opts.victim);
+        if (!w) return; // kimse görmedi → yıldız yok
+        if ((this.pending ||= []).some(r => r.w === w)) { const r = this.pending.find(r => r.w === w); r.heat += c.heat; return; }
+        this.pending.push({ w, type, x, z, heat: c.heat, t: 4 + Math.random() * 3 });
+        w.say?.(['Polis! Polis!', 'Hemen polisi arıyorum!', 'Alo, 911?'][(Math.random() * 3) | 0], 2.5);
+        this.game.ui.toast('📱 Bir tanık polisi arıyor — onu durdur ya da uzaklaş!', 'warn'); return;
+      }
+    }
+    this.report(type, x, z, 0, opts ? 0 : (c.scripted || 0));
+  }
+  report(type, x, z, extraHeat = 0, minStars = 0) {
+    const c = CRIME[type]; const prev = this.stars;
+    this.heat += c.heat + extraHeat;
+    this.stars = Math.min(5, Math.max(this.stars, c.min || 1, minStars, starsForHeat(this.heat))); this.heat = Math.max(this.heat, HEAT_STARS[this.stars]);
+    this.lostT = 0; this.search = null; this.lastSeen = { x, z };
     if (this.stars > prev) { this.flash = 2; this.game.ui.toast(this.stars === 1 ? '★ Polis seni arıyor!' : `★ Aranma seviyesi: ${this.stars}`, 'warn'); this.takedowns = 0; }
   }
-  clear(msg) { this.heliLeave = true; this.search = null; this.lastSeen = null; this.stars = 0; this.heat = 0; this.takedowns = 0; if (msg) this.game.ui.toast(msg, 'good'); for (const u of this.units) if (u.ai) u.ai.mode = 'leave'; for (const f of this.foot) { f.state = 'leave'; } }
+  clear(msg) { this.pending = []; this.heliLeave = true; this.search = null; this.lastSeen = null; this.stars = 0; this.heat = 0; this.takedowns = 0; if (msg) this.game.ui.toast(msg, 'good'); for (const u of this.units) if (u.ai) u.ai.mode = 'leave'; for (const f of this.foot) { f.state = 'leave'; } }
   get need() { return this.stars <= 2 ? 1 : 2; }
   takedown(car) {
     if (car._takenDown) return; car._takenDown = true; if (this.stars <= 0) return;
     this.takedowns++;
     if (this.takedowns >= this.need) {
-      this.takedowns = 0; this.stars--; this.flash = 1.5; this.game.ui.banner('TAKEDOWN!', '#4a7aff', this.stars ? 'Aranma bir yıldız düştü' : 'Aranma bitti'); this.game.fx?.sparks?.(car.x, 1, car.z, 25); this.game.story && (this.game.story.takedowns = (this.game.story.takedowns || 0) + 1);
+      this.takedowns = 0; this.stars--; this.heat = HEAT_STARS[this.stars]; this.flash = 1.5; this.game.ui.banner('TAKEDOWN!', '#4a7aff', this.stars ? 'Aranma bir yıldız düştü' : 'Aranma bitti'); this.game.fx?.sparks?.(car.x, 1, car.z, 25); this.game.story && (this.game.story.takedowns = (this.game.story.takedowns || 0) + 1);
       this.game.ui.toast(this.stars > 0 ? 'Polis saf dışı! Aranma azaldı ★' + '★'.repeat(this.stars - 1) : 'Polis saf dışı! Aranma bitti', 'good');
       if (this.stars === 0) this.clear();
     } else this.game.ui.toast(`Polis saf dışı! (${this.takedowns}/${this.need})`, 'good');
@@ -142,7 +181,18 @@ export class Police {
   // teslim ol: yaya ve 1-3 yıldızda — kısa tutuklama (cezalı ama kayıpsız)
   surrender() { if (this.stars > 0 && !this.game.playerCar && this.stars <= 3) { this.game.ui.toast('🙌 Teslim oldun.', ''); this.game.busted(); return true; } return false; }
   update(dt) {
-    const g = this.game; this.flash = Math.max(0, this.flash - dt);
+    const g = this.game; this.flash = Math.max(0, this.flash - dt); this.clock = (this.clock || 0) + dt;
+    if (this.pending?.length) {
+      const pl = g.playerPos(), aiming = g.player.aiming && !g.playerCar;
+      this.pending = this.pending.filter(r => {
+        const w = r.w;
+        if (w.dead || w.down || !g.peds.includes(w)) { g.ui.toast('🤐 Tanık polisi arayamadı.', ''); return false; }
+        if (aiming && Math.hypot(w.x - pl.x, w.z - pl.z) < 9) { w.say?.('Tamam tamam! Aramıyorum!', 2); w.state = 'flee'; g.ui.toast('😨 Tanık korkup kaçtı — ihbar yok.', 'good'); return false; }
+        r.t -= dt; if (r.t > 0) return true;
+        if (this.enabled) { this.report(r.type, r.x, r.z, r.heat - CRIME[r.type].heat); g.ui.toast('📞 Tanık polisi aradı!', 'warn'); }
+        return false;
+      });
+    }
     this.units = this.units.filter(u => g.vehicles.includes(u)); this.foot = this.foot.filter(f => g.peds.includes(f) && !f.dead);
     for (const u of this.units) if (u.ai && (u.ai.type === 'police' || u.ai.type === 'barricade')) this.updateUnit(u, dt);
     for (const f of this.foot) if (f.state === 'chase' || f.state === 'leave' || f.state === 'fight') this.updateFootCop(f, dt);
@@ -157,7 +207,7 @@ export class Police {
       if (this.stars >= 3) { this.barricadeT -= dt; if (this.barricadeT <= 0) { this.barricadeT = this.stars >= 5 ? 16 : 22; this.spawnUnit(true); } }
       // GTA IV tarzı arama: polis seni görüyorsa son görülen yer güncellenir; görmüyorsa haritada ARAMA ALANI çıkar.
       // Alanın dışında kalıp gözden uzak durursan aranma tamamen düşer. Alanın içinde kalırsan polis seni bulur.
-      const seen = this.copNear(pl.x, pl.z, 48 + this.stars * 4) || this.heli?.sees; // helikopter ışığı da görür
+      const seen = this.copSees(pl.x, pl.z, 48 + this.stars * 4) || this.heli?.sees; // binaların arkası görülmez; helikopter ışığı görür
       if (seen) { this.search = null; this.lastSeen = { x: pl.x, z: pl.z }; this.lostT = 0; }
       else {
         if (!this.search) { const ls = this.lastSeen || pl; this.search = { x: ls.x, z: ls.z, r: 45 + this.stars * 18 }; g.ui.toast('👁 Polis seni gözden kaybetti — <b>arama alanının</b> dışına çık!', 'warn'); }
