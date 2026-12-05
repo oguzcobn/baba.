@@ -194,3 +194,45 @@ test('bozuk ana kayıt yedekten kurtarılır, bozuk veri silinmez', async ({ pag
   expect(r.corrupt).toBe('{bozuk');
   expect(r.cont).toBe('block');
 });
+
+// ---------------- Faz 03: render hattı bütçeleri (renderer.info ile ölçülür; GPU'dan bağımsız)
+async function startFreeHigh(page) {
+  await page.click('#btnFree');
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => { game.setQualityPref('high'); game.setTime(15); });
+}
+
+test('araç ekle/sil döngüsü GPU geometrisi sızdırmaz', async ({ page }) => {
+  await open(page); await startFreeHigh(page);
+  const r = await page.evaluate(async () => {
+    const R = game.renderer, frame = () => new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
+    game.pop.trafficTarget = 0; game.pop.pedTarget = 0; await frame();
+    const g0 = R.info.memory.geometries;
+    for (let round = 0; round < 3; round++) {
+      const vs = []; for (let i = 0; i < 20; i++) vs.push(game.addVehicle({ kind: ['sedan', 'van', 'sports', 'bus'][i % 4], x: game.player.x + 6 + (i % 5) * 5, z: game.player.z + 8 + Math.floor(i / 5) * 7, a: 0 }));
+      await frame(); for (const v of vs) game.removeVehicle(v); await frame();
+    }
+    return { g0, g1: R.info.memory.geometries };
+  });
+  console.log('geometri (60 araç ekle/sil):', r);
+  expect(r.g1 - r.g0).toBeLessThanOrEqual(8); // eski kod: ~+110
+});
+
+test('Oakridge yüksek kalitede kare başına çizim çağrısı bütçe içinde', async ({ page }) => {
+  await open(page); await startFreeHigh(page);
+  const r = await page.evaluate(async () => {
+    const R = game.renderer, pts = Object.values(game.world.L).filter(v => v && Number.isFinite(v.x) && Number.isFinite(v.z)).slice(0, 10);
+    let calls = 0, n = 0;
+    for (const q of pts) {
+      game.player.x = q.x; game.player.z = q.z; game.camT.set(q.x, 0, q.z);
+      await new Promise(res => setTimeout(res, 300));
+      R.info.autoReset = false; R.info.reset();
+      await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
+      calls += R.info.render.calls / 2; n++; R.info.autoReset = true;
+    }
+    return { avgCalls: Math.round(calls / n), quality: game.quality };
+  });
+  console.log('Oakridge çizim çağrısı/kare:', r);
+  expect(r.quality).toBe('high');
+  expect(r.avgCalls).toBeLessThan(300); // Faz 03 öncesi ölçüm: ~238 (aynı noktalar), tekerlek birleştirme sonrası daha düşük
+});

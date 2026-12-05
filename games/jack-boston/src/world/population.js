@@ -1,5 +1,5 @@
 // Trafik ve yaya nüfusu + yapay zeka (şerit takibi, kaldırım yürüyüşü, kaçma, kavga)
-import { Vehicle, CAR_COLORS } from '../entities/vehicle.js?v=66';
+import { Vehicle, CAR_COLORS } from '../entities/vehicle.js?v=68';
 import { Ped } from '../entities/ped.js?v=66';
 import { axes } from '../physics/collide.js?v=66';
 import * as THREE from 'three';

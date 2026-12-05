@@ -20,7 +20,7 @@ import { Phone } from './systems/phone.js?v=66';
 import { Events } from './systems/events.js?v=66';
 import { Trade } from './systems/trade.js?v=66';
 import { Progress } from './systems/progress.js?v=66';
-import { KINDS } from './entities/vehicle.js?v=66';
+import { KINDS } from './entities/vehicle.js?v=68';
 import { SAVE_VER, AGE, validSave, migrate, checkSave, freshStory } from './systems/savefmt.js?v=66';
 const CHAPTERS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4, 5: chapter5, 6: chapter6, 7: chapter7, 8: chapter8, 9: chapter9, 10: chapter10 };
 
