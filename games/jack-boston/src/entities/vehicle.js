@@ -61,6 +61,24 @@ function liveryFor(kind, S) {
     return [1, 1, 1];
   };
 }
+// Tekerlek kaynakları tüm araçlarca paylaşılır. Silindirin iki kapak grubu tek gruba indirilir:
+// tekerlek başına 3 yerine 2 çizim çağrısı.
+const _wheelGeos = new Map(); let _wheelMats = null;
+export function wheelGeometry(r, w) {
+  const k = r.toFixed(3) + ':' + w.toFixed(3);
+  let g = _wheelGeos.get(k);
+  if (!g) {
+    g = new THREE.CylinderGeometry(r, r, w, 14); g.rotateZ(Math.PI / 2);
+    const [side, top, bottom] = g.groups;
+    if (top && bottom && top.start + top.count === bottom.start) { g.clearGroups(); g.addGroup(side.start, side.count, 0); g.addGroup(top.start, top.count + bottom.count, 1); }
+    _wheelGeos.set(k, g);
+  }
+  return g;
+}
+export function wheelMaterials() {
+  return _wheelMats || (_wheelMats = [new THREE.MeshStandardMaterial({ map: T.tireTex(), roughness: 0.9 }), new THREE.MeshLambertMaterial({ map: T.rimTex() })]);
+}
+
 export class Vehicle {
   constructor(game, o) {
     this.game = game; this.kind = o.kind || 'sedan'; const K = KINDS[this.kind]; this.K = K;
@@ -160,10 +178,10 @@ export class Vehicle {
     }
     // tekerlekler
     this.wheels = [];
-    const wg = new THREE.CylinderGeometry(WR, WR, this.kind === 'bus' ? 0.34 : K.bike ? 0.13 : 0.26, 14); wg.rotateZ(Math.PI / 2);
-    const tm = [new THREE.MeshStandardMaterial({ map: T.tireTex(), roughness: 0.9 }), new THREE.MeshLambertMaterial({ map: T.rimTex() }), new THREE.MeshLambertMaterial({ map: T.rimTex() })];
+    // Paylaşılan tekerlek geometrisi/malzemesi: her araç için yenisi üretilmez (eski hâli araç başına 1 geometri + 3 malzeme sızdırıyordu)
+    const wg = wheelGeometry(WR, this.kind === 'bus' ? 0.34 : K.bike ? 0.13 : 0.26), tm = wheelMaterials();
     for (const [sx, sz] of (K.bike ? [[0, 1], [0, -1]] : [[1, 1], [-1, 1], [1, -1], [-1, -1]])) {
-      const piv = new THREE.Group(); piv.position.set(sx * (W / 2 - 0.08), WR, sz * (L / 2 - (this.kind === 'bus' ? 2.0 : K.bike ? WR + 0.02 : 0.85))); const wm = new THREE.Mesh(wg, tm); wm.castShadow = true; piv.add(wm); (K.bike ? this.body : g).add(piv);
+      const piv = new THREE.Group(); piv.position.set(sx * (W / 2 - 0.08), WR, sz * (L / 2 - (this.kind === 'bus' ? 2.0 : K.bike ? WR + 0.02 : 0.85))); const wm = new THREE.Mesh(wg, tm); wm.castShadow = false; /* yukarıdan kamerada tekerlek gölgesi gövde gölgesinin içinde kalır */ piv.add(wm); (K.bike ? this.body : g).add(piv);
       this.wheels.push({ piv, wm, front: sz > 0, sx, sz });
     }
     // polis tepe lambası
@@ -345,6 +363,7 @@ export class Vehicle {
   setLod(far) {
     if (this._lod === far) return; this._lod = far; const keep = new Set([this.bodyMesh, this.cabMesh]);
     this.body.traverse(o => { if ((o.isMesh || o.isSprite) && !keep.has(o) && o !== this.body) { if (far) { o.userData._v = o.visible; o.visible = false; } else if (o.userData._v !== undefined) { o.visible = o.userData._v; delete o.userData._v; } } });
+    if (!this.K?.bike) for (const w of this.wheels || []) w.wm.visible = !far; // uzak araçta tekerlek görünmez (yukarıdan kamera)
   }
   restoreDamage(rec) {
     if (!rec?.dents || !this.bodyGeo) return; for (const [lx, lz, sev] of rec.dents) { this.dent(this.bodyGeo, this.bodyOrig, lx, 0, lz, sev, 1.1, this.bodyMesh.position.y); if (this.cabGeo) this.dent(this.cabGeo, this.cabOrig, lx, 0, lz - this.cabMesh.position.z, sev * 0.6, 0.9, this.cabMesh.position.y); }
@@ -413,5 +432,11 @@ export class Vehicle {
     if (!color) return; const mat = xrayMat(color); this._xray = [];
     for (const o of [this.bodyMesh, this.cabMesh]) { if (!o) continue; const x = new THREE.Mesh(o.geometry, mat); x.userData.xray = true; x.renderOrder = 50; o.add(x); this._xray.push(x); }
   }
-  dispose() { this.game.scene.remove(this.mesh); this.bodyGeo.dispose(); this.cabGeo.dispose(); }
+  dispose() {
+    this.game.scene.remove(this.mesh);
+    // Araca özel tüm geometriler GPU'dan bırakılır (eskiden yalnız gövde/kabin bırakılıyordu → trafik araçları her silinişte ~2 geometri sızdırıyordu)
+    const shared = new Set(_wheelGeos.values());
+    this.mesh.traverse(o => { if (o.geometry && !shared.has(o.geometry)) o.geometry.dispose(); });
+    this.bodyGeo?.dispose(); this.cabGeo?.dispose();
+  }
 }

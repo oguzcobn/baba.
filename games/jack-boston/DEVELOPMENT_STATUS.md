@@ -38,5 +38,27 @@
 - Bölüm akışları uçtan uca otomatik oynatılmadı (yalnız Bölüm 1 başlangıcı ve görev askıya alma test edildi).
 - Mobil cihazda gerçek FPS ölçümü yapılmadı.
 
+## Faz 03 — Render hattı (1. tur) ✅ (2026-12-05)
+
+**Ölçüm yöntemi:** Headless Chromium + SwiftShader, `renderer.info` (çizim çağrısı, üçgen, GPU geometri/doku sayısı) ve `step()` JS süresi. SwiftShader kare süresi gerçek GPU'yu yansıtmadığı için FPS iddiası yok.
+
+| Yüksek kalite, gece, serbest mod | Önce | Sonra |
+|---|---|---|
+| Oakridge çizim çağrısı/kare | 408 | 318 (−%22) |
+| Boston | 180 | 167 |
+| Trabzon | 141 | 136 |
+| 60 araç ekle/sil sonrası GPU geometrisi | +110 (sızıntı) | +1…+5 |
+| `step()` oyun mantığı | ~2,8 ms | ~2,8 ms (darboğaz değil) |
+
+**Yapılanlar**
+- Araç başına ~40 çizim çağrısının 24'ü tekerleklerdendi. Tekerlek geometri/malzemeleri paylaşılıyor, kapak grupları birleşik (3→2), tekerlek gölgesi kapalı, uzak araçta (LOD) tekerlek gizli.
+- `Vehicle.dispose()` araca özel tüm geometrileri bırakıyor (eskiden trafik yenilendikçe GPU belleği büyüyordu).
+- Denenip geri alınan: dünya parça boyutu 200→100/140 m (fark %3–8, trafik gürültüsü içinde).
+- Yaya dokuları paletten önbelleğe alınıyor — sınırlı, sızıntı değil.
+
+**Testler:** core 12/12, tarayıcı 13/13 (yeni: araç geometri sızıntısı, Oakridge çizim çağrısı bütçesi < 300).
+
+**Açık konular:** Oakridge'de 879 farklı malzeme (malzeme/doku atlasıyla azaltılabilir, büyük iş); yayalarda gerçek + leke gölgesi birlikte; gerçek cihazda FPS ölçümü yok.
+
 ## Devam noktası
-Faz 03 — Three.js render hattı optimizasyonu: önce masaüstü/mobil FPS ölçüm aracı (game.fps kaydı + test), sonra çizim çağrısı/doku belleği profili. Açık PR'lar: #117 (Aşama 7 ışık rötuşları), #115 (tabelalar, #116 ile büyük ölçüde mükerrer) — Faz 03'te değerlendirilecek.
+Faz 04 — PBR malzemeler ve doku kalitesi. Önce açık PR #117 (Aşama 7 ışık/yağmur rötuşları) ve #115 (tabelalar; #116 ile mükerrer) değerlendirilecek.
