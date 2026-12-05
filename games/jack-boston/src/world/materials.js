@@ -19,9 +19,24 @@ function maskFrom(dayTex, nightTex) {
   return T.toTex(c);
 }
 
+// PBR anahtarı: yüksek/ultra kalitede (ve masaüstünde) dünya yüzeyleri MeshStandardMaterial (pürüzlülük/metallik,
+// ortam yansıması) olur; zayıf cihazlarda eski Lambert korunur. Dünya kurulmadan önce Game.constructor ayarlar.
+let PBR = true;
+export function setPbr(v) { PBR = !!v; }
+export function pbrEnabled() { return PBR; }
+// Anahtar adından fiziksel yüzey tahmini (metal sac, cam/neon, boya) — gerisi mat sıva/taş/ahşap
+const METAL = /^(cont|ctop|bwh|rolldoor|tzcrane|crane|dump|darkMetal|stallroof|tsroof|wh)/, GLOSSY = /^(neon|bsign|sign|ppsign|tzsign|saloonSign)/;
+function surfaceProps(key = '') {
+  if (METAL.test(key)) return { roughness: 0.55, metalness: 0.45 };
+  if (GLOSSY.test(key)) return { roughness: 0.35, metalness: 0 };
+  return { roughness: 0.86, metalness: 0 };
+}
+export function worldMat(opts, key = '') {
+  return PBR ? new THREE.MeshStandardMaterial({ ...surfaceProps(key), ...opts }) : new THREE.MeshLambertMaterial(opts);
+}
 export function lambert(key, tex, opts = {}) {
   if (mcache.has(key)) return mcache.get(key);
-  const m = new THREE.MeshLambertMaterial({ map: tex, ...opts });
+  const m = worldMat({ map: tex, ...opts }, key);
   mcache.set(key, m); return m;
 }
 
@@ -135,7 +150,7 @@ export function litMat(key, dayTex, nightTex, brick = false) {
   if (mcache.has(key)) return mcache.get(key);
   const options = { map: dayTex, emissive: 0xffffff, emissiveMap: maskFrom(dayTex, nightTex), emissiveIntensity: 0, toneMapped: false };
   const m = brick ? new THREE.MeshStandardMaterial({ ...options, roughness: 0.9, normalScale: new THREE.Vector2(0.8, 0.8) })
-    : new THREE.MeshLambertMaterial(options);
+    : worldMat(options, 'facade');
   if (brick) useSurface(m, 'red_brick', 3.2, dayTex);
   nightMats.push(m); mcache.set(key, m); return m;
 }
@@ -176,14 +191,14 @@ export function initMaterials() {
     return m;
   });
   M.windTime = { value: 0 };
-  M.pole = new THREE.MeshLambertMaterial({ color: 0x3b4046 });
-  M.lampHead = new THREE.MeshLambertMaterial({ color: 0x2c2f33, emissive: 0xffd28a, emissiveIntensity: 0, toneMapped: false });
+  M.pole = worldMat({ color: 0x3b4046 }, 'darkMetal');
+  M.lampHead = worldMat({ color: 0x2c2f33, emissive: 0xffd28a, emissiveIntensity: 0, toneMapped: false }, 'darkMetal');
   lampMats.push(M.lampHead);
-  M.wood = new THREE.MeshLambertMaterial({ color: 0x7a5a3e });
-  M.red = new THREE.MeshLambertMaterial({ color: 0xb8312f });
-  M.darkMetal = new THREE.MeshLambertMaterial({ color: 0x3a3f44 });
-  M.white = new THREE.MeshLambertMaterial({ color: 0xf0ede6 });
-  M.fence = new THREE.MeshLambertMaterial({ color: 0xe9e4d8 });
+  M.wood = worldMat({ color: 0x7a5a3e }, 'wood');
+  M.red = worldMat({ color: 0xb8312f }, 'red');
+  M.darkMetal = worldMat({ color: 0x3a3f44 }, 'darkMetal');
+  M.white = worldMat({ color: 0xf0ede6 }, 'white');
+  M.fence = worldMat({ color: 0xe9e4d8 }, 'fence');
   M.rock = surface('concrete_wall', T.concreteTex(), 5.7);
   M.rock.color = new THREE.Color(0x8d8576);
   M.hedge = lambert('hedge', T.foliageTex('#3d6a32'));

@@ -11,7 +11,7 @@ import { buildOakridge, VX, HZ } from './world/oakridge.js?v=69';
 import { buildBoston } from './world/boston.js?v=69';
 import { buildAway, buildCamp } from './world/special.js?v=69';
 import { buildTrabzon, buildYayla } from './world/trabzon.js?v=69';
-import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment, setDetailedWeather } from './world/materials.js?v=69';
+import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment, setDetailedWeather, setPbr } from './world/materials.js?v=69';
 import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=69';
 import { Vehicle } from './entities/vehicle.js?v=69';
 import { Ped } from './entities/ped.js?v=69';
@@ -52,6 +52,8 @@ export class Game {
     const R = this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
     this.mobile = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
     setAssetTextureSize(1024, this.mobile);
+    // PBR malzemeler: masaüstünde her zaman; telefonda yalnız kullanıcı Yüksek/Ultra seçtiyse (dünya kurulmadan önce karar verilir)
+    { let pref = 'auto'; try { pref = localStorage.getItem('jack_quality') || 'auto'; } catch { } this.pbr = !this.mobile || pref === 'high' || pref === 'ultra'; setPbr(this.pbr); }
     R.domElement.addEventListener('webglcontextrestored', reloadAssetTextures);
     R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.outputColorSpace = THREE.SRGBColorSpace;
     R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
@@ -443,7 +445,11 @@ export class Game {
     this._fps = { t: 0, n: 0, sinceChange: 0, stableSamples: 0 };
     if (!silent) this.ui.toast(`🖥 Grafik: <b>${Q.label}</b>`);
   }
-  setQualityPref(pref) { this.qualityPref = pref; try { localStorage.setItem('jack_quality', pref); } catch (e) { } this.applyQuality(pref === 'auto' ? this.quality : pref); }
+  setQualityPref(pref) {
+    this.qualityPref = pref; try { localStorage.setItem('jack_quality', pref); } catch (e) { } this.applyQuality(pref === 'auto' ? this.quality : pref);
+    const wantPbr = !this.mobile || pref === 'high' || pref === 'ultra';
+    if (wantPbr !== this.pbr) this.ui?.toast(`🎨 Malzeme kalitesi (${wantPbr ? 'gerçekçi PBR' : 'hafif'}) oyunu yeniden açınca uygulanır.`);
+  }
   setVisualEffects(effects) {
     Object.assign(this.effects, effects);
     this.post?.setEffects(this.effects);

@@ -236,3 +236,23 @@ test('Oakridge yüksek kalitede kare başına çizim çağrısı bütçe içinde
   expect(r.quality).toBe('high');
   expect(r.avgCalls).toBeLessThan(300); // Faz 03 öncesi ölçüm: ~238 (aynı noktalar), tekerlek birleştirme sonrası daha düşük
 });
+
+// ---------------- Faz 04: PBR malzemeler
+test('masaüstünde dünya yüzeyleri PBR (Lambert kalmadı)', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(() => { const t = {}; game.world.group.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) t[m.type] = (t[m.type] || 0) + 1; }); return { pbr: game.pbr, t }; });
+  console.log('malzeme türleri:', r);
+  expect(r.pbr).toBe(true);
+  expect(r.t.MeshLambertMaterial || 0).toBeLessThanOrEqual(5); // birkaç özel nesne (fener, saha) bilinçli olarak kalabilir
+});
+
+test('telefonda Orta kalite seçiliyse hafif (Lambert) malzeme korunur', async ({ browser }) => {
+  const ctx = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => localStorage.setItem('jack_quality', 'medium'));
+  await page.goto(BASE + '?dev'); await expect(page.locator('#menu')).toBeVisible({ timeout: 60_000 });
+  const r = await page.evaluate(() => { let lam = 0, std = 0; game.world.group.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) { if (m.type === 'MeshLambertMaterial') lam++; if (m.type === 'MeshStandardMaterial') std++; } }); return { pbr: game.pbr, lam, std }; });
+  expect(r.pbr).toBe(false);
+  expect(r.lam).toBeGreaterThan(r.std);
+  await ctx.close();
+});
