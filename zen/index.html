@@ -212,7 +212,7 @@ const ZEN = [
   { title: 'Ecosystem', sub: '3D · Yaşayan Dünya', url: '../games/ecosystem/index.html', draw: Scenes.town },
   { title: 'Karesansui', sub: '3D · Zen Bahçesi', url: '../games/karesansui/index.html', draw: Scenes.sand, closeBottom: 150 },
   { title: 'After Hours', sub: '2.5D · Web', url: 'https://afterhours25d.ai.studio', ext: true, draw: Scenes.night },
-  { title: 'Pixel Haven', sub: 'Piksel · Web', url: 'https://pixelhaven1.ai.studio', ext: true, draw: Scenes.pixel },
+  { title: 'Pixel Haven', sub: 'Piksel · Web ↗', url: 'https://pixelhaven1.ai.studio', ext: true, direct: true, draw: Scenes.pixel },
 ];
 
 /* ---------- çizim motoru ---------- */
@@ -250,7 +250,15 @@ items.forEach((z, i) => {
     : `<div class="frame"><canvas></canvas><span class="idx mono">${String(i + 1).padStart(2, '0')}</span><span class="go">→</span></div><div class="meta"><h3>${z.title}</h3><span class="mono">${z.sub}</span></div>`;
   a.style.transitionDelay = (i % 3) * .12 + 's';
   grid.appendChild(a);
-  if (!z.soon) { a._loop = mount(a.querySelector('canvas'), z.draw, .5); a._loop.card = true; a.onclick = () => openStage(z); }
+  if (!z.soon) {
+    a._loop = mount(a.querySelector('canvas'), z.draw, .5); a._loop.card = true;
+    if (z.direct) {
+      // AI Studio may prohibit embedding or require top-level authentication.
+      // Use a native link instead of an iframe or script-opened popup.
+      a.href = z.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.setAttribute('aria-label', z.title + ' — yeni sekmede aç');
+    } else { a.onclick = () => openStage(z); }
+  }
   io.observe(a);
 });
 
