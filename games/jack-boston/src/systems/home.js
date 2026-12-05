@@ -160,18 +160,43 @@ export class HomeSystem {
     g.interiorMode = this; g.cutscene = false; g.audio.style = PROPS[id].track; g.audio.setEngine(false, 0, 0); g.audio.setSkid(0);
     this.hud(true); g.ui.toast(`${PROPS[id].name} — <b>B</b> dizayn modu · <b>E</b> etkileşim · kapıdan çık`, '');
   }
-  exit() { const g = this.game; this.design = false; this.dropHeld(); this.active = null; g.interiorMode = null; this.hud(false); g.clock.getDelta(); g.save({}); this.onExit?.(); }
+  atDoor() {
+    const { x, z } = this.jack;
+    return Math.hypot(x - (this.W / 2 - 1), z - (this.D / 2 - 0.3)) < 1;
+  }
+  exit() {
+    if (!this.active) return;
+    const g = this.game;
+    // The same E press must not reach the exterior entrance on the next frame.
+    g.input.pressed.delete('e');
+    g.input.touch.tapped.delete('e');
+    this.design = false;
+    this.dropHeld();
+    this.active = null;
+    g.interiorMode = null;
+    this.hud(false);
+    g.clock.getDelta();
+    g.save({});
+    this.onExit?.();
+  }
   hud(on) {
     let el = document.getElementById('homehud'); if (!el) { el = document.createElement('div'); el.id = 'homehud'; document.getElementById('ui').appendChild(el); }
     el.style.display = on ? 'block' : 'none'; if (!on) return;
     const g = this.game;
-    if (!this.design) { el.innerHTML = `<div class="hh-top">${PROPS[this.active].name} · $${g.money.toLocaleString('tr-TR')}</div><div class="hh-tip">WASD yürü · E etkileşim · B dizayn modu · kapı (yeşil) — çık</div><div class="hh-prompt" id="hhp"></div>`; return; }
+    if (!this.design) {
+      el.innerHTML = `<div class="hh-top">${PROPS[this.active].name} · $${g.money.toLocaleString('tr-TR')}</div><div class="hh-tip">WASD yürü · E etkileşim · B dizayn modu · kapı (yeşil) — çık</div><div class="hh-prompt"><span id="hhp"></span><button id="home-exit" type="button" aria-keyshortcuts="E" hidden>Dışarı çık</button></div>`;
+      const exit = el.querySelector('#home-exit');
+      exit.hidden = !this.atDoor();
+      exit.onclick = () => { if (this.atDoor() && !g.paused && !g.cutscene) this.exit(); };
+      return;
+    }
     el.innerHTML = `<div class="hh-top">DİZAYN MODU · $${g.money.toLocaleString('tr-TR')}</div><div class="hh-cat">${Object.entries(CATALOG).map(([k, c]) => `<button data-k="${k}">${c.n}<small>$${c.p} · ${c.layer === 'wall' ? 'duvar' : c.layer === 'surface' ? 'yüzey' : c.layer === 'rug' ? 'zemin' : 'zemin'}</small></button>`).join('')}</div><div class="hh-tip">Tık: yerleştir/al · R: 90° döndür · X: sat (%50) · B: çık<br>Duvar eşyaları arka/sol duvara, yüzey eşyaları masa üstüne. Kapı önü kapatılamaz.</div>`;
     el.querySelectorAll('.hh-cat button').forEach(b => b.onclick = (e) => { e.stopPropagation(); const k = b.dataset.k; const C = CATALOG[k]; if (g.money < C.p) { g.ui.toast('Yeterli paran yok', 'bad'); return; } this.dropHeld(); this.held = { f: { id: k, gx: 0, gz: 0, rot: 0 }, isNew: true }; this.held.mesh = this.placeMesh(this.held.f); this.scene.add(this.held.mesh); });
   }
   dropHeld() { if (!this.held) return; this.scene.remove(this.held.mesh); if (!this.held.isNew) { (this.furniture[this.active]).push(this.held.f); this.rebuildItems(); } this.held = null; }
   key(e) {
-    if (!this.active) return; const k = e.key.toLowerCase();
+    if (!this.active || e.repeat || this.game.paused || this.game.cutscene) return;
+    const k = e.key.toLowerCase();
     if (k === 'b') { this.design = !this.design; this.grid.visible = this.design; if (!this.design) this.dropHeld(); this.hud(true); }
     if (this.design && k === 'r' && this.held) { this.held.f.rot = (this.held.f.rot + 1) % 4; this.refreshHeld(); }
     if (this.design && k === 'x' && this.held && !this.held.isNew) { this.game.money += Math.round(CATALOG[this.held.f.id].p / 2); this.scene.remove(this.held.mesh); this.held = null; this.hud(true); this.game.audio.pickup(); }
@@ -191,8 +216,8 @@ export class HomeSystem {
   }
   near(act) { const j = this.jack; let best = null, bd = 1.6; for (const f of this.furniture[this.active] || []) { if (CATALOG[f.id].act !== act && act) continue; if (!CATALOG[f.id].act) continue; const { w, d } = this.cellsOf(f); const x = -this.W / 2 + (f.gx + w / 2) * G, z = -this.D / 2 + (f.gz + d / 2) * G; const dd = Math.hypot(x - j.x, z - j.z) - Math.max(w, d) * G / 2; if (dd < bd) { bd = dd; best = f; } } return best; }
   async act() {
-    const g = this.game, j = this.jack;
-    if (Math.hypot(j.x - (this.W / 2 - 1), j.z - (this.D / 2 - 0.3)) < 1) { this.exit(); return; }
+    const g = this.game;
+    if (this.atDoor()) { this.exit(); return; }
     const f = this.near(); if (!f) return; const a = CATALOG[f.id].act;
     if (a === 'music') { const tr = ['sunset_lofi', 'rainy_jazz', 'acoustic_evening']; const i = (tr.indexOf(g.audio.style) + 1) % 3; g.audio.style = tr[i]; g.audio.musicOn = true; g.ui.toast('♪ Pikap: ' + ['Gün Batımı Lo-fi', 'Yağmurlu Caz', 'Akustik Akşam'][i]); }
     if (a === 'bed') { await g.ui.fade(2, 'Uyuyorsun…<br><small>Oyun kaydedildi.</small>'); g.setTime(g.time + 8); g.player.hp = 100; g.save({}); }
@@ -210,8 +235,9 @@ export class HomeSystem {
       const occ = this.occupied('floor'); const inside = Math.abs(nx) < this.W / 2 - 0.25 && Math.abs(nz) < this.D / 2 - 0.2;
       if (inside && !occ.has(gx + ',' + gz)) { j.x = nx; j.z = nz; }
       j.updateAnim(dt); j.sync(); j.speed = Math.hypot(mx, mz) ? 2.4 : 0;
-      const f = this.near(); const atDoor = Math.hypot(j.x - (this.W / 2 - 1), j.z - (this.D / 2 - 0.3)) < 1;
-      const hp = document.getElementById('hhp'); if (hp) hp.textContent = atDoor ? '[E] Dışarı çık' : f ? `[E] ${{ music: 'Pikabı değiştir', bed: 'Uyu (kaydet, saat +8)', wardrobe: 'Kıyafet değiştir', memories: 'Anılara bak' }[CATALOG[f.id].act]}` : '';
+      const f = this.near(); const atDoor = this.atDoor();
+      document.getElementById('home-exit').hidden = !atDoor || g.cutscene;
+      const hp = document.getElementById('hhp'); if (hp) hp.textContent = !atDoor && f ? `[E] ${{ music: 'Pikabı değiştir', bed: 'Uyu (kaydet, saat +8)', wardrobe: 'Kıyafet değiştir', memories: 'Anılara bak' }[CATALOG[f.id].act]}` : '';
       for (const it of this.items.children) if (it.userData.disc) it.userData.disc.rotation.y += dt * 3;
     }
     I.endFrame && 0;

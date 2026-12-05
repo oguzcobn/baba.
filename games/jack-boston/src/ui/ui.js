@@ -3,6 +3,23 @@ import * as THREE from 'three';
 import { t } from '../i18n.js?v=58';
 import { memoryBoxHTML, timelineHTML } from '../systems/memories.js?v=58';
 
+// Mission cancellation also interrupts story dialogue and fades that are waiting on a timer.
+function waitForUI(ms, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) { reject(signal.reason); return; }
+    const cancel = () => { clearTimeout(timer); reject(signal.reason); };
+    const timer = setTimeout(() => { signal?.removeEventListener('abort', cancel); resolve(); }, ms);
+    signal?.addEventListener('abort', cancel, { once: true });
+  });
+}
+
+function allowBackground(task) {
+  // Some lines play alongside gameplay. Awaiting callers still receive cancellation.
+  task.catch(() => {});
+  return task;
+}
+
+
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
 const SPEAKER_COLORS = { Jack: '#8fc3ff', Marcus: '#ffcf7a', Jeanine: '#ff9fb4', Tommy: '#ff7a6a', Sam: '#a8e08a', Simena: '#c9a8ff', Anlatıcı: '#e8e0d0', Telefon: '#d0d0d0' };
@@ -84,6 +101,7 @@ export class UI {
     document.body.style.cursor = aimMode ? 'none' : '';
   }
   setObjective(t) {
+    t ||= this.game?.missionReturnObjective;
     if (t && /^Arabadan in(?!.*\[F\])/.test(t)) t = t.replace(/^Arabadan in/, 'Arabadan in <b>[F]</b>' + (this.touch || matchMedia('(pointer:coarse)').matches ? ' (araç düğmesi)' : ''));
     this.obj.innerHTML = t || ''; this.obj.style.opacity = t ? 1 : 0; this._mi && this.missionInfo(this._mi[0], this._mi[1]);
   }
@@ -97,7 +115,21 @@ export class UI {
   hitMarker() { this.hitT = 0.2; }
   damageFlash() { const d = $('#dmg'); d.style.opacity = 0.55; clearTimeout(this._dt); this._dt = setTimeout(() => d.style.opacity = 0, 120); }
   banner(text, color = '#e2574c', sub = '') { const b = $('#banner'); b.innerHTML = `<div style="color:${color}">${text}</div>${sub ? `<small>${sub}</small>` : ''}`; b.classList.add('show'); clearTimeout(this._bt); this._bt = setTimeout(() => b.classList.remove('show'), 2600); }
-  fade(sec = 0.8, text = '') { return new Promise(res => { const f = $('#fade'); f.innerHTML = text ? `<div>${text}</div>` : ''; f.style.transition = `opacity ${sec / 2}s`; f.style.opacity = 1; setTimeout(() => { res(); setTimeout(() => f.style.opacity = 0, text ? 1400 : 60); }, sec * 500); }); }
+  missionSignal() {
+    const mission = this.game?.mission;
+    return mission?.state === 'running' || mission?.state === 'setup' ? mission.abort.signal : undefined;
+  }
+  fade(sec = 0.8, text = '') {
+    const f = $('#fade');
+    const token = this._fadeToken = {};
+    f.innerHTML = text ? `<div>${text}</div>` : '';
+    f.style.transition = `opacity ${sec / 2}s`;
+    f.style.opacity = 1;
+    const hide = () => { if (this._fadeToken === token) f.style.opacity = 0; };
+    return allowBackground(waitForUI(sec * 500, this.missionSignal()).then(() => {
+      setTimeout(hide, text ? 1400 : 60);
+    }, error => { hide(); throw error; }));
+  }
   // ---------------------------------------------- konuşma balonları
   updateBubbles() {
     const G = this.game, cam = G.camera; const seen = new Set();
@@ -115,12 +147,18 @@ export class UI {
   // ---------------------------------------------- oyun içi altyazı
   subtitle(who, text, dur) {
     dur = this.skipAll ? 0.2 : (dur || Math.max(2.4, text.length * 0.065));
-    return new Promise(res => {
-      this.sub.innerHTML = `<b style="color:${SPEAKER_COLORS[who] || '#ffd36a'}">${who}</b> ${text}`; this.sub.style.opacity = 1;
-      clearTimeout(this._st); this._st = setTimeout(() => { this.sub.style.opacity = 0; res(); }, dur * 1000);
-    });
+    const token = this._subtitleToken = {};
+    this.sub.innerHTML = `<b style="color:${SPEAKER_COLORS[who] || '#ffd36a'}">${who}</b> ${text}`;
+    this.sub.style.opacity = 1;
+    return allowBackground(waitForUI(dur * 1000, this.missionSignal()).finally(() => {
+      if (this._subtitleToken === token) this.sub.style.opacity = 0;
+    }));
   }
-  async lines(arr) { for (const [w, t, d] of arr) await this.subtitle(w, t, d); }
+  lines(arr) {
+    return allowBackground((async () => {
+      for (const [who, text, duration] of arr) await this.subtitle(who, text, duration);
+    })());
+  }
   // ---------------------------------------------- SİNEMATİK (Ken Burns + parçacık)
   cinematic({ image, title, mood = 'sunset_warm', lines = [], choices = null }) {
     return new Promise(async (resolve) => {
@@ -205,7 +243,9 @@ export class UI {
         const [k, n, p] = items[+x.dataset.i]; if (G.money < p) { this.toast('Yeterli paran yok.', 'bad'); return; }
         G.money -= p; G.audio.pickup();
         if (k.startsWith('a:')) { const [, key, q] = k.split(':'); G.ammo[key] = (G.ammo[key] || 0) + +q; } else { G.owned[k] = true; const W = G.WEAPONS[k], ak = W.ammoKey; if (ak) { G.ammo[ak] = (G.ammo[ak] || 0) + W.clip * 2; } G.player.setWeaponMesh(k); }
-        this.toast(n + ' alındı.', 'good'); G.onBuy?.(k); draw();
+        this.toast(n + ' alındı.', 'good'); G.onBuy?.(k);
+        if (G.suspendedMission) G.save({});
+        draw();
       });
     };
     draw(); b.classList.add('show');
@@ -230,8 +270,17 @@ export class UI {
   chapterCard(num, title, sub) {
     return new Promise(res => { const c = $('#card'); c.innerHTML = `<small>BÖLÜM ${num}</small><h1>${title}</h1><p>${sub || ''}</p>`; c.classList.add('show'); setTimeout(() => { c.classList.remove('show'); setTimeout(res, 800); }, this.skipAll ? 300 : 3600); });
   }
-  failScreen(reason) {
-    return new Promise(res => { const f = $('#failbox'); f.innerHTML = `<h2>GÖREV BAŞARISIZ</h2><p>${reason}</p><button id="retry">Tekrar Dene</button>`; f.classList.add('show'); this.game.paused = true; $('#retry').onclick = () => { f.classList.remove('show'); this.game.paused = false; res(); }; });
+  failScreen(reason, runner) {
+    return new Promise(resolve => {
+      const G = this.game, box = $('#failbox');
+      box.innerHTML = `<h2>GÖREV BAŞARISIZ</h2><p>${reason}</p><button id="retry">Tekrar Dene</button>${runner ? '<button id="failLeave">Görevden Çık</button>' : ''}`;
+      box.classList.add('show');
+      G.paused = true;
+      const close = () => { box.classList.remove('show'); G.paused = false; G.clock.getDelta(); resolve(); };
+      $('#retry').onclick = close;
+      const leave = $('#failLeave');
+      if (leave) leave.onclick = () => { if (G.leaveMission(runner)) close(); };
+    });
   }
   visualEffectsHTML() {
     const { outline, grainEnabled, grain } = this.game.effects;
@@ -253,13 +302,15 @@ export class UI {
   pause() {
     const G = this.game; if (this.cineActive) return; G.paused = true; const m = $('#pausebox'); m.classList.add('show');
     const opts = [['auto', t('qAuto')], ['ultra', 'Ultra'], ['high', t('qHigh')], ['medium', t('qMed')], ['low', t('qLow')], ['verylow', t('qVLow')]];
-    m.innerHTML = `<h2>${t('paused')}</h2>${G.progress ? `<div class="qlab" style="text-align:center;color:#ffd36a;font:700 14px Trebuchet MS;letter-spacing:2px;margin-bottom:6px">%${G.progress.percent().toFixed(1).replace('.', ',')} ${t('completed')} · 🏅 ${Object.keys(G.story.ach || {}).length} ${t('achievements')}</div>` : ''}<button id="resume">${t('resume')}</button><button id="mBox">📦 Anı Kutusu</button><button id="mLife">🕰 Hayat Çizgisi</button>${G.mission?.active ? `<button id="mRestart">${t('restartMission')}</button>` : ''}<div class="qrow"><div class="qlab">GRAFİK ${G.qualityPref === 'auto' ? '· şu an: ' + ({ ultra: 'Ultra', high: 'Yüksek', medium: 'Orta', low: 'Düşük', verylow: 'Çok Düşük' })[G.quality] : ''}${G.fps ? ' · ' + Math.round(G.fps) + ' FPS' : ''}</div>${opts.map(([k, n]) => `<button class="q ${G.qualityPref === k ? 'on' : ''}" data-q="${k}">${n}</button>`).join('')}<div class="qgpu">Ekran kartı: ${(G.gpuName || '?').replace(/</g, '')}${G.softGPU ? '<br><b style="color:#ff8a7a">Donanım hızlandırma kapalı — tarayıcı ayarlarından açın</b>' : ''}</div></div>${this.visualEffectsHTML()}<button id="ctrls">Kontroller</button><button id="tomenu">Ana Menü</button>`;
+    m.innerHTML = `<h2>${t('paused')}</h2>${G.progress ? `<div class="qlab" style="text-align:center;color:#ffd36a;font:700 14px Trebuchet MS;letter-spacing:2px;margin-bottom:6px">%${G.progress.percent().toFixed(1).replace('.', ',')} ${t('completed')} · 🏅 ${Object.keys(G.story.ach || {}).length} ${t('achievements')}</div>` : ''}<button id="resume">${t('resume')}</button><button id="mBox">📦 Anı Kutusu</button><button id="mLife">🕰 Hayat Çizgisi</button>${G.mission?.active ? `<button id="mRestart">${t('restartMission')}</button>` : ''}${G.canLeaveMission?.() ? '<button id="mLeave">Görevden Çık</button>' : ''}<div class="qrow"><div class="qlab">GRAFİK ${G.qualityPref === 'auto' ? '· şu an: ' + ({ ultra: 'Ultra', high: 'Yüksek', medium: 'Orta', low: 'Düşük', verylow: 'Çok Düşük' })[G.quality] : ''}${G.fps ? ' · ' + Math.round(G.fps) + ' FPS' : ''}</div>${opts.map(([k, n]) => `<button class="q ${G.qualityPref === k ? 'on' : ''}" data-q="${k}">${n}</button>`).join('')}<div class="qgpu">Ekran kartı: ${(G.gpuName || '?').replace(/</g, '')}${G.softGPU ? '<br><b style="color:#ff8a7a">Donanım hızlandırma kapalı — tarayıcı ayarlarından açın</b>' : ''}</div></div>${this.visualEffectsHTML()}<button id="ctrls">Kontroller</button><button id="tomenu">Ana Menü</button>`;
     m.querySelectorAll('button.q').forEach(b => b.onclick = () => { G.setQualityPref(b.dataset.q); m.querySelectorAll('button.q').forEach(x => x.classList.toggle('on', x === b)); });
     this.bindVisualEffects(m);
     $('#resume').onclick = () => { m.classList.remove('show'); G.paused = false; G.clock.getDelta(); };
     $('#mLife').onclick = () => { m.innerHTML = timelineHTML(G); $('#mbBack').onclick = () => { m.classList.remove('show'); this.pause(); }; };
     $('#mBox').onclick = () => { const back = m.innerHTML; m.innerHTML = memoryBoxHTML(G); $('#mbBack').onclick = () => { m.classList.remove('show'); this.pause(); }; };
     const mr = $('#mRestart'); if (mr) mr.onclick = () => { m.classList.remove('show'); G.paused = false; G.clock.getDelta(); G.mission.restart(); };
+    const leave = $('#mLeave');
+    if (leave) leave.onclick = () => { if (G.leaveMission()) m.classList.remove('show'); };
     $('#ctrls').onclick = () => this.controls(m);
     $('#tomenu').onclick = () => location.reload();
   }

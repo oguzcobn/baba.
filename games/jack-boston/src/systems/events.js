@@ -28,7 +28,7 @@ export class Events {
   start(type) {
     const g = this.g; const s = this.sidewalkSpot(); if (!s) return;
     this.cur = { type, x: s.x, z: s.z, peds: [], cars: [], update: () => { } }; const E = this.cur; E.mk = g.addMarker(s.x, s.z, 0x4a9aff);
-    const reward = (cash, rep, msg) => { const m = Math.round(cash * this.mult()); g.money += m; g.story.peaceRep = (g.story.peaceRep ?? 50) + rep; this.done++; g.story.eventsDone = (g.story.eventsDone || 0) + 1; g.audio.pickup(); g.ui.toast(`${msg} <b style="color:#7bd389">+${g.cur}${m.toLocaleString('tr-TR')}</b>`, 'good'); this.end(); };
+    const reward = (cash, rep, msg) => { const m = Math.round(cash * this.mult()); g.money += m; g.story.peaceRep = (g.story.peaceRep ?? 50) + rep; this.done++; g.story.eventsDone = (g.story.eventsDone || 0) + 1; g.audio.pickup(); g.ui.toast(`${msg} <b style="color:#7bd389">+${g.cur}${m.toLocaleString('tr-TR')}</b>`, 'good'); this.end(); if (g.suspendedMission) g.save({}); };
     if (type === 'snatch') {
       const v = this.spawnPed({ x: s.x, z: s.z, look: CIV(), female: Math.random() < 0.6 }); v.noTalk = true; const th = this.spawnPed({ x: s.x + 1.2, z: s.z + 0.8, look: THIEF() }); th.noTalk = true; th.hp = 35;
       v.ai = (dt) => { v.move(0, 0, 0, dt); v.faceTo(Math.atan2(th.x - v.x, th.z - v.z), dt); }; let ran = false, bag = false;
