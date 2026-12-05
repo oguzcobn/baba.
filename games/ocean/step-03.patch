@@ -1,0 +1,264 @@
+diff --git a/DURUM.md b/DURUM.md
+index e9dc967..98c72d8 100644
+--- a/DURUM.md
++++ b/DURUM.md
+@@ -99,3 +99,6 @@ Adım 2 ikiye bölündü: 2a arazi (bu), 2b marina + deniz feneri + işlevsel ş
+ ## Sıradaki: Adım 3 — Kıyı suyu
+ - Sığ su dalga davranışı, kıyı köpüğü, ıslak kum. `WorldManager.heightAt(x,z)` (batimetri) hazır. FFT shader'ına dokunmadan önce/sonra ekran görüntüleriyle karşılaştırılmalı; shader değişikliği gerekirse önce sorulacak.
+ - Kayıt sistemi tek slot; ana menü "Ayarlar" yalnızca kalite + ses.
++
++## Adım 3 — Kıyı suyu
++ZEN ve Kariyer modlarında kameranın çevresindeki 512 m alan 4 m aralıklı batimetriyle örneklenir. Derinlik, yüzey dalgasının genliğini, tekne su sorgularını, taban kırılmasını ve kıyı köpüğünü etkiler. Islanan sahil koyulaşır ve pürüzlülüğü azalır. FFT spektrum hesaplaması değişmedi. Sıradaki adım 4: çarpışma ve yanaşma.
+diff --git a/src/engine/OceanEngine.ts b/src/engine/OceanEngine.ts
+index eef0309..abc0f15 100644
+--- a/src/engine/OceanEngine.ts
++++ b/src/engine/OceanEngine.ts
+@@ -931,8 +931,30 @@ export class OceanEngine {
+     }
+   };
+ 
++  public setCoast(texture: THREE.Texture | null, origin: THREE.Vector2, span: number) {
++    const u = this.waterMaterial.material.uniforms;
++    u.uCoast.value = texture;
++    u.uCoastSpan.value = texture ? span : 0;
++    if (texture) u.uCoastOrigin.value.copy(origin);
++  }
++
++  private coastalScale(x: number, z: number): number {
++    const u = this.waterMaterial.material.uniforms;
++    const span = u.uCoastSpan.value;
++    if (!span) return 1;
++    const a = (x-u.uCoastOrigin.value.x)/span, b = (z-u.uCoastOrigin.value.y)/span;
++    const edge = Math.min(a,b,1-a,1-b);
++    if (edge <= 0) return 1;
++    const {width:n, data} = u.uCoast.value.image;
++    const fx = a*n-.5, fy = b*n-.5, i = Math.floor(fx), j = Math.floor(fy);
++    const at = (ix:number, iy:number) => data[Math.min(n-1,Math.max(0,iy))*n+Math.min(n-1,Math.max(0,ix))]*32/255;
++    const lerp = THREE.MathUtils.lerp;
++    const d = lerp(lerp(at(i,j),at(i+1,j),fx-i),lerp(at(i,j+1),at(i+1,j+1),fx-i),fy-j);
++    return lerp(.18,1,THREE.MathUtils.smoothstep(lerp(32,d,THREE.MathUtils.smoothstep(edge,0,.12)),0,Math.max(2,3*this.currentSeaState.significantWaveHeight)));
++  }
++
+   public getWaterHeight(x: number, z: number, time = this.simTime): number {
+-    return this.cascades.sampleWaveAt(x, z, time, this.currentSeaState.choppiness, _tempSample).height;
++    return this.cascades.sampleWaveAt(x, z, time, this.currentSeaState.choppiness, _tempSample).height * this.coastalScale(x,z);
+   }
+ 
+   public getWaterNormal(
+@@ -948,6 +970,8 @@ export class OceanEngine {
+       this.currentSeaState.choppiness,
+       _tempSample
+     );
++    const k = this.coastalScale(x,z);
++    sample.normal.set(sample.normal.x*k,sample.normal.y,sample.normal.z*k).normalize();
+     if (out) {
+       return out.copy(sample.normal);
+     }
+@@ -968,13 +992,13 @@ export class OceanEngine {
+       _tempSample
+     );
+     if (out) {
+-      return out.copy(sample.velocity);
++      return out.copy(sample.velocity).multiplyScalar(this.coastalScale(x,z));
+     }
+-    return sample.velocity.clone();
++    return sample.velocity.clone().multiplyScalar(this.coastalScale(x,z));
+   }
+ 
+   public getWaterDisplacement(x: number, z: number, time = this.simTime): THREE.Vector3 {
+-    return this.cascades.sampleWaveAt(x, z, time, this.currentSeaState.choppiness).displacement;
++    return this.cascades.sampleWaveAt(x, z, time, this.currentSeaState.choppiness).displacement.multiplyScalar(this.coastalScale(x,z));
+   }
+ 
+   public sampleWindAt(x: number, y: number, z: number, time = this.simTime): WindSample {
+diff --git a/src/engine/WaterMaterial.ts b/src/engine/WaterMaterial.ts
+index c87620c..a694488 100644
+--- a/src/engine/WaterMaterial.ts
++++ b/src/engine/WaterMaterial.ts
+@@ -205,6 +205,15 @@ const WATER_VERT = /* glsl */ `
+   uniform sampler2D uDisp2;
+   uniform vec3 uPatchScales;
+   uniform float uUseFFT;
++  uniform sampler2D uCoast;
++  uniform float uCoastSpan;
++  uniform vec2 uCoastOrigin;
++  float coastDepth(vec2 pos) {
++    if (uCoastSpan <= 0.0) return 32.0;
++    vec2 uv = (pos - uCoastOrigin) / uCoastSpan;
++    vec2 edge = min(uv, 1.0-uv);
++    return mix(32.0, texture2D(uCoast, uv).r * 32.0, smoothstep(0.0,0.12,min(edge.x,edge.y)));
++  }
+   uniform float uTime;
+   uniform float uChoppiness;
+   uniform float uSignificantWaveHeight;
+@@ -270,6 +279,8 @@ const WATER_VERT = /* glsl */ `
+       disp = evaluateGerstnerFallback(xz) * fade0;
+     }
+ 
++    float bedDepth = coastDepth(xz);
++    disp *= mix(0.18, 1.0, smoothstep(0.0, max(2.0, 3.0*uSignificantWaveHeight), bedDepth));
+     vec2 displacedXZ = vec2(xz.x + disp.x, xz.y + disp.z);
+ 
+     float wakeH = 0.0;
+@@ -321,6 +332,15 @@ const WATER_FRAG = /* glsl */ `
+ 
+   uniform vec3 uPatchScales;
+   uniform float uUseFFT;
++  uniform sampler2D uCoast;
++  uniform float uCoastSpan;
++  uniform vec2 uCoastOrigin;
++  float coastDepth(vec2 pos) {
++    if (uCoastSpan <= 0.0) return 32.0;
++    vec2 uv = (pos - uCoastOrigin) / uCoastSpan;
++    vec2 edge = min(uv, 1.0-uv);
++    return mix(32.0, texture2D(uCoast, uv).r * 32.0, smoothstep(0.0,0.12,min(edge.x,edge.y)));
++  }
+   uniform float uTime;
+   uniform float uChoppiness;
+   uniform vec4 uGerstnerWaves[12];
+@@ -724,10 +744,12 @@ const WATER_FRAG = /* glsl */ `
+ 
+     // Optional shallow sandy seabed visible through refracted Snell ray
+     vec3 refractedCol = deepWaterCol;
+-    if (uSeabedEnabled > 0.5 && uWaterDepth < 32.0) {
++    float shoreDepth = coastDepth(vUndisplacedXZ);
++    float effectiveDepth = min(uWaterDepth, shoreDepth);
++    if ((uSeabedEnabled > 0.5 || shoreDepth < 31.9) && effectiveDepth < 32.0) {
+       vec3 refractedRay = refract(-V, N, 1.0 / uIOR);
+       float rayDown = max(0.12, -refractedRay.y);
+-      float localDepth = max(0.35, uWaterDepth + vWaveHeight);
++      float localDepth = max(0.35, effectiveDepth + vWaveHeight);
+       float pathLen = localDepth / rayDown;
+       vec2 seabedXZ = vWorldPos.xz + refractedRay.xz * (localDepth / rayDown);
+ 
+@@ -822,6 +844,9 @@ const WATER_FRAG = /* glsl */ `
+       oceanCol = mix(oceanCol, foamLit, foamCoverage);
+     }
+ 
++    float swash = 0.5 + 0.5*sin(shoreDepth*2.8 + uTime*1.5 + sin(vWorldPos.x*.16)+cos(vWorldPos.z*.13));
++    float breakers = (1.0-smoothstep(.15,max(1.1,uSignificantWaveHeight*1.8),shoreDepth))*smoothstep(.48,.94,swash);
++    oceanCol = mix(oceanCol, vec3(.82,.90,.89)*ambientIrradiance, breakers*.8);
+     // 7. Atmospheric Aerial Perspective (seamless horizon blend matching Sky Dome)
+     vec3 horizonDir = normalize(vec3(-V.x, 0.012, -V.z));
+     vec3 horizonSky = computeAtmosphereSky(
+@@ -861,6 +886,7 @@ export class WaterMaterial {
+ 
+     this.material = new THREE.ShaderMaterial({
+       uniforms: {
++        uCoast: {value:null}, uCoastSpan: {value:0}, uCoastOrigin: {value:new THREE.Vector2()},
+         uDisp0: { value: null },
+         uDisp1: { value: null },
+         uDisp2: { value: null },
+diff --git a/src/game/world/CoastalDepth.ts b/src/game/world/CoastalDepth.ts
+new file mode 100644
+index 0000000..05ee31f
+--- /dev/null
++++ b/src/game/world/CoastalDepth.ts
+@@ -0,0 +1,25 @@
++import * as THREE from 'three';
++import { TerrainField } from './TerrainField';
++
++// Local bathymetric tile, 4 m spacing. Blend the outer margin back to deep water.
++export class CoastalDepth {
++  readonly size = 128;
++  readonly span = this.size * 4;
++  readonly origin = new THREE.Vector2(Infinity, Infinity);
++  readonly pixels = new Uint8Array(this.size ** 2);
++  readonly texture = new THREE.DataTexture(this.pixels, this.size, this.size, THREE.RedFormat);
++  constructor() {
++    this.texture.minFilter = this.texture.magFilter = THREE.LinearFilter;
++  }
++  update(field: TerrainField, x: number, z: number) {
++    const ox = Math.floor(x / 32) * 32 - this.span / 2;
++    const oz = Math.floor(z / 32) * 32 - this.span / 2;
++    if (ox === this.origin.x && oz === this.origin.y) return;
++    this.origin.set(ox, oz);
++    for (let j = 0; j < this.size; j++) for (let i = 0; i < this.size; i++) {
++      const h = field.height(ox + (i + .5) * 4, oz + (j + .5) * 4);
++      this.pixels[j * this.size + i] = Math.round(255 * THREE.MathUtils.clamp(-h / 32, 0, 1));
++    }
++    this.texture.needsUpdate = true;
++  }
++}
+diff --git a/src/game/world/WorldManager.ts b/src/game/world/WorldManager.ts
+index 906f686..b5fd517 100644
+--- a/src/game/world/WorldManager.ts
++++ b/src/game/world/WorldManager.ts
+@@ -1,3 +1,4 @@
++import { CoastalDepth } from './CoastalDepth';
+ import * as THREE from 'three';
+ import { EngineGameSystem, EngineRenderContext, SeaStateParameters } from '../../engine/types';
+ import { applyHaze, createHazeUniforms } from './hazeMaterial';
+@@ -20,9 +21,11 @@ const HAZE_GAIN = 1.0;
+  * bağlanır; sahneye yalnızca kendi grubunu ekler, okyanus motorunun hiçbir sistemine dokunmaz.
+  */
+ export class WorldManager implements EngineGameSystem {
++  private readonly coast = new CoastalDepth();
+   private readonly root = new THREE.Group();
+   private readonly haze = createHazeUniforms();
+   private readonly terrainMaterial: THREE.MeshStandardMaterial;
++  private readonly swash = { value: 0 };
+   private readonly vegAssets: VegetationAssets;
+ 
+   private seed: number | null = null;
+@@ -36,7 +39,7 @@ export class WorldManager implements EngineGameSystem {
+   constructor(
+     private readonly ctx: EngineRenderContext,
+     private readonly getSeaState: () => SeaStateParameters,
+-    private readonly ocean: OceanQuery
++    private readonly ocean: OceanQuery & { setCoast(texture: THREE.Texture | null, origin: THREE.Vector2, span: number): void }
+   ) {
+     this.root.name = 'ocean-world';
+     ctx.scene.add(this.root);
+@@ -45,6 +48,16 @@ export class WorldManager implements EngineGameSystem {
+       this.haze,
+       'terrain'
+     );
++    const applyTerrainHaze = this.terrainMaterial.onBeforeCompile.bind(this.terrainMaterial);
++    this.terrainMaterial.onBeforeCompile = (shader, renderer) => {
++      applyTerrainHaze(shader, renderer);
++      shader.uniforms.uSwashTime = this.swash;
++      shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uSwashTime;')
++        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
++          float wet = (1.0-smoothstep(-.15,.95+.28*sin(uSwashTime*1.5+sin(vHazeWorldPos.x*.16)+cos(vHazeWorldPos.z*.13)),vHazeWorldPos.y));
++          diffuseColor.rgb *= 1.0-.22*wet;
++          roughnessFactor = mix(roughnessFactor,.36,wet);`);
++    };
+     this.vegAssets = new VegetationAssets(this.haze);
+   }
+ 
+@@ -61,6 +74,8 @@ export class WorldManager implements EngineGameSystem {
+     this.plan = null;
+     this.layout = null;
+     this.field = null;
++    this.ocean.setCoast(null, this.coast.origin, this.coast.span);
++    this.coast.origin.set(Infinity, Infinity);
+     this.seed = seed;
+     if (seed === null) return;
+ 
+@@ -114,6 +129,7 @@ export class WorldManager implements EngineGameSystem {
+ 
+   update(realDt: number): void {
+     if (!this.streamer) return;
++    this.swash.value += realDt;
+ 
+     this.haze.uHazeColor.value.copy(this.ctx.horizonColor).multiplyScalar(HAZE_GAIN);
+     this.hazeTimer -= realDt;
+@@ -125,6 +141,8 @@ export class WorldManager implements EngineGameSystem {
+     }
+ 
+     const cam = this.ctx.camera.position;
++    this.coast.update(this.field!, cam.x, cam.z);
++    this.ocean.setCoast(this.coast.texture, this.coast.origin, this.coast.span);
+     // İlk yüklemede kaba kapsama için daha geniş bütçe, sonra kare başına 3 ms
+     const budget = this.streamer.hasInitialCoverage ? 3 : 12;
+     this.streamer.update(cam.x, cam.z, realDt, budget);
+@@ -132,6 +150,8 @@ export class WorldManager implements EngineGameSystem {
+   }
+ 
+   dispose(): void {
++    this.ocean.setCoast(null, this.coast.origin, this.coast.span);
++    this.coast.texture.dispose();
+     this.streamer?.dispose();
+     this.structures?.dispose();
+     this.ctx.scene.remove(this.root);
