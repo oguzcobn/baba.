@@ -4,7 +4,7 @@
 // + ayrı harita: YAYLA (sisli virajlı yol, köy, göl, serender, köy camisi, düğün alanı).
 import * as THREE from 'three';
 import { Batcher } from '../engine/batch.js?v=58';
-import { StaticGrid } from '../physics/collide.js?v=58';
+import { StaticGrid } from '../physics/collide.js?v=65';
 import * as T from '../engine/textures.js?v=64';
 import { M, initMaterials, litMat, lambert, addFacadeImage } from './materials.js?v=64';
 

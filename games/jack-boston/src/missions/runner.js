@@ -1,6 +1,6 @@
 // Görev yürütücü: async görev adımları, bekleme koşulları, başarısızlık & kontrol noktasından tekrar
 import { Ped } from '../entities/ped.js?v=64';
-import { axes } from '../physics/collide.js?v=58';
+import { axes } from '../physics/collide.js?v=65';
 
 export class Fail extends Error {}
 export class Cancel extends Error {}
@@ -9,7 +9,11 @@ export class MissionRunner {
   constructor(game, chapter) {
     this.game = game; this.chapter = chapter; this.waiters = []; this.failIfs = []; this.spawned = []; this.active = false; this.S = {}; this.idx = 0; this.state = 'idle'; // idle|setup|running|failed|complete|cancelled
   }
-  waitUntil(pred) { return new Promise((res, rej) => this.waiters.push({ pred, res, rej })); }
+  // Bekleme koşulu. opts.timeout (sn) verilirse süre dolunca opts.onTimeout() çağrılır ve bekleme 'timeout' ile çözülür
+  // (görev sonsuza dek takılı kalmaz). Oyuncunun kendi yapacağı adımlar (bir yere git, [E]) için zaman aşımı konmaz.
+  waitUntil(pred, opts = null) {
+    return new Promise((res, rej) => this.waiters.push({ pred, res, rej, t: 0, timeout: opts?.timeout ?? Infinity, onTimeout: opts?.onTimeout }));
+  }
   wait(sec) { let t = 0; return this.waitUntil(() => (t += this.dt || 0) >= sec); }
   failIf(pred, reason) { const f = { pred, reason }; this.failIfs.push(f); return f; }
   update(dt) {
@@ -17,7 +21,13 @@ export class MissionRunner {
     for (const f of this.failIfs) if (f.pred()) { this.fail(f.reason); return; }
     this.companions(dt);
     const ws = this.waiters; this.waiters = [];
-    for (const w of ws) { let ok = false; try { ok = w.pred(); } catch (e) { console.error(e); } if (ok) w.res(); else this.waiters.push(w); }
+    for (const w of ws) {
+      let ok = false; try { ok = w.pred(); } catch (e) { console.error(e); }
+      if (ok) { w.res(); continue; }
+      w.t += dt || 0;
+      if (w.t >= w.timeout) { console.warn('görev beklemesi zaman aşımına uğradı', this.missionId); try { w.onTimeout?.(); } catch (e) { console.error(e); } w.res('timeout'); continue; }
+      this.waiters.push(w);
+    }
   }
   fail(reason) {
     if (!this.active || this.failing) return; this.failing = true; this.failReason = reason;
@@ -53,7 +63,12 @@ export class MissionRunner {
     let mk = null; const ot = G.ui.obj.textContent.trim(); if (!ot || (!G.playerCar && /^Arabadan in/.test(ot))) { /* eski 'Arabadan in' yazısı kalmışsa da yenile */ const q = getPos(); mk = this.marker(q.x, q.z); G.ui.setObjective(label.replace(/^\[E\]\s*/, '') + ' — işarete git, <b>[E]</b>'); }
     return this.waitUntil(() => { const q = getPos(); if (!done) G.interact = { x: q.x, z: q.z, r, label, fn: () => { done = true; } }; return done; }).then(v => { if (mk) { G.removeMarker(mk); G.ui.setObjective(''); } return v; });
   }
-  walkTo(p, x, z, speed = 1.6, r = 0.8) { p.ai = (dt) => { const dx = x - p.x, dz = z - p.z; if (Math.hypot(dx, dz) < r) { p.move(0, 0, 0, dt); return; } p.move(dx, dz, speed, dt); }; return this.waitUntil(() => Math.hypot(x - p.x, z - p.z) < r + 0.2); }
+  walkTo(p, x, z, speed = 1.6, r = 0.8) {
+    p.ai = (dt) => { const dx = x - p.x, dz = z - p.z; if (Math.hypot(dx, dz) < r) { p.move(0, 0, 0, dt); return; } p.move(dx, dz, speed, dt); };
+    // NPC bir engelde takılırsa: beklenen yürüme süresinin 3 katı + 8 sn sonra hedefe yerleştir
+    const timeout = Math.hypot(x - p.x, z - p.z) / Math.max(0.5, speed) * 3 + 8;
+    return this.waitUntil(() => p.dead || Math.hypot(x - p.x, z - p.z) < r + 0.2, { timeout, onTimeout: () => { if (!p.dead) { p.x = x; p.z = z; } } });
+  }
   // Yolcu kapısı (sağ taraf, yerel -x)
   doorPos(car, side = -1) { const { rx, rz } = axes(car.a); return { x: car.x + rx * side * (car.hx + 0.85), z: car.z + rz * side * (car.hx + 0.85) }; }
   // Karakter arabanın GERÇEK konumuna yürür; kapıya varınca biner (ışınlanma yok). Araba uzaklaşırsa bekler.
@@ -68,8 +83,9 @@ export class MissionRunner {
     return this.waitUntil(() => {
       const d = this.doorPos(car); const atDoor = Math.hypot(d.x - p.x, d.z - p.z) < 1.3;
       const touching = Math.hypot(car.x - p.x, car.z - p.z) < car.hz + 1.2; if (touching) stuck += this.dt || 0;
-      return car.speed < 2.5 && (atDoor || (touching && stuck > 1.6));
-    }).then(() => this.board(p, car));
+      if (car.speed < 2.5 && Math.hypot(car.x - p.x, car.z - p.z) < 14) p._boardWait = (p._boardWait || 0) + (this.dt || 0); // araba bekliyor ama NPC ulaşamıyor
+      return car.speed < 2.5 && (atDoor || (touching && stuck > 1.6) || p._boardWait > 20);
+    }).then(() => { p._boardWait = 0; this.board(p, car); });
   }
   // Yolcu alma: işaret kişinin üstünde; araba kişinin yanına (≈11 m) getirilip durunca kişiler kendileri yürüyüp biner
   async pickUp(car, peds, text, board = true) {

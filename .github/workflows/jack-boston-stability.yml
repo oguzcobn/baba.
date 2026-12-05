@@ -1,0 +1,41 @@
+name: Jack Boston stability tests
+on:
+  pull_request:
+    paths:
+      - 'games/jack-boston/**'
+      - 'tests/jack-boston-*'
+      - '.github/workflows/jack-boston-stability.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'games/jack-boston/**'
+      - 'tests/jack-boston-*'
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: for f in games/jack-boston/src/*.js games/jack-boston/src/*/*.js; do node --check "$f" || exit 1; done
+      - run: node tests/jack-boston-core.cjs
+  browser-smoke:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false @playwright/test@1.58.2
+      - run: python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/jack-http.log 2>&1 &
+      - run: npx playwright test tests/jack-boston-smoke.spec.cjs --reporter=line --workers=1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jack-boston-smoke-results
+          path: test-results/
