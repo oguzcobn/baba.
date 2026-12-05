@@ -180,6 +180,7 @@ const App = (() => {
     { id: 'vadi', name: 'Empires of the Valley', tags: [['Strateji', 'Strategy'], ['Şehir kurma', 'City-building']], best: () => T('3 Bölümlük Sefer', 'Three-Chapter Campaign') },
     { id: 'runaway-cheese', name: ['Peynir Kaçışı 3D', 'Cheese Escape 3D'], tags: [['3D Arcade', '3D Arcade'], ['Fizik', 'Physics'], ['Kovalamaca', 'Chase']], best: () => { try { const v = Number(localStorage.getItem('baba_cheese_best') || 0); return v > 0 ? v + ' m' : T('Yeni', 'New'); } catch (e) { return T('Yeni', 'New'); } } },
     { id: 'sis-hatti', name: ['SİS HATTI. — 02:17', 'FOG LINE. — 02:17'], tags: [['Pixel Art', 'Pixel Art'], ['Hikâye', 'Story'], ['Gizem', 'Mystery']], best: () => { try { const data=JSON.parse(localStorage.getItem('baba_sis_hatti_v1') || '{}'); return data.ending ? T('Hikâye bitti', 'Story completed') : T('4 farklı son', '4 endings'); } catch (_) { return T('4 farklı son', '4 endings'); } } },
+    { id: 'pirate', name: ['PIRATE. — Korsan Deniz Savaşı', 'PIRATE. — Caribbean Naval Battle'], tags: [['Korsan', 'Pirate'], ['Deniz savaşı', 'Naval combat'], ['3D', '3D']], best: () => T('Yeni', 'New') },
     { id: 'jack-boston', name: ['JACK. — Boston\'a Giden Yol', 'JACK. — The Road to Boston'], tags: [['Hikâye', 'Story'], ['Açık dünya', 'Open world'], ['2.5D', '2.5D']], best: () => { try { const d = JSON.parse(localStorage.getItem('jack_boston_save_v1') || 'null'); return d && d.story ? T(`Bölüm ${d.story.act}`, `Chapter ${d.story.act}`) : T('Yeni', 'New'); } catch (_) { return T('Yeni', 'New'); } } },
     { id: 'human', name: ['HUMAN. — Dijital İnsan', 'HUMAN. — Digital Human'], tags: [['3D', '3D'], ['WebGL', 'WebGL'], ['Stüdyo', 'Studio']], best: () => T('Gerçekçi 3D yüz stüdyosu','Photoreal 3D face studio') },
     { id: 'living-island', name: ['ERGÜN’ÜN ÇİFTLİĞİ — Living Island', 'ERGÜN’S FARM — Living Island'], tags: [['2.5D', '2.5D'], ['Çiftlik', 'Farming'], ['Huzur', 'Cozy']], best: () => T('Yaşayan ada','Living island') },
@@ -1122,6 +1123,13 @@ const App = (() => {
     else if (r === 'rota-conference') rotaConference();
     else if (r === 'runaway-cheese') runawayCheese();
     else if (r === 'sis-hatti') sisHatti();
+    else if (r === 'pirate') openEmbeddedGame({
+      title: T('PIRATE. — Korsan Deniz Savaşı', 'PIRATE. — Caribbean Naval Battle'),
+      url: 'games/pirate/index.html',
+      tag: T('Arcade · Deniz savaşı', 'Arcade · Naval combat'),
+      lead: T('Karayip takımadalarında kaleleri fethet ve gemini geliştir.', 'Capture forts across the Caribbean archipelago and upgrade your ship.'),
+      tip: T('Gemiyi yönlendirmek için ekrandaki kontrolleri kullan.', 'Use the on-screen controls to steer your ship.')
+    });
     else if (r === 'jack-boston') jackBoston();
     else if (r === 'human') humanEngine();
     else if (r === 'living-island') livingIsland();

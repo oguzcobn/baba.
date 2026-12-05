@@ -12,6 +12,7 @@ const BABALibrary = (() => {
 
   // Kategori ve kısa tanıtım metinleri (kart, vitrin ve şeritler)
   const META = {
+    pirate: {cat:'arc', accent:'#d4a847', time:['3D deniz savaşı','3D naval combat'], isNew:true, blurb:['Karayip takımadalarında kaleleri fethet, geminin zırhını ve toplarını geliştir.','Capture Caribbean forts and upgrade your ship’s armor and cannons.']},
     'iki-milyarin-golgesi':{cat:'sim',accent:'#e0a96d',time:['24 bölüm','24 chapters'],isNew:true,blurb:['Doğum ve ölüm sayıları neden birbirini tutuyor? Gerçeği ararken kime güveneceğine karar ver.','Why do births and deaths match? Decide whom to trust as you search for the truth.']},
     'sisli-yokus':{cat:'sim',accent:'#e8b365',time:['35 bölüm','35 chapters'],isNew:true,blurb:['Erdoğdu’dan Maçka’ya, Kerem’in 60 yıllık hayatına seçimlerinle yön ver.','Shape sixty years of Kerem’s life, from Erdoğdu to Maçka.']},
     'solstice-swell':{cat:'sim',accent:'#55c8cc',time:['4 kıyı · 3D','4 coasts · 3D'],isNew:true,blurb:['Gün batımında dalgalarla dans et, dört kıyıyı keşfet ve okyanusun ritmini hisset.','Ride sunset waves, explore four coastlines and find the rhythm of the ocean.']},
