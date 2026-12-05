@@ -43,8 +43,6 @@ section.wrap{padding:clamp(80px,14vh,160px) clamp(18px,4vw,48px)}
 .frame .cover-state{position:absolute;left:12px;bottom:12px;max-width:80%;padding:5px 8px;border-radius:3px;background:rgba(5,8,12,.72);color:#e9eef2;font-size:9px;letter-spacing:.06em;z-index:1}
 .frame .idx,.frame .go{z-index:2}
 .card:hover canvas,.card:hover .cover-img{transform:scale(1.04);filter:brightness(1.15)}
-.cover-upload{position:absolute;right:12px;bottom:12px;z-index:3;background:rgba(5,8,12,.78);border:1px solid rgba(255,255,255,.25);border-radius:4px;color:#fff;font:10px var(--mono);padding:8px 10px;cursor:pointer}
-.card:has(.cover-upload) .frame .go{bottom:48px}
 .zen-cover-source{position:fixed;left:0;top:0;width:960px;height:600px;border:0;opacity:0.001;pointer-events:none;z-index:-1}
 .frame .idx{position:absolute;top:14px;left:14px;color:rgba(255,255,255,.7)}
 .frame .go{position:absolute;bottom:14px;right:14px;width:42px;height:42px;border:1px solid rgba(255,255,255,.35);border-radius:50%;display:grid;place-items:center;opacity:0;transform:scale(.8);transition:.5s}
@@ -202,7 +200,7 @@ const ZEN = [
   { cover: 'pixel-landscapes', title: 'Living Pixel Landscapes', sub: 'Piksel · Manzara', url: '../games/pixel-landscapes/index.html', draw: Scenes.town, closeSide: 'right', closeBottom: 76 },
   { cover: 'ecosystem', title: 'Ecosystem', sub: '3D · Yaşayan Dünya', url: '../games/ecosystem/index.html', draw: Scenes.town },
   { cover: 'karesansui', title: 'Karesansui', sub: '3D · Zen Bahçesi', url: '../games/karesansui/index.html', draw: Scenes.sand, closeBottom: 150 },
-  { title: 'After Hours', sub: '2.5D · Web', url: 'https://afterhours25d.ai.studio', ext: true, manualCover: 'after-hours', draw: Scenes.night },
+  { title: 'After Hours', sub: '2.5D · Web', url: 'https://afterhours25d.ai.studio', ext: true, staticCover: '../img/library/after-hours', draw: Scenes.night },
 ];
 
 /* ---------- çizim motoru ---------- */
@@ -237,6 +235,10 @@ function showCover(card, z, data) {
   const image = new Image();
   image.className = 'cover-img'; image.alt = z.title + ' — oyun içi görüntü';
   image.decoding = 'async';
+  if (z.staticCover) {
+    image.sizes = '(max-width: 720px) 95vw, (max-width: 1100px) 48vw, 34vw';
+    image.srcset = z.staticCover + '-640.webp 640w, ' + z.staticCover + '-1280.webp 1280w';
+  }
   image.onload = () => {
     frame.prepend(image);
     const old = frame.querySelector('canvas');
@@ -353,36 +355,6 @@ async function runCoverQueue() {
   }
 }
 
-/* After Hours runs on a different origin; a real user-provided game
-   screenshot can be used without reading or changing the external game. */
-function mountExternalCover(card,z) {
-  const frame=card.querySelector('.frame'), key='zen-external-cover-v1:'+z.manualCover;
-  const input=document.createElement('input'); input.type='file';input.accept='image/*';input.hidden=true;
-  const button=document.createElement('button');button.type='button';button.className='cover-upload';button.textContent='Kapak seç';
-  button.setAttribute('aria-label','After Hours oyun ekran görüntüsü seç');
-  frame.append(button,input);
-  button.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();input.click();});
-  input.addEventListener('click',e=>e.stopPropagation());
-  input.addEventListener('change',async()=>{
-    const file=input.files&&input.files[0];if(!file)return;
-    let url;
-    try{
-      if(file.size>25*1024*1024)throw Error('File too large');
-      url=URL.createObjectURL(file);
-      const img=new Image(); img.src=url;await img.decode();
-      const canvas=document.createElement('canvas');canvas.width=960;canvas.height=600;
-      const ctx=canvas.getContext('2d');const k=Math.max(960/img.naturalWidth,600/img.naturalHeight);
-      const w=img.naturalWidth*k,h=img.naturalHeight*k;
-      ctx.drawImage(img,(960-w)/2,(600-h)/2,w,h);
-      const data=canvas.toDataURL('image/webp',.85);
-      try{localStorage.setItem(key,data);}catch(_){}
-      const old=frame.querySelector('.cover-img');if(old)old.remove();
-      showCover(card,z,data);button.textContent='Kapağı değiştir';
-    }catch(_){frame.querySelector('.cover-state').textContent='GÖRSEL AÇILAMADI';}
-    finally{if(url)URL.revokeObjectURL(url);input.value='';}
-  });
-  try{const saved=localStorage.getItem(key);if(saved){showCover(card,z,saved);button.textContent='Kapağı değiştir';}}catch(_){}
-}
 /* kartlar */
 const grid = document.getElementById('grid');
 const io = new IntersectionObserver(es => es.forEach(e => { e.target.classList.toggle('in', e.isIntersecting || e.target.classList.contains('in')); const L = e.target._loop; if (L) L.visible = e.isIntersecting; if (e.isIntersecting && e.target._game) queueCover(e.target,e.target._game); }), { threshold: .15 });
@@ -400,7 +372,7 @@ items.forEach((z, i) => {
     a._loop = mount(a.querySelector('canvas'), z.draw, .5); a._loop.card = true;
     a.href = z.url || '#';
     a.onclick = e => { e.preventDefault(); openStage(z); };
-    if (z.manualCover) mountExternalCover(a,z);
+    if (z.staticCover) showCover(a, z, z.staticCover + '-640.webp');
   }
   io.observe(a);
 });
