@@ -1,4 +1,5 @@
 # BABA. — Durum
+- 2026-12-04 — Jack Boston: Hikâye görevi duraklatma veya başarısızlık ekranından bırakılabilir. Serbest dolaşım kaydı, kazanılan para ve ekipman korunur. Başlangıç işareti veya telefon görevi yeniden başlatır.
 - 2026-12-02: MODEL. (model-studio) kaldırıldı. Yerine ZEN. (zen/index.html) eklendi: sakin sahneler sayfası, Igloo Inc. (Awwwards SOTY 2024) tarzı koyu/sakin tasarım. 6 kod içi sahne + tam ekran mod + WebAudio ambiyans.
 - Yeni sahne/uygulama eklemek: zen/index.html içindeki `ZEN` dizisine satır ekle (`url` verilirse iframe ile açılır).
 - 2026-12-02: Üst menüde İş → https://oguzcobn.github.io/baba./#is; KÖY. menüden kaldırıldı (oyun Oyunlar'da duruyor).

@@ -2,8 +2,8 @@
 import { Ped } from './ped.js?v=64';
 import { Helicopter } from './aircraft.js?v=58';
 import { Tank } from './military.js?v=58';
-import { axes } from '../physics/collide.js?v=65';
-import { angDiff } from '../world/population.js?v=64';
+import { axes } from '../physics/collide.js?v=66';
+import { angDiff } from '../world/population.js?v=66';
 
 const CRIME = {
   assault: { stars: 1, needCop: true, radius: 35 },
