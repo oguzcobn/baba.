@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#05080c">
+<meta name="theme-color" content="#b6fe00">
 <title>ZEN. · BABA.</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter+Tight:wght@400;700&family=Caveat:wght@600&display=swap">
 <style>
 :root{--bg:#05080c;--ink:#e9eef2;--dim:#7d8a94;--line:rgba(233,238,242,.12);--ice:#b9d6e4;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--sans:"Helvetica Neue",Inter,Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -67,9 +69,62 @@ footer{display:flex;justify-content:space-between;padding:28px clamp(18px,4vw,48
 @media(max-width:720px){.intro{grid-template-columns:1fr}.hero-copy{flex-direction:column;align-items:flex-start}header nav{gap:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.word,.hero-side,.scroll,.card{opacity:1;transform:none}}
 #stage-loader{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#080d13;color:var(--ink);text-align:center;padding:24px}#stage-loader[hidden]{display:none}#stage-loader .spinner{width:32px;height:32px;border:2px solid rgba(255,255,255,.12);border-top-color:var(--ice);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}#stage-loader p{font-size:13px;color:var(--dim);max-width:290px;line-height:1.5}#stage-loader a{border:1px solid var(--line);border-radius:24px;padding:10px 16px;font-size:12px}#stage-loader a:hover{background:rgba(255,255,255,.08)}#stage.app .bar{z-index:3}#stage.app.idle .bar{opacity:.7}.card{opacity:1;transform:none;touch-action:manipulation}.frame canvas,.frame .cover-img{pointer-events:none}.card:active{filter:brightness(.9)}
+/* ===== ZEN: bant & kağıt teması ===== */
+:root{--lime:#b6fe00;--forest:#034102;--deep:#013900;--paper:#fbf6e6;--sun:#ffd23f;--sky:#54ccff;--blue:#2c3fb0;--pink:#ff4f9a;--bg:var(--forest);--ink:var(--paper);--dim:#b9d3a8;--line:rgba(251,246,230,.2);--sans:"Inter Tight",system-ui,sans-serif;--cond:"Barlow Condensed","Arial Narrow",sans-serif;--hand:"Caveat",cursive;--mono:var(--sans)}
+body{background:var(--forest) radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.5px) 0 0/7px 7px}
+.mono{font-weight:700;letter-spacing:.1em}
+header{mix-blend-mode:normal;padding:14px clamp(12px,3vw,32px);pointer-events:none}
+header .brand,header nav{pointer-events:auto;background:var(--paper);color:var(--deep);border-radius:40px;padding:10px 18px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.brand{font-family:var(--cond);font-weight:800;font-size:22px;letter-spacing:0}
+header nav{gap:18px}
+#hero{background:var(--lime);color:var(--deep);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:90px 16px 70px;min-height:620px}
+#heroCanvas{display:none}
+.rings{position:absolute;left:50%;bottom:0;width:0;height:0}
+.rings i{position:absolute;border-radius:50%;transform:translate(-50%,-50%);width:var(--w);height:var(--w);background:var(--c);animation:breath 7s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes breath{50%{transform:translate(-50%,-50%) scale(1.07)}}
+.kicker{position:relative;font:800 clamp(20px,3vw,34px)/1 var(--cond);text-transform:uppercase}
+.word{position:relative;font:800 clamp(150px,40vw,520px)/.82 var(--cond);letter-spacing:-.01em;color:var(--deep);animation:slap .8s cubic-bezier(.2,1.5,.4,1) .9s both;opacity:1;transform:none}
+.word span{color:var(--deep)}
+.hand{position:relative;font:clamp(24px,3.4vw,40px)/1.2 var(--hand);transform:rotate(-3deg);background:var(--paper);padding:10px 26px;margin-top:8px;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.hand::before,.frame::before{content:"";position:absolute;z-index:3;width:90px;height:26px;background:rgba(236,214,160,.88);left:50%;top:-13px;transform:translateX(-50%) rotate(-4deg);clip-path:polygon(0 12%,6% 0,100% 6%,95% 30%,100% 55%,94% 100%,4% 92%,7% 60%)}
+@keyframes slap{from{opacity:0;transform:scale(1.5) rotate(-6deg)}}
+.tape{position:relative;z-index:5;overflow:hidden;white-space:nowrap;background:var(--sun);color:var(--deep);font:800 clamp(24px,3.4vw,40px)/1 var(--cond);text-transform:uppercase;padding:12px 0;margin:-24px -3vw;transform:rotate(-2.2deg);box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.tape.alt{background:var(--pink);color:var(--paper);transform:rotate(2deg);margin-top:0}
+.tape div{display:inline-block;animation:run 24s linear infinite}
+.tape.alt div{animation-direction:reverse}
+#sahneler{margin-top:70px}
+@keyframes run{to{transform:translateX(-50%)}}
+.intro{display:block;border:0;text-align:center;padding:0}
+.intro>span{font:clamp(24px,3vw,34px) var(--hand);letter-spacing:0;text-transform:none;color:var(--lime)!important}
+.intro p{font:800 clamp(46px,8.5vw,128px)/.92 var(--cond);text-transform:uppercase;letter-spacing:0;max-width:14ch;margin:14px auto 0;color:var(--paper)}
+.intro p em{color:var(--lime)}
+.list-head{border:0;color:var(--lime);font:800 clamp(30px,4vw,52px)/1 var(--cond);letter-spacing:0;align-items:flex-end}
+.grid{gap:clamp(30px,4vw,54px) clamp(18px,3vw,40px)}
+.card{--r:-1.8deg;--p:var(--paper);background:var(--p);color:var(--deep);padding:12px 12px 16px;box-shadow:0 14px 30px rgba(0,0,0,.3);transform:translateY(80px) rotate(8deg);transition:opacity .5s,transform .6s cubic-bezier(.2,1.5,.4,1)}
+.card:nth-child(3n+2){--r:1.6deg;--p:var(--sun)}
+.card:nth-child(3n){--r:-.6deg;--p:var(--sky)}
+.card.in{transform:rotate(var(--r))}
+.card.in:hover{transform:rotate(0) translateY(-10px) scale(1.03)}
+.frame{overflow:visible;background:#0a1016}
+.frame canvas,.frame .cover-img{clip-path:inset(0);}
+.card:hover canvas,.card:hover .cover-img{transform:none}
+.frame .idx{font:800 22px var(--cond);background:var(--lime);color:var(--deep);padding:2px 10px;top:10px;left:10px}
+.frame .go{background:var(--lime);color:var(--deep);border:0;width:52px;height:52px;font-size:24px}
+.meta{display:block;padding-top:12px}
+.meta h3{font:800 clamp(30px,3vw,40px)/1 var(--cond);text-transform:uppercase}
+.meta span{font:20px var(--hand);letter-spacing:0;text-transform:none;color:var(--deep)}
+.card.soon{background:transparent}
+footer{display:block;text-align:center;border:0;background:var(--lime);color:var(--deep);padding:60px 18px 40px}
+footer span{display:block;font:800 clamp(90px,22vw,300px)/.85 var(--cond);letter-spacing:0}
+#splash{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:var(--lime);pointer-events:none;animation:peel .55s cubic-bezier(.7,0,.2,1) .8s forwards}
+#splash b{font:800 clamp(60px,12vw,120px)/1 var(--cond);color:var(--paper);background:var(--deep);padding:18px 46px;border-radius:50%;animation:slap .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes peel{to{transform:translateY(-101%);visibility:hidden}}
+@media(max-width:560px){header nav a:first-child{display:none}header nav{gap:12px;padding:10px 14px}}
+@media(prefers-reduced-motion:reduce){#splash{display:none}.card,.card.in{transform:none;opacity:1}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><b>ZEN.</b></div>
 <header>
   <a href="../" class="brand">BABA.</a>
   <nav class="mono"><a href="#sahneler">Uygulamalar</a><a href="#" id="soundBtn">Ses: kapalı</a><a href="../">Geri ↗</a></nav>
@@ -77,25 +132,28 @@ footer{display:flex;justify-content:space-between;padding:28px clamp(18px,4vw,48
 
 <section id="hero">
   <canvas id="heroCanvas"></canvas>
-  <div class="hero-copy">
-    <h1 class="word">ZEN<span>.</span></h1>
-    <p class="hero-side mono"><b>Seçili uygulamalar</b>Bir karta dokun, tam ekran açılsın.</p>
-  </div>
+  <div class="rings" aria-hidden="true"><i style="--w:150vmax;--c:#a4ec00;--d:0s"></i><i style="--w:112vmax;--c:#ffd23f;--d:-1s"></i><i style="--w:86vmax;--c:#54ccff;--d:-2s"></i><i style="--w:62vmax;--c:#2c3fb0;--d:-3s"></i><i style="--w:40vmax;--c:#b6fe00;--d:-4s"></i></div>
+  <p class="kicker">Acele yok, burada kal</p>
+  <h1 class="word">ZEN<span>.</span></h1>
+  <p class="hand">Bir karta dokun, tam ekran açılsın</p>
 </section>
+<div class="tape" aria-hidden="true"><div><span>Nefes al ✦ Yavaşla ✦ Keşfet ✦ Sür ✦ İzle ✦&nbsp;</span><span>Nefes al ✦ Yavaşla ✦ Keşfet ✦ Sür ✦ İzle ✦&nbsp;</span><span>Nefes al ✦ Yavaşla ✦ Keşfet ✦ Sür ✦ İzle ✦&nbsp;</span><span>Nefes al ✦ Yavaşla ✦ Keşfet ✦ Sür ✦ İzle ✦&nbsp;</span><span>Nefes al ✦ Yavaşla ✦ Keşfet ✦ Sür ✦ İzle ✦&nbsp;</span><span>Nefes al ✦ Yavaşla ✦ Keşfet ✦ Sür ✦ İzle ✦&nbsp;</span><span>Nefes al ✦ Yavaşla ✦ Keşfet ✦ Sür ✦ İzle ✦&nbsp;</span><span>Nefes al ✦ Yavaşla ✦ Keşfet ✦ Sür ✦ İzle ✦&nbsp;</span></div></div>
 
 <section class="wrap">
   <div class="intro">
-    <span class="mono" style="color:var(--dim)">( 01 ) — Hakkında</span>
+    <span class="mono" style="color:var(--dim)">küçük bir not</span>
     <p>Benim seçtiğim, <em>göze iyi gelen</em> sahneler ve uygulamalar.</p>
   </div>
 </section>
 
+<div class="tape alt" aria-hidden="true"><div><span>Nefes al ✦ Yavaşla ✦ Keşfet ✦ Sür ✦ İzle ✦&nbsp;</span><span>Nefes al ✦ Yavaşla ✦ Keşfet ✦ Sür ✦ İzle ✦&nbsp;</span><span>Nefes al ✦ Yavaşla ✦ Keşfet ✦ Sür ✦ İzle ✦&nbsp;</span><span>Nefes al ✦ Yavaşla ✦ Keşfet ✦ Sür ✦ İzle ✦&nbsp;</span><span>Nefes al ✦ Yavaşla ✦ Keşfet ✦ Sür ✦ İzle ✦&nbsp;</span><span>Nefes al ✦ Yavaşla ✦ Keşfet ✦ Sür ✦ İzle ✦&nbsp;</span><span>Nefes al ✦ Yavaşla ✦ Keşfet ✦ Sür ✦ İzle ✦&nbsp;</span><span>Nefes al ✦ Yavaşla ✦ Keşfet ✦ Sür ✦ İzle ✦&nbsp;</span></div></div>
+
 <section class="wrap" id="sahneler" style="padding-top:0">
-  <div class="list-head mono"><span>( 02 ) — Uygulamalar</span><span id="count"></span></div>
+  <div class="list-head mono"><span>SAHNELER</span><span id="count"></span></div>
   <div class="grid" id="grid"></div>
 </section>
 
-<footer class="mono"><span>ZEN. — BABA.</span><a href="#hero">Başa dön ↑</a></footer>
+<footer class="mono"><span>ZEN.</span><a href="#hero">Başa dön ↑</a></footer>
 
 <div id="stage">
   <div class="bar mono"><span id="stageTitle"></span><a id="extLink" class="mono" target="_blank" rel="noopener">↗</a><button id="closeStage" class="mono">Kapat ✕</button></div>
@@ -289,6 +347,7 @@ function paintCard(card,z){
 function prepareCover(card,z){
   if(card._coverPrepared)return;card._coverPrepared=true;
   paintCard(card,z);
+  if(z.url&&z.url.startsWith('../games/')){showCover(card,z,'../img/zen/'+z.url.split('/')[2]+'.jpg');return;}
   if(z.staticCover){showCover(card,z,z.staticCover+'-640.webp');return;}
   if(z.cover){try{const cached=sessionStorage.getItem(coverVersion+z.cover);if(cached)showCover(card,z,cached);}catch(_){}}
 }
