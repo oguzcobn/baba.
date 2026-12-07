@@ -58,11 +58,19 @@ const BABAGroups = (() => {
     return '';
   }
 
+  /* Hayat: elde boyanmış çini hissi veren özgün üç kemerli pano */
+  function tiles() {
+    const leaf = (x, y, a, c) => `<ellipse cx="${x}" cy="${y}" rx="11" ry="4.5" fill="${c}" transform="rotate(${a} ${x} ${y})"/>`;
+    const vine = flip => `<g transform="${flip ? 'translate(240 0) scale(-1 1)' : ''}"><path d="M22 330C14 250 46 210 26 150S40 60 100 34" fill="none" stroke="#7d8f3c" stroke-width="3"/>${[[24, 290, -40], [34, 262, 35], [37, 222, -30], [28, 176, 40], [27, 132, -50], [38, 100, 20], [60, 64, -25], [82, 46, 30]].map(([x, y, a], i) => leaf(x, y, a, i % 2 ? '#8fa64a' : '#3f6b3a')).join('')}<g fill="#d9822b"><circle cx="40" cy="244" r="5"/><circle cx="30" cy="116" r="6"/><circle cx="70" cy="52" r="4"/></g></g>`;
+    const panel = (i, scene) => `<svg class="hy-tile" style="--i:${i}" viewBox="0 0 240 340"><defs><clipPath id="hyC${i}"><path d="M18 330V120C18 55 70 18 120 18s102 37 102 102v210Z"/></clipPath><pattern id="hyG${i}" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#fff" stroke-opacity=".45"/></pattern></defs>
+      <rect width="240" height="340" fill="#f1e8cf"/><g clip-path="url(#hyC${i})">${scene}</g><path d="M18 330V120C18 55 70 18 120 18s102 37 102 102v210Z" fill="none" stroke="#9c3d22" stroke-width="5"/>${vine(false)}${vine(true)}<rect width="240" height="340" fill="url(#hyG${i})"/><rect x="3" y="3" width="234" height="334" fill="none" stroke="#2f5233" stroke-width="6"/></svg>`;
+    const sky = '<rect width="240" height="340" fill="#bfdbe6"/><circle cx="160" cy="100" r="30" fill="#f6d58a"/>';
+    return `<div class="hy-tiles" aria-hidden="true">${panel(0, sky + '<path d="M0 220 70 130l45 55 40-45 85 90v110H0Z" fill="#7f9a8c"/><rect y="230" width="240" height="110" fill="#4f8ea6"/><path d="M70 262h100l-18 22H88Z" fill="#9c3d22"/><path d="M118 258V170l46 80Z" fill="#fbf6e6"/>')}${panel(1, '<rect width="240" height="340" fill="#f6efd9"/><circle cx="120" cy="170" r="62" fill="none" stroke="#d9822b" stroke-width="4"/><text x="120" y="204" text-anchor="middle" font-family="Cormorant Garamond,serif" font-style="italic" font-size="100" fill="#9c3d22">H</text>')}${panel(2, sky + '<path d="M0 250q60-60 130-20t110-10v120H0Z" fill="#8fa64a"/><path d="M0 285q80-40 240 5v50H0Z" fill="#3f6b3a"/><g fill="none" stroke="#1a2e18" stroke-width="3" stroke-linecap="round"><path d="M60 90q10-10 20 0 10-10 20 0M100 130q8-8 16 0 8-8 16 0"/></g>')}</div>`;
+  }
+
   function heroArt(theme) {
     if (theme === 'kesfet') return `<div class="hb-aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>`;
-    if (theme === 'hayat') return `<svg class="hb-horizon" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="hbSun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff1d6"/><stop offset=".35" stop-color="#ffb35c"/><stop offset="1" stop-color="#ff3d6e" stop-opacity="0"/></radialGradient><linearGradient id="hbSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0f2e"/><stop offset="1" stop-color="#000"/></linearGradient></defs>
-      <circle class="hb-sun" cx="600" cy="330" r="240" fill="url(#hbSun)"/><rect y="320" width="1200" height="100" fill="url(#hbSea)"/>${Array.from({ length: 9 }, (_, i) => `<rect x="${600 - (120 - i * 11)}" y="${330 + i * 9}" width="${(120 - i * 11) * 2}" height="2" rx="1" fill="#ffb35c" opacity="${(.5 - i * .05).toFixed(2)}"/>`).join('')}
-      <g class="hb-jet"><path d="M0 0 l26 4 -26 4 6 -4z" fill="#fff"/><path d="M-160 4 H0" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/></g></svg>`;
+    if (theme === 'hayat') return '';
     if (theme === 'sosyal') return `<div class="hb-bubbles" aria-hidden="true">${['💬', '❤️', '😂', '👋', '📳', '🌿', '☕', '🎉'].map((e, i) => `<span style="--i:${i}">${e}</span>`).join('')}</div>`;
     return `<div class="hb-precision" aria-hidden="true"><i></i></div>`;
   }
@@ -86,6 +94,10 @@ const BABAGroups = (() => {
           <span class="hb-go" aria-hidden="true">↗</span></a>`).join('')}</div>
       <footer class="hb-foot"><p class="bb-group-hint">${tr('Eski kategori bağlantıları çalışmaya devam eder.', 'Existing category links continue to work.')}</p></footer>
     </section>`;
+    if (g.theme === 'hayat') {
+      if (!document.getElementById('hyFonts')) { const l = document.createElement('link'); l.id = 'hyFonts'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@400;600&display=swap'; document.head.appendChild(l); }
+      host.querySelector('.hb-hero').insertAdjacentHTML('beforeend', tiles());
+    }
     // imleç ışığı (spotlight) ve görünür olunca yükselen kartlar
     host.querySelectorAll('.hb-card').forEach(c => c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); }));
     const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: .15 }) : null;
