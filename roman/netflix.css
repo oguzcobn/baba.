@@ -1,0 +1,44 @@
+body.projection{background:#101012;color:#f2f0ea;margin:0}
+body.projection>header{position:fixed;inset:0 0 auto;z-index:20;background:linear-gradient(#000d,#0000);color:#fff;border:0}
+body.projection>header a,body.projection>header button{color:#fff}
+body.projection>footer{background:#101012;color:#aaa}body.projection>footer a{color:inherit}
+main.nf{max-width:none;padding:0;margin:0;overflow:hidden}
+.nf-hero{position:relative;height:min(82vh,760px);min-height:480px;display:flex;align-items:flex-end}
+.nf-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%;animation:nf-in .9s ease}
+.nf-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000c 0,#0007 40%,#0000 70%),linear-gradient(0deg,#101012 0,#10101200 45%)}
+.nf-copy{position:relative;z-index:2;max-width:560px;padding:0 4vw 9vh;animation:nf-up .7s ease}
+.nf-copy small{letter-spacing:.2em;font-weight:700;color:#ff9a6b}
+.nf-copy h1{margin:8px 0;font:700 clamp(40px,6.5vw,84px)/1 Georgia,serif;color:#fff}
+.nf-copy p{margin:8px 0;line-height:1.5;color:#e6e3db;font-size:clamp(14px,1.5vw,18px)}
+.nf-copy .nf-meta{font-size:13px;color:#bdb9ae}
+.nf-copy div{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.nf-play,.nf-more{display:inline-block;padding:11px 24px;border-radius:6px;font-weight:700;text-decoration:none}
+.nf .nf-play{background:#fff;color:#111}.nf-play:hover{background:#ddd}
+.nf .nf-more{background:#6d6d6eb0;color:#fff}.nf-more:hover{background:#6d6d6e80}
+.nf-dots{position:absolute;z-index:3;right:4vw;bottom:9vh;display:flex;gap:8px}
+.nf-dots button{width:28px;height:4px;padding:0;border:0;border-radius:2px;background:#fff5;cursor:pointer}.nf-dots button[aria-current=true]{background:#fff}
+.nf-rows{position:relative;z-index:3;margin-top:-5vh;padding-bottom:40px}
+.nf-row{margin-bottom:18px;scroll-margin-top:70px}
+.nf-row h2{margin:0 4vw 4px;font:700 clamp(17px,1.8vw,22px) system-ui,sans-serif;color:#f2f0ea}
+.nf-wrap{position:relative}
+.nf-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 4vw;padding:12px 4vw;scrollbar-width:none}
+.nf-track::-webkit-scrollbar{display:none}
+.nf-card{position:relative;flex:0 0 clamp(190px,23vw,320px);aspect-ratio:16/9;border-radius:7px;overflow:hidden;scroll-snap-align:start;background:#222;color:#fff;text-decoration:none;transition:transform .25s,box-shadow .25s}
+.nf-card.poster{flex-basis:clamp(140px,15vw,220px);aspect-ratio:2/3}
+.nf-card img{width:100%;height:100%;object-fit:cover;display:block}
+.nf-card span{position:absolute;inset:auto 0 0;padding:34px 10px 9px;background:linear-gradient(#0000,#000e)}
+.nf-card strong{display:block;font-size:14px;line-height:1.25}.nf-card small{display:block;font-size:11px;color:#c9c6bd;margin-top:2px}
+.nf-card:hover,.nf-card:focus-visible{transform:scale(1.07);box-shadow:0 10px 30px #000c;z-index:2}
+.nf-arrow{position:absolute;top:12px;bottom:12px;z-index:5;width:3.4vw;min-width:30px;border:0;background:#0008;color:#fff;font-size:34px;cursor:pointer;opacity:0;transition:opacity .2s}
+.nf-arrow.left{left:0}.nf-arrow.right{right:0}.nf-wrap:hover .nf-arrow,.nf-arrow:focus-visible{opacity:1}
+@media(hover:none){.nf-arrow{display:none}}
+.nf-dialog{width:min(680px,94vw);max-height:90vh;padding:0;border:0;border-radius:10px;background:#18181b;color:#eee}
+.nf-dialog::backdrop{background:#000b}
+.nf-dialog>img{width:100%;aspect-ratio:16/8;object-fit:cover;display:block}
+.nf-dialog>div{padding:18px 24px 26px}.nf-dialog h2{margin:0 0 6px;font-family:Georgia,serif}.nf-dialog p{color:#bbb;line-height:1.5}
+.nf-dialog form{position:sticky;top:0;height:0;z-index:2;text-align:right}
+.nf-dialog form button{margin:10px;width:36px;height:36px;border:0;border-radius:50%;background:#000b;color:#fff;font-size:22px;cursor:pointer}
+.nf-dialog .nf-episode{display:flex;gap:16px;padding:13px 4px;border-bottom:1px solid #fff1;color:#eee;text-decoration:none}.nf-episode:first-of-type{margin-top:16px}.nf-episode:hover{background:#ffffff12}.nf-episode b{min-width:24px;color:#888}
+@keyframes nf-in{from{opacity:0;transform:scale(1.04)}}@keyframes nf-up{from{opacity:0;transform:translateY(18px)}}
+@media(max-width:580px){body.projection>header{flex-wrap:wrap;gap:8px}.nf-hero{min-height:520px;height:78vh}.nf-copy{padding-bottom:10vh}.nf-dots{right:auto;left:4vw;bottom:6vh}}
+@media(prefers-reduced-motion:reduce){.nf-hero>img,.nf-copy{animation:none}.nf-card{transition:none}}
