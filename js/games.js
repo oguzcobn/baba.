@@ -164,6 +164,7 @@ const App = (() => {
 
   /* ---------------- menü ---------------- */
   const GAMES = [
+    { id: 'demir-cephe', name: ['DEMİR CEPHE — 3D Taktik Strateji', 'DEMİR CEPHE — 3D Tactical Strategy'], tags: [['Strateji','Strategy'], ['Gerçek zamanlı','Real-time'], ['3D','3D']], best: () => T('Yeni','New') },
     { id: 'apex-gp', name: ['APEX GP — 3D Yarış Simülasyonu', 'APEX GP — 3D Racing Simulator'], tags: [['Simülasyon','Simulation'], ['Yarış','Racing'], ['3D','3D']], best: () => T('5 pist','5 tracks') },
     { id: 'yorunge', name: ['YÖRÜNGE 2.5D — Uzay Simülatörü', 'YÖRÜNGE 2.5D — Space Simulator'], tags: [['Simülasyon','Simulation'], ['Uzay','Space'], ['2.5D','2.5D']], best: () => T('Yeni','New') },
     {id:'iki-milyarin-golgesi',name:['İki Milyarın Gölgesi','İki Milyarın Gölgesi'],tags:[['Yaşam simülasyonu','Life simulation'],['Bilimkurgu','Science fiction']],best:()=>T('24 bölüm','24 chapters')},
@@ -269,6 +270,7 @@ const App = (() => {
   // Cover artwork for the six featured games. Others retain their original SVG artwork.
   // Oyun kütüphanesi kapakları (img/library/*-1280.webp; 640 px sürümü srcset ile)
   const GAME_COVERS = Object.freeze({
+    'demir-cephe': 'img/library/demir-cephe-1280.svg',
     'apex-gp': 'img/library/apex-gp-1280.svg',
     'yorunge': 'img/library/yorunge-1280.svg',
     'iki-milyarin-golgesi':'img/library/iki-milyarin-golgesi-1280.webp',
@@ -1127,6 +1129,13 @@ const App = (() => {
     else if (r === 'rota-conference') rotaConference();
     else if (r === 'runaway-cheese') runawayCheese();
     else if (r === 'sis-hatti') sisHatti();
+    else if (r === 'demir-cephe') openEmbeddedGame({
+      title: T('DEMİR CEPHE — 3D Taktik Strateji', 'DEMİR CEPHE — 3D Tactical Strategy'),
+      url: 'games/demir-cephe/index.html',
+      tag: T('Strateji · RTS', 'Strategy · RTS'),
+      lead: T('Birliklerini yönet ve oyun haritasındaki stratejik noktaları kontrol et.', 'Command your units and control strategic objectives on the game map.'),
+      tip: T('Fare veya dokunmatik kontrolleri kullan; oyun içi rehberi incele.', 'Use mouse or touch controls and consult the in-game guide.')
+    });
     else if (r === 'apex-gp') openEmbeddedGame({
       title: T('APEX GP — 3D Yarış Simülasyonu', 'APEX GP — 3D Racing Simulator'),
       url: 'games/apex-gp/index.html',
