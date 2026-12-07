@@ -164,6 +164,7 @@ const App = (() => {
 
   /* ---------------- menü ---------------- */
   const GAMES = [
+    { id: 'apex-gp', name: ['APEX GP — 3D Yarış Simülasyonu', 'APEX GP — 3D Racing Simulator'], tags: [['Simülasyon','Simulation'], ['Yarış','Racing'], ['3D','3D']], best: () => T('5 pist','5 tracks') },
     { id: 'yorunge', name: ['YÖRÜNGE 2.5D — Uzay Simülatörü', 'YÖRÜNGE 2.5D — Space Simulator'], tags: [['Simülasyon','Simulation'], ['Uzay','Space'], ['2.5D','2.5D']], best: () => T('Yeni','New') },
     {id:'iki-milyarin-golgesi',name:['İki Milyarın Gölgesi','İki Milyarın Gölgesi'],tags:[['Yaşam simülasyonu','Life simulation'],['Bilimkurgu','Science fiction']],best:()=>T('24 bölüm','24 chapters')},
     {id:'sisli-yokus',name:['Sisli Yokuş','Sisli Yokuş'],tags:[['Görsel roman','Visual novel'],['Trabzon','Trabzon']],best:()=>T('35 bölüm','35 chapters')},
@@ -268,6 +269,7 @@ const App = (() => {
   // Cover artwork for the six featured games. Others retain their original SVG artwork.
   // Oyun kütüphanesi kapakları (img/library/*-1280.webp; 640 px sürümü srcset ile)
   const GAME_COVERS = Object.freeze({
+    'apex-gp': 'img/library/apex-gp-1280.svg',
     'yorunge': 'img/library/yorunge-1280.svg',
     'iki-milyarin-golgesi':'img/library/iki-milyarin-golgesi-1280.webp',
     'sisli-yokus':'img/library/sisli-yokus-1280.webp',
@@ -1125,6 +1127,13 @@ const App = (() => {
     else if (r === 'rota-conference') rotaConference();
     else if (r === 'runaway-cheese') runawayCheese();
     else if (r === 'sis-hatti') sisHatti();
+    else if (r === 'apex-gp') openEmbeddedGame({
+      title: T('APEX GP — 3D Yarış Simülasyonu', 'APEX GP — 3D Racing Simulator'),
+      url: 'games/apex-gp/index.html',
+      tag: T('Simülasyon · Motor sporları', 'Simulation · Motorsport'),
+      lead: T('Beş pistte yarış, aracını özelleştir ve şampiyonaya katıl.', 'Race on five tracks, customize your car and compete in the championship.'),
+      tip: T('Klavye veya ekrandaki dokunmatik kontrolleri kullan.', 'Use the keyboard or on-screen touch controls.')
+    });
     else if (r === 'yorunge') openEmbeddedGame({
       title: T('YÖRÜNGE 2.5D — Uzay Simülatörü', 'YÖRÜNGE 2.5D — Space Simulator'),
       url: 'games/yorunge/index.html',
