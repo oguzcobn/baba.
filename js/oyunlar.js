@@ -7,8 +7,10 @@
 const BABALibrary = (() => {
   const reduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   const IMPORTED_ARCADE = new Set(["demir-cephe","apex-gp","yorunge","solstice-swell","kar","ambermere","element","surus","living-island","gunblood","wild-ones-world","rota-conference","runaway-cheese","sis-hatti"]);
-  const COVER = (id, w) => id === 'modern-age-2026' ? `img/library/modern-age-2026-${w <= 640 ? 640 : 1280}.webp` : IMPORTED_ARCADE.has(id) ? `img/library/${id}-1280.svg` : `img/library/${id}-${w}.webp`;
-  const SRCSET = id => id === 'modern-age-2026' ? `${COVER(id, 640)} 640w, ${COVER(id, 1280)} 1280w` : IMPORTED_ARCADE.has(id) ? `${COVER(id, 1280)} 1280w` : `${COVER(id, 640)} 640w, ${COVER(id, 1280)} 1280w, ${COVER(id, 1920)} 1920w`;
+  const SHOT = new Set(['geko-bahcesi','lanternlight','human','demir-cephe','apex-gp','yorunge','solstice-swell','kar','ambermere','surus','living-island','runaway-cheese','sis-hatti','subterra']);
+  const NO1920 = new Set(['pelagos','serpentia','yasam','dune','mudafi','mete-cubugu','kartal','astra-orbit','operasyon-hatti','simitci','yelken','subterra']);
+  const COVER = (id, w) => SHOT.has(id) ? `img/library/${id}-shot.jpg` : id === 'modern-age-2026' ? `img/library/modern-age-2026-${w <= 640 ? 640 : 1280}.webp` : IMPORTED_ARCADE.has(id) ? `img/library/${id}-1280.svg` : `img/library/${id}-${w}.webp`;
+  const SRCSET = id => SHOT.has(id) ? `img/library/${id}-shot.jpg 960w` : NO1920.has(id) ? `img/library/${id}-640.webp 640w, img/library/${id}-1280.webp 1280w` : id === 'modern-age-2026' ? `${COVER(id, 640)} 640w, ${COVER(id, 1280)} 1280w` : IMPORTED_ARCADE.has(id) ? `${COVER(id, 1280)} 1280w` : `${COVER(id, 640)} 640w, ${COVER(id, 1280)} 1280w, ${COVER(id, 1920)} 1920w`;
 
   // Kategori ve kısa tanıtım metinleri (kart, vitrin ve şeritler)
   const META = {
@@ -81,7 +83,7 @@ const BABALibrary = (() => {
     const L = id => games.find(g => g.id === id);
     const m = id => ({ ...(META[id] || { cat: 'arc', accent: '#c8ff3a', time: ['', ''], blurb: ['', ''] }), ...(isExternal(id) ? { cat: 'web' } : {}) });
     const name = g => P(g.name), bl = id => T(...m(id).blurb), tags = g => g.tags.map(t => P(t));
-    const coverOf = id => (covers && covers[id]) || COVER(id, 1280);
+    const coverOf = id => { const c = covers && covers[id]; return c && !(SHOT.has(id) && c.indexOf('img/library/') === 0) ? c : COVER(id, 1280); };
     const last = ls.get('baba_last_game', null), lastG = last && !isExternal(last.id) && L(last.id);
     const catCount = id => id === 'all' ? localGames.length : games.filter(g => m(g.id).cat === id).length;
     const date = new Date().toLocaleDateString((typeof I18N !== 'undefined' && I18N.locale) || 'tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
