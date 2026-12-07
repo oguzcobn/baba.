@@ -6,12 +6,13 @@
    ===================================================================== */
 const BABALibrary = (() => {
   const reduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
-  const IMPORTED_ARCADE = new Set(["yorunge","solstice-swell","kar","ambermere","element","surus","living-island","gunblood","wild-ones-world","rota-conference","runaway-cheese","sis-hatti"]);
+  const IMPORTED_ARCADE = new Set(["apex-gp","yorunge","solstice-swell","kar","ambermere","element","surus","living-island","gunblood","wild-ones-world","rota-conference","runaway-cheese","sis-hatti"]);
   const COVER = (id, w) => id === 'modern-age-2026' ? `img/library/modern-age-2026-${w <= 640 ? 640 : 1280}.webp` : IMPORTED_ARCADE.has(id) ? `img/library/${id}-1280.svg` : `img/library/${id}-${w}.webp`;
   const SRCSET = id => id === 'modern-age-2026' ? `${COVER(id, 640)} 640w, ${COVER(id, 1280)} 1280w` : IMPORTED_ARCADE.has(id) ? `${COVER(id, 1280)} 1280w` : `${COVER(id, 640)} 640w, ${COVER(id, 1280)} 1280w, ${COVER(id, 1920)} 1920w`;
 
   // Kategori ve kısa tanıtım metinleri (kart, vitrin ve şeritler)
   const META = {
+    'apex-gp': {cat:'sim', accent:'#ef4444', time:['3D yarış','3D racing'], isNew:true, blurb:['Beş pistte Grand Prix, zamana karşı, eleme ve şampiyona yarışlarına katıl; garajda aracını özelleştir.','Race on five tracks in Grand Prix, time attack, elimination and championship modes; customize your car in the garage.']},
     yorunge: {cat:'sim', accent:'#38bdf8', time:['2.5D uzay','2.5D space'], isNew:true, blurb:["Roketini tasarla, Dünya yörüngesine çık, Ay'a ve Mars'a iniş yap.","Design your rocket, reach Earth orbit and land on the Moon and Mars."]},
     pirate: {cat:'arc', accent:'#d4a847', time:['3D deniz savaşı','3D naval combat'], isNew:true, blurb:['Karayip takımadalarında kaleleri fethet, geminin zırhını ve toplarını geliştir.','Capture Caribbean forts and upgrade your ship’s armor and cannons.']},
     'iki-milyarin-golgesi':{cat:'sim',accent:'#e0a96d',time:['24 bölüm','24 chapters'],isNew:true,blurb:['Doğum ve ölüm sayıları neden birbirini tutuyor? Gerçeği ararken kime güveneceğine karar ver.','Why do births and deaths match? Decide whom to trust as you search for the truth.']},
