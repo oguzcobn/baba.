@@ -113,6 +113,18 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 
 /* Sahne fonksiyonları: (ctx, w, h, t, s) — s: sahneye özel kalıcı durum */
 const Scenes = {
+  // EMBER: campfire illustration until the actual WebGL scene is captured.
+  ember(c,w,h,t) {
+    c.fillStyle='#10151a';c.fillRect(0,0,w,h);
+    const sky=c.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#0b1720');sky.addColorStop(.7,'#172322');sky.addColorStop(1,'#201b19');c.fillStyle=sky;c.fillRect(0,0,w,h);
+    for(let i=0;i<17;i++){const x=w*(i+.5)/17,y=h*(.14+.16*(.5+.5*Math.sin(i*3.12))),b=w*(.035+.022*(.5+.5*Math.cos(i*1.9)));c.fillStyle=i%2?'#0b1619':'#112022';c.beginPath();c.moveTo(x,y);c.lineTo(x-b,h*.69);c.lineTo(x+b,h*.69);c.closePath();c.fill();}
+    const x=w*.5,y=h*.73,r=Math.min(w,h)*.38;
+    const glow=c.createRadialGradient(x,y,0,x,y,r);glow.addColorStop(0,'rgba(255,119,42,.47)');glow.addColorStop(1,'rgba(255,100,25,0)');c.fillStyle=glow;c.fillRect(0,0,w,h);
+    for(let i=0;i<12;i++){const a=i*Math.PI/6;c.fillStyle=i%2?'#565049':'#716155';c.beginPath();c.ellipse(x+Math.cos(a)*w*.16,y+Math.sin(a)*h*.064,w*.037,h*.034,0,0,Math.PI*2);c.fill();}
+    for(let i=0;i<3;i++){c.save();c.translate(x,y);c.rotate((i-1)*.35);c.fillStyle='#442820';c.fillRect(-w*.12,-h*.035,w*.24,h*.05);c.fillStyle='#a65327';c.fillRect(-w*.09,-h*.027,w*.18,h*.013);c.restore();}
+    for(let i=0;i<6;i++){const f=.5+.5*Math.sin(t*.004+i*1.9),dx=(i-2.5)*w*.024,fh=h*(.13+.23*f);const flame=c.createLinearGradient(x,y-fh,x,y);flame.addColorStop(0,'rgba(245,66,14,.06)');flame.addColorStop(.4,'#ef6c20');flame.addColorStop(.84,'#ffbf54');flame.addColorStop(1,'#fff1a3');c.fillStyle=flame;c.beginPath();c.moveTo(x+dx-w*.047,y);c.bezierCurveTo(x+dx-w*.08,y-fh*.42,x+dx+w*.04,y-fh*.6,x+dx+w*.018*Math.sin(t*.003+i),y-fh);c.bezierCurveTo(x+dx+w*.065,y-fh*.43,x+dx+w*.065,y-fh*.2,x+dx+w*.04,y);c.closePath();c.fill();}
+    for(let i=0;i<22;i++){const a=((t*.00016+i*.139)%1),px=x+Math.sin(i*7.13+a*4)*w*.11*a,py=y-a*h*.47;c.fillStyle='rgba(255,172,65,'+(.8*(1-a))+')';c.beginPath();c.arc(px,py,Math.max(.6,w*.002*(1-a)),0,Math.PI*2);c.fill();}
+  },
   // RAILWAY: illustrated landscape while the actual game-scene cover loads.
   railway(c,w,h) {
     const sky=c.createLinearGradient(0,0,0,h); sky.addColorStop(0,'#809da6'); sky.addColorStop(.7,'#dcd3af'); sky.addColorStop(1,'#76866a'); c.fillStyle=sky;c.fillRect(0,0,w,h);
@@ -220,6 +232,7 @@ const Scenes = {
 };
 
 const ZEN = [
+  { cover: 'ember', title: 'EMBER.', sub: '3D · Kamp Ateşi Simülasyonu', url: '../games/ember/index.html', draw: Scenes.ember, closeSide: 'right', closeBottom: 160 },
   { cover: 'railway', title: 'RAILWAY.', sub: '3D · A Journey to Nowhere', url: '../games/railway/index.html', draw: Scenes.railway, closeSide: 'right', closeBottom: 155 },
   { cover: 'demolition', title: 'DEMOLITION.', sub: '3D · Yıkım Simülasyonu', url: '../games/demolition/index.html', draw: Scenes.demolition, closeBottom: 205 },
   { title: 'OCEAN.', sub: '3D · Okyanus Simülasyonu', url: '../games/ocean/index.html', cover: 'ocean', draw: Scenes.orb },
