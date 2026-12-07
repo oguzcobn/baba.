@@ -164,6 +164,7 @@ const App = (() => {
 
   /* ---------------- menü ---------------- */
   const GAMES = [
+    { id: 'yorunge', name: ['YÖRÜNGE 2.5D — Uzay Simülatörü', 'YÖRÜNGE 2.5D — Space Simulator'], tags: [['Simülasyon','Simulation'], ['Uzay','Space'], ['2.5D','2.5D']], best: () => T('Yeni','New') },
     {id:'iki-milyarin-golgesi',name:['İki Milyarın Gölgesi','İki Milyarın Gölgesi'],tags:[['Yaşam simülasyonu','Life simulation'],['Bilimkurgu','Science fiction']],best:()=>T('24 bölüm','24 chapters')},
     {id:'sisli-yokus',name:['Sisli Yokuş','Sisli Yokuş'],tags:[['Görsel roman','Visual novel'],['Trabzon','Trabzon']],best:()=>T('35 bölüm','35 chapters')},
     {id:'solstice-swell',name:['Solstice Swell — 3D Sörf','Solstice Swell — 3D Ocean Surfing'],tags:[['Simülasyon','Simulation'],['Sörf','Surfing'],['Huzur','Relaxing']],best:()=>T('4 kıyı · 3D','4 coastlines · 3D')},
@@ -267,6 +268,7 @@ const App = (() => {
   // Cover artwork for the six featured games. Others retain their original SVG artwork.
   // Oyun kütüphanesi kapakları (img/library/*-1280.webp; 640 px sürümü srcset ile)
   const GAME_COVERS = Object.freeze({
+    'yorunge': 'img/library/yorunge-1280.svg',
     'iki-milyarin-golgesi':'img/library/iki-milyarin-golgesi-1280.webp',
     'sisli-yokus':'img/library/sisli-yokus-1280.webp',
     'solstice-swell':'img/library/solstice-swell-1280.svg',
@@ -1123,6 +1125,13 @@ const App = (() => {
     else if (r === 'rota-conference') rotaConference();
     else if (r === 'runaway-cheese') runawayCheese();
     else if (r === 'sis-hatti') sisHatti();
+    else if (r === 'yorunge') openEmbeddedGame({
+      title: T('YÖRÜNGE 2.5D — Uzay Simülatörü', 'YÖRÜNGE 2.5D — Space Simulator'),
+      url: 'games/yorunge/index.html',
+      tag: T('Simülasyon · Uzay', 'Simulation · Space'),
+      lead: T("Roketini tasarla, Dünya yörüngesine çık, Ay'a ve Mars'a iniş yap.", "Design your rocket, reach Earth orbit and land on the Moon and Mars."),
+      tip: T('Uçuş için ekrandaki kontrolleri ve oyun içi rehberi kullan.', 'Use the on-screen controls and in-game flight guide.')
+    });
     else if (r === 'pirate') openEmbeddedGame({
       title: T('PIRATE. — Korsan Deniz Savaşı', 'PIRATE. — Caribbean Naval Battle'),
       url: 'games/pirate/index.html',
