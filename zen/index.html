@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05080c">
 <title>ZEN. · BABA.</title>
-<link rel="prefetch" href="../games/gemini-neon/index.html"><link rel="prefetch" href="../games/dune/vendor/three.min.js">
 <style>
 :root{--bg:#05080c;--ink:#e9eef2;--dim:#7d8a94;--line:rgba(233,238,242,.12);--ice:#b9d6e4;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--sans:"Helvetica Neue",Inter,Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -67,6 +66,7 @@ footer{display:flex;justify-content:space-between;padding:28px clamp(18px,4vw,48
 #stage.idle .breathe{opacity:.25}
 @media(max-width:720px){.intro{grid-template-columns:1fr}.hero-copy{flex-direction:column;align-items:flex-start}header nav{gap:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.word,.hero-side,.scroll,.card{opacity:1;transform:none}}
+#stage-loader{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#080d13;color:var(--ink);text-align:center;padding:24px}#stage-loader[hidden]{display:none}#stage-loader .spinner{width:32px;height:32px;border:2px solid rgba(255,255,255,.12);border-top-color:var(--ice);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}#stage-loader p{font-size:13px;color:var(--dim);max-width:290px;line-height:1.5}#stage-loader a{border:1px solid var(--line);border-radius:24px;padding:10px 16px;font-size:12px}#stage-loader a:hover{background:rgba(255,255,255,.08)}#stage.app .bar{z-index:3}#stage.app.idle .bar{opacity:.7}.card{opacity:1;transform:none;touch-action:manipulation}.frame canvas,.frame .cover-img{pointer-events:none}.card:active{filter:brightness(.9)}
 </style>
 </head>
 <body>
@@ -99,6 +99,7 @@ footer{display:flex;justify-content:space-between;padding:28px clamp(18px,4vw,48
 
 <div id="stage">
   <div class="bar mono"><span id="stageTitle"></span><a id="extLink" class="mono" target="_blank" rel="noopener">↗</a><button id="closeStage" class="mono">Kapat ✕</button></div>
+  <div id="stage-loader" role="status" aria-live="polite" hidden><div class="spinner"></div><strong id="stage-loading-title">Oyun açılıyor…</strong><p id="stage-loading-detail">3D dünya hazırlanıyor.</p><a id="stage-direct" href="#" target="_blank" rel="noopener">Oyunu doğrudan aç ↗</a></div>
   <div class="breathe mono" id="breathe">Nefes al</div>
 </div>
 
@@ -258,7 +259,7 @@ let frameSkip = 0;
 (function tick(t) {
   // kartlar yarı hızda çizilir: pil/işlemci tasarrufu
   frameSkip ^= 1;
-  for (const L of loops) if (!L.card || frameSkip) L.step(reduce ? 0 : t);
+  if(!document.hidden) for (const L of loops) if (!L.card || frameSkip) L.step(reduce ? 0 : t);
   requestAnimationFrame(tick);
 })(0);
 addEventListener('resize', () => loops.forEach(L => L.fit()));
@@ -266,179 +267,96 @@ addEventListener('resize', () => loops.forEach(L => L.fit()));
 /* hero */
 const hero = mount(document.getElementById('heroCanvas'), Scenes.space, .5);
 hero.visible = true;
-new IntersectionObserver(([e]) => hero.visible = e.isIntersecting).observe(document.getElementById('hero'));
+new IntersectionObserver(([e]) => hero.visible = e.isIntersecting && !document.getElementById('stage').classList.contains('on')).observe(document.getElementById('hero'));
 
-/* Actual game-scene covers. Only one temporary renderer at a time. */
-const coverQueue = [];
-let coverBusy = false;
+/* Fast covers: reuse previously captured real scenes; never boot a hidden game. */
 const coverVersion = 'zen-scenes-v1:';
-function showCover(card, z, data) {
-  const frame = card.querySelector('.frame');
-  const image = new Image();
-  image.className = 'cover-img'; image.alt = z.title + ' — oyun içi görüntü';
-  image.decoding = 'async';
-  if (z.staticCover) {
-    image.sizes = '(max-width: 720px) 95vw, (max-width: 1100px) 48vw, 34vw';
-    image.srcset = z.staticCover + '-640.webp 640w, ' + z.staticCover + '-1280.webp 1280w';
-  }
-  image.onload = () => {
-    frame.prepend(image);
-    const old = frame.querySelector('canvas');
-    if (old) old.remove();
-    if (card._loop) { loops.delete(card._loop); card._loop = null; }
-    frame.querySelector('.cover-state').textContent = 'OYUN İÇİ GÖRÜNTÜ';
-  };
-  image.onerror = () => { frame.querySelector('.cover-state').textContent = 'TEMSİLİ ÖNİZLEME'; };
-  image.src = data;
+function showCover(card,z,data) {
+  const frame=card.querySelector('.frame');
+  const image=new Image();
+  image.className='cover-img'; image.alt=z.title+' — oyun içi görüntü'; image.decoding='async';
+  if(z.staticCover){image.sizes='(max-width:720px) 95vw, (max-width:1100px) 48vw, 34vw';image.srcset=z.staticCover+'-640.webp 640w, '+z.staticCover+'-1280.webp 1280w';}
+  image.onload=()=>{frame.prepend(image);frame.querySelector('canvas')?.remove();frame.querySelector('.cover-state').textContent='OYUN İÇİ GÖRÜNTÜ';};
+  image.onerror=()=>{frame.querySelector('.cover-state').textContent='TEMSİLİ ÖNİZLEME';};
+  image.src=data;
 }
-function queueCover(card, z) {
-  if (!z.cover || card._coverQueued) return;
-  card._coverQueued = true;
-  try {
-    const cached = sessionStorage.getItem(coverVersion + z.cover);
-    if (cached) { showCover(card, z, cached); return; }
-  } catch (_) {}
-  coverQueue.push({card, z}); runCoverQueue();
+function paintCard(card,z){
+  const canvas=card.querySelector('canvas');if(!canvas)return;
+  const r=canvas.getBoundingClientRect();canvas.width=Math.max(1,Math.min(640,Math.round(r.width)));canvas.height=Math.max(1,Math.round(canvas.width*10/16));
+  try{z.draw(canvas.getContext('2d'),canvas.width,canvas.height,8000,{});}catch(_){canvas.getContext('2d').fillStyle='#101722';canvas.getContext('2d').fillRect(0,0,canvas.width,canvas.height);}
 }
-function sleepCover(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
-async function captureCover(z) {
-  const source = new URL(z.url, location.href);
-  if (source.origin !== location.origin) throw Error('External source');
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 10000);
-  let html;
-  try {
-    const response = await fetch(source.href, {signal:controller.signal});
-    if (!response.ok) throw Error('Game source unavailable');
-    html = await response.text();
-  } finally { clearTimeout(timeout); }
-  const frame = document.createElement('iframe');
-  frame.className = 'zen-cover-source';
-  frame.setAttribute('aria-hidden','true'); frame.tabIndex = -1;
-  frame.setAttribute('allow',"autoplay 'none'");
-  // Set WebGL preserveDrawingBuffer before game startup, in this temporary
-  // preview document only. Never change the actual game or its renderer.
-  const setup = '<base href="' + source.href + '"><script>(' + function(){
-    const original = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function(type, options) {
-      if (/^(webgl2?|experimental-webgl)$/i.test(type)) options = Object.assign({},options || {},{preserveDrawingBuffer:true});
-      return original.call(this,type,options);
-    };
-    // Cover generation must not play audio or overwrite player preferences.
-    try {
-      Storage.prototype.setItem = function(){};
-      Storage.prototype.removeItem = function(){};
-      Storage.prototype.clear = function(){};
-      for (const key of ['AudioContext','webkitAudioContext']) {
-        const Audio = window[key];
-        if (Audio && Audio.prototype.resume) Audio.prototype.resume = function(){return Promise.resolve();};
-      }
-    } catch (_) {}
-  }.toString() + ')();<\/script>';
-  if (!/<head\b[^>]*>/i.test(html)) throw Error('Missing game head');
-  frame.srcdoc = html.replace(/<head\b[^>]*>/i, match => match + setup);
-  document.body.appendChild(frame);
-  try {
-    const out = document.createElement('canvas'); out.width = 960; out.height = 600;
-    const ctx = out.getContext('2d', {willReadFrequently:true});
-    const probe = document.createElement('canvas'); probe.width = 48; probe.height = 30;
-    const pc = probe.getContext('2d', {willReadFrequently:true});
-    for (let attempt = 0; attempt < 20; attempt++) {
-      await sleepCover(attempt === 0 ? 1800 : 450);
-      const doc = frame.contentDocument;
-      if (!doc || !doc.body) continue;
-      const candidates = [...doc.querySelectorAll('canvas')].filter(c => {
-        const r = c.getBoundingClientRect(), style = frame.contentWindow.getComputedStyle(c);
-        return c.width >= 128 && c.height >= 100 && r.width > 50 && r.height > 50 && style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) > 0;
-      }).sort((a,b) => {
-        if (z.cover === 'pixel-landscapes') {
-          if (a.id === 'pixelCanvas') return -1;
-          if (b.id === 'pixelCanvas') return 1;
-        }
-        const x=a.getBoundingClientRect(),y=b.getBoundingClientRect(); return y.width*y.height-x.width*x.height;
-      });
-      for (const canvas of candidates) {
-        try {
-          pc.clearRect(0,0,48,30); pc.drawImage(canvas,0,0,48,30);
-          const pixels = pc.getImageData(0,0,48,30).data;
-          let n=0, sum=0, sum2=0;
-          for (let i=0;i<pixels.length;i+=4) {
-            if (pixels[i+3]<25) continue;
-            const v=(pixels[i]+pixels[i+1]+pixels[i+2])/3; n++; sum+=v; sum2+=v*v;
-          }
-          if(n<100 || sum2/n-(sum/n)**2<16) continue;
-          ctx.fillStyle = '#101722'; ctx.fillRect(0,0,960,600);
-          const scale = Math.max(960/canvas.width,600/canvas.height);
-          const w=canvas.width*scale,h=canvas.height*scale;
-          ctx.imageSmoothingEnabled=z.cover!=='pixel-landscapes';
-          ctx.drawImage(canvas,(960-w)/2,(600-h)/2,w,h);
-          return out.toDataURL('image/webp',.86);
-        } catch (_) {}
-      }
-    }
-    throw Error('No rendered game scene');
-  } finally { frame.remove(); }
-}
-async function runCoverQueue() {
-  if (coverBusy || !coverQueue.length) return;
-  if (document.hidden || document.getElementById('stage').classList.contains('on')) {
-    setTimeout(runCoverQueue,1200); return;
-  }
-  coverBusy = true;
-  const {card,z}=coverQueue.shift();
-  try {
-    const data=await captureCover(z);
-    try { sessionStorage.setItem(coverVersion+z.cover,data); } catch (_) {}
-    showCover(card,z,data);
-  } catch (_) {
-    card.querySelector('.cover-state').textContent='TEMSİLİ ÖNİZLEME';
-  } finally {
-    coverBusy=false; runCoverQueue();
-  }
+function prepareCover(card,z){
+  if(card._coverPrepared)return;card._coverPrepared=true;
+  paintCard(card,z);
+  if(z.staticCover){showCover(card,z,z.staticCover+'-640.webp');return;}
+  if(z.cover){try{const cached=sessionStorage.getItem(coverVersion+z.cover);if(cached)showCover(card,z,cached);}catch(_){}}
 }
 
 /* kartlar */
 const grid = document.getElementById('grid');
-const io = new IntersectionObserver(es => es.forEach(e => { e.target.classList.toggle('in', e.isIntersecting || e.target.classList.contains('in')); const L = e.target._loop; if (L) L.visible = e.isIntersecting; if (e.isIntersecting && e.target._game) queueCover(e.target,e.target._game); }), { threshold: .15 });
+const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){e.target.classList.add('in');if(e.target._game&&!e.target._game.soon)prepareCover(e.target,e.target._game);io.unobserve(e.target);} }), {threshold:.01});
 const items = ZEN;
 document.getElementById('count').textContent = String(ZEN.length).padStart(2, '0') + ' uygulama';
 items.forEach((z, i) => {
   const a = document.createElement('a'); a.className = 'card' + (z.soon ? ' soon' : '');
   a.innerHTML = z.soon
     ? `<div class="frame"></div><div class="meta"><h3 style="color:var(--dim)">Yeni sahne</h3><span class="mono">Yakında</span></div>`
-    : `<div class="frame"><canvas></canvas><span class="cover-state mono">${z.cover ? "OYUN İÇİ GÖRÜNTÜ HAZIRLANIYOR" : "TEMSİLİ ÖNİZLEME"}</span><span class="idx mono">${String(i + 1).padStart(2, '0')}</span><span class="go">→</span></div><div class="meta"><h3>${z.title}</h3><span class="mono">${z.sub}</span></div>`;
+    : `<div class="frame"><canvas></canvas><span class="cover-state mono">TEMSİLİ ÖNİZLEME</span><span class="idx mono">${String(i + 1).padStart(2, '0')}</span><span class="go">→</span></div><div class="meta"><h3>${z.title}</h3><span class="mono">${z.sub}</span></div>`;
   a.style.transitionDelay = (i % 3) * .12 + 's';
   a._game = z;
   grid.appendChild(a);
   if (!z.soon) {
-    a._loop = mount(a.querySelector('canvas'), z.draw, .5); a._loop.card = true;
     a.href = z.url || '#';
-    a.onclick = e => { e.preventDefault(); openStage(z); };
-    if (z.staticCover) showCover(a, z, z.staticCover + '-640.webp');
+    a.onclick = e => { if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return; e.preventDefault(); openStage(z); };
   }
   io.observe(a);
 });
 
-/* tam ekran sahne */
-const stage = document.getElementById('stage'); let stageLoop = null, stageEl = null, idleT;
-function openStage(z) {
-  document.getElementById('stageTitle').textContent = 'ZEN. — ' + z.title;
-  stageEl = document.createElement(z.url ? 'iframe' : 'canvas');
-  if (z.url) { stageEl.src = z.url; stageEl.allow = 'fullscreen; autoplay'; stageEl.onload = () => stageEl.focus(); } stage.prepend(stageEl);
-  if (!z.url) { stageLoop = mount(stageEl, z.draw, .75); stageLoop.visible = true; }
-  document.getElementById('breathe').style.display = z.breathe ? '' : 'none';
-  stage.classList.toggle('app', !!z.url); const bar = stage.querySelector('.bar'); bar.style.left = z.closeSide === 'right' ? 'auto' : ''; bar.style.right = z.closeSide === 'right' ? '18px' : ''; stage.querySelector('.bar').style.bottom = z.closeBottom ? `calc(${z.closeBottom}px + env(safe-area-inset-bottom))` : ''; const xl = document.getElementById('extLink'); xl.style.display = z.ext ? '' : 'none'; if (z.ext) xl.href = z.url; stage.classList.add('on'); document.body.style.overflow = 'hidden'; hero.visible = false; poke();
+/* Full-screen game lifecycle: only one active iframe, no cover renderer. */
+const stage=document.getElementById('stage');
+const loader=document.getElementById('stage-loader');
+let stageLoop=null,stageEl=null,idleT,loadingT,launchFrame=0;
+function disposeStage(){
+  clearTimeout(idleT);clearTimeout(loadingT);cancelAnimationFrame(launchFrame);launchFrame=0;
+  if(stageLoop){loops.delete(stageLoop);stageLoop=null;}
+  if(stageEl){stageEl.onload=null;stageEl.onerror=null;stageEl.remove();stageEl=null;}
+  loader.hidden=true;
 }
-function closeStage() {
-  stage.classList.remove('on'); document.body.style.overflow = '';
-  if (stageLoop) loops.delete(stageLoop); stageLoop = null;
-  setTimeout(() => { stageEl && stageEl.remove(); stageEl = null; }, 350);
-  hero.visible = scrollY < innerHeight;
+function openStage(z){
+  disposeStage();
+  hero.visible=false;
+  document.getElementById('stageTitle').textContent='ZEN. — '+z.title;
+  document.getElementById('breathe').style.display=z.breathe?'':'none';
+  stage.classList.toggle('app',!!z.url);
+  const bar=stage.querySelector('.bar');
+  bar.style.left=z.closeSide==='right'?'auto':'';
+  bar.style.right=z.closeSide==='right'?'18px':'';
+  bar.style.bottom=z.closeBottom?'calc('+z.closeBottom+'px + env(safe-area-inset-bottom))':'';
+  const xl=document.getElementById('extLink');xl.style.display=z.url?'':'none';if(z.url){xl.href=z.url;xl.title='Oyunu doğrudan aç';xl.setAttribute('aria-label','Oyunu doğrudan aç');}
+  stage.classList.add('on');document.body.style.overflow='hidden';poke();
+  if(!z.url){stageEl=document.createElement('canvas');stage.prepend(stageEl);stageLoop=mount(stageEl,z.draw,.75);stageLoop.visible=true;return;}
+  loader.hidden=false;
+  document.getElementById('stage-loading-title').textContent=z.title+' açılıyor…';
+  document.getElementById('stage-loading-detail').textContent='3D dünya hazırlanıyor.';
+  document.getElementById('stage-direct').href=z.url;
+  // Allow the loading interface to paint before constructing the WebGL game.
+  launchFrame=requestAnimationFrame(()=>{
+    launchFrame=0;if(!stage.classList.contains('on'))return;
+    const el=document.createElement('iframe');stageEl=el;el.title=z.title;el.allow='fullscreen; autoplay';el.setAttribute('allowfullscreen','');el.setAttribute('loading','eager');
+    el.onload=()=>{if(stageEl!==el)return;clearTimeout(loadingT);loader.hidden=true;if(matchMedia('(pointer:fine)').matches)el.focus();};
+    el.onerror=()=>{if(stageEl!==el)return;clearTimeout(loadingT);document.getElementById('stage-loading-detail').textContent='Oyun yüklenemedi. Doğrudan açmayı deneyebilirsin.';};
+    el.src=z.url;stage.prepend(el);
+    loadingT=setTimeout(()=>{if(stageEl===el&&!loader.hidden)document.getElementById('stage-loading-detail').textContent='Yükleme beklenenden uzun sürüyor. İstersen oyunu doğrudan aç.';},7000);
+  });
 }
-function poke() { stage.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => stage.classList.add('idle'), 2500); }
-document.getElementById('closeStage').onclick = closeStage;
-stage.addEventListener('pointermove', poke);
-addEventListener('keydown', e => { if (e.key === 'Escape' && stage.classList.contains('on')) closeStage(); });
+function closeStage(){
+  stage.classList.remove('on','idle');disposeStage();document.body.style.overflow='';
+  hero.visible=scrollY<innerHeight;
+}
+function poke(){stage.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>stage.classList.add('idle'),2500);}
+document.getElementById('closeStage').onclick=closeStage;
+stage.addEventListener('pointermove',poke);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&stage.classList.contains('on'))closeStage();});
 /* nefes yazısı */
 setInterval(() => { const b = document.getElementById('breathe'); const k = Math.floor(performance.now() / 4000) % 2; b.textContent = k ? 'Nefes ver' : 'Nefes al'; }, 250);
 
