@@ -113,6 +113,17 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 
 /* Sahne fonksiyonları: (ctx, w, h, t, s) — s: sahneye özel kalıcı durum */
 const Scenes = {
+  // RAILWAY: illustrated landscape while the actual game-scene cover loads.
+  railway(c,w,h) {
+    const sky=c.createLinearGradient(0,0,0,h); sky.addColorStop(0,'#809da6'); sky.addColorStop(.7,'#dcd3af'); sky.addColorStop(1,'#76866a'); c.fillStyle=sky;c.fillRect(0,0,w,h);
+    for(let j=0;j<3;j++){c.fillStyle=['#859998','#667f72','#3d594b'][j];c.beginPath();c.moveTo(0,h);for(let i=0;i<=12;i++)c.lineTo(w*i/12,h*(.46+j*.12+.12*Math.sin(i*1.37+j)+.06*Math.sin(i*2.7)));c.lineTo(w,h);c.closePath();c.fill();}
+    c.fillStyle='#9c9582';c.beginPath();c.moveTo(w*.52,h*.49);c.lineTo(w*.97,h);c.lineTo(w*.16,h);c.closePath();c.fill();
+    c.strokeStyle='#3a3530';for(let i=0;i<13;i++){const f=(i/12)**1.7,y=h*(.49+.51*f),x=w*(.52+.045*f),a=w*(.012+.36*f);c.lineWidth=Math.max(1,h*.016*f);c.beginPath();c.moveTo(x-a,y);c.lineTo(x+a,y);c.stroke();}
+    c.strokeStyle='#d7d5cc';c.lineWidth=Math.max(1,w*.008);for(const p of [.25,.88]){c.beginPath();c.moveTo(w*.52,h*.49);c.lineTo(w*p,h);c.stroke();}
+    const x=w*.54,y=h*.59,b=w*.16,v=h*.20;c.fillStyle='rgba(18,24,21,.3)';c.beginPath();c.ellipse(x,y+v,b*.75,h*.03,0,0,Math.PI*2);c.fill();
+    c.fillStyle='#253f36';c.fillRect(x-b/2,y,b,v);c.fillStyle='#182c26';c.fillRect(x-b*.55,y-h*.028,b*1.1,h*.035);c.fillStyle='#b8914f';c.fillRect(x-b*.38,y+v*.20,b*.31,v*.24);c.fillRect(x+b*.07,y+v*.20,b*.31,v*.24);
+    c.fillStyle='#242a27';for(const k of [-.29,.29]){c.beginPath();c.arc(x+b*k,y+v,b*.15,0,Math.PI*2);c.fill();}
+  },
   // DEMOLITION: lightweight fallback until the actual game-scene cover is captured.
   demolition(c, w, h) {
     const g = c.createLinearGradient(0,0,0,h);
@@ -209,6 +220,7 @@ const Scenes = {
 };
 
 const ZEN = [
+  { cover: 'railway', title: 'RAILWAY.', sub: '3D · A Journey to Nowhere', url: '../games/railway/index.html', draw: Scenes.railway, closeSide: 'right', closeBottom: 155 },
   { cover: 'demolition', title: 'DEMOLITION.', sub: '3D · Yıkım Simülasyonu', url: '../games/demolition/index.html', draw: Scenes.demolition, closeBottom: 205 },
   { title: 'OCEAN.', sub: '3D · Okyanus Simülasyonu', url: '../games/ocean/index.html', cover: 'ocean', draw: Scenes.orb },
   { cover: 'gemini-neon', title: 'GMN-09 Neon Uzay', sub: '3D · Oyun', url: '../games/gemini-neon/index.html', draw: Scenes.space },
