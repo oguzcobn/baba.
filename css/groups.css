@@ -182,3 +182,51 @@ body.hb-mode main{max-width:none;padding:0}
 /* gradyanlı başlıklarda harf üstü işaretler (Ü, Ş, İ) kesilmesin */
 .hb h1 .hb-split{padding:.14em .04em .06em 0;margin-top:-.14em}
 @media (max-width:860px){.hb-bubbles{opacity:.45}.hb-bubbles span{width:44px;height:44px;font-size:20px;border-radius:16px 16px 16px 5px;left:calc(52% + var(--i)*5.8%)}}
+
+
+/* ===== HAYAT: krem bistro · çini pano · zarif serif ===== */
+body.hb-mode:has(.hb-hayat){background:#f5f3e7;color:#252b22}
+body.hb-mode:has(.hb-hayat) .nav{background:rgba(245,243,231,.94);border-bottom:1px solid rgba(26,46,24,.14);color:#1a2e18}
+body.hb-mode:has(.hb-hayat) .nav a:not(.on),body.hb-mode:has(.hb-hayat) .nav button{color:#1a2e18}
+.hb.hb-hayat{--hy-ink:#1a2e18;--hy-orange:#e8862a;background:#f5f3e7;color:#252b22;font-family:Montserrat,system-ui,sans-serif;width:100vw;margin-left:calc(50% - 50vw);padding-bottom:50px}
+.hb-hayat .hb-hero{display:block;min-height:0;height:auto;padding:46px 18px 10px;text-align:center;background:none;color:inherit;overflow:visible}
+.hb-hayat .hb-hero-in{position:static;display:flex;flex-direction:column;align-items:center;max-width:900px;margin:0 auto;padding:0;opacity:1;transform:none}
+.hb-hayat .bb-group-back{align-self:center;color:var(--hy-ink);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.hb-hayat .hb-eye{font:italic 400 18px 'Cormorant Garamond',serif;letter-spacing:.04em;text-transform:uppercase;color:#4a5546;margin:26px 0 0}
+.hb-hayat h1{font:400 clamp(64px,12vw,150px)/1 'Cormorant Garamond',serif;letter-spacing:.01em;color:var(--hy-ink);margin:6px 0}
+.hb-hayat .hb-split span{background:none;-webkit-text-fill-color:currentColor;color:inherit;animation:hyRise 1.3s var(--d) cubic-bezier(.2,.7,.2,1) both;opacity:1;transform:none}
+.hb-hayat .bb-group-sub{font:400 clamp(20px,2.4vw,27px)/1.4 'Cormorant Garamond',serif;color:#3b4537}
+.hb-hayat .hb-jump{justify-content:center;gap:34px;margin-top:20px}
+.hb-hayat .hb-jump a{font:italic 400 clamp(26px,3vw,34px) 'Cormorant Garamond',serif;color:var(--hy-ink);background:none;border:0;border-radius:0;padding:4px 2px;backdrop-filter:none;background-image:linear-gradient(var(--hy-ink),var(--hy-ink));background-size:0 1px;background-position:0 100%;background-repeat:no-repeat;transition:background-size .5s;text-transform:lowercase}
+.hb-hayat .hb-jump a:hover{background-size:100% 1px}
+.hb-hayat .hb-scroll{display:none}
+.hy-tiles{display:grid;grid-template-columns:1fr .8fr 1fr;gap:clamp(10px,2vw,24px);max-width:900px;margin:38px auto 0;align-items:stretch}
+.hy-tile{width:100%;height:100%;box-shadow:0 18px 34px -22px rgba(26,46,24,.6);animation:hyRise 1.4s calc(.35s + var(--i) * .18s) cubic-bezier(.2,.7,.2,1) both}
+.hy-tiles .hy-tile:nth-child(2){height:100%}
+.hb-hayat .hb-hero::after{content:"• • •";display:block;margin:42px 0 6px;letter-spacing:.3em;color:#a9ab9c;font-size:22px}
+.hb-hayat .hb-bento{max-width:900px;margin:0 auto;padding:10px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:34px}
+.hb-hayat .hb-card{grid-column:auto;grid-row:auto;display:flex;flex-direction:column;min-height:0;background:none;border:0;border-radius:0;box-shadow:none;color:inherit;overflow:visible;text-align:center}
+.hb-hayat .hb-card::before,.hb-hayat .hb-card::after{display:none}
+.hb-hayat .hb-card-art{position:relative;inset:auto;height:340px;border-radius:200px 200px 6px 6px;overflow:hidden;background:#101a2c;border:7px solid #fbf8ee;outline:1px solid #9c3d22;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.hb-hayat .hb-card-art .hb-art{width:100%;height:100%}
+.hb-hayat .hb-card:hover .hb-card-art{transform:translateY(-8px) rotate(-.8deg)}
+.hb-hayat .hb-card-txt{position:static;padding:18px 6px 0;background:none;color:inherit}
+.hb-hayat .bb-group-number{display:none}
+.hb-hayat .hb-card h2{font:400 clamp(32px,3.4vw,40px)/1.1 'Cormorant Garamond',serif;color:var(--hy-ink);text-transform:lowercase;margin:0}
+.hb-hayat .hb-card p{font:italic 400 19px/1.45 'Cormorant Garamond',serif;color:#4a5546;margin:6px 0}
+.hb-hayat .hb-live{display:inline-block;margin-top:8px;padding:11px 20px;background:var(--hy-ink);color:#f5f3e7;border-radius:3px;font:600 11px Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.hb-hayat .hb-go{position:absolute;right:6px;top:292px;left:auto;bottom:auto;display:grid;place-items:center;width:54px;height:54px;background:var(--hy-orange);color:#fff;border:3px dotted #b55a12;border-radius:50%;font-size:22px;opacity:1;transition:transform .6s}
+.hb-hayat .hb-card:hover .hb-go{transform:rotate(45deg) scale(1.08)}
+.hb-hayat .hb-foot{text-align:center;color:#7a8072}
+@keyframes hyRise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@media(max-width:600px){.hy-tiles{grid-template-columns:1fr .8fr 1fr;gap:7px}.hb-hayat .hb-card-art{height:280px}.hb-hayat .hb-go{top:232px}.hb-hayat .hb-jump{gap:22px}}
+@media(prefers-reduced-motion:reduce){.hy-tile,.hb-hayat .hb-split span{animation:none}.hb-hayat .hb-card-art{transition:none}}
+.hb.hb-hayat h1 .hb-split{background:none;color:#1a2e18;-webkit-text-fill-color:#1a2e18}
+.hb.hb-hayat .hb-split span{color:#1a2e18;-webkit-text-fill-color:#1a2e18}
+.hb.hb-hayat .hb-card:nth-child(n){grid-column:auto;background:none;border:0;min-height:0}
+.hb.hb-hayat .hb-card h2{background:none;color:#1a2e18;-webkit-text-fill-color:#1a2e18;font-weight:600;letter-spacing:0}
+.hb.hb-hayat .hb-card p{opacity:1}
+.hb.hb-hayat .hy-tiles{grid-template-columns:repeat(3,1fr)}
+.hb.hb-hayat .hb-eye{color:#4a5546;opacity:1;text-align:center;justify-content:center}
+.hb.hb-hayat .hb-card .hb-card-art{flex:none;height:340px;min-height:340px;border-radius:160px 160px 6px 6px}
+.hb.hb-hayat .hb-card .hb-go{top:6px;right:0}
