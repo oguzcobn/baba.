@@ -313,3 +313,28 @@ body.lib-mode main,body.lib-mode #view{max-width:none!important;width:100%;paddi
 .sis-page .dsan-frame iframe{display:block;width:100%;height:100%;border:0;background:#101a2b}
 .sis-page .dsan-frame:fullscreen{width:100vw;height:100dvh;max-width:none;min-height:0;border-radius:0}
 @media(max-width:640px){.sis-page .bb-body{padding-left:0;padding-right:0}.sis-page .dsan-frame{height:82dvh;min-height:550px;border-radius:10px}}
+
+/* --- 2026 sadeleştirme: sakin zemin, büyük kapaklar, önce oyunlar --- */
+body.lib-mode{--lb-bg:#12151d;--lb-bg2:#181c27;--lb-card:#1b202c;--lb-line:rgba(220,228,245,.10);--lb-ink:#eceef4;--lb-mute:#a7afc2;--lb-lime:#d6f26a;--lb-coral:#ff8a6b}
+.lb{display:flex;flex-direction:column}
+.lb-hero{order:0;min-height:max(460px,68svh)}
+.lb-subnav{order:1}
+.lb-lib{order:2;padding-top:40px}
+.lb-cats{order:3}.lb-feat{order:4}.lb-score{order:5}
+.lb-band,.lb-grain,.lb-num,.lb-shine,.lb-tags:not(.light) span,.lb-stats,.lb-scrollcue{display:none}
+.lb-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:26px}
+.lb-card{border-radius:20px;background:var(--lb-card);box-shadow:0 10px 26px -18px rgba(0,0,0,.7)}
+.lb-card:hover,.lb-card:focus-visible{transform:translateY(-6px)!important;box-shadow:0 26px 50px -26px color-mix(in srgb,var(--acc) 65%,#000)}
+.lb-cover{aspect-ratio:16/10}
+.lb-cover::after{background:linear-gradient(0deg,rgba(27,32,44,.55),transparent 28%)}
+.lb-card:hover [data-game-cover] img{transform:scale(1.07);filter:none;transition:transform 3.5s ease-out}
+.lb-body{gap:7px;padding:14px 18px 18px}
+.lb-body h3{font-size:21px;line-height:1.15}
+.lb-body p{font-size:14px;line-height:1.55;color:var(--lb-mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lb-playbtn{background:var(--lb-lime);color:#12151d}
+.lb-sticker{animation:lbSoft 2.8s ease-in-out infinite}
+@keyframes lbSoft{50%{transform:translateY(-3px) rotate(-3deg)}}
+.lb-filters{flex-wrap:wrap;overflow:visible}
+@media(max-width:700px){.lb-filters{flex-wrap:nowrap;overflow-x:auto}.lb-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lb-body{padding:10px 11px 13px}.lb-body h3{font-size:15px}.lb-body p,.lb-time,.lb-tags{display:none}}
+@media(prefers-reduced-motion:reduce){.lb-sticker{animation:none}.lb-card:hover,.lb-card:focus-visible{transform:none!important}}
+@media(max-width:700px){.lb-playbtn{display:none}.lb-sticker{transform:scale(.8);transform-origin:top right;animation:none}}
