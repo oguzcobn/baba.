@@ -1,7 +1,7 @@
 # BABA. 2.0 — Aşama 01 Denetim Raporu
 
 - **Tarih:** 2026-12-08
-- **İncelenen sürüm:** `main` @ `7ab7f91` (Merge PR #134), yedek etiketi `baba-2.0-baseline-pre`
+- **İncelenen sürüm:** `main` @ `7ab7f91` (Merge PR #134), yedek dalı `baba-2.0/yedek-main-7ab7f91`
 - **Çalışma dalı:** `baba-2.0/asama-01`
 - **Kapsam:** Envanter, mevcut testlerin yeniden çalıştırılması, yeni test altyapısı, başlangıç performans ölçümü. Uygulama koduna **dokunulmadı**.
 

@@ -11,7 +11,7 @@ Her aşama ayrı bir dalda (`baba-2.0/asama-NN`) geliştirilir. Bir aşama ancak
 
 | # | Aşama | Amaç | Çıkış kriteri (özet) | Durum |
 |---|---|---|---|---|
-| 01 | Analiz, yedek, test altyapısı | Ölç, belgeleyip bekçileri kur | Bu belge seti + 4 test paketi + CI iş akışı + yedek etiketi | **Tamamlandı (onay bekliyor)** |
+| 01 | Analiz, yedek, test altyapısı | Ölç, belgeleyip bekçileri kur | Bu belge seti + 4 test paketi + CI iş akışı + yedek dalı | **Tamamlandı (onay bekliyor)** |
 | 02 | Güvenlik ve veri izolasyonu | KI-01…KI-06, KI-10 | Sahip yetkisi sunucu doğrulamalı; davet kodları tahmin edilemez ve iptal edilebilir; yetişkin içerik `OWNER_GAMES`'te; Aşama 01 erişim testleri "sahte davet reddedilir" diye güncellendi | Bekliyor |
 | 03 | Modüler yükleme + SW | KI-08, KI-09, KI-15, KI-16 | Giriş ekranı ≤ 15 istek ve ≤ 150 KB; mobil LCP (aynı profil) ≥ %40 iyileşme; SW ilk ziyarette ≤ 2 MB; CDN betikleri yerelde | Bekliyor |
 | 04 | Game Launcher | Açılış güvenilirliği, KI-07, KI-12, KI-13 | Tek katalog manifesti; 52/52 oyun ağsız açılıyor; eskimiş testler güncel; açılışta yükleme göstergesi ve zaman aşımı/yeniden deneme | Bekliyor |
@@ -28,7 +28,7 @@ Her aşama ayrı bir dalda (`baba-2.0/asama-NN`) geliştirilir. Bir aşama ancak
 Aşama 02'ye ancak aşağıdakiler tamamlandığında başlanmalı:
 
 1. [x] Mevcut durum envanteri (`AUDIT.md`, `INVENTORY.json`)
-2. [x] Yedek: `main` @ `7ab7f91` için `baba-2.0-baseline-pre` etiketi
+2. [x] Yedek: `main` @ `7ab7f91` → `baba-2.0/yedek-main-7ab7f91` dalı
 3. [x] Statik bütünlük testi yerelde yeşil (14/14)
 4. [x] Kabuk rotaları masaüstü ve mobilde yeşil (66/66)
 5. [x] 52 oyun aç/kapat/yeniden aç testi tamamlandı; bilinen sorunlar listede
