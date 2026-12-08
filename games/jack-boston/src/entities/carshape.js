@@ -63,7 +63,16 @@ export function buildShell(kind, W, L, wheelR, wheelZ, livery) {
     const th = j / M * Math.PI * 2; let x = hw * sgnPow(Math.cos(th), pe), y = mid + hh * sgnPow(Math.sin(th), pe);
     // uçları top-down'da yuvarlat (burun/kuyruk): yan kenarları içeri kıvır
     return [x, y, z];
-  }, (i, j, x, y, z) => livery ? livery(i / N, y, x) : [1, 1, 1], true);
+  }, (i, j, x, y, z) => {
+    const base = livery ? livery(i / N, y, x) : [1, 1, 1];
+    // Boyaya gömülü gölgelendirme (ek çizim çağrısı yok): alt kenar/eşik koyulaşır (gövde zemine oturur, şekil okunur),
+    // kaput ve bagaj kapak aralıkları ince koyu çizgi, tepe kenarında hafif parlaklık.
+    const u = i / N; let top = T(u); if (S.bed && u > S.bed[0] && u < S.bed[1]) top = Math.min(top, 0.98);
+    let bot = bottom(u); if (bot > top - 0.12) bot = top - 0.12; const h = (y - bot) / Math.max(0.05, top - bot);
+    let f = 0.52 + 0.48 * Math.min(1, Math.max(0, h * 1.5)); if (h > 0.93) f *= 1.06;
+    const du = 0.6 / N; if (h > 0.75 && (Math.abs(u - (S.ws[0] - 0.012)) < du || (!S.bed && Math.abs(u - (S.rw + 0.012)) < du))) f *= 0.7;
+    return [base[0] * f, base[1] * f, base[2] * f];
+  }, true);
   capEnds(body, N, M);
   body.computeVertexNormals();
   // KABİN
