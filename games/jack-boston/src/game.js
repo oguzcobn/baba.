@@ -1,23 +1,23 @@
 // JACK: BOSTON'A GİDEN YOL — Oyun çekirdeği
 import * as THREE from 'three';
-import { setAniso, setAssetTextureSize, reloadAssetTextures, softDotTex, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=77';
-import { FX } from './engine/fx.js?v=77';
-import { WorldEnvironment } from './engine/environment.js?v=77';
-import { Post } from './engine/post.js?v=77';
-import { Audio } from './engine/audio.js?v=77';
-import { Input } from './engine/input.js?v=77';
-import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=77';
-import { buildOakridge, VX, HZ } from './world/oakridge.js?v=77';
-import { buildBoston } from './world/boston.js?v=77';
-import { buildAway, buildCamp } from './world/special.js?v=77';
-import { buildTrabzon, buildYayla } from './world/trabzon.js?v=77';
-import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment, setDetailedWeather, setPbr } from './world/materials.js?v=77';
-import { Ambience } from './world/ambience.js?v=77';
-import { Population, CHATTER, ANGRY, FLEE, angDiff, pickKind } from './world/population.js?v=77';
-import { Vehicle } from './entities/vehicle.js?v=77';
-import { Ped } from './entities/ped.js?v=77';
-import { Police } from './entities/police.js?v=77';
-import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=77';
+import { setAniso, setAssetTextureSize, reloadAssetTextures, softDotTex, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=78';
+import { FX } from './engine/fx.js?v=78';
+import { WorldEnvironment } from './engine/environment.js?v=78';
+import { Post } from './engine/post.js?v=78';
+import { Audio } from './engine/audio.js?v=78';
+import { Input } from './engine/input.js?v=78';
+import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=78';
+import { buildOakridge, VX, HZ } from './world/oakridge.js?v=78';
+import { buildBoston } from './world/boston.js?v=78';
+import { buildAway, buildCamp } from './world/special.js?v=78';
+import { buildTrabzon, buildYayla } from './world/trabzon.js?v=78';
+import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment, setDetailedWeather, setPbr } from './world/materials.js?v=78';
+import { Ambience } from './world/ambience.js?v=78';
+import { Population, CHATTER, ANGRY, FLEE, angDiff, pickKind } from './world/population.js?v=78';
+import { Vehicle } from './entities/vehicle.js?v=78';
+import { Ped } from './entities/ped.js?v=78';
+import { Police } from './entities/police.js?v=78';
+import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=78';
 
 // Key, fill, fog and exposure are interpolated on the same clock.
 const DAY = { sun: '#fff1d6', si: 2.2, sky: '#8ec5fc', gnd: '#5c4a3a', hi: 0.7, fog: '#c8d8e8', density: 0.004, exposure: 0.93, lamp: 0, ibl: 0 };

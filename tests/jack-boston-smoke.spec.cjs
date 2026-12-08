@@ -493,3 +493,20 @@ test('aranma: son görüldüğün araçtan farklı araca binmek/yaya kalmak aram
   expect(r.same.lost).toBeGreaterThan(3); expect(r.same.lost).toBeLessThan(6);          // 5 sn → ~5
   expect(r.swapped.stars === 0 || r.swapped.lost > r.same.lost * 1.7).toBe(true);  // 5 sn → ~10 (ya da zaten düştü)
 });
+
+// ---------------- Faz 10: NPC programı — gece eve dönüş
+test('NPC programı: gece yayalar en yakın binaya yürüyüp kapıda bakınıp içeri girer; gündüz girmez', async ({ page }) => {
+  await open(page); await policeLab(page);
+  const r = await page.evaluate(() => {
+    const W = game.world, pop = game.pop; game.pop.pedTarget = 0; game.pop.trafficTarget = 0;
+    const seg = W.sidewalkSegs.findIndex((s, i) => !s.cross && W.statics.query(s.bx, s.bz, 28, []).some(o => o.tag === 'bld' && o.type === 'obb'));
+    const s = W.sidewalkSegs[seg]; const run = (hour, n) => { game.time = hour; let gone = 0, homing = 0;
+      for (let k = 0; k < n; k++) { const c = __civ(s.bx - 0.5, s.bz); c.walk = { seg, dir: 1, off: 0 }; c.state = 'walk'; c.homeTried = false; c.home = null; c.pause = 0;
+        let seen = false; for (let i = 0; i < 30 * 45 && game.peds.includes(c); i++) { pop.updateCivilian(c, 1 / 30); c.update(1 / 30, game.env); if (c.home) seen = true; }
+        if (seen) homing++; if (!game.peds.includes(c)) gone++; else game.removePed(c); }
+      return { gone, homing }; };
+    return { night: run(23.5, 30), day: run(14, 30) };
+  });
+  console.log('eve dönüş:', JSON.stringify(r));
+  expect(r.night.homing).toBeGreaterThan(4); expect(r.night.gone).toBe(r.night.homing); expect(r.day.homing).toBe(0);
+});
