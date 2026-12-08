@@ -17,6 +17,8 @@ const lab = fs.readFileSync('js/lab.js','utf8');
 assert.match(lab, /BABALocalAI\.markup\(\)/);
 assert.match(lab, /BABALocalAI\.mount\(root\)/);
 const index=fs.readFileSync('index.html','utf8');
-assert.match(index, /js\/lab-runtime\.js/);
-assert.match(index, /css\/lab-runtime\.css/);
+// BABA 2.0 Aşama 03: Lab modülü js/loader.js içindeki 'kesfet' paketiyle yükleniyor
+const shell = index + fs.readFileSync('js/loader.js', 'utf8');
+assert.match(shell, /js\/lab-runtime\.js/);
+assert.match(shell, /css\/lab-runtime\.css/);
 console.log('BABA LAB runtime: five local model workflows, remote launcher and UI integration OK');
