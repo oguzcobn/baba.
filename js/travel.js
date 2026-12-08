@@ -109,7 +109,7 @@ const Travel = (() => {
     const byC = {}; t.forEach((x, i) => (byC[x.country || 'Diğer'] = byC[x.country || 'Diğer'] || []).push([x, i]));
     el.querySelector('.gz-list').innerHTML = Object.entries(byC).map(([c, arr]) => `<div class="gz-grp"><span class="tv-eye">${esc(cn(c))} · ${arr.length}</span>${arr.map(([x, i]) => `<div class="gz-item" data-i="${i}"><button class="gz-go">📍 <b>${esc(tn(x.name))}</b>${x.date ? `<small>${fmtM(x.date)}</small>` : ''}</button><button class="gz-del" data-del="${x.id}" title="${T('Sil', 'Delete')}">✕</button></div>`).join('')}</div>`).join('') || `<p class="tv-eye">${T('Henüz şehir yok.', 'No cities yet.')}</p>`;
     el.querySelectorAll('.gz-go').forEach(b => b.onclick = () => { const i = +b.parentNode.dataset.i, x = trips()[i]; globe && globe.flyTo(x.lat, x.lon); showCard(i); });
-    el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const t2 = trips(), x = t2.find(y => y.id === b.dataset.del); if (!x || !confirm(T(x.name + ' pini silinsin mi?', 'Remove the pin for ' + tn(x.name) + '?'))) return; saveT(t2.filter(y => y !== x)); el.querySelector('.gz-card').hidden = true; refresh(); });
+    el.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { const t2 = trips(), x = t2.find(y => y.id === b.dataset.del); if (!x || !(await BABAUI.confirm(T(x.name + ' pini silinsin mi?', 'Remove the pin for ' + tn(x.name) + '?'), { danger: true }))) return; saveT(t2.filter(y => y !== x)); el.querySelector('.gz-card').hidden = true; refresh(); });
   }
   function showCard(i) {
     const x = trips()[i], c = el.querySelector('.gz-card'); if (!x || !c) return;
@@ -117,7 +117,7 @@ const Travel = (() => {
     c.innerHTML = `<button class="gz-x">✕</button><span class="tv-eye">${esc(cn(x.country || ''))}</span><h3>${esc(tn(x.name))}</h3>${x.date ? `<p>🗓 ${fmtM(x.date)}</p>` : ''}${x.note ? `<p>${esc(x.note)}</p>` : ''}<p class="gz-ll">${x.lat.toFixed(3)}°, ${x.lon.toFixed(3)}°</p>
       <div class="gz-row"><a class="gz-btn" target="_blank" rel="noopener" href="https://www.booking.com/searchresults.tr.html?ss=${encodeURIComponent(x.name)}">Booking</a><a class="gz-btn" target="_blank" rel="noopener" href="https://www.airbnb.com.tr/s/${encodeURIComponent(x.name)}/homes">Airbnb</a><button class="gz-btn" data-edit>✎ ${T('Not', 'Note')}</button></div>`;
     c.querySelector('.gz-x').onclick = () => c.hidden = true;
-    c.querySelector('[data-edit]').onclick = () => { const t = trips(), y = t.find(z => z.id === x.id); const n = prompt(T('Not', 'Note'), y.note || ''); if (n === null) return; const d = prompt(T('Ne zaman? (YYYY-AA, ör. 2025-06)', 'When? (YYYY-MM, e.g. 2025-06)'), y.date || ''); y.note = n.trim(); if (d !== null && (/^\d{4}-\d{2}$/.test(d.trim()) || !d.trim())) y.date = d.trim(); saveT(t); refresh(); showCard(t.indexOf(y)); };
+    c.querySelector('[data-edit]').onclick = async () => { const t = trips(), y = t.find(z => z.id === x.id); const n = await BABAUI.prompt(T('Not', 'Note'), y.note || ''); if (n === null) return; const d = await BABAUI.prompt(T('Ne zaman? (YYYY-AA, ör. 2025-06)', 'When? (YYYY-MM, e.g. 2025-06)'), y.date || ''); y.note = n.trim(); if (d !== null && (/^\d{4}-\d{2}$/.test(d.trim()) || !d.trim())) y.date = d.trim(); saveT(t); refresh(); showCard(t.indexOf(y)); };
   }
   return { open, leave, _geocode: geocode };
 })();

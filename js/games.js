@@ -255,7 +255,7 @@ const App = (() => {
     const q = s => root().querySelector(s);
     if (q('[data-a=pin]')) q('[data-a=pin]').onclick = () => { click(); changePin(); };
     if (q('[data-a=lock]')) q('[data-a=lock]').onclick = () => { click(); lock(); };
-    if (q('[data-a=gout]')) q('[data-a=gout]').onclick = () => { if (confirm(T('Davetli erişimi bu cihazdan kaldırılsın mı?', 'Remove guest access from this device?'))) guestOut(); };
+    if (q('[data-a=gout]')) q('[data-a=gout]').onclick = async () => { if (await BABAUI.confirm(T('Davetli erişimi bu cihazdan kaldırılsın mı?', 'Remove guest access from this device?'))) guestOut(); };
     window.scrollTo(0, 0);
   }
   /* ---------------- davetler (yalnızca sahibi) ---------------- */
@@ -271,7 +271,7 @@ const App = (() => {
           <button class="pill sm" type="button" data-a="vexp">${T('Bu cihazın doğrulayıcısını kopyala', 'Copy this device’s verifier')}</button> <button class="pill sm" type="button" data-a="pin2">${T('Şifreyi değiştir', 'Change PIN')}</button></div>
       </div></section>`;
     root().querySelector('[data-a=pin2]').onclick = () => { click(); changePin(); };
-    root().querySelector('[data-a=vexp]').onclick = async () => { click(); const v = BABAAuth.deviceVerifier(); if (!v) return toast(T('Önce bu cihazda şifreyi değiştir', 'Change the PIN on this device first')); try { await navigator.clipboard.writeText(JSON.stringify(v)); toast(T('📋 Doğrulayıcı kopyalandı', '📋 Verifier copied')); } catch (e) { prompt('DEFAULT_VERIFIER', JSON.stringify(v)); } };
+    root().querySelector('[data-a=vexp]').onclick = async () => { click(); const v = BABAAuth.deviceVerifier(); if (!v) return toast(T('Önce bu cihazda şifreyi değiştir', 'Change the PIN on this device first')); try { await navigator.clipboard.writeText(JSON.stringify(v)); toast(T('📋 Doğrulayıcı kopyalandı', '📋 Verifier copied')); } catch (e) { BABAUI.prompt('DEFAULT_VERIFIER', JSON.stringify(v), { readonly: true, cancel: false }); } };
     const f = root().querySelector('.acc-form');
     const share = n => { const c = inviteCode(n), u = link(n, c), t = T(`Merhaba ${n}, BABA. uygulamama davetlisin 🙂\nGiriş kodun: ${c}\n${u}`, `Hi ${n}, you’re invited to my BABA. app 🙂\nYour sign-in code: ${c}\n${u}`); if (navigator.share) navigator.share({ title: T('BABA. daveti', 'BABA. invitation'), text: t }).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(t); toast(T('📋 Davet metni kopyalandı', '📋 Invitation copied')); } };
     f.onsubmit = e => { e.preventDefault(); const n = f.n.value.trim(); if (!n) return; const c = inviteCode(n); const l = ls.get('baba_invites', []).filter(x => x.code !== c); l.push({ name: n, code: c, at: Date.now() }); ls.set('baba_invites', l); access(); share(n); };
@@ -1248,5 +1248,5 @@ const App = (() => {
     }
   }
   addEventListener('hashchange', render);
-  return { render, leave, askOpen, lock: () => { if (isOwner()) lock(); else if (guest && confirm(T('Davetli erişimi bu cihazdan kaldırılsın mı?', 'Remove guest access from this device?'))) guestOut(); }, isOwner, user: () => isOwner() ? { name: 'Oğuzhan', key: '' } : guest ? { name: guest.name, key: 'g-' + String(guest.code).toLowerCase().replace(/[^a-z0-9-]/g, '') } : { ...PUBLIC_USER, name: T('Misafir', 'Guest') }, get unlocked() { return unlocked; } };
+  return { render, leave, askOpen, lock: async () => { if (isOwner()) lock(); else if (guest && await BABAUI.confirm(T('Davetli erişimi bu cihazdan kaldırılsın mı?', 'Remove guest access from this device?'))) guestOut(); }, isOwner, user: () => isOwner() ? { name: 'Oğuzhan', key: '' } : guest ? { name: guest.name, key: 'g-' + String(guest.code).toLowerCase().replace(/[^a-z0-9-]/g, '') } : { ...PUBLIC_USER, name: T('Misafir', 'Guest') }, get unlocked() { return unlocked; } };
 })();

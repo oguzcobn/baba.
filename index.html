@@ -11,9 +11,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="icon" href="img/icon-192.png">
-<link rel="stylesheet" href="css/app.css?v=102">
-<link rel="stylesheet" href="css/v2.css?v=48"><link rel="stylesheet" href="css/engagement.css?v=47">
-<link rel="stylesheet" href="css/quick-nav.css?v=47">
+<link rel="stylesheet" href="css/tokens.css?v=1">
+<link rel="stylesheet" href="css/app.css?v=104">
+<link rel="stylesheet" href="css/v2.css?v=49"><link rel="stylesheet" href="css/engagement.css?v=48">
+<link rel="stylesheet" href="css/quick-nav.css?v=48">
 <title>BABA.</title>
 <style>/* Keep native scrolling and pinch zoom, but prevent double-tap zoom on controls. */
 a,button,[role="button"],[data-action],[data-game],input,select,textarea{touch-action:manipulation}
@@ -84,15 +85,16 @@ body.baba-play-embedded #view .baba-play-frame > iframe {position:absolute;inset
 <header class="nav">
   <a class="logo" href="#">BABA<span>.</span></a>
   <nav class="nav-links"><a href="#today" data-r="today" data-en="Today">Bugün</a><a href="#cbn" data-r="cbn">CBN</a><a href="roman/kitaplik.html" class="owner-only" data-en="NOVELS.">ROMAN.</a><a href="zen/" title="Sakin sahneler" data-en="ZEN.">ZEN.</a><a href="#kesfet" data-r="kesfet" data-en="Discover">Keşfet</a><a href="#hayat" data-r="hayat" data-en="Life">Hayat</a><a href="#sosyal" data-r="sosyal" data-en="Social">Sosyal</a><a href="https://oguzcobn.github.io/baba./#is" class="nav-is owner-only" data-en="Work">İş</a><a href="#oyunlar" data-r="oyunlar" data-en="Games">Oyunlar</a><a href="#ts" data-r="ts" class="owner-only">Trabzonspor</a></nav>
-  <div class="nav-r"><button type="button" class="icon" id="quickNavBtn" aria-label="Hızlı gezinme" title="Ctrl+K" onclick="BABAQuick.open()">⌕</button><div class="lang-sw" role="group" aria-label="Dil / Language"><button type="button" data-lang="tr" lang="tr" aria-label="Türkçe">TR</button><button type="button" data-lang="en" lang="en" aria-label="English">EN</button></div><button class="icon" id="snd" aria-label="Ses" data-en-aria="Sound">🔊</button><button class="pill sm" id="lockBtn" data-en="Lock">Kilitle</button></div>
+  <div class="nav-r"><button type="button" class="icon" id="quickNavBtn" aria-label="Hızlı gezinme" title="Ctrl+K" onclick="BABAQuick.open()">⌕</button><div class="lang-sw" role="group" aria-label="Dil / Language"><button type="button" data-lang="tr" lang="tr" aria-label="TR, Türkçe">TR</button><button type="button" data-lang="en" lang="en" aria-label="EN, English">EN</button></div><button class="icon" id="snd" aria-label="Ses" data-en-aria="Sound">🔊</button><button class="pill sm" id="lockBtn" data-en="Lock">Kilitle</button></div>
 </header>
 <main id="view"></main>
 <script src="js/core.js?v=47"></script>
+<script src="js/ui.js?v=1"></script>
 <script src="js/auth.js?v=1"></script>
-<script src="js/loader.js?v=2"></script>
+<script src="js/loader.js?v=3"></script>
 <script src="js/engagement.js?v=47"></script>
 <script src="js/quick-nav.js?v=47"></script>
-<script src="js/games.js?v=140"></script>
+<script src="js/games.js?v=141"></script>
 <script>
   const sb=document.getElementById('snd');sb.textContent=Snd.on?'🔊':'🔇';
   sb.onclick=()=>{sb.textContent=Snd.toggle()?'🔊':'🔇'};

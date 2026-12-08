@@ -91,7 +91,7 @@ const BABALocalAI = (() => {
     const tool=current;
     if(!online||!models[tool])return;
     if(tool==='remote'){
-      if(!confirm(T('RustDesk kendi bilgisayarında açılsın mı?','Open RustDesk on your computer?')))return;
+      if(!(await BABAUI.confirm(T('RustDesk kendi bilgisayarında açılsın mı?','Open RustDesk on your computer?'))))return;
       try {await request('/remote/open',{method:'POST',body:JSON.stringify({})});message=T('RustDesk açıldı.','RustDesk started.');}catch(e){message=e.message;}
       setStatus(root);return;
     }

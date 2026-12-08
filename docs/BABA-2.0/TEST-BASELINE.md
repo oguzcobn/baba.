@@ -137,3 +137,19 @@ Ek doğrulama (depoya girmedi): sahibin mevcut PIN'i yeni PBKDF2 doğrulayıcıs
 | Görsel karşılaştırma: Aşama 02 ↔ 03, 21 sayfa × masaüstü/mobil (ilk ekran) | **%0 piksel farkı** (sabit saat, animasyonlar kapalı, video/canvas/iframe gizli) |
 
 Uyarlanan mevcut test: `mobile.spec.cjs` › "expanded dock…". Test Messenger stillerine oturumsuz sayfada güveniyordu; artık önce `msn` paketini yüklüyor.
+
+## 7. Erişim değişikliği + Aşama 05 sonuçları (09.12.2026)
+1919 sahibin isteğiyle test edilmedi.
+
+| Paket | Sonuç |
+|---|---|
+| `static-integrity.cjs` | **24/24**. Yeni: tokens.css kabukta ilk stil, temel token'lar tanımlı, uygulama kodunda yerleşik diyalog yok |
+| `app-routes` + `data-preservation` + `security` + `loading` + `design-system` (masaüstü + mobil) | **108/108** (+2 bilinçli atlama) |
+| `design-system.spec.cjs` (yeni) | Token çözümleme (tembel CSS dahil); `BABAUI` confirm/prompt/alert klavye, odak ve dönüş değerleri; davetli çıkışı akışında uygulama içi diyalog; 9 sayfada gezinirken yerleşik diyalog açılmıyor |
+| `security.spec.cjs` (yeni test) | Uçtan uca admin girişi: `#admin` → PIN → sahibe özel sayfa; admin çıkışı misafire döner |
+| Mevcut paket (1919 ve match2d hariç, 4 işçi) | **125/125** |
+| Node testleri | yeşil |
+| Görsel karşılaştırma (açık erişim ↔ Aşama 05, 23 sayfa × 2 cihaz, ilk ekran) | 24 birim eşiğinde fark yalnız Oyunlar mobilde %0,14: hero görseli üzerindeki bulanıklık, işleme gürültüsü. 8 birim eşiğinde %0,02–0,18: bilinçli koyulaştırılan gri ikincil metinler |
+| Lighthouse erişilebilirlik (6 sayfa, masaüstü) | 95 / 100 / **100** / 96 / 95 / **100** (önceden ZEN 88, Keşfet 95) |
+
+Uyarlanan testler (erişim modeli): `app-routes` (kilit ekranı → misafir girişi ve gizli `#admin`), `loading` (kilit ekranı bütçesi → misafir ana sayfası paketleri; SW testinde ziyaret edilen sayfanın dosya sayısı sınırı kaldırıldı, "oyun/medya önceden inmez" kontrolü duruyor).

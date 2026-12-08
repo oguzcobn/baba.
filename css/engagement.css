@@ -4,7 +4,7 @@
 .baba-actions{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0 0;position:relative;z-index:2}
 .baba-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 17px;border:1px solid currentColor;border-radius:99px;background:transparent;color:inherit;font:700 13px/1.25 Arial,sans-serif;cursor:pointer;transition:transform .18s ease,background .18s ease,color .18s ease}
 .baba-action:hover{transform:translateY(-2px)}.baba-action:active{transform:scale(.97)}
-.bb-gundem .baba-action{border-radius:0;font-family:Georgia,serif}.bb-gundem .baba-action:hover{background:#17232a;color:#fff}
+.bb-gundem .baba-action{border-radius:0;font-family:Georgia,serif}.bb-gundem .baba-action:hover{background:#17232a;color:var(--bb-c-white)}
 .bb-lab .baba-action{border-color:#c9ff69;color:#c9ff69;border-radius:9px}.bb-lab .baba-action:hover{background:#c9ff69;color:#101429}
 .bb-play .baba-action{border-color:#ff785f;color:#ffb6a7}.bb-play .baba-action:hover{background:#ff785f;color:#1b101b}
 .bb-akis .baba-action{border:2px solid #242022;border-radius:12px;box-shadow:3px 3px 0 #242022;background:#fffdf4}.bb-akis .baba-action:hover{background:#2747bd;color:white}

@@ -1,0 +1,53 @@
+/* =====================================================================
+   BABA Design System — token'lar (BABA 2.0 · Aşama 05)
+   Tek doğruluk kaynağı. Değerler mevcut tasarımdan birebir alındı; yalnız --bb-mute
+   erişilebilirlik için koyulaştırıldı (beyaz zeminde 4,31:1 → 5,36:1, WCAG AA).
+   Katmanlar:  palet (--bb-c-*)  →  anlamsal (--bb-fg, --bb-bg, …)  →  bileşen.
+   Eski adlar (--ink, --paper, --soft, --line, --mute, --acc, --r) app.css'te bu token'lara bağlıdır.
+   Ayrıntı: docs/BABA-2.0/DESIGN-SYSTEM.md
+   ===================================================================== */
+:root{
+  /* palet */
+  --bb-c-white:#fff;
+  --bb-c-black:#000;
+  --bb-c-ink:#111;
+  --bb-c-ink-warm:#14110f;
+  --bb-c-stone-50:#f4f4f2;
+  --bb-c-stone-200:#e7e7e3;
+  --bb-c-stone-600:#6b6b66;
+  --bb-c-orange-500:#ff4d00;
+  --bb-c-orange-450:#ff5400;
+  --bb-c-orange-700:#b83a00;
+  --bb-c-night-900:#06080f;
+  --bb-c-night-800:#0b0f1d;
+  --bb-c-night-100:#e8ecf5;
+  --bb-c-lime:#ceff00;
+  --bb-c-green:#59e13b;
+  --bb-c-danger:#d62f4b;
+
+  /* anlamsal */
+  --bb-fg:var(--bb-c-ink);
+  --bb-bg:var(--bb-c-white);
+  --bb-surface:var(--bb-c-stone-50);
+  --bb-border:var(--bb-c-stone-200);
+  --bb-mute:var(--bb-c-stone-600);
+  --bb-accent:var(--bb-c-orange-500);
+  --bb-accent-text:var(--bb-c-orange-700);   /* açık zeminde vurgu rengiyle küçük metin (≥ 4,5:1) */
+  --bb-on-accent:var(--bb-c-white);
+  --bb-danger:var(--bb-c-danger);
+  --bb-focus:var(--bb-c-orange-500);
+
+  /* biçim */
+  --bb-radius:18px;
+  --bb-radius-sm:10px;
+  --bb-radius-pill:999px;
+  --bb-space-1:4px; --bb-space-2:8px; --bb-space-3:12px; --bb-space-4:16px; --bb-space-5:24px; --bb-space-6:32px; --bb-space-7:48px;
+  --bb-font-sans:"Inter Tight","Inter","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  --bb-font-serif:"Instrument Serif","Playfair Display",Georgia,"Times New Roman",serif;
+  --bb-text-xs:12px; --bb-text-sm:14px; --bb-text-md:16px; --bb-text-lg:20px; --bb-text-xl:28px;
+  --bb-shadow-1:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.06);
+  --bb-shadow-2:0 10px 40px rgba(0,0,0,.18);
+  --bb-ease:cubic-bezier(.2,.8,.2,1); --bb-dur-fast:120ms; --bb-dur:220ms;
+  --bb-z-nav:50; --bb-z-overlay:900; --bb-z-dialog:1000; --bb-z-toast:1100;
+}
+@media (prefers-reduced-motion:reduce){:root{--bb-dur-fast:0ms;--bb-dur:0ms}}

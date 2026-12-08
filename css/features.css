@@ -25,12 +25,12 @@
 
 /* LAB catalogue contrast: readable white cards against BABA's dark background. */
 .bb-open-catalog{background:transparent;color:#f8fafc}
-.bb-open-catalog-head h2{color:#fff!important;text-shadow:none!important}
+.bb-open-catalog-head h2{color:var(--bb-c-white)!important;text-shadow:none!important}
 .bb-open-catalog-head .eyebrow{color:#bef264!important}
 .bb-open-catalog-head p,.bb-open-catalog-head .bb-feature-muted{color:#cbd5e1!important}
 .bb-open-catalog-section h3{color:#f8fafc!important}
 .bb-open-catalog-section h3 span{background:#253047!important;color:#f8fafc!important}
-.bb-open-tool{background:#fff!important;color:#0f172a!important;border:1px solid #dbe2ea!important;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.bb-open-tool{background:var(--bb-c-white)!important;color:#0f172a!important;border:1px solid #dbe2ea!important;box-shadow:0 8px 24px rgba(0,0,0,.12)}
 .bb-open-tool h4{color:#0f172a!important;text-shadow:none!important}
 .bb-open-tool p:not(.bb-open-tool-tags){color:#475569!important}
 .bb-open-tool-tags{color:#c2410c!important;font-weight:800}

@@ -1,0 +1,346 @@
+{
+  "generatedAt": "2026-12-08T22:14:15.654Z",
+  "stage": "05",
+  "method": "tools/baba2/perf-baseline.cjs, yerel sunucu, dış istekler engelli, 3 koşu medyanı (koy/dsan 1 koşu). \"once\": misafir ana sayfası ve ZEN için açık erişim ölçümü, diğerleri Aşama 03. Aşama 05 kabuğa 2 dosya ekledi (tokens.css, ui.js; ~4 KB gzip).",
+  "lighthouseAccessibility": {
+    "before": {
+      "/": 95,
+      "#oyunlar": 100,
+      "zen/": 88,
+      "#cbn": 96,
+      "#today": 95,
+      "#kesfet": 95
+    },
+    "after": {
+      "/": 95,
+      "#oyunlar": 100,
+      "zen/": 100,
+      "#cbn": 96,
+      "#today": 95,
+      "#kesfet": 100
+    },
+    "note": "Lighthouse 12, masaüstü ön ayarı, yerel sunucu, tek koşu"
+  },
+  "comparison": {
+    "kilit-ekrani": {
+      "desktop": {
+        "once": {
+          "lcp": 812,
+          "fcp": 112,
+          "tbtApprox": 0,
+          "transferKB": 628,
+          "requests": 78
+        },
+        "asama05": {
+          "lcp": 820,
+          "fcp": 116,
+          "tbtApprox": 0,
+          "transferKB": 632,
+          "requests": 80
+        }
+      },
+      "mobile": {
+        "once": {
+          "lcp": 4296,
+          "fcp": 584,
+          "tbtApprox": 93,
+          "transferKB": 398,
+          "requests": 53
+        },
+        "asama05": {
+          "lcp": 4336,
+          "fcp": 600,
+          "tbtApprox": 87,
+          "transferKB": 402,
+          "requests": 55
+        }
+      }
+    },
+    "bugun": {
+      "desktop": {
+        "once": {
+          "lcp": 508,
+          "fcp": 112,
+          "load": 885,
+          "tbtApprox": 0,
+          "frameLoad": null,
+          "transferKB": 627,
+          "requests": 78,
+          "jsKB": 491,
+          "cssKB": 104
+        },
+        "asama05": {
+          "lcp": 492,
+          "fcp": 100,
+          "tbtApprox": 0,
+          "transferKB": 632,
+          "requests": 80
+        }
+      },
+      "mobile": {
+        "once": {
+          "lcp": 4032,
+          "fcp": 584,
+          "load": 3788,
+          "tbtApprox": 13,
+          "frameLoad": null,
+          "transferKB": 417,
+          "requests": 56,
+          "jsKB": 316,
+          "cssKB": 76
+        },
+        "asama05": {
+          "lcp": 4264,
+          "fcp": 616,
+          "tbtApprox": 34,
+          "transferKB": 419,
+          "requests": 57
+        }
+      }
+    },
+    "oyunlar": {
+      "desktop": {
+        "once": {
+          "lcp": 956,
+          "fcp": 84,
+          "load": 823,
+          "tbtApprox": 123,
+          "frameLoad": null,
+          "transferKB": 4560,
+          "requests": 135,
+          "jsKB": 491,
+          "cssKB": 104
+        },
+        "asama05": {
+          "lcp": 1108,
+          "fcp": 100,
+          "tbtApprox": 169,
+          "transferKB": 4565,
+          "requests": 137
+        }
+      },
+      "mobile": {
+        "once": {
+          "lcp": 11152,
+          "fcp": 544,
+          "load": 35663,
+          "tbtApprox": 580,
+          "frameLoad": null,
+          "transferKB": 4418,
+          "requests": 131,
+          "jsKB": 491,
+          "cssKB": 104
+        },
+        "asama05": {
+          "lcp": 8692,
+          "fcp": 584,
+          "tbtApprox": 801,
+          "transferKB": 4423,
+          "requests": 133
+        }
+      }
+    },
+    "cbn": {
+      "desktop": {
+        "once": {
+          "lcp": 776,
+          "fcp": 76,
+          "load": 223,
+          "tbtApprox": 0,
+          "frameLoad": null,
+          "transferKB": 627,
+          "requests": 78,
+          "jsKB": 491,
+          "cssKB": 104
+        },
+        "asama05": {
+          "lcp": 892,
+          "fcp": 104,
+          "tbtApprox": 0,
+          "transferKB": 632,
+          "requests": 80
+        }
+      },
+      "mobile": {
+        "once": {
+          "lcp": 4376,
+          "fcp": 596,
+          "load": 3733,
+          "tbtApprox": 5,
+          "frameLoad": null,
+          "transferKB": 417,
+          "requests": 56,
+          "jsKB": 316,
+          "cssKB": 76
+        },
+        "asama05": {
+          "lcp": 4520,
+          "fcp": 572,
+          "tbtApprox": 55,
+          "transferKB": 422,
+          "requests": 58
+        }
+      }
+    },
+    "oyun-2048": {
+      "desktop": {
+        "once": {
+          "lcp": 160,
+          "fcp": 96,
+          "load": 127,
+          "tbtApprox": 0,
+          "frameLoad": null,
+          "transferKB": 113,
+          "requests": 16,
+          "jsKB": 73,
+          "cssKB": 28
+        },
+        "asama05": {
+          "lcp": 152,
+          "fcp": 92,
+          "tbtApprox": 0,
+          "transferKB": 117,
+          "requests": 18
+        }
+      },
+      "mobile": {
+        "once": {
+          "lcp": 1556,
+          "fcp": 584,
+          "load": 1548,
+          "tbtApprox": 0,
+          "frameLoad": null,
+          "transferKB": 113,
+          "requests": 16,
+          "jsKB": 73,
+          "cssKB": 28
+        },
+        "asama05": {
+          "lcp": 1632,
+          "fcp": 580,
+          "tbtApprox": 11,
+          "transferKB": 117,
+          "requests": 18
+        }
+      }
+    },
+    "zen": {
+      "desktop": {
+        "once": {
+          "lcp": 80,
+          "fcp": 80,
+          "tbtApprox": 0,
+          "transferKB": 13,
+          "requests": 1
+        },
+        "asama05": {
+          "lcp": 96,
+          "fcp": 96,
+          "tbtApprox": 0,
+          "transferKB": 13,
+          "requests": 1
+        }
+      },
+      "mobile": {
+        "once": {
+          "lcp": 284,
+          "fcp": 284,
+          "tbtApprox": 0,
+          "transferKB": 13,
+          "requests": 1
+        },
+        "asama05": {
+          "lcp": 336,
+          "fcp": 336,
+          "tbtApprox": 0,
+          "transferKB": 13,
+          "requests": 1
+        }
+      }
+    },
+    "oyun-koy": {
+      "desktop": {
+        "once": {
+          "lcp": 164,
+          "fcp": 100,
+          "load": 10590,
+          "tbtApprox": 32656,
+          "frameLoad": 31010,
+          "transferKB": 2562,
+          "requests": 22,
+          "jsKB": 73,
+          "cssKB": 28
+        },
+        "asama05": {
+          "lcp": 144,
+          "fcp": 92,
+          "tbtApprox": 30983,
+          "transferKB": 2566,
+          "requests": 24
+        }
+      },
+      "mobile": {
+        "once": {
+          "lcp": 1740,
+          "fcp": 1740,
+          "load": 24198,
+          "tbtApprox": 40734,
+          "frameLoad": 42577,
+          "transferKB": 2562,
+          "requests": 22,
+          "jsKB": 73,
+          "cssKB": 28
+        },
+        "asama05": {
+          "lcp": 1628,
+          "fcp": 1496,
+          "tbtApprox": 42680,
+          "transferKB": 2566,
+          "requests": 24
+        }
+      }
+    },
+    "oyun-dsan-shipyard": {
+      "desktop": {
+        "once": {
+          "lcp": 2180,
+          "fcp": 2180,
+          "load": 1020,
+          "tbtApprox": 1657,
+          "frameLoad": 2136,
+          "transferKB": 426,
+          "requests": 29,
+          "jsKB": 73,
+          "cssKB": 28
+        },
+        "asama05": {
+          "lcp": 2388,
+          "fcp": 2388,
+          "tbtApprox": 2483,
+          "transferKB": 430,
+          "requests": 31
+        }
+      },
+      "mobile": {
+        "once": {
+          "lcp": 1576,
+          "fcp": 580,
+          "load": 4546,
+          "tbtApprox": 6700,
+          "frameLoad": 8789,
+          "transferKB": 393,
+          "requests": 27,
+          "jsKB": 73,
+          "cssKB": 28
+        },
+        "asama05": {
+          "lcp": 1660,
+          "fcp": 652,
+          "tbtApprox": 7498,
+          "transferKB": 397,
+          "requests": 29
+        }
+      }
+    }
+  }
+}

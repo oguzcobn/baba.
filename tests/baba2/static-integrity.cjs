@@ -43,6 +43,10 @@ check('SW ilk ziyaret ön yüklemesi ≤ 2 MB', () => assert.ok(inv.serviceWorke
 
 check('oyunlar CDN’den betik yüklemiyor (yalnız Tailwind istisnası)', () => assert.deepEqual(inv.games.withCdnScripts.flatMap(g => g.cdnScripts.filter(u => !u.startsWith('https://cdn.tailwindcss.com/')).map(u => g.dir + ' ' + u)), []));
 
+check('uygulama kodunda tarayıcının engelleyici diyalogları yok (BABAUI kullanılır)', () => { const bad = []; for (const f of inv.shell.scripts.map(x => x.file).concat(inv.shell.loaderFiles.filter(x => x.endsWith('.js')))) { if (['js/ui.js', 'js/lab.js'].includes(f)) continue; const src = fs.readFileSync(path.resolve(__dirname, '../..', f), 'utf8'); for (const m of src.matchAll(/(^|[^\w.$])(confirm|prompt|alert)\(/g)) bad.push(f + ' ' + m[2]); } assert.deepEqual(bad, []); });
+check('tasarım token dosyası kabukta ilk stil', () => assert.equal(inv.shell.styles[0] && inv.shell.styles[0].file, 'css/tokens.css'));
+check('token dosyası temel token’ları tanımlıyor', () => { const t = fs.readFileSync(path.resolve(__dirname, '../../css/tokens.css'), 'utf8'); for (const k of ['--bb-fg', '--bb-bg', '--bb-mute', '--bb-accent', '--bb-border', '--bb-radius', '--bb-focus', '--bb-z-dialog']) assert.match(t, new RegExp(k + '\\s*:')); });
+
 for (const c of checks) console.log(c[0] === 'PASS' ? '✓' : '✗', c[1], c[2] ? '— ' + c[2] : '');
 const failed = checks.filter(c => c[0] === 'FAIL').length;
 console.log(`\n${checks.length - failed}/${checks.length} statik kontrol geçti`);

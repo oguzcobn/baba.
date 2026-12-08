@@ -26,7 +26,7 @@
 .ds-h{display:flex;flex-direction:column;margin:0 0 26px;font-size:clamp(40px,7vw,96px);font-weight:800;letter-spacing:-.055em;line-height:.88;text-transform:uppercase}
 .ds-h span:nth-child(2){padding-left:.9em;font-family:var(--serif);font-style:italic;font-weight:400;text-transform:none;letter-spacing:-.02em;color:var(--vio)}
 .ds-h.sm{font-size:clamp(30px,4.4vw,56px)}
-.ds-h.light,.ds-h.light span:nth-child(2){color:#fff}
+.ds-h.light,.ds-h.light span:nth-child(2){color:var(--bb-c-white)}
 
 /* tanıtım kartları */
 .ds-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -52,7 +52,7 @@
 .ds-filter{margin-bottom:12px}
 .ds-list{border-top:1.5px solid var(--ink)}
 .ds-item{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:24px;align-items:start;padding:26px 0;border-bottom:1px solid var(--line);text-decoration:none;transition:padding .3s,background .3s}
-.ds-item:hover{padding-left:14px;padding-right:14px;background:#fff;border-radius:18px}
+.ds-item:hover{padding-left:14px;padding-right:14px;background:var(--bb-c-white);border-radius:18px}
 .ds-meta{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
 .ds-meta em{font-family:var(--serif);font-size:44px;line-height:1;color:var(--vio);font-style:italic}
 .ds-done{color:#14915F;font-weight:700}
@@ -64,7 +64,7 @@
 .ds-more{margin-top:20px;border:none;background:none;font:inherit;font-weight:800;font-size:17px;color:var(--ink);cursor:pointer;padding:6px 0;border-bottom:2px solid var(--ink)}
 
 /* nefes */
-.ds-breath{margin-top:clamp(36px,6vw,80px);padding:clamp(28px,5vw,64px);border-radius:36px;background:var(--ink);color:#fff}
+.ds-breath{margin-top:clamp(36px,6vw,80px);padding:clamp(28px,5vw,64px);border-radius:36px;background:var(--ink);color:var(--bb-c-white)}
 .ds-bw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
 .ds-orb-w{display:flex;flex-direction:column;align-items:center;gap:14px}
 .ds-orb{width:clamp(170px,26vw,280px);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#9C86FF,var(--vio) 60%,#3B22B8);transform:scale(.62);transition:transform 1.2s ease-in-out;box-shadow:0 0 0 18px rgba(106,75,255,.16),0 0 0 40px rgba(106,75,255,.07)}
@@ -74,15 +74,15 @@
 .ds-left{margin:0;font:600 14px ui-monospace,Menlo,monospace;letter-spacing:.1em;opacity:.7;min-height:1.2em}
 .ds-bctl p{margin:0 0 16px;font-size:16px;line-height:1.55;opacity:.85}
 .ds-opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.ds-o{border-color:rgba(255,255,255,.5);color:#fff;padding:8px 14px;font-size:14px}
-.ds-o.on{background:#fff;color:var(--ink);border-color:#fff}
+.ds-o{border-color:rgba(255,255,255,.5);color:var(--bb-c-white);padding:8px 14px;font-size:14px}
+.ds-o.on{background:var(--bb-c-white);color:var(--ink);border-color:var(--bb-c-white)}
 .ds-start{margin-top:8px;border:none;border-radius:999px;background:var(--peach);color:var(--ink);font:inherit;font-weight:800;font-size:18px;padding:14px 34px;cursor:pointer;transition:transform .15s}
 .ds-start:hover{transform:translateY(-2px)}
 .ds-small{font-size:13px!important;opacity:.6!important;margin-top:14px!important}
 
 /* alt bilgi / kriz notu */
 .ds-foot{margin-top:40px}
-.ds-crisis{margin:0;padding:18px 22px;border-radius:20px;background:#fff;border:1.5px solid var(--ink);font-size:15px;line-height:1.55}
+.ds-crisis{margin:0;padding:18px 22px;border-radius:20px;background:var(--bb-c-white);border:1.5px solid var(--ink);font-size:15px;line-height:1.55}
 .ds-crisis a{color:var(--vio);font-weight:800}
 
 /* yazı sayfası */
@@ -91,7 +91,7 @@
 .ds-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .ds-back{font-weight:800;text-decoration:none;font-size:15px}.ds-back:hover{color:var(--vio)}
 .ds-fs{display:flex;gap:4px}
-.ds-fs button{width:42px;height:38px;border:1.5px solid var(--line);background:#fff;border-radius:12px;font:inherit;font-weight:800;cursor:pointer;color:var(--ink)}
+.ds-fs button{width:42px;height:38px;border:1.5px solid var(--line);background:var(--bb-c-white);border-radius:12px;font:inherit;font-weight:800;cursor:pointer;color:var(--ink)}
 .ds-fs button:hover{border-color:var(--ink)}
 .ds-ahead{max-width:900px;margin:0 auto;padding:clamp(28px,6vw,72px) 0 clamp(20px,3vw,36px);text-align:center}
 .ds-ahead h1{margin:0;font-size:clamp(38px,6.4vw,80px);font-weight:800;letter-spacing:-.055em;line-height:.98}

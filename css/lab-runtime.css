@@ -30,7 +30,7 @@
 
 /* Accessible, high-contrast AI Studio. Existing BABA dark background remains intact. */
 .baba-ai-workspace{
-  --lab-bg:#f5f7fb;--lab-surface:#fff;--lab-surface-2:#f8fafc;
+  --lab-bg:#f5f7fb;--lab-surface:var(--bb-c-white);--lab-surface-2:#f8fafc;
   --lab-ink:#0f172a;--lab-muted:#475569;--lab-line:#cbd5e1;
   --lab-accent:#a3e635;--lab-accent-strong:#84cc16;--lab-link:#1d4ed8;
   background:var(--lab-surface)!important;color:var(--lab-ink)!important;
@@ -46,12 +46,12 @@
   color:var(--lab-muted)!important;
 }
 .baba-ai-workspace input,.baba-ai-workspace textarea,.baba-ai-workspace select{
-  background:#fff!important;color:var(--lab-ink)!important;border:1px solid var(--lab-line)!important;
+  background:var(--bb-c-white)!important;color:var(--lab-ink)!important;border:1px solid var(--lab-line)!important;
   border-radius:12px;caret-color:var(--lab-ink);
 }
 .baba-ai-workspace input::placeholder,.baba-ai-workspace textarea::placeholder{color:#64748b!important;opacity:1}
 .baba-ai-workspace .baba-ai-runner{background:var(--lab-surface-2)!important;border:1px solid #e2e8f0}
-.baba-ai-workspace .baba-ai-tabs button{background:#fff!important;color:var(--lab-ink)!important;border-color:var(--lab-line)!important}
+.baba-ai-workspace .baba-ai-tabs button{background:var(--bb-c-white)!important;color:var(--lab-ink)!important;border-color:var(--lab-line)!important}
 .baba-ai-workspace .baba-ai-tabs button.active{background:#eaf6d1!important;color:#1e293b!important;border-color:#65a30d!important;box-shadow:inset 0 0 0 1px #65a30d}
 .baba-ai-workspace button[data-ai-connect],.baba-ai-workspace button[data-ai-start]{
   background:var(--lab-accent)!important;color:#111827!important;border:1px solid #7fb514!important;font-weight:800;
@@ -62,4 +62,4 @@
 .baba-ai-workspace .baba-ai-state.connected{background:#dcfce7!important;color:#166534!important;border-color:#86efac!important}
 .baba-ai-workspace .baba-ai-feedback{color:#334155!important;font-weight:600}
 .baba-ai-workspace .baba-ai-connect a,.baba-ai-workspace .baba-ai-actions a{color:var(--lab-link)!important}
-.baba-ai-workspace .baba-ai-download{background:#fff!important;color:var(--lab-ink)!important;border-color:var(--lab-line)!important}
+.baba-ai-workspace .baba-ai-download{background:var(--bb-c-white)!important;color:var(--lab-ink)!important;border-color:var(--lab-line)!important}

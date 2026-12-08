@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-08T17:55:37.324Z",
+  "generatedAt": "2026-12-08T22:14:28.349Z",
   "shell": {
     "index": {
-      "scripts": 6,
-      "styles": 4,
-      "bytesJsCssHtml": 241243,
+      "scripts": 7,
+      "styles": 5,
+      "bytesJsCssHtml": 251859,
       "navLinks": [
         {
           "href": "#today",
@@ -54,12 +54,16 @@
         "v": "47"
       },
       {
+        "file": "js/ui.js",
+        "v": "1"
+      },
+      {
         "file": "js/auth.js",
         "v": "1"
       },
       {
         "file": "js/loader.js",
-        "v": "2"
+        "v": "3"
       },
       {
         "file": "js/engagement.js",
@@ -71,25 +75,29 @@
       },
       {
         "file": "js/games.js",
-        "v": "139"
+        "v": "141"
       }
     ],
     "styles": [
       {
+        "file": "css/tokens.css",
+        "v": "1"
+      },
+      {
         "file": "css/app.css",
-        "v": "102"
+        "v": "104"
       },
       {
         "file": "css/v2.css",
-        "v": "48"
+        "v": "49"
       },
       {
         "file": "css/engagement.css",
-        "v": "47"
+        "v": "48"
       },
       {
         "file": "css/quick-nav.css",
-        "v": "47"
+        "v": "48"
       }
     ],
     "missingScripts": [],
@@ -175,13 +183,13 @@
     "syntaxErrors": []
   },
   "serviceWorker": {
-    "cacheName": "baba-v228",
-    "coreCount": 16,
-    "filesCount": 314,
-    "uniqueCount": 315,
-    "precacheBytes": 42269156,
-    "warmCount": 81,
-    "warmBytes": 1931069,
+    "cacheName": "baba-v230",
+    "coreCount": 18,
+    "filesCount": 316,
+    "uniqueCount": 317,
+    "precacheBytes": 42285419,
+    "warmCount": 83,
+    "warmBytes": 1947332,
     "missing": [],
     "core": [
       "./",
@@ -189,11 +197,13 @@
       "zen/",
       "zen/index.html",
       "manifest.webmanifest",
+      "css/tokens.css",
       "css/app.css",
       "css/v2.css",
       "css/engagement.css",
       "css/quick-nav.css",
       "js/core.js",
+      "js/ui.js",
       "js/auth.js",
       "js/loader.js",
       "js/engagement.js",
@@ -211,6 +221,7 @@
   "routes": {
     "routeIds": [
       "2048",
+      "admin",
       "age-of-war",
       "akis",
       "akvaryum",
@@ -1617,8 +1628,8 @@
     ]
   },
   "repo": {
-    "files": 1156,
-    "bytes": 198495759,
+    "files": 1162,
+    "bytes": 198543833,
     "largest": [
       {
         "file": "media/oyunlar-hero-2160.mp4",

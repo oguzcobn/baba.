@@ -19,7 +19,7 @@
 .bb-gundem .bb-feature-tabs button.on{background:var(--news-red);border-color:var(--news-red);color:white}
 .bb-gundem .bb-feature-links a{background:transparent;border-bottom:1px solid #c9c3b7;border-radius:0;padding:17px 2px;font-family:Arial,sans-serif}
 .bb-gundem .bb-feature-muted,.bb-gundem .bb-feature-links small{color:#666c69}
-.bb-gundem .pill{background:var(--news-red);color:#fff;border-radius:0;border:1px solid var(--news-red)}
+.bb-gundem .pill{background:var(--news-red);color:var(--bb-c-white);border-radius:0;border:1px solid var(--news-red)}
 .bb-gundem .bb-feature-form input,.bb-gundem .bb-feature-search{border-radius:0;background:#fffdf7;color:var(--news-ink);border-color:#b8b1a4}
 
 /* 02 — LAB. Creative-tech / digital instrument. Electric violet, technical grid, luminous panels. */
@@ -36,7 +36,7 @@
 .bb-lab .bb-feature-tabs button.on{background:var(--lab-lime);border-color:var(--lab-lime);color:#10151e}
 .bb-lab .bb-feature-label,.bb-lab .bb-feature-form label{color:#d9ddfa}
 .bb-lab .bb-feature-label textarea,.bb-lab .bb-feature-label select,.bb-lab .bb-feature-form input{background:#080c1d;color:#f4f5ff;border:1px solid #48507a;border-radius:9px;font-family:monospace}
-.bb-lab .bb-feature-links a,.bb-lab .bb-feature-draft{background:#242a4a;color:#fff;border:1px solid #343d69;border-radius:9px}
+.bb-lab .bb-feature-links a,.bb-lab .bb-feature-draft{background:#242a4a;color:var(--bb-c-white);border:1px solid #343d69;border-radius:9px}
 .bb-lab .bb-feature-links small{color:var(--lab-lime)}
 .bb-lab .pill{background:var(--lab-lime);color:#111827;border:1px solid var(--lab-lime);border-radius:8px;font-weight:800}
 .bb-lab .pill.ghost{background:transparent;color:var(--lab-lime)}
@@ -81,7 +81,7 @@
 .bb-akis .bb-feature-form input,.bb-akis .bb-feature-form textarea,.bb-akis .bb-feature-search{border:2px solid var(--akis-ink);border-radius:12px;background:white;color:var(--akis-ink)}
 .bb-akis .bb-feature-links a{background:#fffdf4;border:2px solid var(--akis-ink);color:var(--akis-ink)}
 .bb-akis .bb-feature-muted,.bb-akis .bb-feature-links small{color:#5c5850}
-.bb-akis .bb-feed-post{background:#fff;border:2px solid var(--akis-ink);border-radius:16px;box-shadow:4px 4px 0 #c5ccf5}
+.bb-akis .bb-feed-post{background:var(--bb-c-white);border:2px solid var(--akis-ink);border-radius:16px;box-shadow:4px 4px 0 #c5ccf5}
 .bb-akis .bb-feed-post:nth-child(even){background:#f1ecff}
 .bb-akis .bb-feed-post>a{color:var(--akis-blue)}
 .bb-akis .bb-feed-actions button{background:#e3e9ff;border:2px solid var(--akis-ink);color:var(--akis-ink)}

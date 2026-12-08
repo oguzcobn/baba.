@@ -49,7 +49,7 @@ section.wrap{padding:clamp(80px,14vh,160px) clamp(18px,4vw,48px)}
 .frame .go{position:absolute;bottom:14px;right:14px;width:42px;height:42px;border:1px solid rgba(255,255,255,.35);border-radius:50%;display:grid;place-items:center;opacity:0;transform:scale(.8);transition:.5s}
 .card:hover .go{opacity:1;transform:none}
 .meta{display:flex;justify-content:space-between;align-items:baseline;padding:14px 2px 0}
-.meta h3{font-weight:400;font-size:20px;letter-spacing:-.01em}
+.meta h2{font-weight:400;font-size:20px;letter-spacing:-.01em}
 .meta span{color:var(--dim)}
 .card.soon .frame{display:grid;place-items:center;border:1px dashed var(--line);background:transparent}
 .card.soon .frame::after{content:"+";font-size:48px;font-weight:200;color:var(--dim)}
@@ -89,7 +89,7 @@ header nav{gap:18px}
 .hand::before,.frame::before{content:"";position:absolute;z-index:3;width:90px;height:26px;background:rgba(236,214,160,.88);left:50%;top:-13px;transform:translateX(-50%) rotate(-4deg);clip-path:polygon(0 12%,6% 0,100% 6%,95% 30%,100% 55%,94% 100%,4% 92%,7% 60%)}
 @keyframes slap{from{opacity:0;transform:scale(1.5) rotate(-6deg)}}
 .tape{position:relative;z-index:5;overflow:hidden;white-space:nowrap;background:var(--sun);color:var(--deep);font:800 clamp(24px,3.4vw,40px)/1 var(--cond);text-transform:uppercase;padding:12px 0;margin:-24px -3vw;transform:rotate(-2.2deg);box-shadow:0 8px 20px rgba(0,0,0,.25)}
-.tape.alt{background:var(--pink);color:var(--paper);transform:rotate(2deg);margin-top:0}
+.tape.alt{background:#e93a86;color:var(--paper);transform:rotate(2deg);margin-top:0}
 .tape div{display:inline-block;animation:run 24s linear infinite}
 .tape.alt div{animation-direction:reverse}
 #sahneler{margin-top:70px}
@@ -111,7 +111,7 @@ header nav{gap:18px}
 .frame .idx{font:800 22px var(--cond);background:var(--lime);color:var(--deep);padding:2px 10px;top:10px;left:10px}
 .frame .go{background:var(--lime);color:var(--deep);border:0;width:52px;height:52px;font-size:24px}
 .meta{display:block;padding-top:12px}
-.meta h3{font:800 clamp(30px,3vw,40px)/1 var(--cond);text-transform:uppercase}
+.meta h2{font:800 clamp(30px,3vw,40px)/1 var(--cond);text-transform:uppercase}
 .meta span{font:20px var(--hand);letter-spacing:0;text-transform:none;color:var(--deep)}
 .card.soon{background:transparent}
 footer{display:block;text-align:center;border:0;background:var(--lime);color:var(--deep);padding:60px 18px 40px}
@@ -360,8 +360,8 @@ document.getElementById('count').textContent = String(ZEN.length).padStart(2, '0
 items.forEach((z, i) => {
   const a = document.createElement('a'); a.className = 'card' + (z.soon ? ' soon' : '');
   a.innerHTML = z.soon
-    ? `<div class="frame"></div><div class="meta"><h3 style="color:var(--dim)">Yeni sahne</h3><span class="mono">Yakında</span></div>`
-    : `<div class="frame"><canvas></canvas><span class="cover-state mono">TEMSİLİ ÖNİZLEME</span><span class="idx mono">${String(i + 1).padStart(2, '0')}</span><span class="go">→</span></div><div class="meta"><h3>${z.title}</h3><span class="mono">${z.sub}</span></div>`;
+    ? `<div class="frame"></div><div class="meta"><h2 style="color:var(--dim)">Yeni sahne</h2><span class="mono">Yakında</span></div>`
+    : `<div class="frame"><canvas></canvas><span class="cover-state mono">TEMSİLİ ÖNİZLEME</span><span class="idx mono">${String(i + 1).padStart(2, '0')}</span><span class="go">→</span></div><div class="meta"><h2>${z.title}</h2><span class="mono">${z.sub}</span></div>`;
   a.style.transitionDelay = (i % 3) * .12 + 's';
   a._game = z;
   grid.appendChild(a);

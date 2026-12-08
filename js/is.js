@@ -122,7 +122,7 @@ const Is = (() => {
       <footer class="bl-foot"><b>${T('Sıradan olmak çok sıradan.', 'Ordinary is far too ordinary.')}</b><span>${T('Veriler yalnızca bu cihazda', 'Data stays on this device')} · BABA.</span></footer>
     </div>`;
     const liA = el.querySelector('.bl-li');
-    liA.onclick = e => { if (liA.dataset.li === '1' && !e.altKey) return; e.preventDefault(); const v = prompt(T('LinkedIn profil adresin (ör. https://www.linkedin.com/in/kullanici-adin)', 'Your LinkedIn profile link (e.g. https://www.linkedin.com/in/your-name)'), ls.get('is_linkedin', '') || 'https://www.linkedin.com/in/'); if (v === null) return; const u = v.trim(); if (u && !/^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(u)) return alert(T('Lütfen linkedin.com ile başlayan bir adres gir.', 'Please enter a link that starts with linkedin.com.')); ls.set('is_linkedin', u); open(el); };
+    liA.onclick = async e => { if (liA.dataset.li === '1' && !e.altKey) return; e.preventDefault(); const v = await BABAUI.prompt(T('LinkedIn profil adresin (ör. https://www.linkedin.com/in/kullanici-adin)', 'Your LinkedIn profile link (e.g. https://www.linkedin.com/in/your-name)'), ls.get('is_linkedin', '') || 'https://www.linkedin.com/in/'); if (v === null) return; const u = v.trim(); if (u && !/^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(u)) return BABAUI.alert(T('Lütfen linkedin.com ile başlayan bir adres gir.', 'Please enter a link that starts with linkedin.com.')); ls.set('is_linkedin', u); open(el); };
     liA.oncontextmenu = e => { e.preventDefault(); liA.dataset.li = '0'; liA.click(); };
     const f = el.querySelector('.w-form');
     f.onsubmit = e => { e.preventDefault(); const fd = new FormData(f); const at = new Date(fd.get('d') + 'T' + fd.get('t')).getTime(); if (!fd.get('title').trim() || isNaN(at)) return;
@@ -158,9 +158,9 @@ const Is = (() => {
     b.classList.toggle('on', p === 'granted');
   }
   async function askPerm(silent) {
-    if (!('Notification' in window)) { if (!silent) alert(T('Bu tarayıcı bildirim desteklemiyor. iPhone\'da siteyi "Ana Ekrana Ekle" ile kurup oradan açman gerekir. Hatırlatmayı 📅 Takvim ile telefon takvimine de ekleyebilirsin.', 'This browser does not support notifications. On iPhone, install the site with "Add to Home Screen" and open it from there. You can also add the reminder to your phone calendar with 📅.')); return; }
+    if (!('Notification' in window)) { if (!silent) await BABAUI.alert(T('Bu tarayıcı bildirim desteklemiyor. iPhone\'da siteyi "Ana Ekrana Ekle" ile kurup oradan açman gerekir. Hatırlatmayı 📅 Takvim ile telefon takvimine de ekleyebilirsin.', 'This browser does not support notifications. On iPhone, install the site with "Add to Home Screen" and open it from there. You can also add the reminder to your phone calendar with 📅.')); return; }
     if (Notification.permission === 'default') { try { await Notification.requestPermission(); } catch (e) {} }
-    else if (Notification.permission === 'denied' && !silent) alert(T('Bildirimler tarayıcı ayarlarından engellenmiş. Site ayarlarından "Bildirimler"e izin ver.', 'Notifications are blocked in your browser settings. Allow "Notifications" in the site settings.'));
+    else if (Notification.permission === 'denied' && !silent) await BABAUI.alert(T('Bildirimler tarayıcı ayarlarından engellenmiş. Site ayarlarından "Bildirimler"e izin ver.', 'Notifications are blocked in your browser settings. Allow "Notifications" in the site settings.'));
     else if (Notification.permission === 'granted' && !silent) notify({ id: 'test', title: T('Bildirimler çalışıyor', 'Notifications are working'), note: T('İş Masası test bildirimi', 'Work Desk test notification'), at: Date.now() });
     permBtn();
   }
@@ -174,9 +174,9 @@ const Is = (() => {
         <div class="w-what"><b>${esc(r.title)}</b>${r.note ? `<p>${esc(r.note)}</p>` : ''}</div>
         <div class="w-acts"><button data-x="done" title="${T('Tamamlandı', 'Done')}">${r.done ? '↺' : '✓'}</button><button data-x="ics" title="${T('Telefon takvimine ekle', 'Add to phone calendar')}">📅</button><a href="${gcal(r)}" target="_blank" rel="noopener" title="Google Calendar">G</a><button data-x="del" title="${T('Sil', 'Delete')}">✕</button></div></div>`).join('')
       : `<div class="w-empty">${T('Henüz hatırlatma yok. Yukarıdan bir tane kur 👆', 'No reminders yet. Set one above 👆')}</div>`;
-    box.querySelectorAll('.w-item').forEach(it => it.querySelectorAll('[data-x]').forEach(b => b.onclick = () => {
+    box.querySelectorAll('.w-item').forEach(it => it.querySelectorAll('[data-x]').forEach(b => b.onclick = async () => {
       const all = rems(), r = all.find(x => x.id === it.dataset.id); if (!r) return;
-      if (b.dataset.x === 'done') r.done = !r.done; else if (b.dataset.x === 'ics') return ics(r); else if (b.dataset.x === 'del') { if (!confirm(T('Hatırlatma silinsin mi?', 'Delete this reminder?'))) return; all.splice(all.indexOf(r), 1); }
+      if (b.dataset.x === 'done') r.done = !r.done; else if (b.dataset.x === 'ics') return ics(r); else if (b.dataset.x === 'del') { if (!(await BABAUI.confirm(T('Hatırlatma silinsin mi?', 'Delete this reminder?'), { danger: true }))) return; all.splice(all.indexOf(r), 1); }
       saveR(all); drawRems(); }));
   }
   function drawNotes() {
@@ -187,9 +187,9 @@ const Is = (() => {
     box.querySelectorAll('.w-note').forEach(it => {
       const id = it.dataset.id, upd = f => { const all = notes(), n = all.find(x => x.id === id); if (n) { f(n, all); saveN(all); } };
       it.querySelector('.w-nt').onblur = e => upd(n => { const v = e.target.innerText.trim(); if (v && v !== n.t) { n.t = v; n.at = Date.now(); } });
-      it.querySelectorAll('[data-x]').forEach(b => b.onclick = () => {
+      it.querySelectorAll('[data-x]').forEach(b => b.onclick = async () => {
         if (b.dataset.x === 'copy') { const t = it.querySelector('.w-nt').innerText; navigator.clipboard && navigator.clipboard.writeText(t); b.textContent = '✓'; return setTimeout(() => b.textContent = '⧉', 1200); }
-        if (b.dataset.x === 'del' && !confirm(T('Not silinsin mi?', 'Delete this note?'))) return;
+        if (b.dataset.x === 'del' && !(await BABAUI.confirm(T('Not silinsin mi?', 'Delete this note?'), { danger: true }))) return;
         upd((n, all) => { if (b.dataset.x === 'pin') n.pin = !n.pin; else all.splice(all.indexOf(n), 1); }); drawNotes(); });
     });
   }

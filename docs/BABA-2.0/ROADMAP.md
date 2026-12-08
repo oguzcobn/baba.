@@ -14,8 +14,8 @@ Her aşama ayrı bir dalda (`baba-2.0/asama-NN`) geliştirilir. Bir aşama ancak
 | 01 | Analiz, yedek, test altyapısı | Ölç, belgeleyip bekçileri kur | Bu belge seti + 4 test paketi + CI iş akışı + yedek dalı | **Tamamlandı** (dal `baba-2.0/asama-01`, CI yeşil) |
 | 02 | Güvenlik ve veri izolasyonu | KI-01…KI-06, KI-10 | Merkezi yetki modülü; PIN PBKDF2 + deneme kısıtı; yetişkin içerik `OWNER_GAMES`'te; XSS ve davetli izolasyonu testli. Sunucu tarafı davetler ve PIN yenileme sahibin kararına/eylemine bağlı (SECURITY.md §3) | **Tamamlandı** (dal `baba-2.0/asama-02`, sahip eylemleri bekliyor) |
 | 03 | Modüler yükleme + SW | KI-08, KI-09, KI-15, KI-16 | Giriş ekranı ≤ 15 istek ve ≤ 150 KB; mobil LCP (aynı profil) ≥ %40 iyileşme; SW ilk ziyarette ≤ 2 MB; CDN betikleri yerelde | **Tamamlandı** (dal `baba-2.0/asama-03`). Oturum açık sayfaların mobil LCP hedefi tutmadı; ayrıntılar aşağıda |
-| 04 | Game Launcher | Açılış güvenilirliği, KI-07, KI-12, KI-13 | Tek katalog manifesti; 52/52 oyun ağsız açılıyor; eskimiş testler güncel; açılışta yükleme göstergesi ve zaman aşımı/yeniden deneme | Bekliyor |
-| 05 | BABA Design System | Ortak token ve bileşenler | 27 CSS dosyasının ortak token'lara bağlanması; erişilebilirlik ≥ 95 (LH); `confirm()` kalkıyor (KI-14) | Bekliyor |
+| 04 | Game Launcher | Açılış güvenilirliği, KI-07, KI-12, KI-13 | Tek katalog manifesti; 52/52 oyun ağsız açılıyor; eskimiş testler güncel; açılışta yükleme göstergesi ve zaman aşımı/yeniden deneme | **Ertelendi** (09.12.2026, sahibin isteğiyle Aşama 05'e geçildi). 52/52 oyun ağsız açılıyor (Aşama 03); launcher, KI-12, KI-17 ve KI-19 açık |
+| 05 | BABA Design System | Ortak token ve bileşenler | 27 CSS dosyasının ortak token'lara bağlanması; erişilebilirlik ≥ 95 (LH); `confirm()` kalkıyor (KI-14) | **Tamamlandı** (dal `baba-2.0/asama-05`). Token'lara bağlama kısmi: 546 sabit renk; ayrıntılar aşağıda |
 | 06 | Bugün + navigasyon | Sadeleştirilmiş gezinme | Mobil alt menü + hızlı arama; kabuk rotalarının tamamı ≤ 3 dokunuşta | Bekliyor |
 | 07 | CBN entegrasyonu | CBN modülleri Bugün'e bağlansın | IndexedDB şeması bozulmadan; eşitleme testleri | Bekliyor |
 | 08 | BABA Game SDK | Oyun ↔ kabuk sözleşmesi | `postMessage` API'si (pause/resume/save/exit); en az 5 oyun SDK'ya geçmiş | Bekliyor |
@@ -93,3 +93,21 @@ Oturum açık sayfalarda LCP'nin pek değişmemesinin nedeni: bu sayfalarda en b
 | Oyunlar | 19,9 → 19,1 sn | 4.401 → 4.408 KB | 128 → 130 |
 
 Lighthouse mobil performans: giriş 80 → **100**, Oyunlar 74 → **80**, ZEN 90 → 85 (ZEN değişmedi; tek koşuluk oynaklık). Oyunlar sayfasının mobildeki yavaşlığı (KI-11) Aşama 10'un konusu.
+
+## Erişim modeli değişikliği (09.12.2026, sahibin kararı)
+Uygulama herkese açık; PIN yalnız gizli `#admin` girişinde, sahibe özel bölümler için kullanılıyor. Dal: `baba-2.0/acik-erisim` (SECURITY.md başı, PERFORMANCE-ERISIM.json).
+
+## Aşama 05 sonucu (09.12.2026)
+Ayrıntılar: DESIGN-SYSTEM.md, TEST-BASELINE.md §7, PERFORMANCE-ASAMA-05.json.
+
+| Kriter | Sonuç | Durum |
+|---|---|---|
+| Ortak token kaynağı | `css/tokens.css` (palet + anlamsal + biçim); eski kök değişkenler token'lara bağlı | ✅ |
+| 27 CSS dosyasının token'lara bağlanması | 23 dosyada 546 sabit renk birebir aynı token'a bağlandı (görsel fark %0). Kalan ~990 tekil renk modül elden geçirmelerinde taşınacak | ⚠️ kısmen |
+| Lighthouse erişilebilirlik ≥ 95 (6 sayfa) | 95 / 100 / 100 / 96 / 95 / 100 (önceden 95 / 100 / 88 / 96 / 95 / 95) | ✅ |
+| `confirm()` / `prompt()` / `alert()` kalkıyor (KI-14) | Uygulama kodunda 0 (önceden 33); `BABAUI` diyalogları | ✅ |
+
+## Aşama 06'ya geçiş kriterleri
+1. [x] Aşama 05 testleri yeşil (yerel masaüstü + mobil)
+2. [ ] `baba-2.0/asama-05` CI çalışması yeşil (push sonrası)
+3. [ ] Açık erişim ve Aşama 05'in sahibin onayıyla `main`'e alınması

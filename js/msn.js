@@ -425,7 +425,7 @@ const Msn = (() => {
     a.querySelector('[data-a=add]').onclick = addFriend;
     a.querySelector('[data-a=newgrp]').onclick = newGroup;
     a.querySelector('[data-a=newroom2]').onclick = newRoom;
-    a.querySelector('[data-a=out]').onclick = async () => { if (!confirm(T('Bu cihazda Messenger’dan (ve CBN hesabından) çıkılsın mı?', 'Sign out of Messenger (and your CBN account) on this device?'))) return; if (pushOn) await disablePush(); try { await CBN.sync.signOut(); } catch (e) {} stopAll(); closeDock(); if (pageEl && pageEl.isConnected) page(pageEl); };
+    a.querySelector('[data-a=out]').onclick = async () => { if (!await BABAUI.confirm(T('Bu cihazda Messenger’dan (ve CBN hesabından) çıkılsın mı?', 'Sign out of Messenger (and your CBN account) on this device?'))) return; if (pushOn) await disablePush(); try { await CBN.sync.signOut(); } catch (e) {} stopAll(); closeDock(); if (pageEl && pageEl.isConnected) page(pageEl); };
     a.querySelector('[data-a=push]').onclick = e => togglePush(e.target);
     a.querySelector('[data-a=pop]').onclick = e => { prefs.nopop = !prefs.nopop; savePrefs(); e.target.textContent = prefs.nopop ? '🔕 ' + T('Açılır pencere kapalı', 'Pop-ups off') : '🔔 ' + T('Açılır pencere açık', 'Pop-ups on'); };
     a.querySelector('[data-a=mute]').onclick = e => { prefs.mute = !prefs.mute; savePrefs(); e.target.textContent = prefs.mute ? '🔇 ' + T('Sesler kapalı', 'Sounds off') : '🔊 ' + T('Sesler açık', 'Sounds on'); };
@@ -493,7 +493,7 @@ const Msn = (() => {
     box.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const g = b.dataset.g; prefs.closed[g] = !prefs.closed[g]; savePrefs(); drawList(); });
     box.querySelectorAll('[data-gm]').forEach(b => b.onclick = () => editGroup(b.dataset.gm));
     box.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => acceptReq(b.dataset.acc));
-    box.querySelectorAll('[data-rej]').forEach(b => b.onclick = async () => { if (!confirm(T('Emin misin?', 'Are you sure?'))) return; try { await rpc('msn_remove', { p_friend: b.dataset.rej }); await loadFriends(); drawList(); badge(); } catch (e) { toast(e.message, '⚠️'); } });
+    box.querySelectorAll('[data-rej]').forEach(b => b.onclick = async () => { if (!await BABAUI.confirm(T('Emin misin?', 'Are you sure?'))) return; try { await rpc('msn_remove', { p_friend: b.dataset.rej }); await loadFriends(); drawList(); badge(); } catch (e) { toast(e.message, '⚠️'); } });
     const live = el.querySelector('.ms-live'); if (live) live.textContent = wsOk ? '● ' + T('Canlı', 'Live') : '○ ' + T('Bağlanıyor', 'Connecting');
   }
   const grpSelect = (sel, name) => `<select name="${name || 'grp'}">${prefs.groups.map(g => `<option value="${esc(g)}"${g === sel ? ' selected' : ''}>${esc(GN(g))}</option>`).join('')}</select>`;
@@ -525,8 +525,8 @@ const Msn = (() => {
       m.querySelector('form').onsubmit = async e => { e.preventDefault(); try { await rpc('msn_accept', { p_friend: id, p_grp: e.target.grp.value }); await loadFriends(); close(); drawList(); badge(); sound('on'); } catch (er) { toast(er.message, '⚠️'); } };
     });
   }
-  function newGroup() {
-    const n = (prompt(T('Yeni grubun adı:', 'Name of the new group:')) || '').trim().slice(0, 40);
+  async function newGroup() {
+    const n = (await BABAUI.prompt(T('Yeni grubun adı:', 'Name of the new group:')) || '').trim().slice(0, 40);
     if (!n) return; if (prefs.groups.some(g => GN(g).toLocaleLowerCase(I18N.locale) === n.toLocaleLowerCase(I18N.locale))) return toast(T('Bu adda bir grup var', 'A group with that name already exists'), '⚠️');
     prefs.groups.push(n); savePrefs(); drawList();
   }
@@ -582,10 +582,10 @@ const Msn = (() => {
     dd.querySelector('select').onchange = async e => { try { await api(`/rest/v1/msn_friends?owner=eq.${uid}&friend=eq.${open}`, { method: 'PATCH', body: { grp: e.target.value }, prefer: 'return=minimal' }); f.grp = e.target.value; drawList(); toast(T('Grup değişti', 'Group changed'), '✓'); } catch (er) { toast(er.message, '⚠️'); } };
     dd.querySelector('[data-a=block]').onclick = async () => {
       const to = blocked ? 'accepted' : 'blocked';
-      if (to === 'blocked' && !confirm(T('Engellenen kişi seni hep çevrimdışı görür ve sana yazamaz. Engellensin mi?', 'A blocked person always sees you as offline and can’t message you. Block them?'))) return;
+      if (to === 'blocked' && !await BABAUI.confirm(T('Engellenen kişi seni hep çevrimdışı görür ve sana yazamaz. Engellensin mi?', 'A blocked person always sees you as offline and can’t message you. Block them?'))) return;
       try { await api(`/rest/v1/msn_friends?owner=eq.${uid}&friend=eq.${open}`, { method: 'PATCH', body: { state: to }, prefer: 'return=minimal' }); f.state = to; drawChat(); drawList(); } catch (er) { toast(er.message, '⚠️'); }
     };
-    dd.querySelector('[data-a=remove]').onclick = async () => { if (!confirm(T('Bu kişi listenden silinsin mi? Yeniden eklemek için kod gerekir.', 'Remove this person from your list? You’ll need their code to add them again.'))) return; try { await rpc('msn_remove', { p_friend: open }); friends.delete(open); msgs.delete(open); closeChat(); } catch (er) { toast(er.message, '⚠️'); } };
+    dd.querySelector('[data-a=remove]').onclick = async () => { if (!await BABAUI.confirm(T('Bu kişi listenden silinsin mi? Yeniden eklemek için kod gerekir.', 'Remove this person from your list? You’ll need their code to add them again.'))) return; try { await rpc('msn_remove', { p_friend: open }); friends.delete(open); msgs.delete(open); closeChat(); } catch (er) { toast(er.message, '⚠️'); } };
   }
   function drawMsgs() {
     const box = el && el.querySelector('.ms-msgs'); if (!box || !open) return;
@@ -678,10 +678,10 @@ const Msn = (() => {
     mb.onclick = () => { dd.hidden = !dd.hidden; mb.setAttribute('aria-expanded', String(!dd.hidden)); };
     const after = async () => { await loadPeople(id); drawRoomHead(); drawList(); };
     const sel = dd.querySelector('[data-a=addp]'); if (sel) sel.onchange = async () => { if (!sel.value) return; try { const res = await rpc('msn_room_add', { p_room: id, p_member: sel.value }); if (res !== 'ok') toast({ full: T('Grup dolu (6 kişi)', 'The group is full (6 people)'), notfriend: T('Yalnızca arkadaşlarını ekleyebilirsin', 'You can only add your friends'), exists: T('Zaten grupta', 'Already in the group') }[res] || res, '⚠️'); await after(); } catch (e) { toast(e.message, '⚠️'); } };
-    dd.querySelectorAll('[data-kick]').forEach(b => b.onclick = async () => { if (!confirm(T(`${name(b.dataset.kick)} gruptan çıkarılsın mı?`, `Remove ${name(b.dataset.kick)} from the group?`))) return; try { await rpc('msn_room_kick', { p_room: id, p_member: b.dataset.kick }); await after(); } catch (e) { toast(e.message, '⚠️'); } });
+    dd.querySelectorAll('[data-kick]').forEach(b => b.onclick = async () => { if (!await BABAUI.confirm(T(`${name(b.dataset.kick)} gruptan çıkarılsın mı?`, `Remove ${name(b.dataset.kick)} from the group?`))) return; try { await rpc('msn_room_kick', { p_room: id, p_member: b.dataset.kick }); await after(); } catch (e) { toast(e.message, '⚠️'); } });
     dd.querySelector('[data-a=invite]').onclick = () => { dd.hidden = true; inviteLink(id); };
-    dd.querySelector('[data-a=rename]').onclick = async () => { const n = (prompt(T('Grubun yeni adı:', 'New name for the group:'), r.name) || '').trim().slice(0, 40); if (!n || n === r.name) return; try { await rpc('msn_room_rename', { p_room: id, p_name: n }); r.name = n; drawRoomHead(); drawList(); } catch (e) { toast(e.message, '⚠️'); } };
-    dd.querySelector('[data-a=leave]').onclick = async () => { if (!confirm(T('Bu grup sohbetinden ayrılmak istiyor musun? Mesajları artık göremezsin.', 'Leave this group chat? You won’t see its messages any more.'))) return; try { await rpc('msn_room_leave', { p_room: id }); rooms.delete(id); msgs.delete(open); closeChat(); badge(); } catch (e) { toast(e.message, '⚠️'); } };
+    dd.querySelector('[data-a=rename]').onclick = async () => { const n = (await BABAUI.prompt(T('Grubun yeni adı:', 'New name for the group:'), r.name) || '').trim().slice(0, 40); if (!n || n === r.name) return; try { await rpc('msn_room_rename', { p_room: id, p_name: n }); r.name = n; drawRoomHead(); drawList(); } catch (e) { toast(e.message, '⚠️'); } };
+    dd.querySelector('[data-a=leave]').onclick = async () => { if (!await BABAUI.confirm(T('Bu grup sohbetinden ayrılmak istiyor musun? Mesajları artık göremezsin.', 'Leave this group chat? You won’t see its messages any more.'))) return; try { await rpc('msn_room_leave', { p_room: id }); rooms.delete(id); msgs.delete(open); closeChat(); badge(); } catch (e) { toast(e.message, '⚠️'); } };
   }
   function sysText(m) {
     const who = m.sender === uid ? T('Sen', 'You') : esc(names.get(m.sender) || T('Biri', 'Someone')), b = m.body, other = id => id === uid ? T('seni', 'you') : esc(names.get(id) || T('birini', 'someone'));
