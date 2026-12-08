@@ -1,7 +1,7 @@
 // Arayüz: HUD, minimap, konuşma balonları, bildirimler, Ken Burns sinematik diyaloglar, menüler
 import * as THREE from 'three';
-import { t } from '../i18n.js?v=69';
-import { memoryBoxHTML, timelineHTML } from '../systems/memories.js?v=69';
+import { t } from '../i18n.js?v=71';
+import { memoryBoxHTML, timelineHTML } from '../systems/memories.js?v=71';
 
 // Mission cancellation also interrupts story dialogue and fades that are waiting on a timer.
 function waitForUI(ms, signal) {

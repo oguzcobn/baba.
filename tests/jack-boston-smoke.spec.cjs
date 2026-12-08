@@ -77,7 +77,7 @@ test('kayıt yazılamazsa oyuncu uyarılır ve durum işaretlenir (sessiz hata y
 test('game.save çıktısı şemaya uygun (checkSave temiz)', async ({ page }) => {
   await open(page);
   const errs = await page.evaluate(async () => {
-    const { checkSave } = await import('./src/systems/savefmt.js?v=70');
+    const { checkSave } = await import('./src/systems/savefmt.js?v=71');
     game.save({ chapter: 2, mission: 1 });
     return checkSave(JSON.parse(localStorage.getItem('jack_boston_save_v1')));
   });
@@ -87,7 +87,7 @@ test('game.save çıktısı şemaya uygun (checkSave temiz)', async ({ page }) =
 test('NPC yürüme beklemesi takılırsa zaman aşımıyla çözülür', async ({ page }) => {
   await open(page);
   const r = await page.evaluate(async () => {
-    const { MissionRunner } = await import('./src/missions/runner.js?v=70');
+    const { MissionRunner } = await import('./src/missions/runner.js?v=71');
     const R = new MissionRunner(game, { num: 0, missions: [] }); R.active = true;
     const p = { x: 0, z: 0, dead: false, move() { } }; // hiç hareket edemeyen NPC
     let result = 'bekliyor'; R.walkTo(p, 10, 0, 2).then(v => result = v);
@@ -101,7 +101,7 @@ test('NPC yürüme beklemesi takılırsa zaman aşımıyla çözülür', async (
 test('oyuncu beklemeleri (zaman aşımı verilmemiş) kendiliğinden çözülmez', async ({ page }) => {
   await open(page);
   const pending = await page.evaluate(async () => {
-    const { MissionRunner } = await import('./src/missions/runner.js?v=70');
+    const { MissionRunner } = await import('./src/missions/runner.js?v=71');
     const R = new MissionRunner(game, { num: 0, missions: [] }); R.active = true;
     let done = false; R.waitUntil(() => false).then(() => done = true);
     for (let i = 0; i < 60 * 120; i++) R.update(1 / 60);
@@ -131,7 +131,7 @@ test('görevden çık → serbest dolaşım → kayıt → yeniden aç → Devam
   // serbest dolaşımda kazanılan para kalıcı olmalı
   const saved = await page.evaluate(async () => {
     game.money += 777; game.save();
-    const { checkSave } = await import('./src/systems/savefmt.js?v=70');
+    const { checkSave } = await import('./src/systems/savefmt.js?v=71');
     const d = JSON.parse(localStorage.getItem('jack_boston_save_v1'));
     return { d, errs: checkSave(d) };
   });
@@ -160,7 +160,7 @@ test('görevden çık → serbest dolaşım → kayıt → yeniden aç → Devam
 test('iptal edilen görevin beklemeleri sonradan tetiklenmez (sızıntı yok)', async ({ page }) => {
   await open(page);
   const r = await page.evaluate(async () => {
-    const { MissionRunner } = await import('./src/missions/runner.js?v=70');
+    const { MissionRunner } = await import('./src/missions/runner.js?v=71');
     const R = new MissionRunner(game, { num: 0, missions: [] }); R.active = true;
     let resolved = false, rejected = false;
     R.waitUntil(() => true).then(() => resolved = true, () => rejected = true);
@@ -278,4 +278,38 @@ test('Vince deposu: düşmanlar dalga hâlinde gelir, can paketi iyileştirir', 
   }
   const r = await page.evaluate(() => ({ total: game.mission.spawned.filter(p => p.role === 'gang').length, alive: game.mission.spawned.filter(p => p.role === 'gang' && !p.dead).length, obj: game.ui.obj.textContent }));
   expect(r.total).toBe(10); expect(r.alive).toBe(0);
+});
+
+// ---------------- Faz 07: sabit adımlı araç fiziği ve gerçekçi sürüş
+async function physicsLab(page) {
+  await page.evaluate(() => {
+    game.paused = true; game.pop.trafficTarget = 0; game.pop.pedTarget = 0;
+    for (const v of [...game.vehicles]) game.removeVehicle(v); game.peds.length = 0;
+    game.env.surfaceAt = () => 'road'; game.env.heightAt = () => 0; game.world.heightAt = () => 0; game.env.wet = false;
+    game.world.statics = { query: (x, z, r, out = []) => { out.length = 0; return out; } };
+    window.__car = (kind = 'sedan') => { const v = game.addVehicle({ kind, x: 0, z: 0, a: 0 }); v.driver = { isPlayer: true }; v.fuel = 99; game.vehicles = [v]; game._pacc = 0; return v; };
+  });
+}
+test('araç fiziği kare hızından bağımsız (30/60/144 FPS aynı sonuç)', async ({ page }) => {
+  await open(page); await physicsLab(page);
+  const r = await page.evaluate(() => [30, 60, 144].map(f => {
+    const v = __car(), dt = 1 / f, n = Math.round(6 / dt), turn = Math.round(2 / dt);
+    for (let i = 0; i < n; i++) { v.in = { throttle: 1, brake: 0, steer: i >= turn ? 1 : 0, hand: false }; game.advancePhysics(dt); }
+    const out = [v.x, v.z, v.a]; game.removeVehicle(v); return out;
+  }));
+  for (const k of [0, 1, 2]) { expect(Math.abs(r[0][k] - r[1][k])).toBeLessThan(0.02); expect(Math.abs(r[2][k] - r[1][k])).toBeLessThan(0.02); }
+});
+test('gerçekçi sürüş: yanal ivme ≤2 g, fren 100→0 ≥25 m; arcade eski davranışı korur', async ({ page }) => {
+  await open(page); await physicsLab(page);
+  const m = await page.evaluate(() => {
+    const lat = () => { const v = __car(); v.vz = 25; let mx = 0; for (let i = 0; i < 180; i++) { v.in = { throttle: 0.6, brake: 0, steer: 1, hand: false }; const h0 = Math.atan2(v.vx, v.vz); game.advancePhysics(1 / 60); let dh = Math.atan2(v.vx, v.vz) - h0; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); if (i > 60) mx = Math.max(mx, Math.abs(dh * 60 * Math.hypot(v.vx, v.vz))); } game.removeVehicle(v); return mx / 9.81; };
+    const brake = () => { const v = __car(); v.vz = 100 / 3.6; const z0 = v.z; for (let i = 0; i < 1200 && Math.hypot(v.vx, v.vz) > 0.3; i++) { v.in = { throttle: 0, brake: 1, steer: 0, hand: false }; game.advancePhysics(1 / 60); } const d = v.z - z0; game.removeVehicle(v); return d; };
+    game.handling = 'realistic'; const real = { lat: lat(), brake: brake() };
+    game.handling = 'arcade'; const arc = { lat: lat(), brake: brake() };
+    return { real, arc };
+  });
+  console.log('sürüş ölçümleri:', JSON.stringify(m));
+  expect(m.real.lat).toBeLessThanOrEqual(2.0); expect(m.real.lat).toBeGreaterThan(1.5);
+  expect(m.real.brake).toBeGreaterThanOrEqual(25);
+  expect(m.arc.lat).toBeGreaterThan(3); expect(m.arc.brake).toBeLessThan(20);
 });

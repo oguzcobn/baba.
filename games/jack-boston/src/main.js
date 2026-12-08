@@ -1,27 +1,27 @@
 // Giriş noktası: menü, kayıt, mod seçimi
-import { chapter6, chapter7, chapter8, chapter9, chapter10 } from './missions/trabzon_story.js?v=70';
-import { Game } from './game.js?v=70';
-import { t, LANG, LANGS, setLang } from './i18n.js?v=70';
-import { installMemory } from './systems/memories.js?v=70';
-import { Activities } from './systems/activities.js?v=70';
-import { UI } from './ui/ui.js?v=70';
-import { MissionRunner } from './missions/runner.js?v=70';
-import { chapter1 } from './missions/chapter1.js?v=70';
-import { chapter2 } from './missions/chapter2.js?v=70';
-import { chapter3 } from './missions/chapter3.js?v=70';
-import { chapter4 } from './missions/chapter4.js?v=70';
-import { chapter5 } from './missions/chapter5.js?v=70';
-import { HomeSystem } from './systems/home.js?v=70';
-import { Jobs } from './systems/jobs.js?v=70';
-import { TouchControls } from './ui/touch.js?v=70';
-import { SideQuests } from './systems/sidequests.js?v=70';
-import { TrabzonSys } from './systems/trabzon.js?v=70';
-import { Phone } from './systems/phone.js?v=70';
-import { Events } from './systems/events.js?v=70';
-import { Trade } from './systems/trade.js?v=70';
-import { Progress } from './systems/progress.js?v=70';
-import { KINDS } from './entities/vehicle.js?v=70';
-import { SAVE_VER, AGE, validSave, migrate, checkSave, freshStory } from './systems/savefmt.js?v=70';
+import { chapter6, chapter7, chapter8, chapter9, chapter10 } from './missions/trabzon_story.js?v=71';
+import { Game } from './game.js?v=71';
+import { t, LANG, LANGS, setLang } from './i18n.js?v=71';
+import { installMemory } from './systems/memories.js?v=71';
+import { Activities } from './systems/activities.js?v=71';
+import { UI } from './ui/ui.js?v=71';
+import { MissionRunner } from './missions/runner.js?v=71';
+import { chapter1 } from './missions/chapter1.js?v=71';
+import { chapter2 } from './missions/chapter2.js?v=71';
+import { chapter3 } from './missions/chapter3.js?v=71';
+import { chapter4 } from './missions/chapter4.js?v=71';
+import { chapter5 } from './missions/chapter5.js?v=71';
+import { HomeSystem } from './systems/home.js?v=71';
+import { Jobs } from './systems/jobs.js?v=71';
+import { TouchControls } from './ui/touch.js?v=71';
+import { SideQuests } from './systems/sidequests.js?v=71';
+import { TrabzonSys } from './systems/trabzon.js?v=71';
+import { Phone } from './systems/phone.js?v=71';
+import { Events } from './systems/events.js?v=71';
+import { Trade } from './systems/trade.js?v=71';
+import { Progress } from './systems/progress.js?v=71';
+import { KINDS } from './entities/vehicle.js?v=71';
+import { SAVE_VER, AGE, validSave, migrate, checkSave, freshStory } from './systems/savefmt.js?v=71';
 const CHAPTERS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4, 5: chapter5, 6: chapter6, 7: chapter7, 8: chapter8, 9: chapter9, 10: chapter10 };
 
 const $ = (s) => document.querySelector(s);
@@ -297,6 +297,7 @@ $('#btnCtl').onclick = () => { const m = $('#pausebox'); m.classList.add('show')
   ${ui.visualEffectsHTML()}
   <div class="qrow"><div class="qlab">${t('sound')}</div><button class="q ${game.audio.musicOn ? 'on' : ''}" id="sMusic">${t('music')}: ${game.audio.musicOn ? t('on') : t('off')}</button><button class="q" id="sVolD">${t('volDown')}</button><button class="q" id="sVolU">${t('volUp')}</button><div class="qgpu">${t('volume')}: ${Math.round((game.audio.userVol ?? 1) * 100)}%</div></div>
   <div class="qrow"><div class="qlab">ERİŞİLEBİLİRLİK</div><button class="q" data-a11y="shake">Sarsıntı: ${({ 1: 'Normal', 0.4: 'Az', 0: 'Kapalı' })[game.a11y.shake ?? 1]}</button><button class="q ${game.a11y.lowFlash ? 'on' : ''}" data-a11y="lowFlash">Az yanıp sönme: ${game.a11y.lowFlash ? 'Açık' : 'Kapalı'}</button><button class="q" data-a11y="text">Yazı boyutu: ${({ 1: 'Normal', 1.2: 'Büyük', 1.4: 'Çok büyük' })[game.a11y.text || 1]}</button></div>
+  <div class="qrow"><div class="qlab">SÜRÜŞ</div><button class="q ${game.handling !== 'arcade' ? 'on' : ''}" data-h="realistic">Gerçekçi</button><button class="q ${game.handling === 'arcade' ? 'on' : ''}" data-h="arcade">Arcade</button></div>
   <div class="qrow"><div class="qlab">HIZ BİRİMİ</div><button class="q ${game.units !== 'mph' ? 'on' : ''}" data-u="kmh">km/sa</button><button class="q ${game.units === 'mph' ? 'on' : ''}" data-u="mph">mph</button></div>
   <div class="qrow"><div class="qlab">${t('save')}</div><button class="q" id="sExp">${t('exportSave')}</button><button class="q" id="sImp">${t('importSave')}</button></div>
   <button id="ctrls2">${t('controls')}</button><button id="back2">${t('back')}</button>`;
@@ -306,6 +307,7 @@ $('#btnCtl').onclick = () => { const m = $('#pausebox'); m.classList.add('show')
     if (k === 'shake') A.shake = ({ 1: 0.4, 0.4: 0, 0: 1 })[A.shake ?? 1]; else if (k === 'lowFlash') A.lowFlash = !A.lowFlash; else A.text = ({ 1: 1.2, 1.2: 1.4, 1.4: 1 })[A.text || 1];
     try { localStorage.setItem('jack_a11y', JSON.stringify(A)); } catch { } document.documentElement.style.setProperty('--ui-scale', A.text || 1);
     b.textContent = k === 'shake' ? `Sarsıntı: ${({ 1: 'Normal', 0.4: 'Az', 0: 'Kapalı' })[A.shake]}` : k === 'lowFlash' ? `Az yanıp sönme: ${A.lowFlash ? 'Açık' : 'Kapalı'}` : `Yazı boyutu: ${({ 1: 'Normal', 1.2: 'Büyük', 1.4: 'Çok büyük' })[A.text]}`; b.classList.toggle('on', k === 'lowFlash' && A.lowFlash); });
+  m.querySelectorAll('button[data-h]').forEach(b => b.onclick = () => { game.handling = b.dataset.h; try { localStorage.setItem('jack_handling', game.handling); } catch { } m.querySelectorAll('button[data-h]').forEach(x => x.classList.toggle('on', x === b)); });
   m.querySelectorAll('button[data-u]').forEach(b => b.onclick = () => { game.units = b.dataset.u; try { localStorage.setItem('jack_units', game.units); } catch { } m.querySelectorAll('button[data-u]').forEach(x => x.classList.toggle('on', x === b)); });
   m.querySelector('#sExp').onclick = () => game.exportSave(); m.querySelector('#sImp').onclick = () => game.importSave();
   m.querySelector('#sMusic').onclick = () => { game.audio.musicOn = !game.audio.musicOn; draw(); };

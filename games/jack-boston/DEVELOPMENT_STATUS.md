@@ -95,5 +95,23 @@
 
 **Açık konular:** "Animasyonları düzelt" için somut bir kusur tespit edilmedi (iskelet animasyon Faz 11); kullanıcıdan örnek istenmeli. Diğer çok düşmanlı çatışmalar (Bölüm 3 pusu, Trabzon liman savunması) henüz dengelenmedi. Görev taraması yalnız ilk 5 sn'yi kapsıyor, görev sonuna kadar otomatik oynatma yok.
 
+## Faz 07 — Araç sürüşü ve sabit adımlı fizik ✅ (2026-12-05)
+
+**Ölçüm** (düz yol, sedan; tarayıcıda `advancePhysics` ile)
+| | Önce | Sonra (Gerçekçi) | Arcade |
+|---|---|---|---|
+| 6 sn tam gaz + direksiyon: 30 vs 144 FPS konum farkı | 16–54 cm | 0 cm | 0 cm |
+| 90 km/s tam direksiyon yanal ivme | 3,64 g | 1,87 g | 3,59 g |
+| 100→0 km/s fren mesafesi | 15,9 m (2,3 g) | 28,7 m | 15,9 m |
+
+**Yapılanlar**
+- `Game.advancePhysics(dt)`: 1/120 sn sabit zaman adımı + biriktirici (en fazla 8 adım/kare); araç gövdeleri iki adım arasında enterpolasyonla çiziliyor.
+- Gerçekçi sürüş (yalnız oyuncunun aracı, motosiklet hariç): lastik yanal kuvveti doyuyor (≈1,9 g kuru sedan; ıslak ×0,62, çim/toprak ×0,6, kum ×0,45), limitte önden kayma, frenle girişte ön aks yüklenmesi (+%10), fren de tutuş sınırında.
+- Ayarlar → **SÜRÜŞ: Gerçekçi / Arcade** (varsayılan Gerçekçi, `jack_handling`). Yapay zekâ araçları (trafik, polis, görev kaçışları) arcade fizikte kalıyor; görev dengesi bozulmadı (45 görev taraması geçti).
+
+**Testler:** core 12/12, smoke 18/18 (yeni: kare hızı bağımsızlığı, sürüş ölçümleri), görev taraması 45/45.
+
+**Açık konular:** Boyuna dinamik (hızlanma/son hız) değiştirilmedi — sedan düz yolda ~84 km/s'te dengeleniyor, katalogdaki maxV (111 km/s) değerine ulaşmıyor; gerçek motor/vites eğrisi (`K.spec`) yalnız bazı katalog araçlarında var. Görsel süspansiyon (yalpa/baş vurma) mevcut basit modelde kaldı. Gerçek cihazda sürüş hissi oyuncu tarafından denenmeli.
+
 ## Devam noktası
-Faz 07 — Gerçekçi araç sürüşü ve süspansiyon (sabit zaman adımlı fizik). Önce kullanıcıdan: bozuk görünen animasyon/menü örnekleri ve gerçek telefonda FPS ekran görüntüsü.
+Faz 08 — Motor sesi, hasar ve araç özelleştirme. Önce oyuncunun "Gerçekçi" sürüş geri bildirimi (çok mu kaygan/zor?) alınmalı; gerekirse 1,9 g sınırı ayarlanır (`vehicle.js` latMax).
