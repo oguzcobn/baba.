@@ -127,5 +127,15 @@
 
 **Testler:** core 12/12, smoke 23/23 (yeni: aranma ×4, zıplama), görev taraması 45/45. Vince deposu testinin bekleme süresi 20→45 sn (telefon konuşması ~22 sn sürüyor; hata değil).
 
+## Plan Adım 3 — Araç hareketi ve görünümü (1. tur) ✅ (2026-12-08)
+- **Yaylı süspansiyon** (motosiklet hariç): gövde baş vurma/yalpa/sekme artık yay-sönümleyici (~1,7 Hz, sönüm ~0,32; ağır araç daha yumuşak). Ölçülen: 60 km/s frende burun 0,10 rad dalar, bırakınca −0,02 rad geri salınır, 2 sn'de oturur.
+- **Zemin ve darbe:** çim/toprak/kumda gövde sürekli sarsılır, asfaltta hafif; kaldırım/yükseklik değişiminde sekme; çarpışmada darbe yönüne göre gövde sarsıntısı (8 m/s yan darbe → 0,046 rad yalpa).
+- **Gövde görünümü:** boyaya gömülü gölgelendirme (alt kenar/eşik koyulaşır, tepe kenarı parlar, kaput/bagaj aralığı çizgisi) — ek çizim çağrısı yok. Önce/sonra görüntüsünde araçlar yere oturmuş ve hacimli görünüyor; kapak çizgileri bu kamera mesafesinde zor seçiliyor.
+- **Hata düzeltmesi:** araç-araç çarpışmasında geçersiz (NaN) darbe değeri gelebiliyordu; `impact()` artık yok sayıyor, süspansiyon NaN'a karşı korumalı.
+
+**Testler:** core 12/12, smoke 25/25 (yeni: süspansiyon), görev taraması 45/45.
+
+**Açık konular:** Gerçek 3B araç modelleri (CC0/CC-BY) yok — bu tur prosedürel gövdeyle sınırlı; plaka, sinyal lambası, ayrı kapı/ayna parçaları eklenmedi.
+
 ## Devam noktası
-Plan Adım 3 — Arabaların görünümü ve hareketi (yaylı süspansiyon, gövde detayları, ışıklar). Kullanıcı "Adım 3'e geçme, bekle" dedi: onay beklenecek.
+Plan Adım 4 — Yaşayan NPC dünyası (günlük döngü, davranışlar, tepkiler, trafik). Kullanıcı onayıyla başlanacak.

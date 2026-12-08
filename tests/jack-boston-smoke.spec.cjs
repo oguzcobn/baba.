@@ -77,7 +77,7 @@ test('kayıt yazılamazsa oyuncu uyarılır ve durum işaretlenir (sessiz hata y
 test('game.save çıktısı şemaya uygun (checkSave temiz)', async ({ page }) => {
   await open(page);
   const errs = await page.evaluate(async () => {
-    const { checkSave } = await import('./src/systems/savefmt.js?v=73');
+    const { checkSave } = await import('./src/systems/savefmt.js?v=74');
     game.save({ chapter: 2, mission: 1 });
     return checkSave(JSON.parse(localStorage.getItem('jack_boston_save_v1')));
   });
@@ -87,7 +87,7 @@ test('game.save çıktısı şemaya uygun (checkSave temiz)', async ({ page }) =
 test('NPC yürüme beklemesi takılırsa zaman aşımıyla çözülür', async ({ page }) => {
   await open(page);
   const r = await page.evaluate(async () => {
-    const { MissionRunner } = await import('./src/missions/runner.js?v=73');
+    const { MissionRunner } = await import('./src/missions/runner.js?v=74');
     const R = new MissionRunner(game, { num: 0, missions: [] }); R.active = true;
     const p = { x: 0, z: 0, dead: false, move() { } }; // hiç hareket edemeyen NPC
     let result = 'bekliyor'; R.walkTo(p, 10, 0, 2).then(v => result = v);
@@ -101,7 +101,7 @@ test('NPC yürüme beklemesi takılırsa zaman aşımıyla çözülür', async (
 test('oyuncu beklemeleri (zaman aşımı verilmemiş) kendiliğinden çözülmez', async ({ page }) => {
   await open(page);
   const pending = await page.evaluate(async () => {
-    const { MissionRunner } = await import('./src/missions/runner.js?v=73');
+    const { MissionRunner } = await import('./src/missions/runner.js?v=74');
     const R = new MissionRunner(game, { num: 0, missions: [] }); R.active = true;
     let done = false; R.waitUntil(() => false).then(() => done = true);
     for (let i = 0; i < 60 * 120; i++) R.update(1 / 60);
@@ -131,7 +131,7 @@ test('görevden çık → serbest dolaşım → kayıt → yeniden aç → Devam
   // serbest dolaşımda kazanılan para kalıcı olmalı
   const saved = await page.evaluate(async () => {
     game.money += 777; game.save();
-    const { checkSave } = await import('./src/systems/savefmt.js?v=73');
+    const { checkSave } = await import('./src/systems/savefmt.js?v=74');
     const d = JSON.parse(localStorage.getItem('jack_boston_save_v1'));
     return { d, errs: checkSave(d) };
   });
@@ -160,7 +160,7 @@ test('görevden çık → serbest dolaşım → kayıt → yeniden aç → Devam
 test('iptal edilen görevin beklemeleri sonradan tetiklenmez (sızıntı yok)', async ({ page }) => {
   await open(page);
   const r = await page.evaluate(async () => {
-    const { MissionRunner } = await import('./src/missions/runner.js?v=73');
+    const { MissionRunner } = await import('./src/missions/runner.js?v=74');
     const R = new MissionRunner(game, { num: 0, missions: [] }); R.active = true;
     let resolved = false, rejected = false;
     R.waitUntil(() => true).then(() => resolved = true, () => rejected = true);
@@ -390,4 +390,23 @@ test('zıplama: tepe ~0,8–1,0 m, yere iner; araba kaputunun üstünden geçer;
   expect(r.overCar).toBeGreaterThan(8);   // arabanın öbür tarafına geçti
   expect(r.blocked).toBeLessThan(5.5);    // zıplamadan araba engeller
   expect(r.wallZ).toBeLessThan(6);        // duvar aşılmaz
+});
+
+// ---------------- Adım 3: yaylı süspansiyon
+test('süspansiyon: frende gövde öne yatar, salınıp oturur; çarpışmada sarsılır; NaN üretmez', async ({ page }) => {
+  await open(page); await physicsLab(page);
+  const r = await page.evaluate(() => {
+    const v = __car(); v.vz = 60 / 3.6; const trace = [];
+    for (let i = 0; i < 60 * 3; i++) { v.in = { throttle: 0, brake: i < 60 ? 1 : 0, steer: 0, hand: false }; game.advancePhysics(1 / 60); trace.push(v.pitch); }
+    const dive = Math.max(...trace.slice(0, 60)), afterRelease = trace.slice(60, 120), overshoot = Math.min(...afterRelease), settled = Math.abs(trace[trace.length - 1]);
+    v.vz = 0; v.vx = 0; v.impact(v.x + 1, v.z, -1, 0, 8, game.env); let maxRoll = 0; for (let i = 0; i < 30; i++) { v.in = { throttle: 0, brake: 0, steer: 0, hand: false }; game.advancePhysics(1 / 60); maxRoll = Math.max(maxRoll, Math.abs(v.roll)); }
+    const nanSafe = v.impact(v.x, v.z, NaN, 0, NaN, game.env) === 0 && Number.isFinite(v.pitch + v.roll + v.heave);
+    game.removeVehicle(v); return { dive, overshoot, settled, maxRoll, nanSafe };
+  });
+  console.log('süspansiyon:', JSON.stringify(r));
+  expect(r.dive).toBeGreaterThan(0.03);   // fren: burun dalar (+x dönüşü = ön aşağı)
+  expect(r.overshoot).toBeLessThan(0);    // bırakınca geri salınım (yay)
+  expect(r.settled).toBeLessThan(0.01);   // 2 sn içinde oturur
+  expect(r.maxRoll).toBeGreaterThan(0.03);
+  expect(r.nanSafe).toBe(true);
 });

@@ -1,22 +1,22 @@
 // JACK: BOSTON'A GİDEN YOL — Oyun çekirdeği
 import * as THREE from 'three';
-import { setAniso, setAssetTextureSize, reloadAssetTextures, softDotTex, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=73';
-import { FX } from './engine/fx.js?v=73';
-import { WorldEnvironment } from './engine/environment.js?v=73';
-import { Post } from './engine/post.js?v=73';
-import { Audio } from './engine/audio.js?v=73';
-import { Input } from './engine/input.js?v=73';
-import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=73';
-import { buildOakridge, VX, HZ } from './world/oakridge.js?v=73';
-import { buildBoston } from './world/boston.js?v=73';
-import { buildAway, buildCamp } from './world/special.js?v=73';
-import { buildTrabzon, buildYayla } from './world/trabzon.js?v=73';
-import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment, setDetailedWeather, setPbr } from './world/materials.js?v=73';
-import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=73';
-import { Vehicle } from './entities/vehicle.js?v=73';
-import { Ped } from './entities/ped.js?v=73';
-import { Police } from './entities/police.js?v=73';
-import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=73';
+import { setAniso, setAssetTextureSize, reloadAssetTextures, softDotTex, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=74';
+import { FX } from './engine/fx.js?v=74';
+import { WorldEnvironment } from './engine/environment.js?v=74';
+import { Post } from './engine/post.js?v=74';
+import { Audio } from './engine/audio.js?v=74';
+import { Input } from './engine/input.js?v=74';
+import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=74';
+import { buildOakridge, VX, HZ } from './world/oakridge.js?v=74';
+import { buildBoston } from './world/boston.js?v=74';
+import { buildAway, buildCamp } from './world/special.js?v=74';
+import { buildTrabzon, buildYayla } from './world/trabzon.js?v=74';
+import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment, setDetailedWeather, setPbr } from './world/materials.js?v=74';
+import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=74';
+import { Vehicle } from './entities/vehicle.js?v=74';
+import { Ped } from './entities/ped.js?v=74';
+import { Police } from './entities/police.js?v=74';
+import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=74';
 
 // Key, fill, fog and exposure are interpolated on the same clock.
 const DAY = { sun: '#fff1d6', si: 2.2, sky: '#8ec5fc', gnd: '#5c4a3a', hi: 0.7, fog: '#c8d8e8', density: 0.004, exposure: 0.93, lamp: 0, ibl: 0 };

@@ -1,10 +1,10 @@
 // Araç: bisiklet sürüş modeli, OBB gövde, bölgesel görünür hasar (göçük/çizik/far/tampon), duman/alev/bozulma
 import * as THREE from 'three';
-import { xrayMat } from './ped.js?v=73';
-import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=73';
-import { VEHICLES, kindFromSpec, driveStep } from '../config/vehicles.js?v=73';
-import * as T from '../engine/textures.js?v=73';
-import { axes } from '../physics/collide.js?v=73';
+import { xrayMat } from './ped.js?v=74';
+import { buildShell, shapeFor, paintMaterial, glassMaterial } from './carshape.js?v=74';
+import { VEHICLES, kindFromSpec, driveStep } from '../config/vehicles.js?v=74';
+import * as T from '../engine/textures.js?v=74';
+import { axes } from '../physics/collide.js?v=74';
 
 // Şekil parametreleri: bh gövde yüksekliği, cl kabin boyu (oran), cz kabin kayması, ch kabin yüksekliği, tx/tz kabin daralması, wr teker yarıçapı, bed kasa, spoiler, rack, box (kamyonet kasası)
 export const KINDS = {
@@ -325,11 +325,13 @@ export class Vehicle {
     this.w += (yawTarget * (inp.hand ? 1.35 : 1) - this.w) * Math.min(1, dt * yawResp);
     this.vx = fx * vF + rx * vR; this.vz = fz * vF + rz * vR;
     this.x += this.vx * dt; this.z += this.vz * dt; this.a += this.w * dt;
-    this.y = env.heightAt(this.x, this.z);
+    const yPrev = this.y; this.y = env.heightAt(this.x, this.z);
     // görsel süspansiyon
     const accel = (vF - (this._lastVF ?? vF)) / Math.max(dt, 1e-3); this._lastVF = vF;
-    this.pitch += ((-accel * 0.006) - this.pitch) * Math.min(1, dt * 6); this.pitch = Math.max(-0.07, Math.min(0.07, this.pitch));
-    this.roll += ((this.w * vF * 0.004 * (K.roll || 1)) - this.roll) * Math.min(1, dt * 6); this.roll = Math.max(K.bike ? -0.5 : -0.12, Math.min(K.bike ? 0.5 : 0.12, this.roll));
+    if (K.bike) {
+      this.pitch += ((-accel * 0.006) - this.pitch) * Math.min(1, dt * 6); this.pitch = Math.max(-0.07, Math.min(0.07, this.pitch));
+      this.roll += ((this.w * vF * 0.004 * (K.roll || 1)) - this.roll) * Math.min(1, dt * 6); this.roll = Math.max(-0.5, Math.min(0.5, this.roll));
+    } else this.suspension(dt, accel, vF, surf, yPrev);
     if (nitroOn && Math.random() < dt * 40) { const bx = this.x - fx * (this.hz + 0.2), bz = this.z - fz * (this.hz + 0.2); env.fx.fire(bx, 0.5 + this.y, bz, 0.45); }
     { const dw = vF * dt / 0.36; this.wheelSpin += Math.sign(dw) * Math.min(Math.abs(dw), 0.3); }
     // lastik izi + duman
@@ -377,12 +379,36 @@ export class Vehicle {
     this.tiltX = (this.tiltX || 0) + ((-Math.atan(this.slopeF || 0)) - (this.tiltX || 0)) * 0.25; this.tiltZ = (this.tiltZ || 0) + ((Math.atan(this.slopeR || 0)) - (this.tiltZ || 0)) * 0.25;
     this.mesh.rotation.x = this.tiltX; this.mesh.rotation.z = this.tiltZ;
     this.body.rotation.x = this.pitch; this.body.rotation.z = this.K.bike && !this.driver && !this.ai ? 0.22 : this.roll;
+    if (!this.K.bike) this.body.position.y = this.heave || 0;
     for (const wh of this.wheels) { wh.piv.rotation.y = wh.front ? -this.steer : 0; wh.wm.rotation.x = this.wheelSpin; }
+  }
+  // Yay-sönümleyici süspansiyon (gövde: baş vurma, yalpa, sekme). ~1,7 Hz, sönüm oranı ~0,32: frenden sonra gövde bir kez
+  // ileri-geri salınıp oturur; ağır araçlar daha yumuşak. Bozuk zemin ve kaldırım/yükseklik değişimi gövdeyi zıplatır.
+  suspension(dt, accel, vF, surf, yPrev) {
+    const K = this.K, k = 140 / Math.sqrt((K.mass || 1300) / 1300), c = 2 * 0.32 * Math.sqrt(k);
+    const tP = Math.max(-0.08, Math.min(0.08, -accel * 0.006)), tR = Math.max(-0.13, Math.min(0.13, this.w * vF * 0.004 * (K.roll || 1)));
+    this.pitchV = (this.pitchV || 0) + (k * (tP - this.pitch) - c * this.pitchV) * dt; this.pitch += this.pitchV * dt;
+    this.rollV = (this.rollV || 0) + (k * (tR - this.roll) - c * this.rollV) * dt; this.roll += this.rollV * dt;
+    this.heave = this.heave || 0; this.heaveV = (this.heaveV || 0) + (k * -this.heave - c * this.heaveV) * dt; this.heave += this.heaveV * dt;
+    const sp = Math.abs(vF);
+    if (sp > 2.5) {
+      const rough = surf === 'dirt' || surf === 'grass' || surf === 'sand' ? 1 : 0.1;
+      if (Math.random() < dt * sp * 0.35) { const kick = (Math.random() - 0.5) * rough * Math.min(1, sp / 14); this.heaveV += kick * 0.5; this.pitchV += kick * 0.35; this.rollV += (Math.random() - 0.5) * rough * 0.25; }
+      const dy = this.y - (yPrev ?? this.y); if (Math.abs(dy) > 0.04) { this.heaveV -= dy * 6; this.pitchV += dy * Math.sign(vF) * 3; } // kaldırım/tümsek
+    }
+    if (!Number.isFinite(this.pitch + this.roll + this.heave + this.pitchV + this.rollV + this.heaveV)) { this.pitch = this.roll = this.heave = this.pitchV = this.rollV = this.heaveV = 0; }
+    this.pitch = Math.max(-0.11, Math.min(0.11, this.pitch)); this.roll = Math.max(-0.16, Math.min(0.16, this.roll)); this.heave = Math.max(-0.09, Math.min(0.09, this.heave));
   }
   // Çarpışma darbesi: (lx,lz) yerel temas, nx/nz dünya normali (araçtan dışarı), dv hız değişimi
   impact(cxw, czw, nx, nz, dv, env, opts = {}) {
+    if (!Number.isFinite(dv) || !Number.isFinite(nx) || !Number.isFinite(nz)) return 0; // geçersiz temas (ör. çakışık merkez) yok sayılır
     if (this.K.bike && dv > 7 && this.driver) this.ejectT = dv;
     if (dv < 1.2) return 0;
+    if (!this.K.bike) { // gövde sarsıntısı: darbe yönüne göre baş vurma/yalpa, ağır araçta daha az
+      const m = Math.min(dv, 14) * Math.sqrt(1300 / (this.K.mass || 1300)), ca = Math.cos(this.a), sa = Math.sin(this.a);
+      const lfz = nx * sa + nz * ca, lrx = nx * ca - nz * sa; // normali yerel eksenlere
+      this.pitchV = (this.pitchV || 0) + lfz * m * 0.09; this.rollV = (this.rollV || 0) - lrx * m * 0.11; this.heaveV = (this.heaveV || 0) + m * 0.025;
+    }
     const { fx, fz, rx, rz } = axes(this.a);
     const dx = cxw - this.x, dz = czw - this.z; const lx = dx * rx + dz * rz, lz = dx * fx + dz * fz;
     const region = Math.abs(lz) / this.hz > Math.abs(lx) / this.hx * 0.9 ? (lz > 0 ? 'front' : 'rear') : (lx > 0 ? 'left' : 'right');
