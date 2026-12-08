@@ -20,3 +20,4 @@
 - Sıradaki: ZEN.'e gerçek uygulamalar (ör. akvaryum, geko bahçesi) bağlanabilir.
 - 2026-12-03: ZEN.'e Ecosystem — A Living World (games/ecosystem, tek dosya, dış bağlantısız) eklendi.
 - 2026-12-08: ROMAN.'a Falezde Sabah 2. Sezon (Kapalı Balkon, 10 bölüm) eklendi: roman/falezde-sabah.html yenilendi, katalogda S2 satırı (falez/s2-*.jpg).
+- 2026-12-08: BABA. 2.0 Aşama 01 (dal baba-2.0/asama-01): envanter, tests/baba2 test altyapısı, docs/BABA-2.0 raporları. Uygulama kodu değişmedi. Yedek: baba-2.0/yedek-main-7ab7f91.
