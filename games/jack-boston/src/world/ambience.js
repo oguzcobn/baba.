@@ -1,6 +1,6 @@
 // Çevre zenginliği: sokak eşyaları (instanced), kuşlar, buhar, rüzgârla savrulan yapraklar/kâğıtlar. Bölgeye göre kimlik.
 import * as THREE from 'three';
-import { worldMat } from './materials.js?v=76';
+import { worldMat } from './materials.js?v=77';
 
 // bölge kimliği: hangi eşyalar, hangi renkler, hangi kuşlar
 const REGION = {
