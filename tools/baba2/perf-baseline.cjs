@@ -89,7 +89,7 @@ function summarize(runs) {
 
 function lighthouse(url, preset) {
   const bin = require.resolve('lighthouse/cli/index.js');
-  const flags = [bin, url, '--output=json', '--quiet', '--only-categories=performance,accessibility,best-practices,seo', '--chrome-flags=--headless=new --no-sandbox'];
+  const flags = [bin, url, '--output=json', '--quiet', '--only-categories=performance,accessibility,best-practices,seo', '--chrome-flags=--headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu'];
   if (preset === 'desktop') flags.push('--preset=desktop');
   const json = JSON.parse(execFileSync(process.execPath, flags, { maxBuffer: 256 * 1024 * 1024, env: process.env, timeout: 300_000 }).toString());
   const a = json.audits, n = k => a[k] && a[k].numericValue != null ? Math.round(a[k].numericValue * (k === 'cumulative-layout-shift' ? 1000 : 1)) / (k === 'cumulative-layout-shift' ? 1000 : 1) : null;

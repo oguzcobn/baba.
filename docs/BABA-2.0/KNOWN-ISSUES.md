@@ -11,11 +11,11 @@ Makinece okunan bilinen sorun listesi `tests/baba2/known-issues.json` dosyasınd
 
 | ID | Başlık | Önem | Durum | Aşama |
 |---|---|---|---|---|
-| KI-01 | Sahip PIN'i istemci tarafında; varsayılan PIN kaynak koddan bulunabiliyor | Kritik | Doğrulandı | 02 |
-| KI-02 | Davet kodu herkese açık algoritmayla üretilebiliyor; sahte davet kabul ediliyor | Kritik | Doğrulandı | 02 |
-| KI-03 | `baba_ok` bayrağı tek satırla oturum açtırıyor | Yüksek | Doğrulandı | 02 |
+| KI-01 | Sahip PIN'i istemci tarafında; varsayılan PIN kaynak koddan bulunabiliyor | Yüksek (önceden Kritik) | **Kısmen giderildi (02):** PBKDF2 + deneme kısıtı; eski özet git geçmişinde → sahip PIN'i değiştirmeli | 02 |
+| KI-02 | Davet kodu herkese açık algoritmayla üretilebiliyor; sahte davet kabul ediliyor | Orta (önceden Kritik) | Açık; etkisinin sınırlı olduğu test edildi (sahip verisi ve sahip sayfaları kapalı, XSS yok) | 02→sahip kararı |
+| KI-03 | `baba_ok` bayrağı tek satırla oturum açtırıyor | Düşük | **Kabul edilmiş risk** (statik istemcide aşılamaz sınır yok; SECURITY.md §1) | — |
 | KI-04 | "Sahibe özel" içerik statik barındırmada herkese açık | Yüksek | Kodla doğrulandı | 02 |
-| KI-05 | Yetişkin temalı oyun herkese açık katalogda; yalnız kopya PIN kapısıyla korunuyor | Yüksek | Kodla doğrulandı | 02 / 04 |
+| KI-05 | Yetişkin temalı oyun herkese açık katalogda; PIN kapısı ölü kod | — | **Giderildi (02):** `OWNER_GAMES`; test edildi | 02 |
 | KI-06 | Supabase publishable key istemcide (beklenen durum); canlı RLS doğrulanmadı | Düşük | Doğrulanamadı | 02 |
 | KI-07 | 10 oyun CDN betiklerine bağımlı; 4 katalog oyunu ağsız açılmıyor | Yüksek | Doğrulandı | 03 / 04 |
 | KI-08 | Kabuk her rotada 47 betik + 27 CSS yüklüyor | Yüksek | Doğrulandı | 03 |
@@ -23,11 +23,14 @@ Makinece okunan bilinen sorun listesi `tests/baba2/known-issues.json` dosyasınd
 | KI-10 | CI kırmızıyken `main` GitHub Pages'e yayınlanıyor | Yüksek | Doğrulandı | 01→02 |
 | KI-11 | Oyunlar sayfası mobilde ağır (LH 45, 4,4–8 MB) | Orta | Doğrulandı | 03 / 10 |
 | KI-12 | Ağır 3D oyunlar aynı kökenli iframe'de ana iş parçacığını uzun süre kilitliyor | Orta | Doğrulandı (yazılımsal GPU) | 04 / 08 |
-| KI-13 | Mevcut 35 Playwright testi kırık (eskimiş ya da gerçek hata) | Orta | Doğrulandı | 01→04 |
+| KI-13 | Mevcut 35 Playwright testi kırık (eskimiş ya da gerçek hata) | Düşük | **Kısmen giderildi (02):** arcade + kütüphane düzeltildi; match2d tek işçiyle geçiyor; 1919 (19 test) sahibin isteğiyle test dışı | 02 |
 | KI-14 | Davetli çıkışı yerleşik `confirm()` kullanıyor | Düşük | Kodla doğrulandı | 05 |
 | KI-15 | SW güncellemesinden hemen sonraki gezinme bir kez `ERR_ABORTED` verdi | Düşük | Gözlendi, kök nedeni doğrulanmadı | 03 |
 | KI-16 | Depo 186 MB; tek dosyalık ağır içerikler var | Düşük | Doğrulandı | 03 / 12 |
-| KI-17 | `amsterdam-coffeeshop` CI'da 270 sn içinde açılamadı | Orta | Doğrulandı (CI) | 04 |
+| KI-17 | `amsterdam-coffeeshop` CI'da 270 sn içinde açılamadı | Orta | Doğrulandı (CI); uzun süreyle geçiyor | 04 |
+| KI-18 | 1919 oyunu test edilmiyor | — | Sahibin isteği (08.12.2026) | — |
+| KI-19 | Jack Boston "tanık telefonla arar" testi kararsız | Düşük | Doğrulandı: yerelde 4 koşuda 1 hata, `main` CI'da da başarısız | 04 |
+| KI-20 | Lighthouse CI konteynerinde açılmadı (Target closed / NO_FCP) | Düşük | Doğrulandı; Chrome bayrakları düzeltildi, yeniden çalıştırılmadı | 03 |
 
 ---
 
@@ -98,3 +101,14 @@ Depo 186 MB; hero videoları toplam ~55 MB, `roman/falezde-sabah.html` 7,8 MB. B
 - **Kanıt:** `BABA 2.0 baseline` CI çalışmasında (masaüstü, 4 parçadan 1. parça) iki denemede de zaman aşımı oldu. İlk denemede iframe tutamacı 270 sn içinde alınamadı; tekrarda `#view` 15 sn içinde içerik üretmedi. Yerelde test geçti.
 - **Muhtemel neden:** Ağır `.glb` modelleri (toplam ~10 MB) ve KI-12'deki ana iş parçacığı kilidi. Kesin neden doğrulanmadı.
 - **Geçici önlem:** `known-issues.json → slowGames` listesindeki oyunlara 10 dk test süresi ve uzun bekleme verildi. Aşama 04'te launcher yükleme göstergesi ve zaman aşımıyla ele alınmalı.
+
+---
+## Aşama 02 güncellemeleri (08.12.2026)
+- **KI-01:** PIN doğrulaması `js/auth.js` modülünde PBKDF2-SHA256 (600k tur, tuzlu) ile yapılıyor. 5 yanlış denemeden sonra katlanarak artan bekleme var. Eski cihaz özetleri ilk doğru girişte taşınıyor. Bir tahmin ~120 ms, 6 haneli uzayın tamamı ~35 CPU-saati sürüyor (önceden 0,5 sn). Ama eski `cyrb53` özeti git geçmişinde herkese açık, bu yüzden mevcut PIN hâlâ kurtarılabilir. Kapanması için sahibin PIN'i değiştirip doğrulayıcıyı `DEFAULT_VERIFIER`'a taşıması gerekiyor (SECURITY.md §3). GPU'lu bir saldırgana karşı 6 haneli PIN dakikalar mertebesinde dayanır; PIN başka yerde kullanılmamalı.
+- **KI-02:** Sahte davetle girilen oturumun sahibin CBN verisine ve sahibe özel rotalara erişemediği, davet adındaki HTML'in çalışmadığı test edildi. Kalıcı çözüm sunucu tarafı davetler (sahip kararı).
+- **KI-05:** Ek bulgu: `games/amsterdam-coffeeshop/src/owner-gate.js` hiçbir yerden yüklenmiyor (ölü kod); oyunun kendi kapısı hiç çalışmıyordu. Koruma artık `BABAAuth.OWNER_GAMES` ile sağlanıyor. Doğrudan dosya adresi (KI-04) hâlâ açık.
+- **KI-13:**
+  - `arcade-import` güncel kataloğa göre yeniden yazıldı (2 oyun + kaldırılan 8 rotanın kütüphaneye yönlenmesi). Kaldırılan oyunların sanat testi (`arcade-art-direction.spec.cjs`) silindi.
+  - `oyunlar-library` katalogu `GAMES` dizisinden okuyor. Vitrin ve "son oynanan" kontrolleri zamanlamaya bağlı kararsızlıktan arındırıldı (3 tekrarlı koşu yeşil).
+  - match2d tek işçiyle 5/5 geçti; CI zaten tek işçiyle çalıştırıyor.
+  - 1919 testlerine sahibin isteğiyle dokunulmadı; o testler çalıştırılmıyor.

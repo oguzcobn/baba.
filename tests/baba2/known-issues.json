@@ -28,5 +28,9 @@
     "koy",
     "operasyon-hatti"
   ],
-  "_slowGamesNote": "KI-12/KI-17: CI makinesinde açılışı 270 sn sınırını aşabilen ağır oyunlar; 10 dk süre ve uzun bekleme alır."
+  "_slowGamesNote": "KI-12/KI-17: CI makinesinde açılışı 270 sn sınırını aşabilen ağır oyunlar; 10 dk süre ve uzun bekleme alır.",
+  "skipGames": [
+    "istiklal1919"
+  ],
+  "_skipGamesNote": "Sahibin isteği (08.12.2026): 1919 oyunu bu çalışmalarda test edilmez."
 }

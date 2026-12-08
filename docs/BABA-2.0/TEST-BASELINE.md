@@ -103,3 +103,20 @@ Yalnızca göreli karşılaştırma içindir; mutlak süreler için `PERFORMANCE
 - CDN'e bağımlı 10 oyunun çevrimiçi davranışı; Supabase, Messenger, Web Push ve dış API'ler (testlerde engelli).
 - Kullanıcının gerçek cihazlarındaki mevcut veriler. Testler sentetik bekçi verisiyle çalışıyor.
 - match2d masaüstü hatasının kararsız olup olmadığı.
+
+## 5. Aşama 02 sonuçları (08.12.2026)
+Ortam ve komutlar Aşama 01 ile aynı. 1919 oyunu sahibin isteğiyle test edilmedi (`known-issues.json → skipGames`).
+
+| Paket | Sonuç |
+|---|---|
+| `static-integrity.cjs` | **16/16** (yeni: `auth.js` yükleme sırası, kabukta hızlı PIN özeti yok) |
+| `app-routes.spec.cjs` (masaüstü + mobil) | **66/66** |
+| `data-preservation.spec.cjs` | **5/5** (+1 bilinçli atlama) |
+| `security.spec.cjs` (yeni, masaüstü + mobil) | **16/16**: XSS, davetli izolasyonu, sahibe özel oyun (ziyaretçi / davetli / sahip), PBKDF2 maliyeti, deneme kısıtı, eski özet taşıma, doğrulayıcı dışa aktarma |
+| `game-lifecycle.spec.cjs` | CI'da 4 parça (sonuç: ROADMAP / PR çalışması) |
+| Mevcut paket (1919 ve match2d hariç, 4 işçi) | **124/125**; tek hata Jack Boston "tanık" testi (KI-19, 4 tekrarda 1 hata; `main` CI'da da başarısız, bu aşamanın değiştirdiği dosyalarla ilgisi yok) |
+| `match2d-browser.spec.cjs` (1 işçi, CI ile aynı) | **5/5** |
+| `arcade-import` + `oyunlar-library` (3 tekrar) | **yeşil** |
+| Node testleri + `sw-safety` | yeşil |
+
+Ek doğrulama (depoya girmedi): sahibin mevcut PIN'i yeni PBKDF2 doğrulayıcısıyla gerçek PIN ekranından girildi ve oturum açıldı (masaüstünde doğrulama ~264 ms). PIN hiçbir dosyaya ya da çıktıya yazılmadı.

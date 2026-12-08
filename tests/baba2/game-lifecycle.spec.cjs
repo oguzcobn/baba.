@@ -12,7 +12,7 @@ function catalogIds() {
   const a = src.indexOf('const GAMES = ['), b = src.indexOf('\n  ];', a);
   return [...src.slice(a, b).matchAll(/\{\s*id:\s*'([a-z0-9-]+)'/g)].map(m => m[1]);
 }
-const IDS = catalogIds();
+const IDS = catalogIds().filter(id => !(KNOWN.skipGames || []).includes(id));
 
 async function openGame(page, id) {
   const t0 = Date.now();
@@ -42,7 +42,7 @@ test('katalog: kütüphane kartları GAMES dizisiyle eşleşir', async ({ page }
   await page.goto('/#oyunlar'); await page.waitForSelector('.lb-card');
   const shown = await page.$$eval('.lb-card[data-id]', els => els.map(e => e.dataset.id));
   record('catalog', { project: info.project.name, static: IDS.length, shown: shown.length, missingInLibrary: IDS.filter(i => !shown.includes(i)), extraInLibrary: shown.filter(i => !IDS.includes(i)) });
-  expect(shown.filter(i => !IDS.includes(i)), 'kütüphanede GAMES dışı kart').toEqual([]);
+  expect(shown.filter(i => !catalogIds().includes(i)), 'kütüphanede GAMES dışı kart').toEqual([]);
 });
 
 for (const id of IDS) {

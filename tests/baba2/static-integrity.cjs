@@ -33,6 +33,9 @@ check('tüm Supabase tablolarında RLS açık', () => assert.deepEqual(inv.supab
 check('her oyun klasöründe index.html ya da bilinen istisna', () => assert.deepEqual(inv.games.withoutIndex.filter(d => !(known.gameDirsWithoutIndex || []).includes(d)), []));
 check('sw.js kullanıcı verisine dokunmuyor', () => { const s = fs.readFileSync(path.resolve(__dirname, '../../sw.js'), 'utf8'); assert.doesNotMatch(s, /indexedDB\.|localStorage\.|deleteDatabase\(/); });
 
+check('yetki modülü games.js’ten önce yükleniyor', () => { const i = inv.shell.scripts.map(x => x.file); assert.ok(i.indexOf('js/auth.js') >= 0 && i.indexOf('js/auth.js') < i.indexOf('js/games.js')); });
+check('uygulama kabuğunda hızlı PIN özeti yok', () => { for (const f of ['js/games.js', 'js/auth.js']) assert.doesNotMatch(fs.readFileSync(path.resolve(__dirname, '../..', f), 'utf8'), /DEFAULT_HASH|cyrb\('lale-ela:' \+ pin\) ===? (stored|DEF)/); });
+
 for (const c of checks) console.log(c[0] === 'PASS' ? '✓' : '✗', c[1], c[2] ? '— ' + c[2] : '');
 const failed = checks.filter(c => c[0] === 'FAIL').length;
 console.log(`\n${checks.length - failed}/${checks.length} statik kontrol geçti`);

@@ -1,0 +1,880 @@
+{
+  "generatedAt": "2026-12-08T14:45:34.808Z",
+  "stage": "02",
+  "note": "Karşılaştırma: [Aşama 01 başlangıcı, Aşama 02]. Aynı makine, aynı betik (tools/baba2/perf-baseline.cjs), 3 koşunun medyanı. Zaman farkları ±%10 içinde ölçüm gürültüsüdür.",
+  "comparison": {
+    "kilit-ekrani": {
+      "desktop": {
+        "lcp": [
+          460,
+          484
+        ],
+        "fcp": [
+          300,
+          288
+        ],
+        "tbtApprox": [
+          0,
+          0
+        ],
+        "transferKB": [
+          621,
+          624
+        ],
+        "requests": [
+          76,
+          77
+        ],
+        "jsKB": [
+          485,
+          488
+        ]
+      },
+      "mobile": {
+        "lcp": [
+          4160,
+          4148
+        ],
+        "fcp": [
+          1400,
+          1372
+        ],
+        "tbtApprox": [
+          0,
+          0
+        ],
+        "transferKB": [
+          621,
+          624
+        ],
+        "requests": [
+          76,
+          77
+        ],
+        "jsKB": [
+          485,
+          488
+        ]
+      }
+    },
+    "bugun": {
+      "desktop": {
+        "lcp": [
+          484,
+          488
+        ],
+        "fcp": [
+          280,
+          264
+        ],
+        "tbtApprox": [
+          0,
+          0
+        ],
+        "transferKB": [
+          621,
+          624
+        ],
+        "requests": [
+          76,
+          77
+        ],
+        "jsKB": [
+          485,
+          488
+        ]
+      },
+      "mobile": {
+        "lcp": [
+          4308,
+          4324
+        ],
+        "fcp": [
+          1328,
+          1340
+        ],
+        "tbtApprox": [
+          48,
+          34
+        ],
+        "transferKB": [
+          621,
+          624
+        ],
+        "requests": [
+          76,
+          77
+        ],
+        "jsKB": [
+          485,
+          488
+        ]
+      }
+    },
+    "oyunlar": {
+      "desktop": {
+        "lcp": [
+          1320,
+          1364
+        ],
+        "fcp": [
+          300,
+          288
+        ],
+        "tbtApprox": [
+          214,
+          214
+        ],
+        "transferKB": [
+          4554,
+          4557
+        ],
+        "requests": [
+          133,
+          134
+        ],
+        "jsKB": [
+          485,
+          488
+        ]
+      },
+      "mobile": {
+        "lcp": [
+          11628,
+          11624
+        ],
+        "fcp": [
+          1372,
+          1384
+        ],
+        "tbtApprox": [
+          1269,
+          1126
+        ],
+        "transferKB": [
+          4412,
+          4415
+        ],
+        "requests": [
+          129,
+          130
+        ],
+        "jsKB": [
+          485,
+          488
+        ]
+      }
+    },
+    "cbn": {
+      "desktop": {
+        "lcp": [
+          852,
+          788
+        ],
+        "fcp": [
+          276,
+          236
+        ],
+        "tbtApprox": [
+          0,
+          0
+        ],
+        "transferKB": [
+          621,
+          624
+        ],
+        "requests": [
+          76,
+          77
+        ],
+        "jsKB": [
+          485,
+          488
+        ]
+      },
+      "mobile": {
+        "lcp": [
+          4708,
+          4784
+        ],
+        "fcp": [
+          1348,
+          1344
+        ],
+        "tbtApprox": [
+          52,
+          26
+        ],
+        "transferKB": [
+          621,
+          624
+        ],
+        "requests": [
+          76,
+          77
+        ],
+        "jsKB": [
+          485,
+          488
+        ]
+      }
+    },
+    "oyun-2048": {
+      "desktop": {
+        "lcp": [
+          320,
+          380
+        ],
+        "fcp": [
+          212,
+          264
+        ],
+        "tbtApprox": [
+          0,
+          0
+        ],
+        "transferKB": [
+          621,
+          624
+        ],
+        "requests": [
+          76,
+          77
+        ],
+        "jsKB": [
+          485,
+          488
+        ]
+      },
+      "mobile": {
+        "lcp": [
+          4076,
+          4128
+        ],
+        "fcp": [
+          1328,
+          1356
+        ],
+        "tbtApprox": [
+          24,
+          4
+        ],
+        "transferKB": [
+          621,
+          624
+        ],
+        "requests": [
+          76,
+          77
+        ],
+        "jsKB": [
+          485,
+          488
+        ]
+      }
+    },
+    "zen": {
+      "desktop": {
+        "lcp": [
+          100,
+          100
+        ],
+        "fcp": [
+          100,
+          100
+        ],
+        "tbtApprox": [
+          0,
+          0
+        ],
+        "transferKB": [
+          13,
+          13
+        ],
+        "requests": [
+          1,
+          1
+        ],
+        "jsKB": [
+          0,
+          0
+        ]
+      },
+      "mobile": {
+        "lcp": [
+          316,
+          328
+        ],
+        "fcp": [
+          316,
+          328
+        ],
+        "tbtApprox": [
+          0,
+          0
+        ],
+        "transferKB": [
+          13,
+          13
+        ],
+        "requests": [
+          1,
+          1
+        ],
+        "jsKB": [
+          0,
+          0
+        ]
+      }
+    },
+    "oyun-koy": {
+      "desktop": {
+        "lcp": [
+          372,
+          428
+        ],
+        "fcp": [
+          256,
+          284
+        ],
+        "tbtApprox": [
+          32895,
+          19219
+        ],
+        "transferKB": [
+          3069,
+          3073
+        ],
+        "requests": [
+          82,
+          83
+        ],
+        "jsKB": [
+          485,
+          488
+        ]
+      },
+      "mobile": {
+        "lcp": [
+          4072,
+          4128
+        ],
+        "fcp": [
+          1336,
+          1336
+        ],
+        "tbtApprox": [
+          46719,
+          40729
+        ],
+        "transferKB": [
+          3069,
+          3073
+        ],
+        "requests": [
+          82,
+          83
+        ],
+        "jsKB": [
+          485,
+          488
+        ]
+      }
+    },
+    "oyun-dsan-shipyard": {
+      "desktop": {
+        "lcp": [
+          2564,
+          2804
+        ],
+        "fcp": [
+          2564,
+          2804
+        ],
+        "tbtApprox": [
+          1753,
+          2009
+        ],
+        "transferKB": [
+          933,
+          937
+        ],
+        "requests": [
+          89,
+          90
+        ],
+        "jsKB": [
+          485,
+          488
+        ]
+      },
+      "mobile": {
+        "lcp": [
+          4056,
+          4120
+        ],
+        "fcp": [
+          1332,
+          1356
+        ],
+        "tbtApprox": [
+          8709,
+          7503
+        ],
+        "transferKB": [
+          900,
+          904
+        ],
+        "requests": [
+          87,
+          88
+        ],
+        "jsKB": [
+          485,
+          488
+        ]
+      }
+    }
+  },
+  "stage02Local": {
+    "generatedAt": "2026-12-08T14:39:04.609Z",
+    "target": "http://127.0.0.1:4181/",
+    "runsPerScenario": 3,
+    "environment": {
+      "node": "v22.23.5",
+      "browser": "158.0.8127.107",
+      "platform": "linux",
+      "server": "tools/baba2/serve.cjs (yerel, gzip)",
+      "externalRequests": "engellendi"
+    },
+    "profiles": {
+      "desktop": "CPU 1x, ağ kısıtı yok",
+      "mobile": "Pixel 7, CPU 4x, 150 ms RTT, 1.6 Mbps"
+    },
+    "scenarios": {
+      "kilit-ekrani": {
+        "path": "",
+        "owner": false,
+        "desktop": {
+          "ttfb": 9,
+          "domContentLoaded": 384,
+          "load": 386,
+          "fcp": 288,
+          "lcp": 484,
+          "cls": 0.0093,
+          "tbtApprox": 0,
+          "longTasks": 0,
+          "jsBodyBytes": 499548,
+          "cssBodyBytes": 106393,
+          "domNodes": 157,
+          "jsHeapUsed": 4058637,
+          "transferBytes": 639396,
+          "requests": 77,
+          "blockedHosts": []
+        },
+        "mobile": {
+          "ttfb": 156,
+          "domContentLoaded": 4103,
+          "load": 4112,
+          "fcp": 1372,
+          "lcp": 4148,
+          "cls": 0,
+          "tbtApprox": 0,
+          "longTasks": 0,
+          "jsBodyBytes": 499548,
+          "cssBodyBytes": 106393,
+          "domNodes": 157,
+          "jsHeapUsed": 4105837,
+          "transferBytes": 639396,
+          "requests": 77,
+          "blockedHosts": []
+        }
+      },
+      "bugun": {
+        "path": "#today",
+        "owner": true,
+        "desktop": {
+          "ttfb": 6,
+          "domContentLoaded": 358,
+          "load": 364,
+          "fcp": 264,
+          "lcp": 488,
+          "cls": 0,
+          "tbtApprox": 0,
+          "longTasks": 0,
+          "jsBodyBytes": 499548,
+          "cssBodyBytes": 106393,
+          "domNodes": 215,
+          "jsHeapUsed": 3341963,
+          "transferBytes": 639396,
+          "requests": 77,
+          "blockedHosts": [
+            "fonts.googleapis.com"
+          ]
+        },
+        "mobile": {
+          "ttfb": 157,
+          "domContentLoaded": 4064,
+          "load": 4064,
+          "fcp": 1340,
+          "lcp": 4324,
+          "cls": 0,
+          "tbtApprox": 34,
+          "longTasks": 2,
+          "jsBodyBytes": 499548,
+          "cssBodyBytes": 106393,
+          "domNodes": 215,
+          "jsHeapUsed": 3388311,
+          "transferBytes": 639396,
+          "requests": 77,
+          "blockedHosts": [
+            "fonts.googleapis.com"
+          ]
+        }
+      },
+      "oyunlar": {
+        "path": "#oyunlar",
+        "owner": true,
+        "desktop": {
+          "ttfb": 6,
+          "domContentLoaded": 769,
+          "load": 1149,
+          "fcp": 288,
+          "lcp": 1364,
+          "cls": 0,
+          "tbtApprox": 214,
+          "longTasks": 6,
+          "jsBodyBytes": 499548,
+          "cssBodyBytes": 106393,
+          "domNodes": 3648,
+          "jsHeapUsed": 3541742,
+          "transferBytes": 4666564,
+          "requests": 134,
+          "blockedHosts": []
+        },
+        "mobile": {
+          "ttfb": 157,
+          "domContentLoaded": 5182,
+          "load": 27153,
+          "fcp": 1384,
+          "lcp": 11624,
+          "cls": 0,
+          "tbtApprox": 1126,
+          "longTasks": 5,
+          "jsBodyBytes": 499548,
+          "cssBodyBytes": 106393,
+          "domNodes": 3648,
+          "jsHeapUsed": 3577378,
+          "transferBytes": 4521448,
+          "requests": 130,
+          "blockedHosts": []
+        }
+      },
+      "cbn": {
+        "path": "#cbn",
+        "owner": true,
+        "desktop": {
+          "ttfb": 6,
+          "domContentLoaded": 304,
+          "load": 305,
+          "fcp": 236,
+          "lcp": 788,
+          "cls": 0,
+          "tbtApprox": 0,
+          "longTasks": 0,
+          "jsBodyBytes": 499548,
+          "cssBodyBytes": 106393,
+          "domNodes": 345,
+          "jsHeapUsed": 3379962,
+          "transferBytes": 639396,
+          "requests": 77,
+          "blockedHosts": []
+        },
+        "mobile": {
+          "ttfb": 156,
+          "domContentLoaded": 4079,
+          "load": 4079,
+          "fcp": 1344,
+          "lcp": 4784,
+          "cls": 0,
+          "tbtApprox": 26,
+          "longTasks": 1,
+          "jsBodyBytes": 499548,
+          "cssBodyBytes": 106393,
+          "domNodes": 345,
+          "jsHeapUsed": 3425331,
+          "transferBytes": 639396,
+          "requests": 77,
+          "blockedHosts": []
+        }
+      },
+      "oyun-2048": {
+        "path": "#2048",
+        "owner": true,
+        "desktop": {
+          "ttfb": 5,
+          "domContentLoaded": 354,
+          "load": 354,
+          "fcp": 264,
+          "lcp": 380,
+          "cls": 0,
+          "tbtApprox": 0,
+          "longTasks": 0,
+          "jsBodyBytes": 499548,
+          "cssBodyBytes": 106393,
+          "domNodes": 178,
+          "jsHeapUsed": 4211474,
+          "transferBytes": 639396,
+          "requests": 77,
+          "blockedHosts": []
+        },
+        "mobile": {
+          "ttfb": 155,
+          "domContentLoaded": 4109,
+          "load": 4110,
+          "fcp": 1356,
+          "lcp": 4128,
+          "cls": 0,
+          "tbtApprox": 4,
+          "longTasks": 1,
+          "jsBodyBytes": 499548,
+          "cssBodyBytes": 106393,
+          "domNodes": 178,
+          "jsHeapUsed": 3417257,
+          "transferBytes": 639396,
+          "requests": 77,
+          "blockedHosts": []
+        }
+      },
+      "zen": {
+        "path": "zen/",
+        "owner": false,
+        "desktop": {
+          "ttfb": 6,
+          "domContentLoaded": 67,
+          "load": 68,
+          "fcp": 100,
+          "lcp": 100,
+          "cls": 0,
+          "tbtApprox": 0,
+          "longTasks": 0,
+          "jsBodyBytes": 0,
+          "cssBodyBytes": 0,
+          "domNodes": 183,
+          "jsHeapUsed": 2114006,
+          "transferBytes": 13150,
+          "requests": 1,
+          "blockedHosts": [
+            "fonts.googleapis.com"
+          ]
+        },
+        "mobile": {
+          "ttfb": 156,
+          "domContentLoaded": 370,
+          "load": 371,
+          "fcp": 328,
+          "lcp": 328,
+          "cls": 0,
+          "tbtApprox": 0,
+          "longTasks": 0,
+          "jsBodyBytes": 0,
+          "cssBodyBytes": 0,
+          "domNodes": 183,
+          "jsHeapUsed": 1547887,
+          "transferBytes": 13150,
+          "requests": 1,
+          "blockedHosts": [
+            "fonts.googleapis.com"
+          ]
+        }
+      },
+      "oyun-koy": {
+        "path": "#koy",
+        "owner": true,
+        "desktop": {
+          "ttfb": 6,
+          "domContentLoaded": 436,
+          "load": 11729,
+          "fcp": 284,
+          "lcp": 428,
+          "cls": 0,
+          "tbtApprox": 19219,
+          "longTasks": 5,
+          "jsBodyBytes": 499548,
+          "cssBodyBytes": 106393,
+          "domNodes": 158,
+          "jsHeapUsed": 49629929,
+          "frameLoad": 20108,
+          "transferBytes": 3146665,
+          "requests": 83,
+          "blockedHosts": [
+            "fonts.googleapis.com"
+          ]
+        },
+        "mobile": {
+          "ttfb": 159,
+          "domContentLoaded": 4119,
+          "load": 27779,
+          "fcp": 1336,
+          "lcp": 4128,
+          "cls": 0,
+          "tbtApprox": 40729,
+          "longTasks": 20,
+          "jsBodyBytes": 499548,
+          "cssBodyBytes": 106393,
+          "domNodes": 158,
+          "jsHeapUsed": 43258957,
+          "frameLoad": 45239,
+          "transferBytes": 3146665,
+          "requests": 83,
+          "blockedHosts": [
+            "fonts.googleapis.com"
+          ]
+        }
+      },
+      "oyun-dsan-shipyard": {
+        "path": "#dsan-shipyard",
+        "owner": true,
+        "desktop": {
+          "ttfb": 5,
+          "domContentLoaded": 379,
+          "load": 1423,
+          "fcp": 2804,
+          "lcp": 2804,
+          "cls": 0,
+          "tbtApprox": 2009,
+          "longTasks": 7,
+          "jsBodyBytes": 499548,
+          "cssBodyBytes": 106393,
+          "domNodes": 158,
+          "jsHeapUsed": 24222919,
+          "frameLoad": 2787,
+          "transferBytes": 959072,
+          "requests": 90,
+          "blockedHosts": []
+        },
+        "mobile": {
+          "ttfb": 156,
+          "domContentLoaded": 4114,
+          "load": 7405,
+          "fcp": 1356,
+          "lcp": 4120,
+          "cls": 0,
+          "tbtApprox": 7503,
+          "longTasks": 26,
+          "jsBodyBytes": 499548,
+          "cssBodyBytes": 106393,
+          "domNodes": 158,
+          "jsHeapUsed": 17535218,
+          "frameLoad": 12214,
+          "transferBytes": 925352,
+          "requests": 88,
+          "blockedHosts": []
+        }
+      }
+    },
+    "lighthouse": []
+  },
+  "liveBaseline": {
+    "source": "GitHub Actions run 48078555544 (perf işi), hedef https://oguzcobn.github.io/baba./ (main @ 7ab7f91), dış istekler serbest, 3 koşunun medyanı",
+    "lighthouse": "CI konteynerinde Chrome kapandı (Target closed / NO_FCP); bayraklar düzeltildi, yeniden çalıştırılmadı",
+    "scenarios": {
+      "kilit-ekrani": {
+        "desktop": {
+          "lcp": 368,
+          "transferKB": 610,
+          "requests": 75
+        },
+        "mobile": {
+          "lcp": 3744,
+          "transferKB": 610,
+          "requests": 75
+        }
+      },
+      "bugun": {
+        "desktop": {
+          "lcp": 408,
+          "transferKB": 717,
+          "requests": 78
+        },
+        "mobile": {
+          "lcp": 3876,
+          "transferKB": 717,
+          "requests": 78
+        }
+      },
+      "oyunlar": {
+        "desktop": {
+          "lcp": 912,
+          "transferKB": 5159,
+          "requests": 150
+        },
+        "mobile": {
+          "lcp": 20172,
+          "transferKB": 4401,
+          "requests": 128
+        }
+      },
+      "cbn": {
+        "desktop": {
+          "lcp": 692,
+          "transferKB": 611,
+          "requests": 75
+        },
+        "mobile": {
+          "lcp": 4240,
+          "transferKB": 611,
+          "requests": 75
+        }
+      },
+      "oyun-2048": {
+        "desktop": {
+          "lcp": 288,
+          "transferKB": 611,
+          "requests": 75
+        },
+        "mobile": {
+          "lcp": 3728,
+          "transferKB": 611,
+          "requests": 75
+        }
+      },
+      "zen": {
+        "desktop": {
+          "lcp": 200,
+          "transferKB": 252,
+          "requests": 8
+        },
+        "mobile": {
+          "lcp": 1528,
+          "transferKB": 240,
+          "requests": 8
+        }
+      },
+      "oyun-koy": {
+        "desktop": {
+          "lcp": 296,
+          "transferKB": 2549,
+          "requests": 86
+        },
+        "mobile": {
+          "lcp": 3736,
+          "transferKB": 2550,
+          "requests": 86
+        }
+      },
+      "oyun-dsan-shipyard": {
+        "desktop": {
+          "lcp": 280,
+          "transferKB": 1023,
+          "requests": 94
+        },
+        "mobile": {
+          "lcp": 3704,
+          "transferKB": 890,
+          "requests": 86
+        }
+      }
+    }
+  }
+}

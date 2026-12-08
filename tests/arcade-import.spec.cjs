@@ -1,8 +1,11 @@
 const { test, expect } = require('@playwright/test');
 const BASE = process.env.BABA_TEST_URL || 'http://127.0.0.1:4173/';
-const ids = ['age-of-war','gunblood','warfare-1917','the-waitress','fancy-pants-3','territory-war','electric-man-2','wild-ones-world'];
+// Güncel arcade kataloğu: gunblood ve wild-ones-world. Flash yönlendirmeli 6 oyun kaldırıldı;
+// rotaları kütüphaneye (#oyunlar) yönlenir ve kütüphanede görünmez.
+const ids = ['gunblood','wild-ones-world'];
+const removed = ['age-of-war','warfare-1917','the-waitress','fancy-pants-3','territory-war','electric-man-2','wild-ones','ates-ve-su'];
 
-test('all eight imported arcade games appear in the BABA game library', async ({page}) => {
+test('current imported arcade games appear in the BABA game library; removed ones do not', async ({page}) => {
   await page.addInitScript(() => sessionStorage.setItem('baba_ok','1'));
   await page.goto(BASE + '#oyunlar');
   expect(await page.locator('.lb-card').count()).toBeGreaterThanOrEqual(24);
@@ -11,34 +14,18 @@ test('all eight imported arcade games appear in the BABA game library', async ({
     await expect(card).toHaveCount(1);
     await expect(card.locator('img')).toHaveAttribute('src','img/library/'+id+'-1280.svg');
     await expect(card).toHaveAttribute('href','#'+id);
-    const cover=await card.locator('img').evaluate(async image=>{
-      image.loading='eager';
-      await image.decode().catch(()=>{});
-      return image.naturalWidth;
-    });
+    const cover=await card.locator('img').evaluate(async image=>{ image.loading='eager'; await image.decode().catch(()=>{}); return image.naturalWidth; });
     expect(cover,'Broken cover: '+id).toBeGreaterThan(0);
   }
-  await expect(page.locator('.lb-card[data-id="wild-ones"]')).toHaveCount(0);
-  await expect(page.locator('.lb-card[data-id="ates-ve-su"]')).toHaveCount(0);
+  for (const id of removed) await expect(page.locator('.lb-card[data-id="'+id+'"]')).toHaveCount(0);
 });
 
-const flashSlugs = {
-  'age-of-war': 'age-of-war',
-  'warfare-1917': 'warfare-1917',
-  'the-waitress': 'the-waitress',
-  'fancy-pants-3': 'fancy-pants-adventure-3',
-  'territory-war': 'territory-war',
-  'electric-man-2': 'electric-man-2'
-};
-
-for (const [id, slug] of Object.entries(flashSlugs)) {
-  test('arcade route links to Flash Games: '+id, async ({page})=>{
-    const url = 'https://flash-games.io/'+slug;
-    await page.route(url, route=>route.fulfill({body:'Flash Games'}));
+for (const id of removed) {
+  test('removed arcade route returns to the library: '+id, async ({page})=>{
     await page.addInitScript(() => sessionStorage.setItem('baba_ok','1'));
     await page.goto(BASE+'#'+id);
-    await expect(page.locator('iframe')).toHaveAttribute('src',url);
-    await expect(page.locator('a[target="_blank"][href="'+url+'"]')).toBeVisible();
+    await expect(page).toHaveURL(/#oyunlar$/);
+    await expect(page.locator('#view iframe')).toHaveCount(0);
   });
 }
 

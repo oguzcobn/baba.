@@ -5,11 +5,9 @@
    Not: Şifre çocukların yanlışlıkla girmesini önlemek içindir; gerçek bir güvenlik değildir.
    ===================================================================== */
 const App = (() => {
-  const DEFAULT_HASH = '2d5een7ghm3', PIN_LEN = 6;      // 6 haneli şifre; eski 4 haneli şifreler geçersiz
+  const PIN_LEN = BABAAuth.PIN_LEN;   // PIN doğrulama js/auth.js'te (PBKDF2); buradaki cyrb yalnız davet kodları için
   const cyrb = (str, seed = 0) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); };
-  const hash = pin => cyrb('lale-ela:' + pin);
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-  const storedHash = () => ls.get('baba_pin6_hash', null) || DEFAULT_HASH;
   let unlocked = false; try { unlocked = localStorage.getItem('baba_ok') === '1' || sessionStorage.getItem('baba_ok') === '1'; } catch (e) {}
   // misafir: sahibinin verdiği davet koduyla bu cihazda açılır
   const norm = n => String(n || '').trim().toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ');
@@ -42,7 +40,7 @@ const App = (() => {
   }
   const isOwner = () => unlocked, isGuest = () => !unlocked && !!guest, canIn = () => unlocked || !!guest;
   const OWNER_ONLY = ['is', 'erisim', 'ts'];
-  const OWNER_GAMES = [];   // yalnız sahibin görüp oynayabildiği oyunlar
+  const OWNER_GAMES = BABAAuth.OWNER_GAMES;   // yalnız sahibin görüp oynayabildiği oyunlar (js/auth.js)
   const visibleGames = () => isOwner() ? GAMES : GAMES.filter(g => !OWNER_GAMES.includes(g.id));
   // Public links grant access to the games catalogue and listed games only.
   // Never set the owner PIN session or create an invitation for anonymous players.
@@ -136,25 +134,31 @@ const App = (() => {
       if (k === '✖') { close(); if (opts.onCancel) opts.onCancel(); return; }
       if (k === '⌫') { v = v.slice(0, -1); paint(); return; }
       if (v.length >= PIN_LEN) return; v += k; paint();
-      if (v.length === PIN_LEN) setTimeout(() => {
-        const r = onOk(v);
+      if (v.length === PIN_LEN) setTimeout(async () => {
+        const pinBox = ov.querySelector('.bb-pin'); pinBox.classList.add('busy'); msg.textContent = T('Kontrol ediliyor…', 'Checking…');
+        const r = await onOk(v); pinBox.classList.remove('busy');
         if (r === true) { close(); }
-        else { ov.querySelector('.bb-pin').classList.add('bad'); msg.textContent = r || T('Şifre yanlış, tekrar dene', 'Wrong PIN, please try again'); setTimeout(() => ov.querySelector('.bb-pin').classList.remove('bad'), 450); v = ''; paint(); }
+        else { pinBox.classList.add('bad'); msg.textContent = r || T('Şifre yanlış, tekrar dene', 'Wrong PIN, please try again'); setTimeout(() => pinBox.classList.remove('bad'), 450); v = ''; paint(); }
       }, 120);
     });
     const kd = e => { if (/^[0-9]$/.test(e.key)) ov.querySelector(`[data-k="${e.key}"]`).click(); else if (e.key === 'Backspace') ov.querySelector('[data-k="⌫"]').click(); else if (e.key === 'Escape') ov.querySelector('[data-k="✖"]').click(); };
     addEventListener('keydown', kd); const obs = new MutationObserver(() => { if (!ov.isConnected) { removeEventListener('keydown', kd); obs.disconnect(); } }); obs.observe(document.body, { childList: true });
   }
   function askOpen() {
-    pinPad('BABA.', pin => {
-      if (hash(pin) !== storedHash()) return T('Şifre yanlış, tekrar dene', 'Wrong PIN, please try again');
+    pinPad('BABA.', async pin => {
+      const res = await BABAAuth.verifyPin(pin);
+      if (!res.ok) {
+        const wait = res.waitMs > 0 ? Math.ceil(res.waitMs / 1000) : 0;
+        if (wait) return T(`Çok fazla deneme. ${wait} sn sonra tekrar dene`, `Too many attempts. Try again in ${wait}s`);
+        return T('Şifre yanlış, tekrar dene', 'Wrong PIN, please try again');
+      }
       unlocked = true; try { localStorage.setItem('baba_ok', '1'); sessionStorage.setItem('baba_ok', '1'); } catch (e) {}
       render(); return true;
     });
   }
   function changePin() {
     pinPad(T('Yeni şifre', 'New PIN'), p1 => {
-      setTimeout(() => pinPad(T('Yeni şifreyi tekrar gir', 'Enter the new PIN again'), p2 => { if (p1 !== p2) return T('İki şifre aynı değil', 'The two PINs don’t match'); ls.set('baba_pin6_hash', hash(p1)); toast(T('🔐 Şifre değiştirildi', '🔐 PIN changed')); return true; }), 50);
+      setTimeout(() => pinPad(T('Yeni şifreyi tekrar gir', 'Enter the new PIN again'), async p2 => { if (p1 !== p2) return T('İki şifre aynı değil', 'The two PINs don’t match'); if (!(await BABAAuth.setDevicePin(p1))) return T('Şifre kaydedilemedi', 'Could not save the PIN'); toast(T('🔐 Şifre değiştirildi', '🔐 PIN changed')); return true; }), 50);
       return true;
     }, { msg: T('Bu cihazda kullanılacak yeni 6 haneli şifre', 'New 6-digit PIN for this device') });
   }
@@ -259,7 +263,11 @@ const App = (() => {
         <form class="acc-form"><input name="n" placeholder="${T('Davet edeceğin kişinin adı (ör. Nicole)', 'Name of the person you are inviting (e.g. Nicole)')}" required maxlength="40"><button class="pill">${T('Davet kodu oluştur', 'Create invitation code')}</button></form>
         <div class="acc-list">${list.length ? list.slice().reverse().map(x => `<div class="acc-item"><div><b>${esc(x.name)}</b><code>${x.code}</code><small class="muted">${new Date(x.at).toLocaleDateString(I18N.locale)}</small></div><div class="acc-acts"><button class="pill ghost sm" data-share="${esc(x.name)}">${T('Paylaş', 'Share')}</button><button class="pill ghost sm" data-del="${esc(x.code)}">${T('Listeden sil', 'Remove from list')}</button></div></div>`).join('') : `<p class="muted">${T('Henüz davet yok.', 'No invitations yet.')}</p>`}</div>
         <div class="acc-note">${T(`<h3>Nasıl çalışır?</h3><p><b>Ana ekrana eklemek için:</b> davetli, gönderdiğin bağlantıyı açıp giriş yaptıktan sonra “Ana Ekrana Ekle”yi kullanmalı. Uygulama simgesi daveti hatırlar ve PIN sormadan yalnızca davetlilere açık bölümlerle açılır.</p><p>Uygulamaya yalnızca senin şifrenle ya da senin verdiğin davet koduyla girilir. Katılmak isteyen biri giriş ekranından sana istek mesajı gönderir; uygun görürsen buradan ona özel bir kod oluşturup paylaşırsın. Davetliler İş ve Trabzonspor sayfalarını göremez; kayıtları yalnızca kendi cihazlarında tutulur.</p><p class="muted sm">Not: Site GitHub Pages'te durduğu için bu bir “kapı kilidi”dir, banka kasası değil.</p>`, `<h3>How does it work?</h3><p><b>Adding to the Home Screen:</b> your guest should open the link you sent, sign in, and then use “Add to Home Screen”. The app icon remembers the invitation and opens straight into the guest sections, without asking for a PIN.</p><p>The app can only be opened with your PIN or with an invitation code you give out. Someone who wants to join can send you a request from the sign-in screen; if you are happy with it, create a personal code here and share it. Guests cannot see the Work or Trabzonspor pages, and their records are kept only on their own devices.</p><p class="muted sm">Note: because the site is hosted on GitHub Pages, this is a door latch, not a bank vault.</p>`)}</div>
+        <div class="acc-note acc-pin"><h3>${T('PIN güvenliği', 'PIN security')}</h3><p>${T('Eski varsayılan PIN’in hızlı özeti depo geçmişinde herkese açık. Gerçek koruma için: önce bu cihazda <b>Şifreyi değiştir</b> ile yeni bir PIN belirle, sonra aşağıdaki doğrulayıcıyı kopyalayıp <code>js/auth.js</code> içindeki <code>DEFAULT_VERIFIER</code> yerine koy. Doğrulayıcı PIN’in kendisini içermez.', 'The fast hash of the old default PIN is public in the repository history. To really protect it: set a new PIN on this device with <b>Change PIN</b>, then copy the verifier below into <code>DEFAULT_VERIFIER</code> in <code>js/auth.js</code>. The verifier does not contain the PIN itself.')}</p>
+          <button class="pill sm" type="button" data-a="vexp">${T('Bu cihazın doğrulayıcısını kopyala', 'Copy this device’s verifier')}</button> <button class="pill sm" type="button" data-a="pin2">${T('Şifreyi değiştir', 'Change PIN')}</button></div>
       </div></section>`;
+    root().querySelector('[data-a=pin2]').onclick = () => { click(); changePin(); };
+    root().querySelector('[data-a=vexp]').onclick = async () => { click(); const v = BABAAuth.deviceVerifier(); if (!v) return toast(T('Önce bu cihazda şifreyi değiştir', 'Change the PIN on this device first')); try { await navigator.clipboard.writeText(JSON.stringify(v)); toast(T('📋 Doğrulayıcı kopyalandı', '📋 Verifier copied')); } catch (e) { prompt('DEFAULT_VERIFIER', JSON.stringify(v)); } };
     const f = root().querySelector('.acc-form');
     const share = n => { const c = inviteCode(n), u = link(n, c), t = T(`Merhaba ${n}, BABA. uygulamama davetlisin 🙂\nGiriş kodun: ${c}\n${u}`, `Hi ${n}, you’re invited to my BABA. app 🙂\nYour sign-in code: ${c}\n${u}`); if (navigator.share) navigator.share({ title: T('BABA. daveti', 'BABA. invitation'), text: t }).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(t); toast(T('📋 Davet metni kopyalandı', '📋 Invitation copied')); } };
     f.onsubmit = e => { e.preventDefault(); const n = f.n.value.trim(); if (!n) return; const c = inviteCode(n); const l = ls.get('baba_invites', []).filter(x => x.code !== c); l.push({ name: n, code: c, at: Date.now() }); ls.set('baba_invites', l); access(); share(n); };
@@ -1092,7 +1100,7 @@ const App = (() => {
     guestUrl();
     document.body.classList.toggle('baba-play-route', GAMES.some(g => g.id === r));
     const isCbn = r === 'cbn' || r.startsWith('cbn/');
-    if (OWNER_ONLY.includes(r) && !isOwner()) r = '';
+    if (!isOwner() && !BABAAuth.canOpen(r, isGuest() ? 'guest' : 'public')) r = '';
     if (isCbn && !canIn()) r = '';
     const cbnOn = isCbn && r !== '' && typeof CBN !== 'undefined';
     document.body.classList.toggle('cbn-mode', cbnOn); if (!cbnOn) document.body.classList.remove('cbn-dark');
