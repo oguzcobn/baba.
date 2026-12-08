@@ -79,5 +79,21 @@
 
 **Açık konular:** Cephe dokularında ayrı pürüzlülük/normal haritası yok (cam ve duvar aynı pürüzlülükte); araç gövdeleri dışındaki özel nesnelerde (fener, saha) birkaç Lambert kaldı; gerçek telefonda PBR maliyeti ölçülmedi.
 
+## Faz 05 — Işık, gölge, yansıma (1. tur) ✅ (2026-12-05)
+- **Cephe camları:** gece-ışığı maskesinden pürüzlülük haritası üretiliyor; pencere pikselleri ≈0.14 pürüzlülükle HDRI'yi yansıtıyor, duvar 0.88 mat (yalnız PBR açıkken).
+- **Gölge titremesi:** güneş gölge kamerası ışık uzayında gölge dokusu texel ızgarasına oturtuluyor; kamera kaydıkça gölge kenarları yüzmüyor.
+- Doğrulama: oyun hatasız açılıyor ve tüm testler geçiyor; titreme azalması için otomatik görsel ölçüm yapılmadı (gerçek ekranda gözle kontrol önerilir).
+
+## Faz 06 — Oynanış, görevler, menüler (1. tur) ✅ (2026-12-05)
+- **Görev taraması:** 45 görevin hepsi kayıttan (bölüm, görev) başlatılıp 5 sn çalıştırıldı → çökme yok (`tests/jack-boston-missions.spec.cjs`, CI'da).
+- **İptal gürültüsü:** görevden çıkınca arka planda bırakılan beklemeler "Uncaught (in promise) cancel" üretiyordu → giderildi.
+- **Vince'in deposu (Bölüm 4 · Görev 3) dengesi:** 10 silahlı düşman aynı anda saldırıyordu (oyuncu sürekli ölüyordu). Artık 3 dalga (4+3+3), pompalı yalnız son dalgada, düşman hasarı ×0.6→×0.5, siper hattında 2 can paketi (+50).
+- **Yeni görev yardımcıları:** `R.medkit(x, z, can)` ve `R.waves(gruplar, spawn)` — diğer zor çatışmalarda da kullanılabilir.
+- **Telefon (yatay, ≤500 px yükseklik) menüleri:** görev afişi üstteki düğmelerin altına girip kesiliyordu → görev kutusu görünürken gizleniyor, değilse daraltılmış; duraklat menüsü 624 px'ten ~395 px'e (kaydırmasız) üç sütunlu düzen.
+
+**Testler:** core 12/12, smoke 16/16, görev taraması 1/1 (45 görev).
+
+**Açık konular:** "Animasyonları düzelt" için somut bir kusur tespit edilmedi (iskelet animasyon Faz 11); kullanıcıdan örnek istenmeli. Diğer çok düşmanlı çatışmalar (Bölüm 3 pusu, Trabzon liman savunması) henüz dengelenmedi. Görev taraması yalnız ilk 5 sn'yi kapsıyor, görev sonuna kadar otomatik oynatma yok.
+
 ## Devam noktası
-Faz 05 — Işık, gölge, hava ve yansımalar: cephe camlarına ayrı pürüzlülük maskesi, bina yoğun bölgelerde referans görüntülerle karşılaştırma, gerçek cihaz ölçümü için kullanıcıdan FPS ekran görüntüsü.
+Faz 07 — Gerçekçi araç sürüşü ve süspansiyon (sabit zaman adımlı fizik). Önce kullanıcıdan: bozuk görünen animasyon/menü örnekleri ve gerçek telefonda FPS ekran görüntüsü.

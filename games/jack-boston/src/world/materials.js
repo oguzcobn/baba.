@@ -11,12 +11,17 @@ function maskFrom(dayTex, nightTex) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d');
   const da = a.getContext('2d').getImageData(0, 0, w, h).data, nb = b.getContext('2d').getImageData(0, 0, w, h);
   const d = nb.data;
+  // Aynı maskeden pürüzlülük haritası: gece yanan pencere pikselleri camdır → parlak (ortamı yansıtır), duvar mat.
+  const rc = document.createElement('canvas'); rc.width = w; rc.height = h; const rctx = rc.getContext('2d'); const rough = rctx.createImageData(w, h), r = rough.data;
   for (let i = 0; i < d.length; i += 4) {
     const diff = Math.abs(d[i] - da[i]) + Math.abs(d[i + 1] - da[i + 1]) + Math.abs(d[i + 2] - da[i + 2]);
-    if (diff < 40) { d[i] = d[i + 1] = d[i + 2] = 0; }
+    const glass = diff >= 40;
+    if (!glass) { d[i] = d[i + 1] = d[i + 2] = 0; }
+    const g = glass ? 40 : 255; r[i] = r[i + 1] = r[i + 2] = g; r[i + 3] = 255; // G kanalı × roughness(0.88) → cam ≈0.14
   }
-  ctx.putImageData(nb, 0, 0);
-  return T.toTex(c);
+  ctx.putImageData(nb, 0, 0); rctx.putImageData(rough, 0, 0);
+  const mask = T.toTex(c); mask.userData = { roughness: T.toTex(rc, { srgb: false }) };
+  return mask;
 }
 
 // PBR anahtarı: yüksek/ultra kalitede (ve masaüstünde) dünya yüzeyleri MeshStandardMaterial (pürüzlülük/metallik,
@@ -148,9 +153,10 @@ export function addFacadeImage(batcher, id, side, cx, y, cz, w, d, size = 2.8) {
 
 export function litMat(key, dayTex, nightTex, brick = false) {
   if (mcache.has(key)) return mcache.get(key);
-  const options = { map: dayTex, emissive: 0xffffff, emissiveMap: maskFrom(dayTex, nightTex), emissiveIntensity: 0, toneMapped: false };
+  const mask = maskFrom(dayTex, nightTex);
+  const options = { map: dayTex, emissive: 0xffffff, emissiveMap: mask, emissiveIntensity: 0, toneMapped: false };
   const m = brick ? new THREE.MeshStandardMaterial({ ...options, roughness: 0.9, normalScale: new THREE.Vector2(0.8, 0.8) })
-    : worldMat(options, 'facade');
+    : worldMat(PBR ? { ...options, roughness: 0.88, roughnessMap: mask.userData.roughness, envMapIntensity: 1.2 } : options, 'facade');
   if (brick) useSurface(m, 'red_brick', 3.2, dayTex);
   nightMats.push(m); mcache.set(key, m); return m;
 }

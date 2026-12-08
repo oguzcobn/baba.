@@ -81,6 +81,17 @@
   body:has(#pausebox.show) #ui { z-index:11; }
   #pausebox { z-index:11; overflow-y:auto; }
   #pausebox .qrow > label { display:inline-flex; align-items:center; gap:5px; padding:5px; }
+  /* Kısa (telefon yatay) ekranlar: görev yazısı sol üstteki görev kutusunda zaten var → üstteki düğmelerin altına giren afişi gizle;
+     duraklat menüsü iki sütun ve sıkı düzen (390 px yüksekliğe kaydırmasız sığar) */
+  @media (max-height:500px) {
+    #objective { left:calc(50% - 60px); max-width:40vw; top:8px; font-size:13px; padding:6px 14px; }
+    body.mi-on #objective { opacity:0 !important; }
+    #pausebox.show { flex-direction:row; flex-wrap:wrap; align-content:center; justify-content:center; gap:0 8px; padding:6px 10px; }
+    #pausebox h2 { width:100%; font-size:24px; margin:2px 0 4px; }
+    #pausebox > .qlab, #pausebox > div, #pausebox .qrow { width:100%; }
+    #pausebox > button { width:calc(33% - 12px); min-width:0; margin:4px 0; padding:8px 8px; font-size:13px; letter-spacing:1px; }
+    #pausebox .qrow button.q { padding:5px 9px; font-size:12px; margin:3px; }
+  }
   .modal h2 { font:400 44px Georgia; letter-spacing:4px; margin:0 0 16px; color:var(--gold); }
   .modal p { font:italic 19px Georgia; max-width:640px; }
   .modal button, #menu button { pointer-events:auto; display:block; margin:9px auto; min-width:280px; padding:13px 26px; font:700 17px 'Trebuchet MS'; letter-spacing:2px; color:#1d1a16; background:var(--gold); border:0; border-radius:30px; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.4); transition:transform .15s; }
@@ -249,6 +260,6 @@
   <div class="foot">v2.4 · Olaylar, tuning, ticaret, başarımlar · Three.js</div>
 </div>
 <script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
-<script type="module" src="./src/main.js?v=69"></script>
+<script type="module" src="./src/main.js?v=70"></script>
 </body>
 </html>

@@ -1,22 +1,22 @@
 // JACK: BOSTON'A GİDEN YOL — Oyun çekirdeği
 import * as THREE from 'three';
-import { setAniso, setAssetTextureSize, reloadAssetTextures, softDotTex, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=69';
-import { FX } from './engine/fx.js?v=69';
-import { WorldEnvironment } from './engine/environment.js?v=69';
-import { Post } from './engine/post.js?v=69';
-import { Audio } from './engine/audio.js?v=69';
-import { Input } from './engine/input.js?v=69';
-import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=69';
-import { buildOakridge, VX, HZ } from './world/oakridge.js?v=69';
-import { buildBoston } from './world/boston.js?v=69';
-import { buildAway, buildCamp } from './world/special.js?v=69';
-import { buildTrabzon, buildYayla } from './world/trabzon.js?v=69';
-import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment, setDetailedWeather, setPbr } from './world/materials.js?v=69';
-import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=69';
-import { Vehicle } from './entities/vehicle.js?v=69';
-import { Ped } from './entities/ped.js?v=69';
-import { Police } from './entities/police.js?v=69';
-import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=69';
+import { setAniso, setAssetTextureSize, reloadAssetTextures, softDotTex, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=70';
+import { FX } from './engine/fx.js?v=70';
+import { WorldEnvironment } from './engine/environment.js?v=70';
+import { Post } from './engine/post.js?v=70';
+import { Audio } from './engine/audio.js?v=70';
+import { Input } from './engine/input.js?v=70';
+import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=70';
+import { buildOakridge, VX, HZ } from './world/oakridge.js?v=70';
+import { buildBoston } from './world/boston.js?v=70';
+import { buildAway, buildCamp } from './world/special.js?v=70';
+import { buildTrabzon, buildYayla } from './world/trabzon.js?v=70';
+import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment, setDetailedWeather, setPbr } from './world/materials.js?v=70';
+import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=70';
+import { Vehicle } from './entities/vehicle.js?v=70';
+import { Ped } from './entities/ped.js?v=70';
+import { Police } from './entities/police.js?v=70';
+import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=70';
 
 // Key, fill, fog and exposure are interpolated on the same clock.
 const DAY = { sun: '#fff1d6', si: 2.2, sky: '#8ec5fc', gnd: '#5c4a3a', hi: 0.7, fog: '#c8d8e8', density: 0.004, exposure: 0.93, lamp: 0, ibl: 0 };
@@ -783,7 +783,18 @@ export class Game {
     this.camera.position.set(this.camT.x + sx + cx2, cy + sx + this.camH, this.camT.z + cz + sz); this.camera.lookAt(this.camT.x + sx, this.camH, this.camT.z + sz);
     // gölge kamerası kamerayı izler
     const se = this.sunEl, sa = this.sunAz; const L = 120;
-    this.sun.position.set(this.camT.x + Math.cos(sa) * Math.cos(se) * L, Math.sin(se) * L + 20, this.camT.z - 10 + Math.sin(sa) * Math.cos(se) * L); this.sun.target.position.set(this.camT.x, this.camH || 0, this.camT.z - 10);
+    // Gölge kamerası ışık uzayında gölge dokusunun texel ızgarasına oturtulur: kamera kaydıkça gölge kenarları "yüzmez/titremez"
+    const lx = Math.cos(sa) * Math.cos(se), ly = Math.sin(se) + 20 / L, lz = Math.sin(sa) * Math.cos(se);
+    const ll = Math.hypot(lx, ly, lz), dX = lx / ll, dY = ly / ll, dZ = lz / ll;
+    let rX = dZ, rZ = -dX; const rl = Math.hypot(rX, rZ) || 1; rX /= rl; rZ /= rl;           // sağ = up × dir (y=0)
+    const uX = dY * rZ, uY = dZ * rX - dX * rZ, uZ = -dY * rX;                                  // yukarı = dir × sağ
+    const sc = this.sun.shadow.camera, texel = (sc.right - sc.left) / (this.sun.shadow.mapSize.x || 1024);
+    const sTx = this.camT.x, sTy = this.camH || 0, sTz = this.camT.z - 10;
+    const pr = sTx * rX + sTz * rZ, pu = sTx * uX + sTy * uY + sTz * uZ;
+    const er = Math.round(pr / texel) * texel - pr, eu = Math.round(pu / texel) * texel - pu;
+    const ox = rX * er + uX * eu, oy = uY * eu, oz = rZ * er + uZ * eu;
+    this.sun.target.position.set(sTx + ox, sTy + oy, sTz + oz);
+    this.sun.position.set(sTx + ox + Math.cos(sa) * Math.cos(se) * L, oy + Math.sin(se) * L + 20, sTz + oz + Math.sin(sa) * Math.cos(se) * L);
     this.audio.listener.x = this.camT.x; this.audio.listener.z = this.camT.z;
     this.fx.setScale(this.renderer.domElement.height / 2 / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)));
   }
