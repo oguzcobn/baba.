@@ -1,22 +1,22 @@
 // JACK: BOSTON'A GİDEN YOL — Oyun çekirdeği
 import * as THREE from 'three';
-import { setAniso, setAssetTextureSize, reloadAssetTextures, softDotTex, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=74';
-import { FX } from './engine/fx.js?v=74';
-import { WorldEnvironment } from './engine/environment.js?v=74';
-import { Post } from './engine/post.js?v=74';
-import { Audio } from './engine/audio.js?v=74';
-import { Input } from './engine/input.js?v=74';
-import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=74';
-import { buildOakridge, VX, HZ } from './world/oakridge.js?v=74';
-import { buildBoston } from './world/boston.js?v=74';
-import { buildAway, buildCamp } from './world/special.js?v=74';
-import { buildTrabzon, buildYayla } from './world/trabzon.js?v=74';
-import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment, setDetailedWeather, setPbr } from './world/materials.js?v=74';
-import { Population, CHATTER, angDiff, pickKind } from './world/population.js?v=74';
-import { Vehicle } from './entities/vehicle.js?v=74';
-import { Ped } from './entities/ped.js?v=74';
-import { Police } from './entities/police.js?v=74';
-import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=74';
+import { setAniso, setAssetTextureSize, reloadAssetTextures, softDotTex, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=75';
+import { FX } from './engine/fx.js?v=75';
+import { WorldEnvironment } from './engine/environment.js?v=75';
+import { Post } from './engine/post.js?v=75';
+import { Audio } from './engine/audio.js?v=75';
+import { Input } from './engine/input.js?v=75';
+import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=75';
+import { buildOakridge, VX, HZ } from './world/oakridge.js?v=75';
+import { buildBoston } from './world/boston.js?v=75';
+import { buildAway, buildCamp } from './world/special.js?v=75';
+import { buildTrabzon, buildYayla } from './world/trabzon.js?v=75';
+import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment, setDetailedWeather, setPbr } from './world/materials.js?v=75';
+import { Population, CHATTER, ANGRY, FLEE, angDiff, pickKind } from './world/population.js?v=75';
+import { Vehicle } from './entities/vehicle.js?v=75';
+import { Ped } from './entities/ped.js?v=75';
+import { Police } from './entities/police.js?v=75';
+import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=75';
 
 // Key, fill, fog and exposure are interpolated on the same clock.
 const DAY = { sun: '#fff1d6', si: 2.2, sky: '#8ec5fc', gnd: '#5c4a3a', hi: 0.7, fog: '#c8d8e8', density: 0.004, exposure: 0.93, lamp: 0, ibl: 0 };
@@ -768,7 +768,11 @@ export class Game {
       if (now - (A._lastFx || 0) > 90) { A._lastFx = now; this.fx.sparks(c.cx, 0.7, c.cz, Math.min(24, 4 + (-vn) * 1.5), -c.nx, -c.nz); this.audio.crash(c.cx, c.cz, -vn); if (-vn > 7) this.fx.dust(c.cx, c.cz, 4); }
       A.impact(c.cx, c.cz, -c.nx, -c.nz, B ? dvA * 1.15 : -vn * 0.72, this.env);
       if (B) B.impact(c.cx, c.cz, c.nx, c.nz, dvB * 1.15, this.env);
-      const pc = this.playerCar; if ((A === pc || B === pc) && -vn > 3) { this.shake(Math.min(0.9, -vn * 0.06)); const other = A === pc ? B : A; if (pc && other?.isPolice && other.driver && !other.driver.isPlayer) this.police.crime('ramCop', pc.x, pc.z, {}); if (other?.ai?.type === 'traffic') { other.ai.panic = 4; other.driver?.say(['Hey!!', 'Kör müsün?!', 'Arabam!'][(Math.random() * 3) | 0], 2); } }
+      const pc = this.playerCar; if ((A === pc || B === pc) && -vn > 3) { this.shake(Math.min(0.9, -vn * 0.06)); const other = A === pc ? B : A; if (pc && other?.isPolice && other.driver && !other.driver.isPlayer) this.police.crime('ramCop', pc.x, pc.z, {}); if (other?.ai?.type === 'traffic') { other.ai.panic = 4; other.driver?.say(['Hey!!', 'Kör müsün?!', 'Arabam!'][(Math.random() * 3) | 0], 2);
+        // yol öfkesi: hafif-orta çarpışmada sürücü bazen inip kavga eder; ağırında kaçar
+        const dr = other.driver; if (dr && !other.isPolice && !dr.isPlayer && !other._rage && pc.speed < 14) { other._rage = true; const sp2 = -vn;
+          if (sp2 < 9 && Math.random() < 0.4) { const d2 = this.pop.ejectDriver(other, false); if (d2) { d2.state = 'fight'; d2.target = this.player; d2.aggro = 1; d2.say(ANGRY[(Math.random() * ANGRY.length) | 0], 2.5); } }
+          else if (sp2 >= 9 && Math.random() < 0.5) { const d2 = this.pop.ejectDriver(other, true); if (d2) d2.say(FLEE[(Math.random() * FLEE.length) | 0], 2); } } } }
     }
   }
   // ------------------------------------------------ nüfus yönetimi
@@ -778,7 +782,8 @@ export class Game {
     const pp = this.playerPos();
     if (this.pop.enabled) {
       const traffic = this.vehicles.filter(v => v.ai?.type === 'traffic').length;
-      if (traffic < this.pop.trafficTarget) this.pop.spawnTraffic(pp.x, pp.z);
+      const hh = this.time, trh = (hh < 5 || hh >= 23 ? 0.35 : hh < 6.5 || hh >= 21.5 ? 0.65 : (hh >= 8 && hh < 9.5) || (hh >= 17 && hh < 19.5) ? 1.3 : 1) * (this.rain > 0.3 ? 0.8 : 1); // trafik de gün ritmini izler
+      if (traffic < this.pop.trafficTarget * trh) this.pop.spawnTraffic(pp.x, pp.z);
       const civs = this.peds.filter(p => p.role === 'civ' && !p.vehicle).length;
       // günlük ritim: gece sokaklar boşalır, sabah/akşam iş saatlerinde kalabalık; yağmurda daha az insan
       const h = this.time, rhythm = (h < 6 || h >= 23 ? 0.3 : h < 7.5 || h >= 21 ? 0.6 : (h >= 8 && h < 9.5) || (h >= 17 && h < 19.5) ? 1.25 : 1) * (this.rain > 0.3 ? 0.6 : 1);

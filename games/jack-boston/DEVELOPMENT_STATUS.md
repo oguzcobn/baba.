@@ -137,5 +137,14 @@
 
 **Açık konular:** Gerçek 3B araç modelleri (CC0/CC-BY) yok — bu tur prosedürel gövdeyle sınırlı; plaka, sinyal lambası, ayrı kapı/ayna parçaları eklenmedi.
 
+## Plan Adım 4 — Yaşayan NPC dünyası (1. tur) ✅ (2026-12-08)
+- Tanık polisi aradığında yerinde durup telefonu kulağına götürüyor (arama süresince hareket etmiyor); silahla tehdit edilince kaçıyor, jest temizleniyor.
+- Yayalar duraklarken artık 5 farklı davranış: telefon (iki el), sigara, saate bakma, çevreye bakınma, sohbet (yağmurda yalnız telefon). Ped.gest ile kol/kafa duruşu.
+- Ceset gören sivil (9 m, kişi başına bir kez) %55 kaçar, %45 çömelir.
+- Yol öfkesi: oyuncu trafik arabasına hafif/orta çarpınca sürücü %40 inip kavga eder; sert çarpmada %50 inip kaçar (polis arabası hariç).
+- Trafik yoğunluğu gün ritmini izliyor (gece 0,35×, sabah/akşam iş saati 1,3×, yağmurda 0,8×).
+- Testler: çekirdek 12/12, smoke 27/27, görev taraması geçti.
+- Yapılmadı: sinyal lambaları/korna animasyonu, otobüs durağı, park etmiş/park eden araç, yağmurda şemsiye, yol öfkesi için otomatik test.
+
 ## Devam noktası
-Plan Adım 4 — Yaşayan NPC dünyası (günlük döngü, davranışlar, tepkiler, trafik). Kullanıcı onayıyla başlanacak.
+Plan Adım 5 — Çevreyi zenginleştirme (sokak eşyaları, hayvanlar, buhar/rüzgâr efektleri, bölge kimliği). Kullanıcı onayıyla başlanacak.

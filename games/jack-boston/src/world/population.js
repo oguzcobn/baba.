@@ -1,7 +1,7 @@
 // Trafik ve yaya nüfusu + yapay zeka (şerit takibi, kaldırım yürüyüşü, kaçma, kavga)
-import { Vehicle, CAR_COLORS } from '../entities/vehicle.js?v=74';
-import { Ped } from '../entities/ped.js?v=74';
-import { axes } from '../physics/collide.js?v=74';
+import { Vehicle, CAR_COLORS } from '../entities/vehicle.js?v=75';
+import { Ped } from '../entities/ped.js?v=75';
+import { axes } from '../physics/collide.js?v=75';
 import * as THREE from 'three';
 
 export const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -162,6 +162,11 @@ export class Population {
   updateCivilian(p, dt) {
     const g = this.game, pl = g.player;
     if (p.state === 'walk' || p.state === 'idle') {
+      if (p.callT > 0) { p.callT -= dt; p.gest = 'call'; p.move(0, 0, 0, dt); if (p.callT <= 0) p.gest = null; return; } // polisi arayan tanık yerinde durur
+      // ceset görenler: panikler ya da şaşkın bakar (kişi başına bir kez)
+      if (!p.sawBody && ((p._bt = (p._bt || Math.random()) - dt) < 0)) { p._bt = 1.2;
+        const b = g.peds.find(q => q.dead && Math.hypot(q.x - p.x, q.z - p.z) < 9);
+        if (b) { p.sawBody = true; p.gest = null; p.pause = 0; if (Math.random() < 0.55) { p.state = 'flee'; p.stateT = 0; p.fleeFrom = { x: b.x, z: b.z }; p.say(FLEE[(Math.random() * FLEE.length) | 0], 2); } else { p.state = 'cower'; p.stateT = 0; p.say('Aman tanrım… biri ölmüş!', 2.2); } return; } }
       if (!p.walk) { p.state = 'idle'; p.move(0, 0, 0, dt); return; }
       const s = this.world.sidewalkSegs[p.walk.seg]; const tx = p.walk.dir ? s.bx : s.ax, tz = p.walk.dir ? s.bz : s.az;
       const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz);
@@ -178,8 +183,8 @@ export class Population {
       // gündelik davranış: ara sıra durup telefona bakar / yanındakiyle sohbet eder; yağmurda hızlanır; Jack'i tanıyanlar selam verir
       let sp = p.walkSpeed * (g.rain > 0.3 ? 1.45 : 1);
       if (p.state === 'walk' && !p.pause && Math.random() < dt * 0.025) { const buddy = g.peds.find(q => q !== p && q.role === 'civ' && q.state === 'walk' && !q.pause && Math.hypot(q.x - p.x, q.z - p.z) < 3);
-        p.pause = 3 + Math.random() * 6; p.pauseKind = buddy && g.rain < 0.3 ? 'chat' : 'phone'; if (p.pauseKind === 'chat') { buddy.pause = p.pause; buddy.pauseKind = 'chat'; p.faceTo(Math.atan2(buddy.x - p.x, buddy.z - p.z), 1); buddy.faceTo(Math.atan2(p.x - buddy.x, p.z - buddy.z), 1); if (Math.random() < 0.5) p.say(this.chatLine(), 2.5); } }
-      if (p.pause > 0) { p.pause -= dt; p.move(0, 0, 0, dt); if (p.pauseKind === 'phone' && p.head) p.head.rotation.x = 0.45; if (p.pause <= 0 && p.head) p.head.rotation.x = 0; return; }
+        p.pause = 3 + Math.random() * 6; p.pauseKind = buddy && g.rain < 0.3 ? 'chat' : (g.rain > 0.3 ? 'phone' : ['phone', 'phone', 'smoke', 'watch', 'look'][(Math.random() * 5) | 0]); if (p.pauseKind === 'chat') { buddy.pause = p.pause; buddy.pauseKind = 'chat'; p.faceTo(Math.atan2(buddy.x - p.x, buddy.z - p.z), 1); buddy.faceTo(Math.atan2(p.x - buddy.x, p.z - buddy.z), 1); if (Math.random() < 0.5) p.say(this.chatLine(), 2.5); } }
+      if (p.pause > 0) { p.pause -= dt; p.move(0, 0, 0, dt); p.gest = p.pauseKind === 'chat' ? null : p.pauseKind; if (p.pause <= 0) p.gest = null; return; }
       if (!p.greeted && Math.random() < dt * 0.5 && !g.playerCar && Math.hypot(pl.x - p.x, pl.z - p.z) < 4 && g.police.stars === 0) { p.greeted = true; const L = this.greetLine(); if (L) { p.say(L, 2.4); p.faceTo(Math.atan2(pl.x - p.x, pl.z - p.z), 1); } }
       // karşıdan karşıya geçerken araç yaklaşıyorsa bekle
       if (s.cross) for (const v of g.vehicles) if (v.speed > 4 && Math.hypot(v.x - p.x, v.z - p.z) < 14) { sp = 0; break; }
@@ -187,6 +192,7 @@ export class Population {
       p.move(ox - p.x, oz - p.z, sp, dt);
       return;
     }
+    if (p.gest && p.state !== 'walk' && p.state !== 'idle') { p.gest = null; p.callT = 0; }
     if (p.state === 'flee') {
       // herkes kendi yönüne kaçar: tehlikeden uzağa ama kişiye özel açıyla (sürü gibi değil), farklı hızlarda
       const f = p.fleeFrom || pl; let dx = p.x - f.x, dz = p.z - f.z; const d = Math.hypot(dx, dz) || 1;

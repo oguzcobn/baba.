@@ -1,7 +1,7 @@
 // İnsan karakter: prosedürel dokulu low-poly gövde, yürüme/koşma/vuruş/düşme animasyonları
 import * as THREE from 'three';
-import * as T from '../engine/textures.js?v=74';
-import { buildWeapon } from './weapons3d.js?v=74';
+import * as T from '../engine/textures.js?v=75';
+import { buildWeapon } from './weapons3d.js?v=75';
 
 const SKINS = ['#f1c9a5', '#e0ac85', '#c68e64', '#8d5a3b', '#f6d7bf', '#b97c55'];
 const HAIRS = ['#2b1d14', '#4a3020', '#7a5a35', '#c9a36a', '#1a1a1a', '#8a3b1f', '#5a5a5a'];
@@ -135,6 +135,15 @@ export class Ped {
     if (this.state === 'sit') { this.legs[0].rotation.x = this.legs[1].rotation.x = -1.45; this.arms[0].rotation.x = this.arms[1].rotation.x = -0.5; if (this.knees) this.knees[0].rotation.x = this.knees[1].rotation.x = 1.45; }
     if (this.state === 'cheer') { this.arms[0].rotation.x = -2.6 + Math.sin(performance.now() / 150) * 0.3; this.arms[1].rotation.x = -2.6 + Math.cos(performance.now() / 150) * 0.3; }
     if (this.state === 'phone') { this.arms[0].rotation.x = -2.2; this.arms[0].rotation.z = 0.5; }
+    // gündelik jestler (yaya YZ'si p.gest atar): telefon, arama, sigara, saat, çevreye bakma
+    if (this.gest && !this.dead && !this.down && !this.vehicle && this.elbows) {
+      const t = performance.now() / 1000, G2 = this.gest; this._gestOn = true;
+      if (G2 === 'call') { this.arms[0].rotation.set(-2.35, 0, 0.38); this.elbows[0].rotation.x = -1.6; if (this.head) { this.head.rotation.z = -0.14; this.head.rotation.x = 0.05; } }
+      else if (G2 === 'phone') { this.arms[0].rotation.set(-1.1, 0, 0.1); this.elbows[0].rotation.x = -1.0; this.arms[1].rotation.set(-0.9, 0, -0.1); this.elbows[1].rotation.x = -1.0; if (this.head) this.head.rotation.x = 0.45; }
+      else if (G2 === 'smoke') { const k = Math.max(0, Math.sin(t * 0.9)); this.arms[1].rotation.set(-0.5 - k * 1.7, 0, -0.1); this.elbows[1].rotation.x = -0.9 - k * 0.7; if (this.head) this.head.rotation.x = -k * 0.15; }
+      else if (G2 === 'watch') { this.arms[1].rotation.set(-1.25, 0, -0.2); this.elbows[1].rotation.x = -1.2; if (this.head) this.head.rotation.x = 0.3; }
+      else if (G2 === 'look') { if (this.head) this.head.rotation.y = Math.sin(t * 0.8 + (this.bulk || 1) * 5) * 0.9; }
+    } else if (this._gestOn) { this._gestOn = false; if (this.head) this.head.rotation.set(0, 0, 0); }
     if (this.pose) { const P = this.pose; const A = this.arms, Lg = this.legs; if (this.knees) { const kneel = P === 'secde' || P === 'oturus' || P === 'dua'; this.knees[0].rotation.x = this.knees[1].rotation.x = kneel ? 2.7 : 0.04; this.elbows[0].rotation.x = this.elbows[1].rotation.x = P === 'kiyam' || P === 'dua' ? -1.2 : P === 'abdest' ? -1.4 : 0; }
       if (P === 'kiyam') { A[0].rotation.x = A[1].rotation.x = -0.9; A[0].rotation.z = -0.55; A[1].rotation.z = 0.55; }
       else if (P === 'tekbir') { A[0].rotation.x = A[1].rotation.x = -2.5; A[0].rotation.z = 0.25; A[1].rotation.z = -0.25; }

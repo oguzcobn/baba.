@@ -1,9 +1,9 @@
 // Polis & aranma sistemi (GTA: Chinatown Wars tarzı): 1-5 yıldız, devriye, takip, barikat, polis arabası saf dışı bırakarak yıldız düşürme
-import { Ped } from './ped.js?v=74';
-import { Helicopter } from './aircraft.js?v=74';
-import { Tank } from './military.js?v=74';
-import { axes } from '../physics/collide.js?v=74';
-import { angDiff } from '../world/population.js?v=74';
+import { Ped } from './ped.js?v=75';
+import { Helicopter } from './aircraft.js?v=75';
+import { Tank } from './military.js?v=75';
+import { axes } from '../physics/collide.js?v=75';
+import { angDiff } from '../world/population.js?v=75';
 
 // GTA tarzı aranma: her suç ISI (heat) puanı ekler; yıldız ısı eşiğiyle artar, her vuruşta değil.
 // witness: yıldız yokken suçu bir polis ya da sivil tanık görmeli (tanık birkaç saniye sonra polisi arar; susturulursa/kaçırılırsa ihbar yok).
@@ -57,7 +57,7 @@ export class Police {
         const w = this.findWitness(x, z, 28, opts.victim);
         if (!w) return; // kimse görmedi → yıldız yok
         if ((this.pending ||= []).some(r => r.w === w)) { const r = this.pending.find(r => r.w === w); r.heat += c.heat; return; }
-        this.pending.push({ w, type, x, z, heat: c.heat, t: 4 + Math.random() * 3 });
+        const wt = 4 + Math.random() * 3; this.pending.push({ w, type, x, z, heat: c.heat, t: wt }); if (w.state === 'walk' || w.state === 'idle') { w.callT = wt + 0.4; w.gest = 'call'; w.faceTo?.(Math.atan2(x - w.x, z - w.z), 1); }
         w.say?.(['Polis! Polis!', 'Hemen polisi arıyorum!', 'Alo, 911?'][(Math.random() * 3) | 0], 2.5);
         this.game.ui.toast('📱 Bir tanık polisi arıyor — onu durdur ya da uzaklaş!', 'warn'); return;
       }
@@ -187,7 +187,7 @@ export class Police {
       this.pending = this.pending.filter(r => {
         const w = r.w;
         if (w.dead || w.down || !g.peds.includes(w)) { g.ui.toast('🤐 Tanık polisi arayamadı.', ''); return false; }
-        if (aiming && Math.hypot(w.x - pl.x, w.z - pl.z) < 9) { w.say?.('Tamam tamam! Aramıyorum!', 2); w.state = 'flee'; g.ui.toast('😨 Tanık korkup kaçtı — ihbar yok.', 'good'); return false; }
+        if (aiming && Math.hypot(w.x - pl.x, w.z - pl.z) < 9) { w.say?.('Tamam tamam! Aramıyorum!', 2); w.state = 'flee'; w.callT = 0; w.gest = null; g.ui.toast('😨 Tanık korkup kaçtı — ihbar yok.', 'good'); return false; }
         r.t -= dt; if (r.t > 0) return true;
         if (this.enabled) { this.report(r.type, r.x, r.z, r.heat - CRIME[r.type].heat); g.ui.toast('📞 Tanık polisi aradı!', 'warn'); }
         return false;

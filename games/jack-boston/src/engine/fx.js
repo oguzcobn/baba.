@@ -1,6 +1,6 @@
 // Efektler: parçacıklar (duman/kıvılcım/alev/toz), lastik izi, kan lekesi, mermi izi, kovan, enkaz, ışık parlaması
 import * as THREE from 'three';
-import * as T from './textures.js?v=74';
+import * as T from './textures.js?v=75';
 
 const VS = `
 attribute float aSize; attribute vec3 aColor; attribute float aAlpha;
