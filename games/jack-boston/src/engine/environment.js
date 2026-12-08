@@ -48,7 +48,14 @@ export class WorldEnvironment {
         varying vec2 vUV;
         uniform sampler2D day, night;
         uniform float weight;
-        void main() { gl_FragColor = mix(texture2D(day, vUV), texture2D(night, vUV), weight); }
+        void main() {
+          vec3 nightSample = texture2D(night, vUV).rgb;
+          float luminance = dot(nightSample, vec3(0.2126, 0.7152, 0.0722));
+          // Keep the HDR highlight structure while taking the amber cast out of ambient fill.
+          vec3 cool = luminance * vec3(0.56, 0.75, 1.05);
+          vec3 balancedNight = mix(cool, nightSample, 0.18);
+          gl_FragColor = vec4(mix(texture2D(day, vUV).rgb, balancedNight, weight), 1.0);
+        }
       `,
       depthTest: false, depthWrite: false, toneMapped: false,
     });

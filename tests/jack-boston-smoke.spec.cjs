@@ -77,7 +77,7 @@ test('kayıt yazılamazsa oyuncu uyarılır ve durum işaretlenir (sessiz hata y
 test('game.save çıktısı şemaya uygun (checkSave temiz)', async ({ page }) => {
   await open(page);
   const errs = await page.evaluate(async () => {
-    const { checkSave } = await import('./src/systems/savefmt.js?v=66');
+    const { checkSave } = await import('./src/systems/savefmt.js?v=69');
     game.save({ chapter: 2, mission: 1 });
     return checkSave(JSON.parse(localStorage.getItem('jack_boston_save_v1')));
   });
@@ -87,7 +87,7 @@ test('game.save çıktısı şemaya uygun (checkSave temiz)', async ({ page }) =
 test('NPC yürüme beklemesi takılırsa zaman aşımıyla çözülür', async ({ page }) => {
   await open(page);
   const r = await page.evaluate(async () => {
-    const { MissionRunner } = await import('./src/missions/runner.js?v=66');
+    const { MissionRunner } = await import('./src/missions/runner.js?v=69');
     const R = new MissionRunner(game, { num: 0, missions: [] }); R.active = true;
     const p = { x: 0, z: 0, dead: false, move() { } }; // hiç hareket edemeyen NPC
     let result = 'bekliyor'; R.walkTo(p, 10, 0, 2).then(v => result = v);
@@ -101,7 +101,7 @@ test('NPC yürüme beklemesi takılırsa zaman aşımıyla çözülür', async (
 test('oyuncu beklemeleri (zaman aşımı verilmemiş) kendiliğinden çözülmez', async ({ page }) => {
   await open(page);
   const pending = await page.evaluate(async () => {
-    const { MissionRunner } = await import('./src/missions/runner.js?v=66');
+    const { MissionRunner } = await import('./src/missions/runner.js?v=69');
     const R = new MissionRunner(game, { num: 0, missions: [] }); R.active = true;
     let done = false; R.waitUntil(() => false).then(() => done = true);
     for (let i = 0; i < 60 * 120; i++) R.update(1 / 60);
@@ -131,7 +131,7 @@ test('görevden çık → serbest dolaşım → kayıt → yeniden aç → Devam
   // serbest dolaşımda kazanılan para kalıcı olmalı
   const saved = await page.evaluate(async () => {
     game.money += 777; game.save();
-    const { checkSave } = await import('./src/systems/savefmt.js?v=66');
+    const { checkSave } = await import('./src/systems/savefmt.js?v=69');
     const d = JSON.parse(localStorage.getItem('jack_boston_save_v1'));
     return { d, errs: checkSave(d) };
   });
@@ -160,7 +160,7 @@ test('görevden çık → serbest dolaşım → kayıt → yeniden aç → Devam
 test('iptal edilen görevin beklemeleri sonradan tetiklenmez (sızıntı yok)', async ({ page }) => {
   await open(page);
   const r = await page.evaluate(async () => {
-    const { MissionRunner } = await import('./src/missions/runner.js?v=66');
+    const { MissionRunner } = await import('./src/missions/runner.js?v=69');
     const R = new MissionRunner(game, { num: 0, missions: [] }); R.active = true;
     let resolved = false, rejected = false;
     R.waitUntil(() => true).then(() => resolved = true, () => rejected = true);
@@ -235,4 +235,24 @@ test('Oakridge yüksek kalitede kare başına çizim çağrısı bütçe içinde
   console.log('Oakridge çizim çağrısı/kare:', r);
   expect(r.quality).toBe('high');
   expect(r.avgCalls).toBeLessThan(300); // Faz 03 öncesi ölçüm: ~238 (aynı noktalar), tekerlek birleştirme sonrası daha düşük
+});
+
+// ---------------- Faz 04: PBR malzemeler
+test('masaüstünde dünya yüzeyleri PBR (Lambert kalmadı)', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(() => { const t = {}; game.world.group.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) t[m.type] = (t[m.type] || 0) + 1; }); return { pbr: game.pbr, t }; });
+  console.log('malzeme türleri:', r);
+  expect(r.pbr).toBe(true);
+  expect(r.t.MeshLambertMaterial || 0).toBeLessThanOrEqual(5); // birkaç özel nesne (fener, saha) bilinçli olarak kalabilir
+});
+
+test('telefonda Orta kalite seçiliyse hafif (Lambert) malzeme korunur', async ({ browser }) => {
+  const ctx = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => localStorage.setItem('jack_quality', 'medium'));
+  await page.goto(BASE + '?dev'); await expect(page.locator('#menu')).toBeVisible({ timeout: 60_000 });
+  const r = await page.evaluate(() => { let lam = 0, std = 0; game.world.group.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) { if (m.type === 'MeshLambertMaterial') lam++; if (m.type === 'MeshStandardMaterial') std++; } }); return { pbr: game.pbr, lam, std }; });
+  expect(r.pbr).toBe(false);
+  expect(r.lam).toBeGreaterThan(r.std);
+  await ctx.close();
 });
