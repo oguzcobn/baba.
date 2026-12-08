@@ -410,3 +410,33 @@ test('süspansiyon: frende gövde öne yatar, salınıp oturur; çarpışmada sa
   expect(r.maxRoll).toBeGreaterThan(0.03);
   expect(r.nanSafe).toBe(true);
 });
+
+// ---------------- Adım 4: yaşayan NPC dünyası
+test('tanık telefonla arar (jest + yerinde durur), ceset gören sivil tepki verir, jest kolu gerçekten kaldırır', async ({ page }) => {
+  await open(page); await policeLab(page);
+  const r = await page.evaluate(() => {
+    const P = game.police; const w = __civ(8, 0); w.walk = null; P.crime('assault', 0, 0, {});
+    const calling = w.gest === 'call' && w.callT > 3; const x0 = w.x;
+    for (let i = 0; i < 20; i++) { game.pop.updateCivilian(w, 1 / 30); w.update(1 / 30, game.env); }
+    const armUp = w.arms[0].rotation.x < -2, still = Math.abs(w.x - x0) < 0.05;
+    __tick(8); for (let i = 0; i < 300; i++) game.pop.updateCivilian(w, 1 / 30); const ended = !w.gest && !(w.callT > 0);
+    // ceset tepkisi
+    const body = __civ(30, 0); body.dead = true; const c = __civ(33, 0); c.walk = null; c.state = 'walk';
+    for (let i = 0; i < 120 && !c.sawBody; i++) game.pop.updateCivilian(c, 1 / 30);
+    return { calling, armUp, still, ended, saw: !!c.sawBody, reacted: c.state === 'flee' || c.state === 'cower' };
+  });
+  console.log('npc:', JSON.stringify(r));
+  expect(r).toEqual({ calling: true, armUp: true, still: true, ended: true, saw: true, reacted: true });
+});
+test('gündelik jestler (telefon/sigara/saat/bakınma) kol-kafa duruşunu değiştirir ve bitince sıfırlanır', async ({ page }) => {
+  await open(page); await policeLab(page);
+  const r = await page.evaluate(() => {
+    const p = __civ(5, 5); const out = {};
+    for (const k of ['phone', 'smoke', 'watch', 'look']) { p.gest = k; for (let i = 0; i < 40; i++) p.update(1 / 30, game.env); out[k] = [p.arms[0].rotation.x, p.arms[1].rotation.x, p.head.rotation.x, p.head.rotation.y].map(n => +n.toFixed(2)); }
+    p.gest = null; for (let i = 0; i < 5; i++) p.update(1 / 30, game.env); out.reset = [p.head.rotation.x, p.head.rotation.y];
+    return out;
+  });
+  console.log('jest:', JSON.stringify(r));
+  expect(r.phone[2]).toBeGreaterThan(0.3); expect(r.watch[1]).toBeLessThan(-1); expect(Math.abs(r.look[3])).toBeGreaterThan(0.05);
+  expect(r.reset).toEqual([0, 0]);
+});

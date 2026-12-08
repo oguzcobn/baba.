@@ -1,9 +1,9 @@
 // BOSTON — Kampüs (batı), Downtown & Barlar Sokağı (merkez), Arka Mahalleler (kuzeydoğu), Liman (doğu), Stadyum (güney)
 import * as THREE from 'three';
-import { Batcher } from '../engine/batch.js?v=74';
-import { StaticGrid } from '../physics/collide.js?v=74';
-import * as T from '../engine/textures.js?v=74';
-import { M, initMaterials, litMat, lambert, addFacadeImage } from './materials.js?v=74';
+import { Batcher } from '../engine/batch.js?v=75';
+import { StaticGrid } from '../physics/collide.js?v=75';
+import * as T from '../engine/textures.js?v=75';
+import { M, initMaterials, litMat, lambert, addFacadeImage } from './materials.js?v=75';
 
 export const BVX = [-480, -320, -160, 0, 160, 320, 480];
 export const BHZ = [-480, -320, -160, 0, 160, 320, 480];
