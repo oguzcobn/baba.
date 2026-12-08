@@ -92,12 +92,13 @@ const BABALoad = (() => {
     if (user) { if (document.readyState === 'complete') warm(); else addEventListener('load', warm, { once: true }); }
   }
   // Oturum açıldıktan sonra (ör. PIN girişi) kalan paketleri boşta bir kez yükle
-  let warmed = false, waiting = false;
+  let warmed = false, waiting = false, beforeWarm = null;   // beforeWarm: ilk çizim için yüklenen paketler (tanılama)
   function warm() {
     if (warmed) return;
     if (playing()) { if (!waiting) { waiting = true; addEventListener('hashchange', function again() { if (playing()) return; removeEventListener('hashchange', again); waiting = false; warm(); }); } return; }
-    warmed = true; idle(() => { if (playing()) { warmed = false; warm(); return; } need(ALL).catch(() => {}); });
+    warmed = true; if (!beforeWarm) beforeWarm = [...done]; idle(() => { if (playing()) { warmed = false; warm(); return; } need(ALL).catch(() => {}); });
   }
   const loaded = () => [...done];
-  return { need, forRoute, boot, warm, loaded, BUNDLES: B, ALL };
+  const stats = () => ({ beforeWarm: beforeWarm && [...beforeWarm] });
+  return { need, forRoute, boot, warm, loaded, stats, BUNDLES: B, ALL };
 })();

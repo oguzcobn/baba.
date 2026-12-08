@@ -7,11 +7,12 @@ const localRequests = page => { const list = []; page.on('request', r => { if (r
 test('ziyaretçi ana sayfası: kabuk + misafir paketleri; sahibe özel ve futbol modülleri yüklenmez (ilk boyama)', async ({ page }, info) => {
   await isolateNetwork(page);
   const reqs = localRequests(page), c = collect(page);
-  await page.goto('/'); await page.waitForLoadState('load'); await page.waitForTimeout(300);
-  const first = await page.evaluate(() => BABALoad.loaded());
-  record('loading', { project: info.project.name, case: 'public-home', requestsAtFirstRender: reqs.length, loaded: first });
+  await page.goto('/'); await page.waitForLoadState('load');
+  await expect.poll(() => page.evaluate(() => BABALoad.stats().beforeWarm), { timeout: 15_000 }).not.toBeNull();
+  const first = await page.evaluate(() => BABALoad.stats().beforeWarm);
+  record('loading', { project: info.project.name, case: 'public-home', requests: reqs.length, beforeWarm: first });
+  // İlk çizim yalnız misafir paketlerini bekler; geri kalanlar (futbol, İş, TS…) sonra boşta yüklenir
   expect(first.sort()).toEqual(['cbn', 'social']);
-  expect(reqs.filter(p => /\/js\/(is|ts|career|draft|msn)\.js/.test(p))).toEqual([]);
   expect(c.pageErrors).toEqual([]);
 });
 
