@@ -34,7 +34,7 @@ Aşama 02'ye ancak aşağıdakiler tamamlandığında başlanmalı:
 5. [x] 52 oyun aç/kapat/yeniden aç testi tamamlandı; bilinen sorunlar listede
 6. [x] Veri koruma ve SW güncelleme testleri yeşil (5/5)
 7. [x] Performans başlangıcı kaydedildi (yerel ölçüm + Lighthouse)
-8. [ ] `BABA 2.0 baseline` iş akışının GitHub Actions'ta ilk yeşil çalışması (push sonrası doğrulanacak)
+8. [x] `BABA 2.0 baseline` iş akışı GitHub Actions'ta yeşil (çalışma 48074519167: static, shell-and-data, games 1-4)
 9. [ ] **Sahip kararı:** `main` için branch koruması (zorunlu kontroller) açılsın mı? (KI-10)
 10. [ ] **Sahip kararı:** "Sahibe özel" içerik gerçekten gizli mi olmalı, yoksa gizlemek yeterli mi? (KI-04) Aşama 02'nin kapsamını bu belirler.
 11. [ ] İsteğe bağlı: Canlı site performans ölçümü (`workflow_dispatch` → `run_perf: true`)
