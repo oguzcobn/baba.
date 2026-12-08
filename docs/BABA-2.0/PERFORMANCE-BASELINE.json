@@ -1,0 +1,545 @@
+{
+  "generatedAt": "2026-12-08T13:01:52.008Z",
+  "target": "http://127.0.0.1:4181/",
+  "runsPerScenario": 3,
+  "environment": {
+    "node": "v22.23.5",
+    "browser": "158.0.8127.107",
+    "platform": "linux",
+    "server": "tools/baba2/serve.cjs (yerel, gzip)",
+    "externalRequests": "engellendi"
+  },
+  "profiles": {
+    "desktop": "CPU 1x, ağ kısıtı yok",
+    "mobile": "Pixel 7, CPU 4x, 150 ms RTT, 1.6 Mbps"
+  },
+  "scenarios": {
+    "kilit-ekrani": {
+      "path": "",
+      "owner": false,
+      "desktop": {
+        "ttfb": 5,
+        "domContentLoaded": 356,
+        "load": 371,
+        "fcp": 300,
+        "lcp": 460,
+        "cls": 0.0093,
+        "tbtApprox": 0,
+        "longTasks": 0,
+        "jsBodyBytes": 496196,
+        "cssBodyBytes": 106393,
+        "domNodes": 156,
+        "jsHeapUsed": 4044635,
+        "transferBytes": 635700,
+        "requests": 76,
+        "blockedHosts": []
+      },
+      "mobile": {
+        "ttfb": 158,
+        "domContentLoaded": 4115,
+        "load": 4125,
+        "fcp": 1400,
+        "lcp": 4160,
+        "cls": 0,
+        "tbtApprox": 0,
+        "longTasks": 0,
+        "jsBodyBytes": 496196,
+        "cssBodyBytes": 106393,
+        "domNodes": 156,
+        "jsHeapUsed": 4615167,
+        "transferBytes": 635700,
+        "requests": 76,
+        "blockedHosts": []
+      }
+    },
+    "bugun": {
+      "path": "#today",
+      "owner": true,
+      "desktop": {
+        "ttfb": 5,
+        "domContentLoaded": 340,
+        "load": 345,
+        "fcp": 280,
+        "lcp": 484,
+        "cls": 0,
+        "tbtApprox": 0,
+        "longTasks": 0,
+        "jsBodyBytes": 496196,
+        "cssBodyBytes": 106393,
+        "domNodes": 214,
+        "jsHeapUsed": 3328289,
+        "transferBytes": 635700,
+        "requests": 76,
+        "blockedHosts": [
+          "fonts.googleapis.com"
+        ]
+      },
+      "mobile": {
+        "ttfb": 155,
+        "domContentLoaded": 4045,
+        "load": 4045,
+        "fcp": 1328,
+        "lcp": 4308,
+        "cls": 0,
+        "tbtApprox": 48,
+        "longTasks": 1,
+        "jsBodyBytes": 496196,
+        "cssBodyBytes": 106393,
+        "domNodes": 214,
+        "jsHeapUsed": 3364645,
+        "transferBytes": 635700,
+        "requests": 76,
+        "blockedHosts": [
+          "fonts.googleapis.com"
+        ]
+      }
+    },
+    "oyunlar": {
+      "path": "#oyunlar",
+      "owner": true,
+      "desktop": {
+        "ttfb": 6,
+        "domContentLoaded": 734,
+        "load": 1075,
+        "fcp": 300,
+        "lcp": 1320,
+        "cls": 0,
+        "tbtApprox": 214,
+        "longTasks": 4,
+        "jsBodyBytes": 496196,
+        "cssBodyBytes": 106393,
+        "domNodes": 3647,
+        "jsHeapUsed": 3537480,
+        "transferBytes": 4662868,
+        "requests": 133,
+        "blockedHosts": []
+      },
+      "mobile": {
+        "ttfb": 155,
+        "domContentLoaded": 5228,
+        "load": 27068,
+        "fcp": 1372,
+        "lcp": 11628,
+        "cls": 0,
+        "tbtApprox": 1269,
+        "longTasks": 6,
+        "jsBodyBytes": 496196,
+        "cssBodyBytes": 106393,
+        "domNodes": 3647,
+        "jsHeapUsed": 3561048,
+        "transferBytes": 4517752,
+        "requests": 129,
+        "blockedHosts": []
+      }
+    },
+    "cbn": {
+      "path": "#cbn",
+      "owner": true,
+      "desktop": {
+        "ttfb": 5,
+        "domContentLoaded": 355,
+        "load": 356,
+        "fcp": 276,
+        "lcp": 852,
+        "cls": 0,
+        "tbtApprox": 0,
+        "longTasks": 0,
+        "jsBodyBytes": 496196,
+        "cssBodyBytes": 106393,
+        "domNodes": 344,
+        "jsHeapUsed": 3366388,
+        "transferBytes": 635700,
+        "requests": 76,
+        "blockedHosts": []
+      },
+      "mobile": {
+        "ttfb": 156,
+        "domContentLoaded": 3994,
+        "load": 3994,
+        "fcp": 1348,
+        "lcp": 4708,
+        "cls": 0,
+        "tbtApprox": 52,
+        "longTasks": 1,
+        "jsBodyBytes": 496196,
+        "cssBodyBytes": 106393,
+        "domNodes": 344,
+        "jsHeapUsed": 3411073,
+        "transferBytes": 635700,
+        "requests": 76,
+        "blockedHosts": []
+      }
+    },
+    "oyun-2048": {
+      "path": "#2048",
+      "owner": true,
+      "desktop": {
+        "ttfb": 7,
+        "domContentLoaded": 296,
+        "load": 305,
+        "fcp": 212,
+        "lcp": 320,
+        "cls": 0,
+        "tbtApprox": 0,
+        "longTasks": 0,
+        "jsBodyBytes": 496196,
+        "cssBodyBytes": 106393,
+        "domNodes": 177,
+        "jsHeapUsed": 4201536,
+        "transferBytes": 635700,
+        "requests": 76,
+        "blockedHosts": []
+      },
+      "mobile": {
+        "ttfb": 157,
+        "domContentLoaded": 4070,
+        "load": 4070,
+        "fcp": 1328,
+        "lcp": 4076,
+        "cls": 0,
+        "tbtApprox": 24,
+        "longTasks": 1,
+        "jsBodyBytes": 496196,
+        "cssBodyBytes": 106393,
+        "domNodes": 177,
+        "jsHeapUsed": 3415735,
+        "transferBytes": 635700,
+        "requests": 76,
+        "blockedHosts": []
+      }
+    },
+    "zen": {
+      "path": "zen/",
+      "owner": false,
+      "desktop": {
+        "ttfb": 7,
+        "domContentLoaded": 55,
+        "load": 55,
+        "fcp": 100,
+        "lcp": 100,
+        "cls": 0,
+        "tbtApprox": 0,
+        "longTasks": 0,
+        "jsBodyBytes": 0,
+        "cssBodyBytes": 0,
+        "domNodes": 183,
+        "jsHeapUsed": 2185210,
+        "transferBytes": 13150,
+        "requests": 1,
+        "blockedHosts": [
+          "fonts.googleapis.com"
+        ]
+      },
+      "mobile": {
+        "ttfb": 155,
+        "domContentLoaded": 368,
+        "load": 368,
+        "fcp": 316,
+        "lcp": 316,
+        "cls": 0,
+        "tbtApprox": 0,
+        "longTasks": 0,
+        "jsBodyBytes": 0,
+        "cssBodyBytes": 0,
+        "domNodes": 183,
+        "jsHeapUsed": 1476810,
+        "transferBytes": 13150,
+        "requests": 1,
+        "blockedHosts": [
+          "fonts.googleapis.com"
+        ]
+      }
+    },
+    "oyun-koy": {
+      "path": "#koy",
+      "owner": true,
+      "desktop": {
+        "ttfb": 8,
+        "domContentLoaded": 359,
+        "load": 11280,
+        "fcp": 256,
+        "lcp": 372,
+        "cls": 0,
+        "tbtApprox": 32895,
+        "longTasks": 9,
+        "jsBodyBytes": 496196,
+        "cssBodyBytes": 106393,
+        "domNodes": 157,
+        "jsHeapUsed": 41531053,
+        "frameLoad": 33958,
+        "transferBytes": 3142969,
+        "requests": 82,
+        "blockedHosts": [
+          "fonts.googleapis.com"
+        ]
+      },
+      "mobile": {
+        "ttfb": 155,
+        "domContentLoaded": 4070,
+        "load": 28137,
+        "fcp": 1336,
+        "lcp": 4072,
+        "cls": 0,
+        "tbtApprox": 46719,
+        "longTasks": 19,
+        "jsBodyBytes": 496196,
+        "cssBodyBytes": 106393,
+        "domNodes": 157,
+        "jsHeapUsed": 40633249,
+        "frameLoad": 50961,
+        "transferBytes": 3142969,
+        "requests": 82,
+        "blockedHosts": [
+          "fonts.googleapis.com"
+        ]
+      }
+    },
+    "oyun-dsan-shipyard": {
+      "path": "#dsan-shipyard",
+      "owner": true,
+      "desktop": {
+        "ttfb": 5,
+        "domContentLoaded": 331,
+        "load": 1154,
+        "fcp": 2564,
+        "lcp": 2564,
+        "cls": 0,
+        "tbtApprox": 1753,
+        "longTasks": 7,
+        "jsBodyBytes": 496196,
+        "cssBodyBytes": 106393,
+        "domNodes": 157,
+        "jsHeapUsed": 18815497,
+        "frameLoad": 2504,
+        "transferBytes": 955376,
+        "requests": 89,
+        "blockedHosts": []
+      },
+      "mobile": {
+        "ttfb": 155,
+        "domContentLoaded": 4057,
+        "load": 7599,
+        "fcp": 1332,
+        "lcp": 4056,
+        "cls": 0,
+        "tbtApprox": 8709,
+        "longTasks": 24,
+        "jsBodyBytes": 496196,
+        "cssBodyBytes": 106393,
+        "domNodes": 157,
+        "jsHeapUsed": 17296296,
+        "frameLoad": 12970,
+        "transferBytes": 921656,
+        "requests": 87,
+        "blockedHosts": []
+      }
+    }
+  },
+  "lighthouse": [
+    {
+      "lighthouseVersion": "12.8.2",
+      "url": "http://127.0.0.1:4181/",
+      "preset": "mobile",
+      "scores": {
+        "performance": 78,
+        "accessibility": 93,
+        "best-practices": 100,
+        "seo": 50
+      },
+      "metrics": {
+        "fcp": 1997,
+        "lcp": 5550,
+        "tbt": 15,
+        "cls": 0,
+        "speedIndex": 1997,
+        "tti": 5550,
+        "totalByteWeight": 631781,
+        "requests": 78
+      },
+      "opportunities": [
+        {
+          "id": "unused-javascript",
+          "savingsMs": 1200
+        },
+        {
+          "id": "render-blocking-resources",
+          "savingsMs": 855
+        },
+        {
+          "id": "unminified-javascript",
+          "savingsMs": 150
+        },
+        {
+          "id": "unused-css-rules",
+          "savingsMs": 120
+        }
+      ],
+      "renderBlocking": 28
+    },
+    {
+      "lighthouseVersion": "12.8.2",
+      "url": "http://127.0.0.1:4181/",
+      "preset": "desktop",
+      "scores": {
+        "performance": 97,
+        "accessibility": 93,
+        "best-practices": 100,
+        "seo": 50
+      },
+      "metrics": {
+        "fcp": 479,
+        "lcp": 1210,
+        "tbt": 0,
+        "cls": 0.009,
+        "speedIndex": 646,
+        "tti": 1210,
+        "totalByteWeight": 631781,
+        "requests": 78
+      },
+      "opportunities": [
+        {
+          "id": "unused-javascript",
+          "savingsMs": 190
+        },
+        {
+          "id": "render-blocking-resources",
+          "savingsMs": 189
+        }
+      ],
+      "renderBlocking": 10
+    },
+    {
+      "lighthouseVersion": "12.8.2",
+      "url": "http://127.0.0.1:4181/#oyunlar",
+      "preset": "mobile",
+      "scores": {
+        "performance": 45,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 54
+      },
+      "metrics": {
+        "fcp": 1975,
+        "lcp": 6434,
+        "tbt": 2878,
+        "cls": 0,
+        "speedIndex": 3756,
+        "tti": 7727,
+        "totalByteWeight": 8016550,
+        "requests": 113
+      },
+      "opportunities": [
+        {
+          "id": "unused-javascript",
+          "savingsMs": 1320
+        },
+        {
+          "id": "render-blocking-resources",
+          "savingsMs": 698
+        },
+        {
+          "id": "unminified-javascript",
+          "savingsMs": 270
+        },
+        {
+          "id": "unused-css-rules",
+          "savingsMs": 160
+        }
+      ],
+      "renderBlocking": 28
+    },
+    {
+      "lighthouseVersion": "12.8.2",
+      "url": "http://127.0.0.1:4181/#oyunlar",
+      "preset": "desktop",
+      "scores": {
+        "performance": 69,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 54
+      },
+      "metrics": {
+        "fcp": 502,
+        "lcp": 2196,
+        "tbt": 431,
+        "cls": 0.001,
+        "speedIndex": 1425,
+        "tti": 2310,
+        "totalByteWeight": 7860738,
+        "requests": 104
+      },
+      "opportunities": [
+        {
+          "id": "unused-javascript",
+          "savingsMs": 180
+        },
+        {
+          "id": "render-blocking-resources",
+          "savingsMs": 177
+        },
+        {
+          "id": "uses-responsive-images",
+          "savingsMs": 120
+        }
+      ],
+      "renderBlocking": 10
+    },
+    {
+      "lighthouseVersion": "12.8.2",
+      "url": "http://127.0.0.1:4181/zen/",
+      "preset": "mobile",
+      "scores": {
+        "performance": 100,
+        "accessibility": 88,
+        "best-practices": 96,
+        "seo": 90
+      },
+      "metrics": {
+        "fcp": 1381,
+        "lcp": 1381,
+        "tbt": 0,
+        "cls": 0,
+        "speedIndex": 2320,
+        "tti": 1381,
+        "totalByteWeight": 13350,
+        "requests": 3
+      },
+      "opportunities": [
+        {
+          "id": "render-blocking-resources",
+          "savingsMs": 714
+        }
+      ],
+      "renderBlocking": 1
+    },
+    {
+      "lighthouseVersion": "12.8.2",
+      "url": "http://127.0.0.1:4181/zen/",
+      "preset": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 88,
+        "best-practices": 96,
+        "seo": 90
+      },
+      "metrics": {
+        "fcp": 391,
+        "lcp": 391,
+        "tbt": 0,
+        "cls": 0,
+        "speedIndex": 1084,
+        "tti": 391,
+        "totalByteWeight": 13350,
+        "requests": 3
+      },
+      "opportunities": [
+        {
+          "id": "render-blocking-resources",
+          "savingsMs": 189
+        }
+      ],
+      "renderBlocking": 1
+    }
+  ],
+  "lighthouseGeneratedAt": "2026-12-08T13:08:16.708Z"
+}

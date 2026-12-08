@@ -1,0 +1,86 @@
+/* BABA. 2.0 — Aşama 01: uygulama kabuğu rotaları ve erişim katmanları.
+   Her rota için: sayfa hatası yok, yerel 4xx/5xx yok, #view boş değil, yatay taşma yok.
+   Dış ağ engellidir; uygulamanın çevrimdışı/API'siz davranışı da ölçülür. */
+const { test, expect } = require('@playwright/test');
+const fs = require('node:fs');
+const path = require('node:path');
+const { KNOWN, ownerSession, isolateNetwork, collect, unexpected, record } = require('./_helpers.cjs');
+
+/* Davet kodunu js/games.js içindeki herkese açık algoritmayla üretir (SEC-02'nin kanıtı). */
+function inviteFromSource(name) {
+  const src = fs.readFileSync(path.resolve(__dirname, '../../js/games.js'), 'utf8');
+  const cyrb = new Function('return ' + src.match(/const cyrb = (\(str, seed = 0\) => \{.*?\});/)[1])();
+  return 'B-' + cyrb('baba-davet:' + name.trim().toLocaleLowerCase('tr-TR')).slice(0, 6).toUpperCase();
+}
+
+const SHELL_ROUTES = ['', 'today', 'cbn', 'cbn/notes', 'cbn/tasks', 'cbn/calendar', 'cbn/money', 'cbn/settings', 'kesfet', 'hayat', 'sosyal', 'ismerkez', 'oyunlar', 'ts', 'is', 'dost', 'msn', 'skor', 'seyahat', 'gezilerim', 'foto', 'gundem', 'lab', 'play', 'akis', 'backup', 'erisim', 'futbol'];
+const PAGES = ['zen/', 'roman/kitaplik.html'];
+
+for (const r of SHELL_ROUTES) {
+  test(`rota #${r || '(ana)'} sahip olarak açılır`, async ({ page }, info) => {
+    await ownerSession(page); await isolateNetwork(page);
+    const c = collect(page);
+    const t0 = Date.now();
+    await page.goto('/#' + r, { waitUntil: 'load' });
+    await page.waitForTimeout(1200);
+    const ms = Date.now() - t0;
+    const state = await page.evaluate(() => ({
+      textLen: (document.querySelector('#view')?.innerText || '').trim().length,
+      nodes: document.querySelector('#view')?.querySelectorAll('*').length || 0,
+      locked: document.body.classList.contains('locked'),
+      overflowX: document.documentElement.scrollWidth - innerWidth,
+      hash: location.hash,
+    }));
+    record('routes', { project: info.project.name, route: r, ms, ...state, ...c });
+    expect(state.locked, 'sahip oturumu kilit ekranına düşmemeli').toBe(false);
+    expect(state.nodes, '#view içerik üretmeli').toBeGreaterThan(0);
+    expect(unexpected('routePageErrors', r, c.pageErrors), 'beklenmeyen sayfa hatası').toEqual([]);
+    expect(unexpected('routeBadResponses', r, [...c.badResponses, ...c.failedRequests]), 'beklenmeyen yerel istek hatası').toEqual([]);
+    if (!(KNOWN.routeOverflow || []).includes(r)) expect(state.overflowX, 'yatay taşma').toBeLessThanOrEqual(2);
+  });
+}
+
+for (const p of PAGES) {
+  test(`sayfa ${p} açılır`, async ({ page }, info) => {
+    await ownerSession(page); await isolateNetwork(page);
+    const c = collect(page);
+    const res = await page.goto('/' + p, { waitUntil: 'load' });
+    await page.waitForTimeout(1200);
+    record('routes', { project: info.project.name, route: p, status: res.status(), ...c });
+    expect(res.status()).toBe(200);
+    expect(unexpected('routePageErrors', p, c.pageErrors)).toEqual([]);
+    expect(unexpected('routeBadResponses', p, [...c.badResponses, ...c.failedRequests])).toEqual([]);
+  });
+}
+
+test.describe('erişim katmanları (mevcut davranışın kaydı)', () => {
+  test('oturumsuz ziyaretçi kilit ekranını görür; özel rotalar açılmaz', async ({ page }) => {
+    await isolateNetwork(page);
+    for (const r of ['', 'today', 'cbn', 'is', 'ts', 'msn']) {
+      await page.goto('/#' + r); await page.waitForTimeout(300);
+      await expect(page.locator('body'), `#${r} kilitli olmalı`).toHaveClass(/locked/);
+    }
+  });
+  test('oturumsuz ziyaretçi herkese açık oyun kataloğunu açabilir', async ({ page }) => {
+    await isolateNetwork(page);
+    await page.goto('/#oyunlar'); await page.waitForTimeout(500);
+    await expect(page.locator('body')).toHaveClass(/public-games/);
+    await expect(page.locator('body')).not.toHaveClass(/locked/);
+  });
+  test('davetli yalnız sahip rotalarını (is, erisim, ts) göremez', async ({ page }) => {
+    await isolateNetwork(page);
+    // Davet kodu istemci kodundan türetilir; burada uygulamanın kendi fonksiyonu yerine geçerli bir
+    // bağlantı üretmek için davet ekranını sahip olarak kullanmıyoruz: kod, kaynakta herkese açık
+    // algoritmayla hesaplanabiliyor (KNOWN-ISSUES SEC-02). Test bunu kayıt altına alır.
+    const code = inviteFromSource('Test Davetli');
+    await page.goto(`/?davet=${encodeURIComponent(code)}&ad=${encodeURIComponent('Test Davetli')}#today`);
+    await page.waitForTimeout(600);
+    const forged = await page.evaluate(() => !document.body.classList.contains('locked'));
+    record('access', { forgedInviteAccepted: forged });
+    for (const r of ['is', 'erisim', 'ts']) {
+      await page.goto(`/?davet=${encodeURIComponent(code)}&ad=${encodeURIComponent('Test Davetli')}#${r}`); await page.waitForTimeout(400);
+      const html = await page.locator('#view').innerHTML();
+      expect(html.includes('isRoot') || html.includes('tsRoot') || html.includes('acc-list'), `davetli #${r} görmemeli`).toBe(false);
+    }
+  });
+});

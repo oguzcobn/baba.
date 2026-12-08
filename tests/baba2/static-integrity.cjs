@@ -1,0 +1,39 @@
+#!/usr/bin/env node
+/* BABA. 2.0 — Aşama 01 statik bütünlük testi (tarayıcısız, ~1 sn).
+   Kırmızıya döndüğü durumlar:
+   - index.html'nin yüklediği bir JS/CSS dosyası yoksa ya da sözdizimi hatalıysa
+   - manifest ikonları eksikse
+   - service worker'ın önbelleğe aldığı bir dosya yoksa (bilinen listedekiler hariç)
+   - ES modül importu / dinamik yükleme hedefi yoksa
+   - uygulama kodunda kullanıcı verisini toptan silen bir çağrı belirirse
+   - istemcinin kullandığı Supabase tablosu SQL'de tanımlı değilse ya da RLS'siz tablo varsa */
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { buildInventory } = require('../../tools/baba2/inventory.cjs');
+
+const known = JSON.parse(fs.readFileSync(path.join(__dirname, 'known-issues.json'), 'utf8'));
+const inv = buildInventory();
+const checks = [];
+const check = (name, fn) => { try { fn(); checks.push(['PASS', name]); } catch (e) { checks.push(['FAIL', name, e.message.split('\n')[0]]); } };
+
+check('index.html betikleri mevcut', () => assert.deepEqual(inv.shell.missingScripts, []));
+check('index.html stilleri mevcut', () => assert.deepEqual(inv.shell.missingStyles, []));
+check('uygulama JS sözdizimi', () => assert.deepEqual(inv.shell.syntaxErrors, []));
+check('ES modül importları çözülüyor', () => assert.deepEqual(inv.shell.moduleImportsMissing, []));
+check('dinamik yükleme hedefleri mevcut', () => assert.deepEqual(inv.shell.dynamicLoadsMissing, []));
+check('manifest ikonları mevcut', () => assert.deepEqual(inv.manifest.iconsMissing, []));
+check('SW CORE dosyaları mevcut', () => assert.deepEqual(inv.serviceWorker.missing.filter(f => inv.serviceWorker.core.includes(f)), []));
+check('SW önbellek listesinde yeni eksik dosya yok', () => assert.deepEqual(inv.serviceWorker.missing.filter(f => !known.swMissingFiles.includes(f)), []));
+check('SW önbellek adı sürümlü (baba-vN)', () => assert.match(inv.serviceWorker.cacheName || '', /^baba-v\d+$/));
+check('uygulama kodunda toptan veri silme çağrısı yok', () => assert.deepEqual(inv.storage.destructiveCalls.filter(d => !d.file.startsWith('games/')), []));
+check('istemci Supabase tabloları SQL’de tanımlı', () => assert.deepEqual(inv.supabase.clientTablesWithoutSql, []));
+check('tüm Supabase tablolarında RLS açık', () => assert.deepEqual(inv.supabase.sqlTables.filter(t => !inv.supabase.rlsTables.includes(t)), []));
+check('her oyun klasöründe index.html ya da bilinen istisna', () => assert.deepEqual(inv.games.withoutIndex.filter(d => !(known.gameDirsWithoutIndex || []).includes(d)), []));
+check('sw.js kullanıcı verisine dokunmuyor', () => { const s = fs.readFileSync(path.resolve(__dirname, '../../sw.js'), 'utf8'); assert.doesNotMatch(s, /indexedDB\.|localStorage\.|deleteDatabase\(/); });
+
+for (const c of checks) console.log(c[0] === 'PASS' ? '✓' : '✗', c[1], c[2] ? '— ' + c[2] : '');
+const failed = checks.filter(c => c[0] === 'FAIL').length;
+console.log(`\n${checks.length - failed}/${checks.length} statik kontrol geçti`);
+process.exit(failed ? 1 : 0);

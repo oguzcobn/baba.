@@ -3,3 +3,7 @@ local-ai/config.json
 local-ai/runs/
 local-ai/__pycache__/
 local-ai/**/*.pyc
+
+# BABA 2.0 test çıktıları ve yerel araçlar
+test-results/
+node_modules/

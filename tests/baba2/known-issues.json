@@ -1,0 +1,26 @@
+{
+  "_doc": "Aşama 01 başlangıç durumunda doğrulanmış sorunlar. Testler bu listedeki hataları regresyon saymaz; listede olmayan her yeni hata testi kırar. Bir sorun düzeltildiğinde satırı silin.",
+  "routePageErrors": {},
+  "routeBadResponses": {},
+  "routeOverflow": [],
+  "gamePageErrors": {
+    "apex-gp": [
+      "THREE is not defined"
+    ],
+    "demir-cephe": [
+      "THREE is not defined"
+    ],
+    "kar": [
+      "THREE is not defined"
+    ],
+    "geko-bahcesi": [
+      "THREE is not defined"
+    ]
+  },
+  "gameBadResponses": {},
+  "swMissingFiles": [],
+  "gameDirsWithoutIndex": [
+    "games/arcade"
+  ],
+  "_gamePageErrorsNote": "KI-07: Bu oyunlar Three.js/Tailwind'i CDN'den yükler; test ağı dış istekleri engellediği için çevrimdışı senaryoda açılmaz."
+}

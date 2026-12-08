@@ -1,0 +1,100 @@
+name: BABA 2.0 baseline
+# Aşama 01 test altyapısı. Her PR'da statik bütünlük + kabuk rotaları + veri koruma;
+# oyun yaşam döngüsü 4 parçaya bölünür. Performans ölçümü elle tetiklenir.
+on:
+  pull_request:
+  push:
+    branches: ['baba-2.0/**']
+  workflow_dispatch:
+    inputs:
+      perf_url:
+        description: 'Performans ölçümü için adres (boş: yerel sunucu)'
+        required: false
+        default: 'https://oguzcobn.github.io/baba./'
+      run_perf:
+        description: 'Performans + Lighthouse ölçümü çalışsın mı?'
+        type: boolean
+        default: false
+concurrency:
+  group: baba2-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/baba2/static-integrity.cjs
+      - run: node tests/sw-safety.cjs && node tests/match-rules.cjs && node tests/lab-catalog.cjs && node tests/lab-models.cjs && node tests/career-birthdates.cjs
+      - run: node tools/baba2/inventory.cjs test-results/baba2/inventory.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: baba2-inventory
+          path: test-results/baba2/inventory.json
+
+  shell-and-data:
+    needs: static
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false @playwright/test@1.58.2
+      - run: npx playwright test --config=tests/baba2/playwright.config.cjs tests/baba2/app-routes.spec.cjs tests/baba2/data-preservation.spec.cjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: baba2-shell-and-data
+          path: test-results/baba2/
+
+  games:
+    needs: static
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false @playwright/test@1.58.2
+      - run: npx playwright test --config=tests/baba2/playwright.config.cjs tests/baba2/game-lifecycle.spec.cjs --shard=${{ matrix.shard }}/4
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: baba2-games-${{ matrix.shard }}
+          path: test-results/baba2/
+
+  perf:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_perf
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false @playwright/test@1.58.2 lighthouse@12
+      - run: node tools/baba2/perf-baseline.cjs --runs 3 --lighthouse --out test-results/baba2/perf.json
+        env:
+          BABA_TEST_URL: ${{ inputs.perf_url }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: baba2-perf
+          path: test-results/baba2/perf.json
