@@ -38,7 +38,11 @@ const App = (() => {
       if (manFor !== q) { manFor = q; setManifest(location.origin + location.pathname + q); }
     } else if (manFor) { manFor = ''; setManifest(null); }
   }
-  const isOwner = () => unlocked, isGuest = () => !unlocked && !!guest, canIn = () => unlocked || !!guest;
+  /* Erişim modeli (08.12.2026, sahibin kararı): uygulama herkese açık, PIN yok.
+     Herkes misafir düzeyinde girer; sahibe özel bölümler (BABAAuth.OWNER_ROUTES/OWNER_GAMES) yalnız admin içindir.
+     Admin girişi: gizli #admin adresi → PIN (js/auth.js, PBKDF2). Davetle girmiş eski misafirler kendi kimlikleriyle (ve CBN verileriyle) devam eder. */
+  const isOwner = () => unlocked, isGuest = () => !unlocked, canIn = () => true;
+  const PUBLIC_USER = { name: 'Misafir', key: 'misafir' };
   const OWNER_ONLY = ['is', 'erisim', 'ts'];
   const OWNER_GAMES = BABAAuth.OWNER_GAMES;   // yalnız sahibin görüp oynayabildiği oyunlar (js/auth.js)
   const visibleGames = () => isOwner() ? GAMES : GAMES.filter(g => !OWNER_GAMES.includes(g.id));
@@ -1088,6 +1092,7 @@ const App = (() => {
     requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
   }
 
+  let wantAdmin = false;
   function render() {
     leave(); if (typeof Draft !== 'undefined') Draft.stop();
     if (typeof CBN !== 'undefined') CBN.leave();
@@ -1096,6 +1101,7 @@ const App = (() => {
     const publicGames = !canIn() && publicGameRoute(r);
     publicGameChrome(publicGames);
     if (!canIn() && !publicGames) return lockScreen();
+    if (r === 'admin') { history.replaceState(null, '', location.pathname + location.search); r = ''; wantAdmin = !isOwner(); }
     document.body.classList.remove('locked'); if (r.startsWith('davet=')) { r = ''; history.replaceState(null, '', location.pathname + location.search); }
     guestUrl();
     document.body.classList.toggle('baba-play-route', GAMES.some(g => g.id === r));
@@ -1110,6 +1116,7 @@ const App = (() => {
       return;
     }
     if (canIn()) BABALoad.warm();
+    if (wantAdmin) { wantAdmin = false; setTimeout(askOpen, 0); }   // gizli admin girişi (paketler yüklendikten sonra)
     if (isCbn && !canIn()) r = '';
     const cbnOn = isCbn && r !== '' && typeof CBN !== 'undefined';
     document.body.classList.toggle('cbn-mode', cbnOn); if (!cbnOn) document.body.classList.remove('cbn-dark');
@@ -1241,5 +1248,5 @@ const App = (() => {
     }
   }
   addEventListener('hashchange', render);
-  return { render, leave, askOpen, lock: () => { if (isOwner()) lock(); else if (confirm(T('Davetli erişimi bu cihazdan kaldırılsın mı?', 'Remove guest access from this device?'))) guestOut(); }, isOwner, user: () => isOwner() ? { name: 'Oğuzhan', key: '' } : guest ? { name: guest.name, key: 'g-' + String(guest.code).toLowerCase().replace(/[^a-z0-9-]/g, '') } : null, get unlocked() { return unlocked; } };
+  return { render, leave, askOpen, lock: () => { if (isOwner()) lock(); else if (guest && confirm(T('Davetli erişimi bu cihazdan kaldırılsın mı?', 'Remove guest access from this device?'))) guestOut(); }, isOwner, user: () => isOwner() ? { name: 'Oğuzhan', key: '' } : guest ? { name: guest.name, key: 'g-' + String(guest.code).toLowerCase().replace(/[^a-z0-9-]/g, '') } : { ...PUBLIC_USER, name: T('Misafir', 'Guest') }, get unlocked() { return unlocked; } };
 })();

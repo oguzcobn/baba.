@@ -148,3 +148,19 @@ test('sahip erişim sayfası: cihaz PIN’i değişince doğrulayıcı dışa ak
   expect(r.json).not.toContain('112233');
   expect(r.ok).toBe(true); expect(r.old).toBe(false);
 });
+
+test('admin girişi: #admin → PIN → sahibe özel bölümler açılır; admin çıkışı misafire döner', async ({ page }) => {
+  await isolateNetwork(page);
+  const salt = crypto.randomBytes(16).toString('hex'), iter = 1000;
+  const hash = crypto.pbkdf2Sync('975310', Buffer.from(salt, 'hex'), iter, 32, 'sha256').toString('hex');
+  await page.addInitScript(v => { if (!localStorage.getItem('baba_pin_v2')) localStorage.setItem('baba_pin_v2', v); }, JSON.stringify({ v: 2, salt, iter, hash }));
+  await page.goto('/#admin');
+  await expect(page.locator('.bb-pin-ov')).toHaveCount(1);
+  for (const d of '975310') await page.keyboard.press(d);
+  await expect.poll(() => page.evaluate(() => App.isOwner()), { timeout: 15_000 }).toBe(true);
+  await page.goto('/#erisim'); await expect(page.locator('.acc-list, [data-a=vexp]').first()).toBeVisible();
+  await page.evaluate(() => App.lock()); await page.waitForTimeout(400);
+  expect(await page.evaluate(() => App.isOwner())).toBe(false);
+  await page.goto('/#erisim'); await page.waitForTimeout(400);
+  expect(await page.locator('[data-a=vexp]').count()).toBe(0);
+});

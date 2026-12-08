@@ -119,3 +119,10 @@ Depo 186 MB; hero videoları toplam ~55 MB, `roman/falezde-sabah.html` 7,8 MB. B
 - **KI-08 / KI-09:** `js/loader.js` ve `sw.js` (baba-v228) ile giderildi. Ölçümler PERFORMANCE-ASAMA-03.json'da.
 - **Yeni gözlem:** Ağır oyunlar aynı kökenli iframe'de kabukla aynı ana iş parçacığını paylaştığı için kabuk arka planda modül yüklerken oyunun açılışı belirgin yavaşladı (koy: TBT 19 sn → 80 sn). Düzeltme: oyun rotalarında arka plan yüklemesi oyundan çıkılana kadar ertelendi. Ölçüm Aşama 02 düzeyine döndü. Kalıcı çözüm KI-12 ile birlikte Aşama 04'te.
 - **KI-13 (match2d):** Ağır oyun testleriyle aynı anda çalışınca bir kez zaman aşımı oldu; tek başına 5/5 geçiyor. Kaynak çakışmasına bağlı kararsızlık.
+
+---
+## Erişim modeli değişikliği (09.12.2026, sahibin kararı)
+Uygulama herkese açık; PIN yalnız gizli `#admin` girişinde, sahibe özel bölümler için kullanılıyor (SECURITY.md başı).
+- **KI-02:** Davet gerekmediği için kapsam dışı kaldı.
+- **KI-01 / KI-03:** Yalnız admin alanı için geçerli.
+- **Performans etkisi:** Giriş ekranı kalktı; ziyaretçi doğrudan ana sayfayı görüyor ve misafir paketleri (social + cbn) ilk boyamadan önce yükleniyor. Aşama 03'teki "giriş ekranı 12 istek / 84 KB" ölçümü artık ilk ziyaret sayfasını temsil etmiyor; ilk ziyaret, oturum açık sayfalarla aynı profilde (bkz. PERFORMANCE-ERISIM.json).

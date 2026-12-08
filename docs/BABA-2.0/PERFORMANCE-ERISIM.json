@@ -1,0 +1,68 @@
+{
+  "generatedAt": "2026-12-08T21:32:04.893Z",
+  "note": "Erişim modeli değişikliği: oturumsuz ilk ziyaret artık kilit ekranı değil misafir ana sayfası. Aynı betik/makine, 3 koşu medyanı. Karşılaştırma: Aşama 03 (kilit ekranı) → açık erişim (misafir ana sayfası). Bugün (oturum açık) senaryosu referans olarak Aşama 03 değerleri.",
+  "firstVisit": {
+    "desktop": {
+      "asama03_kilit": {
+        "lcp": 176,
+        "fcp": 96,
+        "load": 113,
+        "tbtApprox": 0,
+        "frameLoad": null,
+        "transferKB": 84,
+        "requests": 12,
+        "jsKB": 54,
+        "cssKB": 19
+      },
+      "acikErisim_misafirAnaSayfa": {
+        "lcp": 812,
+        "fcp": 112,
+        "transferKB": 628,
+        "requests": 78,
+        "tbtApprox": 0
+      }
+    },
+    "mobile": {
+      "asama03_kilit": {
+        "lcp": 956,
+        "fcp": 580,
+        "load": 930,
+        "tbtApprox": 0,
+        "frameLoad": null,
+        "transferKB": 84,
+        "requests": 12,
+        "jsKB": 54,
+        "cssKB": 19
+      },
+      "acikErisim_misafirAnaSayfa": {
+        "lcp": 4296,
+        "fcp": 584,
+        "transferKB": 398,
+        "requests": 53,
+        "tbtApprox": 93
+      }
+    },
+    "referans_bugun_mobil_asama03": {
+      "lcp": 4032,
+      "fcp": 584,
+      "load": 3788,
+      "tbtApprox": 13,
+      "frameLoad": null,
+      "transferKB": 417,
+      "requests": 56,
+      "jsKB": 316,
+      "cssKB": 76
+    },
+    "referans_asama01_kilit_mobil": {
+      "lcp": 4160,
+      "fcp": 1400,
+      "load": 4125,
+      "tbtApprox": 0,
+      "frameLoad": null,
+      "transferKB": 621,
+      "requests": 76,
+      "jsKB": 485,
+      "cssKB": 104
+    }
+  }
+}

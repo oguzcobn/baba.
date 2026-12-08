@@ -54,18 +54,25 @@ for (const p of PAGES) {
 }
 
 test.describe('erişim katmanları (mevcut davranışın kaydı)', () => {
-  test('oturumsuz ziyaretçi kilit ekranını görür; özel rotalar açılmaz', async ({ page }) => {
+  test('ziyaretçi PIN’siz girer; sahibe özel rotalar açılmaz', async ({ page }) => {
     await isolateNetwork(page);
-    for (const r of ['', 'today', 'cbn', 'is', 'ts', 'msn']) {
-      await page.goto('/#' + r); await page.waitForTimeout(300);
-      await expect(page.locator('body'), `#${r} kilitli olmalı`).toHaveClass(/locked/);
+    for (const r of ['', 'today', 'cbn', 'kesfet', 'dost', 'msn', 'seyahat', 'foto']) {
+      await page.goto('/#' + r); await page.waitForTimeout(400);
+      await expect(page.locator('body'), `#${r} kilitli olmamalı`).not.toHaveClass(/locked/);
+      expect(await page.locator('.bb-pin-ov').count(), `#${r} PIN istememeli`).toBe(0);
     }
+    for (const r of ['is', 'erisim', 'ts', 'ismerkez']) {
+      await page.goto('/#' + r); await page.waitForTimeout(400);
+      const html = await page.locator('#view').innerHTML();
+      expect(html.includes('isRoot') || html.includes('tsRoot') || html.includes('acc-list'), `ziyaretçi #${r} görmemeli`).toBe(false);
+    }
+    expect(await page.evaluate(() => App.isOwner())).toBe(false);
   });
-  test('oturumsuz ziyaretçi herkese açık oyun kataloğunu açabilir', async ({ page }) => {
+  test('gizli #admin adresi PIN ekranını açar; adres temizlenir', async ({ page }) => {
     await isolateNetwork(page);
-    await page.goto('/#oyunlar'); await page.waitForTimeout(500);
-    await expect(page.locator('body')).toHaveClass(/public-games/);
-    await expect(page.locator('body')).not.toHaveClass(/locked/);
+    await page.goto('/#admin'); await page.waitForTimeout(500);
+    await expect(page.locator('.bb-pin-ov')).toHaveCount(1);
+    expect(page.url()).not.toContain('#admin');
   });
   test('davetli yalnız sahip rotalarını (is, erisim, ts) göremez', async ({ page }) => {
     await isolateNetwork(page);

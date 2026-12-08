@@ -1,5 +1,12 @@
 # BABA. 2.0 — Güvenlik ve Veri İzolasyonu (Aşama 02)
 
+> **Güncelleme (09.12.2026, sahibin kararı): Uygulama herkese açık.** Giriş PIN'i kaldırıldı; herkes misafir düzeyinde girer.
+> Yalnız sahibe özel bölümler — İş, İş merkezi, Davetler & erişim, Trabzonspor ve Amsterdam oyunu (`BABAAuth.OWNER_ROUTES` / `OWNER_GAMES`) — admin içindir.
+> Admin girişi: gizli `#admin` adresi → PIN (PBKDF2 doğrulayıcı, deneme kısıtı; aşağıdaki §2). Admin çıkışı (`App.lock()`) cihazı misafire döndürür.
+> Davetle girmiş eski misafirler kendi kimlikleriyle ve CBN verileriyle devam eder; yeni ziyaretçiler `cbn-misafir` adlı yerel CBN veritabanını kullanır.
+> Sonuçlar: KI-02 (davet kodu tahmini) artık anlamsız; davet gerekmiyor. Admin PIN'i yine istemci tarafında; KI-01 ve KI-03 admin alanı için geçerli. Statik dosyalar zaten herkese açıktı (KI-04).
+
+
 ## 1. Tehdit modeli
 BABA. GitHub Pages'te barındırılan **statik** bir uygulama. Sunucu tarafında kod yok, bu yüzden:
 

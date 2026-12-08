@@ -23,3 +23,4 @@
 - 2026-12-08: BABA. 2.0 Aşama 01 (dal baba-2.0/asama-01): envanter, tests/baba2 test altyapısı, docs/BABA-2.0 raporları. Uygulama kodu değişmedi. Yedek: baba-2.0/yedek-main-7ab7f91.
 - 2026-12-08: BABA. 2.0 Aşama 02 (dal baba-2.0/asama-02): js/auth.js (PBKDF2 PIN, deneme kısıtı), amsterdam-coffeeshop sahibe özel, güvenlik testleri, docs/BABA-2.0/SECURITY.md. 1919 sahibin isteğiyle test edilmiyor.
 - 2026-12-08: BABA. 2.0 Aşama 03 (dal baba-2.0/asama-03): js/loader.js ile tembel modül yükleme (giriş ekranı 76→12 istek), SW ön yüklemesi 40 MB→1,8 MB, CDN kütüphaneleri games/_lib altında.
+- 2026-12-09: Erişim modeli: uygulama herkese açık (PIN yok); sahibe özel bölümler gizli #admin + PIN ile (dal baba-2.0/acik-erisim).
