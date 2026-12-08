@@ -120,3 +120,20 @@ Ortam ve komutlar Aşama 01 ile aynı. 1919 oyunu sahibin isteğiyle test edilme
 | Node testleri + `sw-safety` | yeşil |
 
 Ek doğrulama (depoya girmedi): sahibin mevcut PIN'i yeni PBKDF2 doğrulayıcısıyla gerçek PIN ekranından girildi ve oturum açıldı (masaüstünde doğrulama ~264 ms). PIN hiçbir dosyaya ya da çıktıya yazılmadı.
+
+## 6. Aşama 03 sonuçları (08.12.2026)
+1919 sahibin isteğiyle test edilmedi.
+
+| Paket | Sonuç |
+|---|---|
+| `static-integrity.cjs` | **21/21**. Yeni kontroller: yükleyici dosyaları mevcut, her modül index ya da yükleyicide, SW ön yüklemesi ≤ 2 MB, oyunlarda CDN betiği yok (Tailwind hariç) |
+| `app-routes` + `data-preservation` + `security` (masaüstü + mobil) | **87/87** (+1 bilinçli atlama) |
+| `loading.spec.cjs` (yeni) | **9/9** (+1 bilinçli atlama): giriş ekranı ≤ 15 istek ve kabuk dışı modül yok; ziyaretçi #oyunlar yalnız kütüphaneyi yüklüyor; oyun rotasında arka plan yüklemesi yok, oyundan çıkınca tüm küreseller geliyor; paket yüklenemezse hata mesajı görünüyor; SW ilk ziyarette oyun/medya indirmiyor ve açılan oyunu önbelleğe alıyor |
+| `game-lifecycle` masaüstü (52 oyun, ağ kapalı) | **52/52** |
+| `game-lifecycle`, yerelleştirilen 8 oyun (masaüstü + mobil) | **16/16**. Önceden bilinen 4 "THREE is not defined" hatası giderildi, istisnalar listeden çıkarıldı |
+| Katalog dışı yerelleştirilen oyunlar (kiri, ember, railway, demolition, ağ kapalı) | Sayfa hatası yok, `_lib` 404'ü yok |
+| Mevcut paket (1919 ve match2d hariç, 4 işçi) | **125/125** |
+| `match2d-browser` (1 işçi, sessiz makine) | **5/5** |
+| Görsel karşılaştırma: Aşama 02 ↔ 03, 21 sayfa × masaüstü/mobil (ilk ekran) | **%0 piksel farkı** (sabit saat, animasyonlar kapalı, video/canvas/iframe gizli) |
+
+Uyarlanan mevcut test: `mobile.spec.cjs` › "expanded dock…". Test Messenger stillerine oturumsuz sayfada güveniyordu; artık önce `msn` paketini yüklüyor.

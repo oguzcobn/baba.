@@ -36,6 +36,13 @@ check('sw.js kullanıcı verisine dokunmuyor', () => { const s = fs.readFileSync
 check('yetki modülü games.js’ten önce yükleniyor', () => { const i = inv.shell.scripts.map(x => x.file); assert.ok(i.indexOf('js/auth.js') >= 0 && i.indexOf('js/auth.js') < i.indexOf('js/games.js')); });
 check('uygulama kabuğunda hızlı PIN özeti yok', () => { for (const f of ['js/games.js', 'js/auth.js']) assert.doesNotMatch(fs.readFileSync(path.resolve(__dirname, '../..', f), 'utf8'), /DEFAULT_HASH|cyrb\('lale-ela:' \+ pin\) ===? (stored|DEF)/); });
 
+check('yükleyici paketlerindeki dosyalar mevcut', () => assert.deepEqual(inv.shell.loaderMissing, []));
+check('her uygulama modülü index.html ya da yükleyicide', () => assert.deepEqual(inv.shell.unreferencedJs.filter(f => !['js/globe.js'].includes(f)), []));
+check('yükleyici index.html’de games.js’ten önce', () => { const i = inv.shell.scripts.map(x => x.file); assert.ok(i.indexOf('js/loader.js') >= 0 && i.indexOf('js/loader.js') < i.indexOf('js/games.js')); });
+check('SW ilk ziyaret ön yüklemesi ≤ 2 MB', () => assert.ok(inv.serviceWorker.warmBytes <= 2 * 1048576, (inv.serviceWorker.warmBytes / 1048576).toFixed(2) + ' MB'));
+
+check('oyunlar CDN’den betik yüklemiyor (yalnız Tailwind istisnası)', () => assert.deepEqual(inv.games.withCdnScripts.flatMap(g => g.cdnScripts.filter(u => !u.startsWith('https://cdn.tailwindcss.com/')).map(u => g.dir + ' ' + u)), []));
+
 for (const c of checks) console.log(c[0] === 'PASS' ? '✓' : '✗', c[1], c[2] ? '— ' + c[2] : '');
 const failed = checks.filter(c => c[0] === 'FAIL').length;
 console.log(`\n${checks.length - failed}/${checks.length} statik kontrol geçti`);

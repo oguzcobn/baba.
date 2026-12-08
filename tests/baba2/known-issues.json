@@ -3,26 +3,14 @@
   "routePageErrors": {},
   "routeBadResponses": {},
   "routeOverflow": [],
-  "gamePageErrors": {
-    "apex-gp": [
-      "THREE is not defined"
-    ],
-    "demir-cephe": [
-      "THREE is not defined"
-    ],
-    "kar": [
-      "THREE is not defined"
-    ],
-    "geko-bahcesi": [
-      "THREE is not defined"
-    ]
-  },
+  "gamePageErrors": {},
   "gameBadResponses": {},
   "swMissingFiles": [],
   "gameDirsWithoutIndex": [
-    "games/arcade"
+    "games/arcade",
+    "games/_lib"
   ],
-  "_gamePageErrorsNote": "KI-07: Bu oyunlar Three.js/Tailwind'i CDN'den yükler; test ağı dış istekleri engellediği için çevrimdışı senaryoda açılmaz.",
+  "_gamePageErrorsNote": "Aşama 03: CDN betikleri games/_lib altına alındı; ağsız açılma hataları giderildi (KI-07).",
   "slowGames": [
     "amsterdam-coffeeshop",
     "koy",

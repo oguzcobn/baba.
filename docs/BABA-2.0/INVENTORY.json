@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-08T13:21:56.914Z",
+  "generatedAt": "2026-12-08T17:55:37.324Z",
   "shell": {
     "index": {
-      "scripts": 47,
-      "styles": 27,
-      "bytesJsCssHtml": 1821083,
+      "scripts": 6,
+      "styles": 4,
+      "bytesJsCssHtml": 241243,
       "navLinks": [
         {
           "href": "#today",
@@ -54,156 +54,12 @@
         "v": "47"
       },
       {
-        "file": "js/draft-data.js",
-        "v": "47"
-      },
-      {
-        "file": "js/draft-nat.js",
-        "v": "55"
-      },
-      {
-        "file": "js/traits.js",
-        "v": "61"
-      },
-      {
-        "file": "js/club-id.js",
-        "v": "60"
-      },
-      {
-        "file": "js/career-ui.js",
+        "file": "js/auth.js",
         "v": "1"
       },
       {
-        "file": "js/career-birthdates.js",
-        "v": "3"
-      },
-      {
-        "file": "js/career-2026-expansion.js",
-        "v": "1"
-      },
-      {
-        "file": "js/career.js",
-        "v": "77"
-      },
-      {
-        "file": "js/football-hub.js",
-        "v": "62"
-      },
-      {
-        "file": "js/match2d.js",
-        "v": "74"
-      },
-      {
-        "file": "js/draft-physics.js",
-        "v": "54"
-      },
-      {
-        "file": "js/draft.js",
-        "v": "70"
-      },
-      {
-        "file": "js/scores.js",
-        "v": "50"
-      },
-      {
-        "file": "js/dost-en.js",
-        "v": "47"
-      },
-      {
-        "file": "js/dost.js",
-        "v": "47"
-      },
-      {
-        "file": "js/is.js",
-        "v": "47"
-      },
-      {
-        "file": "js/flights.js",
-        "v": "47"
-      },
-      {
-        "file": "js/travel.js",
-        "v": "47"
-      },
-      {
-        "file": "js/foto.js",
-        "v": "47"
-      },
-      {
-        "file": "js/cbn/core.js",
-        "v": "47"
-      },
-      {
-        "file": "js/cbn/tasks.js",
-        "v": "47"
-      },
-      {
-        "file": "js/cbn/notes.js",
-        "v": "47"
-      },
-      {
-        "file": "js/cbn/calendar.js",
-        "v": "47"
-      },
-      {
-        "file": "js/cbn/kit.js",
-        "v": "47"
-      },
-      {
-        "file": "js/cbn/life.js",
-        "v": "47"
-      },
-      {
-        "file": "js/cbn/money.js",
-        "v": "47"
-      },
-      {
-        "file": "js/cbn/work.js",
-        "v": "47"
-      },
-      {
-        "file": "js/cbn/sync.js",
-        "v": "47"
-      },
-      {
-        "file": "js/cbn/profile.js",
-        "v": "47"
-      },
-      {
-        "file": "js/cbn/home.js",
-        "v": "47"
-      },
-      {
-        "file": "js/cbn/settings.js",
-        "v": "47"
-      },
-      {
-        "file": "js/ts.js",
-        "v": "47"
-      },
-      {
-        "file": "js/msn.js",
-        "v": "47"
-      },
-      {
-        "file": "js/gundem.js",
-        "v": "47"
-      },
-      {
-        "file": "js/lab.js",
-        "v": "50"
-      },
-      {
-        "file": "js/lab-runtime.js",
+        "file": "js/loader.js",
         "v": "2"
-      },
-      {
-        "file": "js/play.js",
-        "v": "47"
-      },
-      {
-        "file": "js/akis.js",
-        "v": "47"
       },
       {
         "file": "js/engagement.js",
@@ -214,142 +70,99 @@
         "v": "47"
       },
       {
-        "file": "js/daily.js",
-        "v": "48"
-      },
-      {
-        "file": "js/groups.js",
-        "v": "48"
-      },
-      {
-        "file": "js/life-game.js",
-        "v": "54"
-      },
-      {
-        "file": "js/game-cover-editor.js",
-        "v": "101"
-      },
-      {
-        "file": "js/oyunlar.js",
-        "v": "24"
-      },
-      {
         "file": "js/games.js",
-        "v": "137"
+        "v": "139"
       }
     ],
     "styles": [
       {
         "file": "css/app.css",
-        "v": "101"
+        "v": "102"
       },
       {
         "file": "css/v2.css",
         "v": "48"
       },
       {
-        "file": "css/1919-embed.css",
-        "v": "1"
-      },
-      {
-        "file": "css/features.css",
-        "v": "49"
-      },
-      {
-        "file": "css/lab-runtime.css",
-        "v": "3"
-      },
-      {
-        "file": "css/social-media.css",
-        "v": "47"
-      },
-      {
-        "file": "css/four-identities.css",
-        "v": "47"
-      },
-      {
         "file": "css/engagement.css",
-        "v": "47"
-      },
-      {
-        "file": "css/all-category-motion.css",
         "v": "47"
       },
       {
         "file": "css/quick-nav.css",
         "v": "47"
-      },
-      {
-        "file": "css/oyunlar.css",
-        "v": "6"
-      },
-      {
-        "file": "css/daily.css",
-        "v": "48"
-      },
-      {
-        "file": "css/groups.css",
-        "v": "48"
-      },
-      {
-        "file": "css/cbn.css",
-        "v": "47"
-      },
-      {
-        "file": "css/ts.css",
-        "v": "47"
-      },
-      {
-        "file": "css/dost.css",
-        "v": "47"
-      },
-      {
-        "file": "css/msn.css",
-        "v": "59"
-      },
-      {
-        "file": "css/draft-career.css",
-        "v": "63"
-      },
-      {
-        "file": "css/draft-manager.css",
-        "v": "49"
-      },
-      {
-        "file": "css/match2d.css",
-        "v": "65"
-      },
-      {
-        "file": "css/club-id.css",
-        "v": "61"
-      },
-      {
-        "file": "css/career.css",
-        "v": "66"
-      },
-      {
-        "file": "css/football-hub.css",
-        "v": "62"
-      },
-      {
-        "file": "css/life-game.css",
-        "v": "54"
-      },
-      {
-        "file": "css/draft-analytics.css",
-        "v": "53"
-      },
-      {
-        "file": "css/football-premium.css",
-        "v": "7"
-      },
-      {
-        "file": "css/career-plus.css",
-        "v": "1"
       }
     ],
     "missingScripts": [],
     "missingStyles": [],
+    "loaderFiles": [
+      "css/1919-embed.css",
+      "css/all-category-motion.css",
+      "css/career-plus.css",
+      "css/career.css",
+      "css/cbn.css",
+      "css/club-id.css",
+      "css/daily.css",
+      "css/dost.css",
+      "css/draft-analytics.css",
+      "css/draft-career.css",
+      "css/draft-manager.css",
+      "css/features.css",
+      "css/football-hub.css",
+      "css/football-premium.css",
+      "css/four-identities.css",
+      "css/groups.css",
+      "css/lab-runtime.css",
+      "css/life-game.css",
+      "css/match2d.css",
+      "css/msn.css",
+      "css/oyunlar.css",
+      "css/social-media.css",
+      "css/ts.css",
+      "js/akis.js",
+      "js/career-2026-expansion.js",
+      "js/career-birthdates.js",
+      "js/career-ui.js",
+      "js/career.js",
+      "js/cbn/calendar.js",
+      "js/cbn/core.js",
+      "js/cbn/home.js",
+      "js/cbn/kit.js",
+      "js/cbn/life.js",
+      "js/cbn/money.js",
+      "js/cbn/notes.js",
+      "js/cbn/profile.js",
+      "js/cbn/settings.js",
+      "js/cbn/sync.js",
+      "js/cbn/tasks.js",
+      "js/cbn/work.js",
+      "js/club-id.js",
+      "js/daily.js",
+      "js/dost-en.js",
+      "js/dost.js",
+      "js/draft-data.js",
+      "js/draft-nat.js",
+      "js/draft-physics.js",
+      "js/draft.js",
+      "js/flights.js",
+      "js/football-hub.js",
+      "js/foto.js",
+      "js/game-cover-editor.js",
+      "js/groups.js",
+      "js/gundem.js",
+      "js/is.js",
+      "js/lab-runtime.js",
+      "js/lab.js",
+      "js/life-game.js",
+      "js/match2d.js",
+      "js/msn.js",
+      "js/oyunlar.js",
+      "js/play.js",
+      "js/scores.js",
+      "js/traits.js",
+      "js/travel.js",
+      "js/ts.js"
+    ],
+    "loaderMissing": [],
     "unreferencedJs": [
       "js/globe.js"
     ],
@@ -362,11 +175,13 @@
     "syntaxErrors": []
   },
   "serviceWorker": {
-    "cacheName": "baba-v226",
-    "coreCount": 11,
-    "filesCount": 316,
-    "uniqueCount": 317,
-    "precacheBytes": 42279563,
+    "cacheName": "baba-v228",
+    "coreCount": 16,
+    "filesCount": 314,
+    "uniqueCount": 315,
+    "precacheBytes": 42269156,
+    "warmCount": 81,
+    "warmBytes": 1931069,
     "missing": [],
     "core": [
       "./",
@@ -376,8 +191,13 @@
       "manifest.webmanifest",
       "css/app.css",
       "css/v2.css",
+      "css/engagement.css",
+      "css/quick-nav.css",
       "js/core.js",
-      "js/game-cover-editor.js",
+      "js/auth.js",
+      "js/loader.js",
+      "js/engagement.js",
+      "js/quick-nav.js",
       "js/games.js",
       "img/icon-192.png"
     ]
@@ -638,7 +458,6 @@
         "games/amsterdam-coffeeshop"
       ],
       "baba_pin6_hash": [
-        "app",
         "games/amsterdam-coffeeshop"
       ],
       "baba_sis_hatti_v1": [
@@ -972,16 +791,19 @@
     "animals.sandiegozoo.org": [
       "games/geko-bahcesi"
     ],
+    "arxiv.org": [
+      "games/_lib"
+    ],
     "calendar.google.com": [
       "app"
+    ],
+    "casual-effects.com": [
+      "games/_lib"
     ],
     "cdn.jsdelivr.net": [
       "games/demir-cephe",
       "games/demolition",
       "games/human",
-      "games/kiri",
-      "games/lanternlight",
-      "games/living-island",
       "games/railway",
       "games/surus",
       "games/zen-yolculuk"
@@ -993,18 +815,16 @@
       "games/railway"
     ],
     "cdnjs.cloudflare.com": [
-      "games/apex-gp",
-      "games/demir-cephe",
-      "games/ember",
-      "games/geko-bahcesi",
-      "games/kar",
-      "games/railway",
-      "games/solstice-swell",
-      "games/yorunge",
       "games/zen-yolculuk"
+    ],
+    "ceur-ws.org": [
+      "games/_lib"
     ],
     "chatgpt.com": [
       "app"
+    ],
+    "citeseerx.ist.psu.edu": [
+      "games/_lib"
     ],
     "claude.ai": [
       "app"
@@ -1012,11 +832,23 @@
     "commons.wikimedia.org": [
       "app"
     ],
+    "creativecoding.soe.ucsc.edu": [
+      "games/_lib"
+    ],
+    "developer.nvidia.com": [
+      "games/_lib"
+    ],
     "discourse.threejs.org": [
       "app"
     ],
     "dl.polyhaven.org": [
       "games/demolition"
+    ],
+    "docs.unrealengine.com": [
+      "games/_lib"
+    ],
+    "drive.google.com": [
+      "games/_lib"
     ],
     "dsan-transfer-plan.starrygull1.chatgpt.site": [
       "app"
@@ -1029,6 +861,7 @@
     ],
     "en.wikipedia.org": [
       "app",
+      "games/_lib",
       "games/geko-bahcesi"
     ],
     "esm.sh": [
@@ -1086,8 +919,21 @@
     ],
     "github.com": [
       "app",
+      "games/_lib",
       "games/dsan-shipyard",
       "games/surus"
+    ],
+    "iryoku.com": [
+      "games/_lib"
+    ],
+    "john-chapman-graphics.blogspot.com": [
+      "games/_lib"
+    ],
+    "learnopengl.com": [
+      "games/_lib"
+    ],
+    "mths.be": [
+      "games/_lib"
     ],
     "music.youtube.com": [
       "app"
@@ -1113,8 +959,14 @@
     "open.spotify.com": [
       "app"
     ],
+    "openaccess.thecvf.com": [
+      "games/_lib"
+    ],
     "paintedreptile.com": [
       "games/geko-bahcesi"
+    ],
+    "pixijs.com": [
+      "games/_lib"
     ],
     "proje.supabase.co": [
       "games/astra-orbit"
@@ -1129,11 +981,20 @@
     "reptilesupply.com": [
       "games/geko-bahcesi"
     ],
+    "research.nvidia.com": [
+      "games/_lib"
+    ],
     "site.api.espn.com": [
       "app"
     ],
     "sketchfab.com": [
       "games/amsterdam-coffeeshop"
+    ],
+    "staffwww.itn.liu.se": [
+      "games/_lib"
+    ],
+    "steffe.se": [
+      "games/_lib"
     ],
     "storage.googleapis.com": [
       "games/human"
@@ -1147,6 +1008,9 @@
     "threejs.org": [
       "games/demolition"
     ],
+    "timothylottes.blogspot.com": [
+      "games/_lib"
+    ],
     "tr.wikipedia.org": [
       "app"
     ],
@@ -1155,14 +1019,19 @@
     ],
     "unpkg.com": [
       "games/arcade",
-      "games/demolition",
-      "games/ember"
+      "games/demolition"
     ],
     "wa.me": [
       "app"
     ],
+    "web.ics.purdue.edu": [
+      "games/_lib"
+    ],
     "www.aa.com.tr": [
       "app"
+    ],
+    "www.activision.com": [
+      "games/_lib"
     ],
     "www.airbnb.com.tr": [
       "app"
@@ -1173,8 +1042,20 @@
     "www.booking.com": [
       "app"
     ],
+    "www.comp.nus.edu.sg": [
+      "games/_lib"
+    ],
+    "www.derschmale.com": [
+      "games/_lib"
+    ],
+    "www.glge.org": [
+      "games/_lib"
+    ],
     "www.google.com": [
       "app"
+    ],
+    "www.graphics.cornell.edu": [
+      "games/_lib"
     ],
     "www.happydragons.com": [
       "games/geko-bahcesi"
@@ -1182,8 +1063,14 @@
     "www.imdb.com": [
       "app"
     ],
+    "www.intel.com": [
+      "games/_lib"
+    ],
     "www.linkedin.com": [
       "app"
+    ],
+    "www.opensource.org": [
+      "games/_lib"
     ],
     "www.openstreetmap.org": [
       "games/surus"
@@ -1221,6 +1108,7 @@
     "www.w3.org": [
       "app",
       "games/1919",
+      "games/_lib",
       "games/astra-orbit",
       "games/ecosystem",
       "games/human",
@@ -1243,88 +1131,37 @@
     ]
   },
   "games": {
-    "dirs": 54,
+    "dirs": 55,
     "withoutIndex": [
+      "games/_lib",
       "games/arcade"
     ],
-    "unreferenced": [],
+    "unreferenced": [
+      "games/_lib"
+    ],
     "withCdnScripts": [
-      {
-        "dir": "games/apex-gp",
-        "cdnScripts": [
-          "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
-        ]
-      },
       {
         "dir": "games/demir-cephe",
         "cdnScripts": [
-          "https://cdn.tailwindcss.com/3.4.17",
-          "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js",
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js",
-          "https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js",
-          "https://cdnjs.cloudflare.com/ajax/libs/simplex-noise/2.4.0/simplex-noise.min.js"
-        ]
-      },
-      {
-        "dir": "games/ember",
-        "cdnScripts": [
-          "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
-          "https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"
+          "https://cdn.tailwindcss.com/3.4.17"
         ]
       },
       {
         "dir": "games/geko-bahcesi",
         "cdnScripts": [
-          "https://cdn.tailwindcss.com/3.4.17",
-          "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
-        ]
-      },
-      {
-        "dir": "games/kar",
-        "cdnScripts": [
-          "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
-        ]
-      },
-      {
-        "dir": "games/kiri",
-        "cdnScripts": [
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"
+          "https://cdn.tailwindcss.com/3.4.17"
         ]
       },
       {
         "dir": "games/living-island",
         "cdnScripts": [
-          "https://cdn.tailwindcss.com/3.4.17",
-          "https://cdn.jsdelivr.net/npm/pixi.js@7.4.2/dist/pixi.min.js"
+          "https://cdn.tailwindcss.com/3.4.17"
         ]
       },
       {
         "dir": "games/railway",
         "cdnScripts": [
-          "https://cdn.tailwindcss.com/3.4.17",
-          "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js",
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js",
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js",
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/FXAAShader.js",
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js",
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js",
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js",
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js",
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"
-        ]
-      },
-      {
-        "dir": "games/solstice-swell",
-        "cdnScripts": [
-          "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
-        ]
-      },
-      {
-        "dir": "games/yorunge",
-        "cdnScripts": [
-          "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+          "https://cdn.tailwindcss.com/3.4.17"
         ]
       }
     ],
@@ -1336,6 +1173,14 @@
         "files": 130,
         "bytes": 1154959,
         "referenced": true
+      },
+      {
+        "dir": "games/_lib",
+        "hasIndex": false,
+        "cdnScripts": [],
+        "files": 38,
+        "bytes": 3192472,
+        "referenced": false
       },
       {
         "dir": "games/akvaryum",
@@ -1364,11 +1209,9 @@
       {
         "dir": "games/apex-gp",
         "hasIndex": true,
-        "cdnScripts": [
-          "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
-        ],
+        "cdnScripts": [],
         "files": 1,
-        "bytes": 244807,
+        "bytes": 244782,
         "referenced": true
       },
       {
@@ -1391,15 +1234,10 @@
         "dir": "games/demir-cephe",
         "hasIndex": true,
         "cdnScripts": [
-          "https://cdn.tailwindcss.com/3.4.17",
-          "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js",
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js",
-          "https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js",
-          "https://cdnjs.cloudflare.com/ajax/libs/simplex-noise/2.4.0/simplex-noise.min.js"
+          "https://cdn.tailwindcss.com/3.4.17"
         ],
         "files": 1,
-        "bytes": 335823,
+        "bytes": 335687,
         "referenced": true
       },
       {
@@ -1407,7 +1245,7 @@
         "hasIndex": true,
         "cdnScripts": [],
         "files": 1,
-        "bytes": 745814,
+        "bytes": 745772,
         "referenced": true
       },
       {
@@ -1445,23 +1283,19 @@
       {
         "dir": "games/ember",
         "hasIndex": true,
-        "cdnScripts": [
-          "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
-          "https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"
-        ],
+        "cdnScripts": [],
         "files": 1,
-        "bytes": 226508,
+        "bytes": 226464,
         "referenced": true
       },
       {
         "dir": "games/geko-bahcesi",
         "hasIndex": true,
         "cdnScripts": [
-          "https://cdn.tailwindcss.com/3.4.17",
-          "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+          "https://cdn.tailwindcss.com/3.4.17"
         ],
         "files": 1,
-        "bytes": 186637,
+        "bytes": 186612,
         "referenced": true
       },
       {
@@ -1515,11 +1349,9 @@
       {
         "dir": "games/kar",
         "hasIndex": true,
-        "cdnScripts": [
-          "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
-        ],
+        "cdnScripts": [],
         "files": 1,
-        "bytes": 123413,
+        "bytes": 123388,
         "referenced": true
       },
       {
@@ -1541,11 +1373,9 @@
       {
         "dir": "games/kiri",
         "hasIndex": true,
-        "cdnScripts": [
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"
-        ],
+        "cdnScripts": [],
         "files": 1,
-        "bytes": 183207,
+        "bytes": 183186,
         "referenced": true
       },
       {
@@ -1561,18 +1391,17 @@
         "hasIndex": true,
         "cdnScripts": [],
         "files": 2,
-        "bytes": 79024,
+        "bytes": 78982,
         "referenced": true
       },
       {
         "dir": "games/living-island",
         "hasIndex": true,
         "cdnScripts": [
-          "https://cdn.tailwindcss.com/3.4.17",
-          "https://cdn.jsdelivr.net/npm/pixi.js@7.4.2/dist/pixi.min.js"
+          "https://cdn.tailwindcss.com/3.4.17"
         ],
         "files": 1,
-        "bytes": 628928,
+        "bytes": 628902,
         "referenced": true
       },
       {
@@ -1643,20 +1472,10 @@
         "dir": "games/railway",
         "hasIndex": true,
         "cdnScripts": [
-          "https://cdn.tailwindcss.com/3.4.17",
-          "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js",
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js",
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js",
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/FXAAShader.js",
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js",
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js",
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js",
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js",
-          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"
+          "https://cdn.tailwindcss.com/3.4.17"
         ],
         "files": 1,
-        "bytes": 1837775,
+        "bytes": 1837561,
         "referenced": true
       },
       {
@@ -1718,11 +1537,9 @@
       {
         "dir": "games/solstice-swell",
         "hasIndex": true,
-        "cdnScripts": [
-          "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
-        ],
+        "cdnScripts": [],
         "files": 1,
-        "bytes": 127085,
+        "bytes": 127060,
         "referenced": true
       },
       {
@@ -1784,11 +1601,9 @@
       {
         "dir": "games/yorunge",
         "hasIndex": true,
-        "cdnScripts": [
-          "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
-        ],
+        "cdnScripts": [],
         "files": 1,
-        "bytes": 330672,
+        "bytes": 330647,
         "referenced": true
       },
       {
@@ -1802,8 +1617,8 @@
     ]
   },
   "repo": {
-    "files": 1106,
-    "bytes": 195153324,
+    "files": 1156,
+    "bytes": 198495759,
     "largest": [
       {
         "file": "media/oyunlar-hero-2160.mp4",
@@ -1843,7 +1658,7 @@
       },
       {
         "file": "games/railway/index.html",
-        "bytes": 1837775
+        "bytes": 1837561
       },
       {
         "file": "games/jack-boston/assets/tex/hdri_night.hdr",
@@ -1878,6 +1693,10 @@
         "bytes": 1345676
       },
       {
+        "file": "games/_lib/three@0.170.0/build/three.module.js",
+        "bytes": 1314681
+      },
+      {
         "file": "games/jack-boston/lib/three.module.js",
         "bytes": 1314681
       },
@@ -1900,10 +1719,6 @@
       {
         "file": "games/amsterdam-coffeeshop/models/otter.glb",
         "bytes": 1088396
-      },
-      {
-        "file": "games/koy/assets/glencoe_oil_painting.jpg",
-        "bytes": 1036232
       }
     ]
   }

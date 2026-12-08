@@ -104,6 +104,8 @@ test.describe('Mobile Messenger composer',()=>{
  test.use({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  test('expanded dock does not hide message input behind bottom navigation',async({page})=>{
   await page.goto(BASE+'#sosyal');
+  // BABA 2.0 Aşama 03: Messenger stilleri artık kendi paketiyle (js/loader.js) yükleniyor
+  await page.evaluate(()=>BABALoad.need(['msn']));
   await page.addStyleTag({content:'.ms-dock.open{display:flex!important}.ms-dock.open .ms-panel{display:flex!important}.ms-dock.open .ms-mini{display:flex!important}.ms-dock.open .ms-app.compact{display:flex!important}.ms-dock.open .ms-app.compact .ms-chat{display:flex!important}'});
   await page.evaluate(()=>{
    const dock=document.createElement('div');dock.className='ms-dock open';

@@ -1101,6 +1101,15 @@ const App = (() => {
     document.body.classList.toggle('baba-play-route', GAMES.some(g => g.id === r));
     const isCbn = r === 'cbn' || r.startsWith('cbn/');
     if (!isOwner() && !BABAAuth.canOpen(r, isGuest() ? 'guest' : 'public')) r = '';
+    // BABA 2.0 Aşama 03: rotanın modül paketleri yüklenmemişse önce yükle, sonra aynı rotayı yeniden çiz
+    const needB = BABALoad.forRoute(r, { user: canIn(), gameRoute: r === 'oyunlar' || GAMES.some(g => g.id === r) });
+    if (needB.length) {
+      const h = location.hash;
+      if (!root().querySelector('.bb-loading')) root().innerHTML = '<div class="bb-loading" role="status" aria-live="polite">' + T('Yükleniyor…', 'Loading…') + '</div>';
+      BABALoad.need(needB).then(() => { if (location.hash === h) render(); }, () => { root().innerHTML = '<div class="bb-loading" role="alert">' + T('Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.', 'This section could not load. Check your connection and refresh.') + '</div>'; });
+      return;
+    }
+    if (canIn()) BABALoad.warm();
     if (isCbn && !canIn()) r = '';
     const cbnOn = isCbn && r !== '' && typeof CBN !== 'undefined';
     document.body.classList.toggle('cbn-mode', cbnOn); if (!cbnOn) document.body.classList.remove('cbn-dark');

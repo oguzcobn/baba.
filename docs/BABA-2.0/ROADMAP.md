@@ -13,7 +13,7 @@ Her aşama ayrı bir dalda (`baba-2.0/asama-NN`) geliştirilir. Bir aşama ancak
 |---|---|---|---|---|
 | 01 | Analiz, yedek, test altyapısı | Ölç, belgeleyip bekçileri kur | Bu belge seti + 4 test paketi + CI iş akışı + yedek dalı | **Tamamlandı** (dal `baba-2.0/asama-01`, CI yeşil) |
 | 02 | Güvenlik ve veri izolasyonu | KI-01…KI-06, KI-10 | Merkezi yetki modülü; PIN PBKDF2 + deneme kısıtı; yetişkin içerik `OWNER_GAMES`'te; XSS ve davetli izolasyonu testli. Sunucu tarafı davetler ve PIN yenileme sahibin kararına/eylemine bağlı (SECURITY.md §3) | **Tamamlandı** (dal `baba-2.0/asama-02`, sahip eylemleri bekliyor) |
-| 03 | Modüler yükleme + SW | KI-08, KI-09, KI-15, KI-16 | Giriş ekranı ≤ 15 istek ve ≤ 150 KB; mobil LCP (aynı profil) ≥ %40 iyileşme; SW ilk ziyarette ≤ 2 MB; CDN betikleri yerelde | Bekliyor |
+| 03 | Modüler yükleme + SW | KI-08, KI-09, KI-15, KI-16 | Giriş ekranı ≤ 15 istek ve ≤ 150 KB; mobil LCP (aynı profil) ≥ %40 iyileşme; SW ilk ziyarette ≤ 2 MB; CDN betikleri yerelde | **Tamamlandı** (dal `baba-2.0/asama-03`). Oturum açık sayfaların mobil LCP hedefi tutmadı; ayrıntılar aşağıda |
 | 04 | Game Launcher | Açılış güvenilirliği, KI-07, KI-12, KI-13 | Tek katalog manifesti; 52/52 oyun ağsız açılıyor; eskimiş testler güncel; açılışta yükleme göstergesi ve zaman aşımı/yeniden deneme | Bekliyor |
 | 05 | BABA Design System | Ortak token ve bileşenler | 27 CSS dosyasının ortak token'lara bağlanması; erişilebilirlik ≥ 95 (LH); `confirm()` kalkıyor (KI-14) | Bekliyor |
 | 06 | Bugün + navigasyon | Sadeleştirilmiş gezinme | Mobil alt menü + hızlı arama; kabuk rotalarının tamamı ≤ 3 dokunuşta | Bekliyor |
@@ -60,3 +60,23 @@ Ayrıntılar SECURITY.md, KNOWN-ISSUES.md ve TEST-BASELINE.md §5'te.
 1. [x] Aşama 02 dalında `BABA 2.0 baseline` CI yeşil
 2. [x] `data-preservation` ve `security` testleri yeşil
 3. [ ] Aşama 01 + 02 dallarının sahibin onayıyla `main`'e alınması (Aşama 03, kabuk ve SW'yi değiştireceği için bu temel üzerine kurulmalı)
+
+## Aşama 03 sonucu (08.12.2026)
+Ayrıntılar: PERFORMANCE-ASAMA-03.json, TEST-BASELINE.md §6, ARCHITECTURE.md §3.
+
+| Kriter | Hedef | Sonuç | Durum |
+|---|---|---|---|
+| Giriş ekranı istek sayısı | ≤ 15 | 76 → **12** | ✅ |
+| Giriş ekranı aktarım | ≤ 150 KB | 621 → **84 KB** | ✅ |
+| Mobil LCP iyileşmesi (giriş ekranı) | ≥ %40 | 4.160 → **956 ms** (−%77) | ✅ |
+| Mobil LCP iyileşmesi (oyun rotaları: 2048, dsan-shipyard, koy) | ≥ %40 | −%57…−%62 | ✅ |
+| Mobil LCP iyileşmesi (oturum açık sayfalar: Bugün, CBN, Oyunlar) | ≥ %40 | −%4…−%9 (FCP −%57) | ❌ |
+| SW ilk ziyaret ön yüklemesi | ≤ 2 MB | 40,3 MB → **1,84 MB** | ✅ |
+| CDN betikleri yerelde | hepsi | 9 kütüphane yerelde; Tailwind (4 oyun) ve üçüncü taraf 3D modeller/WASM CDN'de | ⚠️ kısmen |
+
+Oturum açık sayfalarda LCP'nin pek değişmemesinin nedeni: bu sayfalarda en büyük öğe CBN/Bugün içeriği, o içerik de CBN paketi (~13 dosya) ve ortak modüller yüklendikten sonra çiziliyor. Daha fazla kazanç için CBN paketinin bölünmesi ve kritik içeriğin önce çizilmesi gerekiyor; bu iş Aşama 07 (CBN entegrasyonu) için not edildi.
+
+## Aşama 04'e geçiş kriterleri
+1. [x] Aşama 03 dalında testler yeşil (masaüstü + mobil; CI çalışması push sonrası)
+2. [x] Görsel gerileme yok (21 sayfa × 2 cihaz, Aşama 02 ile piksel karşılaştırması %0 fark)
+3. [ ] Aşama 01–03 dallarının sahibin onayıyla `main`'e alınması (canlıda gerçek cihaz ölçümü için)

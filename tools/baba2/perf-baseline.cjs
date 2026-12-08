@@ -110,7 +110,8 @@ function lighthouse(url, preset) {
   }
   const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined });
   const result = { generatedAt: new Date().toISOString(), target: BASE, runsPerScenario: RUNS, environment: { node: process.version, browser: browser.version(), platform: process.platform, server: process.env.BABA_TEST_URL ? 'canlı/uzak' : 'tools/baba2/serve.cjs (yerel, gzip)', externalRequests: BASE.startsWith('http://127.0.0.1') ? 'engellendi' : 'serbest' }, profiles: { desktop: 'CPU 1x, ağ kısıtı yok', mobile: 'Pixel 7, CPU 4x, 150 ms RTT, 1.6 Mbps' }, scenarios: {}, lighthouse: [] };
-  for (const sc of LH_ONLY ? [] : SCENARIOS) {
+  const only = process.env.BABA_PERF_ONLY ? process.env.BABA_PERF_ONLY.split(',') : null;
+  for (const sc of LH_ONLY ? [] : SCENARIOS.filter(x => !only || only.includes(x.id))) {
     result.scenarios[sc.id] = { path: sc.path, owner: sc.owner };
     for (const prof of Object.keys(PROFILES)) {
       const runs = [];

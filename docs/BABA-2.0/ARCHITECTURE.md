@@ -79,3 +79,22 @@ sw.js: CORE kabuk + istek anında (runtime) önbellek; oyunlar ancak açıldıkl
 - Statik barındırmada gerçek gizlilik ancak verinin sunucuda (Supabase, RLS) ya da istemcide şifreli tutulmasıyla mümkün. "Sahibe özel" içerik ya Supabase arkasına taşınmalı ya da açıkça "gizli değil, yalnız gizlenmiş" olarak sınıflanmalı.
 - PIN kalacaksa çocuk kilidi olarak kalmalı; sahip yetkisi Supabase Auth oturumuna bağlanmalı.
 - Davetler sunucu tarafında üretilen ve iptal edilebilen kodlara dönüşmeli (örneğin bir `invites` tablosu + RPC).
+
+## 3. Aşama 03 sonrası yükleme akışı (dal `baba-2.0/asama-03`)
+
+```
+index.html ── kabuk: core.js · auth.js · loader.js · engagement.js · quick-nav.js · games.js
+             + app.css · v2.css · engagement.css · quick-nav.css           (12 istek, ~84 KB)
+App.render(route)
+  └─ BABALoad.forRoute(route) → eksik paketler varsa "Yükleniyor…" → BABALoad.need() → render() tekrar
+       ziyaretçi, kilit ekranı     : hiçbiri
+       ziyaretçi, #oyunlar / oyun  : library
+       oturum açık sayfa           : social + cbn + rotanın paketi
+       oyun rotası (oturum açık)   : library + rotanın paketi (ör. futbol → football)
+  └─ oturum açıkken ve oyunda değilken: boşta BABALoad.need(ALL) → eski index.html'deki tüm küreseller
+BABALoad.boot(): Is.start (sahip) · CBN.start (oturum) · boşta tam yükleme (oyun rotasında ertelenir)
+```
+
+Paketler (`js/loader.js`): library, social, football, dost, is, travel, foto, cbn, ts, msn, kesfet, life. Her paket önce CSS'ini, sonra betiklerini eski sırayla yükler; `?v=` sürümleri korunur.
+
+**Service worker (baba-v228):** Kurulumda kabuk (CORE), etkinleşince yalnız `js/`, `css/` ve ikonlar (`WARM_RE`, 81 dosya / 1,84 MB). Oyunlar, `games/_lib`, medya ve romanlar ilk istekte önbelleğe giriyor. Sürüm güncellemesinde eski önbellekteki tüm girdiler yeni önbelleğe taşınıyor; açılmış oyunlar çevrimdışı kalıyor.

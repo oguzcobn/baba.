@@ -471,3 +471,5 @@ body.dark-mode .lang-sw button.on{background:#fff;color:#111}
   .bb-cover-editor-thumb{height:82px}
   .bb-cover-editor-controls button,.bb-cover-pick{font-size:11px;padding:8px}
 }
+/* BABA 2.0 Aşama 03: modül paketi yüklenirken gösterilen yer tutucu */
+.bb-loading{min-height:40vh;display:grid;place-items:center;color:var(--muted,#667);font:500 15px/1.4 system-ui,sans-serif;letter-spacing:.02em}

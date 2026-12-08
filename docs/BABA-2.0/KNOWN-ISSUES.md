@@ -17,9 +17,9 @@ Makinece okunan bilinen sorun listesi `tests/baba2/known-issues.json` dosyasınd
 | KI-04 | "Sahibe özel" içerik statik barındırmada herkese açık | Yüksek | Kodla doğrulandı | 02 |
 | KI-05 | Yetişkin temalı oyun herkese açık katalogda; PIN kapısı ölü kod | — | **Giderildi (02):** `OWNER_GAMES`; test edildi | 02 |
 | KI-06 | Supabase publishable key istemcide (beklenen durum); canlı RLS doğrulanmadı | Düşük | Doğrulanamadı | 02 |
-| KI-07 | 10 oyun CDN betiklerine bağımlı; 4 katalog oyunu ağsız açılmıyor | Yüksek | Doğrulandı | 03 / 04 |
-| KI-08 | Kabuk her rotada 47 betik + 27 CSS yüklüyor | Yüksek | Doğrulandı | 03 |
-| KI-09 | SW ilk ziyarette 317 dosya / 40,3 MB indiriyor | Yüksek | Doğrulandı | 03 |
+| KI-07 | 10 oyun CDN betiklerine bağımlı; 4 katalog oyunu ağsız açılmıyor | Düşük (önceden Yüksek) | **Büyük ölçüde giderildi (03):** kütüphaneler `games/_lib`'de, 4 oyun ağsız açılıyor; Tailwind + 3D modeller CDN'de | 03 / 04 |
+| KI-08 | Kabuk her rotada 47 betik + 27 CSS yüklüyor | — | **Giderildi (03):** kabuk 6 betik + 4 CSS; diğerleri paketler hâlinde | 03 |
+| KI-09 | SW ilk ziyarette 317 dosya / 40,3 MB indiriyor | — | **Giderildi (03):** 81 dosya / 1,84 MB; oyunlar açıldıkça önbelleğe giriyor | 03 |
 | KI-10 | CI kırmızıyken `main` GitHub Pages'e yayınlanıyor | Yüksek | Doğrulandı | 01→02 |
 | KI-11 | Oyunlar sayfası mobilde ağır (LH 45, 4,4–8 MB) | Orta | Doğrulandı | 03 / 10 |
 | KI-12 | Ağır 3D oyunlar aynı kökenli iframe'de ana iş parçacığını uzun süre kilitliyor | Orta | Doğrulandı (yazılımsal GPU) | 04 / 08 |
@@ -30,7 +30,7 @@ Makinece okunan bilinen sorun listesi `tests/baba2/known-issues.json` dosyasınd
 | KI-17 | `amsterdam-coffeeshop` CI'da 270 sn içinde açılamadı | Orta | Doğrulandı (CI); uzun süreyle geçiyor | 04 |
 | KI-18 | 1919 oyunu test edilmiyor | — | Sahibin isteği (08.12.2026) | — |
 | KI-19 | Jack Boston "tanık telefonla arar" testi kararsız | Düşük | Doğrulandı: yerelde 4 koşuda 1 hata, `main` CI'da da başarısız | 04 |
-| KI-20 | Lighthouse CI konteynerinde açılmadı (Target closed / NO_FCP) | Düşük | Doğrulandı; Chrome bayrakları düzeltildi, yeniden çalıştırılmadı | 03 |
+| KI-20 | Lighthouse CI konteynerinde açılmadı (Target closed / NO_FCP) | — | **Giderildi:** CI çalışması 48108136158'de 6/6 Lighthouse raporu üretildi | — |
 
 ---
 
@@ -112,3 +112,10 @@ Depo 186 MB; hero videoları toplam ~55 MB, `roman/falezde-sabah.html` 7,8 MB. B
   - `oyunlar-library` katalogu `GAMES` dizisinden okuyor. Vitrin ve "son oynanan" kontrolleri zamanlamaya bağlı kararsızlıktan arındırıldı (3 tekrarlı koşu yeşil).
   - match2d tek işçiyle 5/5 geçti; CI zaten tek işçiyle çalıştırıyor.
   - 1919 testlerine sahibin isteğiyle dokunulmadı; o testler çalıştırılmıyor.
+
+---
+## Aşama 03 güncellemeleri (08.12.2026)
+- **KI-07:** three r128 ve 0.170 (yalnız kullanılan 16 eklenti), cannon 0.6.2, simplex-noise 2.4.0, lucide 0.460.0 ve pixi.js 7.4.2, aynı sürümlerin npm paketlerinden `games/_lib/` altına kopyalandı (kaynak ve SHA-256 listesi `games/_lib/README.md`'de). apex-gp, demir-cephe, kar ve geko-bahcesi artık ağsız açılıyor; `known-issues.json` içindeki istisnaları kaldırıldı. **Kalanlar:** 4 oyunda Tailwind çalışma zamanı derleyicisi (ağsızken yalnız biçim eksik kalıyor, hata yok); demir-cephe, railway ve zen-yolculuk'ta üçüncü taraf `.glb` modelleri; demolition (Rapier), surus (Cesium), human (MediaPipe WASM) ve wild-ones-world (PeerJS) için dinamik yüklemeler.
+- **KI-08 / KI-09:** `js/loader.js` ve `sw.js` (baba-v228) ile giderildi. Ölçümler PERFORMANCE-ASAMA-03.json'da.
+- **Yeni gözlem:** Ağır oyunlar aynı kökenli iframe'de kabukla aynı ana iş parçacığını paylaştığı için kabuk arka planda modül yüklerken oyunun açılışı belirgin yavaşladı (koy: TBT 19 sn → 80 sn). Düzeltme: oyun rotalarında arka plan yüklemesi oyundan çıkılana kadar ertelendi. Ölçüm Aşama 02 düzeyine döndü. Kalıcı çözüm KI-12 ile birlikte Aşama 04'te.
+- **KI-13 (match2d):** Ağır oyun testleriyle aynı anda çalışınca bir kez zaman aşımı oldu; tek başına 5/5 geçiyor. Kaynak çakışmasına bağlı kararsızlık.

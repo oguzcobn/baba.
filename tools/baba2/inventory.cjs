@@ -45,6 +45,9 @@ function buildInventory() {
   const swAll = uniq([...swFiles, ...swCore]);
   const swMissing = swAll.filter(f => !exists(swToFile(f)));
   const precacheBytes = swAll.reduce((s, f) => s + size(swToFile(f)), 0);
+  const warmRe = (sw.match(/const WARM_RE=(\/.*\/);/) || [])[1];
+  const warmList = warmRe ? uniq([...swCore, ...swFiles.filter(f => vm.runInNewContext(warmRe).test(f))]) : swAll;
+  const warmBytes = warmList.reduce((s, f) => s + size(swToFile(f)), 0);
 
   const manifest = JSON.parse(read('manifest.webmanifest'));
   const manifestIconsMissing = (manifest.icons || []).map(i => i.src).filter(s => !exists(s));
@@ -76,8 +79,12 @@ function buildInventory() {
     }
   }
 
-  const referencedJs = new Set(scripts.map(s => s.file));
-  const referencedCss = new Set(styles.map(s => s.file));
+  // Aşama 03: js/loader.js paketleri (tembel yüklenen modüller)
+  const loaderSrc = exists('js/loader.js') ? read('js/loader.js') : '';
+  const loaderFiles = uniq([...loaderSrc.matchAll(/'((?:js|css)\/[^'?]+)\?v=[^']*'/g)].map(m => m[1]));
+  const loaderMissing = loaderFiles.filter(f => !exists(f));
+  const referencedJs = new Set([...scripts.map(s => s.file), ...loaderFiles]);
+  const referencedCss = new Set([...styles.map(s => s.file), ...loaderFiles]);
   const unreferencedJs = appJs.filter(f => !referencedJs.has(f) && !f.startsWith('js/vendor/'));
   const cssFiles = walk('css', p => p.endsWith('.css'));
   const unreferencedCss = cssFiles.filter(f => !referencedCss.has(f));
@@ -146,9 +153,9 @@ function buildInventory() {
       scripts, styles,
       missingScripts: scripts.filter(s => !exists(s.file)).map(s => s.file),
       missingStyles: styles.filter(s => !exists(s.file)).map(s => s.file),
-      unreferencedJs, unreferencedCss, moduleFiles, moduleImportsMissing, dynamicLoadsMissing, syntaxErrors,
+      loaderFiles, loaderMissing, unreferencedJs, unreferencedCss, moduleFiles, moduleImportsMissing, dynamicLoadsMissing, syntaxErrors,
     },
-    serviceWorker: { cacheName, coreCount: swCore.length, filesCount: swFiles.length, uniqueCount: swAll.length, precacheBytes, missing: swMissing, core: swCore },
+    serviceWorker: { cacheName, coreCount: swCore.length, filesCount: swFiles.length, uniqueCount: swAll.length, precacheBytes, warmCount: warmList.length, warmBytes, missing: swMissing, core: swCore },
     manifest: { start_url: manifest.start_url, scope: manifest.scope, display: manifest.display, iconsMissing: manifestIconsMissing },
     routes: { routeIds, catalogIdsStatic: catalogIds, ownerOnly },
     storage: { localStorageKeys: setMap(storageKeys), indexedDB: setMap(idbNames), destructiveCalls },
@@ -166,7 +173,7 @@ if (require.main === module) {
   if (out) { fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true }); fs.writeFileSync(out, JSON.stringify(inv, null, 2) + '\n'); }
   const s = inv.shell, w = inv.serviceWorker;
   console.log(`index.html: ${s.scripts.length} script, ${s.styles.length} css, kabuk ${(s.index.bytesJsCssHtml / 1024).toFixed(0)} KB`);
-  console.log(`sw.js ${w.cacheName}: ${w.uniqueCount} dosya, ${(w.precacheBytes / 1048576).toFixed(1)} MB, eksik ${w.missing.length}`);
+  console.log(`sw.js ${w.cacheName}: bilinen ${w.uniqueCount} dosya (${(w.precacheBytes / 1048576).toFixed(1)} MB), ilk ziyarette ön yükleme ${w.warmCount} dosya / ${(w.warmBytes / 1048576).toFixed(2)} MB, eksik ${w.missing.length}`);
   console.log(`oyun klasörü: ${inv.games.dirs}, referanssız ${inv.games.unreferenced.length}; rota ${inv.routes.routeIds.length}`);
   console.log(`localStorage anahtarı: ${Object.keys(inv.storage.localStorageKeys).length}; IndexedDB: ${Object.keys(inv.storage.indexedDB).join(', ')}`);
   console.log(`Supabase tablo: ${inv.supabase.sqlTables.length} (RLS ${inv.supabase.rlsTables.length}); istemci tablosu: ${inv.supabase.clientTables.length}`);
