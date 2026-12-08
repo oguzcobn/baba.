@@ -610,5 +610,176 @@
         }
       }
     }
+  },
+  "liveComparison": {
+    "before": {
+      "run": 48108136158,
+      "commit": "7ab7f91"
+    },
+    "after": {
+      "run": 48154723769,
+      "commit": "7adca9d",
+      "deployedAt": "2026-12-08"
+    },
+    "note": "Canlı site, GitHub Actions (Playwright mobil profil: CPU 4x, 150 ms RTT, 1,6 Mbps), 3 koşunun medyanı; dış istekler serbest. Lighthouse tek koşu.",
+    "mobile": {
+      "kilit-ekrani": {
+        "lcpMs": [
+          3676,
+          848
+        ],
+        "transferKB": [
+          610,
+          79
+        ],
+        "requests": [
+          75,
+          11
+        ]
+      },
+      "bugun": {
+        "lcpMs": [
+          3728,
+          3604
+        ],
+        "transferKB": [
+          716,
+          724
+        ],
+        "requests": [
+          78,
+          80
+        ]
+      },
+      "oyunlar": {
+        "lcpMs": [
+          19912,
+          19060
+        ],
+        "transferKB": [
+          4401,
+          4408
+        ],
+        "requests": [
+          128,
+          130
+        ]
+      },
+      "cbn": {
+        "lcpMs": [
+          4124,
+          3992
+        ],
+        "transferKB": [
+          611,
+          410
+        ],
+        "requests": [
+          75,
+          55
+        ]
+      },
+      "oyun-2048": {
+        "lcpMs": [
+          3644,
+          1440
+        ],
+        "transferKB": [
+          611,
+          108
+        ],
+        "requests": [
+          75,
+          15
+        ]
+      },
+      "zen": {
+        "lcpMs": [
+          1472,
+          1464
+        ],
+        "transferKB": [
+          240,
+          239
+        ],
+        "requests": [
+          8,
+          8
+        ]
+      },
+      "oyun-koy": {
+        "lcpMs": [
+          3628,
+          1436
+        ],
+        "transferKB": [
+          2550,
+          2046
+        ],
+        "requests": [
+          86,
+          26
+        ]
+      },
+      "oyun-dsan-shipyard": {
+        "lcpMs": [
+          3640,
+          1432
+        ],
+        "transferKB": [
+          890,
+          388
+        ],
+        "requests": [
+          86,
+          26
+        ]
+      }
+    },
+    "lighthouseMobile": {
+      "/": {
+        "performance": [
+          80,
+          100
+        ],
+        "accessibility": [
+          93,
+          93
+        ]
+      },
+      "/#oyunlar": {
+        "performance": [
+          74,
+          80
+        ]
+      },
+      "/zen/": {
+        "performance": [
+          90,
+          85
+        ],
+        "note": "zen/ bu aşamada değişmedi; fark tek koşuluk Lighthouse oynaklığı"
+      }
+    },
+    "lighthouseDesktop": {
+      "/": {
+        "performance": [
+          99,
+          100
+        ]
+      },
+      "/#oyunlar": {
+        "performance": [
+          97,
+          100
+        ]
+      },
+      "/zen/": {
+        "performance": [
+          99,
+          96
+        ]
+      }
+    }
   }
 }

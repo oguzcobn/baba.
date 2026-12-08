@@ -79,4 +79,17 @@ Oturum açık sayfalarda LCP'nin pek değişmemesinin nedeni: bu sayfalarda en b
 ## Aşama 04'e geçiş kriterleri
 1. [x] Aşama 03 dalında testler yeşil (masaüstü + mobil; CI çalışması push sonrası)
 2. [x] Görsel gerileme yok (21 sayfa × 2 cihaz, Aşama 02 ile piksel karşılaştırması %0 fark)
-3. [ ] Aşama 01–03 dallarının sahibin onayıyla `main`'e alınması (canlıda gerçek cihaz ölçümü için)
+3. [x] Aşama 01–03, sahibin onayıyla 08.12.2026'da `main`'e alındı (7ab7f91 → 7adca9d, ileri sarma). Pages yayını ve `main` iş akışları yeşil; "Mobile browser smoke tests" de artık yeşil (önceden kırmızıydı).
+
+### Canlı ölçüm: yayın öncesi → sonrası (mobil profil)
+| Sayfa | LCP | Aktarım | İstek |
+|---|---|---|---|
+| Giriş ekranı | 3,68 → **0,85 sn** | 610 → 79 KB | 75 → 11 |
+| 2048 | 3,64 → **1,44 sn** | 611 → 108 KB | 75 → 15 |
+| koy | 3,63 → **1,44 sn** | 2.550 → 2.046 KB | 86 → 26 |
+| DSAn tersane | 3,64 → **1,43 sn** | 890 → 388 KB | 86 → 26 |
+| CBN | 4,12 → 3,99 sn | 611 → 410 KB | 75 → 55 |
+| Bugün | 3,73 → 3,60 sn | 716 → 724 KB | 78 → 80 |
+| Oyunlar | 19,9 → 19,1 sn | 4.401 → 4.408 KB | 128 → 130 |
+
+Lighthouse mobil performans: giriş 80 → **100**, Oyunlar 74 → **80**, ZEN 90 → 85 (ZEN değişmedi; tek koşuluk oynaklık). Oyunlar sayfasının mobildeki yavaşlığı (KI-11) Aşama 10'un konusu.
