@@ -27,6 +27,7 @@ Makinece okunan bilinen sorun listesi `tests/baba2/known-issues.json` dosyasınd
 | KI-14 | Davetli çıkışı yerleşik `confirm()` kullanıyor | Düşük | Kodla doğrulandı | 05 |
 | KI-15 | SW güncellemesinden hemen sonraki gezinme bir kez `ERR_ABORTED` verdi | Düşük | Gözlendi, kök nedeni doğrulanmadı | 03 |
 | KI-16 | Depo 186 MB; tek dosyalık ağır içerikler var | Düşük | Doğrulandı | 03 / 12 |
+| KI-17 | `amsterdam-coffeeshop` CI'da 270 sn içinde açılamadı | Orta | Doğrulandı (CI) | 04 |
 
 ---
 
@@ -92,3 +93,8 @@ SW testinde güncelleme sonrası ilk `reload` bir kez `net::ERR_ABORTED` verdi; 
 
 ### KI-16 — Depo boyutu
 Depo 186 MB; hero videoları toplam ~55 MB, `roman/falezde-sabah.html` 7,8 MB. Bunlar klonlama, CI ve Pages derleme süresini artırıyor.
+
+### KI-17 — `amsterdam-coffeeshop` CI'da zaman aşımına uğruyor
+- **Kanıt:** `BABA 2.0 baseline` CI çalışmasında (masaüstü, 4 parçadan 1. parça) iki denemede de zaman aşımı oldu. İlk denemede iframe tutamacı 270 sn içinde alınamadı; tekrarda `#view` 15 sn içinde içerik üretmedi. Yerelde test geçti.
+- **Muhtemel neden:** Ağır `.glb` modelleri (toplam ~10 MB) ve KI-12'deki ana iş parçacığı kilidi. Kesin neden doğrulanmadı.
+- **Geçici önlem:** `known-issues.json → slowGames` listesindeki oyunlara 10 dk test süresi ve uzun bekleme verildi. Aşama 04'te launcher yükleme göstergesi ve zaman aşımıyla ele alınmalı.

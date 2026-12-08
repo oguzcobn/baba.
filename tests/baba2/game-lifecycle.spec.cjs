@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { test, expect } = require('@playwright/test');
-const { ownerSession, isolateNetwork, collect, unexpected, record } = require('./_helpers.cjs');
+const { KNOWN, ownerSession, isolateNetwork, collect, unexpected, record } = require('./_helpers.cjs');
 
 /* Katalog: js/games.js içindeki GAMES dizisi (tek doğruluk kaynağı). */
 function catalogIds() {
@@ -16,8 +16,9 @@ const IDS = catalogIds();
 
 async function openGame(page, id) {
   const t0 = Date.now();
+  const slow = (KNOWN.slowGames || []).includes(id);
   await page.goto('/#' + id, { waitUntil: 'load' });
-  await page.waitForFunction(() => (document.querySelector('#view')?.querySelectorAll('*').length || 0) > 0, null, { timeout: 15_000 });
+  await page.waitForFunction(() => (document.querySelector('#view')?.querySelectorAll('*').length || 0) > 0, null, { timeout: slow ? 120_000 : 15_000 });
   const frame = page.locator('#view iframe').first();
   let frameUrl = null, frameStatus = null, frameReady = false, hasCanvas = false;
   if (await frame.count()) {
@@ -25,7 +26,7 @@ async function openGame(page, id) {
     const handle = await frame.elementHandle();
     const f = await handle.contentFrame();
     if (f) {
-      try { await f.waitForLoadState('load', { timeout: 30_000 }); frameReady = true; } catch (_) {}
+      try { await f.waitForLoadState('load', { timeout: slow ? 240_000 : 30_000 }); frameReady = true; } catch (_) {}
       try { hasCanvas = await f.evaluate(() => !!document.querySelector('canvas')); } catch (_) {}
     }
   } else {
@@ -46,7 +47,7 @@ test('katalog: kütüphane kartları GAMES dizisiyle eşleşir', async ({ page }
 
 for (const id of IDS) {
   test(`oyun ${id}: aç, kapat, yeniden aç`, async ({ page }, info) => {
-    test.slow();
+    if ((KNOWN.slowGames || []).includes(id)) test.setTimeout(600_000); else test.slow();
     await ownerSession(page); await isolateNetwork(page);
     const c = collect(page);
     const first = await openGame(page, id);

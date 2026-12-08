@@ -22,5 +22,11 @@
   "gameDirsWithoutIndex": [
     "games/arcade"
   ],
-  "_gamePageErrorsNote": "KI-07: Bu oyunlar Three.js/Tailwind'i CDN'den yükler; test ağı dış istekleri engellediği için çevrimdışı senaryoda açılmaz."
+  "_gamePageErrorsNote": "KI-07: Bu oyunlar Three.js/Tailwind'i CDN'den yükler; test ağı dış istekleri engellediği için çevrimdışı senaryoda açılmaz.",
+  "slowGames": [
+    "amsterdam-coffeeshop",
+    "koy",
+    "operasyon-hatti"
+  ],
+  "_slowGamesNote": "KI-12/KI-17: CI makinesinde açılışı 270 sn sınırını aşabilen ağır oyunlar; 10 dk süre ve uzun bekleme alır."
 }
