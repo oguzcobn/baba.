@@ -1,23 +1,23 @@
 // JACK: BOSTON'A GİDEN YOL — Oyun çekirdeği
 import * as THREE from 'three';
-import { setAniso, setAssetTextureSize, reloadAssetTextures, softDotTex, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=75';
-import { FX } from './engine/fx.js?v=75';
-import { WorldEnvironment } from './engine/environment.js?v=75';
-import { Post } from './engine/post.js?v=75';
-import { Audio } from './engine/audio.js?v=75';
-import { Input } from './engine/input.js?v=75';
-import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=75';
-import { buildOakridge, VX, HZ } from './world/oakridge.js?v=75';
-import { buildBoston } from './world/boston.js?v=75';
-import { buildAway, buildCamp } from './world/special.js?v=75';
-import { buildTrabzon, buildYayla } from './world/trabzon.js?v=75';
-import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment, setDetailedWeather, setPbr } from './world/materials.js?v=75';
-import { Ambience } from './world/ambience.js?v=75';
-import { Population, CHATTER, ANGRY, FLEE, angDiff, pickKind } from './world/population.js?v=75';
-import { Vehicle } from './entities/vehicle.js?v=75';
-import { Ped } from './entities/ped.js?v=75';
-import { Police } from './entities/police.js?v=75';
-import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=75';
+import { setAniso, setAssetTextureSize, reloadAssetTextures, softDotTex, foliageTex, snowTex, grassTex, flareTex } from './engine/textures.js?v=76';
+import { FX } from './engine/fx.js?v=76';
+import { WorldEnvironment } from './engine/environment.js?v=76';
+import { Post } from './engine/post.js?v=76';
+import { Audio } from './engine/audio.js?v=76';
+import { Input } from './engine/input.js?v=76';
+import { Combat, WEAPONS, WEAPON_KEYS } from './engine/combat.js?v=76';
+import { buildOakridge, VX, HZ } from './world/oakridge.js?v=76';
+import { buildBoston } from './world/boston.js?v=76';
+import { buildAway, buildCamp } from './world/special.js?v=76';
+import { buildTrabzon, buildYayla } from './world/trabzon.js?v=76';
+import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment, setDetailedWeather, setPbr } from './world/materials.js?v=76';
+import { Ambience } from './world/ambience.js?v=76';
+import { Population, CHATTER, ANGRY, FLEE, angDiff, pickKind } from './world/population.js?v=76';
+import { Vehicle } from './entities/vehicle.js?v=76';
+import { Ped } from './entities/ped.js?v=76';
+import { Police } from './entities/police.js?v=76';
+import { obbVsObb, circleVsObb, circleVsCircle, axes } from './physics/collide.js?v=76';
 
 // Key, fill, fog and exposure are interpolated on the same clock.
 const DAY = { sun: '#fff1d6', si: 2.2, sky: '#8ec5fc', gnd: '#5c4a3a', hi: 0.7, fog: '#c8d8e8', density: 0.004, exposure: 0.93, lamp: 0, ibl: 0 };
@@ -555,7 +555,7 @@ export class Game {
       if (I.touch.active && Math.hypot(I.touch.mx, I.touch.mz) > 0.15) { const t = I.touch; v.in.steer = Math.max(-1, Math.min(1, t.mx * 1.4)); v.in.throttle = t.mz < -0.25 ? 1 : v.in.throttle; v.in.brake = t.mz > 0.35 ? 1 : v.in.brake; }
       if (I.hit('h')) { this.audio.horn(); for (const q of this.peds) if (!q.vehicle && q.role === 'civ' && Math.hypot(q.x - v.x, q.z - v.z) < 12 && q.state === 'walk') { q.say('Hey!', 1); } }
       if (I.hit('f')) this.exitVehicle();
-      const fwd = v.fwdSpeed; this.audio.engineUpdate({ rpmN: v.K.spec && !v.K.spec.ev ? v.rpm / v.K.spec.red : null, gear: v.gear, on: !v.broken, speed: fwd, maxV: v.K.maxV, throttle: v.in.throttle || (v.in.brake && fwd < 0.5 ? 1 : 0), reverse: fwd < -0.5, slip: v.skidding && v.in.throttle, kind: v.K.eng, surface: this.surfaceAt ? this.surfaceAt(v.x, v.z) : 'road', dt }); this.audio.setSkid(v.skidding ? 1 : 0);
+      const fwd = v.fwdSpeed; this.audio.engineUpdate({ rpmN: v.K.spec && !v.K.spec.ev ? v.rpm / v.K.spec.red : null, gear: v.gear, on: !v.broken, hp: v.hp, speed: fwd, maxV: v.K.maxV, throttle: v.in.throttle || (v.in.brake && fwd < 0.5 ? 1 : 0), reverse: fwd < -0.5, slip: v.skidding && v.in.throttle, kind: v.K.eng, surface: this.surfaceAt ? this.surfaceAt(v.x, v.z) : 'road', dt }); this.audio.setSkid(v.skidding ? 1 : 0);
       this.ui.setPrompt(v.broken ? '[F] Hemen in!' : '');
       return;
     }

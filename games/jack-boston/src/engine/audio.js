@@ -119,6 +119,7 @@ export class Audio {
   }
   applyProfile(e, P) { if (e.prof === P) return; e.prof = P; const t = this.ctx.currentTime; e.g1.gain.setValueAtTime(P.h1, t); e.g2.gain.setValueAtTime(P.sub, t); e.g3.gain.setValueAtTime(P.saw, t); e.gn.gain.setValueAtTime(P.nz, t); e.pk.frequency.setValueAtTime(P.peak, t); e.pk.gain.setValueAtTime(P.pg, t); }
   voice(e, P, rpmN, load, gain, dop = 1) {
+    if (this._dm) { gain *= this._dm.gain; dop *= this._dm.dop; } // hasarlı motor: teklemeler ve dalgalanan ses
     if (!isFinite(rpmN)) rpmN = 0.1; if (!isFinite(load)) load = 0; if (!isFinite(gain)) gain = 0; if (!isFinite(dop)) dop = 1;
     const t = this.ctx.currentTime, rpm = P.idle + (P.red - P.idle) * rpmN; let f = rpm / 60 * P.cyl / 2 * dop;
     if (P.lope && rpmN < 0.25) f *= 1 + (Math.random() - 0.5) * 0.06;
@@ -129,6 +130,11 @@ export class Audio {
   // st: { on, speed, maxV, throttle, brake, kind, surface, dt }
   engineUpdate(st) {
     if (!this.ctx) return; const P = ENG[st.kind] || ENG.i4, e = this.engP, S = this.eState, t = this.ctx.currentTime; this.applyProfile(e, P);
+    // hasar: hp<60 hafif titreme, hp<30 sık tekleme + egzoz patlaması (deterministik olmayan, ama sınırlı)
+    const hp = Number.isFinite(st.hp) ? st.hp : 100; this._dm = null;
+    if (hp < 60 && st.on) { const sev = 1 - Math.max(0, hp) / 60; const miss = hp < 30 && Math.random() < (st.dt || 0.016) * 4;
+      this._dm = { gain: miss ? 0.15 : 1 - sev * 0.15 * Math.random(), dop: 1 + (Math.random() - 0.5) * 0.05 * sev };
+      if (hp < 30 && Math.random() < (st.dt || 0.016) * 1.2) this.burst({ dur: 0.07, freq: 500, q: 1.2, type: 'bandpass', gain: 0.14 }); }
     if (!isFinite(st.speed)) st.speed = 0; if (!isFinite(st.dt)) st.dt = 1 / 60; if (!isFinite(S.rpm)) S.rpm = 0.1; if (!isFinite(S.load)) S.load = 0;
     if (!st.on) { e.out.gain.setTargetAtTime(0, t, 0.1); S.rpm = 0.1; if (this.ev) this.ev.g.gain.setTargetAtTime(0, t, 0.1); return; }
     if (P.ev) return this.evUpdate(st, e, t); else if (this.ev) this.ev.g.gain.setTargetAtTime(0, t, 0.1);

@@ -1,9 +1,9 @@
 // Polis & aranma sistemi (GTA: Chinatown Wars tarzı): 1-5 yıldız, devriye, takip, barikat, polis arabası saf dışı bırakarak yıldız düşürme
-import { Ped } from './ped.js?v=75';
-import { Helicopter } from './aircraft.js?v=75';
-import { Tank } from './military.js?v=75';
-import { axes } from '../physics/collide.js?v=75';
-import { angDiff } from '../world/population.js?v=75';
+import { Ped } from './ped.js?v=76';
+import { Helicopter } from './aircraft.js?v=76';
+import { Tank } from './military.js?v=76';
+import { axes } from '../physics/collide.js?v=76';
+import { angDiff } from '../world/population.js?v=76';
 
 // GTA tarzı aranma: her suç ISI (heat) puanı ekler; yıldız ısı eşiğiyle artar, her vuruşta değil.
 // witness: yıldız yokken suçu bir polis ya da sivil tanık görmeli (tanık birkaç saniye sonra polisi arar; susturulursa/kaçırılırsa ihbar yok).
