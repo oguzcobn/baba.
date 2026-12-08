@@ -109,5 +109,5 @@ Ayrıntılar: DESIGN-SYSTEM.md, TEST-BASELINE.md §7, PERFORMANCE-ASAMA-05.json.
 
 ## Aşama 06'ya geçiş kriterleri
 1. [x] Aşama 05 testleri yeşil (yerel masaüstü + mobil)
-2. [ ] `baba-2.0/asama-05` CI çalışması yeşil (push sonrası)
+2. [x] `baba-2.0/asama-05` CI çalışması yeşil (48174496566)
 3. [ ] Açık erişim ve Aşama 05'in sahibin onayıyla `main`'e alınması
