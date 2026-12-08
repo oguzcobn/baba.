@@ -1,7 +1,7 @@
 // Trafik ve yaya nüfusu + yapay zeka (şerit takibi, kaldırım yürüyüşü, kaçma, kavga)
-import { Vehicle, CAR_COLORS } from '../entities/vehicle.js?v=77';
-import { Ped } from '../entities/ped.js?v=77';
-import { axes } from '../physics/collide.js?v=77';
+import { Vehicle, CAR_COLORS } from '../entities/vehicle.js?v=78';
+import { Ped } from '../entities/ped.js?v=78';
+import { axes } from '../physics/collide.js?v=78';
 import * as THREE from 'three';
 
 export const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -159,6 +159,7 @@ export class Population {
     if ((W === 'trabzon' || W === 'yayla') && ch >= 7 && Math.random() < 0.5) return ['Selamün aleyküm Jack abi!', 'Hoş geldin Amerikalı!', 'Jack! Çaya gel bir gün.', (g.story.peaceRep || 0) > 3 ? 'Mahalleye huzur getirdin, sağ ol.' : 'Kolay gelsin Jack.'][(Math.random() * 4) | 0];
     if (W === 'oakridge' && ch <= 2 && Math.random() < 0.35) return ['Selam Jack!', 'Jack! Sedan çalıştı mı sonunda?', 'Marcus\'a selam söyle!'][(Math.random() * 3) | 0];
     return null; }
+  goHomeTime() { const h = this.game.time; return h >= 22.5 || h < 4.5; }
   updateCivilian(p, dt) {
     const g = this.game, pl = g.player;
     if (p.state === 'walk' || p.state === 'idle') {
@@ -167,6 +168,10 @@ export class Population {
       if (!p.sawBody && ((p._bt = (p._bt || Math.random()) - dt) < 0)) { p._bt = 1.2;
         const b = g.peds.find(q => q.dead && Math.hypot(q.x - p.x, q.z - p.z) < 9);
         if (b) { p.sawBody = true; p.gest = null; p.pause = 0; if (Math.random() < 0.55) { p.state = 'flee'; p.stateT = 0; p.fleeFrom = { x: b.x, z: b.z }; p.say(FLEE[(Math.random() * FLEE.length) | 0], 2); } else { p.state = 'cower'; p.stateT = 0; p.say('Aman tanrım… biri ölmüş!', 2.2); } return; } }
+      if (p.home) { const h = p.home; h.t += dt; const dx = h.x - p.x, dz = h.z - p.z, d = Math.hypot(dx, dz);
+        const c = Math.cos(-h.a), sn = Math.sin(-h.a), lx = dx * c - dz * sn, lz = dx * sn + dz * c; const edge = Math.max(Math.abs(lx) - h.hx, Math.abs(lz) - h.hz); // binanın kenarına uzaklık
+        if (edge < 1.3 || h.t > 40) { h.k = (h.k || 0) + dt; p.move(0, 0, 0, dt); p.gest = 'look'; if (h.k > 1.4) { g.removePed(p); } return; } // kapıda bakınır, sonra içeri girer
+        p.gest = null; p.move(dx, dz, p.walkSpeed * 0.95, dt); return; }
       if (!p.walk) { p.state = 'idle'; p.move(0, 0, 0, dt); return; }
       const s = this.world.sidewalkSegs[p.walk.seg]; const tx = p.walk.dir ? s.bx : s.ax, tz = p.walk.dir ? s.bz : s.az;
       const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz);
@@ -174,6 +179,8 @@ export class Population {
       const L = Math.hypot(s.bx - s.ax, s.bz - s.az) || 1, nx = -(s.bz - s.az) / L, nz = (s.bx - s.ax) / L;
       const ox = tx + nx * p.walk.off * (p.walk.dir ? 1 : -1), oz = tz + nz * p.walk.off * (p.walk.dir ? 1 : -1);
       if (d < 1.8) {
+        if (this.goHomeTime() && !p.home && p.role === 'civ' && !p.homeTried) { p.homeTried = true; // gece: bir kısmı en yakın binaya (evine) yürür
+          if (Math.random() < 0.4) { const b = this.world.statics.query(p.x, p.z, 28, []).filter(o => o.tag === 'bld' && o.type === 'obb').sort((u, v) => Math.hypot(u.x - p.x, u.z - p.z) - Math.hypot(v.x - p.x, v.z - p.z))[0]; if (b) { p.home = { x: b.x, z: b.z, hx: b.hx, hz: b.hz, a: b.a || 0, t: 0 }; p.say(['Eve gidiyorum, geç oldu.', 'Yeter, yatma vakti.', 'Hadi eve…'][(Math.random() * 3) | 0], 2); return; } } }
         const e = this.ends[p.walk.seg * 2 + p.walk.dir]; let opts = e.adj; const nonCross = opts.filter(o => !this.world.sidewalkSegs[o.seg].cross);
         if (nonCross.length && Math.random() < 0.75) opts = nonCross;
         if (!opts.length) { p.walk.dir ^= 1; return; }

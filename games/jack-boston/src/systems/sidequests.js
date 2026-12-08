@@ -1,7 +1,7 @@
 // YAN GÖREVLER: Taksicilik, Paramedik (J ile araçtan başlar), Sokak Yarışları (başlangıç noktaları), Koleksiyon eşyaları
 // Seviyeler 1-10, kayıtlı ilerleme, haritada ikonlar. Hikâye görevi sürerken kapalı.
 import * as THREE from 'three';
-import { axes } from '../physics/collide.js?v=77';
+import { axes } from '../physics/collide.js?v=78';
 
 const COLLECT = { oakridge: { n: 'Deniz Kabuğu', icon: '🐚', color: 0xffc9d6 }, boston: { n: 'Grafiti', icon: '🎨', color: 0x6af0ff }, trabzon: { n: 'Fındık Kesesi', icon: '🌰', color: 0xc8a060 } };
 const RACES = {
