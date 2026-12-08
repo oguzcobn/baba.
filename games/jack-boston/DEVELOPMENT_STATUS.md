@@ -113,5 +113,19 @@
 
 **Açık konular:** Boyuna dinamik (hızlanma/son hız) değiştirilmedi — sedan düz yolda ~84 km/s'te dengeleniyor, katalogdaki maxV (111 km/s) değerine ulaşmıyor; gerçek motor/vites eğrisi (`K.spec`) yalnız bazı katalog araçlarında var. Görsel süspansiyon (yalpa/baş vurma) mevcut basit modelde kaldı. Gerçek cihazda sürüş hissi oyuncu tarafından denenmeli.
 
+## Plan Adım 1 — GTA tarzı aranma sistemi ✅ (2026-12-05)
+- **Kök neden:** `hitCop` her vuruşta +1 yıldız ekliyordu (5 yumruk = 5★); polis öldürmek doğrudan 3+1★; tanık ve görüş hattı yoktu (polis duvar arkasını görüyordu).
+- **Isı (heat) sistemi:** her suç puan ekler; yıldız eşikleri 10/60/140/260/420. Aynı suç türü kısa sürede tekrarlanırsa tek olay (yumruk serisi = 1 saldırı). Polise 5 yumruk → 1★, polis öldürmek → 2★, sürdürülen şiddet → 3–5★.
+- **Tanık:** yıldız yokken suçu bir polis görmeli ya da 28 m içinde görüş hattı olan bir sivil 4–7 sn içinde polisi arar. Tanık ölür/bayılırsa veya oyuncu ona silah doğrultursa ihbar düşer.
+- **Görüş hattı:** polis ve tanıklar statik engellerin (bina) arkasını görmez; arama alanı/kaçış mevcut sistemle çalışır.
+- Görev senaryolarındaki doğrudan çağrılar (opts'suz `crime`) eskisi gibi anında işler (ör. Bölüm 4'teki 2★).
+
+## Plan Adım 2 — Zıplama ✅ (2026-12-05)
+- Space / telefonda **ZIPLA**. Ölçülen: tepe 0,77 m, havada 0,6 sn; koşarak ~1 m. Havada kısıtlı kontrol, iniş çömelmesi, toz.
+- Koşarak araba kaputunun üstünden geçilir (kütlesi < 3 t; otobüs/kamyon değil); `fence`/`low` etiketli engeller aşılır; bina duvarları aşılmaz.
+- Yüksekten düşme hasarı **yok** (zemin yüksekliği tek katmanlı; çatı yok).
+
+**Testler:** core 12/12, smoke 23/23 (yeni: aranma ×4, zıplama), görev taraması 45/45. Vince deposu testinin bekleme süresi 20→45 sn (telefon konuşması ~22 sn sürüyor; hata değil).
+
 ## Devam noktası
-Faz 08 — Motor sesi, hasar ve araç özelleştirme. Önce oyuncunun "Gerçekçi" sürüş geri bildirimi (çok mu kaygan/zor?) alınmalı; gerekirse 1,9 g sınırı ayarlanır (`vehicle.js` latMax).
+Plan Adım 3 — Arabaların görünümü ve hareketi (yaylı süspansiyon, gövde detayları, ışıklar). Kullanıcı "Adım 3'e geçme, bekle" dedi: onay beklenecek.

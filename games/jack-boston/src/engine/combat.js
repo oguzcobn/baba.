@@ -1,6 +1,6 @@
 // Dövüş & ateşli silahlar: yakın dövüş vuruşu, hitstop, raycast atış, bloom, kovan, ses yarıçapı
-import { rayCircle, rayObb, axes } from '../physics/collide.js?v=71';
-import { FLEE, ANGRY } from '../world/population.js?v=71';
+import { rayCircle, rayObb, axes } from '../physics/collide.js?v=73';
+import { FLEE, ANGRY } from '../world/population.js?v=73';
 
 // Gerçekçi değerler: rate=atış arası sn, clip=şarjör, reload=sn, range=m, kick=geri tepme, flash=namlu alevi boyu, auto=tam otomatik
 export const WEAPONS = {
@@ -41,7 +41,7 @@ export class Combat {
         v.impact(tx, tz, -fs, -fc, att.weapon === 'bat' ? 7.5 : 4.5, g.env, { mult: att.weapon === 'bat' ? 1.6 : 0.6 });
         g.fx.sparks(tx, 1, tz, 4); g.audio.punch(tx, tz, true); hitAny = true;
         if (att.isPlayer && v.driver && !v.driver.isPlayer && v.ai?.type === 'traffic') { v.ai.panic = 5; }
-        if (att.isPlayer && v.isPolice) g.police.crime('hitCop', att.x, att.z);
+        if (att.isPlayer && v.isPolice) g.police.crime('hitCop', att.x, att.z, {});
         break;
       }
     }
@@ -66,8 +66,8 @@ export class Combat {
     // tepki
     if (!t.isPlayer && att) this.react(t, att, kind);
     if (att?.isPlayer && !t.isPlayer) {
-      if (t.role === 'police') g.police.crime(t.dead ? 'killCop' : 'hitCop', t.x, t.z);
-      else if (t.role === 'civ') g.police.crime(t.dead ? 'murder' : 'assault', t.x, t.z);
+      if (t.role === 'police') g.police.crime(t.dead ? 'killCop' : 'hitCop', t.x, t.z, { victim: t });
+      else if (t.role === 'civ') g.police.crime(t.dead ? 'murder' : 'assault', t.x, t.z, { victim: t });
       g.ui.hitMarker();
     }
     if (t.isPlayer) { g.ui.damageFlash(); }
@@ -108,7 +108,7 @@ export class Combat {
       g.fx.tracer(mx, my, mz, hx, hitP ? 1.2 : 1.0, hz, W.auto || W === g.WEAPONS.sniper ? 1.6 : 1);
       if (hitP && hitP.isPlayer && hitP.cover && Math.random() < 0.72) { g.fx.sparks(hitP.x - ux * 0.8, 1, hitP.z - uz * 0.8, 5, -ux, -uz); hitP = null; }
       if (hitP) { const fall = W.pellets ? Math.max(0.35, 1 - best / maxR) : best > maxR * 0.7 ? 0.75 : 1; this.damagePed(hitP, sh, W.dmg * fall * (sh.isPlayer ? 1 : 0.45), ux, uz, 'bullet'); }
-      else if (hitV) { hitV.impact(hx, hz, -ux, -uz, 6, g.env, { mult: 0.7 }); g.fx.sparks(hx, 0.9, hz, 6, -ux, -uz); if (sh.isPlayer && hitV.isPolice) g.police.crime('hitCop', sh.x, sh.z); if (hitV.ai?.type === 'traffic') hitV.ai.panic = 6; }
+      else if (hitV) { hitV.impact(hx, hz, -ux, -uz, 6, g.env, { mult: 0.7 }); g.fx.sparks(hx, 0.9, hz, 6, -ux, -uz); if (sh.isPlayer && hitV.isPolice) g.police.crime('hitCop', sh.x, sh.z, {}); if (hitV.ai?.type === 'traffic') hitV.ai.panic = 6; }
       else if (best < maxR - 1) { g.fx.sparks(hx, 1.0, hz, 5, -ux, -uz, [1, 0.9, 0.6]); g.fx.dust(hx, hz, 2); if (Math.random() < 0.3) g.audio.ricochet?.(hx, hz); }
     }
     // ses yarıçapı: siviller panikler
@@ -120,7 +120,7 @@ export class Combat {
       if (Math.random() < 0.15) p.say(FLEE[(Math.random() * FLEE.length) | 0], 1.5);
     }
     for (const v of g.vehicles) if (v.ai?.type === 'traffic' && Math.hypot(v.x - sh.x, v.z - sh.z) < nr) v.ai.panic = 6;
-    if (sh.isPlayer && sh.weapon !== 'silenced') g.police.crime('shooting', sh.x, sh.z);
+    if (sh.isPlayer && sh.weapon !== 'silenced') g.police.crime('shooting', sh.x, sh.z, {});
     g.audio.gun(sh.x, sh.z, W === g.WEAPONS.silenced ? 'silenced' : sh.weapon in g.WEAPONS ? sh.weapon : 'pistol');
   }
 }

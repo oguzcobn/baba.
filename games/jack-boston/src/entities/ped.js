@@ -1,7 +1,7 @@
 // İnsan karakter: prosedürel dokulu low-poly gövde, yürüme/koşma/vuruş/düşme animasyonları
 import * as THREE from 'three';
-import * as T from '../engine/textures.js?v=71';
-import { buildWeapon } from './weapons3d.js?v=71';
+import * as T from '../engine/textures.js?v=73';
+import { buildWeapon } from './weapons3d.js?v=73';
 
 const SKINS = ['#f1c9a5', '#e0ac85', '#c68e64', '#8d5a3b', '#f6d7bf', '#b97c55'];
 const HAIRS = ['#2b1d14', '#4a3020', '#7a5a35', '#c9a36a', '#1a1a1a', '#8a3b1f', '#5a5a5a'];
@@ -108,9 +108,14 @@ export class Ped {
     let tvx = 0, tvz = 0;
     if (L > 0.01) { let sp = speed; if (face) { const ta = Math.atan2(dx, dz); let d = ta - this.a; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) > 1.2 && speed > 2) sp *= 0.55; this.faceTo(ta, dt); } tvx = dx / L * sp; tvz = dz / L * sp; }
     if (!isFinite(this.vx)) this.vx = 0; if (!isFinite(this.vz)) this.vz = 0;
-    const cur = Math.hypot(this.vx, this.vz), k = Math.min(1, dt * (Math.hypot(tvx, tvz) > cur ? 9 : 14));
+    const cur = Math.hypot(this.vx, this.vz), k = Math.min(1, dt * (this.air ? 1.2 : Math.hypot(tvx, tvz) > cur ? 9 : 14)); // havada kısıtlı kontrol
     this.vx += (tvx - this.vx) * k; this.vz += (tvz - this.vz) * k; if (L <= 0.01 && Math.hypot(this.vx, this.vz) < 0.05) { this.vx = this.vz = 0; }
     this.speed = Math.hypot(this.vx, this.vz);
+  }
+  // Zıplama: yerdeyken; koşarken daha yüksek/uzun (yürürken ≈0,8 m, koşarken ≈1,0 m tepe; ~0,6–0,7 sn havada).
+  jump() {
+    if (this.air || this.down || this.fly || this.vehicle || this.dead || this.attackT >= 0 || this.cover) return false;
+    const sp = Math.hypot(this.vx, this.vz); this.air = { h: 0, vy: sp > 6 ? 6.0 : 5.4 }; this.landT = 0; this.game.audio?.jump?.(); return true;
   }
   faceTo(target, dt, rate = 12) { let d = target - this.a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; this.a += d * Math.min(1, dt * rate); }
   startAttack() { if (this.attackT >= 0 || !this.canAct) return false; this.attackT = 0; this.hitDone = false; this.combo = ((this.combo || 0) + 1) % 2; return true; }
@@ -217,9 +222,15 @@ export class Ped {
     if (!isFinite(this.vx) || !isFinite(this.vz)) { this.vx = this.vz = 0; }
     let sf = 1; const sp2 = Math.hypot(this.vx, this.vz);
     if (sp2 > 0.1) { const ux = this.vx / sp2, uz = this.vz / sp2; const sl = env.heightAt(this.x + ux, this.z + uz) - env.heightAt(this.x, this.z); sf = Math.max(0.45, Math.min(1.15, 1 - sl * 1.4)); }
+    if (this.air) sf = 1; // havada yokuş yavaşlatması yok
     this.x += this.vx * dt * sf; this.z += this.vz * dt * sf;
-    this.y = env.heightAt(this.x, this.z);
-    this.updateAnim(dt); this.sync();
+    if (this.air) { const A = this.air; A.vy -= 18 * dt; A.h += A.vy * dt; if (A.h <= 0 && A.vy < 0) { this.air = null; this.landT = 0.16; env.fx?.dust?.(this.x, this.z, 2); } }
+    this.y = env.heightAt(this.x, this.z) + (this.air ? this.air.h : 0);
+    this.updateAnim(dt);
+    if (this.air) { // havada: bacaklar toplanır, kollar dengede
+      this.legs[0].rotation.x = -0.95; this.legs[1].rotation.x = 0.35; this.arms[0].rotation.x = -0.6; this.arms[1].rotation.x = -0.6; this.arms[0].rotation.z = -0.35; this.arms[1].rotation.z = 0.35; this.torso.rotation.x = 0.12;
+    } else if (this.landT > 0) { this.landT -= dt; this.hips.position.y = 0.92 - 0.12 * (this.landT / 0.16); } // iniş: dizler bükülür
+    this.sync();
   }
   getUp() { this.down = false; this.root.rotation.set(0, 0, 0); this.root.position.y = 0; this.state = this.aggro > 0 ? 'fight' : 'flee'; this.stateT = 0; }
   knock(vx, vz, vy = 4) {
