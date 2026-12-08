@@ -1,5 +1,6 @@
 'use strict';
 // ROMAN. ana sayfasi: one cikan roman + yatay raflar
+const falezS2=[['Boş Kampüs','Empty Campus'],['Kepenk','Shutters Down'],['Dört Duvar','Four Walls'],['Acil Nöbeti','ER Shift'],['Yasemin’in Uyarısı','Yasemin’s Warning'],['İki Dünya','Two Worlds'],['Kavgadan Önce','Before the Fight'],['Tek Bir Gece','One Single Night'],['Kemer Yolu','Kemer Road'],['05:42','05:42 AM']];
 const falezEpisodes=[
  ["Kültür'de 38 Derece",'38 Degrees in Kültür'],['Falez Rüzgârı','Cliff Wind'],["Olbia'da Bir Bakış",'A Glance at Olbia'],['Ayın Yirmisi','Twentieth of the Month'],["Pruva'nın Işıkları",'Lights of Pruva'],
  ['Konyaaltı Yağmuru','Konyaaltı Rain'],['Masa İkiye Bölünür','The Table Splits in Two'],["Lara'da Bir Akşam",'An Evening in Lara'],['Finaller ve Çakıl Taşları','Finals & Pebbles'],['Son Kaygısız Yaz','The Last Carefree Summer']];
@@ -11,7 +12,7 @@ function projection(){
  const en=romanLanguage==='en',t=(tr,english)=>en?english:tr,two=n=>String(n).padStart(2,'0');
  const falez='falezde-sabah.html';
  const features=[
-  {name:'Falezde Sabah',tag:t('YENİ ROMAN','NEW NOVEL'),meta:t('Antalya · 2018 · 1. sezon · 10 bölüm','Antalya · 2018 · Season 1 · 10 chapters'),text:t('Beş şehirden Antalya’ya gelen beş genç aynı evin balkonunda kenetlenir. Parasızlık, ilk aşklar ve falezde kontrolden çıkacak bir sırrın ilk adımları.','Five young men from five cities share one balcony in Antalya. Empty pockets, first loves and the first steps towards a secret on the cliffs.'),img:'falez/hero.jpg',read:falez+'#S01E01',more:falez},
+  {name:'Falezde Sabah',tag:t('YENİ ROMAN','NEW NOVEL'),meta:t('Antalya · 2018–2021 · 2 sezon · 20 bölüm','Antalya · 2018–2021 · 2 seasons · 20 chapters'),text:t('Beş şehirden Antalya’ya gelen beş genç aynı evin balkonunda kenetlenir. Parasızlık, ilk aşklar ve falezde kontrolden çıkacak bir sırrın ilk adımları.','Five young men from five cities share one balcony in Antalya. Empty pockets, first loves and the first steps towards a secret on the cliffs.'),img:'falez/hero.jpg',read:falez+'#S01E01',more:falez},
   {name:'Kıyı Boyu',tag:t('TAMAMLANDI','COMPLETE'),meta:first.seasons.length+t(' sezon · 100 bölüm · ',' seasons · 100 episodes · ')+first.pages.length+t(' sahne',' scenes'),text:first.seasons[0].summary,img:'film/cover.webp',read:reader(first,0),more:'#kiyi'}];
  const card=(href,img,title,sub,extra='')=>'<a class="nf-card'+extra+'" href="'+href+'"><img src="'+img+'" alt="" loading="lazy"><span><strong>'+escapeHtml(title)+'</strong><small>'+escapeHtml(sub)+'</small></span></a>';
  const row=(id,title,cards)=>'<section class="nf-row"'+(id?' id="'+id+'"':'')+'><h2>'+title+'</h2><div class="nf-wrap"><button class="nf-arrow left" aria-label="'+t('Geri','Back')+'">‹</button><div class="nf-track">'+cards+'</div><button class="nf-arrow right" aria-label="'+t('İleri','Next')+'">›</button></div></section>';
@@ -19,11 +20,12 @@ function projection(){
  const art=n=>shots[n-1]||(first.pages.find(p=>p.season===n&&p.img)||{}).img||'film/cover.webp';
  let resume='';
  try{const i=Number(localStorage.getItem('roman.'+first.id));if(i>0&&first.pages[i]){const p=first.pages[i];resume=row('',t('Okumaya devam et','Continue reading'),card(reader(first,i),p.img||art(p.season),'Kıyı Boyu',p.episode,' wide'))}}catch{}
- const romans=card(falez,'falez/poster.jpg','Falezde Sabah',t('Yeni · 10 bölüm','New · 10 chapters'),' poster')+card('#kiyi','film/cover.webp','Kıyı Boyu',first.seasons.length+t(' sezon',' seasons'),' poster')+
+ const romans=card(falez,'falez/poster.jpg','Falezde Sabah',t('Yeni · 2. sezon · 20 bölüm','New · Season 2 · 20 chapters'),' poster')+card('#kiyi','film/cover.webp','Kıyı Boyu',first.seasons.length+t(' sezon',' seasons'),' poster')+
   library.slice(1).map(b=>{const p=profile(b);return card(detail(b),p.cover||'film/cover.webp',b.title,t('Eklediğin kitap','Your book'),' poster')}).join('');
  const seasons=first.seasons.map((s,i)=>card('#sezon-'+s.number,art(s.number),s.title.replace(/^\d+\. Sezon:\s*/,''),t(s.number+'. sezon','Season '+s.number))).join('');
- const chapters=falezEpisodes.map((e,i)=>card(falez+'#S01E'+two(i+1),'falez/'+two(i+1)+'.jpg',e[en?1:0],t((i+1)+'. bölüm','Chapter '+(i+1)))).join('');
- main.innerHTML='<section class="nf-hero" aria-label="'+t('Öne çıkan roman','Featured novel')+'"></section><div class="nf-rows">'+resume+row('raf',t('Romanlar','Novels'),romans)+row('kiyi',t('Kıyı Boyu · Sezonlar','Kıyı Boyu · Seasons'),seasons)+row('falez',t('Falezde Sabah · Bölümler','Falezde Sabah · Chapters'),chapters)+'</div><dialog class="nf-dialog"></dialog>';
+ const chapters=falezEpisodes.map((e,i)=>card(falez+'#S01E'+two(i+1),'falez/'+two(i+1)+'.jpg',e[en?1:0],t('S1 · '+(i+1)+'. bölüm','S1 · Chapter '+(i+1)))).join('');
+ const chapters2=falezS2.map((e,i)=>card(falez+'#S02E'+two(i+1),'falez/s2-'+two(i+1)+'.jpg',e[en?1:0],t('S2 · '+(i+1)+'. bölüm','S2 · Chapter '+(i+1)))).join('');
+ main.innerHTML='<section class="nf-hero" aria-label="'+t('Öne çıkan roman','Featured novel')+'"></section><div class="nf-rows">'+resume+row('raf',t('Romanlar','Novels'),romans)+row('kiyi',t('Kıyı Boyu · Sezonlar','Kıyı Boyu · Seasons'),seasons)+row('falez',t('Falezde Sabah · Bölümler','Falezde Sabah · Chapters'),chapters)+row('falez2',t('Falezde Sabah · 2. Sezon: Kapalı Balkon','Falezde Sabah · Season 2: Closed Balcony'),chapters2)+'</div><dialog class="nf-dialog"></dialog>';
  const hero=main.querySelector('.nf-hero'),dialog=main.querySelector('dialog');
  let shown=0;
  function show(i){shown=i;const f=features[i];hero.innerHTML='<img src="'+f.img+'" alt=""><div class="nf-copy"><small>'+f.tag+'</small><h1>'+f.name+'</h1><p class="nf-meta">'+escapeHtml(f.meta)+'</p><p>'+escapeHtml(f.text)+'</p><div><a class="nf-play" href="'+f.read+'">▶ '+t('Oku','Read')+'</a><a class="nf-more" href="'+f.more+'">ⓘ '+t('Daha fazla','More info')+'</a></div></div><div class="nf-dots">'+features.map((x,n)=>'<button aria-label="'+x.name+'" aria-current="'+(n===i)+'"></button>').join('')+'</div>';

@@ -19,3 +19,4 @@
 - 2026-12-03: ZEN.'den Kedi kartı kaldırıldı.
 - Sıradaki: ZEN.'e gerçek uygulamalar (ör. akvaryum, geko bahçesi) bağlanabilir.
 - 2026-12-03: ZEN.'e Ecosystem — A Living World (games/ecosystem, tek dosya, dış bağlantısız) eklendi.
+- 2026-12-08: ROMAN.'a Falezde Sabah 2. Sezon (Kapalı Balkon, 10 bölüm) eklendi: roman/falezde-sabah.html yenilendi, katalogda S2 satırı (falez/s2-*.jpg).
