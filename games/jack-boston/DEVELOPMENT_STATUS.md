@@ -162,5 +162,11 @@
 - Testler: çekirdek 12/12, smoke 29/29, görev taraması geçti. ?v=76.
 - Yapılmadı: kaput/kapı kopması, lastik patlaması, ayrı hasar bölgesi sesleri, kayıttan hasar sesi ölçümü (gerçek kulakla dinleme yapılmadı).
 
+## Faz 09 — Aranma geliştirmeleri (1. tur) ✅ (2026-12-08)
+- İnceleme: arama alanı, son görülen yer, helikopter, barikat, askeri birim zaten vardı.
+- Eklenen: kılık değiştirme. Polis seni son gördüğünde hangi araçtaydın (ya da yaya) ve boyası kaydediliyor; arama sırasında başka araca binersen/yaya kalırsan/boya değişirse arama sayacı 2× hızlı dolar, alan saniyede 2 m ek küçülür; bildirim gösterilir.
+- Testler: çekirdek 12/12, smoke 30/30, görev taraması geçti. ?v=77.
+- Yapılmadı: rüşvet, garajda boya yaptırınca anında düşme (canlı araca boya yansımıyor), kamera/tanık hafızası, polis köpeği.
+
 ## Devam noktası
-Program fazları 09 (aranma geliştirmeleri), 10 (NPC programları), 11 (iskelet animasyon) … Kullanıcı onayıyla.
+Program fazları 10 (NPC programları), 11 (iskelet animasyon) … Kullanıcı onayıyla.

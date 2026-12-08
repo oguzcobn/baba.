@@ -1,9 +1,9 @@
 // Polis & aranma sistemi (GTA: Chinatown Wars tarzı): 1-5 yıldız, devriye, takip, barikat, polis arabası saf dışı bırakarak yıldız düşürme
-import { Ped } from './ped.js?v=76';
-import { Helicopter } from './aircraft.js?v=76';
-import { Tank } from './military.js?v=76';
-import { axes } from '../physics/collide.js?v=76';
-import { angDiff } from '../world/population.js?v=76';
+import { Ped } from './ped.js?v=77';
+import { Helicopter } from './aircraft.js?v=77';
+import { Tank } from './military.js?v=77';
+import { axes } from '../physics/collide.js?v=77';
+import { angDiff } from '../world/population.js?v=77';
 
 // GTA tarzı aranma: her suç ISI (heat) puanı ekler; yıldız ısı eşiğiyle artar, her vuruşta değil.
 // witness: yıldız yokken suçu bir polis ya da sivil tanık görmeli (tanık birkaç saniye sonra polisi arar; susturulursa/kaçırılırsa ihbar yok).
@@ -208,11 +208,15 @@ export class Police {
       // GTA IV tarzı arama: polis seni görüyorsa son görülen yer güncellenir; görmüyorsa haritada ARAMA ALANI çıkar.
       // Alanın dışında kalıp gözden uzak durursan aranma tamamen düşer. Alanın içinde kalırsan polis seni bulur.
       const seen = this.copSees(pl.x, pl.z, 48 + this.stars * 4) || this.heli?.sees; // binaların arkası görülmez; helikopter ışığı görür
-      if (seen) { this.search = null; this.lastSeen = { x: pl.x, z: pl.z }; this.lostT = 0; }
+      if (seen) { this.search = null; this.lastSeen = { x: pl.x, z: pl.z }; this.lostT = 0; this.seenCar = g.playerCar || null; this.seenColor = g.playerCar?.color; this.disguised = false; }
       else {
         if (!this.search) { const ls = this.lastSeen || pl; this.search = { x: ls.x, z: ls.z, r: 45 + this.stars * 18 }; g.ui.toast('👁 Polis seni gözden kaybetti — <b>arama alanının</b> dışına çık!', 'warn'); }
+        // kılık değiştirme: son görüldüğün araçtan başka araca bindin / yaya kaldın / boyası değişti → arama daha hızlı düşer
+        const disg = (g.playerCar || null) !== (this.seenCar || null) || (g.playerCar && this.seenColor !== undefined && g.playerCar.color !== this.seenColor);
+        if (disg && !this.disguised) g.ui.toast('🕶 Kılık değiştirdin — polis seni tanıyamıyor, arama hızla düşüyor.', 'good'); this.disguised = !!disg; const f = disg ? 2 : 1;
+        if (disg) this.search.r = Math.max(30, this.search.r - dt * 2);
         const out = Math.hypot(pl.x - this.search.x, pl.z - this.search.z) > this.search.r;
-        if (out) { this.lostT += dt; if (this.lostT > 6 + this.stars * 1.5) { this.lostT = 0; this.search = null; this.clear('★ Polisi atlattın!'); g.story && (g.story.escapes = (g.story.escapes || 0) + 1); } }
+        if (out) { this.lostT += dt * f; if (this.lostT > 6 + this.stars * 1.5) { this.lostT = 0; this.search = null; this.clear('★ Polisi atlattın!'); g.story && (g.story.escapes = (g.story.escapes || 0) + 1); } }
         else { this.lostT = Math.max(0, this.lostT - dt); this.search.r = Math.max(30, this.search.r - dt * 0.5); }
       }
       g.audio.setSiren(this.units.some(u => u.siren && Math.hypot(u.x - pl.x, u.z - pl.z) < 90) ? 1 : 0);

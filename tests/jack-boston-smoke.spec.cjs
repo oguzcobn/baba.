@@ -479,3 +479,17 @@ test('hasarlı motor: sağlam araçta ses değişmez; hp<30 teklemeli/dalgalı, 
   console.log('motor hasarı:', JSON.stringify(r)); if (r.skip) return;
   expect(r.healthyMod).toBe(0); expect(r.brokenMod).toBe(300); expect(r.miss).toBeGreaterThan(5); expect(r.bad).toBe(0); expect(r.nanOk).toBe(true); expect(r.mid).toBe(true);
 });
+
+// ---------------- Faz 09: aranma — kılık değiştirme
+test('aranma: son görüldüğün araçtan farklı araca binmek/yaya kalmak aramayı 2× hızlı düşürür', async ({ page }) => {
+  await open(page); await policeLab(page);
+  const r = await page.evaluate(() => {
+    const P = game.police, run = (seenCar) => { P.clear(); P.stars = 2; P.heat = 60; P.search = { x: 0, z: 0, r: 30 }; P.lastSeen = { x: 0, z: 0 }; P.seenCar = seenCar; P.disguised = false; P.lostT = 0; game.player.x = 300; game.player.z = 0; game.playerCar = null;
+      P.copSees = () => false; if (P.heli) P.heli.sees = false; for (let i = 0; i < 150; i++) { P.clock += 1 / 30; P.update(1 / 30); } return { lost: P.lostT, stars: P.stars }; };
+    const same = run(null); const swapped = run({ color: '#f00' });
+    return { same, swapped };
+  });
+  console.log('kılık:', JSON.stringify(r));
+  expect(r.same.lost).toBeGreaterThan(3); expect(r.same.lost).toBeLessThan(6);          // 5 sn → ~5
+  expect(r.swapped.stars === 0 || r.swapped.lost > r.same.lost * 1.7).toBe(true);  // 5 sn → ~10 (ya da zaten düştü)
+});
