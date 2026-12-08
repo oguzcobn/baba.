@@ -12,6 +12,7 @@ import { buildBoston } from './world/boston.js?v=75';
 import { buildAway, buildCamp } from './world/special.js?v=75';
 import { buildTrabzon, buildYayla } from './world/trabzon.js?v=75';
 import { nightMats, lampMats, M, updateSurfaceWeather, setReflectiveEnvironment, setDetailedWeather, setPbr } from './world/materials.js?v=75';
+import { Ambience } from './world/ambience.js?v=75';
 import { Population, CHATTER, ANGRY, FLEE, angDiff, pickKind } from './world/population.js?v=75';
 import { Vehicle } from './entities/vehicle.js?v=75';
 import { Ped } from './entities/ped.js?v=75';
@@ -107,6 +108,7 @@ export class Game {
     this.player = new Ped(this, { x: 0, z: 0, isPlayer: true, role: 'player', name: 'Jack', look: { skin: '#f1c9a5', hair: '#2a1d14', shirt: '#3a4a78', pants: '#3a4a66', shirtKind: 'jacket', beard: false } });
     this.player.persistent = true; this.playerCar = null; this.lastCar = null;
     // parkta duran araçlar
+    this.amb = new Ambience(this);
     for (const s of this.world.parkSpots) { const v = this.addVehicle({ x: s.x, z: s.z, a: s.a, kind: (() => { let k; do k = pickKind(this.worldName); while (k === 'bus' || k === 'taxi'); return k; })(), parked: true }); v.persistent = true; }
     // görev işaretleri malzemesi
     this.markerGeo = new THREE.CylinderGeometry(2.6, 2.6, 6, 28, 1, true);
@@ -127,6 +129,7 @@ export class Game {
     this.world = name === 'boston' ? buildBoston(this.scene) : name === 'away' ? buildAway(this.scene) : name === 'camp' ? buildCamp(this.scene) : name === 'trabzon' ? buildTrabzon(this.scene) : name === 'yayla' ? buildYayla(this.scene) : buildOakridge(this.scene);
     this.pop && (this.pop.enabled = name !== 'camp');
     this.pop = new Population(this); this.pop.enabled = name !== 'camp'; this.police.enabled = name !== 'camp' && name !== 'yayla'; if (name === 'yayla') this.pop.trafficTarget = 3;
+    this.amb = new Ambience(this);
     for (const s of this.world.parkSpots) { const v = this.addVehicle({ x: s.x, z: s.z, a: s.a, kind: (() => { let k; do k = pickKind(this.worldName); while (k === 'bus' || k === 'taxi'); return k; })(), parked: true }); v.persistent = true; }
     this.ui.buildMap(this.world); this.setTime(this.time); this.side?.onWorld(); this.tz?.onWorld(); this.phone?.onWorld();
     this.refreshMissionReturn?.();
@@ -857,6 +860,7 @@ export class Game {
       if (p.ai) p.ai(dt); else if (p.role === 'civ') { const fd = Math.abs(p.x - PPc.x) + Math.abs(p.z - PPc.z); if (fd > 90 && (p.state === 'walk' || p.state === 'idle')) { p._tk = ((p._tk || 0) + 1) % 4; if (p._tk) { p.x += (p.vx || 0) * dt; p.z += (p.vz || 0) * dt; continue; } this.pop.updateCivilian(p, dt * 4); } else this.pop.updateCivilian(p, dt); } else if (p.role === 'gang') { if (WEAPONS[p.weapon] && !WEAPONS[p.weapon].melee) this.pop.updateShooter(p, dt, p.target || this.player); else this.pop.updateFighter(p, dt, p.target || this.player); }
     }
     this.pop.updateSignals(dt);
+    this.amb?.update(dt);
     for (const v of this.vehicles) { if (v.ai?.type === 'traffic') this.pop.updateTrafficCar(v, dt); else if (v.ai?.fn) v.ai.fn(dt); }
     this.police.update(dt);
     // fizik (2 alt adım)
