@@ -464,3 +464,18 @@ test('çevre: her şehirde sokak eşyası/kuş/çöp var, kuşlar yaklaşınca u
   for (const w of ['oakridge', 'boston', 'trabzon']) { expect(r[w].props).toBeGreaterThan(15); expect(r[w].grounded).toBeGreaterThan(0); expect(r[w].flying).toBeGreaterThan(0); expect(r[w].finite).toBe(true); expect(r[w].inGroup).toBe(true); }
   expect(r.boston.steam).toBeGreaterThan(0); expect(r.oakridge.steam).toBe(0);
 });
+
+// ---------------- Faz 08: hasarlı motor sesi
+test('hasarlı motor: sağlam araçta ses değişmez; hp<30 teklemeli/dalgalı, NaN üretmez', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(() => {
+    const a = game.audio; a.init(); if (!a.ctx) return { skip: true };
+    const base = { on: true, speed: 15, maxV: 30, throttle: 1, kind: 'i4', surface: 'road', dt: 1 / 30 }; let healthyMod = 0, brokenMod = 0, miss = 0, bad = 0;
+    for (let i = 0; i < 300; i++) { a.engineUpdate({ ...base, hp: 100 }); if (a._dm) healthyMod++; }
+    for (let i = 0; i < 300; i++) { a.engineUpdate({ ...base, hp: 20 }); if (a._dm) { brokenMod++; if (a._dm.gain < 0.2) miss++; if (!Number.isFinite(a._dm.gain + a._dm.dop)) bad++; } }
+    a.engineUpdate({ ...base, hp: NaN }); const nanOk = a._dm === null; a.engineUpdate({ ...base, hp: 45 }); const mid = a._dm && a._dm.gain > 0.8;
+    return { healthyMod, brokenMod, miss, bad, nanOk, mid: !!mid };
+  });
+  console.log('motor hasarı:', JSON.stringify(r)); if (r.skip) return;
+  expect(r.healthyMod).toBe(0); expect(r.brokenMod).toBe(300); expect(r.miss).toBeGreaterThan(5); expect(r.bad).toBe(0); expect(r.nanOk).toBe(true); expect(r.mid).toBe(true);
+});

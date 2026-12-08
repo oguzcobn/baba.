@@ -156,5 +156,11 @@
 - Testler: çekirdek 12/12, smoke 28/28, görev taraması geçti.
 - Yapılmadı: hayvan çeşidi (köpek, kedi), bölgeye özgü büyük dekor (Trabzon çay bahçesi, Boston köprü/tren), prop ışıkları, kuş sesleri, görsel A/B ölçümü.
 
+## Faz 08 — Araç sesi/hasar/özelleştirme (1. tur) ✅ (2026-12-08)
+- İnceleme: garajda boya, tamir ve tuning (phone.js), hasar dumanı/yangın/patlama, motor sesi sentezi zaten vardı.
+- Eklenen: hasarlı motor sesi. hp<60 hafif titreme ve ses dalgalanması; hp<30 sık tekleme ve egzoz patlaması. Sağlam araçta ses değişmez, NaN korumalı.
+- Testler: çekirdek 12/12, smoke 29/29, görev taraması geçti. ?v=76.
+- Yapılmadı: kaput/kapı kopması, lastik patlaması, ayrı hasar bölgesi sesleri, kayıttan hasar sesi ölçümü (gerçek kulakla dinleme yapılmadı).
+
 ## Devam noktası
-Program fazları (08 araç ses/hasar/özelleştirme, 09 aranma geliştirmeleri, 10 NPC programları, 11 iskelet animasyon, …). Kullanıcı onayıyla başlanacak.
+Program fazları 09 (aranma geliştirmeleri), 10 (NPC programları), 11 (iskelet animasyon) … Kullanıcı onayıyla.
