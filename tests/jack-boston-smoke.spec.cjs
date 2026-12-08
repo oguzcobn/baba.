@@ -440,3 +440,27 @@ test('gündelik jestler (telefon/sigara/saat/bakınma) kol-kafa duruşunu deği�
   expect(r.phone[2]).toBeGreaterThan(0.3); expect(r.watch[1]).toBeLessThan(-1); expect(Math.abs(r.look[3])).toBeGreaterThan(0.05);
   expect(r.reset).toEqual([0, 0]);
 });
+
+// ---------------- Adım 5: çevre zenginliği
+test('çevre: her şehirde sokak eşyası/kuş/çöp var, kuşlar yaklaşınca uçar, NaN yok, dünya değişince temizlenir', async ({ page }) => {
+  await open(page); 
+  const r = await page.evaluate(async () => {
+    const out = {};
+    for (const w of ['oakridge', 'boston', 'trabzon']) {
+      game.loadWorld(w); game.paused = false; await new Promise(res => setTimeout(res, 200));
+      const A = game.amb; game.pop.trafficTarget = 0; game.pop.pedTarget = 0;
+      const seg = game.world.sidewalkSegs.find(s => !s.cross); game.player.x = seg.ax; game.player.z = seg.az; game.camT.set(seg.ax, 0, seg.az);
+      for (let i = 0; i < 90; i++) A.update(1 / 30); // kuşlar konar
+      const grounded = A.birds.filter(b => b.st === 'ground').length;
+      const b0 = A.birds.find(b => b.st === 'ground'); if (b0) { game.player.x = b0.x + 2; game.player.z = b0.z; for (let i = 0; i < 10; i++) A.update(1 / 30); }
+      const flying = A.birds.filter(b => b.st === 'fly').length;
+      for (let i = 0; i < 300; i++) A.update(1 / 30);
+      const finite = A.birds.every(b => Number.isFinite(b.x + b.y + b.z)) && A.debris.every(d => Number.isFinite(d.x + d.y + d.z));
+      out[w] = { props: A.propCount, steam: A.steamSpots.length, grounded, flying, finite, inGroup: game.world.group.children.includes(A.group) };
+    }
+    return out;
+  });
+  console.log('çevre:', JSON.stringify(r));
+  for (const w of ['oakridge', 'boston', 'trabzon']) { expect(r[w].props).toBeGreaterThan(15); expect(r[w].grounded).toBeGreaterThan(0); expect(r[w].flying).toBeGreaterThan(0); expect(r[w].finite).toBe(true); expect(r[w].inGroup).toBe(true); }
+  expect(r.boston.steam).toBeGreaterThan(0); expect(r.oakridge.steam).toBe(0);
+});

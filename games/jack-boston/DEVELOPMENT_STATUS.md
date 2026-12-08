@@ -146,5 +146,15 @@
 - Testler: çekirdek 12/12, smoke 27/27, görev taraması geçti.
 - Yapılmadı: sinyal lambaları/korna animasyonu, otobüs durağı, park etmiş/park eden araç, yağmurda şemsiye, yol öfkesi için otomatik test.
 
+## Plan Adım 5 — Çevreyi zenginleştirme (1. tur) ✅ (2026-12-08)
+- Yeni modül world/ambience.js (dünya grubuna bağlı, dünya değişince birlikte silinir).
+- Sokak eşyaları, kaldırım kenarına instanced: Oakridge 259, Boston 638, Trabzon 310 adet; yangın musluğu, posta kutusu, çöp kovası, bank, bolard, tabure. Bölgeye göre set ve renk (Trabzon: bank/bolard/tabure; Boston: musluk/posta kutusu). Çarpışmalı (statik daire/kutu), lamba ve birbirine yakın yerleştirme yok.
+- Kuşlar: yerde gagalar; oyuncu 5,5 m ya da hızlı araç 9 m yaklaşınca havalanıp uzağa uçar, başka kaldırıma konar (Boston gri güvercin, Oakridge karga, Trabzon beyaz martı).
+- Rüzgâr: oyuncu çevresinde rüzgâr yönünde savrulan yaprak/kâğıt (Oakridge turuncu yaprak, Boston kâğıt, Trabzon yeşil yaprak); yağmurda gizli.
+- Boston buhar ızgaraları (25) yakındayken beyaz buhar yükseliyor.
+- Ek çizim çağrısı: yaklaşık 7 (hepsi instanced). Mobilde kuş/çöp sayısı azaltılır.
+- Testler: çekirdek 12/12, smoke 28/28, görev taraması geçti.
+- Yapılmadı: hayvan çeşidi (köpek, kedi), bölgeye özgü büyük dekor (Trabzon çay bahçesi, Boston köprü/tren), prop ışıkları, kuş sesleri, görsel A/B ölçümü.
+
 ## Devam noktası
-Plan Adım 5 — Çevreyi zenginleştirme (sokak eşyaları, hayvanlar, buhar/rüzgâr efektleri, bölge kimliği). Kullanıcı onayıyla başlanacak.
+Program fazları (08 araç ses/hasar/özelleştirme, 09 aranma geliştirmeleri, 10 NPC programları, 11 iskelet animasyon, …). Kullanıcı onayıyla başlanacak.
