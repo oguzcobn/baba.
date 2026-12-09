@@ -187,6 +187,6 @@ Ayrıntılar: TEST-BASELINE.md §12, PERFORMANCE-ASAMA-10.json.
 
 ## Aşama 11'e geçiş kriterleri
 1. [x] Aşama 10 testleri yeşil (yerel masaüstü + mobil)
-2. [ ] `baba-2.0/asama-10` CI çalışması yeşil
+2. [x] `baba-2.0/asama-10` CI çalışması yeşil (48320235550; ilk koşu 48315208806 KI-22 yüzünden kırmızıydı)
 3. [ ] Aşama 10'un sahibin onayıyla `main`'e alınması
 
