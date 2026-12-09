@@ -338,3 +338,9 @@ body.lib-mode{--lb-bg:#12151d;--lb-bg2:#181c27;--lb-card:#1b202c;--lb-line:rgba(
 @media(max-width:700px){.lb-filters{flex-wrap:nowrap;overflow-x:auto}.lb-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lb-body{padding:10px 11px 13px}.lb-body h3{font-size:15px}.lb-body p,.lb-time,.lb-tags{display:none}}
 @media(prefers-reduced-motion:reduce){.lb-sticker{animation:none}.lb-card:hover,.lb-card:focus-visible{transform:none!important}}
 @media(max-width:700px){.lb-playbtn{display:none}.lb-sticker{transform:scale(.8);transform-origin:top right;animation:none}}
+
+/* BABA Game SDK duraklatma katmanı (Aşama 08) */
+.bb-game-paused{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(7,10,20,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.bb-game-paused[hidden]{display:none}
+.bb-game-paused>div{display:grid;gap:14px;justify-items:center;color:#fff;font:700 22px/1.2 system-ui,sans-serif}
+.bb-game-paused .bb-btn{min-height:44px;padding:10px 22px;font-size:16px}

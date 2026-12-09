@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script src="../_lib/baba-sdk.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>DUNE. — Top-Down 2.5D Open-World Desert Driving Simulator</title>
 <script src="vendor/three.min.js"></script>
@@ -2143,7 +2144,7 @@
     }
   } catch (e) {}
   if (!saveState.dustByVehicle || typeof saveState.dustByVehicle !== 'object') saveState.dustByVehicle = {};
-  window.addEventListener('pagehide', persistSave);
+  window.addEventListener('pagehide', persistSave); if (window.BABASDK) BABASDK.on('save', persistSave);
   function persistSave() {
     try { localStorage.setItem('dune_sim_save_v1', JSON.stringify(saveState)); } catch (e) {}
   }

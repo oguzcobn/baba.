@@ -1,0 +1,85 @@
+{
+ "generatedAt": "2026-12-09T08:24:24.112Z",
+ "stage": "08",
+ "method": "tools/baba2/perf-baseline.cjs, yerel sunucu, dış istekler engelli, 3 koşu medyanı; önceki = Aşama 07 (oyunlar/oyun-2048 için Aşama 05) ölçümü. Aşama 08: js/game-host.js (~1,7 KB gzip) ayrı 'gamehost' paketi, yalnız iframe oyunu açılınca oyunla paralel yüklenir; SDK yalnız 5 oyunun kendi sayfasında (~1,9 KB gzip).",
+ "comparison": {
+  "kilit-ekrani": {
+   "desktop": {
+    "onceki": {
+     "lcp": 920,
+     "transferKB": 633,
+     "requests": 80
+    },
+    "asama08": {
+     "lcp": 960,
+     "transferKB": 636,
+     "requests": 81
+    }
+   },
+   "mobile": {
+    "onceki": {
+     "lcp": 4384,
+     "transferKB": 400,
+     "requests": 54
+    },
+    "asama08": {
+     "lcp": 4456,
+     "transferKB": 401,
+     "requests": 54
+    }
+   }
+  },
+  "oyunlar": {
+   "desktop": {
+    "onceki": {
+     "lcp": 1108,
+     "transferKB": 4565,
+     "requests": 137
+    },
+    "asama08": {
+     "lcp": 1428,
+     "transferKB": 4568,
+     "requests": 138
+    }
+   },
+   "mobile": {
+    "onceki": {
+     "lcp": 8692,
+     "transferKB": 4423,
+     "requests": 133
+    },
+    "asama08": {
+     "lcp": 8836,
+     "transferKB": 4427,
+     "requests": 134
+    }
+   }
+  },
+  "oyun-2048": {
+   "desktop": {
+    "onceki": {
+     "lcp": 152,
+     "transferKB": 117,
+     "requests": 18
+    },
+    "asama08": {
+     "lcp": 204,
+     "transferKB": 119,
+     "requests": 18
+    }
+   },
+   "mobile": {
+    "onceki": {
+     "lcp": 1632,
+     "transferKB": 117,
+     "requests": 18
+    },
+    "asama08": {
+     "lcp": 1680,
+     "transferKB": 119,
+     "requests": 18
+    }
+   }
+  }
+ }
+}

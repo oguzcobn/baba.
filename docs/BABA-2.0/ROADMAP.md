@@ -18,7 +18,7 @@ Her aşama ayrı bir dalda (`baba-2.0/asama-NN`) geliştirilir. Bir aşama ancak
 | 05 | BABA Design System | Ortak token ve bileşenler | 27 CSS dosyasının ortak token'lara bağlanması; erişilebilirlik ≥ 95 (LH); `confirm()` kalkıyor (KI-14) | **Tamamlandı** (dal `baba-2.0/asama-05`). Token'lara bağlama kısmi: 546 sabit renk; ayrıntılar aşağıda |
 | 06 | Bugün + navigasyon | Sadeleştirilmiş gezinme | Mobil alt menü + hızlı arama; kabuk rotalarının tamamı ≤ 3 dokunuşta | **Tamamlandı** (dal `baba-2.0/asama-06`; birleştirme sahibin onayında) |
 | 07 | CBN entegrasyonu | CBN modülleri Bugün'e bağlansın | IndexedDB şeması bozulmadan; eşitleme testleri | **Tamamlandı** (dal `baba-2.0/asama-07`; birleştirme sahibin onayında) |
-| 08 | BABA Game SDK | Oyun ↔ kabuk sözleşmesi | `postMessage` API'si (pause/resume/save/exit); en az 5 oyun SDK'ya geçmiş | Bekliyor |
+| 08 | BABA Game SDK | Oyun ↔ kabuk sözleşmesi | `postMessage` API'si (pause/resume/save/exit); en az 5 oyun SDK'ya geçmiş | **Tamamlandı** (dal `baba-2.0/asama-08`; birleştirme sahibin onayında) |
 | 09 | ZEN. 2.0 | Sahneler launcher/SDK üzerinden | Harici iframe sahneleri izole; ölçülmüş açılış süreleri | Bekliyor |
 | 10 | Oyun kütüphanesi | KI-11 | Oyunlar sayfası mobil LH ≥ 75; kapaklar tembel yükleniyor; video yalnız Wi-Fi/izinle | Bekliyor |
 | 11 | BABA. LAB | Geliştirme merkezi | Lab/Play/Akış tek merkezde | Bekliyor |
@@ -143,5 +143,20 @@ Ayrıntılar: TEST-BASELINE.md §9, PERFORMANCE-ASAMA-07.json.
 ## Aşama 08'e geçiş kriterleri
 1. [x] Aşama 07 testleri yeşil (yerel masaüstü + mobil)
 2. [x] `baba-2.0/asama-07` CI çalışması yeşil (48248245620)
-3. [ ] Aşama 07'nin sahibin onayıyla `main`'e alınması
+3. [x] Aşama 07 sahibin onayıyla `main`'e alındı (9f2a49c, `baba-v232`)
+
+## Aşama 08 sonucu (09.12.2026)
+Ayrıntılar: GAME-SDK.md, TEST-BASELINE.md §10.
+
+| Kriter | Sonuç | Durum |
+|---|---|---|
+| `postMessage` API'si: pause / resume / save / exit | `games/_lib/baba-sdk.js` (oyun) + `js/game-host.js` (kabuk). Varsayılan duraklatma ek oyun kodu gerektirmez (rAF, zaman, ses, medya) | ✅ |
+| En az 5 oyun SDK'ya geçmiş | 5: kafa-topu, yilan-arenasi, runaway-cheese, akvaryum, dune (3'ünde kayıt işleyicisi) | ✅ |
+| Arka plana geçişte duraklat + kaydet; rotadan çıkarken kaydet | Testli (masaüstü + mobil) | ✅ |
+| Gerçek telefonda kilit/sekme değişimi | Doğrulanamadı (yalnız tarayıcı öykünmesi) | ⚠️ |
+
+## Aşama 09'a geçiş kriterleri
+1. [x] Aşama 08 testleri yeşil (yerel masaüstü + mobil)
+2. [ ] `baba-2.0/asama-08` CI çalışması yeşil
+3. [ ] Aşama 08'in sahibin onayıyla `main`'e alınması
 

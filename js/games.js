@@ -398,7 +398,7 @@ const App = (() => {
 
   /* ==================== YENİ ARCADE & HARİCİ OYUNLAR ==================== */
   function openEmbeddedGame(cfg) {
-    const b = shell(cfg.title, `<div class="vd-bar"><p class="bb-tip">${cfg.lead}</p><div class="vd-acts"><button class="bb-btn" data-a="full">⛶ ${T('Tam ekran', 'Full screen')}</button><a class="bb-btn" href="${cfg.url}" target="_blank" rel="noopener">${T('Yeni sekmede aç', 'Open in a new tab')} ↗</a></div></div>
+    const b = shell(cfg.title, `<div class="vd-bar"><p class="bb-tip">${cfg.lead}</p><div class="vd-acts"><button class="bb-btn" data-a="pause" hidden aria-pressed="false">⏸ ${T('Duraklat', 'Pause')}</button><button class="bb-btn" data-a="full">⛶ ${T('Tam ekran', 'Full screen')}</button><a class="bb-btn" href="${cfg.url}" target="_blank" rel="noopener">${T('Yeni sekmede aç', 'Open in a new tab')} ↗</a></div></div>
       <div class="dsan-frame"><iframe src="${cfg.url}" title="${esc(cfg.title)}" allow="fullscreen; autoplay; gamepad" allowfullscreen loading="eager"></iframe></div>
       <p class="bb-tip">${cfg.tip}</p>`, cfg.tag);
     b.closest('.game-page').classList.add('dsan-page');
@@ -419,11 +419,18 @@ const App = (() => {
       window.addEventListener('message', onMsg);
       onLeave(() => window.removeEventListener('message', onMsg));
     }
+    // BABA Game SDK (Aşama 08): duraklat / kaydet / çıkış; SDK'sı olmayan oyunda etkisiz
+    // Oyun rotası kütüphane paketini beklemeden çizilebilir; köprü paket gelince bağlanır.
+    let host = null, gone = false;
+    const iframe = frame.querySelector('iframe'), pauseButton = b.querySelector('[data-a=pause]');   // düğme sonra oyun çubuğuna taşınır
+    const hook = () => { if (gone || host || typeof BABAGameHost === 'undefined' || !iframe.isConnected) return; host = BABAGameHost.attach(iframe, { pauseButton, onExit: () => { location.hash = '#oyunlar'; } }); };
+    if (typeof BABAGameHost !== 'undefined') hook(); else if (typeof BABALoad !== 'undefined') BABALoad.need('gamehost').then(hook, () => {});
+    onLeave(() => { gone = true; if (host) host.detach(); });
   }
   function kafaTopu() {
     openEmbeddedGame({
       title: T('Kafa Topu: Süper Lig', 'Sports Heads: Süper Lig'),
-      url: 'games/kafa-topu/index.html?v=2',
+      url: 'games/kafa-topu/index.html?v=3',
       tag: T('Futbol · Süper Lig · 1v1 / 2P', 'Football · Süper Lig · 1v1 / 2P'),
       lead: T('Süper Lig takımını seç, havadaki güçlendirmeleri kap ve kupayı kaldır.', 'Pick your Süper Lig club, grab floating power-ups and lift the trophy.'),
       tip: T('1. Oyuncu: A/D/W + Boşluk · 2. Oyuncu: Oklar + Enter. Mobilde ekran düğmelerini kullan.', 'P1: A/D/W + Space · P2: Arrows + Enter. Use on-screen buttons on mobile.'),
@@ -433,7 +440,7 @@ const App = (() => {
   function yilanArenasi() {
     openEmbeddedGame({
       title: T('Yılan Arenası (Slither.io)', 'Snake Arena (Slither.io)'),
-      url: 'games/yilan-arenasi/index.html?v=2',
+      url: 'games/yilan-arenasi/index.html?v=3',
       tag: T('Arcade · Neon Yılan Arenası', 'Arcade · Neon Snake Arena'),
       lead: T('Enerji kürelerini topla, hızlanarak rakiplerinin önünü kes ve liderlik tablosuna çık.', 'Collect glowing orbs, boost to cut off rivals and climb the leaderboard.'),
       tip: T('Fare veya dokunmatikle yön ver · Sol Tık / Boşluk / BOOST ile hızlan.', 'Steer with mouse or touch · Hold Click / Space / BOOST to speed up.'),
@@ -529,7 +536,7 @@ const App = (() => {
   function runawayCheese() {
     openEmbeddedGame({
       title: T('Peynir Kaçışı 3D', 'Cheese Escape 3D'),
-      url: 'games/runaway-cheese/index.html',
+      url: 'games/runaway-cheese/index.html?v=2',
       tag: T('BABA. ARCADE · 3D Fizik Kovalamacası', 'BABA. ARCADE · 3D Physics Chase'),
       lead: T('Peyniri yokuş aşağı yuvarla, engellerin üzerinden sıçra ve peşindeki koşuculara yakalanma!', 'Roll a cheese wheel downhill, bounce past obstacles and escape the crowd of runners!'),
       tip: T('Bilgisayarda ← → veya A/D; telefonda dokunarak ya da kaydırarak yönlendir. Tam ekran önerilir.', 'Use ← → or A/D on desktop; touch buttons or swipe on mobile. Full screen recommended.')
@@ -591,7 +598,7 @@ const App = (() => {
   function akvaryumGame() {
     openEmbeddedGame({
       title: T('AKVARYUM. — Suluboya Balık Biyomekaniği', 'AQUARIUM. — Watercolour Fish Biomechanics'),
-      url: 'games/akvaryum/index.html?v=3',
+      url: 'games/akvaryum/index.html?v=4',
       tag: T('BABA. AKVARYUM. · Biyomekanik · 3D perspektif tank', 'BABA. AQUARIUM. · Biomechanics · 3D perspective tank'),
       lead: T('14 gerçek tatlı su balığı, gerçek yüzme fiziğiyle: gövdede yürüyen dalga, Lighthill itmesi, Reynolds sayısına bağlı sürüklenme, hızlan–süzül döngüsü, göğüs yüzgeciyle kürek ve Couzin sürü modeli. Besle, büyüt; lepistes canlı doğurur, koridoras T pozisyonu alır, beta köpük yuva kurar.', '14 real freshwater fish with real swimming physics: travelling body wave, Lighthill thrust, Reynolds-dependent drag, burst-and-coast, pectoral rowing and the Couzin schooling model. Feed them, raise them; guppies give birth, corydoras take the T-position, bettas build bubble nests.'),
       tip: T('Suya dokun: yem yüzeye düşer, pullar bir süre yüzüp batar. Balığa dokun: kuyruk vuruş frekansı, Strouhal ve Reynolds sayısı canlı görünür; “Bilim katmanı” sürü bölgelerini çizer. Işık düğmesi gece moduna geçer. Üreme süreleri oyunda hızlandırılmıştır.', 'Tap the water to drop food. Tap a fish to see live tail-beat frequency, Strouhal and Reynolds numbers; the science layer draws the schooling zones. The light button toggles night. Breeding times are accelerated.')
@@ -601,7 +608,7 @@ const App = (() => {
   function duneGame() {
     openEmbeddedGame({
       title: T('DUNE. — Çöl Off-Road Sürüşü', 'DUNE. — Desert Off-Road Driving'),
-      url: 'games/dune/index.html?v=2',
+      url: 'games/dune/index.html?v=3',
       tag: T('BABA. DUNE. · Açık dünya sürüş · 2.5D', 'BABA. DUNE. · Open-world driving · 2.5D'),
       lead: T('Kum tepelerinde 4×4: lastik basıncı, diferansiyel kilidi, vinç, garaj yükseltmeleri ve günbatımı çölünde serbest sürüş.', '4×4 across the dunes: tyre pressure, diff lock, winch, garage upgrades and free roam in a sunset desert.'),
       tip: T('W/S gaz-fren, A/D direksiyon, Space el freni. L diferansiyel kilidi, R vinç, C kamera, P fotoğraf modu. Yumuşak kumda lastik basıncını düşür.', 'W/S throttle-brake, A/D steer, Space handbrake. L diff lock, R winch, C camera, P photo mode. Lower tyre pressure in soft sand.')
@@ -1046,6 +1053,8 @@ const App = (() => {
         details.append(summary, content);
         actions.append(details);
       }
+      const sdkPause = page.querySelector('[data-a=pause]');   // BABA Game SDK düğmesi (Aşama 08): oyun çubuğuna taşınır
+      if (sdkPause) { sdkPause.classList.remove('bb-btn'); actions.append(sdkPause); }
       const direct = document.createElement('a');
       direct.href = iframe.src;
       direct.target = '_blank';

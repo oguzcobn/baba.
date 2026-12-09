@@ -10,7 +10,7 @@
    ===================================================================== */
 const BABALoad = (() => {
   const B = {
-    library: { js: ['js/game-cover-editor.js?v=101', 'js/oyunlar.js?v=24'], css: ['css/oyunlar.css?v=7', 'css/1919-embed.css?v=1'] },
+    library: { js: ['js/game-cover-editor.js?v=101', 'js/oyunlar.js?v=24'], css: ['css/oyunlar.css?v=8', 'css/1919-embed.css?v=1'] },
     // Oturum açık sayfaların ortak stilleri (ana sayfa kartları, özellik sayfaları) de burada
     social: { js: ['js/daily.js?v=51', 'js/groups.js?v=48'], css: ['css/features.css?v=50', 'css/social-media.css?v=47', 'css/four-identities.css?v=48', 'css/all-category-motion.css?v=47', 'css/daily.css?v=51', 'css/groups.css?v=49'] },
     football: {
@@ -26,9 +26,11 @@ const BABALoad = (() => {
     msn: { js: ['js/msn.js?v=48'], css: ['css/msn.css?v=60'] },
     kesfet: { js: ['js/gundem.js?v=47', 'js/lab.js?v=50', 'js/lab-runtime.js?v=3', 'js/play.js?v=47', 'js/akis.js?v=47'], css: ['css/lab-runtime.css?v=4'] },
     life: { js: ['js/life-game.js?v=55'], css: ['css/life-game.css?v=55'] },
+    // BABA Game SDK köprüsü (Aşama 08): yalnız iframe oyunu açılınca, oyunla paralel yüklenir
+    gamehost: { js: ['js/game-host.js?v=1'] },
   };
   // Tümünü yüklerken izlenen sıra (eski index.html sırası)
-  const ALL = ['football', 'dost', 'is', 'travel', 'foto', 'cbn', 'ts', 'msn', 'kesfet', 'social', 'life', 'library'];
+  const ALL = ['football', 'dost', 'is', 'travel', 'foto', 'cbn', 'ts', 'msn', 'kesfet', 'social', 'life', 'library', 'gamehost'];
   const ROUTES = {
     futbol: ['football'], draft: ['football'], career: ['football'], skor: ['football'],
     dost: ['dost'], is: ['is', 'travel'], seyahat: ['travel'], gezilerim: ['travel'], foto: ['foto'],

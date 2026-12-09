@@ -42,6 +42,7 @@ body.baba-play-route:not(.baba-play-embedded) #view:fullscreen {overflow:auto;ba
 }
 .baba-play-title {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 .baba-play-actions {display:flex;align-items:center;gap:5px;flex-shrink:0}
+.baba-play-bar [hidden] {display:none!important}
 .baba-play-bar a,.baba-play-bar button,.baba-play-help summary {
   display:inline-flex;align-items:center;justify-content:center;min-height:34px;
   min-width:34px;padding:5px 8px;border:1px solid #435168;border-radius:7px;
@@ -94,7 +95,7 @@ body.baba-play-embedded #view .baba-play-frame > iframe {position:absolute;inset
 <script src="js/loader.js?v=4"></script>
 <script src="js/engagement.js?v=47"></script>
 <script src="js/quick-nav.js?v=48"></script>
-<script src="js/games.js?v=142"></script>
+<script src="js/games.js?v=143"></script>
 <script>
   const sb=document.getElementById('snd');sb.textContent=Snd.on?'🔊':'🔇';
   sb.onclick=()=>{sb.textContent=Snd.toggle()?'🔊':'🔇'};

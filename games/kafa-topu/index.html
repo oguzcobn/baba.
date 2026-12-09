@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<script src="../_lib/baba-sdk.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Kafa Topu: Süper Lig — BABA.</title>
 <style>
@@ -221,6 +222,7 @@
     catch (e) { return { cups: 0, wins: 0, sound: true }; }
   })();
   const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); localStorage.setItem('bb_best_kafa_topu', String(save.cups)); } catch (e) {} };
+  if (window.BABASDK) BABASDK.on('save', persist);   // BABA Game SDK (Aşama 08)
 
   /* ---- Web Audio SFX ---- */
   const SFX = (() => {

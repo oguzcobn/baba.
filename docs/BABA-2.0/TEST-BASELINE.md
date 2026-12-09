@@ -179,3 +179,18 @@ Performans (PERFORMANCE-ASAMA-06.json, Aşama 05'e göre, 3 koşu medyanı): far
 | Mevcut `mobile.spec` (4 profil) | **59/59** |
 
 Performans (PERFORMANCE-ASAMA-07.json, bir önceki ölçüme göre): mobil LCP ana sayfa 4416 → 4384, Bugün 4192 → 4168, CBN 4520 → 4780 ms (aktarım 422 → 375 KB); istek sayıları aynı. Masaüstü Bugün LCP 500 → 656 ms görünüyor; diğer masaüstü sayfaları ±%6 olduğundan ölçüm gürültüsü olasıdır ama **doğrulanmadı** (3 koşu medyanı, küçük mutlak değer).
+
+## 10. Aşama 08 sonuçları (09.12.2026)
+1919 sahibin isteğiyle test edilmedi.
+
+| Paket | Sonuç |
+|---|---|
+| `static-integrity.cjs` | **24/24** |
+| `game-sdk.spec.cjs` (yeni, masaüstü + mobil) | **22/22**: SDK oyun betiklerinden önce; 5 oyunda duraklat → `performance.now` ve kareler durur, devamda oyun saati duraklatma süresi kadar geride (sıçrama yok), rotadan çıkarken `save`; arka plana geçişte duraklat + kaydet; `exit` → kütüphane; kayıt anahtarları korunur; SDK'sız oyunda düğme gizli; tek başına açılan oyunda SDK sessiz |
+| `app-routes` + `data-preservation` + `security` + `loading` + `design-system` + `navigation` + `cbn-today` | **125/126** (+6 bilinçli atlama). Tek hata: SW sürüm güncellemesi testi 4 işçili yük altında 6 dk sınırını aştı; tek başına **12 sn'de geçti** (yük kaynaklı, kod hatası değil) |
+| `game-lifecycle`: değişen 5 oyun + yasam + koy (masaüstü + mobil, ağ kapalı) | **14/14** |
+| Köprü ayrı pakete alındıktan sonra `game-sdk` + `loading` + `navigation` | **43/43** (+5 atlama) |
+| Mevcut paket (mobile, game-cover-editor, arcade, lab-contrast, oyunlar-library) | **80/80** |
+| Node testleri | yeşil |
+
+Performans (PERFORMANCE-ASAMA-08.json, 3 koşu medyanı): 2048 mobil LCP 1632 → 1680 ms, istek sayısı aynı (18). İlk denemede köprü `library` paketindeydi ve her oyun rotasına kritik yolda +1 istek ekliyordu (2048 mobil 1832 ms); ayrı `gamehost` paketine alındı. Ana sayfa mobil 4384 → 4456 ms (+%1,6). Oyunlar masaüstü 1108 → 1428 ms (+%29): sayfa içeriği değişmedi, yalnız arka plan ısınmasına 1,7 KB'lık bir dosya eklendi; ölçüm oynaklığı olabilir ama doğrulanmadı. Oyunlar mobil 8692 → 8836 ms (+%1,7).

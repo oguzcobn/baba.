@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<script src="../_lib/baba-sdk.js?v=1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#e8e2d2">
 <title>AKVARYUM. — Suluboya Balık Biyomekaniği</title>
@@ -1488,6 +1489,7 @@ cvs.addEventListener('pointerdown', e => {
   chime(SC[clamp(Math.round((1 - (y - WT) / (ST - WT)) * 7), 0, 9)], .045);
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden){ save(); AC && AC.suspend(); } else AC && AC.resume(); });
+if (window.BABASDK) BABASDK.on('save', save);   // BABA Game SDK (Aşama 08)
 
 /* ---------------- açılış ---------------- */
 const controls=document.createElement('div');
