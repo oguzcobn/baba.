@@ -19,7 +19,7 @@ Her aşama ayrı bir dalda (`baba-2.0/asama-NN`) geliştirilir. Bir aşama ancak
 | 06 | Bugün + navigasyon | Sadeleştirilmiş gezinme | Mobil alt menü + hızlı arama; kabuk rotalarının tamamı ≤ 3 dokunuşta | **Tamamlandı** (dal `baba-2.0/asama-06`; birleştirme sahibin onayında) |
 | 07 | CBN entegrasyonu | CBN modülleri Bugün'e bağlansın | IndexedDB şeması bozulmadan; eşitleme testleri | **Tamamlandı** (dal `baba-2.0/asama-07`; birleştirme sahibin onayında) |
 | 08 | BABA Game SDK | Oyun ↔ kabuk sözleşmesi | `postMessage` API'si (pause/resume/save/exit); en az 5 oyun SDK'ya geçmiş | **Tamamlandı** (dal `baba-2.0/asama-08`; birleştirme sahibin onayında) |
-| 09 | ZEN. 2.0 | Sahneler launcher/SDK üzerinden | Harici iframe sahneleri izole; ölçülmüş açılış süreleri | Bekliyor |
+| 09 | ZEN. 2.0 | Sahneler launcher/SDK üzerinden | Harici iframe sahneleri izole; ölçülmüş açılış süreleri | **Tamamlandı** (dal `baba-2.0/asama-09`; birleştirme sahibin onayında) |
 | 10 | Oyun kütüphanesi | KI-11 | Oyunlar sayfası mobil LH ≥ 75; kapaklar tembel yükleniyor; video yalnız Wi-Fi/izinle | Bekliyor |
 | 11 | BABA. LAB | Geliştirme merkezi | Lab/Play/Akış tek merkezde | Bekliyor |
 | 12 | Final | Regresyon + yayın | Tüm testler yeşil; Pages yayını testlere bağlı | Bekliyor |
@@ -159,4 +159,19 @@ Ayrıntılar: GAME-SDK.md, TEST-BASELINE.md §10.
 1. [x] Aşama 08 testleri yeşil (yerel masaüstü + mobil)
 2. [x] `baba-2.0/asama-08` CI çalışması yeşil (48262832775)
 3. [x] Aşama 08 ve yeni PIN doğrulayıcısı sahibin onayıyla `main`'e alındı (`baba-v234`)
+
+## Aşama 09 sonucu (09.12.2026)
+Ayrıntılar: GAME-SDK.md, TEST-BASELINE.md §11, PERFORMANCE-ASAMA-09.json.
+
+| Kriter | Sonuç | Durum |
+|---|---|---|
+| Sahneler launcher/SDK üzerinden | 11/11 yerel ZEN sahnesi Game SDK'da; ZEN başlatıcısı `BABAGameHost` ile bağlanıyor: arka planda duraklat + kaydet, kapatınca kayıt ve iframe temizliği. Yükleme 7 sn'yi aşarsa ya da hata olursa "Yeniden dene" | ✅ |
+| Harici iframe sahneleri izole | After Hours: `sandbox` (betik + kendi kökeni + işaretçi kilidi + form; üst pencereyi yönlendiremez, açılır pencere açamaz), `referrerpolicy=no-referrer`, SDK köprüsü bağlanmaz. **Doğrulanamayan:** sahnenin sandbox altında gerçekten çalıştığı (sandbox dış ağa kapalı) | ⚠️ kısmen |
+| Ölçülmüş açılış süreleri | 11 sahne × masaüstü/mobil ölçüldü; medyan masaüstü ~1,2–1,4 sn, mobil öykünme ~0,9 sn; en yavaş EMBER. ve GMN-09 (3,8–4,7 sn). SDK'lı ve SDK'sız sürüm medyanları ölçüm oynaklığı içinde aynı | ✅ |
+| Ek düzeltme | Zen Yolculuk three.js'i CDN yerine yerelden (`games/_lib`, DRACOLoader eklendi): ağsız açılışta "THREE is not defined" hatası giderildi | ✅ |
+
+## Aşama 10'a geçiş kriterleri
+1. [x] Aşama 09 testleri yeşil (yerel masaüstü + mobil)
+2. [ ] `baba-2.0/asama-09` CI çalışması yeşil
+3. [ ] Aşama 09'un sahibin onayıyla `main`'e alınması
 

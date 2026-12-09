@@ -194,3 +194,16 @@ Performans (PERFORMANCE-ASAMA-07.json, bir önceki ölçüme göre): mobil LCP a
 | Node testleri | yeşil |
 
 Performans (PERFORMANCE-ASAMA-08.json, 3 koşu medyanı): 2048 mobil LCP 1632 → 1680 ms, istek sayısı aynı (18). İlk denemede köprü `library` paketindeydi ve her oyun rotasına kritik yolda +1 istek ekliyordu (2048 mobil 1832 ms); ayrı `gamehost` paketine alındı. Ana sayfa mobil 4384 → 4456 ms (+%1,6). Oyunlar masaüstü 1108 → 1428 ms (+%29): sayfa içeriği değişmedi, yalnız arka plan ısınmasına 1,7 KB'lık bir dosya eklendi; ölçüm oynaklığı olabilir ama doğrulanmadı. Oyunlar mobil 8692 → 8836 ms (+%1,7).
+
+## 11. Aşama 09 sonuçları (09.12.2026)
+1919 sahibin isteğiyle test edilmedi.
+
+| Paket | Sonuç |
+|---|---|
+| `static-integrity.cjs` | **24/24** |
+| `zen.spec.cjs` (yeni, masaüstü + mobil, tek işçi) | **28/28**: 11 yerel sahne SDK'yı ilk betik olarak yüklüyor; her sahne açılıyor, SDK hazır, açılış süresi kaydediliyor, arka planda duraklıyor, "Devam et" ile sürüyor, kapatınca iframe ve katman kalmıyor, ZEN'de sayfa hatası yok; harici sahne sandbox + no-referrer, köprü yok; yanıt gelmeyen sahnede "Yeniden dene" çıkıyor ve ikinci denemede açılıyor |
+| `app-routes` + `data-preservation` + `security` + `loading` + `design-system` + `navigation` + `cbn-today` + `game-sdk` | **148/148** (+6 bilinçli atlama) |
+| Mevcut paket (mobile, game-cover-editor, arcade, lab-contrast, oyunlar-library) | **80/80** |
+| Node testleri | yeşil |
+
+İlk koşuda Zen Yolculuk ağsız açılışta "THREE is not defined" verdi (eskiden beri olan sorun: three.js CDN'den yükleniyordu). three r128 ve yükleyicileri `games/_lib`'den yüklenecek şekilde düzeltildi; DRACOLoader npm paketinden aynı sürümle eklendi.

@@ -2,14 +2,16 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
+<script src="../_lib/baba-sdk.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Zen Yolculuk 3D — Sonsuz Prosedürel Sürüş</title>
 <script>
 // Three.js r128 by default; open with ?three=147 to try the newer build (compatibility trial)
 (function () {
   var v = /[?&]three=147\b/.test(location.search) ? '0.147.0' : '0.128.0';
-  var base = 'https://cdn.jsdelivr.net/npm/three@' + v + '/';
-  [v === '0.128.0' ? 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js' : base + 'build/three.min.js',
+  // r128 yerelden (games/_lib, BABA 2.0 Aşama 09): ağsız da açılır. ?three=147 denemesi CDN'den kalır.
+  var base = v === '0.128.0' ? '../_lib/three@0.128.0/' : 'https://cdn.jsdelivr.net/npm/three@' + v + '/';
+  [base + 'build/three.min.js',
     base + 'examples/js/loaders/GLTFLoader.js', base + 'examples/js/loaders/DRACOLoader.js']
     .forEach(function (src) { document.write('<script src="' + src + '"><\/script>'); });
 })();

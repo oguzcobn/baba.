@@ -43,3 +43,7 @@ Sınırlar: `setInterval`/`setTimeout` ile dönen oyun döngüleri varsayılan d
 2. Kayıt fonksiyonu varsa: `if (window.BABASDK) BABASDK.on('save', kaydet);`
 3. Döngü rAF dışındaysa `pause`/`resume` işleyicisi ekle.
 4. `js/games.js`'te oyun URL'sinin `?v=` sürümünü artır; `tests/baba2/game-sdk.spec.cjs` içindeki `SDK_GAMES` listesine ekle.
+
+## ZEN. (Aşama 09)
+`zen/index.html`, `js/game-host.js`'i doğrudan yükler ve her yerel sahneyi `BABAGameHost.attach(iframe, { onExit: closeStage })` ile bağlar. SDK'daki 11 sahne: zen-yolculuk, ember, railway, demolition, ocean, gemini-neon, solace-orb, kiri, pixel-landscapes, ecosystem, karesansui. Harici sahneler (`ext: true`) SDK'ya bağlanmaz; `sandbox` ile izole açılır. Açılış süreleri tarayıcıda `ZENTiming` dizisinde (loadMs, readyMs).
+

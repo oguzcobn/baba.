@@ -68,6 +68,7 @@ footer{display:flex;justify-content:space-between;padding:28px clamp(18px,4vw,48
 #stage.idle .breathe{opacity:.25}
 @media(max-width:720px){.intro{grid-template-columns:1fr}.hero-copy{flex-direction:column;align-items:flex-start}header nav{gap:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.word,.hero-side,.scroll,.card{opacity:1;transform:none}}
+.bb-game-paused{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:rgba(5,8,14,.7);backdrop-filter:blur(4px)}.bb-game-paused[hidden]{display:none}.bb-game-paused>div{display:grid;gap:14px;justify-items:center;color:#fff;font:600 20px/1.2 system-ui,sans-serif}
 #stage-loader{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#080d13;color:var(--ink);text-align:center;padding:24px}#stage-loader[hidden]{display:none}#stage-loader .spinner{width:32px;height:32px;border:2px solid rgba(255,255,255,.12);border-top-color:var(--ice);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}#stage-loader p{font-size:13px;color:var(--dim);max-width:290px;line-height:1.5}#stage-loader a{border:1px solid var(--line);border-radius:24px;padding:10px 16px;font-size:12px}#stage-loader a:hover{background:rgba(255,255,255,.08)}#stage.app .bar{z-index:3}#stage.app.idle .bar{opacity:.7}.card{opacity:1;transform:none;touch-action:manipulation}.frame canvas,.frame .cover-img{pointer-events:none}.card:active{filter:brightness(.9)}
 /* ===== ZEN: bant & kağıt teması ===== */
 :root{--lime:#b6fe00;--forest:#034102;--deep:#013900;--paper:#fbf6e6;--sun:#ffd23f;--sky:#54ccff;--blue:#2c3fb0;--pink:#ff4f9a;--bg:var(--forest);--ink:var(--paper);--dim:#b9d3a8;--line:rgba(251,246,230,.2);--sans:"Inter Tight",system-ui,sans-serif;--cond:"Barlow Condensed","Arial Narrow",sans-serif;--hand:"Caveat",cursive;--mono:var(--sans)}
@@ -157,10 +158,11 @@ footer span{display:block;font:800 clamp(90px,22vw,300px)/.85 var(--cond);letter
 
 <div id="stage">
   <div class="bar mono"><span id="stageTitle"></span><a id="extLink" class="mono" target="_blank" rel="noopener">↗</a><button id="closeStage" class="mono">Kapat ✕</button></div>
-  <div id="stage-loader" role="status" aria-live="polite" hidden><div class="spinner"></div><strong id="stage-loading-title">Oyun açılıyor…</strong><p id="stage-loading-detail">3D dünya hazırlanıyor.</p><a id="stage-direct" href="#" target="_blank" rel="noopener">Oyunu doğrudan aç ↗</a></div>
+  <div id="stage-loader" role="status" aria-live="polite" hidden><div class="spinner"></div><strong id="stage-loading-title">Oyun açılıyor…</strong><p id="stage-loading-detail">3D dünya hazırlanıyor.</p><button type="button" id="stage-retry" hidden>Yeniden dene</button><a id="stage-direct" href="#" target="_blank" rel="noopener">Oyunu doğrudan aç ↗</a></div>
   <div class="breathe mono" id="breathe">Nefes al</div>
 </div>
 
+<script src="../js/game-host.js?v=1"></script>
 <script>
 /* ============================================================
    SAHNE KAYDI — yeni sahne/uygulama eklemek için buraya bir satır ekle.
@@ -375,15 +377,18 @@ items.forEach((z, i) => {
 /* Full-screen game lifecycle: only one active iframe, no cover renderer. */
 const stage=document.getElementById('stage');
 const loader=document.getElementById('stage-loader');
-let stageLoop=null,stageEl=null,idleT,loadingT,launchFrame=0;
+let stageLoop=null,stageEl=null,idleT,loadingT,launchFrame=0,zenHost=null,lastZ=null;
+/* Aşama 09: açılış süreleri ölçülür (tıklama → iframe load → SDK hazır). Tarayıcıda: ZENTiming */
+window.ZENTiming=[];
 function disposeStage(){
   clearTimeout(idleT);clearTimeout(loadingT);cancelAnimationFrame(launchFrame);launchFrame=0;
   if(stageLoop){loops.delete(stageLoop);stageLoop=null;}
+  if(zenHost){zenHost.detach();zenHost=null;}   // SDK'lı sahne kapanmadan önce kaydedilir
   if(stageEl){stageEl.onload=null;stageEl.onerror=null;stageEl.remove();stageEl=null;}
   loader.hidden=true;
 }
 function openStage(z){
-  disposeStage();
+  disposeStage();lastZ=z;const t0=performance.now(),timing={title:z.title,ext:!!z.ext,loadMs:null,readyMs:null};document.getElementById('stage-retry').hidden=true;
   hero.visible=false;
   document.getElementById('stageTitle').textContent='ZEN. — '+z.title;
   document.getElementById('breathe').style.display=z.breathe?'':'none';
@@ -403,10 +408,20 @@ function openStage(z){
   launchFrame=requestAnimationFrame(()=>{
     launchFrame=0;if(!stage.classList.contains('on'))return;
     const el=document.createElement('iframe');stageEl=el;el.title=z.title;el.allow='fullscreen; autoplay';el.setAttribute('allowfullscreen','');el.setAttribute('loading','eager');
-    el.onload=()=>{if(stageEl!==el)return;clearTimeout(loadingT);loader.hidden=true;if(matchMedia('(pointer:fine)').matches)el.focus();};
-    el.onerror=()=>{if(stageEl!==el)return;clearTimeout(loadingT);document.getElementById('stage-loading-detail').textContent='Oyun yüklenemedi. Doğrudan açmayı deneyebilirsin.';};
+    if(z.ext){
+      // Harici sahne izole: üst pencereyi yönlendiremez, açılır pencere/indirme başlatamaz, BABA.'ya yönlendiren adres gönderilmez.
+      el.setAttribute('sandbox','allow-scripts allow-same-origin allow-pointer-lock allow-forms');
+      el.setAttribute('referrerpolicy','no-referrer');
+    }else if(typeof BABAGameHost!=='undefined'){
+      queueMicrotask(()=>{if(stageEl===el&&el.isConnected)zenHost=BABAGameHost.attach(el,{onExit:closeStage})});   // iframe sahneye eklendikten sonra
+      const ready=e=>{if(stageEl!==el||e.source!==el.contentWindow||!e.data||e.data.baba!==1||e.data.type!=='ready')return;if(timing.readyMs==null)timing.readyMs=Math.round(performance.now()-t0);removeEventListener('message',ready)};
+      addEventListener('message',ready);
+    }
+    window.ZENTiming.push(timing);
+    el.onload=()=>{if(stageEl!==el)return;timing.loadMs=Math.round(performance.now()-t0);if(timing.readyMs==null&&!z.ext){try{if(el.contentWindow.BABASDK)timing.readyMs=timing.loadMs}catch(_){}}clearTimeout(loadingT);loader.hidden=true;if(matchMedia('(pointer:fine)').matches)el.focus();};
+    el.onerror=()=>{if(stageEl!==el)return;clearTimeout(loadingT);document.getElementById('stage-loading-detail').textContent='Oyun yüklenemedi. Yeniden deneyebilir ya da doğrudan açabilirsin.';document.getElementById('stage-retry').hidden=false;};
     el.src=z.url;stage.prepend(el);
-    loadingT=setTimeout(()=>{if(stageEl===el&&!loader.hidden)document.getElementById('stage-loading-detail').textContent='Yükleme beklenenden uzun sürüyor. İstersen oyunu doğrudan aç.';},7000);
+    loadingT=setTimeout(()=>{if(stageEl===el&&!loader.hidden){document.getElementById('stage-loading-detail').textContent='Yükleme beklenenden uzun sürüyor. Yeniden deneyebilir ya da oyunu doğrudan açabilirsin.';document.getElementById('stage-retry').hidden=false;}},7000);
   });
 }
 function closeStage(){
@@ -415,6 +430,7 @@ function closeStage(){
 }
 function poke(){stage.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>stage.classList.add('idle'),2500);}
 document.getElementById('closeStage').onclick=closeStage;
+document.getElementById('stage-retry').onclick=()=>{if(lastZ)openStage(lastZ)};
 stage.addEventListener('pointermove',poke);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&stage.classList.contains('on'))closeStage();});
 /* nefes yazısı */

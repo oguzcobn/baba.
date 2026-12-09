@@ -1,0 +1,179 @@
+{
+ "generatedAt": "2026-12-09",
+ "stage": "09",
+ "method": "tests/baba2/zen.spec.cjs, yerel sunucu, dış istekler engelli, tek işçi, tek koşu. loadMs = sahneye tıklama → iframe load (yükleme ekranı kapanır). Masaüstü: Desktop Chrome 1440×900; mobil: Pixel 7 öykünmesi (ağ/CPU kısıtı yok). Harici sahne (After Hours) ağ kapalı olduğundan ölçülmedi.",
+ "scenes": {
+  "Zen Yolculuk": {
+   "desktop": 1629,
+   "mobile": 898
+  },
+  "EMBER.": {
+   "desktop": 4678,
+   "mobile": 2308
+  },
+  "RAILWAY.": {
+   "desktop": 2885,
+   "mobile": 2208
+  },
+  "DEMOLITION.": {
+   "desktop": 3557,
+   "mobile": 2483
+  },
+  "OCEAN.": {
+   "desktop": 292,
+   "mobile": 269
+  },
+  "GMN-09 Neon Uzay": {
+   "desktop": 3821,
+   "mobile": 3903
+  },
+  "Solace Orb": {
+   "desktop": 1229,
+   "mobile": 1358
+  },
+  "KIRI": {
+   "desktop": 621,
+   "mobile": 589
+  },
+  "Living Pixel Landscapes": {
+   "desktop": 408,
+   "mobile": 483
+  },
+  "Ecosystem": {
+   "desktop": 439,
+   "mobile": 419
+  },
+  "Karesansui": {
+   "desktop": 1367,
+   "mobile": 1516
+  }
+ },
+ "median_desktop": 1367,
+ "max_desktop": 4678,
+ "median_mobile": 1358,
+ "max_mobile": 3903,
+ "comparison": {
+  "method": "Ayrı betik, aynı makine, sırayla; tıklama → iframe load (ms); tek koşu, ölçüm oynak. once = main (12c00fb, SDK yok), asama09 = bu dal.",
+  "scenes": {
+   "Zen Yolculuk": {
+    "once": {
+     "desktop": 977,
+     "mobile": 708
+    },
+    "asama09": {
+     "desktop": 1150,
+     "mobile": 984
+    }
+   },
+   "EMBER.": {
+    "once": {
+     "desktop": 4063,
+     "mobile": 2003
+    },
+    "asama09": {
+     "desktop": 4624,
+     "mobile": 2013
+    }
+   },
+   "RAILWAY.": {
+    "once": {
+     "desktop": 3046,
+     "mobile": 1621
+    },
+    "asama09": {
+     "desktop": 2933,
+     "mobile": 1582
+    }
+   },
+   "DEMOLITION.": {
+    "once": {
+     "desktop": 2210,
+     "mobile": 1459
+    },
+    "asama09": {
+     "desktop": 3726,
+     "mobile": 1528
+    }
+   },
+   "OCEAN.": {
+    "once": {
+     "desktop": 189,
+     "mobile": 165
+    },
+    "asama09": {
+     "desktop": 223,
+     "mobile": 148
+    }
+   },
+   "GMN-09 Neon Uzay": {
+    "once": {
+     "desktop": 3187,
+     "mobile": 3951
+    },
+    "asama09": {
+     "desktop": 4038,
+     "mobile": 3561
+    }
+   },
+   "Solace Orb": {
+    "once": {
+     "desktop": 1323,
+     "mobile": 898
+    },
+    "asama09": {
+     "desktop": 1244,
+     "mobile": 939
+    }
+   },
+   "KIRI": {
+    "once": {
+     "desktop": 453,
+     "mobile": 394
+    },
+    "asama09": {
+     "desktop": 443,
+     "mobile": 411
+    }
+   },
+   "Living Pixel Landscapes": {
+    "once": {
+     "desktop": 401,
+     "mobile": 298
+    },
+    "asama09": {
+     "desktop": 327,
+     "mobile": 278
+    }
+   },
+   "Ecosystem": {
+    "once": {
+     "desktop": 352,
+     "mobile": 320
+    },
+    "asama09": {
+     "desktop": 378,
+     "mobile": 287
+    }
+   },
+   "Karesansui": {
+    "once": {
+     "desktop": 3187,
+     "mobile": 1040
+    },
+    "asama09": {
+     "desktop": 2107,
+     "mobile": 894
+    }
+   }
+  },
+  "median_desktop": {
+   "once": 1323,
+   "asama09": 1244
+  },
+  "median_mobile": {
+   "once": 898,
+   "asama09": 939
+  },
+  "note": "Zen Yolculuk eski sürümde ağsız açılırken three.js CDN'den gelemediği için sahne kırık açılıyordu (load daha erken ama oyun çalışmıyordu); şimdi yerelden yükleniyor."
+ }
+}

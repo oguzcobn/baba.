@@ -14,6 +14,7 @@ Not: cdnjs'teki `simplex-noise.min.js` yerine aynı sürümün küçültülmemi�
 | `three@0.128.0/build/three.min.js` | 603445 | `9274bbcec8d96168` |
 | `three@0.128.0/build/three.min.js` | 603445 | `9274bbcec8d96168` |
 | `three@0.128.0/examples/js/loaders/GLTFLoader.js` | 96550 | `5c15967ba830918a` |
+| `three@0.128.0/examples/js/loaders/DRACOLoader.js` | 13453 | `bbd4a1bb08f05d9c` |
 | `three@0.128.0/examples/js/postprocessing/EffectComposer.js` | 6271 | `4fc320fa31858477` |
 | `three@0.128.0/examples/js/postprocessing/RenderPass.js` | 1746 | `57a549b2d6a947cd` |
 | `three@0.128.0/examples/js/postprocessing/ShaderPass.js` | 1416 | `2e64890b8e4c4daf` |
