@@ -21,8 +21,8 @@ Her aşama ayrı bir dalda (`baba-2.0/asama-NN`) geliştirilir. Bir aşama ancak
 | 08 | BABA Game SDK | Oyun ↔ kabuk sözleşmesi | `postMessage` API'si (pause/resume/save/exit); en az 5 oyun SDK'ya geçmiş | **Tamamlandı** (dal `baba-2.0/asama-08`; birleştirme sahibin onayında) |
 | 09 | ZEN. 2.0 | Sahneler launcher/SDK üzerinden | Harici iframe sahneleri izole; ölçülmüş açılış süreleri | **Tamamlandı** (dal `baba-2.0/asama-09`; birleştirme sahibin onayında) |
 | 10 | Oyun kütüphanesi | KI-11 | Oyunlar sayfası mobil LH ≥ 75; kapaklar tembel yükleniyor; video yalnız Wi-Fi/izinle | **Tamamlandı** (dal `baba-2.0/asama-10`; birleştirme sahibin onayında) |
-| 11 | BABA. LAB | Geliştirme merkezi | Lab/Play/Akış tek merkezde | Bekliyor |
-| 12 | Final | Regresyon + yayın | Tüm testler yeşil; Pages yayını testlere bağlı | Bekliyor |
+| 11 | BABA. LAB | Geliştirme merkezi | Lab/Play/Akış tek merkezde | **Atlandı** (09.12.2026, sahibin kararı: üç sayfa çalışıyor, ≤ 3 dokunuşta ve hızlı aramada; kazanç görünüşte) |
+| 12 | Final | Regresyon + yayın | Tüm testler yeşil; Pages yayını testlere bağlı | **Tamamlandı** (dal `baba-2.0/asama-12`); testli yayın sahibin Pages ayarıyla etkinleşir — FINAL-REPORT.md |
 
 ## Aşama 02'ye geçiş kriterleri
 Aşama 02'ye ancak aşağıdakiler tamamlandığında başlanmalı:
@@ -188,5 +188,5 @@ Ayrıntılar: TEST-BASELINE.md §12, PERFORMANCE-ASAMA-10.json.
 ## Aşama 11'e geçiş kriterleri
 1. [x] Aşama 10 testleri yeşil (yerel masaüstü + mobil)
 2. [x] `baba-2.0/asama-10` CI çalışması yeşil (48320235550; ilk koşu 48315208806 KI-22 yüzünden kırmızıydı)
-3. [ ] Aşama 10'un sahibin onayıyla `main`'e alınması
+3. [x] Aşama 10 sahibin onayıyla `main`'e alındı (19fccd2, `baba-v236`)
 

@@ -11,7 +11,7 @@ Makinece okunan bilinen sorun listesi `tests/baba2/known-issues.json` dosyasınd
 
 | ID | Başlık | Önem | Durum | Aşama |
 |---|---|---|---|---|
-| KI-01 | Sahip PIN'i istemci tarafında; varsayılan PIN kaynak koddan bulunabiliyor | Yüksek (önceden Kritik) | **Kısmen giderildi (02):** PBKDF2 + deneme kısıtı; eski özet git geçmişinde → sahip PIN'i değiştirmeli | 02 |
+| KI-01 | Sahip PIN'i istemci tarafında; varsayılan PIN kaynak koddan bulunabiliyor | Yüksek (önceden Kritik) | **Giderildi (09.12.2026):** sahip yeni PIN belirledi; yeni doğrulayıcı (yeni tuz) kodda, eski PIN hiçbir cihazda geçmiyor (git geçmişindeki eski özet artık işe yaramıyor) | 02 |
 | KI-02 | Davet kodu herkese açık algoritmayla üretilebiliyor; sahte davet kabul ediliyor | Orta (önceden Kritik) | Açık; etkisinin sınırlı olduğu test edildi (sahip verisi ve sahip sayfaları kapalı, XSS yok) | 02→sahip kararı |
 | KI-03 | `baba_ok` bayrağı tek satırla oturum açtırıyor | Düşük | **Kabul edilmiş risk** (statik istemcide aşılamaz sınır yok; SECURITY.md §1) | — |
 | KI-04 | "Sahibe özel" içerik statik barındırmada herkese açık | Yüksek | Kodla doğrulandı | 02 |
@@ -20,7 +20,7 @@ Makinece okunan bilinen sorun listesi `tests/baba2/known-issues.json` dosyasınd
 | KI-07 | 10 oyun CDN betiklerine bağımlı; 4 katalog oyunu ağsız açılmıyor | Düşük (önceden Yüksek) | **Büyük ölçüde giderildi (03):** kütüphaneler `games/_lib`'de, 4 oyun ağsız açılıyor; Tailwind + 3D modeller CDN'de | 03 / 04 |
 | KI-08 | Kabuk her rotada 47 betik + 27 CSS yüklüyor | — | **Giderildi (03):** kabuk 6 betik + 4 CSS; diğerleri paketler hâlinde | 03 |
 | KI-09 | SW ilk ziyarette 317 dosya / 40,3 MB indiriyor | — | **Giderildi (03):** 81 dosya / 1,84 MB; oyunlar açıldıkça önbelleğe giriyor | 03 |
-| KI-10 | CI kırmızıyken `main` GitHub Pages'e yayınlanıyor | Yüksek | Doğrulandı | 01→02 |
+| KI-10 | CI kırmızıyken `main` GitHub Pages'e yayınlanıyor | Yüksek | **Çözüm hazır (Aşama 12):** `pages-deploy.yml` yalnız hızlı test seti geçerse yayınlar; etkinleşmesi için sahibin Settings → Pages → Source = GitHub Actions yapması gerekiyor (API bu ortamda kapalı) | 12 |
 | KI-11 | Oyunlar sayfası mobilde ağır (LH 45, 4,4–8 MB) | Orta | **Giderildi (Aşama 10: LH 83–87, 1,36 MB)** | 03 / 10 |
 | KI-12 | Ağır 3D oyunlar aynı kökenli iframe'de ana iş parçacığını uzun süre kilitliyor | Orta | Doğrulandı (yazılımsal GPU) | 04 / 08 |
 | KI-13 | Mevcut 35 Playwright testi kırık (eskimiş ya da gerçek hata) | Düşük | **Kısmen giderildi (02):** arcade + kütüphane düzeltildi; match2d tek işçiyle geçiyor; 1919 (19 test) sahibin isteğiyle test dışı | 02 |

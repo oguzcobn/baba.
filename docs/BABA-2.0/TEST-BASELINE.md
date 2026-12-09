@@ -218,3 +218,14 @@ Performans (PERFORMANCE-ASAMA-08.json, 3 koşu medyanı): 2048 mobil LCP 1632 �
 | Kabuk paketleri + `game-sdk` + `library` | **157/158** ilk koşuda. Tek hata yeni vitrin testindeydi: yük altında vitrin kendi zamanlayıcısıyla ilerleyip 3. görseli indirdi; test etkin slayda göre düzeltildi (2/2). Hero görseli değişikliğinden sonra ilgili testler **21/21** |
 | Mevcut paket | **80/80**; `oyunlar-library` testi uyarlandı: 390 px görünümde video artık izinsiz inmiyor. Hero değişikliğinden sonra `oyunlar-library` + `mobile` **62/62** |
 | Node testleri | yeşil |
+
+## 13. Aşama 12 — son genel test (09.12.2026)
+1919 sahibin isteğiyle test edilmedi.
+
+| Paket | Sonuç |
+|---|---|
+| `BABA 2.0 baseline` tam set, CI (48331031419): statik + Node, tüm kabuk paketleri (app-routes, data-preservation, security, loading, design-system, navigation, cbn-today, game-sdk, library), ZEN, 52 oyun yaşam döngüsü (4 parça) | **Yeşil** |
+| `Yayın (testli)` hızlı set, CI (48331031364) | **Yeşil**, ~6 dk; dalda yayın adımı beklendiği gibi atlandı |
+| Hızlı set yerelde | **89/89** (+1 atlama), 2,9 dk |
+| Mevcut paket yerelde | **80/80** |
+| Performans | PERFORMANCE-FINAL.json; karşılaştırma FINAL-REPORT.md §3 |
