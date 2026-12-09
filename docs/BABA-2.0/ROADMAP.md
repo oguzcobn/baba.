@@ -172,6 +172,6 @@ Ayrıntılar: GAME-SDK.md, TEST-BASELINE.md §11, PERFORMANCE-ASAMA-09.json.
 
 ## Aşama 10'a geçiş kriterleri
 1. [x] Aşama 09 testleri yeşil (yerel masaüstü + mobil)
-2. [ ] `baba-2.0/asama-09` CI çalışması yeşil
+2. [x] `baba-2.0/asama-09` CI çalışması yeşil (48272680740; artık navigation, cbn-today, game-sdk ve zen testleri de CI'da)
 3. [ ] Aşama 09'un sahibin onayıyla `main`'e alınması
 
