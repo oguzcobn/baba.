@@ -157,6 +157,6 @@ Ayrıntılar: GAME-SDK.md, TEST-BASELINE.md §10.
 
 ## Aşama 09'a geçiş kriterleri
 1. [x] Aşama 08 testleri yeşil (yerel masaüstü + mobil)
-2. [ ] `baba-2.0/asama-08` CI çalışması yeşil
+2. [x] `baba-2.0/asama-08` CI çalışması yeşil (48262832775)
 3. [ ] Aşama 08'in sahibin onayıyla `main`'e alınması
 
