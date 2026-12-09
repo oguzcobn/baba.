@@ -93,7 +93,7 @@ const BABALibrary = (() => {
       const mm = m(g.id), best = (() => { try { return g.best(); } catch (e) { return '—'; } })();
       return `<a class="lb-card${mm.cat === 'web' ? ' lb-hide' : ''}" href="#${g.id}" data-id="${g.id}" data-cat="${mm.cat}" data-name="${esc((name(g) + ' ' + tags(g).join(' ')).toLocaleLowerCase('tr-TR'))}" data-i="${i}" style="--acc:${mm.accent};--d:${(i % 8) * 60}ms">
         <div class="lb-cover">
-          <div class="card-art card-art-cover" data-game-cover="${g.id}"><img src="${esc(coverOf(g.id))}" ${covers && covers[g.id] && covers[g.id].indexOf('img/library/') !== 0 ? '' : `srcset="${SRCSET(g.id)}" sizes="(max-width:640px) 92vw, (max-width:1100px) 46vw, 30vw"`} alt="${esc(name(g))}" loading="lazy" decoding="async"></div>
+          <div class="card-art card-art-cover" data-game-cover="${g.id}"><img src="${esc(coverOf(g.id))}" ${covers && covers[g.id] && covers[g.id].indexOf('img/library/') !== 0 ? '' : `srcset="${SRCSET(g.id)}" sizes="(max-width:1100px) 46vw, 30vw"`} alt="${esc(name(g))}" loading="lazy" decoding="async"></div>
           <span class="lb-shine" aria-hidden="true"></span>
           <span class="lb-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
           ${mm.isNew ? `<span class="lb-sticker">${T('YENİ', 'NEW')}</span>` : ''}
@@ -108,7 +108,7 @@ const BABALibrary = (() => {
     };
     const slide = (id, i) => { const g = L(id); if (!g) return ''; const mm = m(id);
       return `<article class="lb-slide${i ? '' : ' on'}" data-k="${i}" style="--acc:${mm.accent}" aria-hidden="${i ? 'true' : 'false'}">
-        <img class="lb-slide-img" src="${COVER(id, 1280)}" srcset="${SRCSET(id)}" sizes="100vw" alt="" loading="${i ? 'lazy' : 'eager'}" decoding="async">
+        <img class="lb-slide-img" ${i ? 'data-' : ''}src="${COVER(id, 1280)}" ${i ? 'data-' : ''}srcset="${SRCSET(id)}" sizes="100vw" alt="" loading="lazy" decoding="async">
         <div class="lb-slide-shade"></div>
         <div class="lb-slide-txt"><span class="lb-badge">${String(i + 1).padStart(2, '0')} / ${String(featured.length).padStart(2, '0')} · ${T('Öne çıkan', 'Featured')}</span>
           <h3>${esc(name(g))}</h3><p>${esc(bl(id))}</p>
@@ -117,7 +117,7 @@ const BABALibrary = (() => {
 
     root.innerHTML = `<div class="lb">
       <section class="lb-hero" aria-labelledby="lbTitle">
-        <div class="lb-media" aria-hidden="true"><img class="lb-poster" src="img/library/hero-1920.webp" srcset="img/library/hero-960.webp 960w, img/library/hero-1920.webp 1920w, img/library/hero-2560.webp 2560w" sizes="100vw" alt=""><video class="lb-vid" muted loop playsinline preload="none" poster="img/library/hero-2560.webp"></video></div>
+        <div class="lb-media" aria-hidden="true"><picture><source media="(max-width:900px)" srcset="img/library/hero-960.webp"><img class="lb-poster" fetchpriority="high" src="img/library/hero-1920.webp" srcset="img/library/hero-960.webp 960w, img/library/hero-1920.webp 1920w, img/library/hero-2560.webp 2560w" sizes="100vw" alt=""></picture><video class="lb-vid" muted loop playsinline preload="none"></video></div>
         <div class="lb-shade" aria-hidden="true"></div><div class="lb-spot" aria-hidden="true"></div><div class="lb-grain" aria-hidden="true"></div>
         <div class="lb-hero-in">
           <p class="lb-kicker"><span class="lb-live"></span>${T('BABA. Oyun Kütüphanesi', 'BABA. Game Library')} · ${esc(date)}</p>
@@ -193,18 +193,25 @@ const BABALibrary = (() => {
     const saveData = navigator.connection && navigator.connection.saveData;
     let userPaused = ls.get('baba_lib_video_paused', false);
     const setCtl = () => { const p = vid.paused; ctl.innerHTML = icon(p ? I.play : I.pause); ctl.setAttribute('aria-pressed', String(p)); ctl.setAttribute('aria-label', p ? T('Arka plan videosunu oynat', 'Play background video') : T('Arka plan videosunu duraklat', 'Pause background video')); };
-    if (!RM && !saveData) {
-      // Ekranın gerçek piksel genişliğine göre en uygun kalite (720p → 4K)
-      const px = Math.max(innerWidth, innerHeight * 16 / 9) * Math.min(window.devicePixelRatio || 1, 3);
-      const net = navigator.connection && navigator.connection.effectiveType;
-      const slow = net && /(^|-)2g|3g/.test(net);
-      const phone = innerWidth <= 900;
-      vid.src = slow ? 'media/oyunlar-hero-720.mp4' : phone ? 'media/oyunlar-hero-1080.mp4' : px <= 1300 ? 'media/oyunlar-hero-720.mp4' : px <= 1950 ? 'media/oyunlar-hero-1080.mp4' : px <= 2700 ? 'media/oyunlar-hero-1440.mp4' : 'media/oyunlar-hero-2160.mp4';
-      vid.addEventListener('playing', () => hero.classList.add('vid-on'), { once: true });
-      if (!userPaused) vid.play().catch(() => {});
-    } else { userPaused = true; }
+    // Aşama 10 (KI-11): video yalnız Wi-Fi/kablolu bağlantıda ya da kullanıcı izniyle kendiliğinden oynar.
+    // Telefonda bağlantı türü bilinmiyorsa (ör. iOS) izin gerekir; izin ▶ düğmesine basınca verilir ve hatırlanır.
+    const conn = navigator.connection, ctype = conn && conn.type, net = conn && conn.effectiveType;
+    const slow = net && /(^|-)2g|3g/.test(net), phone = innerWidth <= 900;
+    const wired = ctype === 'wifi' || ctype === 'ethernet';
+    const allowed = ls.get('baba_lib_video_ok', false);
+    const pickSrc = () => { const px = Math.max(innerWidth, innerHeight * 16 / 9) * Math.min(window.devicePixelRatio || 1, 3);
+      return slow ? 'media/oyunlar-hero-720.mp4' : phone ? 'media/oyunlar-hero-1080.mp4' : px <= 1300 ? 'media/oyunlar-hero-720.mp4' : px <= 1950 ? 'media/oyunlar-hero-1080.mp4' : px <= 2700 ? 'media/oyunlar-hero-1440.mp4' : 'media/oyunlar-hero-2160.mp4'; };
+    vid.addEventListener('playing', () => hero.classList.add('vid-on'), { once: true });
+    const autoOK = !RM && !saveData && !slow && !userPaused && (allowed || wired || (!phone && !ctype));
+    if (autoOK) {
+      // Sayfa yüklendikten ve tarayıcı boşa çıktıktan sonra: video ilk boyamayla (LCP) yarışmaz
+      let gone = false; offs.push(() => { gone = true; });
+      const start = () => { if (gone || !vid.isConnected || userPaused) return; vid.src = pickSrc(); vid.play().catch(() => {}); };
+      const idle = () => (window.requestIdleCallback ? requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 600));
+      if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
+    } else if (!allowed) userPaused = true;
     vid.addEventListener('play', setCtl); vid.addEventListener('pause', setCtl); setCtl();
-    on(ctl, 'click', () => { if (!vid.src) { vid.src = 'media/oyunlar-hero-720.mp4'; } if (vid.paused) { vid.play().catch(() => {}); userPaused = false; } else { vid.pause(); userPaused = true; } ls.set('baba_lib_video_paused', userPaused); });
+    on(ctl, 'click', () => { if (!vid.src) { vid.src = saveData || slow ? 'media/oyunlar-hero-720.mp4' : pickSrc(); } if (vid.paused) { vid.play().catch(() => {}); userPaused = false; ls.set('baba_lib_video_ok', true); } else { vid.pause(); userPaused = true; } ls.set('baba_lib_video_paused', userPaused); });
     // Ekran dışındayken video durur (pil/veri)
     if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { if (!userPaused && vid.src) vid.play().catch(() => {}); } else if (!vid.paused) vid.pause(); }); }, { threshold: .05 }); io.observe(hero); offs.push(() => io.disconnect()); }
 
@@ -225,7 +232,9 @@ const BABALibrary = (() => {
     // ---- Vitrin ----
     let k = 0, timer = 0, startedAt = 0;
     const DUR = 6500, slides = $$('.lb-slide'), dots = $$('.lb-dots button');
-    const go = n => { k = (n + slides.length) % slides.length; slides.forEach((s, i) => { s.classList.toggle('on', i === k); s.setAttribute('aria-hidden', String(i !== k)); s.querySelector('.lb-btn').tabIndex = i === k ? 0 : -1; }); dots.forEach((d, i) => { d.setAttribute('aria-selected', String(i === k)); d.classList.remove('run'); if (i === k && !RM) { void d.offsetWidth; d.classList.add('run'); } }); startedAt = performance.now(); };
+    // Aşama 10: vitrin görselleri yalnız sıra gelince (etkin + sonraki) iner
+    const hydrate = i => { const im = slides[(i + slides.length) % slides.length]?.querySelector('img[data-src]'); if (im) { im.srcset = im.dataset.srcset; im.src = im.dataset.src; im.removeAttribute('data-src'); im.removeAttribute('data-srcset'); } };
+    const go = n => { k = (n + slides.length) % slides.length; hydrate(k); hydrate(k + 1); slides.forEach((s, i) => { s.classList.toggle('on', i === k); s.setAttribute('aria-hidden', String(i !== k)); s.querySelector('.lb-btn').tabIndex = i === k ? 0 : -1; }); dots.forEach((d, i) => { d.setAttribute('aria-selected', String(i === k)); d.classList.remove('run'); if (i === k && !RM) { void d.offsetWidth; d.classList.add('run'); } }); startedAt = performance.now(); };
     const auto = () => { clearInterval(timer); if (!RM) timer = setInterval(() => go(k + 1), DUR); };
     offs.push(() => clearInterval(timer));
     dots.forEach((d, i) => on(d, 'click', () => { go(i); auto(); }));

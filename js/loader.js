@@ -10,7 +10,7 @@
    ===================================================================== */
 const BABALoad = (() => {
   const B = {
-    library: { js: ['js/game-cover-editor.js?v=101', 'js/oyunlar.js?v=24'], css: ['css/oyunlar.css?v=8', 'css/1919-embed.css?v=1'] },
+    library: { js: ['js/game-cover-editor.js?v=101', 'js/oyunlar.js?v=26'], css: ['css/oyunlar.css?v=8', 'css/1919-embed.css?v=1'] },
     // Oturum açık sayfaların ortak stilleri (ana sayfa kartları, özellik sayfaları) de burada
     social: { js: ['js/daily.js?v=51', 'js/groups.js?v=48'], css: ['css/features.css?v=50', 'css/social-media.css?v=47', 'css/four-identities.css?v=48', 'css/all-category-motion.css?v=47', 'css/daily.css?v=51', 'css/groups.css?v=49'] },
     football: {

@@ -207,3 +207,14 @@ Performans (PERFORMANCE-ASAMA-08.json, 3 koşu medyanı): 2048 mobil LCP 1632 �
 | Node testleri | yeşil |
 
 İlk koşuda Zen Yolculuk ağsız açılışta "THREE is not defined" verdi (eskiden beri olan sorun: three.js CDN'den yükleniyordu). three r128 ve yükleyicileri `games/_lib`'den yüklenecek şekilde düzeltildi; DRACOLoader npm paketinden aynı sürümle eklendi.
+
+## 12. Aşama 10 sonuçları (09.12.2026)
+1919 sahibin isteğiyle test edilmedi.
+
+| Paket | Sonuç |
+|---|---|
+| `static-integrity.cjs` | **24/24** |
+| `library.spec.cjs` (yeni, masaüstü + mobil) | **10/10** (+4 bilinçli atlama: cihaza özel testler). Telefon + bilinmeyen bağlantı → video inmez, ▶ izin verir ve hatırlanır; hücresel → inmez; Wi-Fi → yükleme sonrası başlar; veri tasarrufu → hiçbir cihazda inmez; masaüstü → yükleme sonrası başlar; vitrin yalnız gezilen + sıradaki slayt görselini indirir; kapakların tamamı birden inmez, mobilde 1920 kapak inmez |
+| Kabuk paketleri + `game-sdk` + `library` | **157/158** ilk koşuda. Tek hata yeni vitrin testindeydi: yük altında vitrin kendi zamanlayıcısıyla ilerleyip 3. görseli indirdi; test etkin slayda göre düzeltildi (2/2). Hero görseli değişikliğinden sonra ilgili testler **21/21** |
+| Mevcut paket | **80/80**; `oyunlar-library` testi uyarlandı: 390 px görünümde video artık izinsiz inmiyor. Hero değişikliğinden sonra `oyunlar-library` + `mobile` **62/62** |
+| Node testleri | yeşil |

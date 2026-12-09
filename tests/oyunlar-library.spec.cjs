@@ -10,7 +10,9 @@ for (const vp of [{width:1440,height:900},{width:390,height:844}]) test.describe
     await page.goto(BASE+'#oyunlar');
     await expect(page.locator('.lb-hero')).toBeVisible();
     await expect(page.locator('body')).toHaveClass(/lib-mode/);
-    await expect(page.locator('.lb-vid')).toHaveAttribute('src',/media\/oyunlar-hero-(1080|720)\.mp4/);
+    // Aşama 10: telefonda video yalnız Wi-Fi/izinle (bağlantı türü bilinmeyen 390 px görünümde inmez)
+    if (vp.width > 900) await expect(page.locator('.lb-vid')).toHaveAttribute('src',/media\/oyunlar-hero-(1080|720)\.mp4/,{timeout:10000});
+    else await expect(page.locator('.lb-vid')).not.toHaveAttribute('src',/mp4/);
     await expect(page.locator('.lb-card')).toHaveCount(IDS.length);
     for (const id of IDS) await expect(page.locator(`[data-game-cover="${id}"] img`)).toHaveAttribute('src',new RegExp(`^img/library/${id}-(shot\\.jpg|1280\\.(svg|webp))$`));
     const broken = await page.evaluate(async()=>{const imgs=[...document.querySelectorAll('.lb-card img')];await Promise.all(imgs.map(i=>{i.loading='eager';return i.decode().catch(()=>{});}));return imgs.filter(i=>!i.naturalWidth).map(i=>i.src);});

@@ -21,7 +21,7 @@ Makinece okunan bilinen sorun listesi `tests/baba2/known-issues.json` dosyasınd
 | KI-08 | Kabuk her rotada 47 betik + 27 CSS yüklüyor | — | **Giderildi (03):** kabuk 6 betik + 4 CSS; diğerleri paketler hâlinde | 03 |
 | KI-09 | SW ilk ziyarette 317 dosya / 40,3 MB indiriyor | — | **Giderildi (03):** 81 dosya / 1,84 MB; oyunlar açıldıkça önbelleğe giriyor | 03 |
 | KI-10 | CI kırmızıyken `main` GitHub Pages'e yayınlanıyor | Yüksek | Doğrulandı | 01→02 |
-| KI-11 | Oyunlar sayfası mobilde ağır (LH 45, 4,4–8 MB) | Orta | Doğrulandı | 03 / 10 |
+| KI-11 | Oyunlar sayfası mobilde ağır (LH 45, 4,4–8 MB) | Orta | **Giderildi (Aşama 10: LH 83–87, 1,36 MB)** | 03 / 10 |
 | KI-12 | Ağır 3D oyunlar aynı kökenli iframe'de ana iş parçacığını uzun süre kilitliyor | Orta | Doğrulandı (yazılımsal GPU) | 04 / 08 |
 | KI-13 | Mevcut 35 Playwright testi kırık (eskimiş ya da gerçek hata) | Düşük | **Kısmen giderildi (02):** arcade + kütüphane düzeltildi; match2d tek işçiyle geçiyor; 1919 (19 test) sahibin isteğiyle test dışı | 02 |
 | KI-14 | Davetli çıkışı yerleşik `confirm()` kullanıyor | — | **Giderildi (05):** uygulama kodunda yerleşik diyalog kalmadı, `BABAUI` | 05 |

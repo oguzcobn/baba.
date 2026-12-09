@@ -1,0 +1,93 @@
+{
+ "generatedAt": "2026-12-09",
+ "stage": "10",
+ "lighthouse_oyunlar": {
+  "method": "Lighthouse 12 (yerel sunucu, simüle mobil/masaüstü), ayrı koşular",
+  "mobile": {
+   "once": [
+    49,
+    42
+   ],
+   "asama10": [
+    85,
+    86,
+    87,
+    83,
+    82,
+    82,
+    87
+   ],
+   "lcp_ms": {
+    "once": 10037,
+    "asama10": "1744–2111"
+   },
+   "bytes": {
+    "once": 8450950,
+    "asama10": 1357452
+   }
+  },
+  "desktop": {
+   "once": 92,
+   "asama10": 86,
+   "not": "Masaüstünde video bilerek yükleme + boşta bekleme sonrası başlıyor; Lighthouse ilk LCP adayı olarak videoyu sayıyor (1643 → 1845 ms)"
+  }
+ },
+ "hero_gorseli_mobil": {
+  "method": "Playwright, Pixel 7, CPU 4x, 150 ms RTT, 1,6 Mbps, sahip oturumu",
+  "once": "hero-1920.webp (235 KB) 7940 ms'de iniyordu",
+  "asama10": "hero-960.webp (93 KB) 1537 ms'de iniyor (#oyunlar açılışında ön yükleme)"
+ },
+ "perf_script_oyunlar": {
+  "onceki_asama08": {
+   "desktop": {
+    "onceki": {
+     "lcp": 1108,
+     "transferKB": 4565,
+     "requests": 137
+    },
+    "asama08": {
+     "lcp": 1428,
+     "transferKB": 4568,
+     "requests": 138
+    }
+   },
+   "mobile": {
+    "onceki": {
+     "lcp": 8692,
+     "transferKB": 4423,
+     "requests": 133
+    },
+    "asama08": {
+     "lcp": 8836,
+     "transferKB": 4427,
+     "requests": 134
+    }
+   }
+  },
+  "asama10": {
+   "desktop": {
+    "lcp": 200,
+    "transferKB": 3970,
+    "requests": 109
+   },
+   "mobile": {
+    "lcp": 648,
+    "transferKB": 4043,
+    "requests": 136
+   }
+  },
+  "not": "Bu betikte LCP artık logo (hero görseli açılış animasyonu sırasında boyandığı için LCP adayı sayılmıyor); karşılaştırmada hero görselinin iniş zamanı daha anlamlı."
+ },
+ "ana_sayfa": {
+  "desktop": {
+   "lcp": 768,
+   "transferKB": 636,
+   "requests": 81
+  },
+  "mobile": {
+   "lcp": 4344,
+   "transferKB": 404,
+   "requests": 55
+  }
+ }
+}

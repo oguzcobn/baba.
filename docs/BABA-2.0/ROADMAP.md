@@ -20,7 +20,7 @@ Her aşama ayrı bir dalda (`baba-2.0/asama-NN`) geliştirilir. Bir aşama ancak
 | 07 | CBN entegrasyonu | CBN modülleri Bugün'e bağlansın | IndexedDB şeması bozulmadan; eşitleme testleri | **Tamamlandı** (dal `baba-2.0/asama-07`; birleştirme sahibin onayında) |
 | 08 | BABA Game SDK | Oyun ↔ kabuk sözleşmesi | `postMessage` API'si (pause/resume/save/exit); en az 5 oyun SDK'ya geçmiş | **Tamamlandı** (dal `baba-2.0/asama-08`; birleştirme sahibin onayında) |
 | 09 | ZEN. 2.0 | Sahneler launcher/SDK üzerinden | Harici iframe sahneleri izole; ölçülmüş açılış süreleri | **Tamamlandı** (dal `baba-2.0/asama-09`; birleştirme sahibin onayında) |
-| 10 | Oyun kütüphanesi | KI-11 | Oyunlar sayfası mobil LH ≥ 75; kapaklar tembel yükleniyor; video yalnız Wi-Fi/izinle | Bekliyor |
+| 10 | Oyun kütüphanesi | KI-11 | Oyunlar sayfası mobil LH ≥ 75; kapaklar tembel yükleniyor; video yalnız Wi-Fi/izinle | **Tamamlandı** (dal `baba-2.0/asama-10`; birleştirme sahibin onayında) |
 | 11 | BABA. LAB | Geliştirme merkezi | Lab/Play/Akış tek merkezde | Bekliyor |
 | 12 | Final | Regresyon + yayın | Tüm testler yeşil; Pages yayını testlere bağlı | Bekliyor |
 
@@ -174,4 +174,19 @@ Ayrıntılar: GAME-SDK.md, TEST-BASELINE.md §11, PERFORMANCE-ASAMA-09.json.
 1. [x] Aşama 09 testleri yeşil (yerel masaüstü + mobil)
 2. [x] `baba-2.0/asama-09` CI çalışması yeşil (48272680740; artık navigation, cbn-today, game-sdk ve zen testleri de CI'da)
 3. [x] Aşama 09 sahibin onayıyla `main`'e alındı (`baba-v235`; önce `main`'deki Zen Yolculuk düzeltmesi #135 ile birleştirildi, birleşik sürümün CI'ı 48297445426 yeşil)
+
+## Aşama 10 sonucu (09.12.2026)
+Ayrıntılar: TEST-BASELINE.md §12, PERFORMANCE-ASAMA-10.json.
+
+| Kriter | Sonuç | Durum |
+|---|---|---|
+| Oyunlar sayfası mobil Lighthouse ≥ 75 | **49 → 83–87** (4 koşu). LCP 10,0 → 1,7 sn, aktarım 8,4 → 1,36 MB (yerel sunucu, Lighthouse mobil profili) | ✅ |
+| Kapaklar tembel | Kart kapakları `loading=lazy` (zaten vardı) + mobilde doğru boyut ipucu (2 sütun → 640 px sürüm; önce 1280 iniyordu). Vitrin görselleri yalnız sıra gelince (etkin + sonraki) iniyor | ✅ |
+| Video yalnız Wi-Fi/izinle | Telefonda yalnız `connection.type` Wi-Fi/kablolu ise ya da kullanıcı ▶ ile izin verdiyse (izin hatırlanır). Bağlantı türü bilinmeyen telefon (iOS) ve hücresel: video yok, poster görseli. Veri tasarrufu açıksa hiçbir cihazda yok. Masaüstünde sayfa yüklendikten ve tarayıcı boşa çıktıktan sonra başlar | ✅ |
+| Gerçek iPhone/Android'de davranış | Doğrulanamadı (yalnız bağlantı türü taklidiyle) | ⚠️ |
+
+## Aşama 11'e geçiş kriterleri
+1. [x] Aşama 10 testleri yeşil (yerel masaüstü + mobil)
+2. [ ] `baba-2.0/asama-10` CI çalışması yeşil
+3. [ ] Aşama 10'un sahibin onayıyla `main`'e alınması
 
