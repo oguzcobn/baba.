@@ -125,3 +125,7 @@ Ayrıntılar: TEST-BASELINE.md §8, PERFORMANCE-ASAMA-06.json.
 | Kabuk rotaları ≤ 3 dokunuş | Ziyaretçi 15/15, sahip 19/19 rota (test: `navigation.spec.cjs`, gerçek görünür bağlantılardan hesaplanır) | ✅ |
 | Bugün sayfası | Değiştirilmedi (içeriği Aşama 07'nin CBN entegrasyonuna bırakıldı) | — |
 
+## Aşama 07'ye geçiş kriterleri
+1. [x] Aşama 06 testleri yeşil (yerel masaüstü + mobil)
+2. [x] `baba-2.0/asama-06` CI çalışması yeşil (48240566979)
+3. [ ] Amsterdam değişikliği ve Aşama 06'nın sahibin onayıyla `main`'e alınması
