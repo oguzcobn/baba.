@@ -1,0 +1,10 @@
+{
+  "version": "2.14.0-rc.1",
+  "originalSourceSha256": "82b205ecdc56dada5c3a315e3dc12c6fc59239bebf1f4e8790990aa96c01eea1",
+  "previousMain": "37ed2b8785786efc49c21518e9a98c773b0ea60c",
+  "backupBranch": "backup/ocean-before-2.14.0-rc.1-20261209-121036",
+  "corePassed": true,
+  "careerBrowserPassed": true,
+  "hardwareFpsVerified": false,
+  "fixes": []
+}
