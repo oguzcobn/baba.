@@ -51,3 +51,6 @@ Sonuçlar:
 - Üst üste 5 yanlış PIN sonrasında bekleme süresi gösteriliyor.
 - Ziyaretçiler ve davetliler Amsterdam oyununu artık görmüyor.
 - Diğer bütün özellikler, kayıtlar ve davet bağlantıları aynı şekilde çalışıyor.
+
+## PIN yenilendi (09.12.2026)
+Sahip yeni PIN belirledi; doğrulayıcısı (`v2`, PBKDF2-SHA256, 600.000 tur, yeni tuz) `js/auth.js` → `DEFAULT_VERIFIER`'a yazıldı. PIN'in kendisi kodda, depoda ve oturum kayıtlarında yok. Eski PIN artık hiçbir cihazda kabul edilmez (cihaza özel `baba_pin_v2` doğrulayıcısı olan cihazlar hariç: o cihazda belirlenen PIN geçerli kalır). KI-01 (eski özetin git geçmişinde olması) böylece etkisizleşti.

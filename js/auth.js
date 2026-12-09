@@ -13,7 +13,7 @@
 const BABAAuth = (() => {
   const PIN_LEN = 6;
   // Varsayılan sahip PIN'inin doğrulayıcısı (PBKDF2-SHA256, 600.000 tur). PIN'in kendisi kodda yok.
-  const DEFAULT_VERIFIER = {"v":2,"salt":"0ffdda79d8bd6f55fef0617e3d199e15","iter":600000,"hash":"ffe941fcd12f8bdc8083a291f5d5a22d22fd815120e0e979effcddfa49562992"};
+  const DEFAULT_VERIFIER = {"v":2,"salt":"c44e852b92cd5a8df12f6730f0270c53","iter":600000,"hash":"e48f5e584e8f36b7b742655170602ead59c9f5cf0b5ad6a203215f81c3fc23bd"};   // 09.12.2026: sahibin yeni PIN doğrulayıcısı (PIN kodda yok)
   const KEY_V2 = 'baba_pin_v2', KEY_LEGACY = 'baba_pin6_hash', KEY_THROTTLE = 'baba_pin_throttle';
   const FREE_TRIES = 5, BASE_WAIT = 30_000, MAX_WAIT = 15 * 60_000;
   const LS = {
