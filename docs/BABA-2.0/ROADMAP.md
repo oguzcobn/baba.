@@ -142,6 +142,6 @@ Ayrıntılar: TEST-BASELINE.md §9, PERFORMANCE-ASAMA-07.json.
 
 ## Aşama 08'e geçiş kriterleri
 1. [x] Aşama 07 testleri yeşil (yerel masaüstü + mobil)
-2. [ ] `baba-2.0/asama-07` CI çalışması yeşil
+2. [x] `baba-2.0/asama-07` CI çalışması yeşil (48248245620)
 3. [ ] Aşama 07'nin sahibin onayıyla `main`'e alınması
 
