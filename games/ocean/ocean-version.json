@@ -1,10 +1,13 @@
 {
-  "version": "2.14.0-rc.1",
+  "version": "2.14.0-rc.1+damen.1",
   "originalSourceSha256": "82b205ecdc56dada5c3a315e3dc12c6fc59239bebf1f4e8790990aa96c01eea1",
-  "previousMain": "37ed2b8785786efc49c21518e9a98c773b0ea60c",
-  "backupBranch": "backup/ocean-before-2.14.0-rc.1-20261209-121036",
+  "previousMain": "5963450ddb7efe6786c8fb19bdacef023d3358ac",
+  "backupBranch": "backup/ocean-before-damen-fleet-20261209-130507",
   "corePassed": true,
   "careerBrowserPassed": true,
   "hardwareFpsVerified": false,
-  "fixes": []
+  "fixes": [],
+  "sourceBranch": "oguzcobn/OCEAN. damen-fleet",
+  "damenFleetBrowserPassed": true,
+  "added": "10 playable Damen vessels: HWB 1003, SAR 1605 FRP, FCS 2710 SAR, CSD450, ASD Tug 3313 FF, LL 5814, OST 120, PSV 5000, Combi Tanker 5800, Combi Freighter 8200"
 }

@@ -25,3 +25,4 @@
 - 2026-12-08: BABA. 2.0 Aşama 03 (dal baba-2.0/asama-03): js/loader.js ile tembel modül yükleme (giriş ekranı 76→12 istek), SW ön yüklemesi 40 MB→1,8 MB, CDN kütüphaneleri games/_lib altında.
 - 2026-12-09: Erişim modeli: uygulama herkese açık (PIN yok); sahibe özel bölümler gizli #admin + PIN ile (dal baba-2.0/acik-erisim).
 - 2026-12-09: BABA. 2.0 Aşama 05 (dal baba-2.0/asama-05): css/tokens.css, js/ui.js (BABAUI diyalogları), 546 renk token'a bağlandı, erişilebilirlik ≥95. Aşama 04 ertelendi.
+- 2026-12-09: OCEAN.'a 10 oynanabilir Damen teknesi eklendi (2.14.0-rc.1+damen.1; kaynak OCEAN. damen-fleet dalı). Yedek: backup/ocean-before-damen-fleet-20261209-130507.
