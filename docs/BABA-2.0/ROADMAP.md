@@ -17,7 +17,7 @@ Her aşama ayrı bir dalda (`baba-2.0/asama-NN`) geliştirilir. Bir aşama ancak
 | 04 | Game Launcher | Açılış güvenilirliği, KI-07, KI-12, KI-13 | Tek katalog manifesti; 52/52 oyun ağsız açılıyor; eskimiş testler güncel; açılışta yükleme göstergesi ve zaman aşımı/yeniden deneme | **Ertelendi** (09.12.2026, sahibin isteğiyle Aşama 05'e geçildi). 52/52 oyun ağsız açılıyor (Aşama 03); launcher, KI-12, KI-17 ve KI-19 açık |
 | 05 | BABA Design System | Ortak token ve bileşenler | 27 CSS dosyasının ortak token'lara bağlanması; erişilebilirlik ≥ 95 (LH); `confirm()` kalkıyor (KI-14) | **Tamamlandı** (dal `baba-2.0/asama-05`). Token'lara bağlama kısmi: 546 sabit renk; ayrıntılar aşağıda |
 | 06 | Bugün + navigasyon | Sadeleştirilmiş gezinme | Mobil alt menü + hızlı arama; kabuk rotalarının tamamı ≤ 3 dokunuşta | **Tamamlandı** (dal `baba-2.0/asama-06`; birleştirme sahibin onayında) |
-| 07 | CBN entegrasyonu | CBN modülleri Bugün'e bağlansın | IndexedDB şeması bozulmadan; eşitleme testleri | Bekliyor |
+| 07 | CBN entegrasyonu | CBN modülleri Bugün'e bağlansın | IndexedDB şeması bozulmadan; eşitleme testleri | **Tamamlandı** (dal `baba-2.0/asama-07`; birleştirme sahibin onayında) |
 | 08 | BABA Game SDK | Oyun ↔ kabuk sözleşmesi | `postMessage` API'si (pause/resume/save/exit); en az 5 oyun SDK'ya geçmiş | Bekliyor |
 | 09 | ZEN. 2.0 | Sahneler launcher/SDK üzerinden | Harici iframe sahneleri izole; ölçülmüş açılış süreleri | Bekliyor |
 | 10 | Oyun kütüphanesi | KI-11 | Oyunlar sayfası mobil LH ≥ 75; kapaklar tembel yükleniyor; video yalnız Wi-Fi/izinle | Bekliyor |
@@ -128,4 +128,20 @@ Ayrıntılar: TEST-BASELINE.md §8, PERFORMANCE-ASAMA-06.json.
 ## Aşama 07'ye geçiş kriterleri
 1. [x] Aşama 06 testleri yeşil (yerel masaüstü + mobil)
 2. [x] `baba-2.0/asama-06` CI çalışması yeşil (48240566979)
-3. [ ] Amsterdam değişikliği ve Aşama 06'nın sahibin onayıyla `main`'e alınması
+3. [x] Amsterdam değişikliği ve Aşama 06 sahibin onayıyla `main`'e alındı (5d8b35b, `baba-v231`)
+
+## Aşama 07 sonucu (09.12.2026)
+Ayrıntılar: TEST-BASELINE.md §9, PERFORMANCE-ASAMA-07.json.
+
+| Kriter | Sonuç | Durum |
+|---|---|---|
+| CBN modülleri Bugün'e bağlandı | Bugün sayfasında yeni "Son notlar" (4) ve "Alışkanlıklar (n/m bugün)" kartları, gelen kutusu kısayolu; yalnız okuma, mevcut `CBN.S` verisinden | ✅ |
+| IndexedDB şeması bozulmadan | Şema sürümü, depo listesi ve not sayısı değişmedi (test); kod yeni depo/sürüm eklemedi | ✅ |
+| Eşitleme testleri | Çevrimdışı kuyruk: düzenleme kuyruğa giriyor, yenilemede korunuyor, ağ yokken hata yok. **Doğrulanamayan:** gerçek Supabase ile uçtan uca eşitleme (sandbox dış ağa kapalı) | ⚠️ kısmen |
+| Aşama 03'ten not: CBN paketinin bölünmesi | Yapılmadı; Bugün sayfası hâlâ `social` + `cbn` paketlerini bekliyor (mobil LCP ~4,2 sn). İleri bir aşamaya (10/12) kaldı | ❌ |
+
+## Aşama 08'e geçiş kriterleri
+1. [x] Aşama 07 testleri yeşil (yerel masaüstü + mobil)
+2. [ ] `baba-2.0/asama-07` CI çalışması yeşil
+3. [ ] Aşama 07'nin sahibin onayıyla `main`'e alınması
+

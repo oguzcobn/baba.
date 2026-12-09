@@ -1,0 +1,85 @@
+{
+ "generatedAt": "2026-12-09T06:57:54.701Z",
+ "stage": "07",
+ "method": "tools/baba2/perf-baseline.cjs, yerel sunucu, dış istekler engelli, 3 koşu medyanı; önceki = Aşama 06 (cbn için Aşama 05) ölçümü.",
+ "comparison": {
+  "kilit-ekrani": {
+   "desktop": {
+    "onceki": {
+     "lcp": 864,
+     "transferKB": 633,
+     "requests": 80
+    },
+    "asama07": {
+     "lcp": 920,
+     "transferKB": 633,
+     "requests": 80
+    }
+   },
+   "mobile": {
+    "onceki": {
+     "lcp": 4416,
+     "transferKB": 400,
+     "requests": 54
+    },
+    "asama07": {
+     "lcp": 4384,
+     "transferKB": 400,
+     "requests": 54
+    }
+   }
+  },
+  "bugun": {
+   "desktop": {
+    "onceki": {
+     "lcp": 500,
+     "transferKB": 633,
+     "requests": 80
+    },
+    "asama07": {
+     "lcp": 656,
+     "transferKB": 633,
+     "requests": 80
+    }
+   },
+   "mobile": {
+    "onceki": {
+     "lcp": 4192,
+     "transferKB": 420,
+     "requests": 57
+    },
+    "asama07": {
+     "lcp": 4168,
+     "transferKB": 420,
+     "requests": 57
+    }
+   }
+  },
+  "cbn": {
+   "desktop": {
+    "onceki": {
+     "lcp": 892,
+     "transferKB": 632,
+     "requests": 80
+    },
+    "asama07": {
+     "lcp": 916,
+     "transferKB": 633,
+     "requests": 80
+    }
+   },
+   "mobile": {
+    "onceki": {
+     "lcp": 4520,
+     "transferKB": 422,
+     "requests": 58
+    },
+    "asama07": {
+     "lcp": 4780,
+     "transferKB": 375,
+     "requests": 56
+    }
+   }
+  }
+ }
+}

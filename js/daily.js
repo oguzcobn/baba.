@@ -7,7 +7,7 @@ const BABADaily=(()=>{
  const isPrivate=()=>!!App.user();
  const safeDate=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x||''))?String(x):'';
  const dateLocal=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
- const getData=()=>{if(typeof CBN==='undefined'||!CBN.S)return {tasks:[],events:[]};return {tasks:Array.isArray(CBN.S.tasks)?CBN.S.tasks:[],events:Array.isArray(CBN.S.events)?CBN.S.events:[]}};
+ const getData=()=>{if(typeof CBN==='undefined'||!CBN.S)return {tasks:[],events:[],notes:[],items:[]};const A=x=>Array.isArray(x)?x:[];return {tasks:A(CBN.S.tasks),events:A(CBN.S.events),notes:A(CBN.S.notes),items:A(CBN.S.items)}};
  const isDone=t=>['completed','cancelled','done','archived'].includes(t.status);
  const bgSwirls=()=>'<svg class="td-swirl" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path pathLength="1" d="M-40 190C110 20 250 120 170 250S-40 330 10 450 210 600 120 740"/><path pathLength="1" d="M1040 40C860 40 780 170 880 230s190-60 90-90-190 120-110 250 190 120 190 300"/></svg>';
  const pills=()=>'<div class="td-pills" aria-hidden="true"><i>'+T('Acele yok','No rush')+'</i><i>'+T('Tek tek','One at a time')+'</i><i>'+T('Bugün senin','Today is yours')+'</i></div>';
@@ -15,7 +15,10 @@ const BABADaily=(()=>{
  const story=(o,e,l)=>{const t=T('Önünde '+o+' açık görev ve 7 günde '+e+' etkinlik var. '+(l?l+' tanesi gecikmiş; önce ondan başla.':'Geciken iş yok; keyfine bak.'),'You have '+o+' open tasks and '+e+' events this week. '+(l?l+' overdue; start there.':'Nothing overdue; enjoy it.'));return '<p class="td-story">'+t.split(' ').map((w,i)=>'<span style="--i:'+i+'">'+esc(w)+'</span>').join(' ')+'</p>'};
  function todayHTML(){
   const now=new Date(),today=dateLocal(now),next=dateLocal(new Date(now.getFullYear(),now.getMonth(),now.getDate()+7));
-  const {tasks,events}=getData();
+  const {tasks,events,notes,items}=getData();
+  const recent=notes.filter(n=>n&&!n.deletedAt&&!n.archivedAt).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,4);
+  const habits=items.filter(x=>x&&x.kind==='habit').slice(0,6),hDone=habits.filter(h=>h.log&&h.log[today]).length;
+  const inbox=tasks.filter(x=>x.status==='inbox').length;
   const dueOf=x=>safeDate(x.due||x.dueDate||x.date);
   const open=tasks.filter(x=>!isDone(x));
   const due=open.filter(x=>dueOf(x)&&dueOf(x)<=next).sort((a,b)=>dueOf(a).localeCompare(dueOf(b))).slice(0,6);
@@ -36,7 +39,8 @@ const BABADaily=(()=>{
    +'<div class="hbt-stats"><div class="hbt-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="'+R+'" class="bg"/><circle cx="60" cy="60" r="'+R+'" class="fg" style="stroke-dasharray:'+C.toFixed(1)+';stroke-dashoffset:'+(C*(1-pct/100)).toFixed(1)+'"/></svg><div><b>'+pct+'<small>%</small></b><span>'+T('bugün tamam','done today')+'</span></div></div>'
    +'<div class="hbt-stat"><b>'+open.length+'</b><span>'+T('açık görev','open tasks')+'</span></div><div class="hbt-stat"><b>'+upcoming.length+'</b><span>'+T('7 günde etkinlik','events in 7 days')+'</span></div><div class="hbt-stat'+(late?' warn':'')+'"><b>'+late+'</b><span>'+T('geciken','overdue')+'</span></div></div>'
    +'<div class="bb-today-grid"><article><h2>'+T('Yaklaşan görevler','Upcoming tasks')+'<a href="#cbn/tasks">'+T('Tümü','All')+' →</a></h2>'+(due.length?due.map(x=>item(x,'tasks')).join(''):'<p class="hbt-empty">'+T('Yaklaşan görev bulunamadı. Güzel bir gün!','No upcoming tasks. Enjoy your day!')+'</p>')+'</article><article><h2>'+T('Takvim','Calendar')+'<a href="#cbn/calendar">'+T('Aç','Open')+' →</a></h2>'+(upcoming.length?upcoming.map(x=>item(x,'calendar')).join(''):'<p class="hbt-empty">'+T('Yaklaşan etkinlik bulunamadı.','No upcoming events.')+'</p>')+'</article></div>'
-   +'<div class="bb-today-shortcuts"><a class="pri" href="#cbn/tasks">'+T('Görev ekle','Add task')+'</a><a href="#cbn/calendar">'+T('Takvimi aç','Open calendar')+'</a><a href="#backup">'+T('Verileri yedekle','Back up data')+'</a></div></section>';
++'<div class="bb-today-grid bb-today-cbn"><article><h2>'+T('Son notlar','Recent notes')+'<a href="#cbn/notes">'+T('Tümü','All')+' →</a></h2>'+(recent.length?recent.map(n=>'<a class="bb-today-item" href="#cbn/notes"><span>'+esc(n.title||String(n.text||'').slice(0,60)||T('Başlıksız not','Untitled note'))+'</span></a>').join(''):'<p class="hbt-empty">'+T('Henüz not yok.','No notes yet.')+'</p>')+'</article><article><h2>'+T('Alışkanlıklar','Habits')+(habits.length?' · '+hDone+'/'+habits.length:'')+'<a href="#cbn/goals">'+T('Aç','Open')+' →</a></h2>'+(habits.length?habits.map(h=>'<a class="bb-today-item" href="#cbn/goals"><span>'+esc(h.name||T('Başlıksız','Untitled'))+'</span><small>'+(h.log&&h.log[today]?'✓':'○')+'</small></a>').join(''):'<p class="hbt-empty">'+T('Henüz alışkanlık yok.','No habits yet.')+'</p>')+'</article></div>'
+   +'<div class="bb-today-shortcuts">'+(inbox?'<a href="#cbn/tasks">'+T('Gelen kutusu','Inbox')+' ('+inbox+')</a>':'')+'<a class="pri" href="#cbn/tasks">'+T('Görev ekle','Add task')+'</a><a href="#cbn/calendar">'+T('Takvimi aç','Open calendar')+'</a><a href="#backup">'+T('Verileri yedekle','Back up data')+'</a></div></section>';
  }
  async function openToday(el){if(!document.getElementById('tdFont')){const l=document.createElement('link');l.id='tdFont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap';document.head.appendChild(l)}el.innerHTML='<section class="bb-today"><h1>'+T('BUGÜN.','TODAY.')+'</h1><p>'+T('Veriler hazırlanıyor…','Loading your data…')+'</p></section>';try{if(typeof CBN!=='undefined')await CBN.ready()}catch(e){console.warn('CBN data unavailable',e)}if(el.isConnected){el.innerHTML=todayHTML();const ck=el.querySelector('[data-clock]');const tick=()=>{if(!ck.isConnected){clearInterval(iv);return}const d=new Date();ck.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};const iv=setInterval(tick,15000)}}
  const stores=['notes','folders','tasks','events','items','meta'];

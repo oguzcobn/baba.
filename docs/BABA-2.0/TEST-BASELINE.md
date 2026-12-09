@@ -167,3 +167,15 @@ Uyarlanan testler (erişim modeli): `app-routes` (kilit ekranı → misafir giri
 | Node testleri | yeşil |
 
 Performans (PERFORMANCE-ASAMA-06.json, Aşama 05'e göre, 3 koşu medyanı): fark ölçüm gürültüsü içinde. Ana sayfa mobil LCP 4336 → 4416 ms (+%1,8), masaüstü 820 → 864 ms; istek sayısı ve aktarım (~400 KB mobil, 633 KB masaüstü) aynı. Oyunlar mobil LCP 8692 → 8876 ms (+%2); bu sayfanın ana sorunu KI-11 olarak Aşama 10'da.
+
+## 9. Aşama 07 sonuçları (09.12.2026)
+1919 sahibin isteğiyle test edilmedi.
+
+| Paket | Sonuç |
+|---|---|
+| `static-integrity.cjs` | **24/24** |
+| `app-routes` + `data-preservation` + `security` + `loading` + `design-system` + `navigation` + `cbn-today` (masaüstü + mobil) | **126/126** (+6 bilinçli atlama) |
+| `cbn-today.spec.cjs` (yeni, 6 çalışma) | Bugün CBN kartları (not, alışkanlık, gelen kutusu); şema sürümü/depo listesi/not sayısı değişmez; boş veride boş durum; çevrimdışı eşitleme kuyruğu yenilemede korunur |
+| Mevcut `mobile.spec` (4 profil) | **59/59** |
+
+Performans (PERFORMANCE-ASAMA-07.json, bir önceki ölçüme göre): mobil LCP ana sayfa 4416 → 4384, Bugün 4192 → 4168, CBN 4520 → 4780 ms (aktarım 422 → 375 KB); istek sayıları aynı. Masaüstü Bugün LCP 500 → 656 ms görünüyor; diğer masaüstü sayfaları ±%6 olduğundan ölçüm gürültüsü olasıdır ama **doğrulanmadı** (3 koşu medyanı, küçük mutlak değer).

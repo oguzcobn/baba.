@@ -102,3 +102,4 @@ body:has(.hb-today) .nav a:not(.on),body:has(.hb-today) .nav button{color:var(--
 .bb-today.hb-today .bb-today-shortcuts a{background:#fdf8f5!important;color:var(--bb-c-ink)!important;-webkit-text-fill-color:currentColor;border:2px solid var(--bb-c-ink)!important}
 .bb-today.hb-today .bb-today-shortcuts a.pri{background:var(--bb-c-orange-450)!important;border-color:var(--bb-c-orange-450)!important;color:var(--bb-c-white)!important}
 .bb-today.hb-today .bb-today-shortcuts a:hover{background:var(--bb-c-ink)!important;border-color:var(--bb-c-ink)!important;color:var(--bb-c-white)!important}
+.bb-today-cbn{margin-top:14px}
