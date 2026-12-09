@@ -1,0 +1,91 @@
+{
+ "generatedAt": "2026-12-09T05:58:17.898Z",
+ "stage": "06",
+ "method": "tools/baba2/perf-baseline.cjs, yerel sunucu, dış istekler engelli, 3 koşu medyanı; önceki = Aşama 05 ölçümü. Aşama 06 kabuğa alt menü + hızlı arama oyun listesi ekledi.",
+ "comparison": {
+  "kilit-ekrani": {
+   "desktop": {
+    "asama05": {
+     "lcp": 820,
+     "transferKB": 632,
+     "requests": 80
+    },
+    "asama06": {
+     "lcp": 864,
+     "transferKB": 633,
+     "requests": 80,
+     "tbtApprox": 0
+    }
+   },
+   "mobile": {
+    "asama05": {
+     "lcp": 4336,
+     "transferKB": 402,
+     "requests": 55
+    },
+    "asama06": {
+     "lcp": 4416,
+     "transferKB": 400,
+     "requests": 54,
+     "tbtApprox": 123
+    }
+   }
+  },
+  "bugun": {
+   "desktop": {
+    "asama05": {
+     "lcp": 492,
+     "transferKB": 632,
+     "requests": 80
+    },
+    "asama06": {
+     "lcp": 500,
+     "transferKB": 633,
+     "requests": 80,
+     "tbtApprox": 0
+    }
+   },
+   "mobile": {
+    "asama05": {
+     "lcp": 4264,
+     "transferKB": 419,
+     "requests": 57
+    },
+    "asama06": {
+     "lcp": 4192,
+     "transferKB": 420,
+     "requests": 57,
+     "tbtApprox": 44
+    }
+   }
+  },
+  "oyunlar": {
+   "desktop": {
+    "asama05": {
+     "lcp": 1108,
+     "transferKB": 4565,
+     "requests": 137
+    },
+    "asama06": {
+     "lcp": 1064,
+     "transferKB": 4565,
+     "requests": 137,
+     "tbtApprox": 157
+    }
+   },
+   "mobile": {
+    "asama05": {
+     "lcp": 8692,
+     "transferKB": 4423,
+     "requests": 133
+    },
+    "asama06": {
+     "lcp": 8876,
+     "transferKB": 4424,
+     "requests": 133,
+     "tbtApprox": 1009
+    }
+   }
+  }
+ }
+}

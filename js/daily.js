@@ -65,12 +65,7 @@ const BABADaily=(()=>{
   const status=el.querySelector('#bbBackupStatus');el.querySelector('#bbExport').onclick=async()=>{try{status.textContent=T('Yedek hazırlanıyor…','Preparing backup…');saveFile(await snapshot());status.textContent=T('Yedek indirildi.','Backup downloaded.')}catch(e){status.textContent=T('Yedek alınamadı: ','Backup failed: ')+e.message}};
   el.querySelector('#bbImport').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>25*1024*1024)throw Error(T('Dosya çok büyük.','File too large.'));const p=JSON.parse(await file.text());if(!validBackup(p))throw Error(T('Geçersiz yedek veya farklı kullanıcı.','Invalid backup or different user.'));if(!(await BABAUI.confirm(T('Mevcut kayıtlar değiştirilecek. Önce yedek aldın mı?','Current records will be replaced. Have you backed them up?'),{danger:true})))return;await restore(p);status.textContent=T('Geri yüklendi. Verileri yenilemek için sayfayı yeniden aç.','Restored. Reload the app to refresh data.')}catch(err){status.textContent=T('Geri yükleme başarısız: ','Restore failed: ')+err.message}};
  }
- function mobile(){
-  let bar=document.getElementById('bbMobileNav');if(!isPrivate()){bar?.remove();return}
-  if(!bar){bar=document.createElement('nav');bar.id='bbMobileNav';bar.setAttribute('aria-label',T('Mobil gezinme','Mobile navigation'));document.body.appendChild(bar)}
-  const entries=[['today','calendar-days',T('Bugün','Today')],['cbn','check-square',T('CBN','CBN')],['','house',T('Ana','Home')],['kesfet','play',T('Keşfet','Discover')],['backup','database',T('Yedek','Backup')]];
-  const current=location.hash.slice(1).split('/')[0];bar.innerHTML=entries.map(([id,icon,label])=>'<a href="#'+id+'" '+(id===current?'aria-current="page"':'')+'><span aria-hidden="true">'+({today:'◷',cbn:'☑','':'⌂',kesfet:'▷',backup:'▣'}[id])+'</span><small>'+esc(label)+'</small></a>').join('');
- }
+ function mobile(){BABAQuick.bar()}
  function related(){
   const page=document.querySelector('.bb-feature.bb-gundem,.bb-feature.bb-lab,.bb-feature.bb-play,.bb-feature.bb-akis');
   if(!page||page.querySelector('.bb-related'))return;

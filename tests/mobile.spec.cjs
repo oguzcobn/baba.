@@ -54,7 +54,9 @@ test.describe('BABA. new daily experience',()=>{
   await page.goto(BASE+'#today');
   await expect(page.locator('.bb-today h1')).toBeVisible();
   await expect(page.locator('#bbMobileNav')).toBeVisible();
-  await expect(page.locator('#bbMobileNav a[href="#backup"]')).toBeVisible();
+  await expect(page.locator('#bbMobileNav a[href="#oyunlar"]')).toBeVisible();
+  await expect(page.locator('#bbMobileNav [data-bb-search]')).toBeVisible();
+  await expect(page.locator('.bb-today a[href="#backup"]').first()).toBeVisible();   // Aşama 06: Yedek alt menüden Bugün kısayoluna ve hızlı aramaya taşındı
   const d=await page.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.clientWidth]);
   expect(d[0]).toBeLessThanOrEqual(d[1]+3);
  });

@@ -16,7 +16,7 @@ Her aşama ayrı bir dalda (`baba-2.0/asama-NN`) geliştirilir. Bir aşama ancak
 | 03 | Modüler yükleme + SW | KI-08, KI-09, KI-15, KI-16 | Giriş ekranı ≤ 15 istek ve ≤ 150 KB; mobil LCP (aynı profil) ≥ %40 iyileşme; SW ilk ziyarette ≤ 2 MB; CDN betikleri yerelde | **Tamamlandı** (dal `baba-2.0/asama-03`). Oturum açık sayfaların mobil LCP hedefi tutmadı; ayrıntılar aşağıda |
 | 04 | Game Launcher | Açılış güvenilirliği, KI-07, KI-12, KI-13 | Tek katalog manifesti; 52/52 oyun ağsız açılıyor; eskimiş testler güncel; açılışta yükleme göstergesi ve zaman aşımı/yeniden deneme | **Ertelendi** (09.12.2026, sahibin isteğiyle Aşama 05'e geçildi). 52/52 oyun ağsız açılıyor (Aşama 03); launcher, KI-12, KI-17 ve KI-19 açık |
 | 05 | BABA Design System | Ortak token ve bileşenler | 27 CSS dosyasının ortak token'lara bağlanması; erişilebilirlik ≥ 95 (LH); `confirm()` kalkıyor (KI-14) | **Tamamlandı** (dal `baba-2.0/asama-05`). Token'lara bağlama kısmi: 546 sabit renk; ayrıntılar aşağıda |
-| 06 | Bugün + navigasyon | Sadeleştirilmiş gezinme | Mobil alt menü + hızlı arama; kabuk rotalarının tamamı ≤ 3 dokunuşta | Bekliyor |
+| 06 | Bugün + navigasyon | Sadeleştirilmiş gezinme | Mobil alt menü + hızlı arama; kabuk rotalarının tamamı ≤ 3 dokunuşta | **Tamamlandı** (dal `baba-2.0/asama-06`; birleştirme sahibin onayında) |
 | 07 | CBN entegrasyonu | CBN modülleri Bugün'e bağlansın | IndexedDB şeması bozulmadan; eşitleme testleri | Bekliyor |
 | 08 | BABA Game SDK | Oyun ↔ kabuk sözleşmesi | `postMessage` API'si (pause/resume/save/exit); en az 5 oyun SDK'ya geçmiş | Bekliyor |
 | 09 | ZEN. 2.0 | Sahneler launcher/SDK üzerinden | Harici iframe sahneleri izole; ölçülmüş açılış süreleri | Bekliyor |
@@ -110,4 +110,18 @@ Ayrıntılar: DESIGN-SYSTEM.md, TEST-BASELINE.md §7, PERFORMANCE-ASAMA-05.json.
 ## Aşama 06'ya geçiş kriterleri
 1. [x] Aşama 05 testleri yeşil (yerel masaüstü + mobil)
 2. [x] `baba-2.0/asama-05` CI çalışması yeşil (48174496566)
-3. [ ] Açık erişim ve Aşama 05'in sahibin onayıyla `main`'e alınması
+3. [x] Açık erişim ve Aşama 05 sahibin onayıyla `main`'e alındı (d9bb8ac, `baba-v230`)
+
+## Amsterdam oyunu herkese açıldı (09.12.2026, sahibin kararı)
+`BABAAuth.OWNER_GAMES` boş; `amsterdam-coffeeshop` ziyaretçi, davetli ve sahip için aynı. Sahibe özel kalanlar: İş, İş merkezi, Davetler & erişim, Trabzonspor. Test: `security.spec.cjs`.
+
+## Aşama 06 sonucu (09.12.2026)
+Ayrıntılar: TEST-BASELINE.md §8, PERFORMANCE-ASAMA-06.json.
+
+| Kriter | Sonuç | Durum |
+|---|---|---|
+| Mobil alt menü | Bugün · CBN · Ana · Oyunlar · Ara. Menü artık kabukta (`quick-nav.js/css`): paket yüklenmesinden bağımsız, doğrudan `#oyunlar` açılışında da var (önceden yoktu). CBN kendi alt çubuğunu korur | ✅ |
+| Hızlı arama | Düğme alt menüde ve üst çubukta; 52 oyun + tüm kabuk sayfaları + CBN alt sayfaları (Görevler, Takvim, Notlar); sahibe özel sayfalar yalnız sahipte | ✅ |
+| Kabuk rotaları ≤ 3 dokunuş | Ziyaretçi 15/15, sahip 19/19 rota (test: `navigation.spec.cjs`, gerçek görünür bağlantılardan hesaplanır) | ✅ |
+| Bugün sayfası | Değiştirilmedi (içeriği Aşama 07'nin CBN entegrasyonuna bırakıldı) | — |
+

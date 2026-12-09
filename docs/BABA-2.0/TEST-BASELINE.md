@@ -153,3 +153,17 @@ Uyarlanan mevcut test: `mobile.spec.cjs` › "expanded dock…". Test Messenger 
 | Lighthouse erişilebilirlik (6 sayfa, masaüstü) | 95 / 100 / **100** / 96 / 95 / **100** (önceden ZEN 88, Keşfet 95) |
 
 Uyarlanan testler (erişim modeli): `app-routes` (kilit ekranı → misafir girişi ve gizli `#admin`), `loading` (kilit ekranı bütçesi → misafir ana sayfası paketleri; SW testinde ziyaret edilen sayfanın dosya sayısı sınırı kaldırıldı, "oyun/medya önceden inmez" kontrolü duruyor).
+
+## 8. Amsterdam herkese açık + Aşama 06 sonuçları (09.12.2026)
+1919 sahibin isteğiyle test edilmedi.
+
+| Paket | Sonuç |
+|---|---|
+| `static-integrity.cjs` | **24/24** |
+| `app-routes` + `data-preservation` + `security` + `loading` + `design-system` + `navigation` (masaüstü + mobil) | **120/120** (+6 bilinçli atlama: mobil alt menü testleri masaüstünde atlanır) |
+| `navigation.spec.cjs` (yeni) | Kabuk rotalarına ≤ 3 dokunuş (ziyaretçi 15/15, sahip 19/19; görünür bağlantılardan hesaplanır, oyun rotaları açılmaz); hızlı arama (sayfa + oyun + Enter); sahibe özel sayfalar yalnız sahipte; mobil alt menü 4 sayfada: 5 öğe, ≥ 40 px, Ara düğmesi |
+| `security.spec.cjs` (uyarlandı) | Amsterdam oyunu ziyaretçi, davetli ve sahip için görünür/açılır (önceden ziyaretçiden gizliydi) |
+| Mevcut paket (mobile, game-cover-editor, arcade, lab-contrast, oyunlar-library; 1919 ve match2d hariç) | **80/80**. `mobile.spec` "TODAY and mobile nav" testi uyarlandı: Yedek artık alt menüde değil; Bugün kısayolunda ve hızlı aramada |
+| Node testleri | yeşil |
+
+Performans (PERFORMANCE-ASAMA-06.json, Aşama 05'e göre, 3 koşu medyanı): fark ölçüm gürültüsü içinde. Ana sayfa mobil LCP 4336 → 4416 ms (+%1,8), masaüstü 820 → 864 ms; istek sayısı ve aktarım (~400 KB mobil, 633 KB masaüstü) aynı. Oyunlar mobil LCP 8692 → 8876 ms (+%2); bu sayfanın ana sorunu KI-11 olarak Aşama 10'da.

@@ -15,3 +15,12 @@
 .bb-quick-results{display:grid;gap:5px;margin:12px 0}.bb-quick-results a{display:flex;justify-content:space-between;padding:12px;border-radius:10px;text-decoration:none;color:#171717;font-weight:650}.bb-quick-results a:hover,.bb-quick-results a:focus-visible{background:#e9efff;outline:2px solid #2747bd}
 .bb-quick-dialog small{color:#777}
 @media(prefers-reduced-motion:reduce){#view.bb-route-enter,#view.bb-route-enter *{animation:none!important;transition:none!important}}
+
+/* Mobil alt menü (Aşama 06: kabukta; paket yüklenmesinden bağımsız) */
+#bbMobileNav{display:none}
+@media(max-width:760px){
+ body:not(.locked):not(.cbn-mode) #bbMobileNav{display:flex;position:fixed;z-index:9000;bottom:0;left:0;right:0;justify-content:space-around;align-items:center;background:var(--paper,var(--bb-c-white));color:var(--ink,#161616);border-top:1px solid var(--line,#ddd);padding:8px 4px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -8px 25px #0001}
+ #bbMobileNav a,#bbMobileNav button{flex:1;min-width:0;text-decoration:none;color:inherit;text-align:center;display:grid;gap:2px;justify-items:center;padding:5px 0;border-radius:10px}
+ #bbMobileNav button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}#bbMobileNav a span,#bbMobileNav button span{font-size:22px;line-height:1.1}#bbMobileNav a small,#bbMobileNav button small{font:600 10px/1.3 system-ui}#bbMobileNav a[aria-current]{color:#d65d2d;background:color-mix(in srgb,currentColor 8%,transparent)}
+ body:not(.locked):not(.cbn-mode) #view{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+}

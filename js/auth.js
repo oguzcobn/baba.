@@ -77,7 +77,7 @@ const BABAAuth = (() => {
 
   /* ---------- rota politikası (tek karar noktası) ---------- */
   const OWNER_ROUTES = ['is', 'erisim', 'ts', 'ismerkez'];
-  const OWNER_GAMES = ['amsterdam-coffeeshop'];   // yetişkin temalı; yalnız sahip görür
+  const OWNER_GAMES = [];   // Amsterdam oyunu 09.12.2026'da herkese açıldı; sahibe özel oyun gerekirse buraya eklenir
   function canOpen(route, who) {   // who: 'owner' | 'guest' | 'public'
     const r = String(route || '').split('/')[0];
     if (who === 'owner') return true;

@@ -1236,6 +1236,7 @@ const App = (() => {
     if (GAMES.some(g => g.id === r)) gameViewport(r);
     if (GAMES.some(g => g.id === r) && typeof BABALibrary !== 'undefined') BABALibrary.track(r);
     if(!publicGames && typeof BABAEnhance!=='undefined') BABAEnhance.enhance();
+    if(typeof BABAQuick!=='undefined') BABAQuick.bar();
     if(typeof BABADaily!=='undefined') BABADaily.refresh();
     if(!publicGames && typeof BABAGroups!=='undefined') BABAGroups.refresh();
     // Animate each route once on entry; don't interrupt inputs or long-running widgets.
@@ -1248,5 +1249,5 @@ const App = (() => {
     }
   }
   addEventListener('hashchange', render);
-  return { render, leave, askOpen, lock: async () => { if (isOwner()) lock(); else if (guest && await BABAUI.confirm(T('Davetli erişimi bu cihazdan kaldırılsın mı?', 'Remove guest access from this device?'))) guestOut(); }, isOwner, user: () => isOwner() ? { name: 'Oğuzhan', key: '' } : guest ? { name: guest.name, key: 'g-' + String(guest.code).toLowerCase().replace(/[^a-z0-9-]/g, '') } : { ...PUBLIC_USER, name: T('Misafir', 'Guest') }, get unlocked() { return unlocked; } };
+  return { games: () => visibleGames().map(g => ({ id: g.id, name: String(g.name[I18N.lang === 'en' ? 1 : 0] || g.name[0]).split(' — ')[0] })), render, leave, askOpen, lock: async () => { if (isOwner()) lock(); else if (guest && await BABAUI.confirm(T('Davetli erişimi bu cihazdan kaldırılsın mı?', 'Remove guest access from this device?'))) guestOut(); }, isOwner, user: () => isOwner() ? { name: 'Oğuzhan', key: '' } : guest ? { name: guest.name, key: 'g-' + String(guest.code).toLowerCase().replace(/[^a-z0-9-]/g, '') } : { ...PUBLIC_USER, name: T('Misafir', 'Guest') }, get unlocked() { return unlocked; } };
 })();

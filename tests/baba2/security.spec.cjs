@@ -56,19 +56,17 @@ test('davetli, sahibin CBN verisini ve sahibe özel rotaları göremez (aynı ci
   await ctx.close();
 });
 
-test('sahibe özel oyun (amsterdam-coffeeshop) oturumsuz ziyaretçi ve davetliden gizli', async ({ page }) => {
+test('amsterdam-coffeeshop herkese açık (09.12.2026): ziyaretçi, davetli ve sahip görür ve açar', async ({ page }) => {
   await isolateNetwork(page);
   await page.goto('/#oyunlar'); await page.waitForSelector('.lb-card');
-  expect(await page.locator('.lb-card[data-id="amsterdam-coffeeshop"]').count(), 'ziyaretçi kütüphanesinde görünmemeli').toBe(0);
-  await page.goto('/#amsterdam-coffeeshop'); await page.waitForTimeout(600);
-  expect(await page.locator('#view iframe[src*="amsterdam-coffeeshop"]').count(), 'ziyaretçi doğrudan açamamalı').toBe(0);
+  await expect(page.locator('.lb-card[data-id="amsterdam-coffeeshop"]'), 'ziyaretçi kütüphanesinde görünmeli').toHaveCount(1);
+  await page.goto('/#amsterdam-coffeeshop');
+  await expect(page.locator('#view iframe[src*="amsterdam-coffeeshop"]'), 'ziyaretçi açabilmeli').toHaveCount(1);
   await page.goto(inviteUrl('Test Misafir', 'oyunlar')); await page.waitForSelector('.lb-card');
-  expect(await page.locator('.lb-card[data-id="amsterdam-coffeeshop"]').count(), 'davetli kütüphanesinde görünmemeli').toBe(0);
-  await page.goto(inviteUrl('Test Misafir', 'amsterdam-coffeeshop')); await page.waitForTimeout(600);
-  expect(await page.locator('#view iframe[src*="amsterdam-coffeeshop"]').count(), 'davetli doğrudan açamamalı').toBe(0);
+  await expect(page.locator('.lb-card[data-id="amsterdam-coffeeshop"]'), 'davetli kütüphanesinde görünmeli').toHaveCount(1);
 });
 
-test('sahip, sahibe özel oyunu görmeye ve açmaya devam eder', async ({ page }) => {
+test('sahip amsterdam-coffeeshop oyununu görür ve açar', async ({ page }) => {
   await ownerSession(page); await isolateNetwork(page);
   await page.goto('/#oyunlar'); await page.waitForSelector('.lb-card');
   await expect(page.locator('.lb-card[data-id="amsterdam-coffeeshop"]')).toHaveCount(1);
