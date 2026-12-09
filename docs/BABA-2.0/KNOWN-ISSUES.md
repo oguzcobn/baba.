@@ -135,3 +135,8 @@ Uygulama herkese açık; PIN yalnız gizli `#admin` girişinde, sahibe özel bö
   - CBN'deki renkli kutucuk yazıları ve menüdeki çivit renk 2,1–4,5:1 kontrastta.
   - CBN profil düğmesinin erişilebilir adı görünen metni içermiyor.
   - Marka rengi değiştirilmedi; tasarım kararı gerekiyor.
+
+### KI-22 — OCEAN derleme yayını SDK satırını siliyor
+- **Kanıt:** `main`'e doğrudan gelen OCEAN yayını (`d89dff9`, 09.12.2026) `games/ocean/index.html`'i baştan üretti; Aşama 09'da eklenen `../_lib/baba-sdk.js` satırı kayboldu. Canlıda OCEAN ZEN'de duraklat/kaydet köprüsü olmadan açılıyordu (oyun çalışıyordu). `zen.spec.cjs` statik testi Aşama 10 CI'ında yakaladı.
+- **Düzeltme:** satır Aşama 10'da geri eklendi. OCEAN'ı yayınlayan iş akışı/oturum, derlemenin `index.html` şablonuna bu satırı eklemeli; yoksa her OCEAN yayınında tekrar eder.
+
