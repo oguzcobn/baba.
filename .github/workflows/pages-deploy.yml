@@ -1,0 +1,76 @@
+name: Yayın (testli)
+# BABA 2.0 Aşama 12 (KI-10): canlı site yalnız hızlı test seti geçerse güncellenir.
+# Etkin olması için: Settings → Pages → Build and deployment → Source = "GitHub Actions".
+# Kaynak hâlâ "Deploy from a branch" ise test yine çalışır, yayın adımı bilgi verip atlanır
+# (o durumda eski, testsiz "pages-build-deployment" yayını sürer).
+# Tam test seti (52 oyun, ZEN, 35 dk) dallarda "BABA 2.0 baseline" ile ve her gece çalışır.
+on:
+  push:
+    branches: [main, 'baba-2.0/**']   # dallarda yalnız test; yayın yalnız main'den
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
+jobs:
+  gate:
+    name: Hızlı test seti
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Statik bütünlük + Node testleri
+        run: |
+          node tests/baba2/static-integrity.cjs
+          node tests/sw-safety.cjs && node tests/match-rules.cjs && node tests/lab-catalog.cjs && node tests/lab-models.cjs && node tests/career-birthdates.cjs
+      - run: npm install --no-save --package-lock=false @playwright/test@1.58.2
+      - name: Kabuk rotaları, veri koruma, güvenlik (masaüstü + mobil)
+        run: npx playwright test --config=tests/baba2/playwright.config.cjs tests/baba2/app-routes.spec.cjs tests/baba2/data-preservation.spec.cjs tests/baba2/security.spec.cjs
+      # Uyarı düzeyinde: SDK satırı eksikse oyun yine çalışır (yalnız duraklat/kaydet köprüsü olmaz). Yayını engellemez (bkz. KI-22).
+      - name: SDK satırları (ZEN + oyunlar, tarayıcısız) — uyarı
+        continue-on-error: true
+        run: npx playwright test --config=tests/baba2/playwright.config.cjs tests/baba2/zen.spec.cjs tests/baba2/game-sdk.spec.cjs -g "statik" --project=desktop
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yayin-test-sonuclari
+          path: test-results/baba2/
+      - name: Test artıklarını yayından çıkar
+        run: rm -rf node_modules test-results playwright-report
+      - name: Yayın paketi (yalnız testten geçen bu sürüm)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+          retention-days: 1
+
+  deploy:
+    name: Canlıya yayın
+    needs: gate
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.dep.outputs.page_url }}
+    steps:
+      - name: Pages kaynağı "GitHub Actions" mı?
+        id: src
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          t=$(gh api "repos/${{ github.repository }}/pages" --jq .build_type 2>/dev/null || echo unknown)
+          echo "build_type=$t" >> "$GITHUB_OUTPUT"
+          if [ "$t" != "workflow" ]; then
+            echo "::notice title=Yayın atlandı::Pages kaynağı '$t'. Settings → Pages → Source = GitHub Actions yapılınca bu iş akışı yayınlar."
+          fi
+      - if: steps.src.outputs.build_type == 'workflow'
+        id: dep
+        uses: actions/deploy-pages@v4

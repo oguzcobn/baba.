@@ -2,6 +2,9 @@ name: BABA 2.0 baseline
 # Aşama 01 test altyapısı. Her PR'da statik bütünlük + kabuk rotaları + veri koruma;
 # oyun yaşam döngüsü 4 parçaya bölünür. Performans ölçümü elle tetiklenir.
 on:
+  # Aşama 12: tam set her gece main üzerinde de çalışır (04:17 TSİ)
+  schedule:
+    - cron: '17 1 * * *'
   pull_request:
   push:
     branches: ['baba-2.0/**']
