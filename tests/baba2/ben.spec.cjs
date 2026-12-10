@@ -18,24 +18,55 @@ test('sayfa hatasız açılır; deneyim, dünyam, projeler ve şehirler dolu', a
   expect(err.pageErrors).toEqual([]);
 });
 
-test('her nesne kendi çekmecesini açar; Esc kapatır ve odak nesneye döner', async ({ page, isMobile }) => {
+test('her nesne kendi çekmecesini açar (nesne düğmeleri); Esc kapatır', async ({ page }) => {
   await isolateNetwork(page);
   await page.goto('/ben/');
   for (const k of KEYS) {
-    if (isMobile) await page.locator(`#objnav button[data-k="${k}"]`).click();
-    else await page.locator(`.obj[data-k="${k}"]`).click();
+    await page.locator(`#objnav button[data-k="${k}"]`).click();
     await expect(page.locator('#drawer')).toHaveClass(/open/);
     await expect(page.locator('#dH')).not.toBeEmpty();
     await page.keyboard.press('Escape');
     await expect(page.locator('#drawer')).not.toHaveClass(/open/);
   }
-  if (!isMobile) {
-    await page.locator('.obj[data-k="ts"]').focus();
-    await page.keyboard.press('Enter');
-    await expect(page.locator('#dH')).toHaveText('Trabzonspor');
-    await page.locator('#dX').click();
-    expect(await page.evaluate(() => document.activeElement.dataset.k)).toBe('ts');
+});
+
+test('2B yedek (?3d=0): çizimdeki nesneler klavyeyle açılır, odak geri döner', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'klavye testi masaüstünde');
+  await isolateNetwork(page);
+  await page.goto('/ben/?3d=0');
+  await expect(page.locator('#room2d')).toBeVisible();
+  await expect(page.locator('#r3d canvas')).toHaveCount(0);
+  await page.locator('.obj[data-k="ts"]').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#dH')).toHaveText('Trabzonspor');
+  await page.locator('#dX').click();
+  expect(await page.evaluate(() => document.activeElement.dataset.k)).toBe('ts');
+  await page.locator('.obj[data-k="hayal"]').click();
+  await expect(page.locator('#drawer')).toHaveClass(/open/);
+});
+
+test('3B oda: WebGL varsa sahne yüklenir; nesneye tıklamak doğru çekmeceyi açar', async ({ page }) => {
+  const err = collect(page); await isolateNetwork(page);
+  await page.goto('/ben/');
+  await page.locator('.room').scrollIntoViewIfNeeded();
+  const has3d = await page.waitForFunction(() => window.__room3d || (document.getElementById('r3d').hidden && window.BEN3D) || null, null, { timeout: 30_000 }).then(() => page.evaluate(() => !!window.__room3d));
+  test.skip(!has3d, 'bu tarayıcıda WebGL yok: 2B yedek kullanılıyor (ayrı testte sınanıyor)');
+  await expect(page.locator('.stage')).toHaveClass(/is3d/);
+  await expect(page.locator('#room2d')).toBeHidden();
+  expect((await page.evaluate(() => window.__room3d.keys)).sort()).toEqual([...KEYS].sort());
+  await page.waitForTimeout(2000);   // giriş kamera hareketi biter
+  for (const [k, title] of [['is', /İşim|My work/], ['ts', /Trabzonspor/], ['dijital', /Dijital|Digital/]]) {
+    // Fare odayı hafifçe döndürür: fareyi götür, kamera otursun, konumu yeniden ölç ve tıkla
+    let pt = await page.evaluate(key => window.__room3d.project(key), k);
+    await page.mouse.move(pt.x, pt.y); await page.waitForTimeout(1500);
+    pt = await page.evaluate(key => window.__room3d.project(key), k);
+    await page.mouse.move(pt.x, pt.y); await page.waitForTimeout(1500);
+    pt = await page.evaluate(key => window.__room3d.project(key), k);
+    await page.mouse.click(pt.x, pt.y);
+    await expect(page.locator('#dH')).toHaveText(title);
+    await page.keyboard.press('Escape');
   }
+  expect(err.pageErrors).toEqual([]);
 });
 
 test('dil düğmesi metinleri İngilizceye çevirir ve BABA. dil ayarını paylaşır', async ({ page }) => {
@@ -50,11 +81,11 @@ test('dil düğmesi metinleri İngilizceye çevirir ve BABA. dil ayarını payla
   await page.locator('.lang button[data-l="tr"]').click();
 });
 
-test('mobilde sahne raflara yakınlaşır ve nesne düğmeleri görünür', async ({ page, isMobile }) => {
+test('mobilde (2B yedek) sahne raflara yakınlaşır ve nesne düğmeleri görünür', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'yalnız mobil');
   await isolateNetwork(page);
-  await page.goto('/ben/');
-  expect(await page.locator('.stage svg').getAttribute('viewBox')).toBe('430 80 770 560');
+  await page.goto('/ben/?3d=0');
+  expect(await page.locator('#room2d').getAttribute('viewBox')).toBe('430 80 770 560');
   await expect(page.locator('#objnav button')).toHaveCount(KEYS.length);
   const b = await page.locator('#objnav button').first().boundingBox();
   expect(b.height).toBeGreaterThanOrEqual(40);

@@ -103,10 +103,17 @@ a{color:inherit}
 .contact .big{display:flex;flex-wrap:wrap;gap:14px;margin-top:26px}
 .contact .big a{font-size:clamp(28px,5vw,64px);font-weight:900;letter-spacing:-.05em;text-decoration:none;border-bottom:3px solid var(--o);line-height:1.1}
 .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--mute);font-size:13px;margin-top:70px;padding-top:20px;border-top:1px solid var(--line)}
-.objnav{display:none;flex-wrap:wrap;gap:8px;margin-top:14px}
+.objnav{display:none;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
 .objnav button{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:10px 14px;font-size:14px;font-weight:600;min-height:24px}
 .objnav button:focus-visible{outline:2px solid var(--o)}
 @media(max-width:760px){.objnav{display:flex}.hero{min-height:72svh}.stage{border-radius:20px}}
+.r3d{position:relative;line-height:0}
+.r3d canvas{display:block;width:100%;touch-action:pan-y;cursor:grab}
+.lbl3d{position:absolute;left:0;top:0;transform:translate(-50%,-130%);background:var(--ink);color:var(--bg);font:700 14px/1 var(--sans);padding:8px 14px;border-radius:999px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.lbl3d.on{opacity:1}
+.stage.is3d #room2d{display:none}
+.stage .badge3d{position:absolute;right:14px;bottom:12px;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);pointer-events:none}
+.objnav{display:flex!important}
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
 .reveal.in{opacity:1;transform:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -132,7 +139,8 @@ a{color:inherit}
   <h2 id="roomH" data-t="roomH"></h2>
   <p class="hint" data-t="hint"></p>
   <div class="stage">
-  <svg viewBox="0 0 1200 720" role="group" aria-label="Oda" xmlns="http://www.w3.org/2000/svg">
+  <div class="r3d" id="r3d" hidden></div>
+  <svg id="room2d" viewBox="0 0 1200 720" role="group" aria-label="Oda" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a201a"/><stop offset="1" stop-color="#17110d"/></linearGradient>
       <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6743"/><stop offset="1" stop-color="#5e3a24"/></linearGradient>
@@ -279,7 +287,7 @@ a{color:inherit}
 'use strict';
 var TR={
  eyebrow:'Merhaba, ben', s1:'Merak ederim.', s2:'Tasarlayıp geliştiririm.', s3:'Hayata geçiririm.', scroll:'Aşağı kaydır',
- roomH:'Odama hoş geldin.', hint:'Raflardaki nesnelere dokun; her biri hayatımın bir köşesini açar.', tap:'Bir nesneye dokun',
+ roomH:'Odama hoş geldin.', hint:'Odada gezin: nesnelerin üzerine gel ya da dokun; her biri hayatımın bir köşesini açar. Sürükleyerek odayı çevirebilirsin.', tap:'Bir nesneye dokun',
  o_foto:'Fotoğraf', o_oyun:'Oyunlar', o_is:'İşim', o_hayal:'Hayalim', o_seyahat:'Seyahat', o_ts:'Trabzonspor', o_aile:'Ailem', o_egitim:'Eğitim', o_dijital:'Dijital işler', o_iletisim:'İletişim',
  aboutK:'Hakkımda', aboutH:'Organizasyon, teknoloji ve yaratıcılık.',
  about1:'Organizasyon, teknoloji ve yaratıcılığın kesiştiği noktada çalışıyorum. Profesyonel hayatımda süreçleri yönetiyor, dijital çözümler geliştiriyor ve <em>karmaşık işleri sadeleştiriyorum.</em>',
@@ -293,7 +301,7 @@ var TR={
 };
 var EN={
  eyebrow:'Hello, I’m', s1:'I wonder.', s2:'I design and build.', s3:'I make it real.', scroll:'Scroll down',
- roomH:'Welcome to my room.', hint:'Tap the objects on the shelves; each one opens a corner of my life.', tap:'Tap an object',
+ roomH:'Welcome to my room.', hint:'Look around: hover over or tap the objects; each one opens a corner of my life. Drag to turn the room.', tap:'Tap an object',
  o_foto:'Photography', o_oyun:'Games', o_is:'My work', o_hayal:'My dream', o_seyahat:'Travel', o_ts:'Trabzonspor', o_aile:'Family', o_egitim:'Education', o_dijital:'Digital work', o_iletisim:'Contact',
  aboutK:'About me', aboutH:'Organisation, technology and creativity.',
  about1:'I work where organisation, technology and creativity meet. In my professional life I manage processes, build digital solutions and <em>make complex things simple.</em>',
@@ -354,9 +362,9 @@ function render(){
 var dr=document.getElementById('drawer'),sc=document.getElementById('scrim'),last=null,cur=null;
 function openD(k,from){var m=drawer(k);if(!m)return;cur=k;last=from||document.activeElement;
  document.getElementById('dH').innerHTML=m[0];document.getElementById('dK').innerHTML=m[1];document.getElementById('dB').innerHTML=m[2];
- document.querySelectorAll('.obj').forEach(function(o){o.classList.toggle('on',o.dataset.k===k)});
+ document.querySelectorAll('.obj').forEach(function(o){o.classList.toggle('on',o.dataset.k===k)});if(window.__room3d)__room3d.setActive(k);
  dr.classList.add('open');sc.classList.add('on');setTimeout(function(){dr.focus()},60);}
-function closeD(){cur=null;dr.classList.remove('open');sc.classList.remove('on');document.querySelectorAll('.obj.on').forEach(function(o){o.classList.remove('on')});if(last&&last.focus)last.focus();}
+function closeD(){cur=null;if(window.__room3d)__room3d.setActive(null);dr.classList.remove('open');sc.classList.remove('on');document.querySelectorAll('.obj.on').forEach(function(o){o.classList.remove('on')});if(last&&last.focus)last.focus();}
 document.querySelectorAll('.obj').forEach(function(o){
  o.addEventListener('click',function(){openD(o.dataset.k,o)});
  o.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openD(o.dataset.k,o)}});
@@ -372,14 +380,25 @@ document.querySelectorAll('.obj').forEach(function(o){var x1=1e9,y1=1e9,x2=-1e9,
   var pts=[[b.x,b.y],[b.x+b.width,b.y],[b.x,b.y+b.height],[b.x+b.width,b.y+b.height]];pts.forEach(function(p){var X=p[0],Y=p[1];if(m){X=m.a*p[0]+m.c*p[1]+m.e;Y=m.b*p[0]+m.d*p[1]+m.f}x1=Math.min(x1,X);y1=Math.min(y1,Y);x2=Math.max(x2,X);y2=Math.max(y2,Y)})}catch(e){}});
  if(x2>x1){var r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x',x1-6);r.setAttribute('y',y1-6);r.setAttribute('width',x2-x1+12);r.setAttribute('height',y2-y1+12);r.setAttribute('fill','transparent');o.insertBefore(r,o.firstChild)}});
 /* mobilde sahne raflara yakınlaşır (pencere dışarıda kalır), nesneler büyür */
-var svg=document.querySelector('.stage svg'),mq=matchMedia('(max-width:760px)');
+var svg=document.getElementById('room2d'),mq=matchMedia('(max-width:760px)');
 function frame(){svg.setAttribute('viewBox',mq.matches?'430 80 770 560':'0 0 1200 720')}
 frame();if(mq.addEventListener)mq.addEventListener('change',frame);
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}})},{rootMargin:'0px 0px -10% 0px'});document.querySelectorAll('.reveal').forEach(function(e){io.observe(e)})}
 else document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('in')});
-/* hafif paralaks: sahne fareyle çok az eğilir */
-var st=document.querySelector('.stage svg');if(st&&matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
- document.querySelector('.stage').addEventListener('mousemove',function(e){var r=this.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;st.style.transform='perspective(1400px) rotateY('+(x*3)+'deg) rotateX('+(-y*2)+'deg)'});
+/* 3B oda: sahneye yaklaşınca three.js (uygulamadaki yerel kopya) + room3d.js yüklenir; WebGL yoksa çizim kalır */
+(function(){var stage=document.querySelector('.stage'),host=document.getElementById('r3d'),started=false;
+ function load(src){return new Promise(function(ok,no){var sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+ function go(){if(started||/[?&]3d=0\b/.test(location.search))return;started=true;
+  (window.THREE?Promise.resolve():load('../games/_lib/three@0.128.0/build/three.min.js')).then(function(){return load('room3d.js?v=2')}).then(function(){
+   host.hidden=false;var api=BEN3D.init(host,{onOpen:function(k){openD(k,host)},label:function(k){return D()['o_'+k]},reduced:matchMedia('(prefers-reduced-motion: reduce)').matches});
+   if(!api){host.hidden=true;return}window.__room3d=api;stage.classList.add('is3d');
+   var b=document.createElement('span');b.className='badge3d';b.textContent='3D';stage.appendChild(b);
+  }).catch(function(){host.hidden=true})}
+ if('IntersectionObserver' in window){var o=new IntersectionObserver(function(es){if(es[0].isIntersecting){o.disconnect();go()}},{rootMargin:'600px 0px'});o.observe(stage)}else go();
+})();
+/* hafif paralaks: sahne fareyle çok az eğilir (yalnız 2B yedekte) */
+var st=document.getElementById('room2d');if(st&&matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ document.querySelector('.stage').addEventListener('mousemove',function(e){if(window.__room3d)return;var r=this.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;st.style.transform='perspective(1400px) rotateY('+(x*3)+'deg) rotateX('+(-y*2)+'deg)'});
  document.querySelector('.stage').addEventListener('mouseleave',function(){st.style.transform=''});st.style.transition='transform .6s cubic-bezier(.2,.7,.2,1)'}
 })();
 </script>

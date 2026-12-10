@@ -258,3 +258,11 @@ Yeni modül `js/cbn/focus.js` (Görevler → "Öncelik ✦" sekmesi). Ücretsiz:
 | `ben.spec.cjs` (yeni, masaüstü + mobil) | **11/11** (+1 atlama). İlk koşu gerçek bir hata buldu: devedikeni sapları arasına tıklama arkadaki ışık katmanına gidiyordu → her nesneye görünmez tıklama alanı, süs katmanları tıklamaya kapalı |
 | Kabuk paketleri (app-routes, navigation, loading, data-preservation, security, design-system) | **120/120** (+6 atlama) |
 | Mevcut paket `mobile` + `oyunlar-library` | **62/62** |
+
+### 16.1 BEN. 3B oda (10.12.2026)
+`ben/room3d.js` (three.js r128, uygulamadaki yerel kopya `games/_lib`): pencereden gece Antalya denizi, sarkıt lamba (gölgeli, masaüstü), iki raf + masa; 10 etkileşimli 3B nesne + kupa ve saksı. Üzerine gelince nesne yükselir/döner ve etiket çıkar, tıklayınca çekmece açılır; açık çekmecenin nesnesi yükselmiş kalır. Fareyle (mobilde sürükleyerek) oda hafifçe döner, girişte kamera yaklaşır; hareketi azalt açıkken hareket yok. Kütüphane yalnız sahneye 600 px kala yüklenir (150 KB gzip + 8 KB); yalnız görünürken çizilir. WebGL yoksa (ya da `?3d=0`) 2B çizim yedeği kalır. Nesne düğmeleri artık her ekranda (klavye ve ekran okuyucu için).
+
+| Paket | Sonuç |
+|---|---|
+| `ben.spec.cjs` (3B tıklama testi dahil) + `splash.spec.cjs` | **27/27** (+3 atlama). Test gerçek bir sorun buldu: atkının sarkan ucu yüzünden nesnenin ortasına tıklamak boşa gidiyordu → her 3B nesneye görünmez tıklama kutusu; fare paralaksı yarıya indirildi |
+| Lighthouse `/ben/` | mobil **100** (LCP 1,08 sn, TBT 40 ms), masaüstü **100** |
