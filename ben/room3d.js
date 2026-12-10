@@ -37,10 +37,12 @@
   function ticketTex() { return tex(320, 140, function (g, w, h) { g.fillStyle = '#f3ede4'; g.fillRect(0, 0, w, h); g.fillStyle = '#ff5c1a'; g.fillRect(0, 0, w, 34); g.fillStyle = '#1d1d1f'; g.font = '800 44px system-ui, sans-serif'; g.fillText('AYT → AMS', 18, 100); g.setLineDash([6, 6]); g.strokeStyle = '#b9ad9d'; g.lineWidth = 3; g.beginPath(); g.moveTo(250, 40); g.lineTo(250, h); g.stroke(); }); }
   function scarfTex() { return tex(256, 256, function (g, w, h) { g.fillStyle = '#7a1530'; g.fillRect(0, 0, w, h); g.fillStyle = '#5bb4e8'; g.fillRect(0, 60, w, 34); g.fillRect(0, 150, w, 26); }); }
   function photoTex() {
+    /* manzara fotoğrafı (süs) */
     return tex(320, 260, function (g, w, h) {
-      var s = g.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#f6dfc4'); s.addColorStop(1, '#efc9a3'); g.fillStyle = s; g.fillRect(0, 0, w, h);
-      [[70, 120, 22, '#5a3b2a', 56], [130, 124, 20, '#7a4a35', 52], [190, 150, 15, '#9a5d43', 38], [240, 158, 13, '#b8745a', 32]].forEach(function (p) { g.fillStyle = p[3]; g.beginPath(); g.arc(p[0], p[1] - p[2] * 1.6, p[2], 0, 7); g.fill(); g.fillRect(p[0] - p[2] * 1.1, p[1] - p[2] * .4, p[2] * 2.2, p[4] + 60); });
-      g.fillStyle = '#ff5c1a'; g.beginPath(); g.arc(270, 46, 12, 0, 7); g.fill();
+      var sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#7fb2e0'); sky.addColorStop(1, '#f6d7a8'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#ffd27a'; g.beginPath(); g.arc(240, 70, 22, 0, 7); g.fill();
+      g.fillStyle = '#5b7f8f'; g.beginPath(); g.moveTo(0, 170); g.lineTo(80, 90); g.lineTo(150, 150); g.lineTo(220, 100); g.lineTo(320, 170); g.lineTo(320, 260); g.lineTo(0, 260); g.fill();
+      g.fillStyle = '#3f6b55'; g.beginPath(); g.moveTo(0, 200); g.quadraticCurveTo(160, 160, 320, 205); g.lineTo(320, 260); g.lineTo(0, 260); g.fill();
     });
   }
   function cardTex() { return tex(320, 190, function (g, w, h) { g.fillStyle = '#f6efe7'; g.fillRect(0, 0, w, h); g.fillStyle = '#120f0c'; g.font = '800 30px system-ui, sans-serif'; g.fillText('Oğuzhan Çoban', 22, 70); g.fillStyle = '#ff5c1a'; g.fillRect(22, 92, 200, 8); g.fillStyle = '#6b625a'; g.font = '500 20px system-ui, sans-serif'; g.fillText('Travel & Event Specialist', 22, 140); }); }
@@ -77,13 +79,13 @@
     o.add(box(.24, .02, .06, mat('#4a3324'), 0, .01, 0));
     o.rotation.y = 0.35; return o;
   }
-  function thistle() {
-    var o = new T.Group(); o.add(cyl(.045, .055, .14, mat('#5f6e7a', { roughness: .35, metalness: .2 }), 0, .07, 0));
-    var stem = mat('#3f7b4a'), head = mat('#8e5bbf', { roughness: .8 }), cal = mat('#4c8a55');
-    [[-.05, .3, -.2], [.0, .34, 0], [.06, .29, .25]].forEach(function (p, i) {
-      var s = cyl(.004, .004, .2, stem, p[0] / 2, .22, 0, 6); s.rotation.z = -p[2]; o.add(s);
-      o.add(sph(.03, head, p[0], p[1], (i - 1) * .015)); var c = mesh(new T.ConeGeometry(.026, .04, 10), cal, p[0], p[1] - .035, (i - 1) * .015); c.rotation.x = Math.PI; o.add(c);
-    });
+  function globe() {
+    var o = new T.Group(), sea = new T.Mesh(new T.SphereGeometry(.085, 32, 24), mat('#2b5ea7', { roughness: .45 }));
+    sea.position.y = .135; sea.castShadow = true; o.add(sea);
+    var land = mat('#3f9b6a', { roughness: .7 });
+    [[.3, .4, .5], [-.6, .1, .35], [1.6, -.3, .45], [2.4, .5, .3]].forEach(function (p) { var l = sph(.032, land, 0, 0, 0); l.scale.set(1.4, 1, .3); l.position.setFromSphericalCoords(.08, Math.PI / 2 - p[1], p[0]); l.position.y += .135; l.lookAt(0, .135, 0); o.add(l); });
+    var ring = mesh(new T.TorusGeometry(.1, .004, 8, 40), mat('#8a6a40', { metalness: .5, roughness: .4 }), 0, .135, 0); ring.rotation.y = Math.PI / 2; ring.rotation.z = .4; o.add(ring);
+    o.add(cyl(.008, .008, .04, mat('#8a6a40'), 0, .03, 0), cyl(.045, .05, .012, mat('#8a6a40'), 0, .006, 0));
     return o;
   }
   function travel() {
@@ -173,8 +175,8 @@
 
     /* etkileşimli nesneler */
     var place = [
-      ['foto', camera, .05, S1, .15], ['oyun', controller, .7, S1, .16], ['is', ship, 1.4, S1, .14], ['hayal', thistle, 2.12, S1, .14],
-      ['seyahat', travel, .05, S2, .14], ['ts', scarf, .72, S2, .15], ['aile', frame, 1.42, S2, .15], ['egitim', books, 2.12, S2, .14],
+      ['foto', camera, .05, S1, .15], ['oyun', controller, .7, S1, .16], ['is', ship, 1.4, S1, .14],
+      ['seyahat', travel, .05, S2, .14], ['ts', scarf, .72, S2, .15], ['egitim', books, 2.12, S2, .14],
       ['dijital', laptop, .3, D, .4, 1.4], ['iletisim', card, 1.65, D, .55, 2.4]
     ];
     var objs = {}, list = [];
@@ -187,6 +189,8 @@
       g.rotation.copy(rot); g.position.copy(pos); g.scale.copy(scl);
       g.traverse(function (c) { if (c.isMesh) c.userData.k = p[0]; }); scene.add(g); objs[p[0]] = g; list.push(g);
     });
+    var gl = globe(); gl.scale.setScalar(SC); gl.position.set(2.12, S1 + .0175, .14); scene.add(gl);
+    var ph = frame(); ph.scale.setScalar(SC); ph.position.set(1.42, S2 + .0175, .15); scene.add(ph);
     var m1 = mug(); m1.scale.setScalar(1.5); m1.position.set(1.1, D, .5); scene.add(m1);
     var pl = plant(); pl.scale.setScalar(1.6); pl.position.set(2.45, D, .38); scene.add(pl);
 
