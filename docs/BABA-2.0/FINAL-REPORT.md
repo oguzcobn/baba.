@@ -14,13 +14,14 @@
 | 09 | ZEN. 2.0 | Tamamlandı, canlıda (11 sahne) |
 | 10 | Oyun kütüphanesi | Tamamlandı, canlıda |
 | 11 | BABA. LAB | **Atlandı** (sahibin kararı) |
-| 12 | Final | Bu belge; testli yayın iş akışı hazır, etkinleşmesi sahibin tek ayarına bağlı |
+| 12 | Final | Tamamlandı, canlıda; testli yayın 10.12.2026'dan beri etkin |
 
 ## 2. Testli yayın (KI-10)
 - `.github/workflows/pages-deploy.yml` — `main`'e her push'ta **hızlı test seti** (statik bütünlük 24 kontrol, Node testleri, kabuk rotaları + veri koruma + güvenlik masaüstü ve mobilde: yerelde 89 test / 2,9 dk, CI'da ~6 dk). Yalnız geçerse **testten geçen o sürüm** Pages'e yayınlanır; kırılırsa canlı site eski sürümde kalır ve GitHub iş akışı kırmızı görünür.
 - SDK satırı kontrolü (ZEN + oyunlar) uyarı düzeyinde: eksikse yayını durdurmaz (oyun çalışır, yalnız duraklat/kaydet köprüsü olmaz; KI-22).
 - Tam set (52 oyun yaşam döngüsü, ZEN, tüm kabuk paketleri; ~35 dk) dallarda ve **her gece 04:17'de** `main` üzerinde (`baba2-baseline.yml`).
-- **Etkinleştirme (sahip):** GitHub → depo → Settings → Pages → Build and deployment → Source: **GitHub Actions**. Bu ortamdan Pages ayar API'sine erişim kapalı olduğu için yapılamadı. Ayar değişmeden önce eski "pages-build-deployment" testsiz yayını sürer; yeni iş akışının yayın adımı bilgi notu bırakıp atlanır.
+- **Durum:** 10.12.2026'da etkin (Pages kaynağı GitHub Actions; ilk testli yayın 48481217133).
+- **Etkinleştirme (sahip, yapıldı):** GitHub → depo → Settings → Pages → Build and deployment → Source: **GitHub Actions**. Bu ortamdan Pages ayar API'sine erişim kapalı olduğu için yapılamadı. Ayar değişmeden önce eski "pages-build-deployment" testsiz yayını sürer; yeni iş akışının yayın adımı bilgi notu bırakıp atlanır.
 - Geri alma: ayarı "Deploy from a branch → main / (root)" yapmak eski düzene döndürür.
 
 ## 3. Performans: Aşama 01 → Aşama 12
@@ -57,7 +58,6 @@ Dürüst notlar:
 ## 4. Açık kalanlar
 | Konu | Not |
 |---|---|
-| KI-10 etkinleştirme | Sahibin Pages kaynağını "GitHub Actions" yapması |
 | KI-22 | OCEAN derleme yayını SDK satırını silebilir; OCEAN şablonuna satır eklenmeli |
 | KI-12 / KI-17 / KI-19 | Ağır 3D oyunlar, Amsterdam CI süresi, Jack Boston kararsız test (Aşama 04 ertelendi) |
 | KI-02, KI-04, KI-06 | Davet kodu algoritması, statik dosyaların herkese açık olması, canlı RLS doğrulaması (statik barındırmanın sınırları; SECURITY.md) |
