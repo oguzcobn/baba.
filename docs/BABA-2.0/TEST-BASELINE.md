@@ -229,3 +229,12 @@ Performans (PERFORMANCE-ASAMA-08.json, 3 koşu medyanı): 2048 mobil LCP 1632 �
 | Hızlı set yerelde | **89/89** (+1 atlama), 2,9 dk |
 | Mevcut paket yerelde | **80/80** |
 | Performans | PERFORMANCE-FINAL.json; karşılaştırma FINAL-REPORT.md §3 |
+
+## 14. CBN · Öncelik (10.12.2026)
+Yeni modül `js/cbn/focus.js` (Görevler → "Öncelik ✦" sekmesi). Ücretsiz: anında sıralama cihazda; "Claude'a sor" metni panoya kopyalayıp claude.ai'yi açar (uygulama API çağırmaz), Claude'un JSON cevabı yapıştırılınca sıralama/öneri gösterilir. Görevler yalnız "Uygula" ile değişir; plan `S.settings.focusPlan`'da, görev kaydı yapısı değişmez.
+
+| Paket | Sonuç |
+|---|---|
+| `cbn-focus.spec.cjs` (yeni, masaüstü + mobil) | **10/10**: sıralama (gecikmiş + acil önde, tamamlanan yok, bekleyen sonda), görüntüleme görevleri değiştirmez; yoğun günde "yarına taşı" yalnız Uygula ile; "Claude'a sor" panoya kopyalar + claude.ai açar, uygulama Claude'a istek göndermez; yapıştırılan cevap sıralama/not/öneri getirir, nottaki HTML çalışmaz, ertele Uygula ile işlenir, yeniden yüklemede kalır; geçersiz yapıştırma hata gösterir |
+| `cbn-today` + `data-preservation` + `navigation` + `security` | yeşil (toplam 51/51, +5 bilinçli atlama) |
+| `static-integrity.cjs` | 24/24 |

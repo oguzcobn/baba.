@@ -51,7 +51,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --package-lock=false @playwright/test@1.58.2
-      - run: npx playwright test --config=tests/baba2/playwright.config.cjs tests/baba2/app-routes.spec.cjs tests/baba2/data-preservation.spec.cjs tests/baba2/security.spec.cjs tests/baba2/loading.spec.cjs tests/baba2/design-system.spec.cjs tests/baba2/navigation.spec.cjs tests/baba2/cbn-today.spec.cjs tests/baba2/game-sdk.spec.cjs tests/baba2/library.spec.cjs
+      - run: npx playwright test --config=tests/baba2/playwright.config.cjs tests/baba2/app-routes.spec.cjs tests/baba2/data-preservation.spec.cjs tests/baba2/security.spec.cjs tests/baba2/loading.spec.cjs tests/baba2/design-system.spec.cjs tests/baba2/navigation.spec.cjs tests/baba2/cbn-today.spec.cjs tests/baba2/game-sdk.spec.cjs tests/baba2/library.spec.cjs tests/baba2/cbn-focus.spec.cjs
       - run: npx playwright test --config=tests/baba2/playwright.config.cjs tests/baba2/zen.spec.cjs --workers=1
       - if: always()
         uses: actions/upload-artifact@v4
