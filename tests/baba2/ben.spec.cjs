@@ -6,7 +6,7 @@ const { isolateNetwork, collect, ownerSession } = require('./_helpers.cjs');
 // Sayfa şimdilik yalnız sahibe açık: testler sahip oturumuyla çalışır (ziyaretçi davranışı ayrı testte)
 test.beforeEach(async ({ page }, info) => { if (!/ziyaretçi/.test(info.title)) await ownerSession(page); });
 
-const KEYS = ['foto', 'oyun', 'is', 'hayal', 'seyahat', 'ts', 'aile', 'egitim', 'dijital', 'iletisim'];
+const KEYS = ['foto', 'oyun', 'is', 'hayal', 'seyahat', 'ts', 'aile', 'egitim', 'dijital', 'uzay', 'iletisim'];
 
 test('sayfa hatasız açılır; deneyim, dünyam, projeler ve şehirler dolu', async ({ page }) => {
   const err = collect(page); await isolateNetwork(page);
@@ -23,7 +23,7 @@ test('sayfa hatasız açılır; deneyim, dünyam, projeler ve şehirler dolu', a
 
 test('her nesne kendi çekmecesini açar (nesne düğmeleri); Esc kapatır', async ({ page }) => {
   await isolateNetwork(page);
-  await page.goto('/ben/?3d=0');   // çekmece davranışı; 3B tıklama ayrı testte (yazılımsal WebGL testleri yavaşlatıyor)
+  await page.goto('/ben/?3d=0');   // çekmece davranışı; 3B tıklama ayrı testte (yazılımsal WebGL test makinesini yavaşlatıyor)
   for (const k of KEYS) {
     await page.locator(`#objnav button[data-k="${k}"]`).click();
     await expect(page.locator('#drawer')).toHaveClass(/open/);
@@ -58,7 +58,7 @@ test('3B oda: WebGL varsa sahne yüklenir; nesneye tıklamak doğru çekmeceyi a
   await expect(page.locator('#room2d')).toBeHidden();
   expect((await page.evaluate(() => window.__room3d.keys)).sort()).toEqual([...KEYS].sort());
   await page.waitForTimeout(2000);   // giriş kamera hareketi biter
-  for (const [k, title] of [['is', /İşim|My work/], ['ts', /Trabzonspor/], ['dijital', /Dijital|Digital/]]) {
+  for (const [k, title] of [['is', /İşim|My work/], ['ts', /Trabzonspor/], ['uzay', /Uzay|Space/]]) {
     // Fare odayı hafifçe döndürür: fareyi götür, kamera otursun, konumu yeniden ölç ve tıkla
     let pt = await page.evaluate(key => window.__room3d.project(key), k);
     await page.mouse.move(pt.x, pt.y); await page.waitForTimeout(1500);
@@ -94,11 +94,11 @@ test('mobilde (2B yedek) sahne raflara yakınlaşır ve nesne düğmeleri görü
   expect(b.height).toBeGreaterThanOrEqual(40);
 });
 
-test('gizlilik: eşin adı, çocuklar ve iş e-postası sayfada yok (aile, evlilik ve İskoçya kalır); bağlantılar doğru', async ({ page }) => {
+test('gizlilik: eşin ve çocukların adı, iş e-postası sayfada yok; bağlantılar doğru', async ({ page }) => {
   await isolateNetwork(page);
   await page.goto('/ben/');
   const html = await page.content();
-  for (const s of ['Nicole', 'Lale', 'Ela ', '@damen.com', 'kız çocuğu', 'two girls', 'çocuk', '👧']) expect(html, s).not.toContain(s);
+  for (const s of ['Nicole', 'Lale', 'Ela ', '@damen.com']) expect(html, s).not.toContain(s);
   await expect(page.locator('a[href*="linkedin.com/in/o%C4%9Fuzhan-%C3%A7oban-b4b923259"]').first()).toBeAttached();
   await expect(page.locator('a[href="https://www.pexels.com/@oguzcobn/"]').first()).toBeAttached();
 });

@@ -226,8 +226,10 @@ a{color:inherit}
     </g>
     <g class="obj" data-k="aile" tabindex="0" role="button" aria-label="Aile fotoğrafı çerçevesi">
       <rect x="800" y="356" width="104" height="92" rx="6" fill="#c89b5f"/><rect x="810" y="366" width="84" height="72" rx="3" fill="#f6dfc4"/>
-      <circle cx="836" cy="396" r="9" fill="#5a3b2a"/><rect x="826" y="406" width="20" height="32" rx="8" fill="#5a3b2a"/>
-      <circle cx="864" cy="398" r="8" fill="#7a4a35"/><rect x="856" y="407" width="17" height="31" rx="7" fill="#7a4a35"/>
+      <circle cx="830" cy="396" r="9" fill="#5a3b2a"/><rect x="820" y="406" width="20" height="32" rx="8" fill="#5a3b2a"/>
+      <circle cx="853" cy="398" r="8" fill="#7a4a35"/><rect x="845" y="407" width="17" height="31" rx="7" fill="#7a4a35"/>
+      <circle cx="872" cy="412" r="6" fill="#9a5d43"/><rect x="866" y="419" width="12" height="19" rx="5" fill="#9a5d43"/>
+      <circle cx="886" cy="416" r="5" fill="#b8745a"/><rect x="881" y="422" width="10" height="16" rx="4" fill="#b8745a"/>
       <path d="M884 372 l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#ff5c1a" class="pulse"/>
       <g class="tag"><rect x="790" y="314" width="124" height="30" rx="15"/><text x="852" y="334" text-anchor="middle" data-tt="o_aile"></text></g>
     </g>
@@ -253,12 +255,17 @@ a{color:inherit}
       <g class="steam" stroke="#d9cfc4" stroke-width="2" fill="none" opacity=".6"><path d="M852 544 q-6-10 0-20 q6-10 0-20"/><path d="M868 544 q-6-10 0-20 q6-10 0-20"/></g>
       <path d="M1100 600 h50 l-8-46 h-34z" fill="#b0613f"/><g fill="#3f7b4a"><ellipse cx="1112" cy="534" rx="10" ry="26" transform="rotate(-20 1112 534)"/><ellipse cx="1138" cy="530" rx="10" ry="28" transform="rotate(18 1138 530)"/><ellipse cx="1125" cy="520" rx="9" ry="30"/></g>
     </g>
+    <g class="obj" data-k="uzay" tabindex="0" role="button" aria-label="Teleskop">
+      <g stroke="#cfd6df" stroke-width="4"><line x1="330" y1="600" x2="352" y2="548"/><line x1="374" y1="600" x2="352" y2="548"/><line x1="352" y1="600" x2="352" y2="548"/></g>
+      <rect x="300" y="520" width="110" height="22" rx="11" fill="#eef2f7" transform="rotate(-28 352 534)"/><rect x="292" y="522" width="22" height="26" rx="5" fill="#1d1d1f" transform="rotate(-28 352 534)"/><rect x="400" y="524" width="16" height="16" rx="4" fill="#1d1d1f" transform="rotate(-28 352 534)"/>
+      <g class="tag"><rect x="282" y="462" width="160" height="30" rx="15"/><text x="362" y="482" text-anchor="middle" data-tt="o_uzay"></text></g>
+    </g>
     <g class="obj" data-k="iletisim" tabindex="0" role="button" aria-label="Kartvizit">
       <rect x="930" y="568" width="130" height="30" rx="4" fill="#f6efe7" transform="rotate(-4 995 583)"/>
       <rect x="944" y="576" width="52" height="5" rx="2" fill="#120f0c" transform="rotate(-4 995 583)"/><rect x="944" y="586" width="80" height="4" rx="2" fill="#ff5c1a" transform="rotate(-4 995 583)"/>
       <g class="tag"><rect x="930" y="522" width="130" height="30" rx="15"/><text x="995" y="542" text-anchor="middle" data-tt="o_iletisim"></text></g>
     </g>
-    <g aria-hidden="true"><circle cx="210" cy="560" r="5" fill="#ff5c1a" class="pulse"/><text x="224" y="565" fill="#cbb7a3" font-size="15" font-family="sans-serif" data-tt="tap"></text></g>
+    <g aria-hidden="true"><circle cx="90" cy="430" r="5" fill="#ff5c1a" class="pulse"/><text x="104" y="435" fill="#cbb7a3" font-size="15" font-family="sans-serif" data-tt="tap"></text></g>
   </svg>
   </div>
   <div class="objnav" id="objnav" aria-label="Nesneler"></div>
@@ -290,12 +297,12 @@ a{color:inherit}
 'use strict';
 var TR={
  eyebrow:'Merhaba, ben', s1:'Merak ederim.', s2:'Tasarlayıp geliştiririm.', s3:'Hayata geçiririm.', scroll:'Aşağı kaydır',
- roomH:'Odama hoş geldin.', hint:'Odada gezin: nesnelerin üzerine gel ya da dokun; her biri hayatımın bir köşesini açar. Sürükleyerek odayı çevirebilirsin.', tap:'Bir nesneye dokun',
- o_foto:'Fotoğraf', o_oyun:'Oyunlar', o_is:'İşim', o_hayal:'Hayalim', o_seyahat:'Seyahat', o_ts:'Trabzonspor', o_aile:'Ailem', o_egitim:'Eğitim', o_dijital:'Dijital işler', o_iletisim:'İletişim',
+ roomH:'Odama hoş geldin.', hint:'Odada gezin: nesnelerin üzerine gel ya da dokun; her biri hayatımın bir köşesini açar. Sürükleyerek odayı çevirebilirsin; pencerenin önündeki teleskobu da unutma.', tap:'Bir nesneye dokun',
+ o_foto:'Fotoğraf', o_oyun:'Oyunlar', o_is:'İşim', o_hayal:'Hayalim', o_seyahat:'Seyahat', o_ts:'Trabzonspor', o_aile:'Ailem', o_uzay:'Uzay & teknoloji', o_egitim:'Eğitim', o_dijital:'Dijital işler', o_iletisim:'İletişim',
  aboutK:'Hakkımda', aboutH:'Organizasyon, teknoloji ve yaratıcılık.',
  about1:'Organizasyon, teknoloji ve yaratıcılığın kesiştiği noktada çalışıyorum. Profesyonel hayatımda süreçleri yönetiyor, dijital çözümler geliştiriyor ve <em>karmaşık işleri sadeleştiriyorum.</em>',
  about2:'<b>İşin dışında</b>Fotoğraf çekiyor, oyunlar geliştiriyor ve yeni fikirleri hayata geçiriyorum. Merak etmeyi, keşfetmeyi ve sürekli öğrenmeyi seviyorum.',
- about3:'<b>Trabzonluyum</b>Tutkulu bir Trabzonspor taraftarıyım. Evliyim; ailem hayattaki en büyük motivasyon kaynağım.',
+ about3:'<b>Trabzonluyum</b>Tutkulu bir Trabzonspor taraftarıyım. Evliyim, iki kız çocuğu babasıyım; ailem hayattaki en büyük motivasyon kaynağım.',
  about4:'<b>Benim için hayat</b>Keşfetmek, öğrenmek, üretmek ve güzel anılar biriktirmekten ibaret. Her fikir, yeni bir şey üretmenin başlangıcı.',
  expK:'Deneyim', expH:'Yol boyunca.', worldK:'Benim dünyam', worldH:'Küçük bir tanıtım.',
  projK:'Projelerim', projH:'Kendi dijital dünyalarım.', citiesK:'Gezdiğim şehirler', citiesH:'Keşfetmeye devam.', zurich:'Zürih', strasbourg:'Strazburg',
@@ -304,12 +311,12 @@ var TR={
 };
 var EN={
  eyebrow:'Hello, I’m', s1:'I wonder.', s2:'I design and build.', s3:'I make it real.', scroll:'Scroll down',
- roomH:'Welcome to my room.', hint:'Look around: hover over or tap the objects; each one opens a corner of my life. Drag to turn the room.', tap:'Tap an object',
- o_foto:'Photography', o_oyun:'Games', o_is:'My work', o_hayal:'My dream', o_seyahat:'Travel', o_ts:'Trabzonspor', o_aile:'Family', o_egitim:'Education', o_dijital:'Digital work', o_iletisim:'Contact',
+ roomH:'Welcome to my room.', hint:'Look around: hover over or tap the objects; each one opens a corner of my life. Drag to turn the room, and don’t miss the telescope by the window.', tap:'Tap an object',
+ o_foto:'Photography', o_oyun:'Games', o_is:'My work', o_hayal:'My dream', o_seyahat:'Travel', o_ts:'Trabzonspor', o_aile:'Family', o_uzay:'Space & tech', o_egitim:'Education', o_dijital:'Digital work', o_iletisim:'Contact',
  aboutK:'About me', aboutH:'Organisation, technology and creativity.',
  about1:'I work where organisation, technology and creativity meet. In my professional life I manage processes, build digital solutions and <em>make complex things simple.</em>',
  about2:'<b>Outside work</b>I take photographs, develop games and bring new ideas to life. I love being curious, exploring and learning all the time.',
- about3:'<b>From Trabzon</b>A passionate Trabzonspor supporter. Married; my family is my greatest motivation.',
+ about3:'<b>From Trabzon</b>A passionate Trabzonspor supporter. Married and a father of two girls; my family is my greatest motivation.',
  about4:'<b>Life, for me</b>Is about exploring, learning, making and collecting good memories. Every idea is the start of making something new.',
  expK:'Experience', expH:'Along the way.', worldK:'My world', worldH:'A short introduction.',
  projK:'Projects', projH:'My own digital worlds.', citiesK:'Cities I’ve visited', citiesH:'Still exploring.', zurich:'Zurich', strasbourg:'Strasbourg',
@@ -332,7 +339,7 @@ var EXP=[
  {w:['2018 — 2023','2018 — 2023'],h:['Turizm İşletmeciliği (%100 İngilizce)','Tourism Management (100% English)'],o:'Akdeniz Üniversitesi',
   p:['Lisans eğitimi. Sertifikalar: Spanish Language and Culture, Yes I Can.','Undergraduate degree. Certificates: Spanish Language and Culture, Yes I Can.']}
 ];
-var WORLD=[['📸','Tutkum','My passion','Fotoğrafçılık','Photography'],['🎮','Hobilerim','Hobbies','Oyun geliştirme ve video oyunları','Game development and video games'],['💻','İlgi alanlarım','Interests','Teknoloji, yapay zekâ, yazılım ve tasarım','Technology, AI, software and design'],['🌍','Sevdiğim aktiviteler','Favourite activities','Seyahat ve yeni yerler keşfetmek','Travelling and discovering new places'],['❤️','Takımım','My team','Trabzonspor','Trabzonspor'],['📷','Fotoğraf makinem','My camera','Nikon D3100','Nikon D3100'],['🏡','Hayalim','My dream','Ailemle İskoçya’da yaşamak','Living in Scotland with my family'],['🏠','En büyük değerim','What matters most','Ailem','My family']];
+var WORLD=[['📸','Tutkum','My passion','Fotoğrafçılık','Photography'],['🎮','Hobilerim','Hobbies','Oyun oynamak ve oyun geliştirmek','Playing and developing games'],['🚀','İlgi alanlarım','Interests','Uzay, teknoloji, yapay zekâ, yazılım ve tasarım','Space, technology, AI, software and design'],['🌍','Sevdiğim aktiviteler','Favourite activities','Seyahat ve yeni yerler keşfetmek','Travelling and discovering new places'],['❤️','Takımım','My team','Trabzonspor','Trabzonspor'],['📷','Fotoğraf makinem','My camera','Nikon D3100','Nikon D3100'],['🏡','Hayalim','My dream','Ailemle İskoçya’da yaşamak','Living in Scotland with my family'],['👨‍👩‍👧‍👧','En büyük değerim','What matters most','Ailem','My family']];
 var PROJ=[['BABA.','../','Kişisel işletim sistemim: günlük planlama, oyunlar, seyahat ve daha fazlası.','My personal OS: daily planning, games, travel and more.'],['CBN.','../#cbn','Notlar, görevler, takvim ve iş önceliklendirme; ikinci beynim.','Notes, tasks, calendar and prioritisation; my second brain.'],['ZEN.','../zen/','Işık, su ve sessizlik: sakin sahneler.','Light, water and silence: calm scenes.'],['Oyunlar','../#oyunlar','Tarayıcıda oynanan, kendi geliştirdiğim oyunlar.','Browser games I develop myself.'],['Pexels','https://www.pexels.com/@oguzcobn/','Fotoğraflarım; ücretsiz ve herkese açık.','My photographs; free and open to all.']];
 var lang='tr';try{lang=localStorage.getItem('baba_lang')==='en'?'en':'tr'}catch(e){}
 var D=function(){return lang==='en'?EN:TR}, I=lang==='en'?1:0;
@@ -340,12 +347,13 @@ function cityRows(){return ['Antalya','Trabzon','Amsterdam','Düsseldorf',D().zu
 function drawer(k){var t=D(),en=lang==='en';
  var m={
   foto:[t.o_foto,t.worldK,'<p>'+(en?'Photography is my passion. With my camera I love capturing the small details of life.':'Fotoğrafçılık tutkum. Fotoğraf makinemle hayatın küçük detaylarını yakalamayı seviyorum.')+'</p><p><b>Nikon D3100</b></p><p><a href="https://www.pexels.com/@oguzcobn/" target="_blank" rel="noopener">'+(en?'See my photos on Pexels ↗':'Fotoğraflarım Pexels’te ↗')+'</a></p>'],
-  oyun:[t.o_oyun,t.projK,'<p>'+(en?'I develop browser games and play video games. My games live inside BABA.; all free.':'Tarayıcı oyunları geliştiriyor, video oyunları oynuyorum. Oyunlarım BABA.’nın içinde; hepsi ücretsiz.')+'</p><p><a href="../#oyunlar">'+(en?'Open the games library ↗':'Oyun kütüphanesini aç ↗')+'</a></p>'],
+  oyun:[t.o_oyun,t.projK,'<p>'+(en?'I love playing games, and I develop my own browser games too. They live inside BABA.; all free.':'Oyun oynamayı seviyorum; kendi tarayıcı oyunlarımı da geliştiriyorum. Oyunlarım BABA.’nın içinde; hepsi ücretsiz.')+'</p><p><a href="../#oyunlar">'+(en?'Open the games library ↗':'Oyun kütüphanesini aç ↗')+'</a></p>'],
   is:[t.o_is,t.expK,'<p><b>'+EXP[0].h[I]+'</b><br>Damen Shipyards Antalya · '+EXP[0].w[I]+'</p><p>'+EXP[0].p[I]+'</p><p><a href="#deneyim" data-close>'+(en?'Full experience ↓':'Tüm deneyim ↓')+'</a></p>'],
   hayal:[t.o_hayal,t.dreamK,'<p>'+t.dreamP+'</p>'],
   seyahat:[t.o_seyahat,t.citiesK,'<p>'+(en?'Travel is both my job and my joy: I plan journeys for others and keep discovering new places myself.':'Seyahat hem işim hem keyfim: başkalarının yolculuklarını planlıyor, kendim de yeni yerler keşfetmeye devam ediyorum.')+'</p><p><b>'+cityRows()+'</b></p>'],
   ts:[t.o_ts,t.worldK,'<p>'+(en?'I am from Trabzon and a passionate Trabzonspor supporter.':'Trabzonluyum ve tutkulu bir Trabzonspor taraftarıyım.')+'</p>'],
-  aile:[t.o_aile,t.worldK,'<p>'+(en?'Married. My family is my greatest value and my biggest source of motivation.':'Evliyim. Ailem en büyük değerim ve en büyük motivasyon kaynağım.')+'</p>'],
+  aile:[t.o_aile,t.worldK,'<p>'+(en?'Married, father of two girls. My family is my greatest value and my biggest source of motivation.':'Evliyim, iki kız çocuğu babasıyım. Ailem en büyük değerim ve en büyük motivasyon kaynağım.')+'</p>'],
+  uzay:[t.o_uzay,t.worldK,'<p>'+(en?'Space and technology fascinate me. Discovering new technologies, and building things with AI and software, is what makes me happy.':'Uzaya ve teknolojiye ilgi duyuyorum. Yeni teknolojileri keşfetmek, yapay zekâ ve yazılımla bir şeyler üretmek beni mutlu ediyor.')+'</p><p><a href="../zen/">ZEN.</a> · <a href="../">BABA.</a></p>'],
   egitim:[t.o_egitim,t.expK,'<p><b>'+EXP[6].o+'</b><br>'+EXP[6].h[I]+' · 2018 — 2023</p><p>'+(en?'Certificates: Spanish Language and Culture, Yes I Can. Top skills: travel planning, event planning, executive assistance.':'Sertifikalar: Spanish Language and Culture, Yes I Can. Öne çıkan yetenekler: seyahat planlama, etkinlik planlama, yönetici asistanlığı.')+'</p>'],
   dijital:[t.o_dijital,t.projK,'<p>'+(en?'Technology, AI, software and design. I build my own digital worlds:':'Teknoloji, yapay zekâ, yazılım ve tasarım. Kendi dijital dünyalarımı kuruyorum:')+'</p><p>'+PROJ.slice(0,3).map(function(p){return '<a href="'+p[1]+'">'+p[0]+'</a>'}).join(' · ')+'</p>'],
   iletisim:[t.o_iletisim,t.contactK,'<p><a href="https://www.linkedin.com/in/o%C4%9Fuzhan-%C3%A7oban-b4b923259/" target="_blank" rel="noopener">LinkedIn ↗</a><br><a href="https://www.pexels.com/@oguzcobn/" target="_blank" rel="noopener">Pexels ↗</a></p><p>Antalya, Türkiye</p>']
@@ -392,7 +400,7 @@ else document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('i
 (function(){var stage=document.querySelector('.stage'),host=document.getElementById('r3d'),started=false;
  function load(src){return new Promise(function(ok,no){var sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
  function go(){if(started||/[?&]3d=0\b/.test(location.search))return;started=true;
-  (window.THREE?Promise.resolve():load('../games/_lib/three@0.128.0/build/three.min.js')).then(function(){return load('room3d.js?v=4')}).then(function(){
+  (window.THREE?Promise.resolve():load('../games/_lib/three@0.128.0/build/three.min.js')).then(function(){return load('room3d.js?v=5')}).then(function(){
    host.hidden=false;var api=BEN3D.init(host,{onOpen:function(k){openD(k,host)},label:function(k){return D()['o_'+k]},reduced:matchMedia('(prefers-reduced-motion: reduce)').matches});
    if(!api){host.hidden=true;return}window.__room3d=api;stage.classList.add('is3d');
    var b=document.createElement('span');b.className='badge3d';b.textContent='3D';stage.appendChild(b);
