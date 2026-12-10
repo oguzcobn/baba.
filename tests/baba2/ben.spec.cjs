@@ -6,7 +6,7 @@ const { isolateNetwork, collect, ownerSession } = require('./_helpers.cjs');
 // Sayfa şimdilik yalnız sahibe açık: testler sahip oturumuyla çalışır (ziyaretçi davranışı ayrı testte)
 test.beforeEach(async ({ page }, info) => { if (!/ziyaretçi/.test(info.title)) await ownerSession(page); });
 
-const KEYS = ['foto', 'oyun', 'is', 'seyahat', 'ts', 'egitim', 'dijital', 'iletisim'];
+const KEYS = ['foto', 'oyun', 'is', 'hayal', 'seyahat', 'ts', 'aile', 'egitim', 'dijital', 'iletisim'];
 
 test('sayfa hatasız açılır; deneyim, dünyam, projeler ve şehirler dolu', async ({ page }) => {
   const err = collect(page); await isolateNetwork(page);
@@ -15,7 +15,7 @@ test('sayfa hatasız açılır; deneyim, dünyam, projeler ve şehirler dolu', a
   await expect(page.locator('.obj')).toHaveCount(KEYS.length);
   await expect(page.locator('#tl li')).toHaveCount(7);
   await expect(page.locator('#tl')).toContainText('Damen Shipyards Antalya');
-  await expect(page.locator('#world > div')).toHaveCount(6);
+  await expect(page.locator('#world > div')).toHaveCount(8);
   await expect(page.locator('#proj a')).toHaveCount(5);
   await expect(page.locator('.cities span')).toHaveCount(8);
   expect(err.pageErrors).toEqual([]);
@@ -23,7 +23,7 @@ test('sayfa hatasız açılır; deneyim, dünyam, projeler ve şehirler dolu', a
 
 test('her nesne kendi çekmecesini açar (nesne düğmeleri); Esc kapatır', async ({ page }) => {
   await isolateNetwork(page);
-  await page.goto('/ben/');
+  await page.goto('/ben/?3d=0');   // çekmece davranışı; 3B tıklama ayrı testte (yazılımsal WebGL testleri yavaşlatıyor)
   for (const k of KEYS) {
     await page.locator(`#objnav button[data-k="${k}"]`).click();
     await expect(page.locator('#drawer')).toHaveClass(/open/);
@@ -44,7 +44,7 @@ test('2B yedek (?3d=0): çizimdeki nesneler klavyeyle açılır, odak geri döne
   await expect(page.locator('#dH')).toHaveText('Trabzonspor');
   await page.locator('#dX').click();
   expect(await page.evaluate(() => document.activeElement.dataset.k)).toBe('ts');
-  await page.locator('.obj[data-k="seyahat"]').click();
+  await page.locator('.obj[data-k="hayal"]').click();
   await expect(page.locator('#drawer')).toHaveClass(/open/);
 });
 
@@ -94,11 +94,11 @@ test('mobilde (2B yedek) sahne raflara yakınlaşır ve nesne düğmeleri görü
   expect(b.height).toBeGreaterThanOrEqual(40);
 });
 
-test('gizlilik: eş, çocuklar, aile ve İskoçya geçmiyor; iş e-postası yok; bağlantılar doğru', async ({ page }) => {
+test('gizlilik: eşin adı, çocuklar ve iş e-postası sayfada yok (aile, evlilik ve İskoçya kalır); bağlantılar doğru', async ({ page }) => {
   await isolateNetwork(page);
   await page.goto('/ben/');
   const html = await page.content();
-  for (const s of ['Nicole', 'Lale', 'Ela ', '@damen.com', 'İskoç', 'Scotland', 'Evliyim', 'Married', 'kız çocuğu', 'two girls', 'Ailem', 'my family']) expect(html, s).not.toContain(s);
+  for (const s of ['Nicole', 'Lale', 'Ela ', '@damen.com', 'kız çocuğu', 'two girls', 'çocuk', '👧']) expect(html, s).not.toContain(s);
   await expect(page.locator('a[href*="linkedin.com/in/o%C4%9Fuzhan-%C3%A7oban-b4b923259"]').first()).toBeAttached();
   await expect(page.locator('a[href="https://www.pexels.com/@oguzcobn/"]').first()).toBeAttached();
 });

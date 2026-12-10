@@ -267,8 +267,9 @@ Yeni modül `js/cbn/focus.js` (Görevler → "Öncelik ✦" sekmesi). Ücretsiz:
 | `ben.spec.cjs` (3B tıklama testi dahil) + `splash.spec.cjs` | **27/27** (+3 atlama). Test gerçek bir sorun buldu: atkının sarkan ucu yüzünden nesnenin ortasına tıklamak boşa gidiyordu → her 3B nesneye görünmez tıklama kutusu; fare paralaksı yarıya indirildi |
 | Lighthouse `/ben/` | mobil **100** (LCP 1,08 sn, TBT 40 ms), masaüstü **100** |
 
-### 16.2 BEN. yalnız sahip + aile/İskoçya içeriği kaldırıldı (10.12.2026)
-- Sahibin isteğiyle sayfa şimdilik yalnız admin oturumunda (`baba_ok`) açılır; menü bağlantısı `owner-only`, ana sayfa kartı yalnız sahipte; ziyaretçi `/ben/` adresinde ana sayfaya yönlenir; `noindex`. Sınır: statik dosya adresi bilinirse okunabilir (KI-04).
-- Sahibin isteğiyle eş, çocuklar, aile ve İskoçya'dan söz eden her şey kaldırıldı: aile çerçevesi ve devedikeni nesneleri (2B + 3B), "evliyim, iki kız babasıyım" cümlesi, hayal bölümü, tablodaki "Hayalim" ve "En büyük değerim" satırları. 3B odada yerlerine süs (manzara fotoğrafı çerçevesi, küre). Etkileşimli nesne sayısı 8.
-- `ben.spec.cjs` **16/16** (+2 atlama); gizlilik testi bu kelimelerin sayfada geçmediğini denetliyor.
+### 16.2 BEN. yalnız sahip; çocuklardan söz edilmiyor; kamera (10.12.2026)
+- Şimdilik yalnız admin oturumunda (`baba_ok`) açılır; menü bağlantısı `owner-only`, ana sayfa kartı yalnız sahipte; ziyaretçi `/ben/` adresinde ana sayfaya yönlenir; `noindex`. Sınır: statik dosya adresi bilinirse okunabilir (KI-04).
+- Sahibin isteğiyle çocuklardan söz edilmiyor (aile, evlilik ve İskoçya hayali kalıyor): "iki kız çocuğu babasıyım" cümleleri çıkarıldı, çerçevede (2B + 3B) iki yetişkin silüeti ve kalp, tablodaki aile simgesi 🏠.
+- Kamera: Nikon D3100.
+- `ben.spec.cjs` **32/32** (`--repeat-each=2`, +4 atlama). Çekmece düğmesi testi `?3d=0` ile koşuyor: yazılımsal WebGL ile 3B sahne test makinesini yavaşlatıp bu testi kararsız yapıyordu (3B tıklama ayrı testte).
 
