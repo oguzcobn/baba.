@@ -103,3 +103,6 @@ body:has(.hb-today) .nav a:not(.on),body:has(.hb-today) .nav button{color:var(--
 .bb-today.hb-today .bb-today-shortcuts a.pri{background:var(--bb-c-orange-450)!important;border-color:var(--bb-c-orange-450)!important;color:var(--bb-c-white)!important}
 .bb-today.hb-today .bb-today-shortcuts a:hover{background:var(--bb-c-ink)!important;border-color:var(--bb-c-ink)!important;color:var(--bb-c-white)!important}
 .bb-today-cbn{margin-top:14px}
+/* Kayan bant her ekran genişliğinde soldan sağa tam uzanır (geniş ekranda yarıda kalıyordu).
+   Bant ekranın sol kenarından 80 px dışarıdan başlar (ebeveyn dolgusundan bağımsız), döndürme köşeleri için +160 px */
+.hb-today .td-ribbon{box-sizing:border-box;width:calc(100vw + 160px);max-width:none;margin-left:calc(50% - 50vw - 80px);margin-right:0;justify-self:start}

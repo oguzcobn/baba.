@@ -229,3 +229,15 @@ Performans (PERFORMANCE-ASAMA-08.json, 3 koşu medyanı): 2048 mobil LCP 1632 �
 | Hızlı set yerelde | **89/89** (+1 atlama), 2,9 dk |
 | Mevcut paket yerelde | **80/80** |
 | Performans | PERFORMANCE-FINAL.json; karşılaştırma FINAL-REPORT.md §3 |
+
+## 15. Açılış ekranı, kayan bant, bölüm iskeleti (10.12.2026)
+- `index.html` `#bbSplash`: ilk HTML ile çizilen animasyonlu açılış (yıldız alanı, ışıltılı BABA. logosu, turuncu nokta, saate göre selamlama). Oturum başına bir kez; en az 1,9 sn (animasyon biter), en çok 3,6 sn; `pointer-events:none` (tıklamayı engellemez); hareketi azalt açıkken 0,35 sn. Otomasyonda (`navigator.webdriver`) ve `?splash=0` ile gösterilmez, `?splash=1` ile zorlanır. Ek istek yok.
+- Bölüm paketi inerken "Yükleniyor…" yazısı yerine içerik iskeleti (`.bb-skel`; ekran okuyucu metni gizli).
+- Bugün kayan bandı (`.td-ribbon`) her genişlikte ekranın iki kenarına uzanıyor (2480 px'te yarıda kalıyordu).
+
+| Paket | Sonuç |
+|---|---|
+| `splash.spec.cjs` (yeni, masaüstü + mobil) | **13/13** (+1 atlama) |
+| Kabuk paketleri + `game-sdk` + `library` | **157/158**; tek hata `library` vitrin testindeki zamanlama yarışı (bu değişiklikten bağımsız, tek başına 3/3 geçiyor) → test, etkin slaytı ve görselleri tek seferde okuyacak şekilde düzeltildi (2/2) |
+| Mevcut paket | **80/80** |
+| Lighthouse ana sayfa mobil | açılış ekranıyla 82–83, açılış ekranı kapalı 80 (önceki son ölçüm 83): fark yok |

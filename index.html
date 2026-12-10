@@ -16,7 +16,7 @@ document.head.appendChild(l)})();</script>
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="icon" href="img/icon-192.png">
 <link rel="stylesheet" href="css/tokens.css?v=1">
-<link rel="stylesheet" href="css/app.css?v=104">
+<link rel="stylesheet" href="css/app.css?v=105">
 <link rel="stylesheet" href="css/v2.css?v=49"><link rel="stylesheet" href="css/engagement.css?v=48">
 <link rel="stylesheet" href="css/quick-nav.css?v=49">
 <title>BABA.</title>
@@ -87,6 +87,54 @@ body.baba-play-embedded #view .baba-play-frame > iframe {position:absolute;inset
 </style>
 </head>
 <body>
+<!-- Açılış ekranı (BABA. açılışı): ilk HTML ile birlikte çizilir, ek istek yok. Oturum başına bir kez; tıklamaları engellemez
+     (pointer-events:none). Uygulama ilk ekranı çizince (en az 1,9 sn — animasyon tamamlanır —, en çok 3,6 sn) kaybolur. Hareketi azalt açıksa kısa ve sabit. -->
+<div id="bbSplash" aria-hidden="true" hidden><div class="bs-stars"></div><div class="bs-stars s2"></div><div class="bs-glow"></div>
+  <div class="bs-core"><div class="bs-mark">BABA<i>.</i></div><div class="bs-line"></div><div class="bs-hi"></div></div></div>
+<style>
+#bbSplash{position:fixed;inset:0;z-index:2147483000;pointer-events:none;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 45%,#16203a 0,#070a14 55%,#020308 100%);color:#fff;
+  transition:opacity .7s cubic-bezier(.4,0,.2,1),transform .9s cubic-bezier(.2,.7,.2,1),filter .7s;will-change:opacity,transform}
+#bbSplash[hidden]{display:none}
+#bbSplash.out{opacity:0;transform:scale(1.06);filter:blur(6px)}
+#bbSplash .bs-stars{position:absolute;inset:-50%;opacity:.55;
+  background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 70% 60%,#cfe0ff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 40% 80%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 85% 15%,#ffd9c7 50%,transparent 51%),radial-gradient(1.4px 1.4px at 55% 45%,#fff 50%,transparent 51%);
+  background-size:260px 260px;animation:bsDrift 14s linear infinite,bsTw 3.2s ease-in-out infinite alternate}
+#bbSplash .bs-stars.s2{background-size:420px 420px;opacity:.35;animation-duration:22s,4.4s;animation-direction:normal,alternate-reverse}
+#bbSplash .bs-glow{position:absolute;width:70vmax;height:70vmax;border-radius:50%;background:radial-gradient(circle,rgba(255,92,26,.22) 0,rgba(64,110,255,.12) 38%,transparent 66%);animation:bsGlow 2.6s cubic-bezier(.2,.7,.2,1) both}
+#bbSplash .bs-core{position:relative;display:grid;justify-items:center;gap:18px}
+#bbSplash .bs-mark{position:relative;font:900 clamp(56px,11vw,148px)/1 var(--sans,"Bricolage Grotesque",system-ui,sans-serif);letter-spacing:-.05em;
+  background:linear-gradient(100deg,#fff 0 40%,#ffe2d4 48%,#fff 56% 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:bsIn 1s cubic-bezier(.2,.7,.2,1) .15s both,bsSweep 1.6s ease-in-out .55s both}
+#bbSplash .bs-mark i{font-style:normal;color:#ff5c1a;-webkit-text-fill-color:#ff5c1a;display:inline-block;animation:bsDot 1.1s cubic-bezier(.3,1.6,.5,1) .7s both}
+#bbSplash .bs-line{height:2px;width:min(46vw,360px);border-radius:2px;background:linear-gradient(90deg,transparent,#ff5c1a,#fff,#5b8cff,transparent);box-shadow:0 0 18px rgba(255,120,60,.7);transform-origin:center;animation:bsLine 1.1s cubic-bezier(.2,.7,.2,1) .45s both}
+#bbSplash .bs-hi{font:500 15px/1.2 system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:rgba(255,255,255,.72);animation:bsUp .8s ease .9s both}
+@keyframes bsIn{from{opacity:0;filter:blur(14px);letter-spacing:.12em;transform:scale(.94)}}
+@keyframes bsSweep{from{background-position:120% 0}to{background-position:-20% 0}}
+@keyframes bsDot{from{opacity:0;transform:scale(.2) translateY(-40px)}}
+@keyframes bsLine{from{opacity:0;transform:scaleX(0)}}
+@keyframes bsUp{from{opacity:0;transform:translateY(8px)}}
+@keyframes bsGlow{from{opacity:0;transform:scale(.6)}}
+@keyframes bsDrift{to{transform:translate3d(-260px,-180px,0)}}
+@keyframes bsTw{from{opacity:.25}to{opacity:.6}}
+@media (prefers-reduced-motion:reduce){#bbSplash *{animation:none!important}#bbSplash{transition:opacity .3s}}
+</style>
+<script>
+(function(){var el=document.getElementById('bbSplash');try{
+  var q=location.search,force=/[?&]splash=1\b/.test(q),seen=sessionStorage.getItem('baba_splash');
+  /* otomasyon (testler) ve aynı oturumda ikinci açılış: açılış ekranı yok */
+  if(!force&&(seen||navigator.webdriver||/[?&]splash=0\b/.test(q))){el.remove();return}
+  sessionStorage.setItem('baba_splash','1');
+}catch(e){}
+  var h=new Date().getHours(),en=(localStorage.getItem('baba_lang')||'')==='en';
+  el.querySelector('.bs-hi').textContent=en?(h<12?'Good morning':h<18?'Good afternoon':'Good evening'):(h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar');
+  el.hidden=false;
+  var t0=Date.now(),rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,MIN=rm?350:1900,MAX=3600,done=false;
+  function ready(){var v=document.getElementById('view');return v&&v.children.length&&!v.querySelector('.bb-loading')}
+  function out(){if(done)return;done=true;el.classList.add('out');setTimeout(function(){el.remove()},900)}
+  (function tick(){if(done)return;var t=Date.now()-t0;if(t>=MAX||(t>=MIN&&ready()))out();else setTimeout(tick,90)})();
+})();
+</script>
 <header class="nav">
   <a class="logo" href="#">BABA<span>.</span></a>
   <nav class="nav-links"><a href="#today" data-r="today" data-en="Today">Bugün</a><a href="#cbn" data-r="cbn">CBN</a><a href="roman/kitaplik.html" class="owner-only" data-en="NOVELS.">ROMAN.</a><a href="zen/" title="Sakin sahneler" data-en="ZEN.">ZEN.</a><a href="#kesfet" data-r="kesfet" data-en="Discover">Keşfet</a><a href="#hayat" data-r="hayat" data-en="Life">Hayat</a><a href="#sosyal" data-r="sosyal" data-en="Social">Sosyal</a><a href="https://oguzcobn.github.io/baba./#is" class="nav-is owner-only" data-en="Work">İş</a><a href="#oyunlar" data-r="oyunlar" data-en="Games">Oyunlar</a><a href="#ts" data-r="ts" class="owner-only">Trabzonspor</a></nav>
@@ -99,7 +147,7 @@ body.baba-play-embedded #view .baba-play-frame > iframe {position:absolute;inset
 <script src="js/loader.js?v=4"></script>
 <script src="js/engagement.js?v=47"></script>
 <script src="js/quick-nav.js?v=48"></script>
-<script src="js/games.js?v=143"></script>
+<script src="js/games.js?v=144"></script>
 <script>
   const sb=document.getElementById('snd');sb.textContent=Snd.on?'🔊':'🔇';
   sb.onclick=()=>{sb.textContent=Snd.toggle()?'🔊':'🔇'};

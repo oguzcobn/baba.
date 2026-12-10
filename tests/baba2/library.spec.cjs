@@ -68,8 +68,8 @@ test('vitrin: yalnız etkin ve sıradaki slayt görseli iner; ilerledikçe sonra
   await openLib(page);
   const state = () => page.evaluate(() => [...document.querySelectorAll('.lb-slide img')].map(i => !!i.getAttribute('src')));
   // Vitrin 6,5 sn'de bir kendiliğinden ilerler: yüklü görsel sayısı en fazla "gezilen slaytlar + 1" olmalı
-  const k = await page.evaluate(() => Number(document.querySelector('.lb-slide.on').dataset.k));
-  const s0 = await state();
+  // Etkin slayt ve yüklü görseller aynı anda okunur (arada vitrin kendiliğinden ilerleyebilir)
+  const { k, s0 } = await page.evaluate(() => ({ k: Number(document.querySelector('.lb-slide.on').dataset.k), s0: [...document.querySelectorAll('.lb-slide img')].map(i => !!i.getAttribute('src')) }));
   expect(s0.length).toBeGreaterThan(3);
   expect(s0.filter(Boolean).length, 'yalnız gezilen ve sıradaki slayt görselleri').toBeLessThanOrEqual(k + 2);
   expect(s0.slice(k + 2).some(Boolean), 'ileriki slaytlar inmemeli').toBe(false);

@@ -1120,7 +1120,8 @@ const App = (() => {
     const needB = BABALoad.forRoute(r, { user: canIn(), gameRoute: r === 'oyunlar' || GAMES.some(g => g.id === r) });
     if (needB.length) {
       const h = location.hash;
-      if (!root().querySelector('.bb-loading')) root().innerHTML = '<div class="bb-loading" role="status" aria-live="polite">' + T('Yükleniyor…', 'Loading…') + '</div>';
+      // Bölüm paketi inerken yazı yerine içerik iskeleti (ekran okuyucuya "Yükleniyor" söylenir)
+      if (!root().querySelector('.bb-loading')) root().innerHTML = '<div class="bb-loading bb-skel" role="status" aria-live="polite"><span class="bb-sr">' + T('Yükleniyor…', 'Loading…') + '</span><i></i><i></i><i></i><b></b><b></b><b></b></div>';
       BABALoad.need(needB).then(() => { if (location.hash === h) render(); }, () => { root().innerHTML = '<div class="bb-loading" role="alert">' + T('Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.', 'This section could not load. Check your connection and refresh.') + '</div>'; });
       return;
     }
