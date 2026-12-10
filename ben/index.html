@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oğuzhan Çoban — BABA.</title>
+<meta name="description" content="Oğuzhan Çoban — Travel & Event Specialist, digital creator, photographer, game developer.">
+<meta name="theme-color" content="#120f0c">
+<link rel="icon" href="../img/icon-192.png">
+<style>
+:root{--ink:#f6efe7;--mute:rgba(246,239,231,.66);--bg:#120f0c;--bg2:#1c1612;--o:#ff5c1a;--o2:#ffb27a;--line:rgba(246,239,231,.14);--card:rgba(255,255,255,.04);
+  --sans:"Bricolage Grotesque",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--serif:ui-serif,Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+.top{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:14px clamp(16px,4vw,48px);background:linear-gradient(var(--bg),rgba(18,15,12,0));pointer-events:none}
+.top>*{pointer-events:auto}
+.logo{font-weight:900;letter-spacing:-.05em;font-size:22px;text-decoration:none}
+.logo i{font-style:normal;color:var(--o)}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.lang button{all:unset;cursor:pointer;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--mute)}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lang button:focus-visible,.obj:focus-visible,.chip:focus-visible{outline:2px solid var(--o);outline-offset:3px}
+
+/* kahraman */
+.hero{min-height:88svh;display:grid;align-content:end;padding:110px clamp(18px,5vw,80px) 40px;position:relative}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--o2)}
+.name{font-size:clamp(56px,12.5vw,210px);line-height:.86;letter-spacing:-.06em;font-weight:900;margin:12px 0 0}
+.name span{display:block}
+.name .l2{color:transparent;-webkit-text-stroke:1.5px var(--ink);padding-left:clamp(0px,8vw,140px)}
+.says{display:flex;flex-wrap:wrap;gap:8px 22px;margin:26px 0 0;font:500 clamp(20px,2.6vw,34px)/1.2 var(--serif);font-style:italic}
+.says span{opacity:0;transform:translateY(16px);animation:up .8s cubic-bezier(.2,.7,.2,1) forwards}
+.says span:nth-child(2){animation-delay:.35s}.says span:nth-child(3){animation-delay:.7s;color:var(--o)}
+.roles{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--mute);text-decoration:none}
+.scrollhint{position:absolute;right:clamp(18px,5vw,80px);bottom:40px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);writing-mode:vertical-rl}
+@keyframes up{to{opacity:1;transform:none}}
+
+/* oda sahnesi */
+.room{position:relative;margin:0 auto;padding:20px clamp(10px,3vw,40px) 10px;max-width:1500px}
+.room h2,.sec h2{font-size:clamp(34px,6vw,84px);line-height:.95;letter-spacing:-.05em;margin:0 0 6px;font-weight:900}
+.hint{color:var(--mute);margin:0 0 18px;font-size:15px}
+.stage{position:relative;border-radius:28px;overflow:hidden;border:1px solid var(--line);background:#0d0b09;box-shadow:0 40px 120px rgba(0,0,0,.55)}
+.stage svg{display:block;width:100%;height:auto}
+.obj{cursor:pointer;transition:transform .35s cubic-bezier(.2,.7,.2,1),filter .35s;transform-box:fill-box;transform-origin:50% 100%;outline:none}
+.obj:hover,.obj:focus-visible,.obj.on{transform:translateY(-8px) scale(1.04);filter:drop-shadow(0 0 14px rgba(255,170,110,.55))}
+.obj .tag{opacity:0;transition:opacity .25s;pointer-events:none}
+.lampglow,.stage .deco{pointer-events:none}
+.obj:hover .tag,.obj:focus-visible .tag,.obj.on .tag{opacity:1}
+.obj .tag rect{fill:#f6efe7}.obj .tag text{fill:#120f0c;font:700 15px var(--sans);letter-spacing:.02em}
+.pulse{animation:pulse 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:.9}}
+.lampglow{animation:flick 6s ease-in-out infinite}
+@keyframes flick{0%,100%{opacity:.85}48%{opacity:.92}50%{opacity:.78}52%{opacity:.9}}
+.wave{animation:sea 7s ease-in-out infinite alternate}
+@keyframes sea{to{transform:translateX(-18px)}}
+.steam path{stroke-dasharray:4 6;animation:steam 3s linear infinite}
+@keyframes steam{to{stroke-dashoffset:-20}}
+
+/* çekmece */
+.drawer{position:fixed;z-index:40;top:0;right:0;height:100%;width:min(520px,100%);background:#1a1511;border-left:1px solid var(--line);transform:translateX(102%);transition:transform .55s cubic-bezier(.2,.7,.2,1);overflow:auto;padding:28px clamp(20px,4vw,40px) 60px;box-shadow:-30px 0 80px rgba(0,0,0,.5)}
+.drawer.open{transform:none}
+.drawer .x{all:unset;cursor:pointer;position:sticky;top:0;float:right;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:#1a1511;font-size:18px}
+.drawer .x:focus-visible{outline:2px solid var(--o)}
+.drawer h3{font-size:clamp(34px,5vw,54px);letter-spacing:-.05em;line-height:1;margin:46px 0 14px;font-weight:900}
+.drawer .k{font-size:12px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--o2)}
+.drawer p{color:rgba(246,239,231,.86)}
+.scrim{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .4s}
+.scrim.on{opacity:1;pointer-events:auto}
+
+/* bölümler */
+.sec{padding:clamp(60px,9vw,130px) clamp(18px,5vw,80px) 0;max-width:1400px;margin:0 auto}
+.sec .lead{font:400 clamp(22px,2.6vw,34px)/1.35 var(--serif);max-width:30em;margin:18px 0 0}
+.sec .lead em{color:var(--o2)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:34px}
+.card{border:1px solid var(--line);border-radius:22px;padding:22px;background:var(--card)}
+.card b{display:block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--o2);margin-bottom:6px}
+.tl{list-style:none;margin:34px 0 0;padding:0;border-top:1px solid var(--line)}
+.tl li{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:6px 26px;padding:22px 0;border-bottom:1px solid var(--line)}
+.tl .when{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;padding-top:4px}
+.tl h4{margin:0;font-size:clamp(20px,2.2vw,28px);letter-spacing:-.03em;line-height:1.15}
+.tl h4 small{display:block;font-size:15px;letter-spacing:0;color:var(--mute);font-weight:500;margin-top:3px}
+.tl p{margin:8px 0 0;color:rgba(246,239,231,.78);font-size:16px}
+@media(max-width:640px){.tl li{grid-template-columns:1fr}}
+.world{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-top:34px}
+.world div{background:var(--bg);padding:20px}
+.world span{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.world strong{display:block;font-size:19px;margin-top:4px;letter-spacing:-.01em}
+.cities{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.cities span{font-size:clamp(22px,3.4vw,44px);font-weight:800;letter-spacing:-.04em;padding:2px 14px;border-radius:999px;border:1px solid var(--line)}
+.cities span.home{background:var(--o);border-color:var(--o);color:#120f0c}
+.proj{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:34px}
+.proj a{display:block;text-decoration:none;border:1px solid var(--line);border-radius:22px;padding:22px;min-height:170px;position:relative;transition:background .3s,transform .3s}
+.proj a:hover{background:rgba(255,92,26,.1);transform:translateY(-3px)}
+.proj a strong{font-size:28px;letter-spacing:-.04em;display:block}
+.proj a span{color:var(--mute);font-size:15px}
+.proj a::after{content:"↗";position:absolute;right:20px;top:18px;color:var(--o)}
+.dream{margin:clamp(70px,10vw,140px) 0 0;padding:clamp(40px,7vw,90px) clamp(18px,5vw,80px);background:radial-gradient(120% 120% at 80% 0,#2b3d36 0,#16221d 50%,#0e1512 100%);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.dream p{font:400 clamp(26px,4vw,58px)/1.15 var(--serif);letter-spacing:-.02em;max-width:22em;margin:12px 0 0}
+.dream p em{color:#c9a7e6;font-style:italic}
+.contact{padding:clamp(60px,9vw,120px) clamp(18px,5vw,80px) 60px;max-width:1400px;margin:0 auto}
+.contact .big{display:flex;flex-wrap:wrap;gap:14px;margin-top:26px}
+.contact .big a{font-size:clamp(28px,5vw,64px);font-weight:900;letter-spacing:-.05em;text-decoration:none;border-bottom:3px solid var(--o);line-height:1.1}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--mute);font-size:13px;margin-top:70px;padding-top:20px;border-top:1px solid var(--line)}
+.objnav{display:none;flex-wrap:wrap;gap:8px;margin-top:14px}
+.objnav button{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:10px 14px;font-size:14px;font-weight:600;min-height:24px}
+.objnav button:focus-visible{outline:2px solid var(--o)}
+@media(max-width:760px){.objnav{display:flex}.hero{min-height:72svh}.stage{border-radius:20px}}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal,.says span{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="../" aria-label="BABA. ana sayfa">BABA<i>.</i></a>
+  <div class="lang" role="group" aria-label="Dil / Language"><button type="button" data-l="tr">TR</button><button type="button" data-l="en">EN</button></div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="eyebrow" data-t="eyebrow"></div>
+  <h1 class="name"><span>Oğuzhan</span><span class="l2">Çoban</span></h1>
+  <p class="says"><span data-t="s1"></span><span data-t="s2"></span><span data-t="s3"></span></p>
+  <div class="roles"><span class="chip">Travel &amp; Event Specialist</span><span class="chip">Digital Creator</span><span class="chip">Photographer</span><span class="chip">Game Developer</span></div>
+  <span class="scrollhint" data-t="scroll"></span>
+</section>
+
+<section class="room" aria-labelledby="roomH">
+  <h2 id="roomH" data-t="roomH"></h2>
+  <p class="hint" data-t="hint"></p>
+  <div class="stage">
+  <svg viewBox="0 0 1200 720" role="group" aria-label="Oda" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a201a"/><stop offset="1" stop-color="#17110d"/></linearGradient>
+      <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6743"/><stop offset="1" stop-color="#5e3a24"/></linearGradient>
+      <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5236"/><stop offset="1" stop-color="#3e2718"/></linearGradient>
+      <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1a36"/><stop offset=".62" stop-color="#253a6b"/><stop offset=".63" stop-color="#173055"/><stop offset="1" stop-color="#0b1730"/></linearGradient>
+      <radialGradient id="lamp" cx="0.95" cy="0.2" r="0.7"><stop offset="0" stop-color="#ffcf8a" stop-opacity=".55"/><stop offset=".5" stop-color="#ff9a4a" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2440"/><stop offset="1" stop-color="#0c1022"/></linearGradient>
+      <clipPath id="win"><rect x="70" y="70" width="300" height="250" rx="8"/></clipPath>
+      <pattern id="tartan" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#7a1530"/><rect width="20" height="6" y="7" fill="#1f6fb4" opacity=".85"/><rect width="6" height="20" x="7" fill="#1f6fb4" opacity=".55"/></pattern>
+    </defs>
+    <rect width="1200" height="720" fill="url(#wall)"/>
+    <!-- pencere: gece deniz -->
+    <g>
+      <g clip-path="url(#win)">
+      <rect x="70" y="70" width="300" height="250" rx="8" fill="url(#night)"/>
+      <circle cx="300" cy="120" r="18" fill="#f3e9d2"/>
+      <g fill="#fff" opacity=".8"><circle cx="110" cy="100" r="1.4"/><circle cx="160" cy="130" r="1"/><circle cx="220" cy="95" r="1.2"/><circle cx="250" cy="160" r=".9"/><circle cx="130" cy="170" r="1"/><circle cx="340" cy="190" r="1.1"/></g>
+      <g class="wave"><path d="M60 236 Q100 230 140 236 T220 236 T300 236 T380 236 T460 236 V330 H60Z" fill="#183463" opacity=".75"/><path d="M60 252 Q110 246 160 252 T260 252 T360 252 T460 252 V330 H60Z" fill="#0f2650"/></g>
+      <path d="M300 238 L290 320 L310 320Z" fill="#f3e9d2" opacity=".18"/>
+      </g>
+      <rect x="70" y="70" width="300" height="250" rx="8" fill="none" stroke="#3b2a1e" stroke-width="12"/>
+      <line x1="220" y1="70" x2="220" y2="320" stroke="#3b2a1e" stroke-width="8"/><line x1="70" y1="195" x2="370" y2="195" stroke="#3b2a1e" stroke-width="8"/>
+      <text x="220" y="350" text-anchor="middle" fill="#cbb7a3" font-size="13" font-family="sans-serif" letter-spacing="3" opacity=".7">ANTALYA</text>
+    </g>
+    <!-- lamba -->
+    <rect width="1200" height="720" fill="url(#lamp)" class="lampglow"/>
+    <g><line x1="1160" y1="0" x2="1160" y2="96" stroke="#2b221b" stroke-width="3"/><path d="M1122 96 h76 l-15 40 h-46z" fill="#e7d3b8"/><ellipse cx="1160" cy="136" rx="23" ry="5" fill="#ffd9a0"/></g>
+
+    <!-- raflar -->
+    <rect x="440" y="258" width="700" height="18" rx="3" fill="url(#wood)"/><rect x="440" y="276" width="700" height="8" fill="#000" opacity=".25"/>
+    <rect x="440" y="448" width="700" height="18" rx="3" fill="url(#wood)"/><rect x="440" y="466" width="700" height="8" fill="#000" opacity=".25"/>
+    <!-- masa -->
+    <rect x="0" y="600" width="1200" height="22" fill="url(#desk)"/><rect x="0" y="622" width="1200" height="98" fill="#2a1b11"/>
+
+    <!-- RAF 1 -->
+    <g class="obj" data-k="foto" tabindex="0" role="button" aria-label="Fotoğraf makinesi">
+      <rect x="470" y="190" width="120" height="68" rx="10" fill="#1d1d1f"/><rect x="470" y="190" width="120" height="14" rx="6" fill="#2c2c2f"/>
+      <rect x="490" y="178" width="40" height="18" rx="4" fill="#1d1d1f"/><circle cx="536" cy="226" r="27" fill="#0f0f10" stroke="#3a3a3d" stroke-width="5"/><circle cx="536" cy="226" r="14" fill="#1f3a5c"/><circle cx="530" cy="220" r="4" fill="#9cc7ff" opacity=".7"/>
+      <rect x="566" y="196" width="14" height="6" rx="2" fill="#ff5c1a"/>
+      <g class="tag"><rect x="472" y="140" width="116" height="30" rx="15"/><text x="530" y="160" text-anchor="middle" data-tt="o_foto"></text></g>
+    </g>
+    <g class="obj" data-k="oyun" tabindex="0" role="button" aria-label="Oyun kolu">
+      <path d="M640 220 q10-26 40-26 h50 q30 0 40 26 l14 30 q6 16-10 16 q-12 0-22-14 l-8-10 h-78 l-8 10 q-10 14-22 14 q-16 0-10-16z" fill="#ece7e1"/>
+      <rect x="668" y="214" width="6" height="22" rx="2" fill="#2a2a2a"/><rect x="660" y="222" width="22" height="6" rx="2" fill="#2a2a2a"/>
+      <circle cx="742" cy="216" r="5" fill="#ff5c1a"/><circle cx="754" cy="228" r="5" fill="#1f6fb4"/><circle cx="730" cy="228" r="5" fill="#2bb673"/><circle cx="742" cy="240" r="5" fill="#f2c230"/>
+      <g class="tag"><rect x="648" y="150" width="124" height="30" rx="15"/><text x="710" y="170" text-anchor="middle" data-tt="o_oyun"></text></g>
+    </g>
+    <g class="obj" data-k="is" tabindex="0" role="button" aria-label="Gemi maketi">
+      <rect x="820" y="250" width="150" height="8" rx="2" fill="#4a3324"/>
+      <path d="M812 214 h170 l-18 36 h-136z" fill="#1d3f7a"/><path d="M812 214 h170 l-4 8 h-162z" fill="#e8eef6"/>
+      <rect x="850" y="182" width="62" height="32" rx="4" fill="#f2f4f7"/><rect x="858" y="190" width="46" height="8" rx="2" fill="#1d3f7a"/>
+      <rect x="868" y="160" width="20" height="22" fill="#f2f4f7"/><rect x="870" y="152" width="16" height="10" fill="#ff7c52"/>
+      <line x1="940" y1="214" x2="940" y2="168" stroke="#cfd6df" stroke-width="3"/><path d="M940 170 l26 30 h-26z" fill="#cfd6df"/>
+      <g class="tag"><rect x="830" y="116" width="134" height="30" rx="15"/><text x="897" y="136" text-anchor="middle" data-tt="o_is"></text></g>
+    </g>
+    <g class="obj" data-k="hayal" tabindex="0" role="button" aria-label="İskoçya devedikeni">
+      <path d="M1040 258 l8-52 h44 l8 52z" fill="#5f6e7a"/><path d="M1048 206 h44" stroke="#8a9aa7" stroke-width="3"/>
+      <path d="M1070 206 C1068 180 1062 160 1060 140 M1070 206 C1074 178 1084 162 1092 148 M1070 206 C1066 186 1048 176 1040 166" stroke="#3f7b4a" stroke-width="4" fill="none"/>
+      <g fill="#8e5bbf"><ellipse cx="1060" cy="130" rx="11" ry="13"/><ellipse cx="1093" cy="138" rx="10" ry="12"/><ellipse cx="1039" cy="156" rx="9" ry="11"/></g>
+      <g fill="#4c8a55"><path d="M1052 142 q8 10 16 0 l-2 8 h-12z"/><path d="M1085 150 q8 10 16 0 l-2 8 h-12z"/><path d="M1031 166 q8 10 16 0 l-2 8 h-12z"/></g>
+      <g class="tag"><rect x="1000" y="88" width="140" height="30" rx="15"/><text x="1070" y="108" text-anchor="middle" data-tt="o_hayal"></text></g>
+    </g>
+
+    <!-- RAF 2 -->
+    <g class="obj" data-k="seyahat" tabindex="0" role="button" aria-label="Pasaport ve uçak bileti">
+      <rect x="470" y="386" width="76" height="62" rx="5" fill="#7a1b2a" transform="rotate(-6 508 417)"/>
+      <circle cx="506" cy="414" r="13" fill="none" stroke="#d9b56b" stroke-width="2.5" transform="rotate(-6 508 417)"/>
+      <rect x="520" y="404" width="96" height="44" rx="5" fill="#f3ede4"/><rect x="520" y="404" width="96" height="12" rx="5" fill="#ff5c1a"/>
+      <line x1="582" y1="420" x2="582" y2="446" stroke="#b9ad9d" stroke-dasharray="3 3"/>
+      <text x="530" y="438" fill="#1d1d1f" font-size="12" font-weight="700" font-family="sans-serif">AYT → AMS</text>
+      <g class="tag"><rect x="482" y="340" width="122" height="30" rx="15"/><text x="543" y="360" text-anchor="middle" data-tt="o_seyahat"></text></g>
+    </g>
+    <g class="obj" data-k="ts" tabindex="0" role="button" aria-label="Bordo mavi atkı">
+      <path d="M660 448 q-6-40 6-60 q30-14 60 0 q12 20 6 60z" fill="#7a1530"/>
+      <rect x="664" y="404" width="72" height="12" fill="#5bb4e8"/><rect x="662" y="428" width="76" height="10" fill="#5bb4e8"/>
+      <g stroke="#5bb4e8" stroke-width="3"><line x1="670" y1="448" x2="668" y2="462"/><line x1="682" y1="448" x2="681" y2="462"/><line x1="694" y1="448" x2="694" y2="462"/><line x1="706" y1="448" x2="707" y2="462"/><line x1="718" y1="448" x2="720" y2="462"/><line x1="730" y1="448" x2="733" y2="462"/></g>
+      <g class="tag"><rect x="636" y="334" width="128" height="30" rx="15"/><text x="700" y="354" text-anchor="middle" data-tt="o_ts"></text></g>
+    </g>
+    <g class="obj" data-k="aile" tabindex="0" role="button" aria-label="Aile fotoğrafı çerçevesi">
+      <rect x="800" y="356" width="104" height="92" rx="6" fill="#c89b5f"/><rect x="810" y="366" width="84" height="72" rx="3" fill="#f6dfc4"/>
+      <circle cx="830" cy="396" r="9" fill="#5a3b2a"/><rect x="820" y="406" width="20" height="32" rx="8" fill="#5a3b2a"/>
+      <circle cx="853" cy="398" r="8" fill="#7a4a35"/><rect x="845" y="407" width="17" height="31" rx="7" fill="#7a4a35"/>
+      <circle cx="872" cy="412" r="6" fill="#9a5d43"/><rect x="866" y="419" width="12" height="19" rx="5" fill="#9a5d43"/>
+      <circle cx="886" cy="416" r="5" fill="#b8745a"/><rect x="881" y="422" width="10" height="16" rx="4" fill="#b8745a"/>
+      <path d="M884 372 l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#ff5c1a" class="pulse"/>
+      <g class="tag"><rect x="790" y="314" width="124" height="30" rx="15"/><text x="852" y="334" text-anchor="middle" data-tt="o_aile"></text></g>
+    </g>
+    <g class="obj" data-k="egitim" tabindex="0" role="button" aria-label="Kitaplar">
+      <rect x="960" y="376" width="26" height="72" fill="#2b5ea7"/><rect x="988" y="386" width="22" height="62" fill="#e9d8b6"/><rect x="1012" y="368" width="28" height="80" fill="#ff7c52"/>
+      <rect x="1044" y="396" width="20" height="52" fill="#3f7b4a" transform="rotate(12 1054 448)"/>
+      <g fill="#fff" opacity=".8"><rect x="966" y="390" width="14" height="3"/><rect x="1018" y="384" width="16" height="3"/></g>
+      <g class="tag"><rect x="948" y="326" width="128" height="30" rx="15"/><text x="1012" y="346" text-anchor="middle" data-tt="o_egitim"></text></g>
+    </g>
+
+    <!-- MASA -->
+    <g class="obj" data-k="dijital" tabindex="0" role="button" aria-label="Dizüstü bilgisayar"><g transform="translate(600 600) scale(.8) translate(-600 -600)">
+      <path d="M420 600 l20-14 h320 l20 14z" fill="#9aa1ab"/>
+      <rect x="450" y="452" width="300" height="134" rx="10" fill="#2a2e35"/><rect x="460" y="462" width="280" height="116" rx="4" fill="url(#screen)"/>
+      <text x="476" y="490" fill="#ffffff" font-size="22" font-weight="900" font-family="sans-serif" letter-spacing="-1">BABA<tspan fill="#ff5c1a">.</tspan></text>
+      <g fill="#7f93c9" opacity=".8"><rect x="476" y="504" width="120" height="5" rx="2"/><rect x="476" y="516" width="170" height="5" rx="2"/><rect x="476" y="528" width="90" height="5" rx="2"/></g>
+      <g fill="#ff5c1a" opacity=".9"><rect x="476" y="546" width="60" height="18" rx="9"/></g><rect x="544" y="546" width="60" height="18" rx="9" fill="#2bb673" opacity=".85"/>
+      <rect x="690" y="482" width="34" height="80" rx="6" fill="#ffffff" opacity=".08"/><rect x="696" y="540" width="22" height="3" rx="1" fill="#fff" class="pulse"/>
+      </g><g class="tag"><rect x="530" y="430" width="140" height="30" rx="15"/><text x="600" y="450" text-anchor="middle" data-tt="o_dijital"></text></g>
+    </g>
+    <g aria-hidden="true">
+      <path d="M840 552 h44 v40 q0 8-8 8 h-28 q-8 0-8-8z" fill="#ece7e1"/><path d="M884 562 q16 0 16 12 q0 12-16 12" fill="none" stroke="#ece7e1" stroke-width="6"/>
+      <g class="steam" stroke="#d9cfc4" stroke-width="2" fill="none" opacity=".6"><path d="M852 544 q-6-10 0-20 q6-10 0-20"/><path d="M868 544 q-6-10 0-20 q6-10 0-20"/></g>
+      <path d="M1100 600 h50 l-8-46 h-34z" fill="#b0613f"/><g fill="#3f7b4a"><ellipse cx="1112" cy="534" rx="10" ry="26" transform="rotate(-20 1112 534)"/><ellipse cx="1138" cy="530" rx="10" ry="28" transform="rotate(18 1138 530)"/><ellipse cx="1125" cy="520" rx="9" ry="30"/></g>
+    </g>
+    <g class="obj" data-k="iletisim" tabindex="0" role="button" aria-label="Kartvizit">
+      <rect x="930" y="568" width="130" height="30" rx="4" fill="#f6efe7" transform="rotate(-4 995 583)"/>
+      <rect x="944" y="576" width="52" height="5" rx="2" fill="#120f0c" transform="rotate(-4 995 583)"/><rect x="944" y="586" width="80" height="4" rx="2" fill="#ff5c1a" transform="rotate(-4 995 583)"/>
+      <g class="tag"><rect x="930" y="522" width="130" height="30" rx="15"/><text x="995" y="542" text-anchor="middle" data-tt="o_iletisim"></text></g>
+    </g>
+    <g aria-hidden="true"><circle cx="210" cy="560" r="5" fill="#ff5c1a" class="pulse"/><text x="224" y="565" fill="#cbb7a3" font-size="15" font-family="sans-serif" data-tt="tap"></text></g>
+  </svg>
+  </div>
+  <div class="objnav" id="objnav" aria-label="Nesneler"></div>
+</section>
+
+<section class="sec reveal" id="hakkimda"><div class="eyebrow" data-t="aboutK"></div><h2 data-t="aboutH"></h2><p class="lead" data-t="about1"></p><div class="cols"><div class="card" data-t="about2"></div><div class="card" data-t="about3"></div><div class="card" data-t="about4"></div></div></section>
+
+<section class="sec reveal" id="deneyim"><div class="eyebrow" data-t="expK"></div><h2 data-t="expH"></h2><ol class="tl" id="tl"></ol></section>
+
+<section class="sec reveal" id="dunyam"><div class="eyebrow" data-t="worldK"></div><h2 data-t="worldH"></h2><div class="world" id="world"></div></section>
+
+<section class="sec reveal" id="projeler"><div class="eyebrow" data-t="projK"></div><h2 data-t="projH"></h2><div class="proj" id="proj"></div></section>
+
+<section class="sec reveal" id="sehirler"><div class="eyebrow" data-t="citiesK"></div><h2 data-t="citiesH"></h2><div class="cities"><span class="home">Antalya</span><span class="home">Trabzon</span><span>Amsterdam</span><span>Düsseldorf</span><span data-t="zurich"></span><span>Basel</span><span>Colmar</span><span data-t="strasbourg"></span></div></section>
+
+<section class="dream reveal" id="hayal"><div class="eyebrow" data-t="dreamK"></div><p data-t="dreamP"></p></section>
+
+<section class="contact reveal" id="iletisim"><div class="eyebrow" data-t="contactK"></div><h2 class="sr" data-t="contactK"></h2>
+  <div class="big"><a href="https://www.linkedin.com/in/o%C4%9Fuzhan-%C3%A7oban-b4b923259/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.pexels.com/@oguzcobn/" target="_blank" rel="noopener">Pexels</a><a href="../#oyunlar" data-t="gamesLink"></a></div>
+  <div class="foot"><span>© Oğuzhan Çoban · Antalya</span><a href="../" data-t="back"></a></div>
+</section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dH" tabindex="-1"><button type="button" class="x" id="dX" aria-label="Kapat">✕</button><div class="k" id="dK"></div><h3 id="dH"></h3><div id="dB"></div></aside>
+
+<script>
+(function(){
+'use strict';
+var TR={
+ eyebrow:'Merhaba, ben', s1:'Merak ederim.', s2:'Tasarlayıp geliştiririm.', s3:'Hayata geçiririm.', scroll:'Aşağı kaydır',
+ roomH:'Odama hoş geldin.', hint:'Raflardaki nesnelere dokun; her biri hayatımın bir köşesini açar.', tap:'Bir nesneye dokun',
+ o_foto:'Fotoğraf', o_oyun:'Oyunlar', o_is:'İşim', o_hayal:'Hayalim', o_seyahat:'Seyahat', o_ts:'Trabzonspor', o_aile:'Ailem', o_egitim:'Eğitim', o_dijital:'Dijital işler', o_iletisim:'İletişim',
+ aboutK:'Hakkımda', aboutH:'Organizasyon, teknoloji ve yaratıcılık.',
+ about1:'Organizasyon, teknoloji ve yaratıcılığın kesiştiği noktada çalışıyorum. Profesyonel hayatımda süreçleri yönetiyor, dijital çözümler geliştiriyor ve <em>karmaşık işleri sadeleştiriyorum.</em>',
+ about2:'<b>İşin dışında</b>Fotoğraf çekiyor, oyunlar geliştiriyor ve yeni fikirleri hayata geçiriyorum. Merak etmeyi, keşfetmeyi ve sürekli öğrenmeyi seviyorum.',
+ about3:'<b>Trabzonluyum</b>Tutkulu bir Trabzonspor taraftarıyım. Evliyim, iki kız çocuğu babasıyım; ailem hayattaki en büyük motivasyon kaynağım.',
+ about4:'<b>Benim için hayat</b>Keşfetmek, öğrenmek, üretmek ve güzel anılar biriktirmekten ibaret. Her fikir, yeni bir şey üretmenin başlangıcı.',
+ expK:'Deneyim', expH:'Yol boyunca.', worldK:'Benim dünyam', worldH:'Küçük bir tanıtım.',
+ projK:'Projelerim', projH:'Kendi dijital dünyalarım.', citiesK:'Gezdiğim şehirler', citiesH:'Keşfetmeye devam.', zurich:'Zürih', strasbourg:'Strazburg',
+ dreamK:'Hayalim', dreamP:'En büyük hayallerimden biri <em>ailemle birlikte İskoçya’da</em> yeni bir hayat kurmak, dünyayı daha fazla keşfetmek ve kendi yaratıcı projelerimle kalıcı işler ortaya koymak.',
+ contactK:'İletişim', gamesLink:'Oyunlarım', back:'BABA.’ya dön', close:'Kapat'
+};
+var EN={
+ eyebrow:'Hello, I’m', s1:'I wonder.', s2:'I design and build.', s3:'I make it real.', scroll:'Scroll down',
+ roomH:'Welcome to my room.', hint:'Tap the objects on the shelves; each one opens a corner of my life.', tap:'Tap an object',
+ o_foto:'Photography', o_oyun:'Games', o_is:'My work', o_hayal:'My dream', o_seyahat:'Travel', o_ts:'Trabzonspor', o_aile:'Family', o_egitim:'Education', o_dijital:'Digital work', o_iletisim:'Contact',
+ aboutK:'About me', aboutH:'Organisation, technology and creativity.',
+ about1:'I work where organisation, technology and creativity meet. In my professional life I manage processes, build digital solutions and <em>make complex things simple.</em>',
+ about2:'<b>Outside work</b>I take photographs, develop games and bring new ideas to life. I love being curious, exploring and learning all the time.',
+ about3:'<b>From Trabzon</b>A passionate Trabzonspor supporter. Married and a father of two girls; my family is my greatest motivation.',
+ about4:'<b>Life, for me</b>Is about exploring, learning, making and collecting good memories. Every idea is the start of making something new.',
+ expK:'Experience', expH:'Along the way.', worldK:'My world', worldH:'A short introduction.',
+ projK:'Projects', projH:'My own digital worlds.', citiesK:'Cities I’ve visited', citiesH:'Still exploring.', zurich:'Zurich', strasbourg:'Strasbourg',
+ dreamK:'My dream', dreamP:'One of my biggest dreams is to build a new life <em>in Scotland with my family</em>, explore more of the world and create lasting work through my own creative projects.',
+ contactK:'Contact', gamesLink:'My games', back:'Back to BABA.', close:'Close'
+};
+var EXP=[
+ {w:['Oca 2025 — bugün','Jan 2025 — present'],h:['Seyahat ve Etkinlik Uzmanı','Travel & Event Specialist'],o:'Damen Shipyards Antalya',
+  p:['Uluslararası ziyaretçiler ve yurt dışına giden çalışanlar için seyahatin uçtan uca koordinasyonu: rezervasyon, vize, ulaşım ve konaklama. Şirket içi etkinliklerin planlanması, esnek yönetici asistanlığı ve Hollanda’daki ekiple birlikte Antalya tarafındaki pazarlama projelerinin yönetimi.','End-to-end travel coordination for international visitors and employees abroad: bookings, visas, transport and accommodation. Planning in-house events, a flexible executive assistant role, and leading marketing projects on the Antalya side with colleagues in the Netherlands.']},
+ {w:['Şub 2024 — Oca 2025','Feb 2024 — Jan 2025'],h:['Satış ve Rezervasyon Sorumlusu','Sales & Reservation Responsible'],o:'Paloma Hotels',
+  p:['Tüm otellerde rezervasyon süreçleri; konaklama verilerinden raporlar ve doluluğu artırmaya yönelik planlar; bölgelere göre rakip fiyat karşılaştırmaları.','Reservation processes across the group; occupancy reports and plans to raise occupancy; regional competitor pricing benchmarks.']},
+ {w:['Mar 2023 — Şub 2024','Mar 2023 — Feb 2024'],h:['Ön Büro Resepsiyonisti','Front Desk Receptionist'],o:'Radisson Blu · Trabzon',
+  p:['Misafir deneyimi ve ön büro operasyonu; tur satışlarıyla gelire katkı.','Guest experience and front desk operations; supporting tour sales and revenue.']},
+ {w:['Kas 2022','Nov 2022'],h:['Operasyon Süpervizörü','Operations Supervisor'],o:'Mitsubishi Electric',
+  p:['Kempinski’deki uluslararası toplantıda 100’ü aşkın yabancı misafirin transfer ve konaklama süreçleri; saha ekibinin yönetimi.','Transfers and accommodation for 100+ international guests at an international meeting at the Kempinski; leading the on-site team.']},
+ {w:['May — Eyl 2022','May — Sep 2022'],h:['Satış Danışmanı','Sales Advisor'],o:'Guess · The Land of Legends',
+  p:['Lüks moda mağazasında müşteri ilişkileri ve satış; müşteri profillerine göre satış stratejileri.','Customer relationships and sales at a luxury fashion store; data-led sales strategies.']},
+ {w:['Ara 2021','Dec 2021'],h:['İngilizce Çevirmen','English Interpreter'],o:'UNEP-WCMC',
+  p:['Antalya’daki 22. Uluslararası İklim Kongresi’nde, 20 ülkeden delegeler için simultane çeviri.','Simultaneous interpreting for delegates from 20 countries at the 22nd International Climate Congress in Antalya.']},
+ {w:['2018 — 2023','2018 — 2023'],h:['Turizm İşletmeciliği (%100 İngilizce)','Tourism Management (100% English)'],o:'Akdeniz Üniversitesi',
+  p:['Lisans eğitimi. Sertifikalar: Spanish Language and Culture, Yes I Can.','Undergraduate degree. Certificates: Spanish Language and Culture, Yes I Can.']}
+];
+var WORLD=[['📸','Tutkum','My passion','Fotoğrafçılık','Photography'],['🎮','Hobilerim','Hobbies','Oyun geliştirme ve video oyunları','Game development and video games'],['💻','İlgi alanlarım','Interests','Teknoloji, yapay zekâ, yazılım ve tasarım','Technology, AI, software and design'],['🌍','Sevdiğim aktiviteler','Favourite activities','Seyahat ve yeni yerler keşfetmek','Travelling and discovering new places'],['❤️','Takımım','My team','Trabzonspor','Trabzonspor'],['📷','Fotoğraf makinem','My camera','Sony A7 — Zeiss 24–70 mm','Sony A7 — Zeiss 24–70 mm'],['🏡','Hayalim','My dream','Ailemle İskoçya’da yaşamak','Living in Scotland with my family'],['👨‍👩‍👧‍👧','En büyük değerim','What matters most','Ailem','My family']];
+var PROJ=[['BABA.','../','Kişisel işletim sistemim: günlük planlama, oyunlar, seyahat ve daha fazlası.','My personal OS: daily planning, games, travel and more.'],['CBN.','../#cbn','Notlar, görevler, takvim ve iş önceliklendirme; ikinci beynim.','Notes, tasks, calendar and prioritisation; my second brain.'],['ZEN.','../zen/','Işık, su ve sessizlik: sakin sahneler.','Light, water and silence: calm scenes.'],['Oyunlar','../#oyunlar','Tarayıcıda oynanan, kendi geliştirdiğim oyunlar.','Browser games I develop myself.'],['Pexels','https://www.pexels.com/@oguzcobn/','Fotoğraflarım; ücretsiz ve herkese açık.','My photographs; free and open to all.']];
+var lang='tr';try{lang=localStorage.getItem('baba_lang')==='en'?'en':'tr'}catch(e){}
+var D=function(){return lang==='en'?EN:TR}, I=lang==='en'?1:0;
+function cityRows(){return ['Antalya','Trabzon','Amsterdam','Düsseldorf',D().zurich,'Basel','Colmar',D().strasbourg].join(' · ')}
+function drawer(k){var t=D(),en=lang==='en';
+ var m={
+  foto:[t.o_foto,t.worldK,'<p>'+(en?'Photography is my passion. With my camera I love capturing the small details of life.':'Fotoğrafçılık tutkum. Fotoğraf makinemle hayatın küçük detaylarını yakalamayı seviyorum.')+'</p><p><b>Sony A7 — Zeiss 24–70 mm</b></p><p><a href="https://www.pexels.com/@oguzcobn/" target="_blank" rel="noopener">'+(en?'See my photos on Pexels ↗':'Fotoğraflarım Pexels’te ↗')+'</a></p>'],
+  oyun:[t.o_oyun,t.projK,'<p>'+(en?'I develop browser games and play video games. My games live inside BABA.; all free.':'Tarayıcı oyunları geliştiriyor, video oyunları oynuyorum. Oyunlarım BABA.’nın içinde; hepsi ücretsiz.')+'</p><p><a href="../#oyunlar">'+(en?'Open the games library ↗':'Oyun kütüphanesini aç ↗')+'</a></p>'],
+  is:[t.o_is,t.expK,'<p><b>'+EXP[0].h[I]+'</b><br>Damen Shipyards Antalya · '+EXP[0].w[I]+'</p><p>'+EXP[0].p[I]+'</p><p><a href="#deneyim" data-close>'+(en?'Full experience ↓':'Tüm deneyim ↓')+'</a></p>'],
+  hayal:[t.o_hayal,t.dreamK,'<p>'+t.dreamP+'</p>'],
+  seyahat:[t.o_seyahat,t.citiesK,'<p>'+(en?'Travel is both my job and my joy: I plan journeys for others and keep discovering new places myself.':'Seyahat hem işim hem keyfim: başkalarının yolculuklarını planlıyor, kendim de yeni yerler keşfetmeye devam ediyorum.')+'</p><p><b>'+cityRows()+'</b></p>'],
+  ts:[t.o_ts,t.worldK,'<p>'+(en?'I am from Trabzon and a passionate Trabzonspor supporter.':'Trabzonluyum ve tutkulu bir Trabzonspor taraftarıyım.')+'</p>'],
+  aile:[t.o_aile,t.worldK,'<p>'+(en?'Married, father of two girls. My family is my greatest value and my biggest source of motivation.':'Evliyim, iki kız çocuğu babasıyım. Ailem en büyük değerim ve en büyük motivasyon kaynağım.')+'</p>'],
+  egitim:[t.o_egitim,t.expK,'<p><b>'+EXP[6].o+'</b><br>'+EXP[6].h[I]+' · 2018 — 2023</p><p>'+(en?'Certificates: Spanish Language and Culture, Yes I Can. Top skills: travel planning, event planning, executive assistance.':'Sertifikalar: Spanish Language and Culture, Yes I Can. Öne çıkan yetenekler: seyahat planlama, etkinlik planlama, yönetici asistanlığı.')+'</p>'],
+  dijital:[t.o_dijital,t.projK,'<p>'+(en?'Technology, AI, software and design. I build my own digital worlds:':'Teknoloji, yapay zekâ, yazılım ve tasarım. Kendi dijital dünyalarımı kuruyorum:')+'</p><p>'+PROJ.slice(0,3).map(function(p){return '<a href="'+p[1]+'">'+p[0]+'</a>'}).join(' · ')+'</p>'],
+  iletisim:[t.o_iletisim,t.contactK,'<p><a href="https://www.linkedin.com/in/o%C4%9Fuzhan-%C3%A7oban-b4b923259/" target="_blank" rel="noopener">LinkedIn ↗</a><br><a href="https://www.pexels.com/@oguzcobn/" target="_blank" rel="noopener">Pexels ↗</a></p><p>Antalya, Türkiye</p>']
+ }[k]; return m;}
+function render(){
+ var t=D();document.documentElement.lang=lang;I=lang==='en'?1:0;
+ document.querySelectorAll('[data-t]').forEach(function(e){if(t[e.dataset.t]!=null)e.innerHTML=t[e.dataset.t]});
+ document.querySelectorAll('[data-tt]').forEach(function(e){e.textContent=t[e.dataset.tt]||''});
+ document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.l===lang))});
+ document.getElementById('tl').innerHTML=EXP.map(function(x){return '<li><div class="when">'+x.w[I]+'</div><div><h4>'+x.h[I]+'<small>'+x.o+'</small></h4><p>'+x.p[I]+'</p></div></li>'}).join('');
+ document.getElementById('world').innerHTML=WORLD.map(function(x){return '<div><span>'+x[0]+' '+x[1+I]+'</span><strong>'+x[3+I]+'</strong></div>'}).join('');
+ document.getElementById('proj').innerHTML=PROJ.map(function(x){return '<a href="'+x[1]+'"'+(/^https/.test(x[1])?' target="_blank" rel="noopener"':'')+'><strong>'+x[0]+'</strong><span>'+x[2+I]+'</span></a>'}).join('');
+ document.getElementById('dX').setAttribute('aria-label',t.close);
+ var nav=document.getElementById('objnav');nav.innerHTML=[].map.call(document.querySelectorAll('.obj'),function(o){return '<button type="button" data-k="'+o.dataset.k+'">'+t['o_'+o.dataset.k]+'</button>'}).join('');
+ nav.querySelectorAll('button').forEach(function(b){b.onclick=function(){openD(b.dataset.k,b)}});
+}
+var dr=document.getElementById('drawer'),sc=document.getElementById('scrim'),last=null,cur=null;
+function openD(k,from){var m=drawer(k);if(!m)return;cur=k;last=from||document.activeElement;
+ document.getElementById('dH').innerHTML=m[0];document.getElementById('dK').innerHTML=m[1];document.getElementById('dB').innerHTML=m[2];
+ document.querySelectorAll('.obj').forEach(function(o){o.classList.toggle('on',o.dataset.k===k)});
+ dr.classList.add('open');sc.classList.add('on');setTimeout(function(){dr.focus()},60);}
+function closeD(){cur=null;dr.classList.remove('open');sc.classList.remove('on');document.querySelectorAll('.obj.on').forEach(function(o){o.classList.remove('on')});if(last&&last.focus)last.focus();}
+document.querySelectorAll('.obj').forEach(function(o){
+ o.addEventListener('click',function(){openD(o.dataset.k,o)});
+ o.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openD(o.dataset.k,o)}});
+});
+document.getElementById('dX').onclick=closeD;sc.onclick=closeD;
+dr.addEventListener('click',function(e){if(e.target.closest('[data-close]'))closeD()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&cur)closeD()});
+document.querySelectorAll('.lang button').forEach(function(b){b.onclick=function(){lang=b.dataset.l;try{localStorage.setItem('baba_lang',lang)}catch(e){}render();if(cur)openD(cur,last)}});
+render();
+/* her nesneye görünmez tıklama alanı: boşluklara (saplar, kulplar arası) dokunmak da nesneyi açar */
+document.querySelectorAll('.obj').forEach(function(o){var x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;
+ [].forEach.call(o.children,function(c){if(c.classList&&c.classList.contains('tag'))return;try{var b=c.getBBox();if(!b.width&&!b.height)return;var m=c.getCTM&&o.getCTM?o.getCTM().inverse().multiply(c.getCTM()):null;
+  var pts=[[b.x,b.y],[b.x+b.width,b.y],[b.x,b.y+b.height],[b.x+b.width,b.y+b.height]];pts.forEach(function(p){var X=p[0],Y=p[1];if(m){X=m.a*p[0]+m.c*p[1]+m.e;Y=m.b*p[0]+m.d*p[1]+m.f}x1=Math.min(x1,X);y1=Math.min(y1,Y);x2=Math.max(x2,X);y2=Math.max(y2,Y)})}catch(e){}});
+ if(x2>x1){var r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x',x1-6);r.setAttribute('y',y1-6);r.setAttribute('width',x2-x1+12);r.setAttribute('height',y2-y1+12);r.setAttribute('fill','transparent');o.insertBefore(r,o.firstChild)}});
+/* mobilde sahne raflara yakınlaşır (pencere dışarıda kalır), nesneler büyür */
+var svg=document.querySelector('.stage svg'),mq=matchMedia('(max-width:760px)');
+function frame(){svg.setAttribute('viewBox',mq.matches?'430 80 770 560':'0 0 1200 720')}
+frame();if(mq.addEventListener)mq.addEventListener('change',frame);
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}})},{rootMargin:'0px 0px -10% 0px'});document.querySelectorAll('.reveal').forEach(function(e){io.observe(e)})}
+else document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('in')});
+/* hafif paralaks: sahne fareyle çok az eğilir */
+var st=document.querySelector('.stage svg');if(st&&matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ document.querySelector('.stage').addEventListener('mousemove',function(e){var r=this.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;st.style.transform='perspective(1400px) rotateY('+(x*3)+'deg) rotateX('+(-y*2)+'deg)'});
+ document.querySelector('.stage').addEventListener('mouseleave',function(){st.style.transform=''});st.style.transition='transform .6s cubic-bezier(.2,.7,.2,1)'}
+})();
+</script>
+</body>
+</html>

@@ -249,3 +249,12 @@ Yeni modül `js/cbn/focus.js` (Görevler → "Öncelik ✦" sekmesi). Ücretsiz:
 | Kabuk paketleri + `game-sdk` + `library` | **157/158**; tek hata `library` vitrin testindeki zamanlama yarışı (bu değişiklikten bağımsız, tek başına 3/3 geçiyor) → test, etkin slaytı ve görselleri tek seferde okuyacak şekilde düzeltildi (2/2) |
 | Mevcut paket | **80/80** |
 | Lighthouse ana sayfa mobil | açılış ekranıyla 82–83, açılış ekranı kapalı 80 (önceki son ölçüm 83): fark yok |
+
+## 16. BEN. — kişisel sayfa (10.12.2026)
+`ben/index.html`: juliamoresco.com.br'deki "oda" mantığında özgün kişisel sayfa. Büyük tipografik giriş, çizilmiş (SVG) bir oda; raflardaki 10 nesne (fotoğraf makinesi, oyun kolu, gemi maketi, devedikeni, pasaport + bilet, bordo-mavi atkı, aile çerçevesi, kitaplar, dizüstü, kartvizit) yandan açılan çekmecelerde ilgili bölümü gösterir. Altında hakkımda, deneyim (LinkedIn profil PDF'inden), "benim dünyam", projeler, şehirler, hayal ve iletişim. TR/EN (BABA. dil ayarını paylaşır), mobilde yakın kadraj + nesne düğmeleri, klavye ve ekran okuyucu erişimi, hareketi azalt desteği. Gizlilik: sahibin seçimiyle eş/çocuk adları ve iş e-postası yok. Uygulamada üst menü "BEN." ve ana sayfa kartı; SW önbelleğinde.
+
+| Paket | Sonuç |
+|---|---|
+| `ben.spec.cjs` (yeni, masaüstü + mobil) | **11/11** (+1 atlama). İlk koşu gerçek bir hata buldu: devedikeni sapları arasına tıklama arkadaki ışık katmanına gidiyordu → her nesneye görünmez tıklama alanı, süs katmanları tıklamaya kapalı |
+| Kabuk paketleri (app-routes, navigation, loading, data-preservation, security, design-system) | **120/120** (+6 atlama) |
+| Mevcut paket `mobile` + `oyunlar-library` | **62/62** |

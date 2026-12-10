@@ -238,6 +238,7 @@ const App = (() => {
       {id:'today',t:'BUGÜN.<i>'+T('Günlük özet','Daily overview')+'</i>',d:T('CBN görevleri, takvim ve bildirimler','CBN tasks, calendar and notifications'),cls:'c-cbn'},
       {id:'cbn',t:'CBN.<i>'+T('Kişisel asistan','Personal assistant')+'</i>',d:T('Notlar, görevler, AI araçları ve kişisel planlama','Notes, tasks, AI tools and planning'),cls:'c-cbn'},
       {id:'kesfet',t:'KEŞFET.<i>GÜNDEM · AKIŞ · PLAY</i>',d:T('Haberler, kişisel akış ve medya','News, personal feed and media'),cls:'c-gundem'},
+      {id:'ben',href:'ben/',t:T('BEN.','ME.')+'<i>Oğuzhan Çoban</i>',d:T('Odama gir: işim, fotoğraf, oyunlar ve hayallerim','Step into my room: work, photography, games and dreams'),cls:'c-foto'},
       {id:'zen',href:'zen/',t:'ZEN.<i>'+T('Sakin sahneler','Calm scenes')+'</i>',d:T('Işık, su ve sessizlik; sakin sahneler ve oyunlar','Light, water and silence; calm scenes and games'),cls:'c-foto'},
       ...(isOwner()?[{id:'roman',href:'roman/kitaplik.html',t:T('ROMAN.','NOVELS.'),d:T('Sinematik roman kitaplığı','Cinematic novel library'),cls:'c-foto'}]:[]),
       {id:'hayat',t:'HAYAT.<i>'+T('Seyahat · Fotoğraf','Travel · Photography')+'</i>',d:T('Yolculuklar, fotoğraflar ve anılar','Journeys, photos and memories'),cls:'c-foto'},
