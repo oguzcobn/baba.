@@ -217,19 +217,19 @@
   }
 
   /* ---------- v6 ek modeller: gezegen, roket, puf ---------- */
-  function planetTex() { return tex(512, 256, function (g, w, h) { var s = g.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#ff9ec0'); s.addColorStop(.35, '#b9a6ff'); s.addColorStop(.6, '#7b5cff'); s.addColorStop(1, '#ff7a3d'); g.fillStyle = s; g.fillRect(0, 0, w, h); for (var i = 0; i < 9; i++) { g.fillStyle = 'rgba(255,255,255,' + (.06 + Math.random() * .12) + ')'; g.fillRect(0, Math.random() * h, w, 4 + Math.random() * 14); } }); }
+  function planetTex() { return tex(512, 256, function (g, w, h) { var s = g.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#ffb347'); s.addColorStop(.4, '#ff6b35'); s.addColorStop(.7, '#c94c22'); s.addColorStop(1, '#7a2e14'); g.fillStyle = s; g.fillRect(0, 0, w, h); for (var i = 0; i < 9; i++) { g.fillStyle = 'rgba(255,255,255,' + (.06 + Math.random() * .12) + ')'; g.fillRect(0, Math.random() * h, w, 4 + Math.random() * 14); } }); }
   function planet() {
     var o = new T.Group(), p = sph(.2, new T.MeshStandardMaterial({ map: planetTex(), roughness: .5 })); o.add(p);
-    var ring = M(new T.TorusGeometry(.32, .022, 12, 64), phys('#ffc93c', { roughness: .3 })); ring.rotation.x = Math.PI / 2.3; ring.scale.z = .3; o.add(ring);
-    var moonS = sph(.05, mat('#9fe8d6', { roughness: .6 })); o.add(moonS); o.userData.moon = moonS; o.userData.ball = p; return o;
+    var ring = M(new T.TorusGeometry(.32, .022, 12, 64), phys('#8ec5ee', { roughness: .3 })); ring.rotation.x = Math.PI / 2.3; ring.scale.z = .3; o.add(ring);
+    var moonS = sph(.05, mat('#e8eef5', { roughness: .6 })); o.add(moonS); o.userData.moon = moonS; o.userData.ball = p; return o;
   }
   function rocket() {
     var o = new T.Group(), inner = new T.Group(); inner.rotation.x = Math.PI / 2; o.add(inner);
     add(inner, lathe([[0, -.09], [.035, -.08], [.045, -.02], [.045, .04], [.036, .08], [.016, .11], [0, .12]], phys('#ffffff', { roughness: .25 })));
-    add(inner, lathe([[0, .07], [.034, .07], [.022, .1], [.01, .115], [0, .122]], phys('#ff4f7b', { roughness: .3 })), 0, .001, 0);
+    add(inner, lathe([[0, .07], [.034, .07], [.022, .1], [.01, .115], [0, .122]], phys('#ff6b35', { roughness: .3 })), 0, .001, 0);
     var win = M(new T.TorusGeometry(.016, .005, 8, 20), mat('#3fa2ff', { metalness: .6, roughness: .2 })); add(inner, win, 0, .025, .043);
     add(inner, M(new T.CircleGeometry(.014, 20), phys('#bfe6ff', { emissive: '#3fa2ff', emissiveIntensity: .6 })), 0, .025, .044);
-    for (var i = 0; i < 3; i++) { var f = rbox(.006, .05, .04, .003, phys('#7b5cff')), a = i / 3 * Math.PI * 2; f.position.set(Math.sin(a) * .045, -.07, Math.cos(a) * .045); f.rotation.y = a; inner.add(f); }
+    for (var i = 0; i < 3; i++) { var f = rbox(.006, .05, .04, .003, phys('#2b4a8b')), a = i / 3 * Math.PI * 2; f.position.set(Math.sin(a) * .045, -.07, Math.cos(a) * .045); f.rotation.y = a; inner.add(f); }
     var flame = M(new T.ConeGeometry(.026, .09, 16), new T.MeshBasicMaterial({ color: '#ffc93c', transparent: true, opacity: .9 })); flame.rotation.x = Math.PI; flame.position.y = -.13; inner.add(flame);
     var core = M(new T.ConeGeometry(.014, .06, 12), new T.MeshBasicMaterial({ color: '#ff7a3d' })); core.rotation.x = Math.PI; core.position.y = -.12; inner.add(core);
     o.userData.flame = flame; return o;
@@ -244,11 +244,11 @@
   function starTexF() { return tex(64, 64, function (g) { g.fillStyle = '#fff'; g.beginPath(); for (var i = 0; i < 8; i++) { var r = i % 2 ? 9 : 30, a = i * Math.PI / 4 - Math.PI / 2; g.lineTo(32 + Math.cos(a) * r, 32 + Math.sin(a) * r); } g.closePath(); g.fill(); }); }
   function skyTex() {
     return tex(1024, 880, function (g, w, h) {
-      var s = g.createLinearGradient(0, 0, 0, h * .66); s.addColorStop(0, '#2b1a6b'); s.addColorStop(.45, '#7b5cff'); s.addColorStop(.8, '#ff9ec0'); s.addColorStop(1, '#ffc58a'); g.fillStyle = s; g.fillRect(0, 0, w, h * .66);
+      var s = g.createLinearGradient(0, 0, 0, h * .66); s.addColorStop(0, '#14213d'); s.addColorStop(.5, '#2b4a8b'); s.addColorStop(.85, '#ff9a52'); s.addColorStop(1, '#ffc58a'); g.fillStyle = s; g.fillRect(0, 0, w, h * .66);
       var mx = w * .72, my = h * .2, glow = g.createRadialGradient(mx, my, 30, mx, my, 220); glow.addColorStop(0, 'rgba(255,240,210,.55)'); glow.addColorStop(1, 'rgba(255,240,210,0)'); g.fillStyle = glow; g.fillRect(0, 0, w, h);
       g.fillStyle = '#fff4dc'; g.beginPath(); g.arc(mx, my, 54, 0, 7); g.fill();
       var sea = g.createLinearGradient(0, h * .62, 0, h); sea.addColorStop(0, '#3fa2ff'); sea.addColorStop(1, '#1b3f9a'); g.fillStyle = sea; g.fillRect(0, h * .62, w, h * .38);
-      g.fillStyle = '#5b3fd6'; g.beginPath(); g.moveTo(0, h * .62); for (var x = 0; x <= w; x += 16) g.lineTo(x, h * .6 - 16 - Math.sin(x / 70) * 14 - Math.max(0, 70 - Math.abs(x - w * .4) / 3)); g.lineTo(w, h * .62); g.closePath(); g.fill();
+      g.fillStyle = '#1b2c55'; g.beginPath(); g.moveTo(0, h * .62); for (var x = 0; x <= w; x += 16) g.lineTo(x, h * .6 - 16 - Math.sin(x / 70) * 14 - Math.max(0, 70 - Math.abs(x - w * .4) / 3)); g.lineTo(w, h * .62); g.closePath(); g.fill();
       for (var y = h * .64; y < h; y += 9) { var ww = 80 - (y - h * .64) * .1; g.fillStyle = 'rgba(255,240,210,' + (0.4 - (y - h * .64) / h * .5) + ')'; g.fillRect(mx - ww / 2 + Math.sin(y * .7) * 10, y, ww, 3); }
     });
   }
@@ -276,37 +276,37 @@
 
     /* renkli diorama kabuğu */
     var X0 = -2.6, X1 = 3.1, Z1 = 1.75, H = 3.1, TH = .16, XM = (X0 + X1) / 2, room = new T.Group(); scene.add(room);
-    add(room, rbox(X1 - X0 + TH, .34, Z1 + TH, .08, phys('#7b5cff', { roughness: .4 })), XM - TH / 2, -.17, Z1 / 2 - TH / 2);
-    var fl = add(room, M(new T.PlaneGeometry(X1 - X0, Z1), new T.MeshStandardMaterial({ map: woodTex('#ffb38f', true), roughness: .5 })), XM, .002, Z1 / 2); fl.rotation.x = -Math.PI / 2;
-    add(room, rbox(X1 - X0 + TH, H, TH, .05, mat('#ffc94d', { roughness: .85 })), XM - TH / 2, H / 2, -TH / 2);
-    add(room, rbox(TH, H, Z1 + TH, .05, mat('#6cc6ff', { roughness: .85 })), X0 - TH / 2, H / 2, Z1 / 2 - TH / 2);
-    [[.6, 2.75, '#ff9ec0', .09], [1.9, 2.82, '#14c2a3', .06], [2.4, 2.6, '#ff7a3d', .05], [-.25, 2.9, '#7b5cff', .05]].forEach(function (d) { var c = M(new T.CircleGeometry(d[3], 32), mat(d[2], { roughness: .8 })); c.position.set(d[0], d[1], .003); room.add(c); });
-    var rug = add(room, M(new T.CircleGeometry(.62, 48), new T.MeshStandardMaterial({ map: tex(256, 256, function (g, w) { var cs = ['#ff4f7b', '#ffc93c', '#14c2a3', '#3fa2ff', '#7b5cff', '#fff6ec']; for (var i = 0; i < 6; i++) { g.fillStyle = cs[i]; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - i * 21, 0, 7); g.fill(); } }), roughness: 1 })), 1.0, .006, 1.25); rug.rotation.x = -Math.PI / 2;
-    var pf = pouf('#ff4f7b'); pf.scale.setScalar(1.5); pf.position.set(-1.75, 0, 1.15); room.add(pf);
+    add(room, rbox(X1 - X0 + TH, .34, Z1 + TH, .08, phys('#16264d', { roughness: .4 })), XM - TH / 2, -.17, Z1 / 2 - TH / 2);
+    var fl = add(room, M(new T.PlaneGeometry(X1 - X0, Z1), new T.MeshStandardMaterial({ map: woodTex('#e9b88a', true), roughness: .5 })), XM, .002, Z1 / 2); fl.rotation.x = -Math.PI / 2;
+    add(room, rbox(X1 - X0 + TH, H, TH, .05, mat('#ffbf94', { roughness: .85 })), XM - TH / 2, H / 2, -TH / 2);
+    add(room, rbox(TH, H, Z1 + TH, .05, mat('#8ec5ee', { roughness: .85 })), X0 - TH / 2, H / 2, Z1 / 2 - TH / 2);
+    [[.6, 2.75, '#ff6b35', .09], [1.9, 2.82, '#2b4a8b', .06], [2.4, 2.6, '#4ea8de', .05], [-.25, 2.9, '#ff9a52', .05]].forEach(function (d) { var c = M(new T.CircleGeometry(d[3], 32), mat(d[2], { roughness: .8 })); c.position.set(d[0], d[1], .003); room.add(c); });
+    var rug = add(room, M(new T.CircleGeometry(.62, 48), new T.MeshStandardMaterial({ map: tex(256, 256, function (g, w) { var cs = ['#ff6b35', '#ff6b35', '#fff4e8', '#fff4e8', '#1c3570', '#1c3570']; for (var i = 0; i < 6; i++) { g.fillStyle = cs[i]; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - i * 21, 0, 7); g.fill(); } }), roughness: 1 })), 1.0, .006, 1.25); rug.rotation.x = -Math.PI / 2;
+    var pf = pouf('#1c3570'); pf.scale.setScalar(1.5); pf.position.set(-1.75, 0, 1.15); room.add(pf);
     /* pencere: gün batımı + kayan yıldızlar */
     var win = new T.Mesh(new T.PlaneGeometry(1.35, 1.16), new T.MeshBasicMaterial({ map: skyTex(), toneMapped: false })); win.position.set(-1.62, 1.55, .006); room.add(win);
     var stT = starsTex(); stT.repeat.set(1, 1); var stars = new T.Mesh(new T.PlaneGeometry(1.35, .7), new T.MeshBasicMaterial({ map: stT, transparent: true, toneMapped: false, depthWrite: false })); stars.position.set(-1.62, 1.78, .008); room.add(stars);
     var fr = phys('#ffffff', { roughness: .35 });
     [[-1.62, 2.16, 1.5, .07], [-1.62, .94, 1.5, .07], [-1.62, 1.55, 1.36, .035]].forEach(function (b) { add(room, rbox(b[2], b[3], .08, .012, fr), b[0], b[1], .04); });
     [[-2.34, 1.55, .07, 1.29], [-.9, 1.55, .07, 1.29], [-1.62, 1.55, .035, 1.16]].forEach(function (b) { add(room, rbox(b[2], b[3], .08, .012, fr), b[0], b[1], .04); });
-    add(room, rbox(1.66, .045, .18, .012, phys('#ff7a3d')), -1.62, .9, .09);
+    add(room, rbox(1.66, .045, .18, .012, phys('#ff6b35')), -1.62, .9, .09);
     /* raflar, masa */
-    var S1 = 1.8, S2 = 1.28, D = .78, SC = 1.7, shelfM = phys('#14c2a3', { roughness: .4 }), iron = phys('#5b3fd6', { roughness: .4 });
+    var S1 = 1.8, S2 = 1.28, D = .78, SC = 1.7, shelfM = phys('#1c3570', { roughness: .4 }), iron = phys('#0f1a36', { roughness: .4 });
     [S1, S2].forEach(function (y) { add(room, rbox(3.1, .04, .28, .012, shelfM), 1.05, y, .14); [-.35, 1.05, 2.45].forEach(function (x) { add(room, rbox(.03, .16, .03, .006, iron), x, y - .095, .02); add(room, rbox(.03, .03, .22, .006, iron), x, y - .03, .12); }); });
-    add(room, rbox(3.7, .06, .72, .02, phys('#ff7a3d', { roughness: .35 })), .9, D - .03, .42);
+    add(room, rbox(3.7, .06, .72, .02, phys('#ff6b35', { roughness: .35 })), .9, D - .03, .42);
     [[-.88, .12], [-.88, .72], [2.68, .12], [2.68, .72]].forEach(function (p) { add(room, rbox(.06, D - .06, .06, .02, iron), p[0], (D - .06) / 2, p[1]); });
     /* lamba (renk değiştirir) */
     add(room, cyl(.006, .006, .45, mat('#1d1145'), 8), .38, 2.88, .62);
-    var shadeM = new T.MeshStandardMaterial({ color: '#ffc93c', side: T.DoubleSide, roughness: .5, emissive: '#ffc93c', emissiveIntensity: .25 });
+    var shadeM = new T.MeshStandardMaterial({ color: '#ff9a52', side: T.DoubleSide, roughness: .5, emissive: '#ff9a52', emissiveIntensity: .25 });
     add(room, lathe([[.03, .22], [.034, .21], [.12, .06], [.17, 0], [.168, -.004], [.118, .055], [.03, .2]], shadeM), .38, 2.45, .62);
     var bulb = add(room, sph(.035, new T.MeshBasicMaterial({ color: '#fff3d6' })), .38, 2.5, .62); bulb.castShadow = false;
 
     /* ışıklar */
-    scene.add(new T.HemisphereLight('#ffffff', '#b59cff', .5));
+    scene.add(new T.HemisphereLight('#ffffff', '#ffd9c0', .5));
     var sun = new T.DirectionalLight('#fff4e6', .9); sun.position.set(4, 7, 6); sun.target.position.set(.3, 1, 1); scene.add(sun.target); sun.castShadow = true;
     sun.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048); sun.shadow.camera.left = -4.5; sun.shadow.camera.right = 4.5; sun.shadow.camera.top = 4; sun.shadow.camera.bottom = -3; sun.shadow.camera.near = 1; sun.shadow.camera.far = 20; sun.shadow.bias = -.0012; sun.shadow.radius = 4; scene.add(sun);
-    var lamp = new T.PointLight('#ffc93c', 1.1, 4.5, 2); lamp.position.set(.38, 2.45, .62); scene.add(lamp);
-    var winGlow = new T.PointLight('#b9a6ff', .8, 3.5, 2); winGlow.position.set(-1.6, 1.5, .8); scene.add(winGlow);
+    var lamp = new T.PointLight('#ffb347', 1.1, 4.5, 2); lamp.position.set(.38, 2.45, .62); scene.add(lamp);
+    var winGlow = new T.PointLight('#8ec5ee', .8, 3.5, 2); winGlow.position.set(-1.6, 1.5, .8); scene.add(winGlow);
 
     /* etkileşimli nesneler */
     var place = [
@@ -334,7 +334,7 @@
 
     /* uçuşan konfeti */
     var CN = mobile ? 40 : 70, conf = new T.InstancedMesh(new T.OctahedronGeometry(.022, 0), new T.MeshStandardMaterial({ roughness: .4, metalness: .1 }), CN), cd = [], dmy = new T.Object3D();
-    var pal = ['#ff4f7b', '#ffc93c', '#14c2a3', '#3fa2ff', '#7b5cff', '#ff7a3d'].map(function (c) { return new T.Color(c); });
+    var pal = ['#ff6b35', '#ff9a52', '#ffffff', '#4ea8de', '#2b4a8b', '#ffb347'].map(function (c) { return new T.Color(c); });
     for (var ci = 0; ci < CN; ci++) { cd.push({ x: X0 + .2 + Math.random() * (X1 - X0 - .4), y: Math.random() * H, z: .2 + Math.random() * (Z1 - .3), s: .5 + Math.random() * .9, v: .05 + Math.random() * .12, r: Math.random() * 6 }); conf.setColorAt(ci, pal[ci % pal.length]); }
     scene.add(conf);
 
@@ -404,14 +404,14 @@
       if (!reduced) {
         if (radar) radar.rotation.y += dt * 2.6;
         stT.offset.x += dt * .012;
-        hue = (hue + dt * .05) % 1; lamp.color.setHSL(hue, .9, .62); shadeM.emissive.setHSL(hue, .9, .55); shadeM.color.setHSL(hue, .85, .62);
-        if (screen) screen.material.color.setHSL((t * .08) % 1, .55, .9);
+        hue = (hue + dt * .05) % 1; var lh = .06 + Math.sin(hue * Math.PI * 2) * .04; lamp.color.setHSL(lh, .95, .62); shadeM.emissive.setHSL(lh, .9, .55); shadeM.color.setHSL(lh, .9, .6);
+        if (screen) screen.material.color.setHSL(.58 + Math.sin(t * .6) * .03, .4, .88 + Math.sin(t * 1.3) * .06);
         pla.rotation.y += dt * .4; pla.userData.ball.rotation.y += dt * .8; pla.userData.moon.position.set(Math.cos(t * 1.3) * .42, Math.sin(t * 1.3) * .1, Math.sin(t * 1.3) * .42);
         var a = t * .7, rp = tmp.set(1.05 + Math.cos(a) * 1.75, 2.55 + Math.sin(a * 2) * .12, .95 + Math.sin(a) * .6); rk.position.copy(rp);
         v.set(1.05 + Math.cos(a + .05) * 1.75, 2.55 + Math.sin((a + .05) * 2) * .12, .95 + Math.sin(a + .05) * .6); rk.lookAt(v);
         rk.userData.flame.scale.set(1, .8 + Math.random() * .5, 1);
         acc.steam += dt; if (acc.steam > .3) { acc.steam = 0; emit(tmp.set(1.1 + (Math.random() - .5) * .04, D + .15, .5), { vy: .22, vx: (Math.random() - .5) * .05, life: 1.8, size: .045, grow: .06, color: '#ffffff' }); }
-        acc.heart += dt; if (acc.heart > 1.1) { acc.heart = 0; emit(tmp.set(1.42 + (Math.random() - .5) * .15, S2 + .36, .26), { map: heartT, vy: .28, vx: (Math.random() - .5) * .1, life: 1.8, size: .07, color: Math.random() < .5 ? '#ff4f7b' : '#ff9ec0' }); }
+        acc.heart += dt; if (acc.heart > 1.1) { acc.heart = 0; emit(tmp.set(1.42 + (Math.random() - .5) * .15, S2 + .36, .26), { map: heartT, vy: .28, vx: (Math.random() - .5) * .1, life: 1.8, size: .07, color: Math.random() < .5 ? '#ff6b35' : '#ff9a52' }); }
         acc.star += dt; if (acc.star > .5 && tubeT) { acc.star = 0; tubeT.localToWorld(v.copy(lensTip)); emit(v, { map: starT, vx: -.18 + (Math.random() - .5) * .1, vy: .15 + Math.random() * .1, life: 1.2, size: .055, color: '#ffc93c' }); }
         acc.code += dt; if (acc.code > .45) { acc.code = 0; emit(tmp.set(.32 + (Math.random() - .5) * .4, D + .4, .3), { vy: .25, life: 1.3, size: .03, color: pal[(Math.random() * 6) | 0].getStyle() }); }
         acc.shoot -= dt; if (acc.shoot < 0) { acc.shoot = 4 + Math.random() * 4; shooting = { t: 0 }; }
