@@ -230,6 +230,14 @@ Performans (PERFORMANCE-ASAMA-08.json, 3 koşu medyanı): 2048 mobil LCP 1632 �
 | Mevcut paket yerelde | **80/80** |
 | Performans | PERFORMANCE-FINAL.json; karşılaştırma FINAL-REPORT.md §3 |
 
+## 14. CBN · Öncelik (10.12.2026)
+Yeni modül `js/cbn/focus.js` (Görevler → "Öncelik ✦" sekmesi). Ücretsiz: anında sıralama cihazda; "Claude'a sor" metni panoya kopyalayıp claude.ai'yi açar (uygulama API çağırmaz), Claude'un JSON cevabı yapıştırılınca sıralama/öneri gösterilir. Görevler yalnız "Uygula" ile değişir; plan `S.settings.focusPlan`'da, görev kaydı yapısı değişmez.
+
+| Paket | Sonuç |
+|---|---|
+| `cbn-focus.spec.cjs` (yeni, masaüstü + mobil) | **10/10**: sıralama (gecikmiş + acil önde, tamamlanan yok, bekleyen sonda), görüntüleme görevleri değiştirmez; yoğun günde "yarına taşı" yalnız Uygula ile; "Claude'a sor" panoya kopyalar + claude.ai açar, uygulama Claude'a istek göndermez; yapıştırılan cevap sıralama/not/öneri getirir, nottaki HTML çalışmaz, ertele Uygula ile işlenir, yeniden yüklemede kalır; geçersiz yapıştırma hata gösterir |
+| `cbn-today` + `data-preservation` + `navigation` + `security` | yeşil (toplam 51/51, +5 bilinçli atlama) |
+| `static-integrity.cjs` | 24/24 |
 ## 15. Açılış ekranı, kayan bant, bölüm iskeleti (10.12.2026)
 - `index.html` `#bbSplash`: ilk HTML ile çizilen animasyonlu açılış (yıldız alanı, ışıltılı BABA. logosu, turuncu nokta, saate göre selamlama). Oturum başına bir kez; en az 1,9 sn (animasyon biter), en çok 3,6 sn; `pointer-events:none` (tıklamayı engellemez); hareketi azalt açıkken 0,35 sn. Otomasyonda (`navigator.webdriver`) ve `?splash=0` ile gösterilmez, `?splash=1` ile zorlanır. Ek istek yok.
 - Bölüm paketi inerken "Yükleniyor…" yazısı yerine içerik iskeleti (`.bb-skel`; ekran okuyucu metni gizli).

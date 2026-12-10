@@ -169,7 +169,7 @@
     return STATUS.filter(k => k !== 'completed').map(k => group(stName(k), all.filter(t => t.status === k).sort(byDue))).join('') || empty('✅', L('Henüz görev yok', 'No tasks yet'), L('İlk görevini yukarıdan ekle.', 'Add your first task above.'));
   }
   function render(main, sub) {
-    const views = [['today', L('Bugün', 'Today')], ['upcoming', L('Yaklaşan', 'Upcoming')], ['all', L('Tüm görevler', 'All Tasks')], ['kanban', 'Kanban'], ['calendar', L('Takvim', 'Calendar')], ['completed', L('Tamamlanan', 'Completed')]];
+    const views = [['today', L('Bugün', 'Today')], ['focus', L('Öncelik ✦', 'Priority ✦')], ['upcoming', L('Yaklaşan', 'Upcoming')], ['all', L('Tüm görevler', 'All Tasks')], ['kanban', 'Kanban'], ['calendar', L('Takvim', 'Calendar')], ['completed', L('Tamamlanan', 'Completed')]];
     let v = sub[0] || S.settings.tasksView; if (!views.some(x => x[0] === v) || v === 'calendar') v = 'today';
     if (v !== S.settings.tasksView) { S.settings.tasksView = v; CBN.saveSettings(); }
     const open = S.tasks.filter(isOpen), late = open.filter(overdue).length;
@@ -179,6 +179,7 @@
       <div class="tk-body"></div>`;
     const bd = main.querySelector('.tk-body');
     const draw = () => {
+      if (v === 'focus' && CBN.focus) { CBN.focus.view(bd); return; }   // Öncelik: js/cbn/focus.js
       bd.innerHTML = body(v); bind(bd);
       bd.querySelectorAll('.kb-card').forEach(c => {
         const t = S.tasks.find(x => x.id === c.dataset.id); if (!t) return;

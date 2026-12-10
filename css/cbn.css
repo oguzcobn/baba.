@@ -584,3 +584,29 @@ body.cbn-mode{min-height:100dvh}
 .cbn-notification-info strong{font-size:14px;overflow-wrap:anywhere}
 .cbn-notification-info small{font-size:12px;color:var(--c-mute)}
 .cbn-notification-row.late .cbn-notification-info small{color:var(--c-err)}
+
+/* CBN · Öncelik (focus.js) */
+.fx{display:grid;gap:16px}
+.fx-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.fx-top h2{margin:0}
+.fx-src,.fx-mute{margin:4px 0 0;font-size:12.5px;color:var(--c-mute)}
+.fx-cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.fx-cols{grid-template-columns:1fr}}
+.fx-h{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--c-mute);margin:14px 0 8px}
+.fx-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.fx-it{display:flex;gap:12px;align-items:flex-start;background:var(--c-card);border:1px solid var(--c-line);border-radius:var(--c-r);padding:12px 14px}
+.fx-it.now{border-color:color-mix(in srgb,var(--c-acc) 55%,var(--c-line));box-shadow:0 0 0 1px color-mix(in srgb,var(--c-acc) 25%,transparent)}
+.fx-n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--c-soft)}
+.fx-it.now .fx-n{background:var(--c-acc);color:#fff}
+.fx-b{flex:1;min-width:0}
+.fx-t{all:unset;cursor:pointer;font-weight:600;line-height:1.35;word-break:break-word}
+.fx-t:focus-visible{outline:2px solid var(--c-acc);outline-offset:2px}
+.fx-note{margin:4px 0 0;font-size:13px;color:var(--c-ink);opacity:.85}
+.fx-why{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.fx-done{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--c-line);background:none;color:inherit;cursor:pointer;font-size:16px}
+.fx-done:hover{background:color-mix(in srgb,var(--c-ok) 14%,transparent)}
+.fx-tips ul{margin:0;padding-left:18px;display:grid;gap:10px;font-size:14px;line-height:1.45}
+.fx-steps{padding-left:20px;line-height:1.6}
+.fx-ta{width:100%;box-sizing:border-box;font:13px/1.45 ui-monospace,monospace;padding:10px;border-radius:10px;border:1px solid var(--c-line);background:var(--c-soft);color:inherit;margin:8px 0}
+.fx-l{display:grid;gap:4px;font-size:13px;font-weight:600}
+.fx-err{color:var(--c-err);font-size:13px;margin:4px 0}
