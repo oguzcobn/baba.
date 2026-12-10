@@ -1,7 +1,10 @@
 /* BEN. — kişisel sayfa (ben/index.html): oda sahnesi, nesne çekmeceleri, dil, mobil gezinme, uygulama bağlantıları. */
 'use strict';
 const { test, expect } = require('@playwright/test');
-const { isolateNetwork, collect } = require('./_helpers.cjs');
+const { isolateNetwork, collect, ownerSession } = require('./_helpers.cjs');
+
+// Sayfa şimdilik yalnız sahibe açık: testler sahip oturumuyla çalışır (ziyaretçi davranışı ayrı testte)
+test.beforeEach(async ({ page }, info) => { if (!/ziyaretçi/.test(info.title)) await ownerSession(page); });
 
 const KEYS = ['foto', 'oyun', 'is', 'hayal', 'seyahat', 'ts', 'aile', 'egitim', 'dijital', 'iletisim'];
 
@@ -100,9 +103,19 @@ test('gizlilik: eşin ve çocukların adı, iş e-postası sayfada yok; bağlant
   await expect(page.locator('a[href="https://www.pexels.com/@oguzcobn/"]').first()).toBeAttached();
 });
 
-test('uygulamadan ulaşılır: üst menü ve ana sayfa kartı', async ({ page, isMobile }) => {
+test('sahip: üst menü bağlantısı ve ana sayfa kartı görünür', async ({ page, isMobile }) => {
   await isolateNetwork(page);
-  await page.goto('/');
+  await page.goto('/'); await page.waitForSelector('.hub');
   await expect(page.locator('header.nav a[href="ben/"]')).toBeAttached();
-  await expect(page.locator('a[href="ben/"]', { hasText: /BEN\.|ME\./ }).first()).toBeAttached();
+  await expect(page.locator('.hub a[href="ben/"]')).toHaveCount(1);
+});
+
+test('ziyaretçi: BEN. bağlantısı ve kartı yok, sayfa adresi ana sayfaya döner', async ({ page }) => {
+  await isolateNetwork(page);
+  await page.goto('/'); await page.waitForSelector('.hub');
+  await expect(page.locator('header.nav a[href="ben/"]')).toBeHidden();
+  await expect(page.locator('.hub a[href="ben/"]')).toHaveCount(0);
+  await page.goto('/ben/');
+  await expect(page).toHaveURL(/\/baba\.?\/?$|127\.0\.0\.1:\d+\/(#.*)?$/);
+  await expect(page.locator('h1.name')).toHaveCount(0);
 });
