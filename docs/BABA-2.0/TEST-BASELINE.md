@@ -272,3 +272,9 @@ Yeni modül `js/cbn/focus.js` (Görevler → "Öncelik ✦" sekmesi). Ücretsiz:
 - İçerik: evli, iki kız çocuğu babası (isim yok), İskoçya hayali; kamera Nikon D3100; ilgi alanlarına uzay ve teknoloji, hobilere oyun oynamak eklendi; yeni çekmece `uzay` (2B'de teleskop, 3B'de pencereye/aya bakan teleskop).
 - `room3d.js` v5: yuvarlatılmış kenarlı (bevel) ve torna (lathe) modeller, PMREM ortam yansıması, yumuşak gölgeler; DSLR (logosuz), düğmeli oyun kolu, radarı dönen römorkör, devedikeni, çerçeve, kitaplar, tuşlu dizüstü, teleskop. 11 etkileşimli nesne, görünmez tıklama kutuları korunuyor.
 - `ben.spec.cjs` + `splash.spec.cjs` **29/29** (+3 atlama); statik bütünlük 24/24. Çekmece düğmesi testi `?3d=0` ile koşuyor (yazılımsal WebGL yükü).
+
+### 16.3 BEN. renkli tasarım + izometrik 3B diorama v6 (10.12.2026, dalda — canlı değil)
+- Sayfa açık renkli: hareketli renk lekeleri, harf harf düşen gökkuşağı başlık, kayan şerit, zıplayan etiketler, renkli kartlar ve açılış animasyonları, ilerleme çubuğu, renkli imleç (yalnız fareli cihazlar). `prefers-reduced-motion` tüm animasyonları kapatır.
+- `room3d.js` v6: Awwwards'taki izometrik "oda dioraması" portfolyolarından esinlenen (kopya değil) ortografik kamerayla süzülen renkli oda; nesneler ölçeklenerek belirir, salınır; dönen radar, renk değiştiren lamba, yörüngedeki roket ve gezegen, kupadan buhar, çerçeveden kalpler, teleskoptan yıldızlar, pencerede kayan yıldız, uçuşan konfeti, tıklamada renkli patlama.
+- Mobilde kayan şeridin yatay taşması tıklama konumlarını kaydırıyordu (gerçek hata, 3B testi buldu) → `overflow-x` kapatıldı; giriş düşüşü nesneleri üst üste bindirdiği için yalnız ölçekle belirme.
+- `ben.spec.cjs` 3B testi masaüstü + mobil geçti; 11 nesnenin hepsi mobilde doğru çekmeceyi açıyor. `splash.spec.cjs` ağır WebGL testleriyle birlikte koşunca mobilde bir kez kararsız, tek başına 39/39 (`--repeat-each=3`); dosyası değişmedi. Statik bütünlük 24/24.
