@@ -428,6 +428,7 @@ function render(){
 }
 var dr=document.getElementById('drawer'),sc=document.getElementById('scrim'),last=null,cur=null;
 function openD(k,from){var m=drawer(k);if(!m)return;cur=k;last=from||document.activeElement;
+ if(window.__room3d&&__room3d.focus){var st=document.querySelector('.stage');if(from&&!st.contains(from))st.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});__room3d.focus(k,m);return}
  document.getElementById('dH').innerHTML=m[0];document.getElementById('dK').innerHTML=m[1];document.getElementById('dB').innerHTML=m[2];
  document.querySelectorAll('.obj').forEach(function(o){o.classList.toggle('on',o.dataset.k===k)});if(window.__room3d)__room3d.setActive(k);
  dr.classList.add('open');sc.classList.add('on');setTimeout(function(){dr.focus()},60);}
@@ -456,8 +457,8 @@ else document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('i
 (function(){var stage=document.querySelector('.stage'),host=document.getElementById('r3d'),started=false;
  function load(src){return new Promise(function(ok,no){var sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
  function go(){if(started||/[?&]3d=0\b/.test(location.search))return;started=true;
-  (window.THREE?Promise.resolve():load('../games/_lib/three@0.128.0/build/three.min.js')).then(function(){return load('room3d.js?v=11')}).then(function(){
-   host.hidden=false;var api=BEN3D.init(host,{onOpen:function(k){openD(k,host)},label:function(k){return D()['o_'+k]},reduced:matchMedia('(prefers-reduced-motion: reduce)').matches});
+  (window.THREE?Promise.resolve():load('../games/_lib/three@0.128.0/build/three.min.js')).then(function(){return load('room3d.js?v=12')}).then(function(){
+   host.hidden=false;var api=BEN3D.init(host,{onOpen:function(k){openD(k,host)},onClose:function(){cur=null},back:lang==='en'?'Back to the room':'Odaya dön',label:function(k){return D()['o_'+k]},reduced:matchMedia('(prefers-reduced-motion: reduce)').matches});
    if(!api){host.hidden=true;return}window.__room3d=api;stage.classList.add('is3d');
    var b=document.createElement('span');b.className='badge3d';b.textContent='3D';stage.appendChild(b);
   }).catch(function(){host.hidden=true})}

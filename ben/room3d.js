@@ -1,4 +1,4 @@
-/* BEN. — oda v9: foto-gerçekçi render + derinlik haritası (three.js r128).
+/* BEN. — oda v10 (tıklayınca nesneye yaklaşır, bilgi kartı oda içinde): foto-gerçekçi render + derinlik haritası (three.js r128).
    Fare/parmakla bakış açısı kayar (derinlik paralaksı), lamba nefes alır, pencere ışığında toz süzülür,
    nesnelerin üstünde tıklanabilir noktalar vardır. Telefonda görüntü kaydırılır; project(k) nesneyi ortalar.
    Görseller: room/room-wide.webp (render), room/room-depth.webp (beyaz = yakın). Çerçevelerdeki yapay yüzler bulanık.
@@ -60,7 +60,12 @@
       '.hs:focus-visible{outline:2px solid #c4553b;outline-offset:2px}' +
       '@keyframes hsp{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.9);opacity:0}}' +
       '.r3d .dust{position:absolute;left:0;top:0;pointer-events:none;z-index:2}' +
-      '@media(prefers-reduced-motion:reduce){.hs::after{animation:none}}';
+      '.rcard{position:absolute;z-index:5;left:24px;bottom:24px;width:min(400px,44%);max-height:calc(100% - 48px);overflow:auto;line-height:1.6;font-size:15px;color:#17181c;background:rgba(242,236,227,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:20px;padding:22px 24px 20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.55);opacity:0;transform:translateY(16px);transition:opacity .5s cubic-bezier(.22,.8,.2,1),transform .6s cubic-bezier(.22,.8,.2,1);pointer-events:none}' +
+      '.rcard.on{opacity:1;transform:none;pointer-events:auto}.rcard .k{font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:#c4553b}.rcard h3{font-size:clamp(26px,3vw,38px);line-height:1;letter-spacing:-.05em;margin:8px 0 10px;font-weight:800}.rcard p{margin:0 0 10px;color:rgba(23,24,28,.82)}.rcard a{color:#1f4b57;font-weight:600}' +
+      '.rcard .back{all:unset;cursor:pointer;display:inline-flex;gap:8px;align-items:center;margin-top:6px;font-size:13px;font-weight:700;padding:9px 14px;border-radius:999px;background:#17181c;color:#f2ece3}.rcard .back:focus-visible{outline:2px solid #c4553b;outline-offset:2px}' +
+      '.r3d.zoomed .hs:not(.on){opacity:0!important;pointer-events:none}.r3d.zoomed canvas{cursor:zoom-out}' +
+      '@media(max-width:760px){.rcard{left:10px;right:10px;bottom:10px;width:auto;max-height:52%;padding:18px 18px 16px}}' +
+      '@media(prefers-reduced-motion:reduce){.hs::after{animation:none}.rcard{transition:none}}';
     host.appendChild(st);
     var label = document.createElement('div'); label.className = 'lbl3d'; label.setAttribute('aria-hidden', 'true'); host.appendChild(label);
     var dust = document.createElement('canvas'); dust.className = 'dust'; dust.setAttribute('aria-hidden', 'true'); host.appendChild(dust);
@@ -73,7 +78,8 @@
     scene.add(new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ uniforms: uni, vertexShader: VS, fragmentShader: FS })));
 
     /* görünüm: masaüstünde tüm görüntü, telefonda kırpılmış ve kaydırılabilir */
-    var view = { w: 1, h: 1, pan: .66, panT: .66, sx: 1, sy: .965 }, btns = {}, hov = null;
+    var view = { w: 1, h: 1, pan: .66, panT: .66, sx: 1, sy: .965 }, btns = {}, hov = null, zoom = { k: null, t: 0, tt: 0 };
+    var card = document.createElement('div'); card.className = 'rcard'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'false'); card.tabIndex = -1; host.appendChild(card);
     function fit() {
       var w = host.clientWidth || 800, h = Math.round(w * (mobile ? 1.05 : IMG_AR));
       renderer.setSize(w, h, false); el.style.width = '100%'; el.style.height = 'auto';
@@ -82,12 +88,18 @@
       layout();
     }
     function toScreen(u, v) {
-      var m = uni.uMouse.value, s = uni.uStr.value * .08;
-      return { x: ((u - m.x * s) - uni.uOff.value.x) / view.sx * view.w, y: ((v + m.y * s) - (1 - view.sy) / 2) / view.sy * view.h };
+      var m = uni.uMouse.value, s = uni.uStr.value * .08, o = uni.uOff.value, c = uni.uScale.value;
+      return { x: ((u - m.x * s) - o.x) / c.x * view.w, y: ((v + m.y * s) - (1 - o.y - c.y)) / c.y * view.h };
     }
     function layout() {
       var maxOff = 1 - view.sx; view.pan = Math.max(0, Math.min(1, view.pan));
-      uni.uScale.value.set(view.sx, view.sy); uni.uOff.value.set(maxOff * view.pan, (1 - view.sy) / 2);
+      var bx = maxOff * view.pan, by = (1 - view.sy) / 2, sx = view.sx, sy = view.sy, e = zoom.t * zoom.t * (3 - 2 * zoom.t), zs = zoom.k && spot(zoom.k);
+      if (zs && e > 0) {
+        var Z = mobile ? 2.1 : 2.5, tx = view.sx / Z, ty = view.sy / Z, fx = mobile ? .5 : .66, fy = mobile ? .3 : .45;
+        var ox = Math.max(0, Math.min(1 - tx, zs[1] - fx * tx)), oy = Math.max(0, Math.min(1 - ty, (1 - zs[2]) - (1 - fy) * ty));
+        sx += (tx - sx) * e; sy += (ty - sy) * e; bx += (ox - bx) * e; by += (oy - by) * e;
+      }
+      uni.uScale.value.set(sx, sy); uni.uOff.value.set(bx, by);
       SPOTS.forEach(function (s) { var b = btns[s[0]]; if (!b) return; var p = toScreen(s[1], s[2]); b.style.left = p.x.toFixed(1) + 'px'; b.style.top = p.y.toFixed(1) + 'px'; b.style.opacity = (p.x > 8 && p.x < view.w - 8) ? 1 : 0; });
     }
     function spot(k) { for (var i = 0; i < SPOTS.length; i++) if (SPOTS[i][0] === k) return SPOTS[i]; return null; }
@@ -113,9 +125,19 @@
     var tm = new T.Vector2(), drag = null;
     el.addEventListener('pointermove', function (e) {
       var r = el.getBoundingClientRect(); tm.set(((e.clientX - r.left) / r.width - .5) * 2, -((e.clientY - r.top) / r.height - .5) * 2);
-      if (drag) view.panT = Math.max(0, Math.min(1, drag.p - (e.clientX - drag.x) / r.width * view.sx / Math.max(.001, 1 - view.sx)));
+      if (drag && !zoom.k) view.panT = Math.max(0, Math.min(1, drag.p - (e.clientX - drag.x) / r.width * view.sx / Math.max(.001, 1 - view.sx)));
     });
-    el.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, p: view.panT }; });
+    el.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, p: view.panT }; });
+    el.addEventListener('click', function (e) { if (zoom.k && !(drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8)) unfocus(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && zoom.k) { e.stopPropagation(); unfocus(); } }, true);
+    function focusOn(k, m) {
+      if (!spot(k)) return; zoom.k = k; zoom.tt = 1; center(k); host.classList.add('zoomed'); opts.active = k; setHover(null);
+      card.innerHTML = '<div class="k">' + (m[1] || '') + '</div><h3>' + m[0] + '</h3>' + m[2] + '<button type="button" class="back">← ' + (opts.back || 'Odaya dön') + '</button>';
+      card.setAttribute('aria-label', card.querySelector('h3').textContent);
+      card.querySelector('.back').onclick = function (ev) { ev.stopPropagation(); unfocus(); };
+      card.classList.add('on'); setTimeout(function () { card.focus({ preventScroll: true }); }, reduced ? 0 : 500);
+    }
+    function unfocus() { if (!zoom.k) return; var k = zoom.k; zoom.tt = 0; card.classList.remove('on'); host.classList.remove('zoomed'); opts.active = null; setHover(null); if (opts.onClose) opts.onClose(k); if (btns[k]) btns[k].focus({ preventScroll: true }); }
     window.addEventListener('pointerup', function () { drag = null; });
     el.addEventListener('pointerleave', function () { tm.set(0, 0); });
 
@@ -138,9 +160,11 @@
     function loop() {
       raf = 0; if (!vis || document.hidden) return;
       var now = performance.now(), dt = Math.min(.05, (now - prev) / 1000), t = (now - t0) / 1000; prev = now;
-      var ax = reduced ? 0 : tm.x + Math.sin(t * .35) * .3, ay = reduced ? 0 : tm.y + Math.sin(t * .27) * .15;
+      var zf = 1 - zoom.t * .8, ax = reduced ? 0 : (tm.x + Math.sin(t * .35) * .3) * zf, ay = reduced ? 0 : (tm.y + Math.sin(t * .27) * .15) * zf;
       mouse.x += (ax - mouse.x) * Math.min(1, dt * 3); mouse.y += (ay - mouse.y) * Math.min(1, dt * 3);
       view.pan += (view.panT - view.pan) * Math.min(1, dt * 6);
+      zoom.t += (zoom.tt - zoom.t) * (reduced ? 1 : Math.min(1, dt * 3.2)); if (zoom.tt === 0 && zoom.t < .002) { zoom.t = 0; zoom.k = null; }
+      if (zoom.k) { mouse.x *= .9; mouse.y *= .9; }
       uni.uT.value = t;
       var hk = hov || opts.active, s = hk && spot(hk), hz = uni.uHi.value;
       if (s) { hz.x = s[1]; hz.y = s[2]; } hz.z += ((s ? 1 : 0) - hz.z) * Math.min(1, dt * 6);
@@ -156,7 +180,8 @@
       keys: SPOTS.map(function (s) { return s[0]; }),
       project: function (k) { if (!btns[k]) return null; center(k, true); var r = btns[k].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; },
       hover: setHover, setActive: function (k) { opts.active = k; setHover(hov); },
-      dispose: function () { cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); renderer.dispose(); [el, label, dust, st].forEach(function (n) { n.remove(); }); Object.keys(btns).forEach(function (k) { btns[k].remove(); }); }
+      focus: focusOn, unfocus: unfocus, zoomed: function () { return zoom.k; },
+      dispose: function () { cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); renderer.dispose(); [el, label, dust, st, card].forEach(function (n) { n.remove(); }); Object.keys(btns).forEach(function (k) { btns[k].remove(); }); }
     };
   }
   window.BEN3D = { init: init };

@@ -66,8 +66,12 @@ test('3B oda: WebGL varsa sahne yüklenir; nesneye tıklamak doğru çekmeceyi a
     await page.mouse.move(pt.x, pt.y); await page.waitForTimeout(1500);
     pt = await page.evaluate(key => window.__room3d.project(key), k);
     await page.mouse.click(pt.x, pt.y);
-    await expect(page.locator('#dH')).toHaveText(title);
+    // 3B'de sağ panel açılmaz: kamera nesneye yaklaşır, kart oda içinde açılır
+    await expect(page.locator('#r3d .rcard.on h3')).toHaveText(title);
+    await expect(page.locator('#drawer')).not.toHaveClass(/open/);
     await page.keyboard.press('Escape');
+    await expect(page.locator('#r3d .rcard')).not.toHaveClass(/on/);
+    await page.waitForTimeout(1200);
   }
   expect(err.pageErrors).toEqual([]);
 });
