@@ -456,7 +456,7 @@ else document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('i
 (function(){var stage=document.querySelector('.stage'),host=document.getElementById('r3d'),started=false;
  function load(src){return new Promise(function(ok,no){var sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
  function go(){if(started||/[?&]3d=0\b/.test(location.search))return;started=true;
-  (window.THREE?Promise.resolve():load('../games/_lib/three@0.128.0/build/three.min.js')).then(function(){return load('room3d.js?v=9')}).then(function(){
+  (window.THREE?Promise.resolve():load('../games/_lib/three@0.128.0/build/three.min.js')).then(function(){return load('room3d.js?v=10')}).then(function(){
    host.hidden=false;var api=BEN3D.init(host,{onOpen:function(k){openD(k,host)},label:function(k){return D()['o_'+k]},reduced:matchMedia('(prefers-reduced-motion: reduce)').matches});
    if(!api){host.hidden=true;return}window.__room3d=api;stage.classList.add('is3d');
    var b=document.createElement('span');b.className='badge3d';b.textContent='3D';stage.appendChild(b);

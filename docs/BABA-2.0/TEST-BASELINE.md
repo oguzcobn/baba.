@@ -281,5 +281,5 @@ Yeni modül `js/cbn/focus.js` (Görevler → "Öncelik ✦" sekmesi). Ücretsiz:
 
 ### 16.4 BEN. foto-gerçekçi oda v9 (11.12.2026, dalda)
 - Sahibin Gemini'de ürettiği render (`ben/room/room-wide.webp`, 2400×1350) + derinlik haritası (`room-depth.webp`). three.js shader'ı derinliğe göre paralaks yapar; lamba nefesi, pencere ışık huzmesi, toz parçacıkları, vinyet/gren; 11 nesnede tıklanabilir nokta (button, klavyeyle de erişilir). Telefonda görüntü kırpılır, sürükleyerek kaydırılır; `project(k)` nesneyi ortalar.
-- Çerçevelerdeki yapay zekâ yüzleri bulanıklaştırıldı (gerçek aile değil). Logo/marka/oyun adı yok (prompt'ta istendi).
+- Masadaki iki çerçevede sahibin Gemini ile ürettiği temsili animasyon tarzı aile portresi (eş + 2 kız) perspektife göre yerleştirildi; raftaki diğer portre bulanık. Logo/marka/oyun adı yok (prompt'ta istendi).
 - `ben.spec.cjs` 16/16 (+2 atlama), statik bütünlük 24/24.

@@ -68,7 +68,7 @@
 
     var scene = new T.Scene(), cam = new T.OrthographicCamera(-.5, .5, .5, -.5, -1, 1), loader = new T.TextureLoader();
     function lt(u) { var t = loader.load(BASE + u); t.minFilter = T.LinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = false; return t; }
-    var uni = { tImg: { value: lt('room/room-wide.webp') }, tDep: { value: lt('room/room-depth.webp') }, uMouse: { value: new T.Vector2() }, uScale: { value: new T.Vector2(1, 1) }, uOff: { value: new T.Vector2() },
+    var uni = { tImg: { value: lt('room/room-wide.webp?v=2') }, tDep: { value: lt('room/room-depth.webp') }, uMouse: { value: new T.Vector2() }, uScale: { value: new T.Vector2(1, 1) }, uOff: { value: new T.Vector2() },
       uT: { value: 0 }, uStr: { value: mobile ? .034 : .026 }, uHi: { value: new T.Vector3(0, 0, 0) }, uAsp: { value: IMG_AR } };
     scene.add(new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ uniforms: uni, vertexShader: VS, fragmentShader: FS })));
 
