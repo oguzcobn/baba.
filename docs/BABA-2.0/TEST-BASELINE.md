@@ -278,3 +278,8 @@ Yeni modül `js/cbn/focus.js` (Görevler → "Öncelik ✦" sekmesi). Ücretsiz:
 - `room3d.js` v6: Awwwards'taki izometrik "oda dioraması" portfolyolarından esinlenen (kopya değil) ortografik kamerayla süzülen renkli oda; nesneler ölçeklenerek belirir, salınır; dönen radar, renk değiştiren lamba, yörüngedeki roket ve gezegen, kupadan buhar, çerçeveden kalpler, teleskoptan yıldızlar, pencerede kayan yıldız, uçuşan konfeti, tıklamada renkli patlama.
 - Mobilde kayan şeridin yatay taşması tıklama konumlarını kaydırıyordu (gerçek hata, 3B testi buldu) → `overflow-x` kapatıldı; giriş düşüşü nesneleri üst üste bindirdiği için yalnız ölçekle belirme.
 - `ben.spec.cjs` 3B testi masaüstü + mobil geçti; 11 nesnenin hepsi mobilde doğru çekmeceyi açıyor. `splash.spec.cjs` ağır WebGL testleriyle birlikte koşunca mobilde bir kez kararsız, tek başına 39/39 (`--repeat-each=3`); dosyası değişmedi. Statik bütünlük 24/24.
+
+### 16.4 BEN. foto-gerçekçi oda v9 (11.12.2026, dalda)
+- Sahibin Gemini'de ürettiği render (`ben/room/room-wide.webp`, 2400×1350) + derinlik haritası (`room-depth.webp`). three.js shader'ı derinliğe göre paralaks yapar; lamba nefesi, pencere ışık huzmesi, toz parçacıkları, vinyet/gren; 11 nesnede tıklanabilir nokta (button, klavyeyle de erişilir). Telefonda görüntü kırpılır, sürükleyerek kaydırılır; `project(k)` nesneyi ortalar.
+- Çerçevelerdeki yapay zekâ yüzleri bulanıklaştırıldı (gerçek aile değil). Logo/marka/oyun adı yok (prompt'ta istendi).
+- `ben.spec.cjs` 16/16 (+2 atlama), statik bütünlük 24/24.
