@@ -287,3 +287,6 @@ Yeni modül `js/cbn/focus.js` (Görevler → "Öncelik ✦" sekmesi). Ücretsiz:
 ### 16.5 BEN. oda: tıklayınca yakınlaşma (11.12.2026, dalda)
 - 3B odada nokta ya da alttaki nesne düğmesi sağ çekmeceyi açmaz: görüntü o nesneye yumuşakça yaklaşır (masaüstü 2,5×, telefon 2,1×), bilgi kartı oda içinde açılır (masaüstü sol alt, telefon alt). "Odaya dön", Esc ya da boş alana tıklama geri uzaklaştırır; odak noktaya döner. WebGL yoksa (2B yedek) çekmece aynen çalışır.
 - `ben.spec.cjs` 3B testi kartı ve çekmecenin açılmadığını doğruluyor: 16/16.
+
+### 16.6 BEN. renk blokları (11.12.2026, dalda)
+- Awwwards "color blocking" çizgisi; palet sahibin dünyasından: lacivert #12355b (kahraman, şehirler), Trabzonspor mavisi #6cb4e4 (hakkımda), bordo #7d1d3f (dünyam), amber #f2a541 (şerit, projeler), krem #f6efe4. Gökkuşağı yok. Oda ve yakınlaşma değişmedi.

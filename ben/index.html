@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Oğuzhan Çoban — BABA.</title>
 <meta name="description" content="Oğuzhan Çoban — Travel & Event Specialist, digital creator, photographer, game developer.">
-<meta name="theme-color" content="#f2ece3">
+<meta name="theme-color" content="#12355b">
 <meta name="robots" content="noindex, nofollow">
 <script>/* Şimdilik yalnız sahip (BABA. admin girişi, baba_ok): diğer ziyaretçiler ana sayfaya döner.
    Not: statik barındırmada dosya adresi bilinirse indirilebilir (KI-04); bu kilit sayfayı arayüzde gizler. */
@@ -175,6 +175,63 @@ a{color:inherit}
 @media(hover:none){.cur{display:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal,.reveal *,.says span,.name i,.chip{opacity:1!important;transform:none!important}}
+
+/* === RENK BLOKLARI (Awwwards "color blocking" çizgisi; palet: Trabzonspor bordo+mavi, Akdeniz lacivert, gün batımı amberi, krem) === */
+:root{--navy:#12355b;--bordo:#7d1d3f;--sky:#6cb4e4;--amber:#f2a541;--cream:#f6efe4;--bg:#f6efe4;--o:#7d1d3f;--o2:#12355b}
+body{background:var(--cream)}
+.top{transition:color .4s}
+.bar{background:var(--amber)}
+.cur{background:var(--amber)}.cur.big{background:rgba(242,165,65,.22);box-shadow:0 0 0 1px var(--amber) inset}
+/* kahraman: lacivert gece, amber ve mavi ışıklar */
+.hero{background:var(--navy);color:var(--cream)}
+.hero .blob.b1{background:radial-gradient(circle,rgba(242,165,65,.55),rgba(242,165,65,0) 68%)}
+.hero .blob.b2{background:radial-gradient(circle,rgba(108,180,228,.5),rgba(108,180,228,0) 68%)}
+.hero .blob.b3{background:radial-gradient(circle,rgba(125,29,63,.6),rgba(125,29,63,0) 68%)}
+.hero::before{background:rgba(246,239,228,.18)}
+.hero .eyebrow{color:var(--cream)}.hero .eyebrow::before{background:var(--amber)}
+.name .l1{color:var(--cream)}.name .l2{color:var(--amber)}
+.says{color:rgba(246,239,228,.65)}.says span:nth-child(3){color:var(--sky)}
+.chip{color:var(--cream);border-color:rgba(246,239,228,.28);background:rgba(246,239,228,.06)}
+.chip:hover{background:var(--amber);color:var(--navy);border-color:var(--amber)}
+.scrollhint{color:rgba(246,239,228,.6)}.scrollhint::after{background:var(--amber)}
+.top .logo{background:var(--cream);color:var(--navy);padding:7px 14px;border-radius:999px;box-shadow:0 6px 20px -8px rgba(18,53,91,.45)}.top .lang{background:rgba(246,239,228,.92)}
+/* kayan şerit: amber */
+.marq{background:var(--amber);color:var(--navy);border:0;margin:0}
+.marq b:nth-child(even){color:var(--bordo)}.marq b::after{color:var(--navy)}
+/* tam genişlik renk alanı */
+.sec,.contact{position:relative;padding-bottom:clamp(70px,10vw,140px)}
+.blk{box-shadow:0 0 0 100vmax var(--c);clip-path:inset(0 -100vmax);background:var(--c)}
+#hakkimda{--c:var(--sky);color:var(--navy)}
+#hakkimda .eyebrow::before{background:var(--navy)}
+#hakkimda .lead em{color:var(--bordo)}
+#hakkimda .cols{background:rgba(18,53,91,.18);border-color:rgba(18,53,91,.18)}
+#hakkimda .card{background:rgba(246,239,228,.55)}#hakkimda .card:hover{background:var(--cream)}#hakkimda .card b{color:var(--bordo)}
+#deneyim{--c:var(--cream)}
+#deneyim .tl h4 small{color:var(--bordo)}#deneyim .eyebrow::before{background:var(--bordo)}
+#dunyam{--c:var(--bordo);color:var(--cream)}
+#dunyam .eyebrow{color:var(--cream)}#dunyam .eyebrow::before{background:var(--amber)}
+#dunyam .world{background:rgba(246,239,228,.16);border-color:rgba(246,239,228,.16)}
+#dunyam .world div{background:var(--bordo)}#dunyam .world div:hover{background:#8f2449}
+#dunyam .world span{color:rgba(246,239,228,.6)}#dunyam .world strong{color:var(--cream)}
+#projeler{--c:var(--amber);color:var(--navy)}
+#projeler .eyebrow::before{background:var(--navy)}
+#projeler .proj a{background:var(--navy);color:var(--cream);border-color:var(--navy)}
+#projeler .proj a span{color:rgba(246,239,228,.7)}
+#projeler .proj a::before{background:var(--bordo)}
+#sehirler{--c:var(--navy);color:var(--cream)}
+#sehirler .eyebrow{color:var(--cream)}#sehirler .eyebrow::before{background:var(--sky)}
+#sehirler .cities span{color:rgba(246,239,228,.55)}#sehirler .cities span:hover{color:var(--sky)}
+#sehirler .cities span.home{color:var(--amber)}#sehirler .cities span.home+span.home{color:var(--sky)}
+.dream{margin:0;border-radius:0;background:linear-gradient(120deg,var(--sky) 0%,#3f86c4 45%,var(--navy) 100%)}
+.dream::after{background:radial-gradient(circle,rgba(242,165,65,.55),rgba(242,165,65,0) 60%)}
+.dream p em{color:var(--amber)}
+#iletisim{--c:var(--cream)}
+.contact .big a{background-image:linear-gradient(var(--bordo),var(--bordo))}.contact .big a:hover{color:var(--bordo)}
+.room{background:var(--cream)}
+.stage{box-shadow:0 40px 80px -40px rgba(18,53,91,.5)}
+.drawer .k{color:var(--bordo)}.drawer a{color:var(--navy)}
+::selection{background:var(--amber);color:var(--navy)}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}}
 </style>
 </head>
 <body>
@@ -327,19 +384,19 @@ a{color:inherit}
   <div class="objnav" id="objnav" aria-label="Nesneler"></div>
 </section>
 
-<section class="sec reveal" id="hakkimda"><div class="eyebrow" data-t="aboutK"></div><h2 data-t="aboutH"></h2><p class="lead" data-t="about1"></p><div class="cols"><div class="card" data-t="about2"></div><div class="card" data-t="about3"></div><div class="card" data-t="about4"></div></div></section>
+<section class="sec reveal blk" id="hakkimda"><div class="eyebrow" data-t="aboutK"></div><h2 data-t="aboutH"></h2><p class="lead" data-t="about1"></p><div class="cols"><div class="card" data-t="about2"></div><div class="card" data-t="about3"></div><div class="card" data-t="about4"></div></div></section>
 
-<section class="sec reveal" id="deneyim"><div class="eyebrow" data-t="expK"></div><h2 data-t="expH"></h2><ol class="tl" id="tl"></ol></section>
+<section class="sec reveal blk" id="deneyim"><div class="eyebrow" data-t="expK"></div><h2 data-t="expH"></h2><ol class="tl" id="tl"></ol></section>
 
-<section class="sec reveal" id="dunyam"><div class="eyebrow" data-t="worldK"></div><h2 data-t="worldH"></h2><div class="world" id="world"></div></section>
+<section class="sec reveal blk" id="dunyam"><div class="eyebrow" data-t="worldK"></div><h2 data-t="worldH"></h2><div class="world" id="world"></div></section>
 
-<section class="sec reveal" id="projeler"><div class="eyebrow" data-t="projK"></div><h2 data-t="projH"></h2><div class="proj" id="proj"></div></section>
+<section class="sec reveal blk" id="projeler"><div class="eyebrow" data-t="projK"></div><h2 data-t="projH"></h2><div class="proj" id="proj"></div></section>
 
-<section class="sec reveal" id="sehirler"><div class="eyebrow" data-t="citiesK"></div><h2 data-t="citiesH"></h2><div class="cities"><span class="home">Antalya</span><span class="home">Trabzon</span><span>Amsterdam</span><span>Düsseldorf</span><span data-t="zurich"></span><span>Basel</span><span>Colmar</span><span data-t="strasbourg"></span></div></section>
+<section class="sec reveal blk" id="sehirler"><div class="eyebrow" data-t="citiesK"></div><h2 data-t="citiesH"></h2><div class="cities"><span class="home">Antalya</span><span class="home">Trabzon</span><span>Amsterdam</span><span>Düsseldorf</span><span data-t="zurich"></span><span>Basel</span><span>Colmar</span><span data-t="strasbourg"></span></div></section>
 
 <section class="dream reveal" id="hayal"><div class="eyebrow" data-t="dreamK"></div><p data-t="dreamP"></p></section>
 
-<section class="contact reveal" id="iletisim"><div class="eyebrow" data-t="contactK"></div><h2 class="sr" data-t="contactK"></h2>
+<section class="contact reveal blk" id="iletisim"><div class="eyebrow" data-t="contactK"></div><h2 class="sr" data-t="contactK"></h2>
   <div class="big"><a href="https://www.linkedin.com/in/o%C4%9Fuzhan-%C3%A7oban-b4b923259/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.pexels.com/@oguzcobn/" target="_blank" rel="noopener">Pexels</a><a href="../#oyunlar" data-t="gamesLink"></a></div>
   <div class="foot"><span>© Oğuzhan Çoban · Antalya</span><a href="../" data-t="back"></a></div>
 </section>
