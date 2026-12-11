@@ -232,16 +232,82 @@ const App = (() => {
     window.scrollTo(0, 0);
     return root().querySelector('.bb-body');
   }
+  const HUB_3D = {
+    today: `<div class="h3d-rig h3d-today"><span class="h3d-ring r1"></span><span class="h3d-ring r2"></span><span class="h3d-sun"></span><span class="h3d-dot d1"></span><span class="h3d-dot d2"></span></div>`,
+    cbn: `<div class="h3d-rig h3d-cube h3d-cbn"><span class="f f1"></span><span class="f f2"></span><span class="f f3"></span><span class="f f4"></span><span class="f f5"></span><span class="f f6"></span></div>`,
+    kesfet: `<div class="h3d-rig h3d-stack"><span class="p p1"><i></i><b></b></span><span class="p p2"><i></i><b></b></span><span class="p p3"><i></i><b></b></span></div>`,
+    ben: `<div class="h3d-rig h3d-room"><span class="w w-floor"></span><span class="w w-left"></span><span class="w w-back"></span><span class="w w-frame"></span><span class="w w-lamp"></span></div>`,
+    zen: `<div class="h3d-rig h3d-zen"><span class="zr z1"></span><span class="zr z2"></span><span class="zr z3"></span><span class="zcore"></span></div>`,
+    roman: `<div class="h3d-rig h3d-book"><span class="b-front"><i></i></span><span class="b-back"></span><span class="b-spine"></span><span class="b-pages"></span><span class="b-top"></span><span class="b-bot"></span></div>`,
+    hayat: `<div class="h3d-rig h3d-globe"><span class="g-core"></span><span class="g-m m1"></span><span class="g-m m2"></span><span class="g-m m3"></span><span class="g-m m4"></span><span class="g-eq"></span></div>`,
+    sosyal: `<div class="h3d-rig h3d-chat"><span class="cb cb1"><i></i><i></i><i></i></span><span class="cb cb2"><i></i><i></i></span></div>`,
+    ismerkez: `<div class="h3d-rig h3d-work"><span class="sl s1"></span><span class="sl s2"></span><span class="sl s3"></span><span class="sl-ring"></span></div>`,
+    oyunlar: `<div class="h3d-rig h3d-cube h3d-die"><span class="f f1"><i></i></span><span class="f f2"><i></i><i></i></span><span class="f f3"><i></i><i></i><i></i></span><span class="f f4"><i></i><i></i><i></i><i></i></span><span class="f f5"><i></i><i></i><i></i><i></i><i></i></span><span class="f f6"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>`,
+    ts: `<div class="h3d-rig h3d-crest"><span class="cr-ring"></span><span class="cr-face cr-f"></span><span class="cr-face cr-b"></span></div>`
+  };
+  function bindHub3D(hubEl) {
+    if (!hubEl) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const finePointer = !window.matchMedia || window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!finePointer) return;
+    const cards = [...hubEl.querySelectorAll('.hub-card')];
+    const handlers = [];
+    cards.forEach(card => {
+      let raf = 0, tx = 0, ty = 0, mx = 50, my = 50;
+      const apply = () => {
+        raf = 0;
+        card.style.setProperty('--rx', tx.toFixed(2) + 'deg');
+        card.style.setProperty('--ry', ty.toFixed(2) + 'deg');
+        card.style.setProperty('--mx', mx.toFixed(1) + '%');
+        card.style.setProperty('--my', my.toFixed(1) + '%');
+        card.style.setProperty('--px', (ty * 1.15).toFixed(1) + 'px');
+        card.style.setProperty('--py', (-tx * 1.15).toFixed(1) + 'px');
+      };
+      const onMove = e => {
+        const r = card.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+        const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+        const maxTilt = r.width > 640 ? 5.5 : 9.5;
+        tx = -ny * maxTilt;
+        ty = nx * maxTilt;
+        mx = ((e.clientX - r.left) / r.width) * 100;
+        my = ((e.clientY - r.top) / r.height) * 100;
+        card.classList.add('is-tilting');
+        if (!raf) raf = requestAnimationFrame(apply);
+      };
+      const onLeaveCard = () => {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        card.classList.remove('is-tilting');
+        card.style.removeProperty('--rx');
+        card.style.removeProperty('--ry');
+        card.style.removeProperty('--mx');
+        card.style.removeProperty('--my');
+        card.style.removeProperty('--px');
+        card.style.removeProperty('--py');
+      };
+      card.addEventListener('pointermove', onMove, { passive: true });
+      card.addEventListener('pointerleave', onLeaveCard);
+      card.addEventListener('pointercancel', onLeaveCard);
+      handlers.push(() => {
+        if (raf) cancelAnimationFrame(raf);
+        card.removeEventListener('pointermove', onMove);
+        card.removeEventListener('pointerleave', onLeaveCard);
+        card.removeEventListener('pointercancel', onLeaveCard);
+      });
+    });
+    onLeave(() => handlers.forEach(fn => fn()));
+  }
   function hub() {
     const d = new Date(), pn = (typeof CBN !== 'undefined' && CBN.S && CBN.S.settings && CBN.S.settings.profile && CBN.S.settings.profile.name) || '', name = pn || (isOwner() ? 'Oğuzhan' : (guest && guest.name));
     const CATS = [
       {id:'today',t:'BUGÜN.<i>'+T('Günlük özet','Daily overview')+'</i>',d:T('CBN görevleri, takvim ve bildirimler','CBN tasks, calendar and notifications'),cls:'c-cbn'},
       {id:'cbn',t:'CBN.<i>'+T('Kişisel asistan','Personal assistant')+'</i>',d:T('Notlar, görevler, AI araçları ve kişisel planlama','Notes, tasks, AI tools and planning'),cls:'c-cbn'},
       {id:'kesfet',t:'KEŞFET.<i>GÜNDEM · AKIŞ · PLAY</i>',d:T('Haberler, kişisel akış ve medya','News, personal feed and media'),cls:'c-gundem'},
-      ...(isOwner()?[{id:'ben',href:'ben/',t:T('BEN.','ME.')+'<i>Oğuzhan Çoban</i>',d:T('Odama gir: işim, fotoğraf, oyunlar ve hayallerim','Step into my room: work, photography, games and dreams'),cls:'c-foto'}]:[]),   // şimdilik yalnız sahip (10.12.2026)
-      {id:'zen',href:'zen/',t:'ZEN.<i>'+T('Sakin sahneler','Calm scenes')+'</i>',d:T('Işık, su ve sessizlik; sakin sahneler ve oyunlar','Light, water and silence; calm scenes and games'),cls:'c-foto'},
-      ...(isOwner()?[{id:'roman',href:'roman/kitaplik.html',t:T('ROMAN.','NOVELS.'),d:T('Sinematik roman kitaplığı','Cinematic novel library'),cls:'c-foto'}]:[]),
-      {id:'hayat',t:'HAYAT.<i>'+T('Seyahat · Fotoğraf','Travel · Photography')+'</i>',d:T('Yolculuklar, fotoğraflar ve anılar','Journeys, photos and memories'),cls:'c-foto'},
+      ...(isOwner()?[{id:'ben',href:'ben/',t:T('BEN.','ME.')+'<i>Oğuzhan Çoban</i>',d:T('Odama gir: işim, fotoğraf, oyunlar ve hayallerim','Step into my room: work, photography, games and dreams'),cls:'c-ben'}]:[]),   // şimdilik yalnız sahip (10.12.2026)
+      {id:'zen',href:'zen/',t:'ZEN.<i>'+T('Sakin sahneler','Calm scenes')+'</i>',d:T('Işık, su ve sessizlik; sakin sahneler ve oyunlar','Light, water and silence; calm scenes and games'),cls:'c-zen'},
+      ...(isOwner()?[{id:'roman',href:'roman/kitaplik.html',t:T('ROMAN.','NOVELS.'),d:T('Sinematik roman kitaplığı','Cinematic novel library'),cls:'c-roman'}]:[]),
+      {id:'hayat',t:'HAYAT.<i>'+T('Seyahat · Fotoğraf','Travel · Photography')+'</i>',d:T('Yolculuklar, fotoğraflar ve anılar','Journeys, photos and memories'),cls:'c-hayat'},
       {id:'sosyal',t:'SOSYAL.<i>Messenger · Dost</i>',d:T('Mesajlaşma ve iyi hissetme','Chat and wellbeing'),cls:'c-msn'},
       ...(isOwner()?[{id:'ismerkez',href:'https://oguzcobn.github.io/baba./#is',t:T('İŞ.','WORK.')+'<i>CBN Work</i>',d:T('DSAn ve CBN iş araçları','DSAn and CBN work tools'),cls:'c-is'}]:[]),
       {id:'oyunlar',t:T('OYUNLAR.','GAMES.'),d:T('Mini oyunlar ve futbol','Mini games and football'),cls:'c-oyun'},
@@ -251,12 +317,13 @@ const App = (() => {
       <section class="hero hub-hero"><p class="eyebrow">${esc(name || '')} · ${d.toLocaleDateString(I18N.locale, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         <h1 class="display xl">BABA<em>.</em></h1>
         <p class="lead">${T('İş, dinlenme, oyun ve yolculuk — hepsi tek yerde, sadece davetlilere açık.', 'Work, rest, play and travel — all in one place, open by invitation only.')}</p></section>
-      <section class="hub">${CATS.map((c, i) => `<a class="hub-card ${c.cls}" href="${c.href || ('#' + c.id)}"><span class="hub-n">${String(i + 1).padStart(2, '0')}</span><h2>${c.t}</h2><p>${c.d}</p><span class="arrow">↗</span></a>`).join('')}</section>
+      <section class="hub">${CATS.map((c, i) => `<a class="hub-card ${c.cls}" data-cat="${c.id}" style="--i:${i}" href="${c.href || ('#' + c.id)}"><span class="hub-sheen" aria-hidden="true"></span><span class="hub-glare" aria-hidden="true"></span><div class="hub-3d" aria-hidden="true">${HUB_3D[c.id] || ''}</div><span class="hub-n">${String(i + 1).padStart(2, '0')}</span><h2>${c.t}</h2><p>${c.d}</p><span class="arrow">↗</span></a>`).join('')}</section>
       <footer class="foot"><div class="foot-word">BABA<span>.</span></div><div class="foot-row">${isOwner() ? `<button class="link" data-a="pin">${T('Şifreyi değiştir', 'Change PIN')}</button><a class="link" href="#erisim">${T('Davetler &amp; erişim', 'Invitations &amp; access')}</a><button class="link" data-a="lock">${T('Kilitle', 'Lock')}</button>` : `<button class="link" data-a="gout">${T('Bu cihazdan çık', 'Sign out on this device')}</button>`}<span class="muted">${T('Yalnızca davetliler için', 'Invitation only')} · ${T('sürüm', 'version')} 64</span></div></footer>`;
     const q = s => root().querySelector(s);
     if (q('[data-a=pin]')) q('[data-a=pin]').onclick = () => { click(); changePin(); };
     if (q('[data-a=lock]')) q('[data-a=lock]').onclick = () => { click(); lock(); };
     if (q('[data-a=gout]')) q('[data-a=gout]').onclick = async () => { if (await BABAUI.confirm(T('Davetli erişimi bu cihazdan kaldırılsın mı?', 'Remove guest access from this device?'))) guestOut(); };
+    bindHub3D(q('.hub'));
     window.scrollTo(0, 0);
   }
   /* ---------------- davetler (yalnızca sahibi) ---------------- */
