@@ -1,4 +1,4 @@
-/* BEN. — oda v10 (tıklayınca nesneye yaklaşır, bilgi kartı oda içinde): foto-gerçekçi render + derinlik haritası (three.js r128).
+/* BEN. — oda v11 (tam ekran, giriş animasyonu, ışık noktaları, kayan yıldız) (tıklayınca nesneye yaklaşır, bilgi kartı oda içinde): foto-gerçekçi render + derinlik haritası (three.js r128).
    Fare/parmakla bakış açısı kayar (derinlik paralaksı), lamba nefes alır, pencere ışığında toz süzülür,
    nesnelerin üstünde tıklanabilir noktalar vardır. Telefonda görüntü kaydırılır; project(k) nesneyi ortalar.
    Görseller: room/room-wide.webp (render), room/room-depth.webp (beyaz = yakın). Çerçevelerdeki yapay yüzler bulanık.
@@ -19,7 +19,7 @@
   var VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }';
   var FS = [
     'precision highp float;',
-    'uniform sampler2D tImg; uniform sampler2D tDep; uniform vec2 uMouse; uniform vec2 uScale; uniform vec2 uOff; uniform float uT; uniform float uStr; uniform vec3 uHi; uniform float uAsp;',
+    'uniform sampler2D tImg; uniform sampler2D tDep; uniform vec2 uMouse; uniform vec2 uScale; uniform vec2 uOff; uniform float uT; uniform float uStr; uniform vec3 uHi; uniform float uAsp; uniform float uIn; uniform vec4 uG[5]; uniform vec3 uGc[5];',
     'varying vec2 vUv;',
     'float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }',
     'void main(){',
@@ -37,7 +37,11 @@
     '  vec2 hp = (q - uHi.xy) * vec2(1.0, uAsp);',
     '  float hl = length(hp);',
     '  c *= 1.0 - uHi.z * 0.30 * smoothstep(0.03, 0.12, hl);',
-    '  vec2 v = vUv - 0.5; c *= 1.0 - dot(v, v) * 0.5;',
+    '  for (int i = 0; i < 5; i++) { vec2 g = (q - uG[i].xy) * vec2(1.0, uAsp); c += uGc[i] * exp(-dot(g, g) * uG[i].z) * (0.55 + 0.45 * sin(uT * uG[i].w + float(i) * 1.7)); }',
+    '  vec2 sw = (q - vec2(0.40, 0.405)) * vec2(1.0, 4.0); float sea = exp(-dot(sw, sw) * 90.0); float tw = step(0.985, fract(sin(dot(floor(q * vec2(900.0, 500.0)) + floor(uT * 3.0), vec2(12.9898, 78.233))) * 43758.5453));',
+    '  c += vec3(1.0, 0.92, 0.75) * sea * tw * 0.6;',
+    '  vec2 v = vUv - 0.5; c *= 1.0 - dot(v, v) * (0.5 + uHi.z * 0.4);',
+    '  c *= smoothstep(0.0, 1.0, uIn);',
     '  c += (hash(vUv * 900.0 + uT) - 0.5) * 0.02;',
     '  gl_FragColor = vec4(c, 1.0);',
     '}'
@@ -60,11 +64,11 @@
       '.hs:focus-visible{outline:2px solid #c4553b;outline-offset:2px}' +
       '@keyframes hsp{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.9);opacity:0}}' +
       '.r3d .dust{position:absolute;left:0;top:0;pointer-events:none;z-index:2}' +
-      '.rcard{position:absolute;z-index:5;left:24px;bottom:24px;width:min(400px,44%);max-height:calc(100% - 48px);overflow:auto;line-height:1.6;font-size:15px;color:#17181c;background:rgba(242,236,227,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:20px;padding:22px 24px 20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.55);opacity:0;transform:translateY(16px);transition:opacity .5s cubic-bezier(.22,.8,.2,1),transform .6s cubic-bezier(.22,.8,.2,1);pointer-events:none}' +
-      '.rcard.on{opacity:1;transform:none;pointer-events:auto}.rcard .k{font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:#c4553b}.rcard h3{font-size:clamp(26px,3vw,38px);line-height:1;letter-spacing:-.05em;margin:8px 0 10px;font-weight:800}.rcard p{margin:0 0 10px;color:rgba(23,24,28,.82)}.rcard a{color:#1f4b57;font-weight:600}' +
+      '.rcard{position:absolute;z-index:7;left:clamp(16px,3vw,44px);top:clamp(70px,11vh,110px);bottom:clamp(16px,4vh,40px);width:min(440px,42%);max-height:none;overscroll-behavior:contain;overflow:auto;line-height:1.6;font-size:15px;color:#17181c;background:rgba(242,236,227,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:20px;padding:22px 24px 20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.55);opacity:0;transform:translateY(16px);transition:opacity .5s cubic-bezier(.22,.8,.2,1),transform .6s cubic-bezier(.22,.8,.2,1);pointer-events:none}' +
+      '.rcard.on{opacity:1;transform:none;pointer-events:auto}.rcard.on>*{animation:rcIn .7s cubic-bezier(.22,.8,.2,1) both}.rcard.on>*:nth-child(2){animation-delay:.06s}.rcard.on>*:nth-child(3){animation-delay:.12s}.rcard.on>*:nth-child(4){animation-delay:.18s}.rcard.on>*:nth-child(5){animation-delay:.24s}.rcard.on>*:nth-child(n+6){animation-delay:.3s}@keyframes rcIn{from{opacity:0;transform:translateY(14px)}}.rcard .k{font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:#c4553b}.rcard h3{font-size:clamp(26px,3vw,38px);line-height:1;letter-spacing:-.05em;margin:8px 0 10px;font-weight:800}.rcard p{margin:0 0 10px;color:rgba(23,24,28,.82)}.rcard a{color:#1f4b57;font-weight:600}' +
       '.rcard .back{all:unset;cursor:pointer;display:inline-flex;gap:8px;align-items:center;margin-top:6px;font-size:13px;font-weight:700;padding:9px 14px;border-radius:999px;background:#17181c;color:#f2ece3}.rcard .back:focus-visible{outline:2px solid #c4553b;outline-offset:2px}' +
       '.r3d.zoomed .hs:not(.on){opacity:0!important;pointer-events:none}.r3d.zoomed canvas{cursor:zoom-out}' +
-      '@media(max-width:760px){.rcard{left:10px;right:10px;bottom:10px;width:auto;max-height:52%;padding:18px 18px 16px}}' +
+      '@media(max-width:760px){.rcard{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:58%;padding:18px 18px 16px}}' +
       '@media(prefers-reduced-motion:reduce){.hs::after{animation:none}.rcard{transition:none}}';
     host.appendChild(st);
     var label = document.createElement('div'); label.className = 'lbl3d'; label.setAttribute('aria-hidden', 'true'); host.appendChild(label);
@@ -74,17 +78,20 @@
     var scene = new T.Scene(), cam = new T.OrthographicCamera(-.5, .5, .5, -.5, -1, 1), loader = new T.TextureLoader();
     function lt(u) { var t = loader.load(BASE + u); t.minFilter = T.LinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = false; return t; }
     var uni = { tImg: { value: lt('room/room-wide.webp?v=3') }, tDep: { value: lt('room/room-depth.webp') }, uMouse: { value: new T.Vector2() }, uScale: { value: new T.Vector2(1, 1) }, uOff: { value: new T.Vector2() },
-      uT: { value: 0 }, uStr: { value: mobile ? .034 : .026 }, uHi: { value: new T.Vector3(0, 0, 0) }, uAsp: { value: IMG_AR } };
+      uT: { value: 0 }, uIn: { value: 0 },
+      uG: { value: [new T.Vector4(.650, .459, 140, 1.1), new T.Vector4(.881, .525, 160, 1.7), new T.Vector4(.782, .683, 260, 2.6), new T.Vector4(.563, .424, 180, .9), new T.Vector4(.035, .635, 120, 3.1)] },
+      uGc: { value: [new T.Vector3(.10, .16, .30), new T.Vector3(.22, .12, .06), new T.Vector3(.32, .12, .03), new T.Vector3(.20, .14, .07), new T.Vector3(.24, .15, .06)] }, uStr: { value: mobile ? .034 : .026 }, uHi: { value: new T.Vector3(0, 0, 0) }, uAsp: { value: IMG_AR } };
     scene.add(new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ uniforms: uni, vertexShader: VS, fragmentShader: FS })));
 
     /* görünüm: masaüstünde tüm görüntü, telefonda kırpılmış ve kaydırılabilir */
-    var view = { w: 1, h: 1, pan: .66, panT: .66, sx: 1, sy: .965 }, btns = {}, hov = null, zoom = { k: null, t: 0, tt: 0 };
+    var intro = reduced ? 1 : 0, view = { w: 1, h: 1, pan: .66, panT: .66, sx: 1, sy: .965 }, btns = {}, hov = null, zoom = { k: null, t: 0, tt: 0 };
     var card = document.createElement('div'); card.className = 'rcard'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'false'); card.tabIndex = -1; host.appendChild(card);
     function fit() {
-      var w = host.clientWidth || 800, h = Math.round(w * (mobile ? 1.05 : IMG_AR));
+      var w = host.clientWidth || 800, h = host.clientHeight > 120 ? host.clientHeight : Math.round(w * (mobile ? 1.05 : IMG_AR));
       renderer.setSize(w, h, false); el.style.width = '100%'; el.style.height = 'auto';
-      dust.width = w; dust.height = h; dust.style.width = w + 'px'; dust.style.height = h + 'px';
-      view.w = w; view.h = h; view.sx = Math.min(.965, IMG_AR / (h / w) * view.sy);
+      dust.width = w; dust.height = h; dust.style.width = '100%'; dust.style.height = '100%';
+      view.w = w; view.h = h; var car = h / w;
+      if (car < IMG_AR) { view.sx = .965; view.sy = .965 * car / IMG_AR; } else { view.sy = .965; view.sx = .965 * IMG_AR / car; }
       layout();
     }
     function toScreen(u, v) {
@@ -99,6 +106,7 @@
         var ox = Math.max(0, Math.min(1 - tx, zs[1] - fx * tx)), oy = Math.max(0, Math.min(1 - ty, (1 - zs[2]) - (1 - fy) * ty));
         sx += (tx - sx) * e; sy += (ty - sy) * e; bx += (ox - bx) * e; by += (oy - by) * e;
       }
+      if (intro < 1) { var ie = 1 - Math.pow(1 - intro, 3), iz = 1 + .22 * (1 - ie), cx = bx + sx / 2, cy = by + sy / 2; sx /= iz; sy /= iz; bx = cx - sx / 2; by = cy - sy / 2; }
       uni.uScale.value.set(sx, sy); uni.uOff.value.set(bx, by);
       SPOTS.forEach(function (s) { var b = btns[s[0]]; if (!b) return; var p = toScreen(s[1], s[2]); b.style.left = p.x.toFixed(1) + 'px'; b.style.top = p.y.toFixed(1) + 'px'; b.style.opacity = (p.x > 8 && p.x < view.w - 8) ? 1 : 0; });
     }
@@ -128,16 +136,17 @@
       if (drag && !zoom.k) view.panT = Math.max(0, Math.min(1, drag.p - (e.clientX - drag.x) / r.width * view.sx / Math.max(.001, 1 - view.sx)));
     });
     el.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, p: view.panT }; });
-    el.addEventListener('click', function (e) { if (zoom.k && !(drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8)) unfocus(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && zoom.k) { e.stopPropagation(); unfocus(); } }, true);
+    el.addEventListener('click', function (e) { if (cardK && !(drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8)) unfocus(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cardK) { e.stopPropagation(); unfocus(); } }, true);
     function focusOn(k, m) {
-      if (!spot(k)) return; zoom.k = k; zoom.tt = 1; center(k); host.classList.add('zoomed'); opts.active = k; setHover(null);
+      cardK = k; if (spot(k)) { zoom.k = k; zoom.tt = 1; center(k); host.classList.add('zoomed'); opts.active = k; } else { zoom.tt = 0; } setHover(null);
       card.innerHTML = '<div class="k">' + (m[1] || '') + '</div><h3>' + m[0] + '</h3>' + m[2] + '<button type="button" class="back">← ' + (opts.back || 'Odaya dön') + '</button>';
       card.setAttribute('aria-label', card.querySelector('h3').textContent);
       card.querySelector('.back').onclick = function (ev) { ev.stopPropagation(); unfocus(); };
       card.classList.add('on'); setTimeout(function () { card.focus({ preventScroll: true }); }, reduced ? 0 : 500);
     }
-    function unfocus() { if (!zoom.k) return; var k = zoom.k; zoom.tt = 0; card.classList.remove('on'); host.classList.remove('zoomed'); opts.active = null; setHover(null); if (opts.onClose) opts.onClose(k); if (btns[k]) btns[k].focus({ preventScroll: true }); }
+    var cardK = null;
+    function unfocus() { if (!cardK) return; var k = cardK; cardK = null; zoom.tt = 0; card.classList.remove('on'); host.classList.remove('zoomed'); opts.active = null; setHover(null); if (opts.onClose) opts.onClose(k); if (btns[k]) btns[k].focus({ preventScroll: true }); }
     window.addEventListener('pointerup', function () { drag = null; });
     el.addEventListener('pointerleave', function () { tm.set(0, 0); });
 
@@ -152,7 +161,10 @@
         dctx.beginPath(); dctx.arc(p.x, p.y, m.r, 0, 7); dctx.fill();
       });
       dctx.globalAlpha = 1;
+      if (!star && Math.random() < dt * .12) star = { t: 0, u: .33 + Math.random() * .1, v: .21 + Math.random() * .05 };
+      if (star) { star.t += dt; var k2 = star.t / .9; if (k2 > 1) star = null; else { var a = toScreen(star.u + k2 * .06, star.v + k2 * .04), b2 = toScreen(star.u + k2 * .06 - .02, star.v + k2 * .04 - .013), g = dctx.createLinearGradient(a.x, a.y, b2.x, b2.y); g.addColorStop(0, 'rgba(255,248,230,' + (1 - k2) + ')'); g.addColorStop(1, 'rgba(255,248,230,0)'); dctx.strokeStyle = g; dctx.lineWidth = 1.6; dctx.beginPath(); dctx.moveTo(a.x, a.y); dctx.lineTo(b2.x, b2.y); dctx.stroke(); } }
     }
+    var star = null;
 
     var vis = true, raf = 0, prev = performance.now(), t0 = prev, mouse = uni.uMouse.value;
     var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (vis && !raf) { prev = performance.now(); loop(); } }) : null; if (io) io.observe(host);
@@ -165,7 +177,7 @@
       view.pan += (view.panT - view.pan) * Math.min(1, dt * 6);
       zoom.t += (zoom.tt - zoom.t) * (reduced ? 1 : Math.min(1, dt * 3.2)); if (zoom.tt === 0 && zoom.t < .002) { zoom.t = 0; zoom.k = null; }
       if (zoom.k) { mouse.x *= .9; mouse.y *= .9; }
-      uni.uT.value = t;
+      uni.uT.value = t; if (intro < 1) intro = Math.min(1, t / 2.6); uni.uIn.value = reduced ? 1 : Math.min(1, t / 1.4);
       var hk = hov || opts.active, s = hk && spot(hk), hz = uni.uHi.value;
       if (s) { hz.x = s[1]; hz.y = s[2]; } hz.z += ((s ? 1 : 0) - hz.z) * Math.min(1, dt * 6);
       layout(); placeLabel(); drawDust(dt, t);
@@ -180,7 +192,7 @@
       keys: SPOTS.map(function (s) { return s[0]; }),
       project: function (k) { if (!btns[k]) return null; center(k, true); var r = btns[k].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; },
       hover: setHover, setActive: function (k) { opts.active = k; setHover(hov); },
-      focus: focusOn, unfocus: unfocus, zoomed: function () { return zoom.k; },
+      focus: focusOn, unfocus: unfocus, zoomed: function () { return cardK; },
       dispose: function () { cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); renderer.dispose(); [el, label, dust, st, card].forEach(function (n) { n.remove(); }); Object.keys(btns).forEach(function (k) { btns[k].remove(); }); }
     };
   }

@@ -175,6 +175,76 @@ a{color:inherit}
 @media(hover:none){.cur{display:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal,.reveal *,.says span,.name i,.chip{opacity:1!important;transform:none!important}}
+
+/* === TEK EKRAN ODA (kaydırma yok): oda tam ekran, kimlik sol üstte, nesne düğmeleri altta === */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#0b0e13;color:#f2ece3}
+body::after{opacity:.05}
+.bar,.cur{display:none}
+.top{padding:14px clamp(14px,3vw,40px)}
+.top .logo{color:#f2ece3;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.top .lang{background:rgba(11,14,19,.45);border-color:rgba(242,236,227,.18);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.top .lang button{color:rgba(242,236,227,.7)}.top .lang button[aria-pressed=true]{background:#f2ece3;color:#17181c}
+.scene{position:fixed;inset:0}
+.scene .stage{position:absolute;inset:0;border-radius:0;box-shadow:none;background:#0b0e13;animation:none}
+.scene .stage svg{width:100%;height:100%}
+.scene .r3d{position:absolute;inset:0}
+.scene .r3d canvas{height:100%!important;width:100%!important}
+.scene::before{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(100deg,rgba(11,14,19,.62) 0%,rgba(11,14,19,.28) 26%,rgba(11,14,19,0) 42%),linear-gradient(0deg,rgba(11,14,19,.55) 0%,rgba(11,14,19,0) 18%);transition:opacity .6s}
+.zoomed-page .scene::before{opacity:.4}
+@media(max-width:760px){.scene::before{display:none}}
+.who{position:absolute;z-index:6;left:clamp(16px,3vw,44px);top:clamp(62px,9vh,100px);max-width:min(560px,44vw);pointer-events:none;transition:opacity .6s var(--ease),transform .8s var(--ease)}
+.zoomed-page .who{opacity:0;transform:translateY(-12px)}
+.who .eyebrow{color:#f2ece3}.who .eyebrow::before{background:#e8a184}
+.who .name{font-size:clamp(36px,5vw,80px);line-height:.9;margin:12px 0 0;color:#f2ece3;text-shadow:0 4px 40px rgba(0,0,0,.45)}
+.who .name>span{display:inline-block;padding-bottom:.05em}
+.who .name .l2{color:#e8a184;padding-left:.18em}
+.who .says{margin:14px 0 0;font-size:clamp(14px,1.25vw,19px);color:rgba(242,236,227,.82);text-shadow:0 2px 16px rgba(0,0,0,.6);gap:4px 14px}
+.who .says span:nth-child(3){color:#e8a184}
+.whoBtn{all:unset;pointer-events:auto;margin-top:16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.02em;padding:10px 16px;border-radius:999px;background:rgba(242,236,227,.92);color:#17181c;box-shadow:0 10px 30px -10px rgba(0,0,0,.6);transition:transform .4s var(--ease),background .3s;opacity:0;animation:up .9s var(--ease) 1.6s forwards}
+.whoBtn:hover{transform:translateY(-2px);background:#e8a184}
+.whoBtn:focus-visible{outline:2px solid #e8a184;outline-offset:3px}
+.dock{position:absolute;z-index:6;left:0;right:0;bottom:clamp(12px,2.6vh,30px);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;transition:opacity .5s,transform .7s var(--ease)}
+.zoomed-page .dock{opacity:.0;transform:translateY(14px);pointer-events:none}
+.zoomed-page .dock *{pointer-events:none!important}
+.dock .hint{margin:0;font-size:12px;letter-spacing:.06em;color:rgba(242,236,227,.78);text-shadow:0 2px 12px rgba(0,0,0,.7);opacity:0;animation:up 1s var(--ease) 2s forwards}
+.dock .objnav{pointer-events:auto;margin:0;display:flex!important;flex-wrap:nowrap;justify-content:flex-start;gap:2px;max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none;padding:6px;border-radius:999px;background:rgba(11,14,19,.5);border:1px solid rgba(242,236,227,.14);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);opacity:0;animation:up 1s var(--ease) 1.8s forwards}
+.dock .objnav::-webkit-scrollbar{display:none}
+.dock .objnav button{color:#f2ece3;border-color:transparent;white-space:nowrap;flex:none}
+.dock .objnav button:hover,.dock .objnav button:focus-visible{background:#f2ece3;color:#17181c}
+/* kart ve çekmece içindeki listeler */
+:is(.rcard,.drawer) .tl{margin:12px 0 4px;padding:0;list-style:none}
+:is(.rcard,.drawer) .tl li{display:block;padding:12px 0;border-top:1px solid rgba(23,24,28,.12);opacity:1!important;transform:none!important}
+:is(.rcard,.drawer) .tl .when{font-size:12px;color:rgba(23,24,28,.55);padding:0}
+:is(.rcard,.drawer) .tl h4{font-size:17px;margin:2px 0 0;letter-spacing:-.02em}
+:is(.rcard,.drawer) .tl h4 small{font:italic 400 14px/1.3 var(--serif);color:#c4553b;display:block}
+:is(.rcard,.drawer) .tl p{font-size:14px;margin:6px 0 0}
+:is(.rcard,.drawer) .world{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin:12px 0;background:rgba(23,24,28,.12);border:1px solid rgba(23,24,28,.12);border-radius:14px;overflow:hidden}
+:is(.rcard,.drawer) .world div{background:rgba(242,236,227,.96);padding:10px 12px;opacity:1!important;transform:none!important}
+:is(.rcard,.drawer) .world span{display:block;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(23,24,28,.55)}
+:is(.rcard,.drawer) .world strong{display:block;font-size:14px;font-weight:600;margin-top:2px}
+:is(.rcard,.drawer) .proj{display:grid;gap:8px;margin:12px 0}
+:is(.rcard,.drawer) .proj a{display:block;text-decoration:none;padding:12px 14px;border-radius:14px;background:#17181c;color:#f2ece3!important;transition:transform .3s var(--ease),background .3s}
+:is(.rcard,.drawer) .proj a:hover{background:#1f4b57;transform:translateX(4px)}
+:is(.rcard,.drawer) .proj a strong{display:block;font-size:16px}:is(.rcard,.drawer) .proj a span{font-size:13px;color:rgba(242,236,227,.72)}
+:is(.rcard,.drawer) .cities{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+:is(.rcard,.drawer) .cities span{font:600 14px/1 var(--sans);padding:8px 12px;border-radius:999px;background:rgba(23,24,28,.07);color:#17181c;opacity:1!important;transform:none!important}
+:is(.rcard,.drawer) .cities span.home{background:#c4553b;color:#fff}
+:is(.rcard,.drawer) .cols{display:grid;gap:8px;margin:12px 0}
+:is(.rcard,.drawer) .cols .card{background:rgba(23,24,28,.05);padding:12px 14px;border-radius:14px;font-size:14px;opacity:1!important;transform:none!important}
+:is(.rcard,.drawer) .cols .card b{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#c4553b;margin-bottom:4px}
+.drawer{color:#17181c}
+@media(max-width:760px){
+ .scene{display:flex;flex-direction:column}
+ .who{position:relative;left:auto;top:auto;max-width:none;padding:62px 16px 10px}
+ .who .name{font-size:clamp(34px,10vw,46px)}
+ .whoBtn{margin-top:12px}
+ .scene .stage{position:relative;inset:auto;flex:1;margin:0 10px;border-radius:22px;overflow:hidden;min-height:0}
+ .dock{position:relative;bottom:auto;padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+ .dock .objnav button{min-height:40px;box-sizing:border-box;display:inline-flex;align-items:center}
+ .zoomed-page .who{opacity:1;transform:none}
+}
+@media(prefers-reduced-motion:reduce){.whoBtn,.dock .hint,.dock .objnav{opacity:1;animation:none}}
 </style>
 </head>
 <body>
@@ -184,22 +254,15 @@ a{color:inherit}
   <div class="lang" role="group" aria-label="Dil / Language"><button type="button" data-l="tr">TR</button><button type="button" data-l="en">EN</button></div>
 </header>
 
-<main>
-<section class="hero">
-  <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i>
-  <span class="spark" style="right:12vw;top:18vh">✦</span><span class="spark" style="left:46vw;top:26vh;animation-delay:-1s;color:#2b4a8b">✧</span><span class="spark" style="right:30vw;bottom:22vh;animation-delay:-2s;color:#ff6b35">✦</span><span class="spark" style="left:8vw;top:36vh;animation-delay:-.5s;color:#3d8fd1">🪐</span>
+<main class="scene">
+ <div class="who">
   <div class="eyebrow" data-t="eyebrow"></div>
-  <h1 class="name" aria-label="Oğuzhan Çoban"><span class="l1" aria-hidden="true">Oğuzhan</span><span class="l2" aria-hidden="true">Çoban</span></h1>
+  <h1 class="name" aria-label="Oğuzhan Çoban"><span class="l1" aria-hidden="true">Oğuzhan</span> <span class="l2" aria-hidden="true">Çoban</span></h1>
   <p class="says"><span data-t="s1"></span><span data-t="s2"></span><span data-t="s3"></span></p>
-  <div class="roles"><span class="chip">Travel &amp; Event Specialist</span><span class="chip">Digital Creator</span><span class="chip">Photographer</span><span class="chip">Game Developer</span></div>
-  <span class="scrollhint" data-t="scroll"></span>
-</section>
-<div class="marq" aria-hidden="true"><div><b>Travel &amp; Event</b><b>Photographer</b><b>Game Developer</b><b>Space &amp; Tech</b><b>Trabzonspor</b><b>Antalya</b><b>Digital Creator</b><b>Nikon D3100</b><b>Travel &amp; Event</b><b>Photographer</b><b>Game Developer</b><b>Space &amp; Tech</b><b>Trabzonspor</b><b>Antalya</b><b>Digital Creator</b><b>Nikon D3100</b></div></div>
-
-<section class="room" aria-labelledby="roomH">
-  <h2 id="roomH" data-t="roomH"></h2>
-  <p class="hint" data-t="hint"></p>
-  <div class="stage">
+  <button type="button" class="whoBtn" id="whoBtn"><span data-t="aboutK"></span> ↗</button>
+ </div>
+ <h2 id="roomH" class="sr" data-t="roomH"></h2>
+ <div class="stage">
   <div class="r3d" id="r3d" hidden></div>
   <svg id="room2d" viewBox="0 0 1200 720" role="group" aria-label="Oda" xmlns="http://www.w3.org/2000/svg">
     <defs>
@@ -324,25 +387,7 @@ a{color:inherit}
     <g aria-hidden="true"><circle cx="90" cy="430" r="5" fill="#ff5c1a" class="pulse"/><text x="104" y="435" fill="#cbb7a3" font-size="15" font-family="sans-serif" data-tt="tap"></text></g>
   </svg>
   </div>
-  <div class="objnav" id="objnav" aria-label="Nesneler"></div>
-</section>
-
-<section class="sec reveal" id="hakkimda"><div class="eyebrow" data-t="aboutK"></div><h2 data-t="aboutH"></h2><p class="lead" data-t="about1"></p><div class="cols"><div class="card" data-t="about2"></div><div class="card" data-t="about3"></div><div class="card" data-t="about4"></div></div></section>
-
-<section class="sec reveal" id="deneyim"><div class="eyebrow" data-t="expK"></div><h2 data-t="expH"></h2><ol class="tl" id="tl"></ol></section>
-
-<section class="sec reveal" id="dunyam"><div class="eyebrow" data-t="worldK"></div><h2 data-t="worldH"></h2><div class="world" id="world"></div></section>
-
-<section class="sec reveal" id="projeler"><div class="eyebrow" data-t="projK"></div><h2 data-t="projH"></h2><div class="proj" id="proj"></div></section>
-
-<section class="sec reveal" id="sehirler"><div class="eyebrow" data-t="citiesK"></div><h2 data-t="citiesH"></h2><div class="cities"><span class="home">Antalya</span><span class="home">Trabzon</span><span>Amsterdam</span><span>Düsseldorf</span><span data-t="zurich"></span><span>Basel</span><span>Colmar</span><span data-t="strasbourg"></span></div></section>
-
-<section class="dream reveal" id="hayal"><div class="eyebrow" data-t="dreamK"></div><p data-t="dreamP"></p></section>
-
-<section class="contact reveal" id="iletisim"><div class="eyebrow" data-t="contactK"></div><h2 class="sr" data-t="contactK"></h2>
-  <div class="big"><a href="https://www.linkedin.com/in/o%C4%9Fuzhan-%C3%A7oban-b4b923259/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.pexels.com/@oguzcobn/" target="_blank" rel="noopener">Pexels</a><a href="../#oyunlar" data-t="gamesLink"></a></div>
-  <div class="foot"><span>© Oğuzhan Çoban · Antalya</span><a href="../" data-t="back"></a></div>
-</section>
+ <div class="dock"><p class="hint" data-t="tap"></p><div class="objnav" id="objnav" aria-label="Nesneler"></div></div>
 </main>
 
 <div class="scrim" id="scrim"></div>
@@ -400,35 +445,40 @@ var PROJ=[['BABA.','../','Kişisel işletim sistemim: günlük planlama, oyunlar
 var lang='tr';try{lang=localStorage.getItem('baba_lang')==='en'?'en':'tr'}catch(e){}
 var D=function(){return lang==='en'?EN:TR}, I=lang==='en'?1:0;
 function cityRows(){return ['Antalya','Trabzon','Amsterdam','Düsseldorf',D().zurich,'Basel','Colmar',D().strasbourg].join(' · ')}
+function L_tl(){return '<ol class="tl">'+EXP.map(function(x){return '<li><div class="when">'+x.w[I]+'</div><h4>'+x.h[I]+'<small>'+x.o+'</small></h4><p>'+x.p[I]+'</p></li>'}).join('')+'</ol>'}
+function L_world(){return '<div class="world">'+WORLD.map(function(x){return '<div><span>'+x[0]+' '+x[1+I]+'</span><strong>'+x[3+I]+'</strong></div>'}).join('')+'</div>'}
+function L_proj(){return '<div class="proj">'+PROJ.map(function(x){return '<a href="'+x[1]+'"'+(/^https/.test(x[1])?' target="_blank" rel="noopener"':'')+'><strong>'+x[0]+'</strong><span>'+x[2+I]+'</span></a>'}).join('')+'</div>'}
+function L_cities(){var t=D();return '<div class="cities"><span class="home">Antalya</span><span class="home">Trabzon</span><span>Amsterdam</span><span>Düsseldorf</span><span>'+t.zurich+'</span><span>Basel</span><span>Colmar</span><span>'+t.strasbourg+'</span></div>'}
 function drawer(k){var t=D(),en=lang==='en';
  var m={
   foto:[t.o_foto,t.worldK,'<p>'+(en?'Photography is my passion. With my camera I love capturing the small details of life.':'Fotoğrafçılık tutkum. Fotoğraf makinemle hayatın küçük detaylarını yakalamayı seviyorum.')+'</p><p><b>Nikon D3100</b></p><p><a href="https://www.pexels.com/@oguzcobn/" target="_blank" rel="noopener">'+(en?'See my photos on Pexels ↗':'Fotoğraflarım Pexels’te ↗')+'</a></p>'],
   oyun:[t.o_oyun,t.projK,'<p>'+(en?'I love playing games, and I develop my own browser games too. They live inside BABA.; all free.':'Oyun oynamayı seviyorum; kendi tarayıcı oyunlarımı da geliştiriyorum. Oyunlarım BABA.’nın içinde; hepsi ücretsiz.')+'</p><p><a href="../#oyunlar">'+(en?'Open the games library ↗':'Oyun kütüphanesini aç ↗')+'</a></p>'],
-  is:[t.o_is,t.expK,'<p><b>'+EXP[0].h[I]+'</b><br>Damen Shipyards Antalya · '+EXP[0].w[I]+'</p><p>'+EXP[0].p[I]+'</p><p><a href="#deneyim" data-close>'+(en?'Full experience ↓':'Tüm deneyim ↓')+'</a></p>'],
+  is:[t.o_is,t.expK,'<p><b>'+EXP[0].h[I]+'</b><br>Damen Shipyards Antalya · '+EXP[0].w[I]+'</p><p>'+EXP[0].p[I]+'</p>'+L_tl()],
   hayal:[t.o_hayal,t.dreamK,'<p>'+t.dreamP+'</p>'],
-  seyahat:[t.o_seyahat,t.citiesK,'<p>'+(en?'Travel is both my job and my joy: I plan journeys for others and keep discovering new places myself.':'Seyahat hem işim hem keyfim: başkalarının yolculuklarını planlıyor, kendim de yeni yerler keşfetmeye devam ediyorum.')+'</p><p><b>'+cityRows()+'</b></p>'],
+  seyahat:[t.o_seyahat,t.citiesK,'<p>'+(en?'Travel is both my job and my joy: I plan journeys for others and keep discovering new places myself.':'Seyahat hem işim hem keyfim: başkalarının yolculuklarını planlıyor, kendim de yeni yerler keşfetmeye devam ediyorum.')+'</p>'+L_cities()],
   ts:[t.o_ts,t.worldK,'<p>'+(en?'I am from Trabzon and a passionate Trabzonspor supporter.':'Trabzonluyum ve tutkulu bir Trabzonspor taraftarıyım.')+'</p>'],
   aile:[t.o_aile,t.worldK,'<p>'+(en?'Married, father of two girls. My family is my greatest value and my biggest source of motivation.':'Evliyim, iki kız çocuğu babasıyım. Ailem en büyük değerim ve en büyük motivasyon kaynağım.')+'</p>'],
   uzay:[t.o_uzay,t.worldK,'<p>'+(en?'Space and technology fascinate me. Discovering new technologies, and building things with AI and software, is what makes me happy.':'Uzaya ve teknolojiye ilgi duyuyorum. Yeni teknolojileri keşfetmek, yapay zekâ ve yazılımla bir şeyler üretmek beni mutlu ediyor.')+'</p><p><a href="../zen/">ZEN.</a> · <a href="../">BABA.</a></p>'],
   egitim:[t.o_egitim,t.expK,'<p><b>'+EXP[6].o+'</b><br>'+EXP[6].h[I]+' · 2018 — 2023</p><p>'+(en?'Certificates: Spanish Language and Culture, Yes I Can. Top skills: travel planning, event planning, executive assistance.':'Sertifikalar: Spanish Language and Culture, Yes I Can. Öne çıkan yetenekler: seyahat planlama, etkinlik planlama, yönetici asistanlığı.')+'</p>'],
-  dijital:[t.o_dijital,t.projK,'<p>'+(en?'Technology, AI, software and design. I build my own digital worlds:':'Teknoloji, yapay zekâ, yazılım ve tasarım. Kendi dijital dünyalarımı kuruyorum:')+'</p><p>'+PROJ.slice(0,3).map(function(p){return '<a href="'+p[1]+'">'+p[0]+'</a>'}).join(' · ')+'</p>'],
-  iletisim:[t.o_iletisim,t.contactK,'<p><a href="https://www.linkedin.com/in/o%C4%9Fuzhan-%C3%A7oban-b4b923259/" target="_blank" rel="noopener">LinkedIn ↗</a><br><a href="https://www.pexels.com/@oguzcobn/" target="_blank" rel="noopener">Pexels ↗</a></p><p>Antalya, Türkiye</p>']
+  dijital:[t.o_dijital,t.projK,'<p>'+(en?'Technology, AI, software and design. I build my own digital worlds:':'Teknoloji, yapay zekâ, yazılım ve tasarım. Kendi dijital dünyalarımı kuruyorum:')+'</p>'+L_proj()],
+  iletisim:[t.o_iletisim,t.contactK,'<p><a href="https://www.linkedin.com/in/o%C4%9Fuzhan-%C3%A7oban-b4b923259/" target="_blank" rel="noopener">LinkedIn ↗</a><br><a href="https://www.pexels.com/@oguzcobn/" target="_blank" rel="noopener">Pexels ↗</a></p><p>Antalya, Türkiye</p><p><a href="../">'+t.back+'</a></p>'],
+  ben:[t.aboutK,t.worldK,'<p>'+t.about1+'</p><div class="cols"><div class="card">'+t.about2+'</div><div class="card">'+t.about3+'</div><div class="card">'+t.about4+'</div></div>'+L_world()]
  }[k]; return m;}
 function render(){
  var t=D();document.documentElement.lang=lang;I=lang==='en'?1:0;
  document.querySelectorAll('[data-t]').forEach(function(e){if(t[e.dataset.t]!=null)e.innerHTML=t[e.dataset.t]});
  document.querySelectorAll('[data-tt]').forEach(function(e){e.textContent=t[e.dataset.tt]||''});
  document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.l===lang))});
- document.getElementById('tl').innerHTML=EXP.map(function(x){return '<li><div class="when">'+x.w[I]+'</div><div><h4>'+x.h[I]+'<small>'+x.o+'</small></h4><p>'+x.p[I]+'</p></div></li>'}).join('');
- document.getElementById('world').innerHTML=WORLD.map(function(x){return '<div><span>'+x[0]+' '+x[1+I]+'</span><strong>'+x[3+I]+'</strong></div>'}).join('');
- document.getElementById('proj').innerHTML=PROJ.map(function(x){return '<a href="'+x[1]+'"'+(/^https/.test(x[1])?' target="_blank" rel="noopener"':'')+'><strong>'+x[0]+'</strong><span>'+x[2+I]+'</span></a>'}).join('');
+
+
+
  document.getElementById('dX').setAttribute('aria-label',t.close);
  var nav=document.getElementById('objnav');nav.innerHTML=[].map.call(document.querySelectorAll('.obj'),function(o){return '<button type="button" data-k="'+o.dataset.k+'">'+t['o_'+o.dataset.k]+'</button>'}).join('');
  nav.querySelectorAll('button').forEach(function(b){b.onclick=function(){openD(b.dataset.k,b)}});
 }
 var dr=document.getElementById('drawer'),sc=document.getElementById('scrim'),last=null,cur=null;
 function openD(k,from){var m=drawer(k);if(!m)return;cur=k;last=from||document.activeElement;
- if(window.__room3d&&__room3d.focus){var st=document.querySelector('.stage');if(from&&!st.contains(from))st.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});__room3d.focus(k,m);return}
+ if(window.__room3d&&__room3d.focus){document.body.classList.add('zoomed-page');__room3d.focus(k,m);return}
  document.getElementById('dH').innerHTML=m[0];document.getElementById('dK').innerHTML=m[1];document.getElementById('dB').innerHTML=m[2];
  document.querySelectorAll('.obj').forEach(function(o){o.classList.toggle('on',o.dataset.k===k)});if(window.__room3d)__room3d.setActive(k);
  dr.classList.add('open');sc.classList.add('on');setTimeout(function(){dr.focus()},60);}
@@ -437,7 +487,7 @@ document.querySelectorAll('.obj').forEach(function(o){
  o.addEventListener('click',function(){openD(o.dataset.k,o)});
  o.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openD(o.dataset.k,o)}});
 });
-document.getElementById('dX').onclick=closeD;sc.onclick=closeD;
+document.getElementById('dX').onclick=closeD;document.getElementById('whoBtn').onclick=function(){openD('ben',this)};sc.onclick=closeD;
 dr.addEventListener('click',function(e){if(e.target.closest('[data-close]'))closeD()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&cur)closeD()});
 document.querySelectorAll('.lang button').forEach(function(b){b.onclick=function(){lang=b.dataset.l;try{localStorage.setItem('baba_lang',lang)}catch(e){}render();if(cur)openD(cur,last)}});
@@ -457,8 +507,8 @@ else document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('i
 (function(){var stage=document.querySelector('.stage'),host=document.getElementById('r3d'),started=false;
  function load(src){return new Promise(function(ok,no){var sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
  function go(){if(started||/[?&]3d=0\b/.test(location.search))return;started=true;
-  (window.THREE?Promise.resolve():load('../games/_lib/three@0.128.0/build/three.min.js')).then(function(){return load('room3d.js?v=12')}).then(function(){
-   host.hidden=false;var api=BEN3D.init(host,{onOpen:function(k){openD(k,host)},onClose:function(){cur=null},back:lang==='en'?'Back to the room':'Odaya dön',label:function(k){return D()['o_'+k]},reduced:matchMedia('(prefers-reduced-motion: reduce)').matches});
+  (window.THREE?Promise.resolve():load('../games/_lib/three@0.128.0/build/three.min.js')).then(function(){return load('room3d.js?v=13')}).then(function(){
+   host.hidden=false;var api=BEN3D.init(host,{onOpen:function(k){openD(k,host)},onClose:function(){cur=null;document.body.classList.remove('zoomed-page')},back:lang==='en'?'Back to the room':'Odaya dön',label:function(k){return D()['o_'+k]},reduced:matchMedia('(prefers-reduced-motion: reduce)').matches});
    if(!api){host.hidden=true;return}window.__room3d=api;stage.classList.add('is3d');
    var b=document.createElement('span');b.className='badge3d';b.textContent='3D';stage.appendChild(b);
   }).catch(function(){host.hidden=true})}

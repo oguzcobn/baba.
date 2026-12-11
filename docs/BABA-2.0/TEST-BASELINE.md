@@ -287,3 +287,8 @@ Yeni modül `js/cbn/focus.js` (Görevler → "Öncelik ✦" sekmesi). Ücretsiz:
 ### 16.5 BEN. oda: tıklayınca yakınlaşma (11.12.2026, dalda)
 - 3B odada nokta ya da alttaki nesne düğmesi sağ çekmeceyi açmaz: görüntü o nesneye yumuşakça yaklaşır (masaüstü 2,5×, telefon 2,1×), bilgi kartı oda içinde açılır (masaüstü sol alt, telefon alt). "Odaya dön", Esc ya da boş alana tıklama geri uzaklaştırır; odak noktaya döner. WebGL yoksa (2B yedek) çekmece aynen çalışır.
 - `ben.spec.cjs` 3B testi kartı ve çekmecenin açılmadığını doğruluyor: 16/16.
+
+### 16.7 BEN. tek ekran oda (11.12.2026, dalda)
+- Sayfa kaydırılmıyor: oda tam ekran (telefonda üstte kimlik, ortada oda, altta nesne düğmeleri). Bölümler kaldırıldı; içerikleri kartlarda: İşim = tüm deneyim (7), Hakkımda = tanıtım + dünyam (8), Dijital işler = 5 proje, Seyahat = 8 şehir, İletişim = bağlantılar.
+- Görsel/animasyon: kararmadan açılan ve yakından uzaklaşan giriş, monitör/oyun ekranı/PC/lambalarda nabız gibi ışıklar, pencerede deniz pırıltısı ve kayan yıldız, toz, kartta kademeli içerik girişi.
+- `ben.spec.cjs` 16/16 (+2 atlama), statik 24/24.

@@ -8,16 +8,20 @@ test.beforeEach(async ({ page }, info) => { if (!/ziyaretçi/.test(info.title)) 
 
 const KEYS = ['foto', 'oyun', 'is', 'hayal', 'seyahat', 'ts', 'aile', 'egitim', 'dijital', 'uzay', 'iletisim'];
 
-test('sayfa hatasız açılır; deneyim, dünyam, projeler ve şehirler dolu', async ({ page }) => {
+test('tek ekran oda: kaydırma yok; deneyim, dünyam, projeler ve şehirler kartlarda dolu', async ({ page }) => {
   const err = collect(page); await isolateNetwork(page);
-  await page.goto('/ben/');
+  await page.goto('/ben/?3d=0');
   await expect(page.locator('h1.name')).toContainText('Oğuzhan');
   await expect(page.locator('.obj')).toHaveCount(KEYS.length);
-  await expect(page.locator('#tl li')).toHaveCount(7);
-  await expect(page.locator('#tl')).toContainText('Damen Shipyards Antalya');
-  await expect(page.locator('#world > div')).toHaveCount(8);
-  await expect(page.locator('#proj a')).toHaveCount(5);
-  await expect(page.locator('.cities span')).toHaveCount(8);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 2)).toBe(true);
+  const open = async sel => { await page.locator(sel).click(); await expect(page.locator('#drawer')).toHaveClass(/open/); };
+  const shut = async () => { await page.keyboard.press('Escape'); await expect(page.locator('#drawer')).not.toHaveClass(/open/); };
+  await open('#objnav button[data-k="is"]');
+  await expect(page.locator('#drawer .tl li')).toHaveCount(7);
+  await expect(page.locator('#drawer .tl')).toContainText('Damen Shipyards Antalya'); await shut();
+  await open('#whoBtn'); await expect(page.locator('#drawer .world > div')).toHaveCount(8); await shut();
+  await open('#objnav button[data-k="dijital"]'); await expect(page.locator('#drawer .proj a')).toHaveCount(5); await shut();
+  await open('#objnav button[data-k="seyahat"]'); await expect(page.locator('#drawer .cities span')).toHaveCount(8); await shut();
   expect(err.pageErrors).toEqual([]);
 });
 
@@ -48,10 +52,10 @@ test('2B yedek (?3d=0): çizimdeki nesneler klavyeyle açılır, odak geri döne
   await expect(page.locator('#drawer')).toHaveClass(/open/);
 });
 
-test('3B oda: WebGL varsa sahne yüklenir; nesneye tıklamak doğru çekmeceyi açar', async ({ page }) => {
+test('3B oda: WebGL varsa sahne yüklenir; nesneye tıklamak yakınlaştırıp kartı açar', async ({ page }) => {
   const err = collect(page); await isolateNetwork(page);
   await page.goto('/ben/');
-  await page.locator('.room').scrollIntoViewIfNeeded();
+  await page.locator('.stage').waitFor();   // tek ekran: kaydırma yok
   const has3d = await page.waitForFunction(() => window.__room3d || (document.getElementById('r3d').hidden && window.BEN3D) || null, null, { timeout: 30_000 }).then(() => page.evaluate(() => !!window.__room3d));
   test.skip(!has3d, 'bu tarayıcıda WebGL yok: 2B yedek kullanılıyor (ayrı testte sınanıyor)');
   await expect(page.locator('.stage')).toHaveClass(/is3d/);
@@ -81,7 +85,7 @@ test('dil düğmesi metinleri İngilizceye çevirir ve BABA. dil ayarını payla
   await page.goto('/ben/');
   await page.locator('.lang button[data-l="en"]').click();
   await expect(page.locator('.says')).toContainText('I design and build.');
-  await expect(page.locator('#tl')).toContainText('Travel & Event Specialist');
+  await expect(page.locator('#objnav')).toContainText('My work');
   expect(await page.evaluate(() => localStorage.getItem('baba_lang'))).toBe('en');
   await page.reload();
   await expect(page.locator('[data-t="roomH"]')).toHaveText('Welcome to my room.');
@@ -100,11 +104,14 @@ test('mobilde (2B yedek) sahne raflara yakınlaşır ve nesne düğmeleri görü
 
 test('gizlilik: eşin ve çocukların adı, iş e-postası sayfada yok; bağlantılar doğru', async ({ page }) => {
   await isolateNetwork(page);
-  await page.goto('/ben/');
-  const html = await page.content();
-  for (const s of ['Nicole', 'Lale', 'Ela ', '@damen.com']) expect(html, s).not.toContain(s);
-  await expect(page.locator('a[href*="linkedin.com/in/o%C4%9Fuzhan-%C3%A7oban-b4b923259"]').first()).toBeAttached();
-  await expect(page.locator('a[href="https://www.pexels.com/@oguzcobn/"]').first()).toBeAttached();
+  await page.goto('/ben/?3d=0');
+  const all = async () => page.content();
+  for (const s of ['Nicole', 'Lale', 'Ela ', '@damen.com']) expect(await all(), s).not.toContain(s);
+  await page.locator('#objnav button[data-k="iletisim"]').click();
+  await expect(page.locator('#drawer a[href*="linkedin.com/in/o%C4%9Fuzhan-%C3%A7oban-b4b923259"]')).toBeAttached();
+  await expect(page.locator('#drawer a[href="https://www.pexels.com/@oguzcobn/"]')).toBeAttached();
+  await page.keyboard.press('Escape'); await page.locator('#whoBtn').click();
+  for (const s of ['Nicole', 'Lale', 'Ela ', '@damen.com']) expect(await all(), s).not.toContain(s);
 });
 
 test('sahip: üst menü bağlantısı ve ana sayfa kartı görünür', async ({ page, isMobile }) => {
