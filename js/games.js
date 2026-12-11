@@ -38,10 +38,12 @@ const App = (() => {
       if (manFor !== q) { manFor = q; setManifest(location.origin + location.pathname + q); }
     } else if (manFor) { manFor = ''; setManifest(null); }
   }
-  /* Erişim modeli (08.12.2026, sahibin kararı): uygulama herkese açık, PIN yok.
-     Herkes misafir düzeyinde girer; sahibe özel bölümler (BABAAuth.OWNER_ROUTES/OWNER_GAMES) yalnız admin içindir.
-     Admin girişi: gizli #admin adresi → PIN (js/auth.js, PBKDF2). Davetle girmiş eski misafirler kendi kimlikleriyle (ve CBN verileriyle) devam eder. */
-  const isOwner = () => unlocked, isGuest = () => !unlocked, canIn = () => true;
+  /* Erişim modeli: ilk girişte herkese animasyonlu BABA. giriş ekranı gösterilir.
+     - Admin (6 haneli PIN): tam erişim + kendi "cbn" veritabanı (kayıtlar kalıcı).
+     - Davetli (davet kodu): kişisel misafir erişimi + kendi "cbn-g-<kod>" veritabanı.
+     - Misafir ("Misafir olarak devam et"): oturum süresince açık alanlar + "cbn-misafir". */
+  let guestEntered = false; try { guestEntered = sessionStorage.getItem('baba_entered') === '1'; } catch (e) {}
+  const isOwner = () => unlocked, isGuest = () => !unlocked, canIn = () => unlocked || !!guest || guestEntered;
   const PUBLIC_USER = { name: 'Misafir', key: 'misafir' };
   const OWNER_ONLY = ['is', 'erisim', 'ts'];
   const OWNER_GAMES = BABAAuth.OWNER_GAMES;   // yalnız sahibin görüp oynayabildiği oyunlar (js/auth.js)
@@ -148,6 +150,18 @@ const App = (() => {
     const kd = e => { if (/^[0-9]$/.test(e.key)) ov.querySelector(`[data-k="${e.key}"]`).click(); else if (e.key === 'Backspace') ov.querySelector('[data-k="⌫"]').click(); else if (e.key === 'Escape') ov.querySelector('[data-k="✖"]').click(); };
     addEventListener('keydown', kd); const obs = new MutationObserver(() => { if (!ov.isConnected) { removeEventListener('keydown', kd); obs.disconnect(); } }); obs.observe(document.body, { childList: true });
   }
+  let locking = false;
+  async function completeAdminLogin() {
+    if (typeof CBN !== 'undefined' && CBN.beforeSwitch) await CBN.beforeSwitch();
+    unlocked = true; guestEntered = false;
+    try { localStorage.setItem('baba_ok', '1'); sessionStorage.setItem('baba_ok', '1'); sessionStorage.removeItem('baba_entered'); } catch (e) {}
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+    try {
+      if (typeof BABALoad !== 'undefined') await BABALoad.need(['cbn']);
+      if (typeof CBN !== 'undefined' && CBN.ready) await CBN.ready();
+    } catch (e) {}
+    if (typeof BABALoad !== 'undefined') BABALoad.need(['travel', 'is']).then(() => { try { if (typeof Is !== 'undefined') Is.start(); } catch (e) {} }).catch(() => {});
+  }
   function askOpen() {
     pinPad('BABA.', async pin => {
       const res = await BABAAuth.verifyPin(pin);
@@ -156,8 +170,10 @@ const App = (() => {
         if (wait) return T(`Çok fazla deneme. ${wait} sn sonra tekrar dene`, `Too many attempts. Try again in ${wait}s`);
         return T('Şifre yanlış, tekrar dene', 'Wrong PIN, please try again');
       }
-      unlocked = true; try { localStorage.setItem('baba_ok', '1'); sessionStorage.setItem('baba_ok', '1'); } catch (e) {}
-      render(); return true;
+      await completeAdminLogin();
+      render();
+      toast(T('Admin girişi açıldı · kayıtların yüklendi', 'Admin signed in · your records are loaded'));
+      return true;
     });
   }
   function changePin() {
@@ -166,12 +182,35 @@ const App = (() => {
       return true;
     }, { msg: T('Bu cihazda kullanılacak yeni 6 haneli şifre', 'New 6-digit PIN for this device') });
   }
-  function lock() { unlocked = false; try { localStorage.removeItem('baba_ok'); sessionStorage.removeItem('baba_ok'); } catch (e) {} if (location.hash) location.hash = ''; else render(); }
-  function guestOut() { guest = null; try { localStorage.removeItem('baba_guest'); } catch (e) {} history.replaceState(null, '', location.pathname); manFor = 'x'; guestUrl(); render(); }
+  async function lock() {
+    if (locking) return;
+    locking = true;
+    try {
+      if (typeof CBN !== 'undefined' && CBN.beforeSwitch) await CBN.beforeSwitch();
+      unlocked = false; guestEntered = false;
+      try { localStorage.removeItem('baba_ok'); sessionStorage.removeItem('baba_ok'); sessionStorage.removeItem('baba_entered'); } catch (e) {}
+      if (location.hash) location.hash = ''; else render();
+      toast(T('Admin kilitlendi · kayıtların güvende', 'Admin locked · your records are safe'));
+    } finally { locking = false; }
+  }
+  async function guestOut() {
+    if (typeof CBN !== 'undefined' && CBN.beforeSwitch) await CBN.beforeSwitch();
+    guest = null; guestEntered = false;
+    try { localStorage.removeItem('baba_guest'); sessionStorage.removeItem('baba_entered'); } catch (e) {}
+    history.replaceState(null, '', location.pathname); manFor = 'x'; guestUrl(); render();
+  }
+  function syncLockBtn() {
+    const b = document.getElementById('lockBtn'); if (!b) return;
+    if (isOwner()) { b.dataset.tr = 'Kilitle'; b.dataset.en = 'Lock'; }
+    else if (guest) { b.dataset.tr = 'Çıkış'; b.dataset.en = 'Sign out'; }
+    else { b.dataset.tr = 'Giriş'; b.dataset.en = 'Sign in'; }
+    b.textContent = I18N.lang === 'en' ? b.dataset.en : b.dataset.tr;
+  }
   function toast(t) { const d = document.createElement('div'); d.className = 'bb-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
 
   /* ---------------- menü ---------------- */
   const GAMES = [
+    { id: 'trabzon-drive-3d', name: ['Trabzon Drive 3D — Sürüş & Drift', 'Trabzon Drive 3D — Driving & Drift'], tags: [['Simülasyon','Simulation'], ['Drift','Drift'], ['Trabzon','Trabzon']], best: () => { try { const b = +(localStorage.getItem('trabzon_drive_best_drift_v1') || 0); return b > 0 ? T('Drift ' + b.toLocaleString(I18N.locale), 'Drift ' + b.toLocaleString(I18N.locale)) : T('10 araç · Trabzon', '10 cars · Trabzon'); } catch (_) { return T('10 araç · Trabzon', '10 cars · Trabzon'); } } },
     { id: 'demir-cephe', name: ['DEMİR CEPHE — 3D Taktik Strateji', 'DEMİR CEPHE — 3D Tactical Strategy'], tags: [['Strateji','Strategy'], ['Gerçek zamanlı','Real-time'], ['3D','3D']], best: () => T('Yeni','New') },
     { id: 'apex-gp', name: ['APEX GP — 3D Yarış Simülasyonu', 'APEX GP — 3D Racing Simulator'], tags: [['Simülasyon','Simulation'], ['Yarış','Racing'], ['3D','3D']], best: () => T('5 pist','5 tracks') },
     { id: 'yorunge', name: ['YÖRÜNGE 2.5D — Uzay Simülatörü', 'YÖRÜNGE 2.5D — Space Simulator'], tags: [['Simülasyon','Simulation'], ['Uzay','Space'], ['2.5D','2.5D']], best: () => T('Yeni','New') },
@@ -306,11 +345,11 @@ const App = (() => {
       {id:'kesfet',t:'KEŞFET.<i>GÜNDEM · AKIŞ · PLAY</i>',d:T('Haberler, kişisel akış ve medya','News, personal feed and media'),cls:'c-gundem'},
       ...(isOwner()?[{id:'ben',href:'ben/',t:T('BEN.','ME.')+'<i>Oğuzhan Çoban</i>',d:T('Odama gir: işim, fotoğraf, oyunlar ve hayallerim','Step into my room: work, photography, games and dreams'),cls:'c-ben'}]:[]),   // şimdilik yalnız sahip (10.12.2026)
       {id:'zen',href:'zen/',t:'ZEN.<i>'+T('Sakin sahneler','Calm scenes')+'</i>',d:T('Işık, su ve sessizlik; sakin sahneler ve oyunlar','Light, water and silence; calm scenes and games'),cls:'c-zen'},
-      ...(isOwner()?[{id:'roman',href:'roman/kitaplik.html',t:T('ROMAN.','NOVELS.'),d:T('Sinematik roman kitaplığı','Cinematic novel library'),cls:'c-roman'}]:[]),
+      {id:'roman',href:'roman/kitaplik.html',t:T('ROMAN.','NOVELS.'),d:T('Sinematik roman kitaplığı','Cinematic novel library'),cls:'c-roman'},
       {id:'hayat',t:'HAYAT.<i>'+T('Seyahat · Fotoğraf','Travel · Photography')+'</i>',d:T('Yolculuklar, fotoğraflar ve anılar','Journeys, photos and memories'),cls:'c-hayat'},
       {id:'sosyal',t:'SOSYAL.<i>Messenger · Dost</i>',d:T('Mesajlaşma ve iyi hissetme','Chat and wellbeing'),cls:'c-msn'},
       ...(isOwner()?[{id:'ismerkez',href:'https://oguzcobn.github.io/baba./#is',t:T('İŞ.','WORK.')+'<i>CBN Work</i>',d:T('DSAn ve CBN iş araçları','DSAn and CBN work tools'),cls:'c-is'}]:[]),
-      {id:'oyunlar',t:T('OYUNLAR.','GAMES.'),d:T('Mini oyunlar ve futbol','Mini games and football'),cls:'c-oyun'},
+      {id:'oyunlar',t:T('OYUN.','GAMES.'),d:T('Mini oyunlar ve futbol','Mini games and football'),cls:'c-oyun'},
       ...(isOwner()?[{id:'ts',t:'TRABZONSPOR.',d:T('Maçlar, kadro ve haberler','Matches, squad and news'),cls:'c-ts'}]:[])
     ];
     root().innerHTML = `
@@ -350,6 +389,7 @@ const App = (() => {
   // Cover artwork for the six featured games. Others retain their original SVG artwork.
   // Oyun kütüphanesi kapakları (img/library/*-1280.webp; 640 px sürümü srcset ile)
   const GAME_COVERS = Object.freeze({
+    'trabzon-drive-3d': 'img/library/trabzon-drive-3d-shot.jpg',
     'demir-cephe': 'img/library/demir-cephe-1280.svg',
     'apex-gp': 'img/library/apex-gp-1280.svg',
     'yorunge': 'img/library/yorunge-1280.svg',
@@ -1074,22 +1114,232 @@ const App = (() => {
 
   /* ---------------- yönlendirme ---------------- */
   function lockScreen() {
-    document.body.classList.add('locked'); document.body.classList.remove('work-mode', 'dark-mode', 'cbn-mode', 'cbn-dark');
+    document.body.classList.add('locked');
+    document.body.classList.remove('work-mode', 'dark-mode', 'cbn-mode', 'cbn-dark', 'guest', 'baba-play-route', 'baba-play-embedded');
+    document.getElementById('bbMobileNav')?.remove();
+    syncLockBtn();
     const m = fromUrl(), pc = m ? m.c : '', pn = m ? m.n : '';
-    root().innerHTML = `<section class="hero lockhero"><p class="eyebrow">${T('Özel alan · yalnızca davetliler', 'Private space · invitation only')}</p><h1 class="display xl">BABA<em>.</em></h1>
-      <div class="lock-opts">
-        <button class="pill big" data-a="open">🔒 ${T('Sahibi olarak gir', 'Sign in as the owner')}</button>
-        <form class="lock-card" data-f="inv"><h3>🎟 ${T('Davet kodum var', 'I have an invitation code')}</h3><input name="n" placeholder="${T('Adın', 'Your name')}" value="${esc(pn)}" required maxlength="40"><input name="c" placeholder="${T('Kod (ör. B-1A2B3C)', 'Code (e.g. B-1A2B3C)')}" value="${esc(pc)}" required maxlength="12"><button class="pill">${T('Giriş yap', 'Sign in')}</button><p class="lock-msg"></p></form>
-        <form class="lock-card" data-f="req"><h3>✋ ${T('Katılma isteği gönder', 'Ask to join')}</h3><p class="muted sm">${T('BABA. yalnızca Oğuzhan’ın onay verdiği kişilere açık. İsteğini gönder; uygun görürse sana bir davet kodu yollar.', 'BABA. is open only to people Oğuzhan has approved. Send your request; if he is happy with it, he will send you an invitation code.')}</p><input name="n" placeholder="${T('Adın', 'Your name')}" required maxlength="40"><textarea name="m" rows="2" placeholder="${T('Kısa bir not (isteğe bağlı)', 'A short note (optional)')}" maxlength="300"></textarea><button class="pill ghost">${T('İsteği gönder', 'Send request')}</button></form>
-      </div></section>`;
+    const hasInvite = !!(pc || pn);
+    const worlds = [
+      { id: 'cbn', n: '01', cls: 'c-cbn', wide: true, title: 'CBN.', sub: T('Notlar, görevler ve kişisel planlama', 'Notes, tasks and personal planning') },
+      { id: 'oyunlar', n: '02', cls: 'c-oyun', title: T('OYUN.', 'GAMES.'), sub: T('50+ 3D ve 2.5D oyun', '50+ 3D & 2.5D games') },
+      { id: 'zen', n: '03', cls: 'c-zen', title: 'ZEN.', sub: T('Işık, su ve sakin sahneler', 'Light, water and calm scenes') },
+      { id: 'hayat', n: '04', cls: 'c-hayat', title: T('HAYAT.', 'LIFE.'), sub: T('Seyahat, harita ve fotoğraf', 'Travel, maps and photography') },
+      { id: 'roman', n: '05', cls: 'c-roman', href: 'roman/kitaplik.html', title: T('ROMAN.', 'NOVELS.'), sub: T('Sinematik roman kitaplığı', 'Cinematic novel library') }
+    ];
+    const tileHtml = (w, i) => w.href
+      ? `<a class="bb-gw ${w.cls}${w.wide ? ' wide' : ''}" href="${w.href}" style="--i:${i}">
+      <span class="hub-sheen" aria-hidden="true"></span>
+      <span class="bb-gw-3d" aria-hidden="true">${HUB_3D[w.id] || ''}</span>
+      <span class="bb-gw-n">${w.n}</span>
+      <strong>${w.title}</strong>
+      <small>${w.sub}</small>
+    </a>`
+      : `<button type="button" class="bb-gw ${w.cls}${w.wide ? ' wide' : ''}" data-world="${esc(w.title)}" style="--i:${i}">
+      <span class="hub-sheen" aria-hidden="true"></span>
+      <span class="bb-gw-3d" aria-hidden="true">${HUB_3D[w.id] || ''}</span>
+      <span class="bb-gw-n">${w.n}</span>
+      <strong>${w.title}</strong>
+      <small>${w.sub}</small>
+    </button>`;
+
+    root().innerHTML = `<section class="bb-gate" aria-label="${T('Giriş ekranı', 'Sign in screen')}">
+      <div class="bb-gate-bg" aria-hidden="true"><i class="bg-orb o1"></i><i class="bg-orb o2"></i><i class="bg-orb o3"></i></div>
+      <div class="bb-gate-stage">
+        <p class="bb-gate-eyebrow">Oğuzhan Çoban <span aria-hidden="true">·</span> ${T('Kişisel dünya', 'Personal world')}</p>
+        <h1 class="bb-gate-title">BABA<span class="bb-gate-dot">.</span></h1>
+        <p class="bb-gate-lead">${T('Notlar, sakin sahneler, yolculuklar, romanlar ve elliden fazla oyun — hepsi tek çatı altında.', 'Notes, calm scenes, journeys, novels and over fifty games — all under one roof.')}</p>
+        <div class="bb-gate-worlds">${worlds.map(tileHtml).join('')}</div>
+      </div>
+      <div class="bb-gate-panel-wrap">
+        <div class="bb-gate-card">
+          <div class="bb-gate-head">
+            <h2>${T('Giriş yap', 'Sign in')}</h2>
+            <p class="bb-gate-sub" data-gate-prompt>${T('Kaldığın yerden devam etmek için giriş yap.', 'Sign in to continue where you left off.')}</p>
+          </div>
+          <div class="bb-gate-tabs" role="tablist" aria-label="${T('Giriş yöntemi', 'Sign in method')}">
+            <button type="button" role="tab" data-tab="admin" aria-selected="${!hasInvite}" class="${!hasInvite ? 'on' : ''}">${T('Admin', 'Admin')}</button>
+            <button type="button" role="tab" data-tab="invite" aria-selected="${hasInvite}" class="${hasInvite ? 'on' : ''}">${T('Davet kodu', 'Invite code')}</button>
+          </div>
+
+          <div class="bb-gate-pane" data-pane="admin" ${hasInvite ? 'hidden' : ''}>
+            <p class="bb-gate-label">${T('6 haneli yönetici şifresi', '6-digit admin PIN')}</p>
+            <div class="bb-gate-dots" aria-label="${T('Şifre haneleri', 'PIN digits')}">${'<i></i>'.repeat(PIN_LEN)}</div>
+            <p class="bb-gate-msg" data-pin-msg role="status" aria-live="polite">${T('Klavyeden yazabilir ya da aşağıdan dokunabilirsin', 'Type on your keyboard or tap below')}</p>
+            <div class="bb-gate-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'C', 0, '⌫'].map(k => `<button type="button" data-k="${k}" aria-label="${k === 'C' ? T('Temizle', 'Clear') : k === '⌫' ? T('Sil', 'Backspace') : k}">${k}</button>`).join('')}</div>
+          </div>
+
+          <div class="bb-gate-pane" data-pane="invite" ${hasInvite ? '' : 'hidden'}>
+            <form class="bb-gate-form" data-f="inv">
+              <label><span>${T('Adın', 'Your name')}</span><input name="n" placeholder="${T('Örn. Ali', 'e.g. Alex')}" value="${esc(pn)}" required maxlength="40" autocomplete="name"></label>
+              <label><span>${T('Davet kodu', 'Invitation code')}</span><input name="c" placeholder="${T('Örn. B-1A2B3C', 'e.g. B-1A2B3C')}" value="${esc(pc)}" required maxlength="12" autocomplete="off"></label>
+              <p class="bb-gate-msg err" data-inv-msg role="status" aria-live="polite"></p>
+              <button type="submit" class="bb-gate-cta">${T('Davet ile gir', 'Sign in with invite')}</button>
+            </form>
+            <button type="button" class="bb-gate-link" data-a="toggle-req" aria-expanded="false">${T('Davet kodun yok mu? Katılma isteği gönder', 'No invite code? Request access')}</button>
+            <form class="bb-gate-form bb-gate-req" data-f="req" hidden>
+              <label><span>${T('Adın', 'Your name')}</span><input name="n" placeholder="${T('Adın', 'Your name')}" required maxlength="40"></label>
+              <label><span>${T('Kısa bir not (isteğe bağlı)', 'Short note (optional)')}</span><textarea name="m" rows="2" placeholder="${T('Kısaca kendini tanıt…', 'Say hello…')}" maxlength="300"></textarea></label>
+              <button type="submit" class="bb-gate-cta ghost">${T('İsteği gönder', 'Send request')}</button>
+            </form>
+          </div>
+
+          <div class="bb-gate-foot">
+            <button type="button" class="bb-gate-guest" data-a="guest">${T('Misafir olarak devam et', 'Continue as guest')} <span aria-hidden="true">→</span></button>
+            <p class="bb-gate-note">${T('Admin kayıtların ve CBN notların her girişte kaldığı yerden açılır.', 'Your admin records and CBN notes resume automatically on every sign-in.')}</p>
+          </div>
+        </div>
+      </div>
+    </section>`;
+
     const q = s => root().querySelector(s);
-    q('[data-a=open]').onclick = askOpen;
-    q('[data-f=inv]').onsubmit = e => { e.preventDefault(); const f = e.target, n = f.n.value.trim(), c = f.c.value.trim().toUpperCase();
-      if (inviteCode(n) !== c) { f.querySelector('.lock-msg').textContent = T('Kod bu isimle eşleşmiyor. Adını davetteki gibi yaz.', 'That code doesn’t match this name. Type your name exactly as it appears in the invitation.'); return; }
-      guest = { name: n, code: c, at: Date.now() }; ls.set('baba_guest', guest); location.hash = ''; guestUrl(); render(); };
-    q('[data-f=req]').onsubmit = e => { e.preventDefault(); const f = e.target, t = T(`Merhaba Oğuzhan, BABA. uygulamasına katılmak istiyorum.\nAdım: ${f.n.value.trim()}${f.m.value.trim() ? '\nNot: ' + f.m.value.trim() : ''}`, `Hi Oğuzhan, I’d like to join the BABA. app.\nMy name: ${f.n.value.trim()}${f.m.value.trim() ? '\nNote: ' + f.m.value.trim() : ''}`);
-      if (navigator.share) navigator.share({ title: T('BABA. katılma isteği', 'BABA. join request'), text: t }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener'); };
-    if (!m) askOpen();
+    const gate = q('.bb-gate');
+    const card = q('.bb-gate-card');
+    const promptEl = q('[data-gate-prompt]');
+    let tab = hasInvite ? 'invite' : 'admin';
+
+    function leaveToApp(fn) {
+      gate.classList.add('is-leaving');
+      setTimeout(fn, 210);
+    }
+
+    // Sekme geçişi
+    root().querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+      click();
+      tab = b.dataset.tab;
+      root().querySelectorAll('[data-tab]').forEach(x => { const on = x.dataset.tab === tab; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
+      root().querySelectorAll('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== tab; });
+      if (tab === 'invite') { const inp = q('[data-f=inv] input[name=n]'); if (inp) setTimeout(() => inp.focus(), 40); }
+    });
+
+    // İçerik kartlarına tıklayınca giriş kartını yönlendir (ölü tıklama yok)
+    root().querySelectorAll('button.bb-gw').forEach(tile => {
+      tile.onclick = () => {
+        click();
+        promptEl.textContent = T(`${tile.dataset.world} alanına girmek için giriş yap.`, `Sign in to enter ${tile.dataset.world}`);
+        card.classList.remove('is-nudged'); void card.offsetWidth; card.classList.add('is-nudged');
+        if (window.matchMedia('(max-width: 960px)').matches) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+    });
+
+    // Masaüstünde sahneye yumuşak 3D paralaks
+    if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const worldsBox = q('.bb-gate-worlds');
+      const onMove = e => {
+        const r = worldsBox.getBoundingClientRect();
+        const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / (r.width || 1) - .5) * 2));
+        const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / (r.height || 1) - .5) * 2));
+        worldsBox.style.setProperty('--gx', (nx * 6).toFixed(2) + 'px');
+        worldsBox.style.setProperty('--gy', (ny * 6).toFixed(2) + 'px');
+      };
+      const onLeaveStage = () => { worldsBox.style.setProperty('--gx', '0px'); worldsBox.style.setProperty('--gy', '0px'); };
+      gate.addEventListener('pointermove', onMove, { passive: true });
+      gate.addEventListener('pointerleave', onLeaveStage);
+      onLeave(() => { gate.removeEventListener('pointermove', onMove); gate.removeEventListener('pointerleave', onLeaveStage); });
+    }
+
+    // Admin 6 haneli PIN tuş takımı + klavye desteği
+    let v = '', checking = false;
+    const dots = [...root().querySelectorAll('.bb-gate-dots i')];
+    const dotsBox = q('.bb-gate-dots');
+    const pinMsg = q('[data-pin-msg]');
+    const paint = () => dots.forEach((d, i) => d.classList.toggle('on', i < v.length));
+    const pressKey = k => {
+      if (checking) return;
+      click();
+      if (k === 'C') { v = ''; paint(); pinMsg.classList.remove('err'); pinMsg.textContent = T('Klavyeden yazabilir ya da aşağıdan dokunabilirsin', 'Type on your keyboard or tap below'); return; }
+      if (k === '⌫') { v = v.slice(0, -1); paint(); return; }
+      if (v.length >= PIN_LEN) return;
+      v += k; paint();
+      if (v.length === PIN_LEN) {
+        checking = true;
+        card.classList.add('is-busy');
+        pinMsg.classList.remove('err');
+        pinMsg.textContent = T('Kontrol ediliyor…', 'Checking…');
+        setTimeout(async () => {
+          const res = await BABAAuth.verifyPin(v);
+          if (res.ok) {
+            dotsBox.classList.add('ok');
+            pinMsg.textContent = T('Hoş geldin, kayıtların yükleniyor…', 'Welcome back, loading your records…');
+            await completeAdminLogin();
+            leaveToApp(() => {
+              if (location.hash === '#admin') history.replaceState(null, '', location.pathname + location.search);
+              render();
+              toast(T('Admin girişi açıldı · kayıtların yüklendi', 'Admin signed in · your records are loaded'));
+            });
+            return;
+          }
+          checking = false;
+          card.classList.remove('is-busy');
+          dotsBox.classList.remove('bad'); void dotsBox.offsetWidth; dotsBox.classList.add('bad');
+          const wait = res.waitMs > 0 ? Math.ceil(res.waitMs / 1000) : 0;
+          pinMsg.classList.add('err');
+          pinMsg.textContent = wait
+            ? T(`Çok fazla deneme. ${wait} sn sonra tekrar dene`, `Too many attempts. Try again in ${wait}s`)
+            : T('Şifre yanlış, tekrar dene', 'Wrong PIN, please try again');
+          v = ''; paint();
+          setTimeout(() => dotsBox.classList.remove('bad'), 460);
+        }, 120);
+      }
+    };
+    root().querySelectorAll('.bb-gate-keys button').forEach(b => { b.onclick = () => pressKey(b.dataset.k); });
+    const onKeyDown = e => {
+      if (tab !== 'admin' || checking) return;
+      const ae = document.activeElement;
+      if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+      if (/^[0-9]$/.test(e.key)) { e.preventDefault(); pressKey(e.key); }
+      else if (e.key === 'Backspace') { e.preventDefault(); pressKey('⌫'); }
+      else if (e.key === 'Escape') { e.preventDefault(); pressKey('C'); }
+    };
+    addEventListener('keydown', onKeyDown);
+    onLeave(() => removeEventListener('keydown', onKeyDown));
+
+    // Davet kodu formu
+    q('[data-f=inv]').onsubmit = e => {
+      e.preventDefault();
+      const f = e.target, n = f.n.value.trim(), c = f.c.value.trim().toUpperCase();
+      if (inviteCode(n) !== c) {
+        q('[data-inv-msg]').textContent = T('Kod bu isimle eşleşmiyor. Adını davetteki gibi yaz.', 'That code doesn’t match this name. Type your name exactly as it appears in the invitation.');
+        return;
+      }
+      guest = { name: n, code: c, at: Date.now() };
+      ls.set('baba_guest', guest);
+      leaveToApp(() => {
+        if (location.hash) location.hash = '';
+        guestUrl();
+        render();
+      });
+    };
+
+    // Katılma isteği aç/kapat
+    const reqBtn = q('[data-a=toggle-req]'), reqForm = q('[data-f=req]');
+    reqBtn.onclick = () => {
+      click();
+      const open = reqForm.hidden;
+      reqForm.hidden = !open;
+      reqBtn.setAttribute('aria-expanded', String(open));
+      if (open) { const inp = reqForm.querySelector('input[name=n]'); if (inp) setTimeout(() => inp.focus(), 40); }
+    };
+    reqForm.onsubmit = e => {
+      e.preventDefault();
+      const f = e.target;
+      const t = T(`Merhaba Oğuzhan, BABA. uygulamasına katılmak istiyorum.\nAdım: ${f.n.value.trim()}${f.m.value.trim() ? '\nNot: ' + f.m.value.trim() : ''}`, `Hi Oğuzhan, I’d like to join the BABA. app.\nMy name: ${f.n.value.trim()}${f.m.value.trim() ? '\nNote: ' + f.m.value.trim() : ''}`);
+      if (navigator.share) navigator.share({ title: T('BABA. katılma isteği', 'BABA. join request'), text: t }).catch(() => {});
+      else {
+        const a = document.createElement('a'); a.href = 'https://wa.me/?text=' + encodeURIComponent(t); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.click();
+      }
+    };
+
+    // Misafir girişi
+    q('[data-a=guest]').onclick = () => {
+      click();
+      guestEntered = true;
+      try { sessionStorage.setItem('baba_entered', '1'); } catch (e) {}
+      leaveToApp(() => {
+        if (location.hash === '#admin') history.replaceState(null, '', location.pathname + location.search);
+        render();
+      });
+    };
   }
   // A dedicated viewport for every catalog game, without the site's navigation.
   // Keep the existing iframe DOM and input handlers: wheel, pointer lock and saves
@@ -1199,6 +1449,8 @@ const App = (() => {
     const cbnOn = isCbn && r !== '' && typeof CBN !== 'undefined';
     document.body.classList.toggle('cbn-mode', cbnOn); if (!cbnOn) document.body.classList.remove('cbn-dark');
     document.body.classList.toggle('guest', isGuest());
+    syncLockBtn();
+    if (typeof BABAQuick !== 'undefined' && BABAQuick.bar) BABAQuick.bar();
     document.body.classList.toggle('work-mode', r === 'is');
     document.body.classList.toggle('msn-mode', r === 'msn');
     document.body.classList.toggle('dark-mode', ['seyahat', 'gezilerim', 'foto'].includes(r));
@@ -1231,6 +1483,13 @@ const App = (() => {
     else if (r === 'rota-conference') rotaConference();
     else if (r === 'runaway-cheese') runawayCheese();
     else if (r === 'sis-hatti') sisHatti();
+    else if (r === 'trabzon-drive-3d') openEmbeddedGame({
+      title: T('Trabzon Drive 3D — Sürüş & Drift', 'Trabzon Drive 3D — Driving & Drift'),
+      url: 'games/trabzon-drive-3d/index.html?v=1',
+      tag: T('3D Sürüş · Drift · Trabzon', '3D Driving · Drift · Trabzon'),
+      lead: T('D-010 sahil yolu, Boztepe, Papara Park ve Ganita drift arenasında 10 araçla sürüş ve drift simülasyonu.', '3D driving and drift simulation across Trabzon’s coastal highway, Boztepe, Papara Park and Ganita with 10 vehicles.'),
+      tip: T('WASD veya ok tuşları: sürüş · Boşluk: el freni / drift · Shift: NOS · C: kamera · P: fotoğraf modu · H: garaj ve kariyer · T: Ganita Drift.', 'WASD or arrow keys: drive · Space: handbrake / drift · Shift: NOS · C: camera · P: photo mode · H: garage & career · T: Ganita Drift.')
+    });
     else if (r === 'demir-cephe') openEmbeddedGame({
       title: T('DEMİR CEPHE — 3D Taktik Strateji', 'DEMİR CEPHE — 3D Tactical Strategy'),
       url: 'games/demir-cephe/index.html',
@@ -1327,5 +1586,5 @@ const App = (() => {
     }
   }
   addEventListener('hashchange', render);
-  return { games: () => visibleGames().map(g => ({ id: g.id, name: String(g.name[I18N.lang === 'en' ? 1 : 0] || g.name[0]).split(' — ')[0] })), render, leave, askOpen, lock: async () => { if (isOwner()) lock(); else if (guest && await BABAUI.confirm(T('Davetli erişimi bu cihazdan kaldırılsın mı?', 'Remove guest access from this device?'))) guestOut(); }, isOwner, user: () => isOwner() ? { name: 'Oğuzhan', key: '' } : guest ? { name: guest.name, key: 'g-' + String(guest.code).toLowerCase().replace(/[^a-z0-9-]/g, '') } : { ...PUBLIC_USER, name: T('Misafir', 'Guest') }, get unlocked() { return unlocked; } };
+  return { games: () => visibleGames().map(g => ({ id: g.id, name: String(g.name[I18N.lang === 'en' ? 1 : 0] || g.name[0]).split(' — ')[0] })), render, leave, askOpen, lock: async () => { if (isOwner()) await lock(); else if (guest) { if (await BABAUI.confirm(T('Davetli erişimi bu cihazdan kaldırılsın mı?', 'Remove guest access from this device?'))) await guestOut(); } else if (guestEntered) { await guestOut(); } else askOpen(); }, isOwner, user: () => isOwner() ? { name: 'Oğuzhan', key: '' } : guest ? { name: guest.name, key: 'g-' + String(guest.code).toLowerCase().replace(/[^a-z0-9-]/g, '') } : guestEntered ? { ...PUBLIC_USER, name: T('Misafir', 'Guest') } : null, get unlocked() { return unlocked; } };
 })();

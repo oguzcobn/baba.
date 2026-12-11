@@ -167,7 +167,7 @@
       <p class="cbn-hint">${L('Otomatik kaydedilir · Bağlantıyı açmak için Ctrl/⌘ + tık · Kontrol kutusunu işaretlemek için kutuya tıkla', 'Saves automatically · Ctrl/⌘ + click opens a link · Click a checkbox to tick it')}</p></div>`;
     const $ = s => main.querySelector(s), tEl = $('.ne-title'), bEl = $('.ne-body'), stEl = $('.ne-status');
     bEl.innerHTML = sanitize(n.content);
-    let timer = null, dirty = false, lastSnap = 0, range = null, selch = () => {};
+    let timer = null, dirty = false, lastSnap = 0, range = null, selch = () => {}, savingP = null;
     const status = s => { if (stEl.isConnected) stEl.textContent = s; };
     status(L('Son kayıt: ', 'Last saved: ') + fmtStamp(n.updatedAt));
 
@@ -178,21 +178,33 @@
       for (const o of all.slice(MAX_VERSIONS)) await idb.del('versions', o.id);
       return true;
     }
-    async function save() {
-      clearTimeout(timer); timer = null; if (!dirty || ro) return; dirty = false;
+    function save() {
+      clearTimeout(timer); timer = null;
+      if (!dirty || ro) return savingP || Promise.resolve();
+      dirty = false;
       const nt = tEl.value.trim(), nc = sanitize(bEl.innerHTML), prev = { title: n.title, content: n.content, at: n.updatedAt }, now = Date.now();
-      if (nt === n.title && nc === n.content) return status(L('Kaydedildi', 'Saved'));
+      if (nt === n.title && nc === n.content) { status(L('Kaydedildi', 'Saved')); return savingP || Promise.resolve(); }
       const needSnap = now - lastSnap > 10 * 60000;
       n.title = nt; n.content = nc; n.text = toText(nc); n.updatedAt = now;
-      try { if (needSnap && await snapshot(prev)) lastSnap = now; await put('notes', n); status(L('Kaydedildi · ', 'Saved · ') + fmtTime(now)); } catch (e) { status(L('Kaydedilemedi', 'Save failed')); }
+      const p = (async () => {
+        try {
+          await put('notes', n);
+          status(L('Kaydedildi · ', 'Saved · ') + fmtTime(now));
+          if (needSnap && await snapshot(prev)) lastSnap = now;
+        } catch (e) { status(L('Kaydedilemedi', 'Save failed')); }
+      })();
+      savingP = p;
+      return p;
     }
     const touch = () => { if (ro) return; dirty = true; status(L('Kaydediliyor…', 'Saving…')); clearTimeout(timer); timer = setTimeout(save, 700); };
     const vis = () => { if (document.hidden) save(); };
     document.addEventListener('visibilitychange', vis); addEventListener('pagehide', save);
+    const unFlush = CBN.onFlush ? CBN.onFlush(() => save()) : () => {};
     flush = () => {
-      document.removeEventListener('visibilitychange', vis); removeEventListener('pagehide', save); document.removeEventListener('selectionchange', selch); flush = null;
-      save();
-      if (!ro && !n.title && !n.text && !n.content.includes('<img') && !n.attachments.length && S.notes.includes(n)) purge(n);    // hiç yazılmamış boş notu bırakma
+      document.removeEventListener('visibilitychange', vis); removeEventListener('pagehide', save); document.removeEventListener('selectionchange', selch); unFlush(); flush = null;
+      return Promise.resolve(save()).then(() => {
+        if (!ro && !n.title && !n.text && !n.content.includes('<img') && !n.attachments.length && S.notes.includes(n)) return purge(n);    // hiç yazılmamış boş notu bırakma
+      });
     };
     CBN.onLeave(() => flush && flush());
 

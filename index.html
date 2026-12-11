@@ -16,8 +16,8 @@ document.head.appendChild(l)})();</script>
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="icon" href="img/icon-192.png">
 <link rel="stylesheet" href="css/tokens.css?v=1">
-<link rel="stylesheet" href="css/app.css?v=105">
-<link rel="stylesheet" href="css/v2.css?v=50"><link rel="stylesheet" href="css/engagement.css?v=48">
+<link rel="stylesheet" href="css/app.css?v=106">
+<link rel="stylesheet" href="css/v2.css?v=51"><link rel="stylesheet" href="css/engagement.css?v=48">
 <link rel="stylesheet" href="css/quick-nav.css?v=49">
 <title>BABA.</title>
 <style>/* Keep native scrolling and pinch zoom, but prevent double-tap zoom on controls. */
@@ -137,21 +137,55 @@ body.baba-play-embedded #view .baba-play-frame > iframe {position:absolute;inset
 </script>
 <header class="nav">
   <a class="logo" href="#">BABA<span>.</span></a>
-  <nav class="nav-links"><a href="#today" data-r="today" data-en="Today">Bugün</a><a href="#cbn" data-r="cbn">CBN</a><a href="roman/kitaplik.html" class="owner-only" data-en="NOVELS.">ROMAN.</a><a href="zen/" title="Sakin sahneler" data-en="ZEN.">ZEN.</a><a href="ben/" class="owner-only" title="Oğuzhan Çoban" data-en="ME.">BEN.</a><a href="#kesfet" data-r="kesfet" data-en="Discover">Keşfet</a><a href="#hayat" data-r="hayat" data-en="Life">Hayat</a><a href="#sosyal" data-r="sosyal" data-en="Social">Sosyal</a><a href="https://oguzcobn.github.io/baba./#is" class="nav-is owner-only" data-en="Work">İş</a><a href="#oyunlar" data-r="oyunlar" data-en="Games">Oyunlar</a><a href="#ts" data-r="ts" class="owner-only">Trabzonspor</a></nav>
-  <div class="nav-r"><button type="button" class="icon" id="quickNavBtn" aria-label="Hızlı gezinme" title="Ctrl+K" onclick="BABAQuick.open()">⌕</button><div class="lang-sw" role="group" aria-label="Dil / Language"><button type="button" data-lang="tr" lang="tr" aria-label="TR, Türkçe">TR</button><button type="button" data-lang="en" lang="en" aria-label="EN, English">EN</button></div><button class="icon" id="snd" aria-label="Ses" data-en-aria="Sound">🔊</button><button class="pill sm" id="lockBtn" data-en="Lock">Kilitle</button></div>
+  <nav class="nav-links" aria-label="Ana menü">
+    <a href="#today" data-r="today" data-en="Today">Bugün</a>
+    <a href="#cbn" data-r="cbn">CBN</a>
+    <a href="roman/kitaplik.html" data-en="NOVELS.">ROMAN.</a>
+    <a href="zen/" title="Sakin sahneler" data-en="ZEN.">ZEN.</a>
+    <a href="#oyunlar" data-r="oyunlar" data-en="Games">Oyunlar</a>
+    <div class="nav-more" id="navMore">
+      <button type="button" class="nav-more-btn" id="navMoreBtn" aria-expanded="false" aria-controls="navMoreMenu" data-en="More">Diğer</button>
+      <div class="nav-more-pop" id="navMoreMenu" hidden>
+        <a href="#kesfet" data-r="kesfet" data-en="Discover">Keşfet</a>
+        <a href="#hayat" data-r="hayat" data-en="Life">Hayat</a>
+        <a href="#sosyal" data-r="sosyal" data-en="Social">Sosyal</a>
+        <a href="ben/" class="owner-only" title="Oğuzhan Çoban" data-en="ME.">BEN.</a>
+        <a href="https://oguzcobn.github.io/baba./#is" class="nav-is owner-only" data-en="Work">İş</a>
+        <a href="#ts" data-r="ts" class="owner-only">Trabzonspor</a>
+      </div>
+    </div>
+  </nav>
+  <div class="nav-r">
+    <button type="button" class="icon" id="quickNavBtn" aria-label="Hızlı gezinme" title="Ctrl+K" onclick="BABAQuick.open()">⌕</button>
+    <div class="lang-sw" role="group" aria-label="Dil / Language"><button type="button" data-lang="tr" lang="tr" aria-label="TR, Türkçe">TR</button><button type="button" data-lang="en" lang="en" aria-label="EN, English">EN</button></div>
+    <button class="icon" id="snd" aria-label="Ses" data-en-aria="Sound">🔊</button>
+    <button class="pill sm" id="lockBtn" data-en="Lock">Kilitle</button>
+  </div>
 </header>
 <main id="view"></main>
 <script src="js/core.js?v=47"></script>
 <script src="js/ui.js?v=1"></script>
 <script src="js/auth.js?v=2"></script>
-<script src="js/loader.js?v=4"></script>
+<script src="js/loader.js?v=10"></script>
 <script src="js/engagement.js?v=47"></script>
-<script src="js/quick-nav.js?v=48"></script>
-<script src="js/games.js?v=147"></script>
+<script src="js/quick-nav.js?v=49"></script>
+<script src="js/games.js?v=151"></script>
 <script>
   const sb=document.getElementById('snd');sb.textContent=Snd.on?'🔊':'🔇';
   sb.onclick=()=>{sb.textContent=Snd.toggle()?'🔊':'🔇'};
   document.getElementById('lockBtn').onclick=()=>App.lock();
+  (function(){
+    const wrap=document.getElementById('navMore'),btn=document.getElementById('navMoreBtn'),pop=document.getElementById('navMoreMenu');
+    if(!wrap||!btn||!pop)return;
+    const close=()=>{pop.hidden=true;btn.setAttribute('aria-expanded','false');wrap.classList.remove('open')};
+    btn.onclick=e=>{e.stopPropagation();const open=pop.hidden;pop.hidden=!open;btn.setAttribute('aria-expanded',String(open));wrap.classList.toggle('open',open)};
+    pop.addEventListener('click',e=>{if(e.target.closest('a'))close()});
+    document.addEventListener('click',e=>{if(!pop.hidden&&!wrap.contains(e.target))close()});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){close();btn.focus()}});
+    const syncActive=()=>{const cur=location.hash.slice(1).split('/')[0];const hit=!!pop.querySelector('a[data-r="'+cur+'"]');btn.classList.toggle('on',hit)};
+    addEventListener('hashchange',()=>{close();syncActive()});
+    syncActive();
+  })();
   const navLang=()=>{document.querySelectorAll('[data-en]').forEach(e=>{if(!e.dataset.tr)e.dataset.tr=e.textContent;e.textContent=I18N.lang==='en'?e.dataset.en:e.dataset.tr});document.querySelectorAll('[data-en-aria]').forEach(e=>{if(!e.dataset.trAria)e.dataset.trAria=e.getAttribute('aria-label');e.setAttribute('aria-label',I18N.lang==='en'?e.dataset.enAria:e.dataset.trAria)});document.querySelectorAll('.lang-sw button').forEach(b=>{const on=b.dataset.lang===I18N.lang;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})};
   document.querySelectorAll('.lang-sw button').forEach(b=>b.onclick=()=>I18N.set(b.dataset.lang));
   I18N.on(()=>{navLang();App.render()});navLang();

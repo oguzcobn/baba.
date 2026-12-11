@@ -21,6 +21,7 @@
 
   async function exportAll() {
     try {
+      if (CBN.flush) await CBN.flush();
       const [versions, files] = await Promise.all([idb.all('versions'), idb.all('files')]), f2 = [];
       for (const f of files) f2.push({ id: f.id, noteId: f.noteId, name: f.name, type: f.type, size: f.size, data: await b2d(f.blob) });
       const out = { app: 'cbn', schema: CBN.SCHEMA, exportedAt: new Date().toISOString(), data: { notes: S.notes, folders: S.folders, tasks: S.tasks, events: S.events, items: S.items, versions, files: f2, settings: S.settings } };
@@ -68,7 +69,9 @@
     const soon = (v, a) => `<li><b>${v}</b> ${a.map(x => `<span class="cbn-badge">${x}</span>`).join(' ')}</li>`;
     main.innerHTML = `<header class="cbn-head"><div><h1>${esc(CBN.modName('settings'))}</h1><p class="cbn-sub">${CBN.sync.user ? L('Kayıtların bu cihazda saklanır ve hesabınla eşitlenir.', 'Your records are stored on this device and synced with your account.') : L('Ayarlar ve tüm veriler yalnızca bu cihazda saklanır.', 'Settings and all data are stored on this device only.')}</p></div></header>
       <div class="st">
-      <section class="cbn-card st-prof"><h2>${L('Profil ve avatar', 'Profile & avatar')}</h2><div class="st-pf">${CBN.profile.mine(96) || `<div class="st-noav">?</div>`}<div><b>${esc(CBN.profile.name())}</b><p class="cbn-hint">${L('Avatar, birkaç soruya verdiğin yanıtlardan otomatik çizilir. İstediğin zaman yeniden oluşturabilirsin.', 'The avatar is drawn automatically from your answers to a few questions. You can recreate it any time.')}</p><button type="button" class="cbn-btn" data-a="avatar">${CBN.profile.has() ? L('Avatarı yeniden oluştur', 'Recreate avatar') : L('Avatar oluştur', 'Create avatar')}</button></div></div></section>
+      <section class="cbn-card st-prof"><h2>${L('Profil ve 3D Maskot', 'Profile & 3D Mascot')}</h2>
+        <div class="st-pf">${CBN.profile.mine(96, { interactive: true })}<div><b>${esc(CBN.profile.name())}</b><p class="cbn-hint">${L('Kullanıcıya özel 5 farklı 3D maskottan birini seçebilir, adını ve ruh halini özelleştirebilirsin.', 'Pick one of 5 animated 3D mascots and customize your display name and mood.')}</p><button type="button" class="cbn-btn" data-a="avatar">${L('Maskotu ve adı özelleştir', 'Customize mascot & name')}</button></div></div>
+        <div class="m3-grid st-m3-grid" role="radiogroup" aria-label="${L('5 adet 3D maskot', '5 selectable 3D mascots')}">${CBN.profile.MASCOTS.map(m => { const on = CBN.profile.currentId() === m.id; return `<button type="button" class="m3-choice${on ? ' on' : ''}" data-pick-mascot="${m.id}" role="radio" aria-checked="${on}"><span class="m3-choice-fig">${CBN.profile.render(m.id, 60, { track: 'soft' })}</span><strong>${esc(L(m.name[0], m.name[1]))}</strong><small>${esc(L(m.role[0], m.role[1]))}</small></button>`; }).join('')}</div></section>
       <section class="cbn-card st-acc"><h2>${L('Hesap ve cihazlar arası eşitleme', 'Account & sync across devices')}</h2>${CBN.sync.user ? `
         <p>${L('Giriş yapılan hesap', 'Signed in as')}: <b>${esc(CBN.sync.user.email)}</b></p><p class="st-sync-state">${esc(CBN.sync.label())}</p>
         <div class="cbn-actions left"><button type="button" class="cbn-btn" data-a="syncnow">${L('Şimdi eşitle', 'Sync now')}</button><button type="button" class="cbn-btn ghost" data-a="signout">${L('Çıkış yap', 'Sign out')}</button></div>
@@ -96,6 +99,7 @@
         <p>${S.notes.length} ${L('not', 'notes')} · ${S.tasks.length} ${L('görev', 'tasks')} · ${S.events.length} ${L('etkinlik', 'events')} · ${S.folders.length} ${L('klasör', 'folders')} · ${S.items.length} ${L('diğer kayıt', 'other records')}<span class="st-usage"></span></p>
         <p>${L('Son yedek', 'Last backup')}: <b>${s.lastBackup ? esc(fmtStamp(s.lastBackup)) : L('hiç alınmadı', 'never')}</b></p>
         <div class="cbn-actions left"><button type="button" class="cbn-btn" data-a="export">${L('Yedeği indir (JSON)', 'Download backup (JSON)')}</button><button type="button" class="cbn-btn ghost" data-a="import">${L('Yedekten geri yükle…', 'Restore from backup…')}</button><button type="button" class="cbn-btn ghost" data-a="persist">${L('Kalıcı depolama iste', 'Request persistent storage')}</button><input type="file" accept="application/json,.json" hidden></div>
+        <div class="st-misafir"></div>
         <p class="cbn-hint">${L('Veriler tarayıcının IndexedDB deposunda durur: tarayıcı verisini temizlersen ya da cihaz değiştirirsen kaybolur, cihazlar arasında eşitlenmez. Düzenli yedek al. Yedek dosyası şifresizdir; notların ve eklerin tamamını içerir.', 'Data lives in the browser’s IndexedDB: clearing browser data or switching devices loses it, and nothing syncs across devices. Back up regularly. The backup file is unencrypted and contains all your notes and attachments.')}</p></section>
 
       <section class="cbn-card"><h2>${L('Entegrasyonlar', 'Integrations')}</h2><ul class="st-int">
@@ -118,7 +122,9 @@
     });
     $('[name=notif]').onchange = e => { s.notif = e.target.checked; CBN.saveSettings(); };
     if ($('[data-a=perm]')) $('[data-a=perm]').onclick = async () => { try { await Notification.requestPermission(); } catch (e) {} CBN.refresh(); };
+    if (CBN.profile.bindTilt) CBN.profile.bindTilt($('.st-pf .cbn-m3'));
     $('[data-a=avatar]').onclick = () => CBN.profile.wizard();
+    main.querySelectorAll('[data-pick-mascot]').forEach(b => b.onclick = () => CBN.profile.selectMascot(b.dataset.pickMascot));
     const lf = $('.st-login');
     if (lf) { let mode = 'in'; lf.querySelectorAll('[data-m]').forEach(b => b.onclick = () => mode = b.dataset.m); lf.onsubmit = async e => {
       e.preventDefault(); const msg = lf.querySelector('.st-msg'), bs = lf.querySelectorAll('button'); bs.forEach(b => b.disabled = true); msg.textContent = L('Bağlanıyor…', 'Connecting…');
@@ -132,6 +138,33 @@
     const fi = $('input[type=file]'); $('[data-a=import]').onclick = () => fi.click(); fi.onchange = () => { const f = fi.files[0]; fi.value = ''; if (f) importFile(f); };
     $('[data-a=persist]').onclick = async () => { let ok = false; try { ok = !!(navigator.storage && navigator.storage.persist && await navigator.storage.persist()); } catch (e) {} toast(ok ? L('Kalıcı depolama etkin: tarayıcı bu veriyi kendiliğinden silmez', 'Persistent storage granted: the browser will not evict this data on its own') : L('Tarayıcı kalıcı depolama izni vermedi; düzenli yedek al', 'The browser did not grant persistent storage; keep regular backups'), { type: ok ? '' : 'err' }); };
     if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(e => { const u = $('.st-usage'); if (u && e && e.usage != null) u.textContent = ' · ' + (e.usage / 1048576).toFixed(1) + ' MB ' + L('kullanılıyor', 'used'); }).catch(() => {});
+    // Admin oturumunda: kilitliyken (Misafir alanında) yazılmış notlar varsa tek tıkla Admin hesabına aktarabil
+    if (typeof App !== 'undefined' && App.isOwner && App.isOwner() && 'indexedDB' in window) {
+      new Promise(res => {
+        let req; try { req = indexedDB.open('cbn-misafir'); } catch (e) { return res([]); }
+        req.onupgradeneeded = () => { try { req.transaction.abort(); } catch (e) {} res([]); };
+        req.onerror = () => res([]);
+        req.onsuccess = () => {
+          const mdb = req.result;
+          if (!mdb.objectStoreNames.contains('notes')) { mdb.close(); return res([]); }
+          const r = mdb.transaction('notes', 'readonly').objectStore('notes').getAll();
+          r.onsuccess = () => { const all = Array.isArray(r.result) ? r.result : []; mdb.close(); res(all); };
+          r.onerror = () => { mdb.close(); res([]); };
+        };
+      }).then(mNotes => {
+        const box = $('.st-misafir'); if (!box || !box.isConnected) return;
+        const missing = mNotes.filter(n => n && n.id && !n.deletedAt && !S.notes.some(x => x.id === n.id) && (n.title || n.text));
+        if (!missing.length) return;
+        box.innerHTML = `<div class="cbn-actions left" style="margin-top:10px"><button type="button" class="cbn-btn ghost sm" data-a="pull-misafir">${L(`Misafir alanındaki ${missing.length} notu Admin hesabına aktar`, `Import ${missing.length} note(s) from Guest space to Admin`)}</button></div>`;
+        box.querySelector('[data-a=pull-misafir]').onclick = async () => {
+          let added = 0;
+          for (const raw of missing) {
+            try { const clean = NORM.notes(raw); clean.folderId = S.folders.some(f => f.id === clean.folderId) ? clean.folderId : null; await put('notes', clean); added++; } catch (e) {}
+          }
+          if (added) { toast(L(`${added} not Admin hesabına aktarıldı`, `${added} note(s) imported to Admin account`)); CBN.refresh(); }
+        };
+      }).catch(() => {});
+    }
   }
   CBN.settings = { exportAll, importFile };
   CBN.register('settings', { render });

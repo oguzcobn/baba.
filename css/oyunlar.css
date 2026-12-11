@@ -10,9 +10,13 @@ body.lib-mode ::selection{background:var(--lb-lime);color:var(--bb-c-night-800)}
 /* --- Üst menü: hero üstünde saydam, kaydırınca koyu cam --- */
 body.lib-mode .nav{background:linear-gradient(rgba(5,8,18,.72),rgba(5,8,18,0));border-bottom-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--bb-c-white);transition:background .35s,border-color .35s,backdrop-filter .35s}
 body.lib-mode.lb-solid .nav{background:rgba(7,10,20,.84);border-bottom-color:var(--lb-line);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2)}
-body.lib-mode .nav .logo,body.lib-mode .nav-links a{color:#e9edff}
-body.lib-mode .nav-links a:hover{background:rgba(255,255,255,.1)}
-body.lib-mode .nav-links a.on{background:var(--lb-lime);color:var(--bb-c-night-800)}
+body.lib-mode .nav .logo,body.lib-mode .nav-links>a,body.lib-mode .nav-more-btn{color:#e9edff}
+body.lib-mode .nav-links>a:hover,body.lib-mode .nav-more-btn:hover{background:rgba(255,255,255,.1)}
+body.lib-mode .nav-links>a.on,body.lib-mode .nav-more-btn.on{background:var(--lb-lime);color:var(--bb-c-night-800)}
+body.lib-mode .nav-more-pop{background:var(--lb-bg2);color:#e9edff;border-color:var(--lb-line);box-shadow:0 22px 48px rgba(0,0,0,.6)}
+body.lib-mode .nav-more-pop a{color:#e9edff}
+body.lib-mode .nav-more-pop a:hover{background:rgba(255,255,255,.08)}
+body.lib-mode .nav-more-pop a.on{background:var(--lb-lime);color:var(--bb-c-night-800)}
 body.lib-mode .nav .logo span{color:var(--lb-lime)}
 body.lib-mode .nav-r .icon,body.lib-mode .nav-r button,body.lib-mode .lang-sw{color:#e9edff;border-color:rgba(255,255,255,.25)!important;background:rgba(255,255,255,.06)}
 

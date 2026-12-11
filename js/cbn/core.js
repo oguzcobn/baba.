@@ -10,13 +10,16 @@ const CBN = (() => {
   /* her kullanıcının kendi veritabanı: sahibi "cbn", davetliler "cbn-g-<davet kodu>" (aynı cihazı paylaşsalar bile kayıtlar karışmaz) */
   const me = () => (typeof App !== 'undefined' && App.user && App.user()) || null;
   const dbName = () => { const u = me(); return 'cbn' + (u && u.key ? '-' + u.key : ''); };
-  let dbKey = null;
+  let dbKey = null, dbReady = false, sessionMutated = false, persistAsked = false;
+  const MIRROR_OWNER_KEY = 'cbn_owner_mirror_v1', PENDING_OWNER_KEY = 'cbn_owner_pending_v1';
+  const mirrorKey = k => k === 'cbn' ? MIRROR_OWNER_KEY : ('cbn_mirror_v1:' + k);
+  const pendingKey = k => k === 'cbn' ? PENDING_OWNER_KEY : ('cbn_pending_v1:' + k);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const pad = n => String(n).padStart(2, '0');
   const S = { notes: [], folders: [], tasks: [], events: [], items: [], settings: null };
   const mods = {};
-  let db = null, readyP = null, el = null, cur = { mod: 'home', sub: [] }, leaveFns = [], ticker = null;
+  let db = null, readyP = null, el = null, cur = { mod: 'home', sub: [] }, leaveFns = [], flushFns = [], ticker = null, mirrorT = null;
 
   /* ---------- dil ---------- */
   const L = (tr, en) => I18N.lang === 'en' ? en : tr;      // BABA. genelindeki dil seçimini izler
@@ -64,6 +67,46 @@ const CBN = (() => {
   }
   const modName = id => { const m = S.settings.modules.find(x => x.id === id); return (m && m.name) || L(MOD_NAME[id][0], MOD_NAME[id][1]); };
 
+  /* ---------- tüm CBN hesapları için yerel güvenlik yedeği (her kullanıcı kendi dbKey anahtarında izole) ---------- */
+  const hasActiveDb = () => !!(db && dbReady && dbKey && dbKey === dbName());
+  const readLs = k => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
+  const writeLs = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+  const hasAnyRecords = obj => !!(obj && ((obj.notes || []).length || (obj.tasks || []).length || (obj.events || []).length || (obj.items || []).length));
+  function saveMirrorNow() {
+    clearTimeout(mirrorT); mirrorT = null;
+    if (!hasActiveDb() || !S.settings) return;
+    const mk = mirrorKey(dbKey);
+    // Dolu bir güvenlik yedeğini oturum içi bilinçli silme olmadan boş veriyle ezme
+    if (!hasAnyRecords(S) && !sessionMutated) {
+      const prev = readLs(mk);
+      if (hasAnyRecords(prev)) return;
+    }
+    const payload = { v: 1, db: dbKey, savedAt: Date.now(), notes: S.notes, folders: S.folders, tasks: S.tasks, events: S.events, items: S.items, settings: S.settings };
+    if (writeLs(mk, payload)) return;
+    // Görsel içeren büyük notlar localStorage kotasını aşarsa metin ağırlıklı hafif kopyayı sakla
+    const slimNotes = S.notes.map(n => ({ ...n, content: String(n.content || '').length > 80000 ? `<p>${esc(n.text || '')}</p>` : n.content }));
+    if (writeLs(mk, { ...payload, notes: slimNotes })) return;
+    // Kota hâlâ doluysa tüm notları metin özetine indirgeyerek kritik not başlık ve metinlerini mutlaka koru
+    const textOnlyNotes = S.notes.map(n => ({ ...n, content: `<p>${esc(n.text || '')}</p>` }));
+    writeLs(mk, { ...payload, notes: textOnlyNotes });
+  }
+  const saveMirror = () => { if (!hasActiveDb()) return; clearTimeout(mirrorT); mirrorT = setTimeout(saveMirrorNow, 300); };
+  function stagePending(store, rec) {
+    if (!db || !dbKey || dbKey !== dbName() || !['notes', 'folders', 'tasks', 'events', 'items'].includes(store) || !rec || !rec.id) return;
+    const pk = pendingKey(dbKey);
+    const map = readLs(pk) || {};
+    map[store + '|' + rec.id] = { store, rec, at: Date.now() };
+    writeLs(pk, map);
+  }
+  function clearPending(store, id) {
+    if (!dbKey) return;
+    const pk = pendingKey(dbKey);
+    const map = readLs(pk);
+    if (!map || !map[store + '|' + id]) return;
+    delete map[store + '|' + id];
+    try { if (Object.keys(map).length) localStorage.setItem(pk, JSON.stringify(map)); else localStorage.removeItem(pk); } catch (e) {}
+  }
+
   /* ---------- IndexedDB ---------- */
   function openDb() {
     return new Promise((res, rej) => {
@@ -81,49 +124,156 @@ const CBN = (() => {
     });
   }
   const rq = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-  const txDone = (n, fn) => new Promise((res, rej) => { const t = db.transaction(n, 'readwrite'); fn(t.objectStore(n)); t.oncomplete = () => res(); t.onerror = t.onabort = () => rej(t.error); });
+  const txDone = (n, fn) => new Promise((res, rej) => { if (!db) return rej(new Error('nodb')); const t = db.transaction(n, 'readwrite'); fn(t.objectStore(n)); t.oncomplete = () => res(); t.onerror = t.onabort = () => rej(t.error); });
   const idb = {
-    all: n => rq(db.transaction(n).objectStore(n).getAll()),
-    get: (n, k) => rq(db.transaction(n).objectStore(n).get(k)),
-    byIndex: (n, i, k) => rq(db.transaction(n).objectStore(n).index(i).getAll(k)),
+    all: n => db ? rq(db.transaction(n).objectStore(n).getAll()) : Promise.reject(new Error('nodb')),
+    get: (n, k) => db ? rq(db.transaction(n).objectStore(n).get(k)) : Promise.reject(new Error('nodb')),
+    byIndex: (n, i, k) => db ? rq(db.transaction(n).objectStore(n).index(i).getAll(k)) : Promise.reject(new Error('nodb')),
     put: (n, v) => txDone(n, s => s.put(v)),
     del: (n, k) => txDone(n, s => s.delete(k)),
     clear: n => txDone(n, s => s.clear())
   };
   const saveErr = e => { console.error('[CBN] kayıt hatası', e); toast(L('Kayıt yazılamadı. Depolama alanını kontrol et.', 'Could not save. Check device storage.'), { type: 'err' }); };
   const hook = (n, id, d) => { try { if (typeof CBN !== 'undefined' && CBN.sync) CBN.sync.mark(n, id, d); } catch (e) {} };
-  function put(n, o) { hook(n, o.id, false); const a = S[n]; if (Array.isArray(a)) { const i = a.findIndex(x => x.id === o.id); if (i < 0) a.push(o); else a[i] = o; } return idb.put(n, o).catch(saveErr); }
-  function del(n, id) { hook(n, id, true); const a = S[n]; if (Array.isArray(a)) { const i = a.findIndex(x => x.id === id); if (i >= 0) a.splice(i, 1); } return idb.del(n, id).catch(saveErr); }
-  const saveSettings = () => hook('meta', 'settings', false) || idb.put('meta', { key: 'settings', value: S.settings }).catch(saveErr);
+  function put(n, o) {
+    if (!db || dbKey !== dbName()) return Promise.resolve();
+    sessionMutated = true;
+    hook(n, o.id, false);
+    const a = S[n]; if (Array.isArray(a)) { const i = a.findIndex(x => x.id === o.id); if (i < 0) a.push(o); else a[i] = o; }
+    stagePending(n, o);
+    saveMirror();
+    return idb.put(n, o).then(() => clearPending(n, o.id)).catch(saveErr);
+  }
+  function del(n, id) {
+    if (!db || dbKey !== dbName()) return Promise.resolve();
+    sessionMutated = true;
+    hook(n, id, true);
+    const a = S[n]; if (Array.isArray(a)) { const i = a.findIndex(x => x.id === id); if (i >= 0) a.splice(i, 1); }
+    clearPending(n, id);
+    saveMirror();
+    return idb.del(n, id).catch(saveErr);
+  }
+  const saveSettings = () => {
+    if (!db || dbKey !== dbName()) return Promise.resolve();
+    sessionMutated = true;
+    hook('meta', 'settings', false);
+    saveMirror();
+    return idb.put('meta', { key: 'settings', value: S.settings }).catch(saveErr);
+  };
 
   async function init() {
     if (!('indexedDB' in window)) throw new Error('noidb');
+    dbReady = false;
+    sessionMutated = false;
+    // Tarayıcıdan kalıcı depolama iste: depolama baskısında mevcut kullanıcı kayıtlarını kendiliğinden silmesin
+    if (!persistAsked && navigator.storage && navigator.storage.persist) {
+      persistAsked = true;
+      navigator.storage.persist().catch(() => {});
+    }
     db = await openDb();
     const [notes, folders, tasks, events, items, meta] = await Promise.all(['notes', 'folders', 'tasks', 'events', 'items', 'meta'].map(idb.all));
     Object.assign(S, { notes, folders, tasks, events, items });
     const m = {}; meta.forEach(x => m[x.key] = x.value);
     S.settings = normSettings(m.settings);
     const own = !(me() && me().key);      // örnek projeler, aile profilleri ve kişisel klasörler yalnızca sahibine
+    const recovered = [];
+    const pk = pendingKey(dbKey), mk = mirrorKey(dbKey);
+    // 1. Tüm kullanıcı hesapları için: önceki oturumda sekme/güncelleme/çıkış anında IndexedDB'ye yazımı yarım kalan kayıtları kurtar
+    const pend = readLs(pk);
+    if (pend && typeof pend === 'object') {
+      let pendOk = true;
+      for (const k of Object.keys(pend)) {
+        const entry = pend[k];
+        if (!entry || !['notes', 'folders', 'tasks', 'events', 'items'].includes(entry.store) || !entry.rec || !entry.rec.id) continue;
+        const arr = S[entry.store], idx = arr.findIndex(x => x.id === entry.rec.id);
+        const curRec = idx >= 0 ? arr[idx] : null;
+        if (!curRec || (+entry.rec.updatedAt || 0) >= (+curRec.updatedAt || 0)) {
+          try {
+            await idb.put(entry.store, entry.rec);
+            if (idx >= 0) arr[idx] = entry.rec; else arr.push(entry.rec);
+            recovered.push([entry.store, entry.rec.id]);
+          } catch (e) { pendOk = false; }
+        }
+      }
+      if (pendOk) { try { localStorage.removeItem(pk); } catch (e) {} }
+    }
+    // 2. Tüm kullanıcı hesapları için: IndexedDB boşaldıysa ama yerel güvenlik yedeğinde kayıtlar varsa geri yükle
+    const mirror = readLs(mk);
+    const idbHasData = hasAnyRecords(S);
+    if (!idbHasData && !m.seeded && mirror && mirror.v === 1 && hasAnyRecords(mirror)) {
+      for (const stName of ['notes', 'folders', 'tasks', 'events', 'items']) {
+        const rows = Array.isArray(mirror[stName]) ? mirror[stName] : [];
+        for (const row of rows) {
+          if (!row || !row.id) continue;
+          if (!S[stName].some(x => x.id === row.id)) {
+            S[stName].push(row);
+            await idb.put(stName, row);
+            recovered.push([stName, row.id]);
+          }
+        }
+      }
+      if (mirror.settings && typeof mirror.settings === 'object') {
+        S.settings = normSettings(mirror.settings);
+        await idb.put('meta', { key: 'settings', value: S.settings });
+      }
+      m.seeded = Date.now(); m.seeded2 = Date.now();
+      await idb.put('meta', { key: 'seeded', value: m.seeded });
+      await idb.put('meta', { key: 'seeded2', value: m.seeded2 });
+      await idb.put('meta', { key: 'schema', value: SCHEMA });
+    }
+    dbReady = true;
     if (!m.seeded2) {      // şema 2 başlangıç kayıtları: örnek projeler ve aile profilleri (düzenlenebilir), bir kez
       const mkI = (kind, p, i) => put('items', Object.assign({ id: uid() + kind[0] + i, kind, createdAt: Date.now() + i, updatedAt: Date.now() }, p));
-      if (!items.some(x => x.kind === 'project')) { const P = own ? ['Lale & Ela Adventure Game', 'Empires of the Valley', 'BABA. App', 'Scotland Relocation Plan', 'Photography Portfolio'] : []; for (let i = 0; i < P.length; i++) await mkI('project', { name: P[i], desc: '', status: 'active', goals: '', links: '', phases: [], ideas: [], decisions: [], noteIds: [] }, i); }
-      if (!items.some(x => x.kind === 'member')) { const M = own ? ['Oğuzhan', 'Nicole', 'Lale', 'Ela'] : [me().name]; for (let i = 0; i < M.length; i++) await mkI('member', { name: M[i], role: '', birthday: '' }, i); }
+      if (!S.items.some(x => x.kind === 'project')) { const P = own ? ['Lale & Ela Adventure Game', 'Empires of the Valley', 'BABA. App', 'Scotland Relocation Plan', 'Photography Portfolio'] : []; for (let i = 0; i < P.length; i++) await mkI('project', { name: P[i], desc: '', status: 'active', goals: '', links: '', phases: [], ideas: [], decisions: [], noteIds: [] }, i); }
+      if (!S.items.some(x => x.kind === 'member')) { const M = own ? ['Oğuzhan', 'Nicole', 'Lale', 'Ela'] : [me().name]; for (let i = 0; i < M.length; i++) await mkI('member', { name: M[i], role: '', birthday: '' }, i); }
       await idb.put('meta', { key: 'seeded2', value: Date.now() }); await idb.put('meta', { key: 'schema', value: SCHEMA });
     }
     if (!m.seeded) {       // başlangıç klasörleri yalnızca ilk açılışta, bir kez
       const SF = own ? SEED_FOLDERS : ['Personal', 'Family', 'Work', 'Ideas', 'Travel', 'Important'];
-      if (!folders.length) for (let i = 0; i < SF.length; i++) await put('folders', { id: uid() + i, name: SF[i], order: i, createdAt: Date.now() });
+      if (!S.folders.length) for (let i = 0; i < SF.length; i++) await put('folders', { id: uid() + i, name: SF[i], order: i, createdAt: Date.now() });
       await idb.put('meta', { key: 'seeded', value: Date.now() });
       await idb.put('meta', { key: 'schema', value: SCHEMA });
     }
-    if (typeof CBN !== 'undefined' && CBN.sync) await CBN.sync.attach();
+    if (hasAnyRecords(S) || S.folders.length) saveMirrorNow();
+    if (typeof CBN !== 'undefined' && CBN.sync) {
+      await CBN.sync.attach();
+      for (const [stName, id] of recovered) CBN.sync.mark(stName, id, false);
+    }
+  }
+  function clearMemory() {
+    clearTimeout(mirrorT); mirrorT = null;
+    S.notes = []; S.folders = []; S.tasks = []; S.events = []; S.items = []; S.settings = null;
+  }
+  function closeDbOnly() {
+    readyP = null; dbKey = null; dbReady = false; sessionMutated = false;
+    if (db) { try { db.close(); } catch (e) {} db = null; }
+    clearMemory();
   }
   const ready = () => {
     if (!me()) return Promise.reject(new Error('nouser'));
-    if (readyP && dbKey !== dbName()) { readyP = null; S.settings = null; if (db) { try { db.close(); } catch (e) {} db = null; } }      // kullanıcı değişti
+    if (readyP && dbKey !== dbName()) {
+      if (typeof CBN !== 'undefined' && CBN.sync && CBN.sync.detach) CBN.sync.detach();
+      closeDbOnly();      // kullanıcı değişti
+    }
     return readyP || (readyP = init().catch(e => { readyP = null; throw e; }));
   };
-  async function reload() { readyP = null; if (db) { try { db.close(); } catch (e) {} db = null; } await ready(); }
+  async function reload() {
+    if (typeof CBN !== 'undefined' && CBN.sync && CBN.sync.detach) CBN.sync.detach();
+    closeDbOnly();
+    await ready();
+  }
+  async function flush() {
+    const fns = flushFns.slice();
+    await Promise.allSettled(fns.map(f => { try { return Promise.resolve(f()); } catch (e) { console.error(e); return Promise.resolve(); } }));
+    saveMirrorNow();
+  }
+  async function beforeSwitch() {
+    try { await flush(); } catch (e) {}
+    try { if (typeof CBN !== 'undefined' && CBN.sync && CBN.sync.flush) await CBN.sync.flush(2200); } catch (e) {}
+    try { if (typeof CBN !== 'undefined' && CBN.sync && CBN.sync.detach) CBN.sync.detach(); } catch (e) {}
+    leave();
+    closeDbOnly();
+  }
 
   /* ---------- içerik temizleyici (not HTML'i ve içe aktarılan yedekler için) ---------- */
   const OK_TAGS = new Set(['P', 'DIV', 'BR', 'SPAN', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'H1', 'H2', 'H3', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'PRE', 'CODE', 'A', 'IMG', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TD', 'TH', 'HR']);
@@ -225,13 +375,31 @@ const CBN = (() => {
   const isDark = () => S.settings.theme === 'dark' || (S.settings.theme === 'system' && mq && mq.matches);
   function applyTheme() { document.body.classList.toggle('cbn-dark', !!(el && el.isConnected && isDark())); }
   if (mq && mq.addEventListener) mq.addEventListener('change', () => { if (S.settings && el && el.isConnected) applyTheme(); });
-  function toggleTheme() { S.settings.theme = isDark() ? 'light' : 'dark'; saveSettings(); applyTheme(); const b = el && el.querySelector('.cbn-theme'); if (b) b.innerHTML = themeBtn(); }
-  const themeBtn = () => `${icon(isDark() ? 'sun' : 'moon')}<span>${isDark() ? L('Açık tema', 'Light theme') : L('Koyu tema', 'Dark theme')}</span>`;
+  function toggleTheme() {
+    S.settings.theme = isDark() ? 'light' : 'dark';
+    saveSettings();
+    applyTheme();
+    const b = el && el.querySelector('.cbn-theme');
+    if (b) {
+      b.innerHTML = icon(isDark() ? 'sun' : 'moon');
+      const lbl = isDark() ? L('Açık tema', 'Light theme') : L('Koyu tema', 'Dark theme');
+      b.title = lbl;
+      b.setAttribute('aria-label', lbl);
+    }
+  }
 
   /* ---------- kabuk + yönlendirme ---------- */
   const go = path => { const h = '#cbn' + (path ? '/' + path : ''); if (location.hash === h) refresh(); else location.hash = h; };
   function leave() { leaveFns.forEach(f => { try { f(); } catch (e) { console.error(e); } }); leaveFns = []; document.querySelectorAll('.cbn-ov').forEach(o => o.remove()); }
   const onLeave = f => leaveFns.push(f);
+  const onFlush = f => { flushFns.push(f); return () => { const i = flushFns.indexOf(f); if (i >= 0) flushFns.splice(i, 1); }; };
+  function flushSyncAndMirror() {
+    flushFns.slice().forEach(f => { try { f(); } catch (e) {} });
+    saveMirrorNow();
+  }
+  addEventListener('pagehide', flushSyncAndMirror);
+  addEventListener('beforeunload', flushSyncAndMirror);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flushSyncAndMirror(); });
 
   /* Notification center reads existing local tasks and calendar events. */
   function notificationItems() {
@@ -250,25 +418,91 @@ const CBN = (() => {
       onOpen(box, close) { box.querySelectorAll('.cbn-notification-row').forEach(btn => btn.onclick = () => { const type = btn.dataset.type; const id = btn.dataset.id; close(); if (type === 'task') { go('tasks/today'); if (CBN.tasks && CBN.tasks.form) { const task = S.tasks.find(t => t.id === id); if (task) CBN.tasks.form(task); } } else { const event = S.events.find(e => e.id === id); go(event && event.date ? 'calendar/day/' + event.date : 'calendar'); } }); }
     });
   }
+  function bind3DMotion(rootEl) {
+    if (!rootEl) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const fine = !window.matchMedia || window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!fine) return;
+    let active = null, raf = 0, rx = 0, ry = 0, mx = 50, my = 50;
+    /* Sadece büyük vitrin kartlarında yumuşak 3D eğim — menü linklerinde ve butonlarda titreme olmaması için kapalı */
+    const sel = '.hm-tile, .m3-choice';
+    const clear = node => {
+      if (!node) return;
+      node.classList.remove('is-3d-hover');
+      node.style.removeProperty('--bx');
+      node.style.removeProperty('--by');
+      node.style.removeProperty('--mx');
+      node.style.removeProperty('--my');
+    };
+    const apply = () => {
+      raf = 0;
+      if (!active) return;
+      active.style.setProperty('--bx', rx.toFixed(2) + 'deg');
+      active.style.setProperty('--by', ry.toFixed(2) + 'deg');
+      active.style.setProperty('--mx', mx.toFixed(1) + '%');
+      active.style.setProperty('--my', my.toFixed(1) + '%');
+    };
+    const onMove = e => {
+      const t = e.target && e.target.closest ? e.target.closest(sel) : null;
+      if (t !== active) { clear(active); active = t; if (active) active.classList.add('is-3d-hover'); }
+      if (!active || active.disabled) return;
+      const r = active.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+      const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+      rx = -ny * 7;
+      ry = nx * 7;
+      mx = ((e.clientX - r.left) / r.width) * 100;
+      my = ((e.clientY - r.top) / r.height) * 100;
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    const onLeaveBox = () => {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      clear(active); active = null;
+    };
+    rootEl.addEventListener('pointermove', onMove, { passive: true });
+    rootEl.addEventListener('pointerleave', onLeaveBox);
+    rootEl.addEventListener('pointercancel', onLeaveBox);
+    onLeave(() => {
+      if (raf) cancelAnimationFrame(raf);
+      clear(active); active = null;
+      rootEl.removeEventListener('pointermove', onMove);
+      rootEl.removeEventListener('pointerleave', onLeaveBox);
+      rootEl.removeEventListener('pointercancel', onLeaveBox);
+    });
+  }
   function drawShell() {
     const vis = S.settings.modules.filter(m => !m.hidden);
-    const a = (m, cls) => `<a class="${cls}${m.id === cur.mod ? ' on' : ''}" href="#cbn/${m.id}" style="--mc:${COLORS[m.id]}" ${m.id === cur.mod ? 'aria-current="page"' : ''}><i class="cbn-chip">${icon(m.id)}</i><span>${esc(modName(m.id))}</span></a>`;
+    const a = (m, cls, idx) => `<a class="${cls}${m.id === cur.mod ? ' on' : ''}" href="#cbn/${m.id}" style="--mc:${COLORS[m.id]};--mi:${idx || 0}" ${m.id === cur.mod ? 'aria-current="page"' : ''}><i class="cbn-chip">${icon(m.id)}</i><span>${esc(modName(m.id))}</span></a>`;
+    const mInfo = CBN.profile && CBN.profile.info ? CBN.profile.info() : null;
+    const notifCount = notificationItems().length;
     el.innerHTML = `<div class="cbn" lang="${I18N.lang}">
       <a class="cbn-skip" href="#cbnMain">${L('İçeriğe geç', 'Skip to content')}</a>
       <aside class="cbn-side" aria-label="CBN">
-        <a class="cbn-brand" href="#cbn"><b>CBN</b><span>Personal OS</span></a>
-        <button type="button" class="cbn-find">${icon('search')}<span>${L('Ara ya da komut…', 'Search or command…')}</span><kbd>Ctrl K</kbd></button>
-        <nav class="cbn-menu" aria-label="${L('CBN modülleri', 'CBN modules')}">${vis.map(m => a(m, 'cbn-link')).join('')}</nav>
-        <a class="cbn-me" href="#cbn/settings">${CBN.profile && CBN.profile.mine(34) || ''}<span>${esc(CBN.profile ? CBN.profile.name() : '')}</span></a>
-        <div class="cbn-side-foot"><button type="button" class="cbn-link cbn-notifications">${icon('bell')}<span>${L('Bildirim Merkezi', 'Notification Center')}</span><span class="cbn-notifications-count">${notificationItems().length}</span></button><button type="button" class="cbn-link cbn-theme">${themeBtn()}</button><p class="cbn-sync">${CBN.sync ? esc(CBN.sync.label()) : L('Veriler yalnızca bu cihazda', 'Data stays on this device')}</p></div>
+        <div class="cbn-side-top">
+          <a class="cbn-brand" href="#cbn"><b>CBN</b><span>Personal OS</span></a>
+          <div class="cbn-side-util">
+            <button type="button" class="cbn-util-btn cbn-notifications" title="${L('Bildirim Merkezi', 'Notification Center')}" aria-label="${L('Bildirim Merkezi', 'Notification Center')}">${icon('bell')}${notifCount ? `<em class="cbn-util-cnt">${notifCount}</em>` : ''}</button>
+            <button type="button" class="cbn-util-btn cbn-theme" title="${isDark() ? L('Açık tema', 'Light theme') : L('Koyu tema', 'Dark theme')}" aria-label="${isDark() ? L('Açık tema', 'Light theme') : L('Koyu tema', 'Dark theme')}">${icon(isDark() ? 'sun' : 'moon')}</button>
+          </div>
+        </div>
+        <button type="button" class="cbn-find">${icon('search')}<span>${L('Ara ya da komut…', 'Search or command…')}</span><kbd>⌘K</kbd></button>
+        <nav class="cbn-menu" aria-label="${L('CBN modülleri', 'CBN modules')}">${vis.map((m, i) => a(m, 'cbn-link', i)).join('')}</nav>
+        <div class="cbn-side-foot">
+          <button type="button" class="cbn-me" data-a="mascot" aria-label="${L('3D maskotu değiştir', 'Change 3D mascot')}">${CBN.profile && CBN.profile.mine(40, { track: true }) || ''}<span class="cbn-me-txt"><strong>${esc(CBN.profile ? CBN.profile.name() : '')}</strong><small>${mInfo ? esc(L(mInfo.name[0], mInfo.name[1])) + ' · ' + L('Değiştir', 'Switch') : ''}</small></span></button>
+          <p class="cbn-sync">${CBN.sync ? esc(CBN.sync.label()) : L('Veriler yalnızca bu cihazda', 'Data stays on this device')}</p>
+        </div>
       </aside>
       <section class="cbn-main" id="cbnMain" tabindex="-1"></section>
-      <nav class="cbn-tabs" aria-label="${L('CBN modülleri', 'CBN modules')}">${vis.slice(0, 4).map(m => a(m, 'cbn-tab')).join('')}<button type="button" class="cbn-tab${vis.slice(0, 4).some(m => m.id === cur.mod) ? '' : ' on'}" data-more style="--mc:#64748B"><i class="cbn-chip">${icon('more')}</i><span>${L('Menü', 'Menu')}</span></button></nav>
+      <nav class="cbn-tabs" aria-label="${L('CBN modülleri', 'CBN modules')}">${vis.slice(0, 4).map((m, i) => a(m, 'cbn-tab', i)).join('')}<button type="button" class="cbn-tab${vis.slice(0, 4).some(m => m.id === cur.mod) ? '' : ' on'}" data-more style="--mc:#64748B"><i class="cbn-chip">${icon('more')}</i><span>${L('Menü', 'Menu')}</span></button></nav>
     </div>`;
+    el.querySelector('[data-a=mascot]').onclick = () => CBN.profile && CBN.profile.wizard();
     el.querySelector('.cbn-notifications').onclick = showNotificationCenter;
     el.querySelector('.cbn-theme').onclick = toggleTheme;
     el.querySelector('.cbn-find').onclick = () => CBN.palette && CBN.palette();
-    el.querySelector('[data-more]').onclick = () => modal({ title: 'CBN', html: `<div class="cbn-more">${vis.map(m => a(m, 'cbn-mi')).join('')}<button type="button" class="cbn-mi" data-notifications style="--mc:#6366F1"><i class="cbn-chip">${icon('bell')}</i><span>${L('Bildirimler', 'Notifications')}</span></button><button type="button" class="cbn-mi" data-find style="--mc:#111827"><i class="cbn-chip">${icon('search')}</i><span>${L('Ara', 'Search')}</span></button></div>`, onOpen(box, close) { box.querySelector('[data-notifications]').onclick = () => { close(); showNotificationCenter(); }; box.querySelector('[data-find]').onclick = () => { close(); CBN.palette && CBN.palette(); }; } });
+    el.querySelector('[data-more]').onclick = () => modal({ title: 'CBN', html: `<div class="cbn-more">${vis.map((m, i) => a(m, 'cbn-mi', i)).join('')}<button type="button" class="cbn-mi" data-mascot style="--mc:#2F5DFF"><i class="cbn-chip">${CBN.profile && CBN.profile.mine(28, { track: false }) || ''}</i><span>${L('3D Maskot', '3D Mascot')}</span></button><button type="button" class="cbn-mi" data-notifications style="--mc:#6366F1"><i class="cbn-chip">${icon('bell')}</i><span>${L('Bildirimler', 'Notifications')}</span></button><button type="button" class="cbn-mi" data-find style="--mc:#111827"><i class="cbn-chip">${icon('search')}</i><span>${L('Ara', 'Search')}</span></button></div>`, onOpen(box, close) { box.querySelector('[data-mascot]').onclick = () => { close(); CBN.profile && CBN.profile.wizard(); }; box.querySelector('[data-notifications]').onclick = () => { close(); showNotificationCenter(); }; box.querySelector('[data-find]').onclick = () => { close(); CBN.palette && CBN.palette(); }; } });
+    bind3DMotion(el.querySelector('.cbn'));
+    if (CBN.profile && CBN.profile.ensureCursorTracker) CBN.profile.ensureCursorTracker();
   }
   function renderMod() {
     const main = el && el.querySelector('#cbnMain'); if (!main) return;
@@ -333,5 +567,5 @@ const CBN = (() => {
     ready().then(check).catch(() => {});
   }
 
-  return { ready, SCHEMA, S, L, loc, low, esc, uid, pad, ymd, today, pd, addDays, nowHM, fmtDate, fmtTime, fmtStamp, fmtDay, idb, put, del, saveSettings, normSettings, defaults, reload, sanitize, toText, icon, toast, modal, confirmBox, promptBox, download, empty, me, dbName, applyTheme, isDark, toggleTheme, COLORS, go, refresh, redraw, open, leave, onLeave, register, start, modName, MODS, MOD_NAME, get cur() { return cur; } };
+  return { ready, SCHEMA, S, L, loc, low, esc, uid, pad, ymd, today, pd, addDays, nowHM, fmtDate, fmtTime, fmtStamp, fmtDay, idb, put, del, saveSettings, normSettings, defaults, reload, flush, beforeSwitch, saveMirrorNow, sanitize, toText, icon, toast, modal, confirmBox, promptBox, download, empty, me, dbName, applyTheme, isDark, toggleTheme, COLORS, go, refresh, redraw, open, leave, onLeave, onFlush, register, start, modName, MODS, MOD_NAME, get cur() { return cur; } };
 })();

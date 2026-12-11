@@ -11,14 +11,29 @@
   const { S, L, idb } = CBN;
   const BASE = 'https://zjzbpeiuhreyfdihzzzj.supabase.co', KEY = 'sb_publishable_LyV2L0UpIAPnuGEdfgNc2Q_hrY8uqgG';
   const STORES = ['notes', 'folders', 'tasks', 'events', 'items'], IDRE = /^[\w-]{1,80}$/;
-  let auth = null, out = {}, sm = { user: '', cursor: '' }, st = { s: 'off', at: 0, err: '' }, busy = false, again = false, tmr = null, saveT = null, attached = '', wired = false;
+  let auth = null, out = {}, sm = { user: '', cursor: '' }, st = { s: 'off', at: 0, err: '' }, busy = false, again = false, tmr = null, saveT = null, attached = '', wired = false, gen = 0;
   const akey = () => 'cbn_auth:' + CBN.dbName();
+  const isLive = (g, dbn) => g === gen && dbn === attached && dbn === CBN.dbName();
   const setSt = (s, err) => { st = { s, at: s === 'ok' ? Date.now() : st.at, err: err || '' }; const e = document.querySelector('.cbn-sync'); if (e) e.textContent = label(); const b = document.querySelector('.st-sync-state'); if (b) b.textContent = label(); };
   const label = () => !auth ? L('Veriler yalnızca bu cihazda', 'Data stays on this device') : st.s === 'sync' ? L('☁ Eşitleniyor…', '☁ Syncing…') : st.s === 'err' ? L('☁ Eşitlenemedi', '☁ Sync failed') + (st.err ? ' · ' + st.err : '') : st.at ? L('☁ Eşitlendi · ', '☁ Synced · ') + CBN.fmtTime(st.at) : L('☁ Hesap bağlı', '☁ Account linked');
   let remember = true;      // "Beni hatırla": açıksa oturum cihazda kalır, kapalıysa tarayıcı kapanınca biter
   const saveAuth = () => { try { const keep = remember ? localStorage : sessionStorage, other = remember ? sessionStorage : localStorage; other.removeItem(akey()); if (auth) keep.setItem(akey(), JSON.stringify(auth)); else keep.removeItem(akey()); } catch (e) {} };
-  const persist = () => { clearTimeout(saveT); saveT = setTimeout(() => { idb.put('meta', { key: 'outbox', value: out }).catch(() => {}); }, 250); };
-  const persistNow = () => { clearTimeout(saveT); return Promise.all([idb.put('meta', { key: 'outbox', value: out }), idb.put('meta', { key: 'sync', value: sm })]).catch(() => {}); };
+  const persist = () => {
+    clearTimeout(saveT);
+    const g = gen, dbn = attached;
+    saveT = setTimeout(() => { if (isLive(g, dbn)) idb.put('meta', { key: 'outbox', value: out }).catch(() => {}); }, 250);
+  };
+  const persistNow = () => {
+    clearTimeout(saveT); saveT = null;
+    if (!attached || attached !== CBN.dbName()) return Promise.resolve();
+    return Promise.all([idb.put('meta', { key: 'outbox', value: out }), idb.put('meta', { key: 'sync', value: sm })]).catch(() => {});
+  };
+  function detach() {
+    gen++;
+    clearTimeout(tmr); tmr = null;
+    clearTimeout(saveT); saveT = null;
+    again = false; busy = false; attached = '';
+  }
 
   async function call(path, o, authed) {
     const h = { apikey: KEY, 'Content-Type': 'application/json' };
@@ -52,14 +67,20 @@
     if (j && j.access_token) { setSession(j); if (!await linkCheck()) return false; await sync(); return true; }
     return 'confirm';        // e-posta onayı açıksa oturum dönmez
   }
-  async function signOut() { try { if (auth) await call('/auth/v1/logout', { method: 'POST' }, true); } catch (e) {} auth = null; saveAuth(); setSt('off'); }
+  async function signOut() {
+    try { if (CBN.flush) await CBN.flush(); } catch (e) {}
+    try { if (auth && Object.keys(out).length) await sync(); else await persistNow(); } catch (e) {}
+    try { if (auth) await call('/auth/v1/logout', { method: 'POST' }, true); } catch (e) {}
+    auth = null; saveAuth(); setSt('off');
+  }
 
   /* ---------- giden kutusu ---------- */
   function mark(store, id, delFlag) {
+    if (!attached || attached !== CBN.dbName()) return;
     if (store !== 'meta' && !STORES.includes(store)) return;
     if (store === 'meta' && id !== 'settings') return;
     out[store + '|' + id] = { at: Date.now(), del: !!delFlag }; persist();
-    if (auth) { clearTimeout(tmr); tmr = setTimeout(sync, 2500); }
+    if (auth) { clearTimeout(tmr); const g = gen, dbn = attached; tmr = setTimeout(() => { if (isLive(g, dbn)) sync(); }, 2500); }
   }
   function markAll() { STORES.forEach(s => S[s].forEach(r => { const k = s + '|' + r.id; if (!out[k]) out[k] = { at: +r.updatedAt || +r.createdAt || 1, del: false }; })); if (!out['meta|settings']) out['meta|settings'] = { at: 1, del: false }; }
   async function markAllDeleted() { STORES.forEach(s => S[s].forEach(r => { out[s + '|' + r.id] = { at: Date.now(), del: true }; })); await persistNow(); }
@@ -93,41 +114,79 @@
     }
   }
   async function sync() {
-    if (!auth || attached !== CBN.dbName()) return;
+    const myGen = gen, myDb = attached;
+    if (!auth || !myDb || myDb !== CBN.dbName()) return;
     if (busy) { again = true; return; }
-    busy = true; clearTimeout(tmr); setSt('sync'); let changed = 0;
+    busy = true; clearTimeout(tmr); tmr = null; setSt('sync'); let changed = 0;
     try {
       const first = sm.user !== auth.user.id;
       if (first) { sm = { user: auth.user.id, cursor: '' }; markAll(); }
       let off = 0, rows, max = sm.cursor;
       do {
         rows = await call(`/rest/v1/cbn_records?select=store,id,data,updated_at,deleted,server_at${sm.cursor ? '&server_at=gt.' + encodeURIComponent(sm.cursor) : ''}&order=server_at.asc&limit=500&offset=${off}`, null, true) || [];
-        for (const r of rows) { changed = Math.max(changed, await applyRow(r)); if (!max || r.server_at > max) max = r.server_at; }
+        if (!isLive(myGen, myDb)) return;
+        for (const r of rows) {
+          if (!isLive(myGen, myDb)) return;
+          changed = Math.max(changed, await applyRow(r));
+          if (!max || r.server_at > max) max = r.server_at;
+        }
         off += rows.length;
       } while (rows.length === 500);
+      if (!isLive(myGen, myDb)) return;
       if (first) await dedupe();
+      if (!isLive(myGen, myDb)) return;
       const keys = Object.keys(out);
       for (let i = 0; i < keys.length; i += 20) {
-        const part = keys.slice(i, i + 20), sent = {};
-        const body = part.map(k => { const p = k.indexOf('|'), store = k.slice(0, p), id = k.slice(p + 1), o = out[k]; sent[k] = o.at; const rec = o.del ? null : store === 'meta' ? S.settings : S[store].find(x => x.id === id); return { store, id, data: rec || null, updated_at: o.at, deleted: !rec }; });
-        await call('/rest/v1/cbn_records?on_conflict=user_id,store,id', { method: 'POST', body, prefer: 'resolution=merge-duplicates,return=minimal' }, true);
-        part.forEach(k => { if (out[k] && out[k].at === sent[k]) delete out[k]; });
+        if (!isLive(myGen, myDb)) return;
+        const part = keys.slice(i, i + 20), sent = {}, body = [];
+        part.forEach(k => {
+          const p = k.indexOf('|'), store = k.slice(0, p), id = k.slice(p + 1), o = out[k];
+          if (!o) return;
+          const rec = o.del ? null : store === 'meta' ? S.settings : S[store].find(x => x.id === id);
+          if (!o.del && !rec) return;   // bellek dışı yarışta buluttaki kaydı yanlışlıkla silme
+          sent[k] = o.at;
+          body.push({ store, id, data: rec || null, updated_at: o.at, deleted: !!o.del });
+        });
+        if (body.length) {
+          await call('/rest/v1/cbn_records?on_conflict=user_id,store,id', { method: 'POST', body, prefer: 'resolution=merge-duplicates,return=minimal' }, true);
+          if (!isLive(myGen, myDb)) return;
+          Object.keys(sent).forEach(k => { if (out[k] && out[k].at === sent[k]) delete out[k]; });
+        }
       }
-      sm.cursor = max || sm.cursor; await persistNow(); setSt('ok');
-    } catch (e) { await persistNow(); setSt(e.offline ? 'err' : 'err', e.offline ? L('çevrimdışı', 'offline') : String(e.message || e).slice(0, 80)); }
+      if (!isLive(myGen, myDb)) return;
+      sm.cursor = max || sm.cursor; await persistNow();
+      if (changed && CBN.saveMirrorNow) CBN.saveMirrorNow();
+      setSt('ok');
+    } catch (e) {
+      if (!isLive(myGen, myDb)) return;
+      await persistNow(); setSt('err', e.offline ? L('çevrimdışı', 'offline') : String(e.message || e).slice(0, 80));
+    }
+    if (!isLive(myGen, myDb)) return;
     busy = false;
     if (changed) { const a = document.activeElement, typing = a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable) || document.querySelector('.cbn-ov'); if (!typing) { if (changed === 2) CBN.redraw(); else CBN.refresh(); } }
-    if (again) { again = false; tmr = setTimeout(sync, 800); }
+    if (again) { again = false; tmr = setTimeout(() => { if (isLive(myGen, myDb)) sync(); }, 800); }
+  }
+  async function flush(timeoutMs) {
+    clearTimeout(tmr); tmr = null;
+    if (!attached || attached !== CBN.dbName()) return;
+    await persistNow();
+    if (auth && Object.keys(out).length) {
+      await Promise.race([sync(), new Promise(res => setTimeout(res, timeoutMs || 2200))]);
+      await persistNow();
+    }
   }
 
   /* çekirdek, veritabanı her açıldığında çağırır (kullanıcı değişince de) */
   async function attach() {
-    attached = CBN.dbName(); out = {}; sm = { user: '', cursor: '' }; auth = null; st = { s: 'off', at: 0, err: '' };
+    detach();
+    const myGen = gen, myDb = CBN.dbName();
+    attached = myDb; out = {}; sm = { user: '', cursor: '' }; auth = null; st = { s: 'off', at: 0, err: '' };
     try { const ls_ = localStorage.getItem(akey()), ss_ = sessionStorage.getItem(akey()); remember = !!ls_ || !ss_; auth = JSON.parse(ls_ || ss_ || 'null'); if (!auth || !auth.refresh_token || !auth.user) auth = null; } catch (e) { auth = null; }
-    try { const [o, m] = await Promise.all([idb.get('meta', 'outbox'), idb.get('meta', 'sync')]); if (o && o.value && typeof o.value === 'object') out = o.value; if (m && m.value && typeof m.value === 'object') sm = { user: String(m.value.user || ''), cursor: String(m.value.cursor || '') }; } catch (e) {}
-    if (!wired) { wired = true; document.addEventListener('visibilitychange', () => { if (!document.hidden && auth) sync(); }); addEventListener('online', () => { if (auth) sync(); }); setInterval(() => { if (auth && !document.hidden) sync(); }, 60000); }
+    try { const [o, m] = await Promise.all([idb.get('meta', 'outbox'), idb.get('meta', 'sync')]); if (!isLive(myGen, myDb)) return; if (o && o.value && typeof o.value === 'object') out = o.value; if (m && m.value && typeof m.value === 'object') sm = { user: String(m.value.user || ''), cursor: String(m.value.cursor || '') }; } catch (e) {}
+    if (!isLive(myGen, myDb)) return;
+    if (!wired) { wired = true; document.addEventListener('visibilitychange', () => { if (!document.hidden && auth && attached === CBN.dbName()) sync(); }); addEventListener('online', () => { if (auth && attached === CBN.dbName()) sync(); }); setInterval(() => { if (auth && !document.hidden && attached === CBN.dbName()) sync(); }, 60000); }
     if (auth) sync();
   }
   const token = async () => { await fresh(); return auth.access_token; };   // Messenger aynı oturumu kullanır
-  CBN.sync = { token, attach, mark, markAllDeleted, afterRestore, signIn, signUp, signOut, now: sync, label, get user() { return auth && auth.user; }, get state() { return st; }, get pending() { return Object.keys(out).length; } };
+  CBN.sync = { token, attach, detach, flush, mark, markAllDeleted, afterRestore, signIn, signUp, signOut, now: sync, label, get user() { return auth && auth.user; }, get state() { return st; }, get pending() { return Object.keys(out).length; } };
 })();

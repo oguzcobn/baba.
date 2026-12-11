@@ -10,7 +10,7 @@
    ===================================================================== */
 const BABALoad = (() => {
   const B = {
-    library: { js: ['js/game-cover-editor.js?v=101', 'js/oyunlar.js?v=26'], css: ['css/oyunlar.css?v=8', 'css/1919-embed.css?v=1'] },
+    library: { js: ['js/game-cover-editor.js?v=101', 'js/oyunlar.js?v=27'], css: ['css/oyunlar.css?v=9', 'css/1919-embed.css?v=1'] },
     // Oturum açık sayfaların ortak stilleri (ana sayfa kartları, özellik sayfaları) de burada
     social: { js: ['js/daily.js?v=51', 'js/groups.js?v=48'], css: ['css/features.css?v=50', 'css/social-media.css?v=47', 'css/four-identities.css?v=48', 'css/all-category-motion.css?v=47', 'css/daily.css?v=52', 'css/groups.css?v=49'] },
     football: {
@@ -21,7 +21,7 @@ const BABALoad = (() => {
     is: { js: ['js/is.js?v=48'] },
     travel: { js: ['js/flights.js?v=47', 'js/travel.js?v=48'] },
     foto: { js: ['js/foto.js?v=47'] },
-    cbn: { js: ['js/cbn/core.js?v=47', 'js/cbn/tasks.js?v=48', 'js/cbn/focus.js?v=1', 'js/cbn/notes.js?v=47', 'js/cbn/calendar.js?v=47', 'js/cbn/kit.js?v=47', 'js/cbn/life.js?v=47', 'js/cbn/money.js?v=47', 'js/cbn/work.js?v=47', 'js/cbn/sync.js?v=47', 'js/cbn/profile.js?v=47', 'js/cbn/home.js?v=47', 'js/cbn/settings.js?v=47'], css: ['css/cbn.css?v=49'] },
+    cbn: { js: ['js/cbn/core.js?v=51', 'js/cbn/tasks.js?v=48', 'js/cbn/focus.js?v=1', 'js/cbn/notes.js?v=48', 'js/cbn/calendar.js?v=47', 'js/cbn/kit.js?v=47', 'js/cbn/life.js?v=47', 'js/cbn/money.js?v=47', 'js/cbn/work.js?v=47', 'js/cbn/sync.js?v=48', 'js/cbn/profile.js?v=50', 'js/cbn/home.js?v=49', 'js/cbn/settings.js?v=50'], css: ['css/cbn.css?v=53'] },
     ts: { js: ['js/ts.js?v=47'], css: ['css/ts.css?v=48'] },
     msn: { js: ['js/msn.js?v=48'], css: ['css/msn.css?v=60'] },
     kesfet: { js: ['js/gundem.js?v=47', 'js/lab.js?v=50', 'js/lab-runtime.js?v=3', 'js/play.js?v=47', 'js/akis.js?v=47'], css: ['css/lab-runtime.css?v=4'] },
