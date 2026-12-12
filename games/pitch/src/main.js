@@ -1,5 +1,5 @@
 import { parseStadium } from "./stadiums.js";
-import { create, reset, tick, arenas } from "./match.js";
+import { create, reset, tick, arenas, switchPlayer } from "./match.js";
 import { render } from "./render.js";
 import { rules } from "./physics.js";
 
@@ -9,6 +9,8 @@ const canvas = $("canvas"),
   start = $("#start");
 const touch = navigator.maxTouchPoints > 0;
 const keys = new Set();
+// Taps that start and finish between two simulation steps still count once.
+const pendingKick = [false, false];
 let activeSettings = [];
 let match = create(),
   playing = false,
@@ -17,7 +19,8 @@ let match = create(),
 let stick = { x: 0, y: 0 },
   firing = false;
 arenas.forEach(({ name }, i) => $("#arena").add(new Option(name, i)));
-for (let i = 1; i <= 5; i++) $("#size").add(new Option(i + " × " + i, i));
+for (const i of [1, 2, 3, 4, 5, 11])
+  $("#size").add(new Option(i === 11 ? "11 × 11 · 4-3-3" : i + " × " + i, i));
 for (const [key, value] of Object.entries(rules)) {
   const label = document.createElement("label");
   label.textContent = key;
@@ -39,6 +42,7 @@ for (const [key, value] of Object.entries(rules)) {
 }
 function clear() {
   keys.clear();
+  pendingKick.fill(false);
   stick = { x: 0, y: 0 };
   firing = false;
   $("#pad i").style.transform = "";
@@ -56,6 +60,7 @@ function play(active) {
       : "Maça başla　▶";
   $("#menu").textContent = active ? "❚❚" : "☰";
   $("#touch").hidden = !touch || !active || match.mode === "watch";
+  $("#change").hidden = match.size === 1;
   $("#reset").hidden = match.mode !== "practice" || !active;
   $("footer").hidden = touch && active;
 }
@@ -64,7 +69,16 @@ function begin() {
   play(true);
 }
 function preview() {
-  const m = create("watch", +$("#size").value, +$("#arena").value);
+  const mode = $("#mode").value;
+  const single = mode === "practice" || mode === "penalty";
+  for (const id of ["size", "minutes", "limit", "overtime"])
+    $("#" + id).closest("label").hidden = single;
+  $("#level").closest("label").hidden = mode === "practice";
+  const m = create(
+    single ? mode : "watch",
+    +$("#size").value,
+    +$("#arena").value,
+  );
   const { w, h, goal } = m.field;
   $("#dimensions").textContent =
     w * 2 + " × " + h * 2 + "  ·  Kale " + goal * 2;
@@ -72,6 +86,8 @@ function preview() {
 }
 $("#arena").onchange = preview;
 $("#size").onchange = preview;
+$("#mode").onchange = preview;
+$("#change").onpointerdown = () => switchPlayer(match, 0);
 $("#mapFile").onchange = async (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -120,6 +136,14 @@ function newMatch() {
         : match.mode === "watch"
           ? "Seyirci"
           : "WASD / Oklar • Boşluk veya X ile şut";
+  if (match.mode === "penalty")
+    $("#help").textContent =
+      "↑ ↓ Nişan al veya kaleciyi hareket ettir • Boşluk ile vur";
+  else if (match.size > 1 && match.mode !== "watch")
+    $("#help").textContent +=
+      match.mode === "local"
+        ? " • Değiştir Q / Sağ Shift"
+        : " • Q ile oyuncu değiştir";
   dialog.close();
   document.activeElement.blur();
   play(true);
@@ -143,6 +167,8 @@ document.onvisibilitychange = () => {
 window.BABASDK?.on("pause", clear);
 window.onkeydown = (e) => {
   if (dialog.open) return;
+  if (playing && !e.repeat && (e.code === "KeyQ" || e.code === "ShiftRight"))
+    switchPlayer(match, e.code === "KeyQ" ? 0 : 1);
   if (e.code === "Escape" && !e.repeat) {
     if (playing) play(false);
     else settings();
@@ -174,6 +200,8 @@ window.onkeydown = (e) => {
   e.preventDefault();
   if (!playing && !e.repeat) begin();
   keys.add(e.code);
+  if (e.code === "KeyX" || e.code === "Space") pendingKick[0] = true;
+  if (e.code === "Enter") pendingKick[1] = true;
 };
 window.onkeyup = (e) => keys.delete(e.code);
 function controls() {
@@ -186,9 +214,9 @@ function controls() {
     {
       x: stick.x + axis("KeyD", "KeyA") + (local ? 0 : x),
       y: stick.y + axis("KeyS", "KeyW") + (local ? 0 : y),
-      kick: firing || keys.has("Space") || keys.has("KeyX"),
+      kick: pendingKick[0] || firing || keys.has("Space") || keys.has("KeyX"),
     },
-    { x, y, kick: keys.has("Enter") },
+    { x, y, kick: pendingKick[1] || keys.has("Enter") },
   ];
 }
 const pad = $("#pad"),
@@ -215,6 +243,7 @@ pad.onlostpointercapture = () => {
 kick.onpointerdown = (e) => {
   kick.setPointerCapture(e.pointerId);
   firing = true;
+  pendingKick[0] = true;
 };
 kick.onlostpointercapture = () => {
   firing = false;
@@ -225,6 +254,7 @@ function frame(now) {
     while (elapsed >= 1000 / 60) {
       elapsed -= 1000 / 60;
       tick(match, controls());
+      pendingKick.fill(false);
       if (match.over) {
         play(false);
         break;
@@ -234,8 +264,30 @@ function frame(now) {
   last = now;
   render(canvas, match, playing && !match.delay ? (elapsed * 60) / 1000 : 1);
   const seconds = Math.ceil(match.ticks / 60);
-  const clock =
-    match.mode === "practice"
+  const series = $("#series");
+  series.hidden = !match.penalty;
+  if (match.penalty) {
+    const dots = (team) =>
+      mShots(team)
+        .map((e) => (e.scored ? "●" : "×"))
+        .join("")
+        .slice(-5)
+        .padEnd(5, "·");
+    const mShots = (team) => match.events.filter((e) => e.team === team);
+    const action = match.over
+      ? "Seri bitti"
+      : match.penalty.shooter
+        ? "Kaleyi koru"
+        : "Nişan al • Şut";
+    const html =
+      "<b>" + dots(0) + "</b>　" + action + "　<b>" + dots(1) + "</b>";
+    if (series.innerHTML !== html) series.innerHTML = html;
+  }
+  const clock = match.penalty
+    ? match.over
+      ? "PEN"
+      : seconds + " sn"
+    : match.mode === "practice"
       ? "∞"
       : !seconds && !match.won
         ? "ALTIN GOL"
@@ -256,7 +308,7 @@ function frame(now) {
   else if (match.delay) {
     const event = match.events.at(-1);
     const team = event.team ? "MAVİ" : "KIRMIZI";
-    message = team + " • GOL!";
+    message = team + (event.scored === false ? " • KAÇTI" : " • GOL!");
     if (event.scorer)
       message += " #" + event.scorer + (event.own ? " (kendi kalesine)" : "");
     if (event.assist) message += " · Asist #" + event.assist;

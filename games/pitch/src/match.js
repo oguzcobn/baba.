@@ -1,3 +1,5 @@
+import { formation, think } from "./ai.js";
+import { preparePenalty, penaltyTick } from "./shootout.js";
 import { rules, body, ball, player, move, step } from "./physics.js";
 import { arenas, stadium } from "./stadiums.js";
 export { arenas };
@@ -15,12 +17,12 @@ export function reset(m) {
     rules.ballBounce,
   );
   m.players = [];
-  if (m.mode === "practice") m.size = 1;
+  m.rethink = true;
+  const lineup = formation(m.field, m.size);
   for (const side of [-1, 1]) {
     if (m.mode === "practice" && side === 1) break;
     for (let i = 0; i < m.size; i++) {
-      const x = i === 0 ? m.field.spawn : i === 1 ? 0.84 : 0.55;
-      const y = i < 2 ? 0 : (i - 2) % 2 === 0 ? -0.53 + (i - 2) * 0.35 : 0.53;
+      const [role, x, y] = lineup[i];
       const p = body(
         player,
         side * x * w,
@@ -31,6 +33,14 @@ export function reset(m) {
       );
       p.team = side < 0 ? 0 : 1;
       p.number = i + 1;
+      p.human =
+        i === 0 && m.mode !== "watch" && (!p.team || m.mode === "local");
+      p.role = role;
+      p.baseX =
+        side *
+        w *
+        { keeper: 0.93, defence: 0.51, middle: 0, attack: -0.42 }[role];
+      p.baseY = y * h;
       // The conceding side takes the next centre kick.
       if (
         m.last !== undefined &&
@@ -43,6 +53,8 @@ export function reset(m) {
       m.players.push(p);
     }
   }
+  m.teams = [m.players.slice(0, m.size), m.players.slice(m.size)];
+  if (m.mode === "penalty") preparePenalty(m);
 }
 export function create(
   mode = "cpu",
@@ -53,10 +65,19 @@ export function create(
   level = 3,
   overtime = true,
 ) {
+  if (mode === "practice" || mode === "penalty") size = 1;
+  const field = { ...arenas[arena] };
+  if (size === 11) {
+    const scale = Math.max(1, 470 / field.w, 240 / field.h);
+    for (const key of ["w", "h", "cutX", "cutY", "radius"])
+      field[key] = Math.round(field[key] * scale);
+    field.goal = Math.max(78, field.goal);
+  }
   const m = {
+    reaction: 22 - level * 4,
     mode,
     size,
-    field: stadium(arenas[arena]),
+    field: stadium(field),
     overtime,
     events: [],
     ticks: minutes * 3600,
@@ -71,40 +92,17 @@ export function create(
   return m;
 }
 
-function bot(m, p) {
-  const { w, h, goal } = m.field,
-    b = m.ball,
-    side = p.team ? 1 : -1;
-  if (p.action && m.frame % (22 - 4 * m.level)) return p.action;
-  const distance = (q) => Math.hypot(b.x - q.x, b.y - q.y);
-  const time = (Math.min(35, distance(p) / 3) * m.level) / 5;
-  let x = b.x + b.vx * time,
-    y = b.y + b.vy * time;
-  if (Math.abs(y) > h) y = Math.sign(y) * 2 * h - y;
-  const pursue = m.players.every(
-    (q) => q.team !== p.team || distance(q) >= distance(p),
-  );
-  if (pursue) {
-    // Approach from behind the ball, looping around it when caught upfield.
-    const behind = (p.x - b.x) * side;
-    if (behind < 0 && Math.abs(p.y - b.y) < 32) {
-      y = b.y + (b.y > 0 ? -40 : 40);
-      x = b.x + side * 45;
-    } else {
-      x += side * 13;
-      const target = Math.abs(b.y) < 12 ? goal * 0.6 : 0;
-      y += ((b.y - target) * 23) / Math.max(65, w + b.x * side);
-    }
-  } else if (p.number === 2) {
-    x = side * (w - 36);
-    y = Math.max(-goal, Math.min(goal, y * 0.65));
-  } else {
-    x = x * 0.45 + side * w * (p.number % 2 ? 0.29 : -0.18);
-    y = y * 0.35 + (p.number - 3) * h * 0.31;
-  }
-  const kick = (p.x - b.x) * side > 10 && distance(p) < 32;
-  p.action = { x: x - p.x, y: y - p.y, kick };
-  return p.action;
+export function switchPlayer(m, team) {
+  const side = m.teams[team];
+  const current = side.find((p) => p.human);
+  if (!current || side.length < 2 || m.delay || m.over) return;
+  const distance = (p) => Math.hypot(p.x - m.ball.x, p.y - m.ball.y);
+  const next = side
+    .filter((p) => p !== current)
+    .sort((a, b) => distance(a) - distance(b))[0];
+  current.human = false;
+  next.human = true;
+  m.rethink = true;
 }
 export function tick(m, inputs) {
   if (m.over) return;
@@ -120,16 +118,9 @@ export function tick(m, inputs) {
     return;
   }
   m.frame++;
-  m.players.forEach((p, i) => {
-    let control =
-      i === 0
-        ? inputs[0]
-        : i === m.size && m.mode === "local"
-          ? inputs[1]
-          : null;
-    if (m.mode === "watch") control = null;
-    move(p, control || bot(m, p));
-  });
+  if (m.mode === "penalty") return penaltyTick(m, inputs[0]);
+  if (m.mode !== "practice") think(m);
+  for (const p of m.players) move(p, p.human ? inputs[p.team] : p.action);
   const team = step(m.field, m.players, m.ball);
   if (m.mode !== "practice" && m.ticks) m.ticks--;
 

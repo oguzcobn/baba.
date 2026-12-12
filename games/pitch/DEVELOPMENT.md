@@ -19,3 +19,11 @@ Santra geri sayımı, golü yiyen tarafın başlangıç konumu, son dokunuşa g�
 - 13 Node testi geçti. Her sahada beşe beş seyirci simülasyonu maç sonuna ulaştı.
 - Playwright ile masaüstü ve mobil kontroller, saha önizlemesi, JSON kabulü ve reddi, kütüphane, Vite ve çevrimdışı açılış kontrol edildi. Görseller docs dizininde.
 - BABA. statik bütünlük ve servis çalışanı kontrolleri geçti.
+
+## Aşama 03 — Takım yapay zekâsı ve çevrimdışı modlar
+
+11’e 11 seçeneği, 4-3-3 dizilişi, oyuncu değiştirme ve bilgisayara karşı penaltı serisi eklendi. Takım kararları sahanın fizik kurallarıyla hesaplanan ortak top tahminini kullanır. Botlar pozisyona göre baskı, destek, markaj, kaleyi koruma, şut, pas ve duvardan pas arasında seçim yapar. Top köşede kaldığında son dokunan taraf geri çekilerek çıkış alanı açar. Kısa dokunuşlar iki fizik adımı arasında kaybolmasın diye şut girdisi bir sonraki adıma kadar tutulur.
+
+- 20 Node testi geçti. Sekiz stadyumda 22 oyunculu seyirci maçları ve Klasik sahada beş zorluk seviyesi maç sonuna ulaştı.
+- Playwright Chromium ile masaüstü ve mobil emülasyonunda 11’e 11, oyuncu değiştirme, penaltı vuruşu ve kaleciye geçiş denendi. Önceki BABA. kartı, saha JSON, Vite ve çevrimdışı testleri geçti. Ekran görüntüleri docs/team ve docs/penalty adlarıyla kaydedildi.
+- Bulut Chromium ölçümünde 11’e 11 seyirci modunda 10.000 tick çağrısı yaklaşık 615 ms sürdü. Bu ölçüm 9.087 aktif fizik adımı ile geri sayım ve gol aralarını kapsar. Çizim süresi ölçüm dışıdır.

@@ -47,6 +47,33 @@ with sync_playwright() as pw:
         page.click("#new")
         page.wait_for_timeout(250)
         assert page.inner_text("#red")=="P1"
+        page.click("#menu")
+        page.click("#options")
+        page.select_option("#mode","cpu")
+        page.select_option("#arena","0")
+        page.select_option("#size","11")
+        page.click("#new")
+        page.wait_for_function("document.querySelector('time').textContent==='01:59'")
+        if mobile:
+            page.locator("#change").tap()
+        else:
+            page.keyboard.press("q")
+        page.screenshot(path="docs/team-mobile.png" if mobile else "docs/team.png")
+        page.click("#menu")
+        page.click("#options")
+        page.select_option("#mode","penalty")
+        assert page.locator("#size").is_hidden()
+        page.click("#new")
+        page.wait_for_function("document.querySelector('time').textContent==='6 sn' && !document.querySelector('#notice').textContent")
+        page.keyboard.down("ArrowUp")
+        page.wait_for_timeout(400)
+        page.keyboard.up("ArrowUp")
+        page.screenshot(path="docs/penalty-mobile.png" if mobile else "docs/penalty.png")
+        if mobile:
+            page.locator("#kick").tap()
+        else:
+            page.keyboard.press("Space")
+        page.wait_for_function("document.querySelector('#series').textContent.includes('Kaleyi koru')")
         page.close()
     assert not errors,errors
     page=browser.new_page()

@@ -25,6 +25,7 @@
     </header>
     <main>
       <canvas aria-label="Futbol sahası"></canvas>
+      <div id="series" hidden></div>
       <div id="notice" role="status"></div>
     </main>
     <footer>
@@ -37,6 +38,7 @@
     </footer>
     <div id="touch" hidden>
       <div id="pad"><i></i></div>
+      <button id="change" hidden>Değiştir</button>
       <button id="kick">ŞUT</button>
     </div>
     <dialog>
@@ -46,6 +48,7 @@
           >Mod<select id="mode">
             <option value="cpu">Bilgisayara karşı</option>
             <option value="local">İki oyuncu</option>
+            <option value="penalty">Penaltı serisi</option>
             <option value="practice">Serbest antrenman</option>
             <option value="watch">Seyirci</option>
           </select></label

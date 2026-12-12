@@ -71,6 +71,25 @@ export function render(canvas, m, alpha) {
     c.restore();
   }
   for (const p of posts) circle(p.x, p.y, p.r, "white");
+  if (
+    m.penalty &&
+    !m.penalty.shooter &&
+    !m.penalty.shot &&
+    !m.delay &&
+    !m.over
+  ) {
+    c.save();
+    c.strokeStyle = "#c1fc63";
+    c.lineWidth = 2;
+    c.setLineDash([4, 5]);
+    c.beginPath();
+    c.moveTo(m.ball.x, 0);
+    c.lineTo(w, m.penalty.aim);
+    c.stroke();
+    c.setLineDash([]);
+    circle(w, m.penalty.aim, 5, "#c1fc63");
+    c.restore();
+  }
   c.textAlign = "center";
   c.textBaseline = "middle";
   for (const p of [...m.players, m.ball]) {
@@ -82,12 +101,17 @@ export function render(canvas, m, alpha) {
       circle(x, y, p.r, "#fff");
       continue;
     }
+    if (p.human && m.size > 1) circle(x, y, p.r + 4, "#c1fc63");
     circle(x, y, p.r, colors[p.team]);
+    if (p.role === "keeper") {
+      c.strokeStyle = "#ffe18b";
+      c.lineWidth = 2;
+      circle(x, y, p.r - 1);
+    }
     c.font = "bold 15px Arial";
     c.fillStyle = "white";
     c.fillText(p.number, x, y + 1);
-    const human =
-      p.number === 1 && m.mode !== "watch" && (!p.team || m.mode === "local");
+    const human = p.human;
     if (human || m.size === 1) {
       c.font = "bold 11px Arial";
       c.fillStyle = human ? "#d6ff91" : "white";
