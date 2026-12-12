@@ -5,7 +5,8 @@ const FILES=['img/library/ambermere-shot.jpg','img/library/apex-gp-shot.jpg','im
 // Sürüm güncellemesinde eski önbellekteki her şey yeni önbelleğe kopyalanır; açılmış oyunlar çevrimdışı kalır.
 // Versioned caches are kept separate from user data (IndexedDB/localStorage).
 const CORE=['./','index.html','zen/','zen/index.html','manifest.webmanifest','css/tokens.css','css/app.css','css/v2.css','css/engagement.css','css/quick-nav.css','js/core.js','js/ui.js','js/auth.js','js/loader.js','js/engagement.js','js/quick-nav.js','js/games.js','img/icon-192.png'];
-const WARM_RE=/^(?:js\/(?!vendor\/)|css\/|img\/icon)/;
+// Keep the large career simulation out of the first bulk download; it is cached normally when its route loads.
+const WARM_RE=/^(?:js\/(?!(?:vendor\/|career\.js$))|css\/|img\/icon)/;
 const ASSETS=FILES.filter(f=>WARM_RE.test(f)&&!CORE.includes(f));
 const sameOrigin=url=>url.origin===self.location.origin;
 async function carryOver(c,keys){
