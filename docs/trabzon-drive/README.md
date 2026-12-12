@@ -67,9 +67,30 @@ Aşağıdaki görüntüler aynı kamera konumları ve 61° görüş açısıyla 
 
 Ana yolun 360 ve altı bağlantı yolunun 420 merkez örneğinde oyunun araç çarpışma denetimi çalıştırıldı. Hem 9e48191 sürümünde hem yeni sahnede bu 780 noktada engel bulunmadı. Kontrol tüm şeritleri veya yol dışını kapsamıyor. Kıyıdaki kayaların üst sınırı yürüyüş yüzeyinin altında tutuldu. Gerçek telefonda performans henüz ölçülmedi.
 
-## 4. Karadeniz havası
+## 4. Karadeniz havası — uygulandı
 
-Mevcut hava sistemindeki yağış ve ıslaklık değerlerini asfalt pürüzlülüğü, birikinti, lastik spreyi ve kıyı pusuyla eşleştir. Yağış kesilince zemini kademeli kurut. Gece far ışığında şeritlerin okunabilirliğini ve tünel çıkışındaki pozlamayı ölç.
+| Kuru yol | Sağanak |
+|---|---|
+| ![Kuru asfalt](stage4-kuru.png) | ![Kıyıda sağanak](stage4-yagmur.png) |
+| Gece ve lamba yansımaları | Boztepe tünel çıkışı |
+| ![Yağmurlu gece](stage4-gece.png) | ![Tünel çıkışı](stage4-tunel.png) |
+
+- Ana yol, yan yollar ve drift alanında su tabakası yağışla büyüyor. Asfaltın pürüzlülüğü ve yol tutuşu su çekildikçe kademeli olarak eski değerine dönüyor. Birikinti konumları yüzey üzerinde sabit. Işık yansımaları gökyüzü rengi ve en yakın altı lambanın konumundan hesaplanıyor.
+- Kıyıda pus yoğunluğu artıyor. Yağmur bulutları güneş parlamasını azaltıyor. Gece farları ve sokak aydınlatması ıslaklığa tepki veriyor.
+- Arka tekerleklerden çıkan su spreyi hız ve su miktarıyla değişiyor. Tünelde yeni sprey üretimi duruyor. Tünel giriş ve çıkışında birikintiler ile kamera pozlaması kademeli değişiyor.
+
+### Kontroller
+
+Chromium ve yazılımsal WebGL ile oyun açılışı ve sürüş denendi. İlk üç kare aynı kıyı kamerasından alındı. Son kare için kamera tünel çıkışına taşındı. Hava geçişinde zamanı hızlandırmak için oyunun hava güncelleme fonksiyonu doğrudan çalıştırıldı. Sağanak sonrası açık havaya geçişte ölçülen değerler aşağıda.
+
+| Geçen oyun süresi | Yüzey suyu (0–1) | Tutuş çarpanı |
+|---|---:|---:|
+| 0 sn | 0,920 | %74,0 |
+| 18 sn | 0,338 | %90,2 |
+| 60 sn | 0,033 | %99,0 |
+| 120 sn | 0 | %100 |
+
+Sprey testi 27 m/sn hız girdisiyle yapıldı. Islak yolda parçacıklar göründü, tünel durumu etkinleştirildiğinde dağıldı. Yansımalar yaklaşık hesaplanıyor. Gerçek cihazlarda mobil kare süresi ve tünelden sürüşle çıkış sırasında pozlama geçişi ayrıca kontrol edilmeli.
 
 ## 5. Şehir yaşamı
 
