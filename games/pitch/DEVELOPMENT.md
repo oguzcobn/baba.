@@ -27,3 +27,11 @@ Santra geri sayımı, golü yiyen tarafın başlangıç konumu, son dokunuşa g�
 - 20 Node testi geçti. Sekiz stadyumda 22 oyunculu seyirci maçları ve Klasik sahada beş zorluk seviyesi maç sonuna ulaştı.
 - Playwright Chromium ile masaüstü ve mobil emülasyonunda 11’e 11, oyuncu değiştirme, penaltı vuruşu ve kaleciye geçiş denendi. Önceki BABA. kartı, saha JSON, Vite ve çevrimdışı testleri geçti. Ekran görüntüleri docs/team ve docs/penalty adlarıyla kaydedildi.
 - Bulut Chromium ölçümünde 11’e 11 seyirci modunda 10.000 tick çağrısı yaklaşık 615 ms sürdü. Bu ölçüm 9.087 aktif fizik adımı ile geri sayım ve gol aralarını kapsar. Çizim süresi ölçüm dışıdır.
+
+## Aşama 04 — Menü, kontroller ve mobil görünüm
+
+Hızlı maç, mod seçimi, oyuna dönüş, oynanış rehberi ve kişisel ayarlar ana menüye taşındı. Skor düğmesi veya Tab ile maç olayları görüntülenebilir. Kişisel ayarlar pitch.preferences.v1 anahtarında tutulur. Kamera yakınlığı, klasik görünüm ve piksel oranı yalnızca çizimi etkiler. Ana menüde oyun döngüsü durur. Menü hareketleri azaltılmış hareket tercihine uyar.
+
+- 20 Node testi, 24 statik kontrol ve servis çalışanı güvenlik testi geçti.
+- Playwright ile 1280 × 720 masaüstü, 844 × 390 yatay ve 390 × 844 dikey mobil emülasyonları geçti. Tuş atama, yeniden yükleme, mobil kontrollerin yerleşimi, eşzamanlı iki dokunma, menüye dönüş ve özete erişim denendi. Görseller docs/home-*.png dosyalarındadır.
+- BABA. oyun kartı, santra, penaltı, 11’e 11, yerel maç, JSON saha yükleme, bağımsız Vite çıktısı ve çevrimdışı açılış doğrulandı. Tarayıcı testleri Chromium üzerinde çalıştı.

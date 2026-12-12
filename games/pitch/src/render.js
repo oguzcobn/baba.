@@ -1,6 +1,7 @@
-export function render(canvas, m, alpha) {
+export function render(canvas, m, alpha, options = {}) {
   const c = canvas.getContext("2d");
-  const ratio = Math.min(devicePixelRatio, 2.5);
+  const classic = options.classic === "classic";
+  const ratio = Math.min(devicePixelRatio, Number(options.resolution) || 2.5);
   const width = Math.round(canvas.clientWidth * ratio),
     height = Math.round(canvas.clientHeight * ratio);
   if (canvas.width !== width || canvas.height !== height) {
@@ -8,13 +9,38 @@ export function render(canvas, m, alpha) {
     canvas.height = height;
   }
   const { w, h, goal, color, posts, radius, cutX, cutY } = m.field;
-  const scale = Math.min(width / (2 * w + 100), height / (2 * h + 54));
-  c.setTransform(scale, 0, 0, scale, width / 2, height / 2);
-  c.clearRect(
-    -width / scale,
-    -height / scale,
-    (2 * width) / scale,
-    (2 * height) / scale,
+  if (!width || !height) return;
+  // Keep the ball and every human in view, including shared keyboard matches.
+  let left = m.ball.px + (m.ball.x - m.ball.px) * alpha;
+  let right = left;
+  let top = m.ball.py + (m.ball.y - m.ball.py) * alpha;
+  let bottom = top;
+  for (const p of m.players) {
+    if (!p.human) continue;
+    left = Math.min(left, p.x);
+    right = Math.max(right, p.x);
+    top = Math.min(top, p.y);
+    bottom = Math.max(bottom, p.y);
+  }
+  const fit = Math.min(width / (2 * w + 100), height / (2 * h + 54));
+  const scale = Math.min(
+    fit * (Number(options.zoom) || 1),
+    width / (right - left + 96),
+    height / (bottom - top + 74),
+  );
+  const follow = (position, extent, pixels) => {
+    const limit = Math.max(0, extent - pixels / (2 * scale));
+    return Math.max(-limit, Math.min(limit, position));
+  };
+  c.resetTransform();
+  c.clearRect(0, 0, width, height);
+  c.setTransform(
+    scale,
+    0,
+    0,
+    scale,
+    width / 2 - scale * follow((left + right) / 2, w + 44, width),
+    height / 2 - scale * follow((top + bottom) / 2, h + 24, height),
   );
   function circle(x, y, r, fill) {
     c.beginPath();
@@ -44,7 +70,8 @@ export function render(canvas, m, alpha) {
   c.stroke();
   c.clip();
   c.fillStyle = "#ffffff09";
-  for (let i = -6; i < 6; i += 2) c.fillRect((i * w) / 6, -h, w / 6, 2 * h);
+  if (!classic)
+    for (let i = -6; i < 6; i += 2) c.fillRect((i * w) / 6, -h, w / 6, 2 * h);
   c.restore();
   c.strokeStyle = "#e0ffdf80";
   c.lineWidth = 1.6;
@@ -95,7 +122,7 @@ export function render(canvas, m, alpha) {
   for (const p of [...m.players, m.ball]) {
     const x = p.px + (p.x - p.px) * alpha,
       y = p.py + (p.y - p.py) * alpha;
-    circle(x + 1, y + 3, p.r + 1, "#00161552");
+    if (!classic) circle(x + 1, y + 3, p.r + 1, "#00161552");
     circle(x, y, p.r + 1.7, p.kick ? "white" : "#0b2527");
     if (p === m.ball) {
       circle(x, y, p.r, "#fff");
@@ -116,7 +143,11 @@ export function render(canvas, m, alpha) {
       c.font = "bold 11px Arial";
       c.fillStyle = human ? "#d6ff91" : "white";
       c.fillText(
-        human ? (m.mode === "local" ? "P" + (p.team + 1) : "SEN") : "CPU",
+        human
+          ? m.mode === "local"
+            ? "P" + (p.team + 1)
+            : options.nickname?.trim() || "SEN"
+          : "CPU",
         x,
         y + (y > h - 34 ? -27 : 28),
       );

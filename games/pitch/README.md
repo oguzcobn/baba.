@@ -1,4 +1,4 @@
-# PITCH. • Aşama 03
+# PITCH. • Aşama 04
 
 BABA. içinde Oyunlar → Futbol → PITCH. yolunu izleyin. Kırmızı oyuncu sağ kaleye hücum eder. WASD veya oklarla hareket edin. Topa yakınken Boşluk ya da X ile vurun. Şutu basılı tutabilirsiniz. İki kişilik oyunda birinci oyuncu WASD ve Boşluk, ikinci oyuncu oklar ve Enter kullanır. Esc maçı durdurur. Antrenmanda R ile topu ve oyuncuyu sıfırlayın.
 
@@ -43,3 +43,15 @@ Q tuşu veya mobilde Değiştir, topa en yakın diğer takım arkadaşına geçe
 ## Penaltı serisi
 
 Maç ayarlarında Mod → Penaltı serisi seçin. Yukarı ve aşağı yönleriyle nişan alın. Altı saniye içinde Boşluk, X veya Şut ile vuruşu başlatın. Rakibin sırasında kalecinizi aynı yönlerle hareket ettirin. Mobilde joystick kullanın. Gösterge son beş vuruşu gösterir. Her takımın beş hakkı vardır. Fark kapanamayınca seri erken biter. Eşitlik durumunda her iki takım da birer vuruş yaptıktan sonra öne geçen taraf kazanır.
+
+## Ana menü ve kişiselleştirme
+
+Hızlı maç, kayıt gerektirmeyen 1’e 1 bir maç başlatır. Bilgisayara karşı, İki oyuncu ve Maçı izle seçenekleri takım ve saha ayarlarını açar. Antrenman ve Penaltı serisi doğrudan başlar. Maç sırasında sol üstteki PITCH. logosu ana menüyü açar. Maça dön ile aynı oturumdaki oyuna devam edebilirsiniz.
+
+Skora dokunarak veya oyun sırasında Tab ile maç özetini açın. Özet açıkken oyun durur. Skor, gol zamanları, atan oyuncular, asistler, kendi kalesine goller ve penaltı sonuçları maç olaylarından gelir.
+
+Ayarlar menüsünde görünen adınızı, grafik stilini, çözünürlüğü ve kamerayı seçin. Yakın kamera topu ve kontrol edilen oyuncuları kadrajda tutar. Klasik görünüm saha şeritlerini ve gölgeleri kaldırır. Ayarlar tarayıcıda yerel olarak saklanır.
+
+Klavye tuşları bölümünde bir eyleme tıklayıp istediğiniz tuşa basın. Zaten kullanılan bir tuşu seçerseniz iki eylemin tuşları yer değiştirir. Esc atamayı iptal eder. Mobil kontroller bölümünde joystick tarafı, boyut, kenar boşluğu, joystick ve şut yüksekliği, oyuncu değiştirme düğmesinin yatay konumu ayarlanabilir. Sıfırla, tüm kişisel ayarları varsayılana döndürür.
+
+Tarayıcı testlerine ek olarak aynı sunucuda python tests/interface.py çalıştırın.

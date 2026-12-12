@@ -1,3 +1,4 @@
+import { prefs, initPreferences, logicalKey, help } from "./preferences.js";
 import { parseStadium } from "./stadiums.js";
 import { create, reset, tick, arenas, switchPlayer } from "./match.js";
 import { render } from "./render.js";
@@ -7,10 +8,12 @@ const $ = (s) => document.querySelector(s);
 const canvas = $("canvas"),
   dialog = $("dialog"),
   start = $("#start");
+initPreferences();
 const touch = navigator.maxTouchPoints > 0;
 const keys = new Set();
 // Taps that start and finish between two simulation steps still count once.
 const pendingKick = [false, false];
+let frameId;
 let activeSettings = [];
 let match = create(),
   playing = false,
@@ -48,6 +51,13 @@ function clear() {
   $("#pad i").style.transform = "";
 }
 function play(active) {
+  if (active) {
+    if (document.body.classList.contains("lobby"))
+      frameId = requestAnimationFrame(frame);
+    document.body.classList.remove("lobby");
+    $("#resume").hidden = true;
+    document.activeElement.blur();
+  }
   playing = active;
   clear();
   last = 0;
@@ -58,6 +68,7 @@ function play(active) {
     : match.frame
       ? "Devam　▶"
       : "Maça başla　▶";
+  $("#menu").setAttribute("aria-label", active ? "Duraklat" : "Maç ayarları");
   $("#menu").textContent = active ? "❚❚" : "☰";
   $("#touch").hidden = !touch || !active || match.mode === "watch";
   $("#change").hidden = match.size === 1;
@@ -71,8 +82,11 @@ function begin() {
 function preview() {
   const mode = $("#mode").value;
   const single = mode === "practice" || mode === "penalty";
-  for (const id of ["size", "minutes", "limit", "overtime"])
-    $("#" + id).closest("label").hidden = single;
+  for (const id of ["size", "minutes", "limit", "overtime"]) {
+    const field = $("#" + id);
+    field.disabled = single;
+    field.closest("label").hidden = single;
+  }
   $("#level").closest("label").hidden = mode === "practice";
   const m = create(
     single ? mode : "watch",
@@ -117,37 +131,108 @@ function newMatch() {
     $("#mode").value,
     +$("#size").value,
     +$("#arena").value,
-    +$("#minutes").value,
-    +$("#limit").value,
+    +$("#minutes").value || 2,
+    +$("#limit").value || 3,
     $("#level").selectedIndex + 1,
     $("#overtime").value === "golden",
   ];
   match = create(...activeSettings);
-  $("#touch").style.flexDirection = $("#swap").checked ? "row-reverse" : "row";
-  $("#red").textContent =
-    match.mode === "watch" ? "CPU" : match.mode === "local" ? "P1" : "SEN";
-  $("#blue").textContent =
-    match.mode === "local" ? "P2" : match.mode === "practice" ? "–" : "CPU";
-  $("#help").textContent =
-    match.mode === "local"
-      ? "P1 • WASD + Boşluk　 P2 • Oklar + Enter"
-      : match.mode === "practice"
-        ? "WASD • Boşluk ile şut • R ile sıfırla"
-        : match.mode === "watch"
-          ? "Seyirci"
-          : "WASD / Oklar • Boşluk veya X ile şut";
-  if (match.mode === "penalty")
-    $("#help").textContent =
-      "↑ ↓ Nişan al veya kaleciyi hareket ettir • Boşluk ile vur";
-  else if (match.size > 1 && match.mode !== "watch")
-    $("#help").textContent +=
-      match.mode === "local"
-        ? " • Değiştir Q / Sağ Shift"
-        : " • Q ile oyuncu değiştir";
+  describeMatch();
   dialog.close();
   document.activeElement.blur();
   play(true);
 }
+function describeMatch() {
+  $("#red").textContent =
+    match.mode === "watch"
+      ? "CPU"
+      : match.mode === "local"
+        ? "P1"
+        : prefs.nickname.trim() || "SEN";
+  $("#blue").textContent =
+    match.mode === "local" ? "P2" : match.mode === "practice" ? "–" : "CPU";
+  $("#help").textContent = help(match.mode, match.size);
+}
+describeMatch();
+const lobby = () => document.body.classList.contains("lobby");
+$("#preferences").addEventListener("close", describeMatch);
+$("#resume").onclick = begin;
+$("#quick").onclick = () => {
+  match = create();
+  activeSettings = [];
+  describeMatch();
+  play(true);
+};
+for (const button of document.querySelectorAll("[data-mode]")) {
+  button.onclick = () => {
+    $("#mode").value = button.dataset.mode;
+    const direct = ["practice", "penalty"].includes(button.dataset.mode);
+    if (direct) {
+      $("#minutes").disabled = $("#limit").disabled = true;
+    }
+    if (direct && $("form").checkValidity()) newMatch();
+    else settings();
+  };
+}
+for (const button of document.querySelectorAll("[data-panel]")) {
+  button.onclick = () => {
+    play(false);
+    const panel = $("#" + button.dataset.panel);
+    panel.showModal();
+    panel.scrollTop = 0;
+  };
+}
+for (const button of document.querySelectorAll("[data-close]"))
+  button.onclick = () => button.closest("dialog").close();
+$("#homeButton").onclick = () => {
+  play(false);
+  cancelAnimationFrame(frameId);
+  document.body.classList.add("lobby");
+  $("#resume").hidden = match.over;
+  $(match.over ? "#quick" : "#resume").focus();
+};
+function report() {
+  const resume = playing;
+  play(false);
+  const summary = $("#summary");
+  summary.replaceChildren();
+  const heading = document.createElement("p");
+  heading.textContent =
+    match.field.name +
+    " • " +
+    match.size +
+    " × " +
+    match.size +
+    " • " +
+    match.score.join(" – ");
+  summary.append(heading);
+  for (const event of match.events) {
+    const row = document.createElement("div");
+    const seconds = Math.floor(event.frame / 60);
+    const when =
+      Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+    const side = event.team ? "Mavi" : "Kırmızı";
+    const result = event.scored === false ? "Kaçtı" : "Gol";
+    row.textContent =
+      when +
+      "　" +
+      side +
+      " · " +
+      result +
+      (event.scorer ? " #" + event.scorer : "") +
+      (event.own ? " (kendi kalesine)" : "") +
+      (event.assist ? " • Asist #" + event.assist : "");
+    summary.append(row);
+  }
+  if (!match.events.length)
+    summary.append(match.penalty ? "Henüz atış yok." : "Henüz gol yok.");
+  $("#report").onclose = () => {
+    if (resume && !document.hidden) play(true);
+  };
+  $("#report").showModal();
+  $("#report").scrollTop = 0;
+}
+$("#score").onclick = report;
 $("form").onsubmit = (e) => {
   e.preventDefault();
   newMatch();
@@ -166,31 +251,26 @@ document.onvisibilitychange = () => {
 };
 window.BABASDK?.on("pause", clear);
 window.onkeydown = (e) => {
-  if (dialog.open) return;
-  if (playing && !e.repeat && (e.code === "KeyQ" || e.code === "ShiftRight"))
-    switchPlayer(match, e.code === "KeyQ" ? 0 : 1);
+  if (
+    document.querySelector("dialog[open]") ||
+    lobby() ||
+    e.ctrlKey ||
+    e.altKey ||
+    e.metaKey
+  )
+    return;
+  if (e.code === "Tab" && playing) {
+    e.preventDefault();
+    report();
+    return;
+  }
   if (e.code === "Escape" && !e.repeat) {
     if (playing) play(false);
     else settings();
     return;
   }
-  if (match.mode === "practice" && e.code === "KeyR") reset(match);
-  if (
-    ![
-      "KeyW",
-      "KeyS",
-      "KeyA",
-      "KeyD",
-      "ArrowUp",
-      "ArrowLeft",
-      "ArrowDown",
-      "ArrowRight",
-      "Space",
-      "KeyX",
-      "Enter",
-    ].includes(e.code)
-  )
-    return;
+  const code = logicalKey(e.code);
+  if (!code) return;
   if (
     !playing &&
     e.target.matches("button") &&
@@ -198,12 +278,20 @@ window.onkeydown = (e) => {
   )
     return;
   e.preventDefault();
+  if (code === "KeyQ" || code === "ShiftRight") {
+    if (playing && !e.repeat) switchPlayer(match, code === "KeyQ" ? 0 : 1);
+    return;
+  }
+  if (code === "KeyR") {
+    if (match.mode === "practice") reset(match);
+    return;
+  }
   if (!playing && !e.repeat) begin();
-  keys.add(e.code);
-  if (e.code === "KeyX" || e.code === "Space") pendingKick[0] = true;
-  if (e.code === "Enter") pendingKick[1] = true;
+  keys.add(code);
+  if (code === "KeyX" || code === "Space") pendingKick[0] = true;
+  if (code === "Enter") pendingKick[1] = true;
 };
-window.onkeyup = (e) => keys.delete(e.code);
+window.onkeyup = (e) => keys.delete(logicalKey(e.code));
 function controls() {
   const local = match.mode === "local";
   const axis = (positive, negative) =>
@@ -249,6 +337,7 @@ kick.onlostpointercapture = () => {
   firing = false;
 };
 function frame(now) {
+  if (lobby()) return;
   if (playing) {
     elapsed += Math.min(100, now - (last || now));
     while (elapsed >= 1000 / 60) {
@@ -262,7 +351,12 @@ function frame(now) {
     }
   }
   last = now;
-  render(canvas, match, playing && !match.delay ? (elapsed * 60) / 1000 : 1);
+  render(
+    canvas,
+    match,
+    playing && !match.delay ? (elapsed * 60) / 1000 : 1,
+    prefs,
+  );
   const seconds = Math.ceil(match.ticks / 60);
   const series = $("#series");
   series.hidden = !match.penalty;
@@ -315,8 +409,7 @@ function frame(now) {
   } else if (playing && match.countdown)
     message = String(Math.ceil(match.countdown / 60));
   if ($("#notice").textContent !== message) $("#notice").textContent = message;
-  requestAnimationFrame(frame);
+  frameId = requestAnimationFrame(frame);
 }
 
 play(false);
-requestAnimationFrame(frame);

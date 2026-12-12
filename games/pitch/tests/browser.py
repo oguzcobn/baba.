@@ -12,7 +12,7 @@ with sync_playwright() as pw:
         page.on("console",lambda e:errors.append(e.text) if e.type=="error" else None)
         page.goto(game)
         page.set_default_timeout(5000)
-        page.click("#start")
+        page.click("#quick")
         page.wait_for_function("document.querySelector('#notice').textContent==='2'")
         page.wait_for_function("document.querySelector('#notice').textContent===''")
         if mobile:
@@ -82,12 +82,12 @@ with sync_playwright() as pw:
     page.goto(base+"#oyunlar",wait_until="domcontentloaded")
     page.set_default_timeout(10000)
     page.click('.lb-card[data-id="pitch"]')
-    page.frame_locator('iframe[src*="games/pitch"]').locator('#start').click()
+    page.frame_locator('iframe[src*="games/pitch"]').locator('#quick').click()
     assert page.url.endswith("#pitch")
     assert not errors,errors
     print("Desktop, mobile, local play and library passed")
     page.goto(game+'dist/')
-    page.click('#start')
+    page.click('#quick')
     page.wait_for_function("document.querySelector('time').textContent==='01:59'")
     page.goto(game+'index.html')
     page.evaluate("navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(()=>true)")
@@ -95,7 +95,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(1200)
     page.context.set_offline(True)
     page.reload()
-    page.click('#start')
+    page.click('#quick')
     page.wait_for_function("document.querySelector('time').textContent==='01:59'")
     assert not errors,errors
     print("Vite build and cached offline replay passed")

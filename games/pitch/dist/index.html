@@ -120,16 +120,49 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', announce); else announce();
 })();
 </script>
-    <script type="module" crossorigin src="./assets/index-doICwiXO.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BfMvrCSq.css">
+    <script type="module" crossorigin src="./assets/index-BaizNVom.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CzTwPdLj.css">
   </head>
-  <body>
+  <body class="lobby">
+    <section id="home" aria-label="Ana menü">
+      <div class="art" aria-hidden="true">
+        <div class="grass"></div>
+        <div class="formation">
+          <div class="ring"></div>
+          <div class="disc away">7</div>
+          <div class="disc striker">10</div>
+          <div class="disc football"></div>
+        </div>
+      </div>
+      <nav>
+        <h1>PITCH<span>.</span></h1>
+        <button id="resume" hidden>Maça dön <b aria-hidden="true"></b></button>
+        <button id="quick">Hızlı maç <b aria-hidden="true"></b></button>
+        <button data-mode="cpu">
+          Bilgisayara karşı <b aria-hidden="true"></b>
+        </button>
+        <button data-mode="local">İki oyuncu <b aria-hidden="true"></b></button>
+        <button data-mode="practice">
+          Antrenman <b aria-hidden="true"></b>
+        </button>
+        <button data-mode="penalty">
+          Penaltı serisi <b aria-hidden="true"></b>
+        </button>
+        <button data-mode="watch">Maçı izle <b aria-hidden="true"></b></button>
+        <div class="utilities">
+          <button data-panel="preferences">Ayarlar</button>
+          <button data-panel="guide">Nasıl oynanır?</button>
+        </div>
+      </nav>
+    </section>
     <header>
-      <strong>PITCH<span>.</span></strong>
-      <div id="score">
+      <button id="homeButton" aria-label="Ana menü">
+        <strong>PITCH<span>.</span></strong>
+      </button>
+      <button id="score" aria-label="Maç özeti">
         <b id="red">SEN</b><output id="left">0</output><time>02:00</time
         ><output id="right">0</output><b id="blue">CPU</b>
-      </div>
+      </button>
       <div>
         <button id="reset" hidden>R</button>
         <button id="menu" aria-label="Maç menüsü">Ⅱ</button>
@@ -146,15 +179,16 @@
         <kbd>X</kbd> Şut
       </div>
       <button id="start">Maça başla　▶</button>
-      <button id="options">Maç ayarları</button>
+      <button data-panel="preferences">Ayarlar</button
+      ><button id="options">Maç ayarları</button>
     </footer>
     <div id="touch" hidden>
       <div id="pad"><i></i></div>
       <button id="change" hidden>Değiştir</button>
       <button id="kick">ŞUT</button>
     </div>
-    <dialog>
-      <h2>Maç ayarları</h2>
+    <dialog id="setup" aria-labelledby="setupTitle">
+      <h2 id="setupTitle">Maç ayarları</h2>
       <form>
         <label
           >Mod<select id="mode">
@@ -209,11 +243,98 @@
             <option value="draw">Maçı bitir</option>
           </select></label
         >
-        <label>Joystick sağda<input type="checkbox" id="swap" /></label>
+
         <details><summary>Fizik ayarları</summary></details>
         <button id="new">Yeni maç</button>
         <button type="button" id="close">Geri dön</button>
       </form>
+    </dialog>
+    <dialog id="preferences" aria-label="Ayarlar">
+      <h2>Ayarlar</h2>
+      <label
+        >Oyuncu adı<input
+          id="nickname"
+          maxlength="12"
+          placeholder="Misafir"
+          autocomplete="off"
+      /></label>
+      <label
+        >Grafik<select id="classic">
+          <option value="normal">Standart</option>
+          <option value="classic">Klasik</option>
+        </select></label
+      >
+      <label
+        >Çözünürlük<select id="resolution">
+          <option value="2.5">Yüksek</option>
+          <option value="1.5">Dengeli</option>
+          <option value="1">Ekonomik</option>
+        </select></label
+      >
+      <label
+        >Kamera<select id="zoom">
+          <option value="1">Tüm saha</option>
+          <option value="1.2">Yakın · 1,2×</option>
+          <option value="1.5">Yakın · 1,5×</option>
+        </select></label
+      >
+      <details>
+        <summary>Mobil kontroller</summary>
+        <label>Joystick sağda<input type="checkbox" id="swap" /></label>
+        <label
+          >Boyut<input type="range" min="16" max="29" id="padSize"
+        /></label>
+        <label
+          >Kenardan uzaklık<input type="range" min="2" max="14" id="inset"
+        /></label>
+        <label
+          >Joystick yüksekliği<input type="range" min="1" max="40" id="stickY"
+        /></label>
+        <label
+          >Şut yüksekliği<input type="range" min="1" max="40" id="kickY"
+        /></label>
+        <label
+          >Değiştir konumu<input type="range" min="30" max="70" id="switchX"
+        /></label>
+        <div id="mini" aria-hidden="true"><i></i><i></i><i></i></div>
+      </details>
+      <details>
+        <summary>Klavye tuşları</summary>
+        <p>Bir tuş seçip yeni tuşa bas. Esc ile iptal et.</p>
+        <div id="bindings"></div>
+        <p id="keyError" role="status"></p>
+      </details>
+      <button id="defaults">Sıfırla</button> <button data-close>Tamam</button>
+    </dialog>
+    <dialog id="guide" aria-label="Nasıl oynanır?">
+      <h2>Nasıl oynanır?</h2>
+      <p>
+        Kırmızı takım sağ kaleye hücum eder. Yeşil halka kontrol ettiğin
+        oyuncuyu gösterir. Kaleciler altın halkalıdır.
+      </p>
+      <p>
+        Şut yönünü oyuncunun topa göre konumu belirler. Topa yaklaş ve vur. Pas
+        vermek için hedefindeki takım arkadaşına doğru hizalan.
+      </p>
+      <p id="instructions"></p>
+      <p>
+        Telefonda joystick ile hareket et. Şut düğmesine basarken yön
+        verebilirsin. Değiştir ile topa yakın takım arkadaşına geç.
+      </p>
+      <p>
+        Penaltıda yukarı ve aşağı ile nişan al, sonra vur. Rakibin sırasında
+        aynı yönlerle kaleciyi hareket ettir.
+      </p>
+      <p>
+        Esc maçı durdurur. Maç özetini görmek için skora dokun veya Tab tuşuna
+        bas.
+      </p>
+      <button data-close>Tamam</button>
+    </dialog>
+    <dialog id="report" aria-label="Maç özeti">
+      <h2>Maç özeti</h2>
+      <div id="summary"></div>
+      <button data-close>Geri dön</button>
     </dialog>
   </body>
 </html>
