@@ -196,14 +196,18 @@ body.baba-play-embedded #view .baba-play-frame > iframe {position:absolute;inset
   BABALoad.boot();   /* Is.start / CBN.start + kalan modüller (js/loader.js) */
   /* Eski Service Worker önbelleği yeni oyunları/güncellemeleri gizlemesin (IndexedDB/localStorage korunur) */
   if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+    const installWorker=()=>navigator.serviceWorker.register('./sw.js').catch(()=>{});
     navigator.serviceWorker.getRegistrations().then(regs=>{
-      if(!regs.length)return;
+      if(!regs.length){installWorker();return}
       const had=!!navigator.serviceWorker.controller;
       Promise.all(regs.map(r=>r.unregister())).then(()=>{
         const clearC=('caches' in window)?caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))):Promise.resolve();
-        clearC.finally(()=>{if(had&&!sessionStorage.getItem('baba_sw_cleared')){sessionStorage.setItem('baba_sw_cleared','1');location.reload()}});
+        clearC.finally(()=>{
+          if(had&&!sessionStorage.getItem('baba_sw_cleared')){sessionStorage.setItem('baba_sw_cleared','1');location.reload()}
+          else installWorker();
+        });
       });
-    }).catch(()=>{});
+    }).catch(installWorker);
   }
 </script>
 </body>
