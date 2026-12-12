@@ -373,20 +373,21 @@ $('jsonimport').onclick=()=>$('savefile').click();
 function restoreGame(save){
  const w=save?.world,mapSize=Math.sqrt(w?.terrain?.length);
  const validPoint=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.y>=0&&p.x<mapSize&&p.y<mapSize;
+ const own=(obj,key)=>typeof key==='string'&&Object.prototype.hasOwnProperty.call(obj,key);
  const stockOK=v=>v&&Object.keys(labels).every(k=>Number.isFinite(v[k])&&v[k]>=0);
- if(w?.researchOrder&&(!researchPlans[w.researchOrder.id]||!Number.isFinite(w.researchOrder.left)))throw Error('Geçersiz araştırma');
- if(!w||!countries[w.country]||!validPoint(w.spawn)||!Number.isFinite(w.time)||!stockOK(w.stock)||
+ if(w?.researchOrder&&(!own(researchPlans,w.researchOrder.id)||!Number.isFinite(w.researchOrder.left)))throw Error('Geçersiz araştırma');
+ if(!w||!own(countries,w.country)||!validPoint(w.spawn)||!Number.isFinite(w.time)||!stockOK(w.stock)||
     !Array.isArray(w.terrain)||![64,128].includes(mapSize)||!w.terrain.every(t=>t&&['grass','water','sand','rock'].includes(t.type)&&Number.isFinite(t.tone))||
-    !Array.isArray(w.units)||!w.units.every(u=>validPoint(u)&&(!u.kindUnit||roster[u.kindUnit])&&Array.isArray(u.path)&&u.path.every(validPoint))||
-    !Array.isArray(w.resources)||!w.resources.every(r=>validPoint(r)&&labels[r.type]&&Number.isFinite(r.amount))||
-    !Array.isArray(w.buildings)||!w.buildings.every(b=>validPoint(b)&&defs[b.type]&&Number.isFinite(b.progress))||
+    !Array.isArray(w.units)||!w.units.every(u=>validPoint(u)&&(!u.kindUnit||own(roster,u.kindUnit))&&Array.isArray(u.path)&&u.path.every(validPoint))||
+    !Array.isArray(w.resources)||!w.resources.every(r=>validPoint(r)&&own(labels,r.type)&&Number.isFinite(r.amount)&&r.amount>=0)||
+    !Array.isArray(w.buildings)||!w.buildings.every(b=>validPoint(b)&&own(defs,b.type)&&Number.isFinite(b.progress)&&b.progress>=0&&b.progress<=1&&b.x+defs[b.type].size<=mapSize&&b.y+defs[b.type].size<=mapSize)||
     (w.ai&&!stockOK(w.ai.stock))||(w.stage!=null&&(!Number.isInteger(w.stage)||w.stage<1||w.stage>4))||
-    (w.enemyCountry&&!countries[w.enemyCountry])||(w.production&&!w.production.every(q=>roster[q.kind]&&Number.isFinite(q.left))))throw Error('Geçersiz kayıt');
+    (w.enemyCountry&&!own(countries,w.enemyCountry))||(w.production!=null&&(!Array.isArray(w.production)||!w.production.every(q=>q&&own(roster,q.kind)&&Number.isFinite(q.left)&&q.left>=0&&w.buildings.some(b=>b.id===q.building&&!b.enemy)))))throw Error('Geçersiz kayıt');
  const ids=[...w.units,...w.resources,...w.buildings].map(v=>v.id);
- if(!ids.every(Number.isSafeInteger)||new Set(ids).size!==ids.length)throw Error('Geçersiz nesne kimliği');
+ if(!ids.every(id=>Number.isSafeInteger(id)&&id>0&&id<Number.MAX_SAFE_INTEGER)||new Set(ids).size!==ids.length)throw Error('Geçersiz nesne kimliği');
  for(const u of w.units)if(u.carry>0&&!u.kind)u.kind=w.resources.find(r=>r.id===u.target)?.type;
  w.ai??={stock:{money:w.enemyStock??0,food:0,mat:0,oil:0},next:w.time,trained:0};
- N=mapSize;world=w;seq=Math.max(Number.isSafeInteger(save.seq)?save.seq:0,...ids);paused=false;acc=0;effects=[];outcomeWorld=null;
+ N=mapSize;world=w;seq=ids.reduce((max,id)=>Math.max(max,id),Number.isSafeInteger(save.seq)&&save.seq>=0&&save.seq<Number.MAX_SAFE_INTEGER?save.seq:0);paused=false;acc=0;effects=[];outcomeWorld=null;
 }
 function freightUpgrade(root){
  const b=document.createElement('button');
