@@ -46,7 +46,7 @@ Maç ayarlarında Mod → Penaltı serisi seçin. Yukarı ve aşağı yönleriyl
 
 ## Ana menü ve kişiselleştirme
 
-Hızlı maç, kayıt gerektirmeyen 1’e 1 bir maç başlatır. Bilgisayara karşı, İki oyuncu ve Maçı izle seçenekleri takım ve saha ayarlarını açar. Antrenman ve Penaltı serisi doğrudan başlar. Maç sırasında sol üstteki PITCH. logosu ana menüyü açar. Maça dön ile aynı oturumdaki oyuna devam edebilirsiniz.
+Hızlı maç satırında oklarla veya A ve D tuşlarıyla takım boyutunu seçin. İlk seçenek 1’e 1, sola bir adımda 11’e 11. W ve S ile modlar arasında gezinip Enter ile başlayın. Menü sesini alt çubuktan açıp kapatabilirsiniz. Bilgisayara karşı, İki oyuncu ve Maçı izle seçenekleri takım ve saha ayarlarını açar. Antrenman ve Penaltı serisi doğrudan başlar. Maç sırasında sol üstteki PITCH. logosu ana menüyü açar. Maça dön ile aynı oturumdaki oyuna devam edebilirsiniz.
 
 Skora dokunarak veya oyun sırasında Tab ile maç özetini açın. Özet açıkken oyun durur. Skor, gol zamanları, atan oyuncular, asistler, kendi kalesine goller ve penaltı sonuçları maç olaylarından gelir.
 

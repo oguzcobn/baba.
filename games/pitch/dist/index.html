@@ -120,40 +120,67 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', announce); else announce();
 })();
 </script>
-    <script type="module" crossorigin src="./assets/index-BaizNVom.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CzTwPdLj.css">
+    <script type="module" crossorigin src="./assets/index-DQ_K5FwE.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DzN3kTkI.css">
   </head>
   <body class="lobby">
     <section id="home" aria-label="Ana menü">
-      <div class="art" aria-hidden="true">
-        <div class="grass"></div>
-        <div class="formation">
-          <div class="ring"></div>
-          <div class="disc away">7</div>
-          <div class="disc striker">10</div>
-          <div class="disc football"></div>
-        </div>
-      </div>
-      <nav>
-        <h1>PITCH<span>.</span></h1>
-        <button id="resume" hidden>Maça dön <b aria-hidden="true"></b></button>
-        <button id="quick">Hızlı maç <b aria-hidden="true"></b></button>
-        <button data-mode="cpu">
-          Bilgisayara karşı <b aria-hidden="true"></b>
-        </button>
-        <button data-mode="local">İki oyuncu <b aria-hidden="true"></b></button>
-        <button data-mode="practice">
-          Antrenman <b aria-hidden="true"></b>
-        </button>
-        <button data-mode="penalty">
-          Penaltı serisi <b aria-hidden="true"></b>
-        </button>
-        <button data-mode="watch">Maçı izle <b aria-hidden="true"></b></button>
-        <div class="utilities">
+      <div class="night" aria-hidden="true"></div>
+      <div class="bar">
+        <div class="brand" aria-label="BABA."><i></i>BABA<span>.</span></div>
+        <div class="tabs">
+          <b>Oyna</b>
           <button data-panel="preferences">Ayarlar</button>
           <button data-panel="guide">Nasıl oynanır?</button>
         </div>
+        <button id="profile" aria-label="Oyuncu adını düzenle">
+          <div class="kit"><i data-icon="jersey"></i></div>
+          <span>Misafir</span>
+        </button>
+      </div>
+      <nav aria-label="Oyun modları">
+        <h1>PITCH<span>.</span></h1>
+        <div class="modes">
+          <button class="mode" id="resume" hidden>
+            <i data-icon="play"></i>Maça dön
+          </button>
+          <div class="mode selected" id="quickRow">
+            <button id="quick"><i data-icon="flash"></i>Hızlı maç</button>
+            <div class="format">
+              <button id="prevSize" aria-label="Önceki takım boyutu"></button>
+              <output id="quickSize" aria-label="Takım boyutu">1v1</output>
+              <button id="nextSize" aria-label="Sonraki takım boyutu"></button>
+            </div>
+          </div>
+          <button class="mode" data-mode="cpu">
+            <i data-icon="cpu"></i>Bilgisayara karşı
+          </button>
+          <button class="mode" data-mode="local">
+            <i data-icon="people"></i>İki oyuncu
+          </button>
+          <button class="mode" data-mode="practice">
+            <i data-icon="cone"></i>Antrenman
+          </button>
+          <button class="mode" data-mode="penalty">
+            <i data-icon="goal"></i>Penaltı serisi
+          </button>
+          <button class="mode" data-mode="watch">
+            <i data-icon="eye"></i>Maçı izle
+          </button>
+        </div>
       </nav>
+      <div class="bottomBar">
+        <div class="shortcuts">
+          <kbd>W</kbd><kbd>S</kbd> Gezin <kbd>A</kbd><kbd>D</kbd> Takımlar
+          <kbd>Enter</kbd> Seç
+        </div>
+        <button id="audioToggle" aria-label="Menü sesi" aria-pressed="true">
+          <i data-icon="sound"></i><span>Menü sesi</span>
+        </button>
+        <button id="expand">
+          <i data-icon="expand"></i><span>Tam ekran</span>
+        </button>
+      </div>
     </section>
     <header>
       <button id="homeButton" aria-label="Ana menü">
@@ -201,15 +228,17 @@
         >
         <label>Takımlar<select id="size"></select></label>
         <label>Stadyum<select id="arena"></select></label>
-        <canvas id="preview" aria-label="Saha önizlemesi"></canvas>
-        <div id="dimensions"></div>
-        <label
-          >JSON yükle<input
-            type="file"
-            id="mapFile"
-            accept=".json,application/json"
-        /></label>
-        <div role="alert" id="mapError"></div>
+        <section class="fieldPreview">
+          <canvas id="preview" aria-label="Saha önizlemesi"></canvas>
+          <div id="dimensions"></div>
+          <label
+            >JSON yükle<input
+              type="file"
+              id="mapFile"
+              accept=".json,application/json"
+          /></label>
+          <div role="alert" id="mapError"></div>
+        </section>
         <label
           >Rakip<select id="level">
             <option>Başlangıç</option>
@@ -245,8 +274,10 @@
         >
 
         <details><summary>Fizik ayarları</summary></details>
-        <button id="new">Yeni maç</button>
-        <button type="button" id="close">Geri dön</button>
+        <div class="matchActions">
+          <button id="new">Maçı başlat</button>
+          <button type="button" id="close">Geri dön</button>
+        </div>
       </form>
     </dialog>
     <dialog id="preferences" aria-label="Ayarlar">

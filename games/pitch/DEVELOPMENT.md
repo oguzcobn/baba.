@@ -35,3 +35,9 @@ Hızlı maç, mod seçimi, oyuna dönüş, oynanış rehberi ve kişisel ayarlar
 - 20 Node testi, 24 statik kontrol ve servis çalışanı güvenlik testi geçti.
 - Playwright ile 1280 × 720 masaüstü, 844 × 390 yatay ve 390 × 844 dikey mobil emülasyonları geçti. Tuş atama, yeniden yükleme, mobil kontrollerin yerleşimi, eşzamanlı iki dokunma, menüye dönüş ve özete erişim denendi. Görseller docs/home-*.png dosyalarındadır.
 - BABA. oyun kartı, santra, penaltı, 11’e 11, yerel maç, JSON saha yükleme, bağımsız Vite çıktısı ve çevrimdışı açılış doğrulandı. Tarayıcı testleri Chromium üzerinde çalıştı.
+
+## Menü ve maç arayüzü güncellemesi
+
+Gece stadyumu, forma simgesi, klavyeyle gezilebilen mod listesi, hızlı takım boyutu seçimi, ses ve tam ekran kontrolleri eklendi. Geniş ekranlarda maç ayarları ile saha önizlemesi yan yana gösterilir. Skor ve maç bildirimleri yeni menü tasarımını kullanır. Bu sürümde çok oyunculu seçenek aynı klavyede iki kişiliktir. Çevrimiçi çalışma ertelendi.
+
+20 Node testi, üç ekran boyutunda arayüz testleri, Playwright oyun akışı, BABA. kartı, üretim paketi ve çevrimdışı açılış geçti. Ana menüden 11’e 11 başlatma, maç özeti ve menü sesi de test edildi.

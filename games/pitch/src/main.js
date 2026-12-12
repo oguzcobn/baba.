@@ -1,3 +1,4 @@
+import { initMenu } from "./menu.js";
 import { prefs, initPreferences, logicalKey, help } from "./preferences.js";
 import { parseStadium } from "./stadiums.js";
 import { create, reset, tick, arenas, switchPlayer } from "./match.js";
@@ -74,6 +75,7 @@ function play(active) {
   $("#change").hidden = match.size === 1;
   $("#reset").hidden = match.mode !== "practice" || !active;
   $("footer").hidden = touch && active;
+  document.body.classList.toggle("classic", prefs.classic === "classic");
 }
 function begin() {
   if (match.over) match = create(...activeSettings);
@@ -87,6 +89,7 @@ function preview() {
     field.disabled = single;
     field.closest("label").hidden = single;
   }
+  $("#setupTitle").textContent = $("#mode").selectedOptions[0].textContent;
   $("#level").closest("label").hidden = mode === "practice";
   const m = create(
     single ? mode : "watch",
@@ -143,6 +146,7 @@ function newMatch() {
   play(true);
 }
 function describeMatch() {
+  document.body.classList.toggle("classic", prefs.classic === "classic");
   $("#red").textContent =
     match.mode === "watch"
       ? "CPU"
@@ -157,9 +161,10 @@ describeMatch();
 const lobby = () => document.body.classList.contains("lobby");
 $("#preferences").addEventListener("close", describeMatch);
 $("#resume").onclick = begin;
+const menu = initMenu(prefs);
 $("#quick").onclick = () => {
-  match = create();
-  activeSettings = [];
+  activeSettings = ["cpu", menu.size()];
+  match = create(...activeSettings);
   describeMatch();
   play(true);
 };

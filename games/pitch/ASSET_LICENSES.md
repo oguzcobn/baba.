@@ -10,4 +10,4 @@ Kavramsal başvuru kaynakları aşağıdadır. Kod veya oyun varlığı alınmad
 - [node-haxball](https://github.com/wxyz-abcd/node-haxball), [haxpuck](https://github.com/haxball/haxpuck)
 - Glenn Fiedler, [sabit zaman adımı](https://gafferongames.com/post/fix_your_timestep/), [ağ durumları arasında ara değerleme](https://gafferongames.com/post/snapshot_interpolation/)
 
-[Barlow Condensed Black Italic](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) © 2017 The Barlow Project Authors. SIL Open Font License 1.1. Lisans metni public/OFL.txt ve üretim paketinde OFL.txt içinde yer alır. Menü çizimleri CSS ile oluşturuldu.
+[Barlow Condensed Black Italic](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) © 2017 The Barlow Project Authors. SIL Open Font License 1.1. Lisans metni public/OFL.txt ve üretim paketinde OFL.txt içinde yer alır. Menüdeki stadium.webp bu oyun için OpenAI görsel üretim aracıyla oluşturulan özgün stadyum görselidir. Menü simgeleri Canvas ile çizilir. Kısa seçim sesleri Web Audio ile üretilir.
