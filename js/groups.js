@@ -77,6 +77,9 @@ const BABAGroups = (() => {
 
   function openSocial(host, group) {
     host.innerHTML = `<section class="bb-group-page social-lobby" aria-labelledby="social-title">
+      <div class="social-intro-wipe" aria-hidden="true">
+        <span class="social-wipe-word">BABA<span>.</span></span>
+      </div>
       <div class="social-shell">
         <div class="social-top">
           <a href="#"><span aria-hidden="true">←</span> ${tr('Ana sayfa', 'Home')}</a>
@@ -85,13 +88,28 @@ const BABAGroups = (() => {
         <header class="social-hero">
           <div class="social-intro">
             <p class="social-kicker">${tr('Mesajlaşma ve iyi oluş', 'Messaging and wellbeing')}</p>
-            <h1 id="social-title"><span>${tr('Bağ kur.', 'Connect.')}</span> <em>${tr('Nefes al.', 'Breathe.')}</em></h1>
+            <h1 id="social-title">
+              <span class="social-title-line"><span>${tr('Bağ kur.', 'Connect.')}</span></span>
+              <span class="social-title-line"><em>${tr('Nefes al.', 'Breathe.')}</em></span>
+            </h1>
             <p class="social-summary">${tr('Sevdiklerinle konuşmak ya da kendine kısa bir mola vermek için.', 'A place to catch up with loved ones or take a moment for yourself.')}</p>
           </div>
           <div class="social-stage" aria-hidden="true">
-            <div class="social-orbits">
-              <span class="social-sphere social-sphere--warm"></span>
-              <span class="social-sphere social-sphere--cool"></span>
+            <div class="social-deck">
+              <div class="social-poster social-poster--chat">
+                <div class="social-poster-paper">
+                  <span class="social-poster-label">Messenger.</span>
+                  <span class="social-bubble">${tr('Bir kahve?', 'Coffee?')}</span>
+                  <span class="social-bubble">${tr('Olur!', 'Of course!')}</span>
+                </div>
+              </div>
+              <div class="social-poster social-poster--breath">
+                <div class="social-poster-paper">
+                  <span class="social-poster-label">DOST.</span>
+                  <span class="social-poster-rings"></span>
+                  <span class="social-poster-note">${tr('Kısa bir mola', 'A short break')}</span>
+                </div>
+              </div>
             </div>
           </div>
         </header>
