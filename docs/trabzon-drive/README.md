@@ -46,9 +46,26 @@ Bu örnek kare tüm oyun için FPS tahmini vermez. Tam oyunda ayrıca BMW ile s�
 
 Yıldızlı Değirmen Sokak’ı iki yönde sürerek kaldırım ve yaya bağlantılarını kontrol et. Her eklemede aynı 60 saniyelik rotayı gündüz ve yağmurlu gece koşullarında üç kez ölç. Orta sınıf telefonda 30 FPS, masaüstünde 60 FPS hedefle. Kare süresinin 95. yüzdeliğini ve bellek kullanımını kaydet. Hedef aşılırsa önce uzak ayrıntıları azalt.
 
-## 3. Trabzon’a özgü çevre
+## 3. Ganita, Moloz ve Boztepe — uygulandı
 
-Ganita ve Moloz kıyısında dalgakıran, deniz korkuluğu, oturma alanları ve yön tabelalarını konumlandır. Boztepe’de keskin dağ siluetini yumuşat, yamaçlara kademeli konut ve bitki kümeleri ekle. Referans fotoğraflarla üç sabit kamera açısından kıyı çizgisini, bina ölçeğini ve görüş mesafesini karşılaştır.
+Limanın Moloz tarafındaki 160 metrelik kıyı şeridine iki ahşap seyir iskelesi, banklar, aydınlatma direkleri, korkuluklar ve kayalık kıyı koruması eklendi. Tabelalar yol tarafından okunabiliyor. İskeleler araç sürüş alanının dışında kalıyor.
+
+Boztepe yamaçlarında 40 konut ve 87 ağaç yerleştirildi. Evlerin temel yüksekliği dört köşedeki arazi kotuna göre değişiyor. Deniz cephesinde balkonlar, taş kaplı temeller ve eğime bağlı giriş basamakları var. Uzak dağlarda sivri zirveler yumuşatıldı. Açık havada kar sınırı yükseltildi.
+
+### Oyun içi karşılaştırma
+
+Aşağıdaki görüntüler aynı kamera konumları ve 61° görüş açısıyla Chromium'da alındı. Yerleşim oyun haritasına göre tasarlandı. Gerçek Trabzon fotoğraflarıyla coğrafi doğrulama yapılmadı.
+
+| Konum | 2. aşama | 3. aşama |
+|---|---|---|
+| Ganita yürüyüş yolu | ![Ganita yürüyüş yolu](phase2-ganita.png) | ![Ganita yürüyüş yolu](stage3-ganita.png) |
+| Moloz kıyısı | ![Moloz kıyısı](phase2-moloz.png) | ![Moloz kıyısı](stage3-moloz.png) |
+| Boztepe yamaçları | ![Boztepe yamaçları](phase2-boztepe.png) | ![Boztepe yamaçları](stage3-boztepe.png) |
+| D-010 yol görünümü | ![D-010 yol görünümü](phase2-sahil.png) | ![D-010 yol görünümü](stage3-sahil.png) |
+
+### Yol ve görüntü kontrolleri
+
+Ana yolun 360 ve altı bağlantı yolunun 420 merkez örneğinde oyunun araç çarpışma denetimi çalıştırıldı. Hem 9e48191 sürümünde hem yeni sahnede bu 780 noktada engel bulunmadı. Kontrol tüm şeritleri veya yol dışını kapsamıyor. Kıyıdaki kayaların üst sınırı yürüyüş yüzeyinin altında tutuldu. Gerçek telefonda performans henüz ölçülmedi.
 
 ## 4. Karadeniz havası
 
