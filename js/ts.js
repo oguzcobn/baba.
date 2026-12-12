@@ -18,7 +18,7 @@ const TS = (() => {
   const POS = new Proxy(POSL, { get: (o, k) => o[k] ? T(o[k][0], o[k][1]) : undefined });
   let el = null, timer = null;
 
-  const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
+  const get = async u => { const r = await fetch(u, typeof AbortSignal.timeout === "function" ? {signal:AbortSignal.timeout(12000)} : {}); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
   const when = e => {           // TheSportsDB saatleri UTC verir
     if (e && e.ts) return { d: new Date(e.ts), has: e.has !== false };
     if (!e || !e.dateEvent) return null;
@@ -89,6 +89,73 @@ const TS = (() => {
     return out;
   }
 
+  function story(root) {
+    const eras = [
+      ['1967','Dört kulüp, tek forma','İdmanocağı ile İdmangücü arasındaki rekabet, Trabzon’un profesyonel liglere tek takımla katılmasını zorlaştırıyordu. Temmuz sonunda kent halkı sessiz bir yürüyüşle birleşme istedi. 2 Ağustos’ta İdmanocağı, İdmangücü, Karadenizgücü ve Martıspor bir araya geldi. Trabzonspor ilk sezonuna İkinci Lig’de başladı.'],
+      ['1972–74','Öze dönüş','1971–72 sezonunun son maçında PTT’ye karşı alınan 1–0’lık yenilgi, üst lig biletini rakibe verdi. Kulüp, başka şehirlerde oynayan Trabzonlu futbolcuları geri çağırmaya yöneldi. İki sezon sonra İkinci Lig’de grubunu zirvede bitiren kadro, 1974 sonbaharında en üst ligdeydi.'],
+      ['1976–84','Kupa İstanbul’dan çıkıyor','Birinci Lig’de henüz ikinci sezonuydu. Ahmet Suat Özyazıcı’nın takımı, İstanbul dışından çıkan ilk lig şampiyonu oldu. Ertesi sezon ligi ve Türkiye Kupası’nı birlikte kazandı. 1978–79’dan itibaren üç yıl üst üste şampiyon oldu. 1983–84’te bir kez daha iki kupayı aynı sezona sığdırdı.'],
+      ['2010–11','İki takım, 82 puan','Trabzonspor ve Fenerbahçe ligi eşit puanla bitirdi. TFF kayıtlarında ikili averajla Fenerbahçe ilk sırada. Trabzonspor ise bu sezonu kendi tarihçesinde şampiyonluk olarak anlatıyor. Aşağıdaki lig listesi TFF tescillerini esas alıyor.'],
+      ['2017','Avni Aker’den Akyazı’ya','Kulübün ellinci yılında maç gününün adresi değişti. Hüseyin Avni Aker’in çevresindeki sokaklardan kıyıdaki yeni stadyuma taşınan tribün, eski stadın anısını da yanında götürdü. Liverpool zaferinin adresi Avni Aker, 2022 kutlamalarının başlangıç noktası Akyazı oldu.'],
+      ['2020–22','38 yılın ardından','2019–20 Türkiye Kupası’nı ve ardından Süper Kupa’yı kazanan takım, Abdullah Avcı yönetiminde 2021–22 lig şampiyonluğunu üç hafta kala garantiledi. Temmuzda Sivasspor’a karşı 4–0’lık galibiyetle bir Süper Kupa daha geldi.'],
+      ['2025–26','Nyon’dan Antalya’ya','2025’te genç takım Salzburg’u geçerek UEFA Gençlik Ligi finalinde Barcelona’nın karşısına çıktı. Bir yıl sonra A takım Antalya’daki finali kazandı. Türkiye Kupası artık on kez Trabzon’a gelmişti.']
+    ];
+    const games = [
+      ['20 Ekim 1976 · Avni Aker','Trabzonspor','1–0','Liverpool','Kaptanın penaltısı','İlk kez Şampiyon Kulüpler Kupası’na katılan Trabzonspor, Akranes’i geçip Liverpool ile eşleşti. Cemil Usta’nın penaltısı ilk maçı kazandırdı. İngiliz ekibi rövanşta turu geçti ve sezonu Avrupa şampiyonu bitirdi.'],
+      ['6 Kasım 1991 · UEFA Kupası','Trabzonspor','4–1','Lyon','İki maçta sekiz gol','Fransa’daki ilk maç 4–3 bitmişti. Avni Aker’de dört gol daha atan Trabzonspor, iki karşılaşmayı da kazanarak toplam 8–4 ile turu geçti.'],
+      ['14 Eylül 2011 · Milano','Inter','0–1','Trabzonspor','San Siro’da 76. dakika','Şampiyonlar Ligi grup aşamasındaki ilk maçında Trabzonspor, 2010 Avrupa şampiyonu Inter’e konuktu. Halil Altıntop’un direkten dönen topunu Ondřej Čelůstka tamamladı. Trabzonspor gruba üç puanla başladı.'],
+      ['30 Nisan 2022 · Akyazı','Trabzonspor','2–2','Antalyaspor','Bir puan yetti','Andreas Cornelius ve Dorukhan Toköz’ün golleriyle iki kez öne geçen Trabzonspor’a şampiyonluk için beraberlik yetiyordu. Son düdükle birlikte tribünler sahaya taştı. 1984’ten beri beklenen gece gelmişti.'],
+      ['25 Nisan 2025 · Nyon · U19','Trabzonspor','2–1','Salzburg','Gençlerin Avrupa finali','UEFA Gençlik Ligi yarı finalinde Salzburg’u geçen bordo-mavililer, bu turnuvada finale ulaşan ilk Türk takımı oldu. Trabzon’un kendi oyuncusunu yetiştirme geleneği bu kez Avrupa sahnesindeydi.'],
+      ['22 Mayıs 2026 · Antalya','Trabzonspor','2–1','Konyaspor','Onuncu kupanın iki golü','Paul Onuachu 18. dakikada gol perdesini açtı. 79. dakikada bir kez daha fileleri buldu. Trabzonspor, Türkiye Kupası’nda çıktığı 18. finalden onuncu zaferiyle ayrıldı.']
+    ];
+    const culture = [
+      ['01','Bordo ile mavi','Çubuklu formanın tekrarlanan şeritlerini düşün. Aynı iki renk bir balıkçı teknesinin bordasında, balkondan sarkan bayrakta veya bir atkının iki ucunda yan yana geldiğinde yazıya gerek kalmadan kulübü anlatıyor.'],
+      ['02','Armanın çizgisi','Birbirine geçen T ve S harfleri, alttaki kuruluş yılı ve üstteki top, armanın farklı ölçeklerde tanınan parçaları. Kulübün tek renkli sürümlerinde de harflerin oluşturduğu kıvrım korunuyor.'],
+      ['03','61. dakika','Trabzon’un plaka kodu tribünde bir saate dönüşüyor. Kronometre 61’i gösterdiğinde atkılar, bayraklar ve tezahüratlar aynı anda yükseliyor. Deplasmanda bile o dakika şehrin adını taşıyor.'],
+      ['04','Horon halkası','Horonda tek kişinin adımı, yanındakinin ritmine bağlı. Kemençe eşliğinde omuz omuza kurulan halka ile tribündeki ortak hareket arasındaki yakınlığı, maç sonu kutlamalarında görmek mümkün. Kolbastı da bu kutlamaların bir başka sesi.']
+    ];
+    const link = (url,label) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
+    const club = 'https://www.trabzonspor.org.tr/tr';
+    root.innerHTML = `<div class="ts ts-book" lang="tr">
+      <div class="tb-stage"><header class="tb-cover">
+        <img src="img/ts-akyazi.webp" alt="Karadeniz kıyısında Akyazı ve Trabzon’u betimleyen illüstrasyon" fetchpriority="high">
+        <div class="tb-bar"><span>bordo<i>mavi</i> <small>1967</small></span>
+        <div><button data-go="history">Tarihçe</button><button data-go="games">Maçlar</button><button data-go="culture">Kültür</button></div>
+        <button data-go="today">Maç merkezi ↘</button></div>
+        <div class="tb-title"><div aria-hidden="true"><span>bir şehir</span><span>iki renk</span><span>bir sevda</span></div><h1>Trabzonspor.</h1></div>
+        <p>Avni Aker’in sokaklarından Akyazı kıyısına, bir şehrin kendi takımıyla yazdığı hikâye.</p>
+        <button class="tb-down" data-go="history" aria-label="Hikâyeyi oku"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="tb-ring" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1 -76 0"/></defs><text><textPath href="#tb-ring" textLength="237">TRABZON • 1967 • TRABZON • 1967 • </textPath></text></svg>↓</button>
+      </header></div>
+      <section class="tb-part" id="history" tabindex="-1"><div class="tb-head"><span>2 Ağustos 1967</span><h2>Bir şehrin takımı.</h2></div>
+      <div class="tb-eras">${eras.map(([year,title,copy],i)=>`<details ${i===0?'open':''}><summary><b>${year}</b>${title}</summary><p>${copy}</p></details>`).join('')}</div>
+      </section>
+      <section class="tb-cups tb-part"><div class="tb-head"><span>Kupa odası</span><h2>Yıllara kazınanlar.</h2></div>
+      <div class="tb-stats">${[['7','Lig şampiyonluğu','1975–76 · 1976–77 · 1978–79 · 1979–80 · 1980–81 · 1983–84 · 2021–22'],['10','Türkiye Kupası','1977 · 1978 · 1984 · 1992 · 1995 · 2003 · 2004 · 2010 · 2020 · 2026'],['3','TFF Süper Kupa','2010 · 2020 · 2022'],['7','Cumhurbaşkanlığı Kupası','Ayrıca beş Başbakanlık Kupası da kulübün müzesinde.']].map(([n,t,d])=>`<article><strong>${n}</strong><h3>${t}</h3><p>${d}</p></article>`).join('')}</div></section>
+      <section class="tb-part tb-games" id="games" tabindex="-1"><div class="tb-head"><span>Maç arşivi</span><h2>O gece.</h2></div>
+      <div class="tb-game" aria-live="polite"></div><div class="tb-controls"><button aria-label="Önceki maç">←</button><span></span><button aria-label="Sonraki maç">→</button></div></section>
+      <section class="tb-part tb-culture" id="culture" tabindex="-1"><div class="tb-head"><span>Arma ve tribün</span><h2>Bordo.<br><i>Mavi.</i></h2></div><div>${culture.map(([n,t,c])=>`<article><small>${n} / 04</small><h3>${t}</h3><p>${c}</p></article>`).join('')}</div></section>
+      <section class="tb-part tb-now" id="today" tabindex="-1"><div class="tb-head"><span>Futbol A takımı</span><h2>Maç merkezi.</h2></div>
+      <article><small>12 Aralık 2026 · 14. hafta sonrası</small><h3>2. sıra · 34 puan · +23 averaj</h3><p>Trabzonspor, Çorum FK’yi 3–0 yenerek lider Galatasaray’ın bir puan gerisinde haftayı tamamladı. Thomas Reis yönetimindeki takım, Konferans Ligi’nin beşinci haftasında da Jablonec’i Akyazı’da 2–0 mağlup etti. Lig programında 15. haftanın rakibi Fenerbahçe, maç 13 Aralık saat 19.00’da Kadıköy’de.</p>
+      ${link(club+'/mac-merkezi/fikstur','Resmî fikstür')} ${link('https://www.tff.org/default.aspx?pageID=198','Güncel puan tablosu')}</article>
+      <div class="tb-feed"></div></section>
+      <footer class="tb-sources"><b>Kaynaklar ve kulüp bağlantıları</b>
+      ${[...LINKS(),['Tarihçe',club+'/tarihce'],['Kurumsal kimlik','https://www.trabzonspor.org.tr/en/club/kurumsal-kimlik'],["2010–11",club+"/arsiv/zaman-tuneli/2010lar?sezon=2010-2011"],["Lig arşivi",'https://www.tff.org/Default.aspx?pageID=545'],['Kupa finali','https://www.tff.org/default.aspx?ftxtID=50640&pageID=267'],['Avrupa maçları','https://beinsports.com.tr/fotogaleri/trabzonsporun-avrupa-zaferleri/1'],['Inter maçı','https://www.uefa.com/uefachampionsleague/match/2007580--inter-vs-trabzonspor/'],['Gençlik Ligi','https://www.uefa.com/uefayouthleague/news/0298-1d9b6df07e51-2af5b58ccf71-1000--uefa-youth-league-semi-finals-trabzonspor-and-barcelona-i/']].map(([t,u])=>link(u,t)).join('')}
+      <small>BABA · Bağımsız taraftar sayfası · Kapak temsili illüstrasyondur.</small></footer></div>`;
+    const book=root.firstElementChild;
+    book.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+      const part=book.querySelector('#'+b.dataset.go);
+      part.focus({preventScroll:true});
+      part.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    });
+    let index=0;
+    function show(step){
+      index=(index+step+games.length)%games.length;
+      const [date,a,result,b,title,copy]=games[index];
+      book.querySelector('.tb-game').innerHTML=`<small>${date}</small><div><span>${a}</span><strong>${result}</strong><span>${b}</span></div><h3>${title}</h3><p>${copy}</p>`;
+      book.querySelector('.tb-controls span').textContent='0'+(index+1)+' / 0'+games.length;
+    }
+    book.querySelectorAll('.tb-controls button').forEach((b,i)=>b.onclick=()=>show(i?1:-1));
+    show(0);
+  }
   function draw(d, stale, busy) {
     if (!el || !el.isConnected) return;
     const nx = d && d.next && d.next[0], w = when(nx), res = (d && d.last) || [], sq = d && d.squad;
@@ -97,10 +164,8 @@ const TS = (() => {
     if (w && w.has) { const ms = w.d - Date.now(), dd = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 3600e3), mm = Math.floor(ms % 3600e3 / 60000); cd = ms > 0 ? T((dd ? dd + ' gün ' : '') + hh + ' sa ' + mm + ' dk kaldı', (dd ? dd + (dd > 1 ? ' days ' : ' day ') : '') + hh + ' hr ' + mm + ' min to go') : T('Maç başladı ya da bitti', 'Kicked off or finished'); }
     else if (w) { const dd = Math.ceil((w.d - Date.now()) / 864e5); cd = dd > 0 ? T(dd + ' gün kaldı', dd + (dd > 1 ? ' days to go' : ' day to go')) : ''; }
     const groups = ['GK', 'DF', 'MF', 'FW', ''].map(k => [k, sq ? sq.list.filter(p => (POS[p.pos] ? p.pos : '') === k) : []]).filter(g => g[1].length);
-    el.innerHTML = `<div class="ts">
-      <header class="ts-hero"><div><p class="ts-eye">${T('Bordo-Mavi', 'Claret and Blue')} · 1967</p><h1>Trabzonspor<i>.</i></h1><p class="ts-sub">${T('Sıradaki maç, son beş sonuç ve kadro', 'Next match, last five results and the squad')}</p></div>
-        <div class="ts-links">${LINKS().map((l, i) => `<a class="ts-btn${i ? ' ghost' : ''}" href="${l[1]}" target="_blank" rel="noopener noreferrer">${l[0]} ↗</a>`).join('')}</div></header>
-      ${!d ? `<p class="ts-msg" role="status">${busy ? T('Veriler yükleniyor…', 'Loading data…') : T('Veri alınamadı. İnternet bağlantını kontrol edip yeniden dene.', 'Couldn’t load the data. Check your internet connection and try again.')}</p>` : `
+    el.innerHTML = `<div>
+      ${!d ? `<p class="ts-msg" role="status">${busy ? T('Veriler yükleniyor…', 'Loading data…') : T('Veri alınamadı. İnternet bağlantını kontrol edip yeniden dene.', 'Couldn’t load the data. Check your internet connection and try again.')} <button class="ts-btn sm ghost" data-a="refresh">${T("Yenile","Refresh")}</button></p>` : `
       <section class="ts-next" aria-label="${T('Sıradaki maç', 'Next match')}"><p class="ts-eye">${T('En yakın maç', 'Next match')}</p>${nx && w ? `
         <div class="ts-vs"><b class="${isTS(nx.home) ? 'me' : ''}">${esc(nx.home)}</b><span>–</span><b class="${isTS(nx.away) ? 'me' : ''}">${esc(nx.away)}</b></div>
         <div class="ts-when"><div><small>${T('Tarih', 'Date')}</small><b>${esc(fmtD(w, true))}</b></div><div><small>${T('Saat (Türkiye)', 'Kick-off (Turkey time)')}</small><b>${fmtT(w) ? esc(fmtT(w)) : T('Henüz açıklanmadı', 'Not announced yet')}</b></div><div><small>${isTS(nx.home) ? T('İç saha', 'Home') : T('Deplasman', 'Away')}</small><b>${esc(nx.venue || (isTS(nx.home) ? (d.team && d.team.stadium) : '') || '—')}</b></div></div>
@@ -123,6 +188,6 @@ const TS = (() => {
     if (ok) { if (c) ['last', 'next', 'squad', 'team'].forEach(k => { if (d[k] == null && c[k] != null) d[k] = c[k]; }); try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} draw(d, false, false); }
     else draw(c, !!c, false);
   }
-  function open(root) { el = root; clearInterval(timer); refresh(false); timer = setInterval(() => { if (!el || !el.isConnected) return clearInterval(timer); const c = cached(); if (c) draw(c, false, false); }, 60000); }
+  function open(root) { story(root); el = root.querySelector(".tb-feed"); clearInterval(timer); refresh(false); timer = setInterval(() => { if (!el || !el.isConnected) return clearInterval(timer); const c = cached(); if (c) draw(c, false, false); }, 60000); }
   return { open };
 })();

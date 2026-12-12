@@ -94,3 +94,20 @@ test.describe('erişim katmanları (mevcut davranışın kaydı)', () => {
     }
   });
 });
+
+test('Trabzonspor arşivi dış ağ olmadan da gezilir', async ({ page }) => {
+  await ownerSession(page);
+  await isolateNetwork(page);
+  await page.goto('/#ts');
+  const book = page.locator('#tsRoot .ts-book');
+  await expect(book.locator('h1')).toHaveText('Trabzonspor.');
+  await expect.poll(() => book.locator('.tb-cover img').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  await expect(book.locator('details')).toHaveCount(7);
+  await book.locator('details summary').nth(1).click();
+  await expect(book.locator('details').nth(1)).toHaveAttribute('open', '');
+  await book.locator('.tb-controls button').last().click();
+  await expect(book.locator('.tb-game')).toContainText('Lyon');
+  await book.locator('.tb-controls button').first().click();
+  await expect(book.locator('.tb-game')).toContainText('Liverpool');
+  await expect(book.locator('.tb-now')).toContainText('34 puan');
+});

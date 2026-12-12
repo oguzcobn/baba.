@@ -22,7 +22,7 @@ const BABALoad = (() => {
     travel: { js: ['js/flights.js?v=47', 'js/travel.js?v=48'] },
     foto: { js: ['js/foto.js?v=47'] },
     cbn: { js: ['js/cbn/core.js?v=51', 'js/cbn/tasks.js?v=48', 'js/cbn/focus.js?v=1', 'js/cbn/notes.js?v=48', 'js/cbn/calendar.js?v=47', 'js/cbn/kit.js?v=47', 'js/cbn/life.js?v=47', 'js/cbn/money.js?v=47', 'js/cbn/work.js?v=47', 'js/cbn/sync.js?v=48', 'js/cbn/profile.js?v=52', 'js/cbn/home.js?v=50', 'js/cbn/settings.js?v=50'], css: ['css/cbn.css?v=58'] },
-    ts: { js: ['js/ts.js?v=47'], css: ['css/ts.css?v=48'] },
+    ts: { js: ['js/ts.js?v=48'], css: ['css/ts.css?v=49'] },
     msn: { js: ['js/msn.js?v=48'], css: ['css/msn.css?v=60'] },
     kesfet: { js: ['js/gundem.js?v=47', 'js/lab.js?v=50', 'js/lab-runtime.js?v=3', 'js/play.js?v=47', 'js/akis.js?v=47'], css: ['css/lab-runtime.css?v=4'] },
     life: { js: ['js/life-game.js?v=55'], css: ['css/life-game.css?v=55'] },
