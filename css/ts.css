@@ -42,7 +42,7 @@
 body:has(.ts-book) main#view{max-width:none;padding-inline:0;overflow:visible}
 .ts.ts-book{--ink:#162451;--cream:#faf5eb;--bordo:#791e3d;--mavi:#93d6ff;background:var(--cream);padding:clamp(10px,2vw,34px);font-family:Arial,sans-serif;container-type:inline-size}
 .ts-book :is(h1,h2,h3,p,button,summary){margin:0;color:inherit;text-transform:none}
-.ts-book button:not(.ts-btn){background:none;border:0;font:inherit;cursor:pointer;padding:10px}
+.ts-book button:where(:not(.ts-btn)){background:none;border:0;font:inherit;cursor:pointer;padding:10px}
 .tb-stage{height:145svh;view-timeline:--field block}
 .tb-cover{position:sticky;top:6svh;height:89svh;min-height:360px;isolation:isolate;color:#fff;border-radius:clamp(22px,3vw,46px);background:#102a63}
 .tb-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:52% 76%;border-radius:inherit;z-index:-2;animation:tbIn 1.1s both}
@@ -59,7 +59,7 @@ body:has(.ts-book) main#view{max-width:none;padding-inline:0;overflow:visible}
 .tb-title span:nth-child(2){animation-delay:-6s}.tb-title span:nth-child(3){animation-delay:-3s}
 .tb-title h1,.tb-head h2{font:400 min(14.9cqw,22svh)/.98 Georgia,'Times New Roman',serif;letter-spacing:-.075em;text-shadow:0 2px 24px #10123342}
 .tb-cover p{position:absolute;bottom:9%;left:4%;max-width:min(31em,60%);font:500 clamp(17px,1.8vw,32px)/1.35 Arial,sans-serif;text-shadow:0 1px 8px #06102c}
-.ts-book .tb-down{position:absolute;bottom:0;left:50%;transform:translate(-50%,42%);border-radius:50%;width:clamp(70px,8vw,118px);aspect-ratio:1;color:var(--bordo);background:white;box-shadow:0 8px 25px #14225133;font-size:30px}
+.ts-book button.tb-down{position:absolute;bottom:0;left:50%;transform:translate(-50%,42%);border-radius:50%;width:clamp(70px,8vw,118px);aspect-ratio:1;color:var(--bordo);background:white;box-shadow:0 8px 25px #14225133;font-size:30px}
 .tb-down svg{position:absolute;inset:0;width:100%;fill:currentColor;font:bold 10px monospace;animation:tbTurn 24s linear infinite}
 .tb-part{padding:clamp(76px,9vw,156px) 5%;scroll-margin-top:70px;border-radius:32px}
 .tb-head{text-align:center;margin-bottom:5vw}
@@ -125,6 +125,8 @@ body:has(.ts-book) main#view{max-width:none;padding-inline:0;overflow:visible}
 @media(prefers-reduced-motion:reduce),(max-height:480px){.ts-book *{animation:none!important;transition:none!important}.tb-stage{height:auto}.tb-title span:not(:first-child){display:none}.tb-cover{position:relative;top:0}.tb-stats article:hover{transform:none}}
 .tb-stage{overflow-x:clip;overflow-y:visible}
 .tb-title{overflow:clip;padding-block:5svh}
+.tb-cover .tb-down:focus-visible,.tb-bar button:focus-visible{outline:3px solid #ffcb71;outline-offset:3px}
+@media(max-height:480px){.tb-cover p{font-size:14px;bottom:12%}.tb-title{top:48%}.tb-title h1{font-size:min(13cqw,17svh)}.tb-bar{padding-block:8px}}
 .tb-stats article{min-width:0;overflow-wrap:anywhere}
 .tb-feed .ts-vs b{overflow-wrap:anywhere;min-width:0}
 @media(max-width:680px){.tb-title h1{font-size:15.2cqw}.tb-bar>span{font-size:19px}.ts-book .tb-bar>button{padding:10px}}
