@@ -1007,6 +1007,16 @@ body.cbn-mode main{max-width:1520px;padding-bottom:40px}
 }
 .hm-hero h1::after{content:'.';color:#FDE047}
 .hm-hero .cbn-sub{color:rgba(255,255,255,.92);font-size:15px;font-weight:500;margin-top:9px;text-shadow:0 1px 10px rgba(15,23,42,.18)}
+.hm-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.hm-shortcuts a,.hm-shortcuts button{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 13px;
+  border:1px solid rgba(255,255,255,.34);border-radius:12px;background:rgba(255,255,255,.13);
+  color:#fff;text-decoration:none;font:inherit;font-size:13px;font-weight:700;cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16);backdrop-filter:blur(10px);
+  transition:transform .18s var(--c-spring),background .18s ease,border-color .18s ease
+}
+.hm-shortcuts a:hover,.hm-shortcuts button:hover{transform:translateY(-2px);background:rgba(255,255,255,.24);border-color:rgba(255,255,255,.58);color:#fff}
+.hm-shortcuts a:focus-visible,.hm-shortcuts button:focus-visible{outline:3px solid #FDE047;outline-offset:3px}
 
 .hm-side{display:flex;flex-direction:column;align-items:flex-end;gap:12px;margin-left:auto}
 .hm-clock{
@@ -1304,6 +1314,9 @@ body.cbn-mode.cbn-dark .rc-it:hover b{color:#34D399}
 }
 @media(max-width:700px){
   .hm-hero{padding:20px;border-radius:24px}
+  .hm-txt{min-width:0;flex-basis:calc(100% - 100px)}
+  .hm-shortcuts{gap:6px;margin-top:14px}
+  .hm-shortcuts a,.hm-shortcuts button{min-height:36px;padding:7px 10px;font-size:12px}
   .hm-grid{grid-template-columns:minmax(0,1fr)}
   .hm-w,.hm-w.w2,.hm-w.w3{grid-column:auto}
   .hm-side{flex-direction:row;align-items:center;width:100%;justify-content:space-between;margin-left:0}
