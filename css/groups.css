@@ -51,19 +51,151 @@ body.hb-mode main{max-width:none;padding:0}
 .hb-foot{max-width:1240px;margin:0 auto;padding:28px var(--hb-pad) 120px}
 .hb .bb-group-hint{margin:0;font-size:12px;color:var(--bb-mute)}
 
-/* ---------- KEŞFET · OpenAI havası ---------- */
-.hb-kesfet{background:#f7f7f4;color:#0d0d0d}
-.hb-aurora{position:absolute;inset:-20% -10% 0;z-index:-1;filter:blur(70px) saturate(1.2);opacity:.85}
-.hb-aurora i{position:absolute;border-radius:50%;mix-blend-mode:multiply;animation:hbFloat 18s ease-in-out infinite}
-.hb-aurora i:nth-child(1){width:46vw;height:46vw;left:8%;top:10%;background:#c4b5fd}
-.hb-aurora i:nth-child(2){width:40vw;height:40vw;right:6%;top:4%;background:#99f6e4;animation-delay:-5s}
-.hb-aurora i:nth-child(3){width:34vw;height:34vw;left:38%;top:34%;background:#fdba74;animation-delay:-9s}
-.hb-aurora i:nth-child(4){width:28vw;height:28vw;right:24%;top:46%;background:#f9a8d4;animation-delay:-13s}
-@keyframes hbFloat{33%{transform:translate(6%,-8%) scale(1.08)}66%{transform:translate(-7%,6%) scale(.94)}}
-.hb-kesfet .hb-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 55%,#f7f7f4);pointer-events:none}
-.hb-kesfet h1{font-weight:700;letter-spacing:-.07em}
-.hb-kesfet .hb-card{background:var(--bb-c-white);box-shadow:0 1px 0 #0000000d,0 30px 60px -30px #0000002e;border:1px solid #0000000f}
-.hb-kesfet .hb-card:nth-child(1){background:linear-gradient(120deg,var(--bb-c-ink) 0,#1c1c1e 60%,#2c2c2e);color:var(--bb-c-white)}
+/* KEŞFET communicates its three destinations through an original editorial cover. */
+.explore-lobby {
+  --explore-ink: #142a28;
+  --explore-paper: #ecf1da;
+  --explore-sun: #ffca6a;
+  --explore-gutter: clamp(18px, 6vw, 96px);
+  color: var(--explore-ink);
+  background: var(--explore-paper);
+  padding-bottom: max(88px, calc(36px + env(safe-area-inset-bottom)));
+}
+.explore-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: clamp(420px, 68svh, 790px);
+  display: grid;
+  align-items: end;
+  color: #fff8e9;
+  background: #143b3e;
+}
+.explore-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: linear-gradient(90deg, #0a2929f2 0%, #0a2929c2 34%, #0a292930 77%),
+    linear-gradient(0deg, #102e2f7d, transparent 53%), url('../img/kesfet-blue-hour.webp');
+  background-size: cover;
+  background-position: center, center, 66% center;
+}
+.explore-intro { padding: clamp(70px, 13vh, 165px) var(--explore-gutter) clamp(42px, 7vh, 94px); }
+.explore-back {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  padding-block: .55em;
+  color: inherit;
+  text-decoration: none;
+  font-size: .875rem;
+  font-weight: 700;
+}
+.explore-back:hover { text-decoration: underline; }
+.explore-hero h1 {
+  margin: 14px 0 0;
+  padding-bottom: .08em;
+  overflow: clip;
+  font: 900 clamp(3.4rem, 12.5vw, 13rem)/.86 system-ui, sans-serif;
+  letter-spacing: -.095em;
+  color: var(--explore-sun);
+}
+.explore-hero h1 span { display: block; }
+.explore-intro p {
+  margin: 15px 0 0;
+  max-width: 37ch;
+  font-size: clamp(1rem, 1.8vw, 1.35rem);
+  line-height: 1.5;
+}
+.explore-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: .9em;
+  margin-top: 22px;
+  min-height: 46px;
+  padding: .7rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: var(--explore-sun);
+  color: var(--explore-ink);
+  font: 800 .9rem/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+.explore-jump:hover { background: #fff1c7; }
+.explore-hero :is(a, button):focus-visible { outline: 3px solid #fff8e9; outline-offset: 4px; }
+.explore-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 27px);
+  max-width: 1530px;
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 75px) var(--explore-gutter) 0;
+  scroll-margin-top: 70px;
+}
+.explore-card {
+  min-width: 0;
+  overflow: clip;
+  display: block;
+  border: 1px solid #142a2838;
+  border-radius: 8px 8px 24px 8px;
+  color: inherit;
+  background: #fffdf3;
+  text-decoration: none;
+}
+.explore-card:focus-visible, .explore-grid:focus-visible { outline: 3px solid #21534e; outline-offset: 4px; }
+.explore-card-art { perspective: 800px; background: #cbd9a5; }
+.explore-card--akis .explore-card-art { background: #f3c486; }
+.explore-card--play .explore-card-art { background: #afcecc; }
+.explore-card-turn { height: clamp(160px, 19vw, 262px); position: relative; }
+.explore-card-front, .explore-card-rear { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; }
+.explore-card-front .hb-art { max-width: 78%; }
+.explore-card-front .hb-news i { height: clamp(40px, 6vw, 90px); }
+.explore-card-front .hb-feed { scale: .7; }
+.explore-card-front .hb-art * { animation: none; }
+.explore-card-rear { display: none; }
+.explore-card-info {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 8px;
+  padding: clamp(15px, 2vw, 24px);
+}
+.explore-card-info h2 { margin: 0; font-size: clamp(1.65rem, 3vw, 3rem); line-height: 1; letter-spacing: -.06em; }
+.explore-card-info p { margin: 0; grid-column: 1 / -1; line-height: 1.45; }
+.explore-card-info > span { font-size: 1.4rem; }
+#view.bb-route-enter:has(.explore-lobby) { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .explore-photo { animation: explorePhoto .95s ease-out both; }
+  .explore-hero h1 span { animation: exploreHeading .72s cubic-bezier(.22,.78,.25,1) .12s both; }
+  .explore-intro p, .explore-jump { animation: exploreLift .58s ease-out .32s both; }
+  @supports (animation-timeline: view()) {
+    .explore-card { animation: exploreLift .7s ease-out both; animation-timeline: view(); animation-range: entry 0% entry 65%; }
+    .explore-card:focus-visible { animation: none; }
+  }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion: no-preference) {
+  .explore-card-turn { transform-style: preserve-3d; transition: transform .48s cubic-bezier(.3,.65,.25,1); }
+  .explore-card-front, .explore-card-rear { backface-visibility: hidden; }
+  .explore-card-rear {
+    display: flex;
+    justify-content: center;
+    gap: .6em;
+    align-items: center;
+    transform: rotateY(180deg);
+    background: var(--explore-ink);
+    color: #fff8e9;
+    font-weight: 800;
+  }
+  .explore-card:hover .explore-card-turn, .explore-card:focus-visible .explore-card-turn { transform: rotateY(180deg); }
+}
+@media (max-width: 700px) {
+  .explore-grid { grid-template-columns: minmax(0, 1fr); }
+  .explore-hero { min-height: min(530px, 78svh); }
+  .explore-photo { background-image: linear-gradient(0deg, #0a2929f5, #0a29292b 90%), url('../img/kesfet-blue-hour.webp'); background-position: center, 70% center; }
+}
+@keyframes explorePhoto { from { opacity: .62; transform: scale(1.045); } }
+@keyframes exploreHeading { from { transform: translateY(110%); } }
+@keyframes exploreLift { from { opacity: .45; transform: translateY(17px); } }
+
 .hb-news{width:min(100%,560px);display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .hb-news i{height:90px;border-radius:14px;background:linear-gradient(135deg,#c4b5fd,#99f6e4);animation:hbShine 6s ease-in-out infinite}
 .hb-news i:nth-child(2){background:linear-gradient(135deg,#fdba74,#f9a8d4);animation-delay:-2s}.hb-news i:nth-child(3){background:linear-gradient(135deg,#93c5fd,#c4b5fd);animation-delay:-4s}

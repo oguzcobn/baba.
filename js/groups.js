@@ -70,7 +70,6 @@ const BABAGroups = (() => {
   }
 
   function heroArt(theme) {
-    if (theme === 'kesfet') return `<div class="hb-aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>`;
     if (theme === 'hayat') return '';
     return `<div class="hb-precision" aria-hidden="true"><i></i></div>`;
   }
@@ -129,8 +128,43 @@ const BABAGroups = (() => {
     </section>`;
   }
 
+  function openExplore(host, group) {
+    const actions = {
+      gundem: ['Haberleri oku', 'Read the news'],
+      akis: ['Akışı aç', 'Open the feed'],
+      play: ['Medya rafını aç', 'Open the media shelf']
+    };
+    host.innerHTML = `<section class="bb-group-page explore-lobby" aria-labelledby="explore-title">
+      <header class="explore-hero">
+        <div class="explore-photo" aria-hidden="true"></div>
+        <div class="explore-intro">
+          <a class="explore-back" href="#"><span aria-hidden="true">←</span> ${tr('Ana sayfa', 'Home')}</a>
+          <h1 id="explore-title"><span>${tr('KEŞFET.', 'EXPLORE.')}</span></h1>
+          <p>${tr('Gündemi takip et, kendi akışını oluştur, izlemek ve dinlemek istediklerini biriktir.', 'Follow the news, build your own feed and save what you want to watch or listen to.')}</p>
+          <button class="explore-jump" type="button">${tr('Bölümleri gör', 'Browse sections')} <span aria-hidden="true">↓</span></button>
+        </div>
+      </header>
+      <nav class="bb-group-grid explore-grid" aria-label="${tr('Keşfet bölümleri', 'Explore sections')}" tabindex="-1">
+        ${group.items.map(([route, title, description, art]) => `<a class="bb-group-card explore-card explore-card--${route}" href="#${route}">
+          <div class="explore-card-art" aria-hidden="true"><div class="explore-card-turn">
+            <div class="explore-card-front">${ART[art]()}</div>
+            <div class="explore-card-rear">${esc(tr(...actions[route]))} <span>↗</span></div>
+          </div></div>
+          <div class="explore-card-info"><h2>${esc(title)}</h2><span aria-hidden="true">↗</span><p>${esc(tr(...description))}</p></div>
+        </a>`).join('')}
+      </nav>
+    </section>`;
+    const grid = host.querySelector('.explore-grid');
+    host.querySelector('.explore-jump').onclick = () => {
+      grid.focus({ preventScroll: true });
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      grid.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
+    };
+  }
+
   function open(host, id) {
     const g = groups[id]; if (!g) return;
+    if (id === 'kesfet') return openExplore(host, g);
     if (id === 'sosyal') return openSocial(host, g);
     const letters = [...g.title].map((ch, i) => `<span style="--d:${i * 55}ms">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('');
     host.innerHTML = `<section class="bb-group-page hb hb-${g.theme}">
