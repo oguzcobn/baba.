@@ -32,9 +32,8 @@ self.addEventListener('activate',e=>{
   e.waitUntil((async()=>{
     const keys=await caches.keys();
     await self.clients.claim();
-    // Önce eski önbellekleri taşı, sonra eksik uygulama modüllerini indir.
+    // Eski çevrimdışı içerikleri taşı. Yeni modüller ilk kullanımlarında fetch işleyicisiyle önbelleğe alınır.
     await carryOver(await caches.open(CACHE),keys);
-    await warmAssets();
     await Promise.all(keys.filter(k=>k.startsWith('baba-v')&&k!==CACHE).map(k=>caches.delete(k)));
   })());
 });

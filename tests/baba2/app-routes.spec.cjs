@@ -56,6 +56,9 @@ for (const p of PAGES) {
 test.describe('erişim katmanları (mevcut davranışın kaydı)', () => {
   test('ziyaretçi PIN’siz girer; sahibe özel rotalar açılmaz', async ({ page }) => {
     await isolateNetwork(page);
+    await page.goto('/#');
+    await page.locator('[data-a=guest]').click();
+    await expect(page.locator('body')).not.toHaveClass(/locked/);
     for (const r of ['', 'today', 'cbn', 'kesfet', 'dost', 'msn', 'seyahat', 'foto']) {
       await page.goto('/#' + r); await page.waitForTimeout(400);
       await expect(page.locator('body'), `#${r} kilitli olmamalı`).not.toHaveClass(/locked/);

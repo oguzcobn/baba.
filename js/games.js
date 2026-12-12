@@ -1425,10 +1425,14 @@ const App = (() => {
     if (typeof CBN !== 'undefined') CBN.leave();
     document.querySelectorAll('.bb-pin-ov').forEach(e => e.remove());
     let r = location.hash.slice(1);
+    if (r === 'admin') { history.replaceState(null, '', location.pathname + location.search); r = ''; wantAdmin = !isOwner(); }
     const publicGames = !canIn() && publicGameRoute(r);
     publicGameChrome(publicGames);
-    if (!canIn() && !publicGames) return lockScreen();
-    if (r === 'admin') { history.replaceState(null, '', location.pathname + location.search); r = ''; wantAdmin = !isOwner(); }
+    if (!canIn() && !publicGames) {
+      lockScreen();
+      if (wantAdmin) { wantAdmin = false; setTimeout(askOpen, 0); }
+      return;
+    }
     document.body.classList.remove('locked'); if (r.startsWith('davet=')) { r = ''; history.replaceState(null, '', location.pathname + location.search); }
     guestUrl();
     document.body.classList.toggle('baba-play-route', GAMES.some(g => g.id === r));
