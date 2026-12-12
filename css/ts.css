@@ -130,3 +130,5 @@ body:has(.ts-book) main#view{max-width:none;padding-inline:0;overflow:visible}
 .tb-stats article{min-width:0;overflow-wrap:anywhere}
 .tb-feed .ts-vs b{overflow-wrap:anywhere;min-width:0}
 @media(max-width:680px){.tb-title h1{font-size:15.2cqw}.tb-bar>span{font-size:19px}.ts-book .tb-bar>button{padding:10px}}
+
+.tb-title h1{font-size:min(11.8cqw,20svh)}

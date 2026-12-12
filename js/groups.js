@@ -59,6 +59,7 @@ const BABAGroups = (() => {
     return '';
   }
 
+  const categoryName = label => label.toLocaleUpperCase('tr-TR').replace(/\.*$/, '.');
   /* Hayat: elde boyanmış çini hissi veren özgün üç kemerli pano */
   function tiles() {
     const leaf = (x, y, a, c) => `<ellipse cx="${x}" cy="${y}" rx="11" ry="4.5" fill="${c}" transform="rotate(${a} ${x} ${y})"/>`;
@@ -97,7 +98,7 @@ const BABAGroups = (() => {
             <div class="social-deck">
               <div class="social-poster social-poster--chat">
                 <div class="social-poster-paper">
-                  <span class="social-poster-label">Messenger.</span>
+                  <span class="social-poster-label">MESSENGER.</span>
                   <span class="social-bubble">${tr('Bir kahve?', 'Coffee?')}</span>
                   <span class="social-bubble">${tr('Olur!', 'Of course!')}</span>
                 </div>
@@ -117,7 +118,7 @@ const BABAGroups = (() => {
             const detail = live(route);
             return `<a class="bb-group-card social-entry social-entry--${route}" href="#${route}">
               <span class="social-kicker social-kind">${esc(tr(...kind))}</span>
-              <h2>${esc(label)}</h2>
+              <h2>${esc(categoryName(label))}</h2>
               <p>${esc(tr(...description))}</p>
               ${detail ? `<span class="social-meta">${esc(detail)}</span>` : ''}
               <span class="social-arrow" aria-hidden="true">↗</span>
@@ -150,7 +151,7 @@ const BABAGroups = (() => {
             <div class="explore-card-front">${ART[art]()}</div>
             <div class="explore-card-rear">${esc(tr(...actions[route]))} <span>↗</span></div>
           </div></div>
-          <div class="explore-card-info"><h2>${esc(title)}</h2><span aria-hidden="true">↗</span><p>${esc(tr(...description))}</p></div>
+          <div class="explore-card-info"><h2>${esc(categoryName(title))}</h2><span aria-hidden="true">↗</span><p>${esc(tr(...description))}</p></div>
         </a>`).join('')}
       </nav>
     </section>`;
@@ -173,13 +174,13 @@ const BABAGroups = (() => {
           <p class="eyebrow hb-eye">BABA. / ${esc(g.title)} <span>${esc(tr(...g.eyebrow))}</span></p>
           <h1 aria-label="${esc(g.title)}"><span class="hb-split" aria-hidden="true">${letters}</span></h1>
           <p class="bb-group-sub">${esc(tr(...g.subtitle))}</p>
-          <nav class="hb-jump" aria-label="${tr('Bölümler', 'Sections')}">${g.items.map(([r, l]) => `<a href="#${r}">${esc(l)}</a>`).join('')}</nav>
+          <nav class="hb-jump" aria-label="${tr('Bölümler', 'Sections')}">${g.items.map(([r, l]) => `<a href="#${r}">${esc(categoryName(l))}</a>`).join('')}</nav>
         </div>
         <span class="hb-scroll" aria-hidden="true">${tr('Kaydır', 'Scroll')}<i></i></span>
       </header>
       <div class="bb-group-grid hb-bento n${g.items.length}">${g.items.map(([route, label, desc, art], i) => `<a class="bb-group-card hb-card" href="#${route}" style="--i:${i}">
           <div class="hb-card-art">${ART[art]()}</div>
-          <div class="hb-card-txt"><span class="bb-group-number">0${i + 1}</span><h2>${esc(label)}</h2><p>${esc(tr(...desc))}</p>${live(route) ? `<small class="hb-live">${esc(live(route))}</small>` : ''}</div>
+          <div class="hb-card-txt"><span class="bb-group-number">0${i + 1}</span><h2>${esc(categoryName(label))}</h2><p>${esc(tr(...desc))}</p>${live(route) ? `<small class="hb-live">${esc(live(route))}</small>` : ''}</div>
           <span class="hb-go" aria-hidden="true">↗</span></a>`).join('')}</div>
       <footer class="hb-foot"><p class="bb-group-hint">${tr('Eski kategori bağlantıları çalışmaya devam eder.', 'Existing category links continue to work.')}</p></footer>
     </section>`;

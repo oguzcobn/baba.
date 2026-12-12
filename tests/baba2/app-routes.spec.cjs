@@ -100,7 +100,7 @@ test('Trabzonspor arşivi dış ağ olmadan da gezilir', async ({ page }) => {
   await isolateNetwork(page);
   await page.goto('/#ts');
   const book = page.locator('#tsRoot .ts-book');
-  await expect(book.locator('h1')).toHaveText('Trabzonspor.');
+  await expect(book.locator('h1')).toHaveText('TRABZONSPOR.');
   await expect.poll(() => book.locator('.tb-cover img').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
   await expect(book.locator('details')).toHaveCount(7);
   await book.locator('details summary').nth(1).click();

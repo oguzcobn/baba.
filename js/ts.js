@@ -121,7 +121,7 @@ const TS = (() => {
         <div class="tb-bar"><span>bordo<i>mavi</i> <small>1967</small></span>
         <div><button data-go="history">Tarihçe</button><button data-go="games">Maçlar</button><button data-go="culture">Kültür</button></div>
         <button data-go="today">Maç merkezi ↘</button></div>
-        <div class="tb-title"><div aria-hidden="true"><span>bir şehir</span><span>iki renk</span><span>bir sevda</span></div><h1>Trabzonspor.</h1></div>
+        <div class="tb-title"><div aria-hidden="true"><span>bir şehir</span><span>iki renk</span><span>bir sevda</span></div><h1>TRABZONSPOR.</h1></div>
         <p>Avni Aker’in sokaklarından Akyazı kıyısına, bir şehrin kendi takımıyla yazdığı hikâye.</p>
         <button class="tb-down" data-go="history" aria-label="Hikâyeyi oku"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="tb-ring" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1 -76 0"/></defs><text><textPath href="#tb-ring" textLength="237">TRABZON • 1967 • TRABZON • 1967 • </textPath></text></svg>↓</button>
       </header></div>
