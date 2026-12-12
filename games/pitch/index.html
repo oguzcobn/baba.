@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>PITCH. • BABA.</title>
+    <link rel="icon" href="data:," />
+    <script src="../_lib/baba-sdk.js?v=1"></script>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <strong>PITCH<span>.</span></strong>
+      <div id="score">
+        <b id="red">SEN</b><output id="left">0</output><time>02:00</time
+        ><output id="right">0</output><b id="blue">CPU</b>
+      </div>
+      <div>
+        <button id="reset" hidden>R</button>
+        <button id="menu" aria-label="Maç menüsü">Ⅱ</button>
+      </div>
+    </header>
+    <main>
+      <canvas aria-label="Futbol sahası"></canvas>
+      <div id="notice" role="status"></div>
+    </main>
+    <footer>
+      <div id="help">
+        <kbd>WASD</kbd> / <kbd>↑ ← ↓ →</kbd> Hareket　 <kbd>Boşluk</kbd> /
+        <kbd>X</kbd> Şut
+      </div>
+      <button id="start">Maça başla　▶</button>
+      <button id="options">Maç ayarları</button>
+    </footer>
+    <div id="touch" hidden>
+      <div id="pad"><i></i></div>
+      <button id="kick">ŞUT</button>
+    </div>
+    <dialog>
+      <h2>Maç ayarları</h2>
+      <form>
+        <label
+          >Mod<select id="mode">
+            <option value="cpu">Bilgisayara karşı</option>
+            <option value="local">İki oyuncu</option>
+            <option value="practice">Serbest antrenman</option>
+            <option value="watch">Seyirci</option>
+          </select></label
+        >
+        <label>Takımlar<select id="size"></select></label>
+        <label>Stadyum<select id="arena"></select></label>
+        <label
+          >Rakip<select id="level">
+            <option>Başlangıç</option>
+            <option>Amatör</option>
+            <option selected>Profesyonel</option>
+            <option>Dünya klası</option>
+            <option>Efsane</option>
+          </select></label
+        >
+        <label
+          >Dakika<input
+            id="minutes"
+            type="number"
+            min="1"
+            max="30"
+            value="2"
+            required
+        /></label>
+        <label
+          >Gol sınırı<input
+            id="limit"
+            type="number"
+            min="1"
+            max="99"
+            value="3"
+            required
+        /></label>
+        <label>Joystick sağda<input type="checkbox" id="swap" /></label>
+        <details><summary>Fizik ayarları</summary></details>
+        <button id="new">Yeni maç</button>
+        <button type="button" id="close">Geri dön</button>
+      </form>
+    </dialog>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

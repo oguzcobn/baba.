@@ -252,6 +252,7 @@ const App = (() => {
     { id: 'lanternlight', name: ['LANTERNLIGHT. — Gece Hayatta Kalma', 'LANTERNLIGHT. — Night Survival'], tags: [['Hayatta kalma', 'Survival'], ['Kariyer · Üs', 'Career · Base'], ['3D PBR', '3D PBR']], best: () => { try { const d = JSON.parse(localStorage.getItem('ll_career') || 'null'); return d ? T(`Gece ${d.night}`, `Night ${d.night}`) : T('Yeni', 'New'); } catch (_) { return T('Yeni', 'New'); } } },
     { id: 'yayla-savunmasi', name: ['Trabzon Yayla Savunması', 'Trabzon Highland Defense'], tags: [['Kule Savunma', 'Tower Defense'], ['3D PBR', '3D PBR'], ['Karadeniz', 'Black Sea']], best: () => T('10 dalga · 3D', '10 waves · 3D') },
     { id: 'amsterdam-coffeeshop', name: ['AMSTERDAM. — Coffeeshop İmparatorluğu', 'AMSTERDAM. — Coffeeshop Empire'], tags: [['Market simülasyonu', 'Store sim'], ['3D birinci şahıs', '3D first person'], ['39 karakter', '39 characters']], best: () => T('Jordaan · 3D · +18', 'Jordaan · 3D · 18+') },
+    { id: 'pitch', name: ['PITCH.', 'PITCH.'], tags: [['Futbol','Football'], ['1v1 – 5v5','1v1 – 5v5'], ['Yerel','Local']], best: () => T('8 saha','8 arenas') },
     { id: 'kafa-topu', name: ['Kafa Topu: Süper Lig', 'Sports Heads: Süper Lig'], tags: [['Futbol', 'Football'], ['Süper Lig', 'Süper Lig'], ['1v1 / 2P', '1v1 / 2P']], best: () => { const b = ls.get('bb_best_kafa_topu', 0); return b ? b + T(' Kupa', ' Cups') : T('Yeni', 'New'); } },
     { id: 'gunblood', name: ["Gunblood: Düello","Gunblood: Duel"], tags: [["Düello","Duel"],["Western","Western"],["Refleks","Reflexes"]], best: () => T('Yeni oyun', 'New game') },
     { id: 'wild-ones-world', name: ["Wild Ones: World Edition","Wild Ones: World Edition"], tags: [["Topçu","Artillery"],["15 karakter","15 characters"],["Dünya","World"]], best: () => T('Yeni oyun', 'New game') },
@@ -406,6 +407,7 @@ const App = (() => {
     'draft': 'img/library/draft-1280.webp',
     'istiklal1919': 'img/library/istiklal1919-1280.webp',
     'vadi': 'img/library/vadi-1280.webp',
+    'pitch': 'img/library/pitch-shot.jpg',
     'kafa-topu': 'img/library/kafa-topu-1280.webp',
     'human': 'img/library/human-1280.svg',
     'living-island': 'img/library/living-island-1280.svg',
@@ -1478,6 +1480,12 @@ const App = (() => {
     else if (r === 'skor' && typeof Scores !== 'undefined') { root().innerHTML = '<div id="scRoot"></div>'; window.scrollTo(0, 0); Scores.mount(root().querySelector('#scRoot')); }
     else if (r === 'istiklal1919') istiklal1919();
     else if (r === 'vadi') vadi();
+    else if (r === 'pitch') openEmbeddedGame({
+      title: 'PITCH.', url: 'games/pitch/index.html',
+      tag: T('Futbol · 1v1 – 5v5','Football · 1v1 – 5v5'),
+      lead: T('Bilgisayara karşı oyna veya klavyeyi bir arkadaşınla paylaş.', 'Play the computer or share a keyboard with a friend.'),
+      tip: T('Hareket için WASD veya oklar, şut için Boşluk veya X. İki kişilik maçta ikinci oyuncu okları ve Enter tuşunu kullanır.', 'Move with WASD or arrows and kick with Space or X. In local matches player two uses arrows and Enter.')
+    });
     else if (r === 'kafa-topu') kafaTopu();
     else if (r === 'ates-ve-su' || r === 'wild-ones' || r === 'age-of-war' || r === 'warfare-1917' || r === 'the-waitress' || r === 'fancy-pants-3' || r === 'territory-war' || r === 'electric-man-2' || r === 'gta-vice-city' || r === 'tekken-3') { location.replace('#oyunlar'); return; }
     else if (r === 'yilan-arenasi') yilanArenasi();
