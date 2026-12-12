@@ -1497,7 +1497,7 @@ const App = (() => {
     else if (r === 'sis-hatti') sisHatti();
     else if (r === 'trabzon-drive-3d') openEmbeddedGame({
       title: T('Trabzon Drive 3D — Sürüş & Drift', 'Trabzon Drive 3D — Driving & Drift'),
-      url: 'games/trabzon-drive-3d/index.html?v=2',
+      url: 'games/trabzon-drive-3d/index.html?v=3',
       tag: T('3D Sürüş · Drift · Trabzon', '3D Driving · Drift · Trabzon'),
       lead: T('D-010 sahil yolu, Boztepe, Papara Park ve Ganita drift arenasında 10 araçla sürüş ve drift simülasyonu.', '3D driving and drift simulation across Trabzon’s coastal highway, Boztepe, Papara Park and Ganita with 10 vehicles.'),
       tip: T('WASD veya ok tuşları: sürüş · Boşluk: el freni / drift · Shift: NOS · C: kamera · P: fotoğraf modu · H: garaj ve kariyer · T: Ganita Drift.', 'WASD or arrow keys: drive · Space: handbrake / drift · Shift: NOS · C: camera · P: photo mode · H: garage & career · T: Ganita Drift.')
