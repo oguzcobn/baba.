@@ -1,6 +1,6 @@
 """Run against a static server serving the repository on port 8030."""
 from playwright.sync_api import sync_playwright
-from pathlib import Path
+import json
 base = "http://127.0.0.1:8030/"
 game = base + "games/pitch/"
 errors = []
@@ -13,6 +13,8 @@ with sync_playwright() as pw:
         page.goto(game)
         page.set_default_timeout(5000)
         page.click("#start")
+        page.wait_for_function("document.querySelector('#notice').textContent==='2'")
+        page.wait_for_function("document.querySelector('#notice').textContent===''")
         if mobile:
             page.locator("#kick").tap()
             pad=page.locator("#pad").bounding_box()
@@ -31,6 +33,17 @@ with sync_playwright() as pw:
         page.click("#options")
         page.select_option("#mode","local")
         page.select_option("#size","3")
+        page.select_option("#arena","5" if mobile else "3")
+        assert page.inner_text("#dimensions").startswith("820" if mobile else "684")
+        page.screenshot(path="docs/stadium-mobile.png" if mobile else "docs/stadium.png")
+        if not mobile:
+            def upload(data):
+                page.set_input_files("#mapFile", {"name":"arena.json","mimeType":"application/json","buffer":json.dumps(data).encode()})
+            upload({"name":"broken"})
+            page.wait_for_selector("#mapError:visible")
+            upload({"name":"Test","w":400,"h":200,"goal":65,"radius":60,"color":"#225533"})
+            page.wait_for_function("document.querySelector('#dimensions').textContent.startsWith('800')")
+            assert page.inner_text("#mapError")==""
         page.click("#new")
         page.wait_for_timeout(250)
         assert page.inner_text("#red")=="P1"

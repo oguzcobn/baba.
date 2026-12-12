@@ -52,6 +52,15 @@
         >
         <label>Takımlar<select id="size"></select></label>
         <label>Stadyum<select id="arena"></select></label>
+        <canvas id="preview" aria-label="Saha önizlemesi"></canvas>
+        <div id="dimensions"></div>
+        <label
+          >JSON yükle<input
+            type="file"
+            id="mapFile"
+            accept=".json,application/json"
+        /></label>
+        <div role="alert" id="mapError"></div>
         <label
           >Rakip<select id="level">
             <option>Başlangıç</option>
@@ -79,6 +88,12 @@
             value="3"
             required
         /></label>
+        <label
+          >Beraberlik<select id="overtime">
+            <option value="golden">Altın gol</option>
+            <option value="draw">Maçı bitir</option>
+          </select></label
+        >
         <label>Joystick sağda<input type="checkbox" id="swap" /></label>
         <details><summary>Fizik ayarları</summary></details>
         <button id="new">Yeni maç</button>

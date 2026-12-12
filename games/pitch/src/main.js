@@ -1,3 +1,4 @@
+import { parseStadium } from "./stadiums.js";
 import { create, reset, tick, arenas } from "./match.js";
 import { render } from "./render.js";
 import { rules } from "./physics.js";
@@ -8,13 +9,14 @@ const canvas = $("canvas"),
   start = $("#start");
 const touch = navigator.maxTouchPoints > 0;
 const keys = new Set();
+let activeSettings = [];
 let match = create(),
   playing = false,
   elapsed = 0,
   last = 0;
 let stick = { x: 0, y: 0 },
   firing = false;
-arenas.forEach(([name], i) => $("#arena").add(new Option(name, i)));
+arenas.forEach(({ name }, i) => $("#arena").add(new Option(name, i)));
 for (let i = 1; i <= 5; i++) $("#size").add(new Option(i + " × " + i, i));
 for (const [key, value] of Object.entries(rules)) {
   const label = document.createElement("label");
@@ -58,24 +60,53 @@ function play(active) {
   $("footer").hidden = touch && active;
 }
 function begin() {
-  if (match.over) newMatch();
-  else play(true);
+  if (match.over) match = create(...activeSettings);
+  play(true);
 }
+function preview() {
+  const m = create("watch", +$("#size").value, +$("#arena").value);
+  const { w, h, goal } = m.field;
+  $("#dimensions").textContent =
+    w * 2 + " × " + h * 2 + "  ·  Kale " + goal * 2;
+  render($("#preview"), m, 1);
+}
+$("#arena").onchange = preview;
+$("#size").onchange = preview;
+$("#mapFile").onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  e.target.value = "";
+  try {
+    if (file.size > 16384) throw Error();
+    const config = parseStadium(JSON.parse(await file.text()));
+    const id = arenas.push(config) - 1;
+    $("#arena").add(new Option(config.name, id, true, true));
+    $("#mapError").textContent = "";
+    preview();
+  } catch {
+    $("#mapError").textContent =
+      "Geçersiz saha. JSON biçimini ve ölçüleri kontrol et.";
+  }
+};
 function settings() {
   play(false);
   dialog.showModal();
+  dialog.scrollTop = 0;
+  preview();
 }
 function newMatch() {
   for (const key of Object.keys(rules))
     rules[key] = $("form").elements[key].valueAsNumber;
-  match = create(
+  activeSettings = [
     $("#mode").value,
     +$("#size").value,
     +$("#arena").value,
     +$("#minutes").value,
     +$("#limit").value,
     $("#level").selectedIndex + 1,
-  );
+    $("#overtime").value === "golden",
+  ];
+  match = create(...activeSettings);
   $("#touch").style.flexDirection = $("#swap").checked ? "row-reverse" : "row";
   $("#red").textContent =
     match.mode === "watch" ? "CPU" : match.mode === "local" ? "P1" : "SEN";
@@ -206,7 +237,7 @@ function frame(now) {
   const clock =
     match.mode === "practice"
       ? "∞"
-      : !seconds
+      : !seconds && !match.won
         ? "ALTIN GOL"
         : [Math.floor(seconds / 60), seconds % 60]
             .map((n) => String(n).padStart(2, "0"))
@@ -217,13 +248,20 @@ function frame(now) {
   if ($("#right").textContent !== String(match.score[1]))
     $("#right").textContent = match.score[1];
   const winner = match.score[0] > match.score[1] ? "Kırmızı" : "Mavi";
-  const message = match.over
-    ? winner + " kazandı"
-    : match.delay
-      ? (match.last ? "MAVİ" : "KIRMIZI") + " • GOL!"
-      : !playing && match.frame
-        ? "Duraklatıldı"
-        : "";
+  let message = "";
+  if (match.over)
+    message =
+      match.score[0] === match.score[1] ? "Berabere" : winner + " kazandı";
+  else if (!playing && match.frame) message = "Duraklatıldı";
+  else if (match.delay) {
+    const event = match.events.at(-1);
+    const team = event.team ? "MAVİ" : "KIRMIZI";
+    message = team + " • GOL!";
+    if (event.scorer)
+      message += " #" + event.scorer + (event.own ? " (kendi kalesine)" : "");
+    if (event.assist) message += " · Asist #" + event.assist;
+  } else if (playing && match.countdown)
+    message = String(Math.ceil(match.countdown / 60));
   if ($("#notice").textContent !== message) $("#notice").textContent = message;
   requestAnimationFrame(frame);
 }

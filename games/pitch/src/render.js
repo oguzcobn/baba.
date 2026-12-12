@@ -7,7 +7,7 @@ export function render(canvas, m, alpha) {
     canvas.width = width;
     canvas.height = height;
   }
-  const { w, h, goal, color, posts } = m.field;
+  const { w, h, goal, color, posts, radius, cutX, cutY } = m.field;
   const scale = Math.min(width / (2 * w + 100), height / (2 * h + 54));
   c.setTransform(scale, 0, 0, scale, width / 2, height / 2);
   c.clearRect(
@@ -24,13 +24,30 @@ export function render(canvas, m, alpha) {
       c.fill();
     } else c.stroke();
   }
+  c.save();
+  c.beginPath();
+  if (cutX) {
+    c.moveTo(-w + cutX, -h);
+    c.lineTo(w - cutX, -h);
+    c.lineTo(w, -h + cutY);
+    c.lineTo(w, h - cutY);
+    c.lineTo(w - cutX, h);
+    c.lineTo(-w + cutX, h);
+    c.lineTo(-w, h - cutY);
+    c.lineTo(-w, -h + cutY);
+    c.closePath();
+  } else c.roundRect(-w, -h, 2 * w, 2 * h, radius);
   c.fillStyle = color;
-  c.fillRect(-w, -h, 2 * w, 2 * h);
-  c.fillStyle = "#ffffff08";
+  c.fill();
+  c.strokeStyle = "#e0ffdfaa";
+  c.lineWidth = 2;
+  c.stroke();
+  c.clip();
+  c.fillStyle = "#ffffff09";
   for (let i = -6; i < 6; i += 2) c.fillRect((i * w) / 6, -h, w / 6, 2 * h);
+  c.restore();
   c.strokeStyle = "#e0ffdf80";
   c.lineWidth = 1.6;
-  c.strokeRect(-w, -h, 2 * w, 2 * h);
   c.strokeRect(0, -h, 0, 2 * h);
   circle(0, 0, h * 0.34);
   circle(0, 0, 3, "#e0ffdfaa");
@@ -38,7 +55,11 @@ export function render(canvas, m, alpha) {
   for (const side of [-1, 1]) {
     c.save();
     c.scale(side, 1);
-    c.strokeRect(w - 96, -goal - 38, 96, 2 * goal + 76);
+    const area = Math.min(goal + 38, h - Math.max(cutY, radius) - 4);
+    c.strokeRect(w - 96, -area, 96, 2 * area);
+    c.beginPath();
+    c.arc(w - 69, 0, 42, Math.PI * 0.72, Math.PI * 1.28);
+    c.stroke();
     c.strokeRect(w - 36, -goal, 36, goal * 2);
     circle(w - 69, 0, 2.6, "#e0ffdfaa");
     c.strokeStyle = colors[side === 1 ? 1 : 0];

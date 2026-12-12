@@ -1,4 +1,4 @@
-# PITCH. • Aşama 01
+# PITCH. • Aşama 02
 
 BABA. içinde Oyunlar → Futbol → PITCH. yolunu izleyin. Kırmızı oyuncu sağ kaleye hücum eder. WASD veya oklarla hareket edin. Topa yakınken Boşluk ya da X ile vurun. Şutu basılı tutabilirsiniz. İki kişilik oyunda birinci oyuncu WASD ve Boşluk, ikinci oyuncu oklar ve Enter kullanır. Esc maçı durdurur. Antrenmanda R ile topu ve oyuncuyu sıfırlayın.
 
@@ -13,3 +13,23 @@ Bağımsız yayın için npm run build ile dist içeriğini herhangi bir statik 
 npm test ile fizik ve maç testlerini çalıştırın. Depo kökünü 8030 portunda sunarken Python Playwright ve /usr/bin/chromium ile games/pitch içinden npm run build ardından python tests/browser.py çalıştırın.
 
 Bu sürümde çok oyunculu maç aynı klavyede oynanır. Ağ sunucusu sonraki aşamaya aittir.
+
+## Saha ve maç kuralları
+
+Maç ayarlarında stadyumu seçerek takım dizilişini ve ölçüleri önizleyin. JSON yükle alanı en fazla 16 KiB büyüklüğünde bir PITCH. saha dosyasını açık sekmedeki listeye ekler. Örnek dosya aşağıdadır.
+
+```json
+{
+  "name": "Liman",
+  "color": "#195260",
+  "w": 400,
+  "h": 210,
+  "goal": 70,
+  "radius": 55,
+  "spawn": 0.33
+}
+```
+
+w ve h merkezden kenarlara uzaklıkları, goal kale açıklığının yarısını belirtir. w 280–580, h 160–300, goal 48 ile h/2 arasındadır. spawn ilk oyuncunun merkezden uzaklığının w değerine oranıdır (0,27–0,40). Yuvarlak köşe için radius en az 24 olmalıdır. Açılı duvarlar için radius alanını kaldırıp cutX ve cutY değerlerini girin. Örneğin 70 ve 52. cutX en fazla w × 0,3 olabilir. radius ve cutY üst sınırı h − goal − 44 değeridir.
+
+Santra öncesindeki iki saniye ve gol bildirimi maç süresinden düşmez. Gol için topun tamamı direklerin arasından geçmelidir. Golü yiyen taraf santraya yakın başlar. Süre eşitlikle biterse seçime göre maç berabere biter veya ilk gol kazanır. Gol sınırına ulaşmak maçı bitirir. Serbest antrenmanda süre ve gol sınırı uygulanmaz.

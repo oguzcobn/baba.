@@ -1,17 +1,11 @@
-import { rules, body, post, ball, player, move, step } from "./physics.js";
+import { rules, body, ball, player, move, step } from "./physics.js";
+import { arenas, stadium } from "./stadiums.js";
+export { arenas };
 
-export const arenas = [
-  ["Klasik", 390, 204, 68, "#15674c"],
-  ["Mini", 290, 164, 57, "#23634c"],
-  ["Büyük", 480, 250, 84, "#286745"],
-  ["Sokak", 342, 178, 61, "#485266"],
-  ["Futsal", 365, 192, 58, "#17647a"],
-  ["Buz", 410, 190, 55, "#547e99"],
-  ["Gece", 422, 218, 72, "#193e47"],
-  ["Antrenman", 326, 202, 80, "#446238"],
-];
 export function reset(m) {
   const { w, h } = m.field;
+  m.delay = 0;
+  m.countdown = m.mode === "practice" ? 0 : 120;
   m.ball = body(
     ball,
     0,
@@ -25,7 +19,7 @@ export function reset(m) {
   for (const side of [-1, 1]) {
     if (m.mode === "practice" && side === 1) break;
     for (let i = 0; i < m.size; i++) {
-      const x = i === 0 ? 0.32 : i === 1 ? 0.84 : 0.55;
+      const x = i === 0 ? m.field.spawn : i === 1 ? 0.84 : 0.55;
       const y = i < 2 ? 0 : (i - 2) % 2 === 0 ? -0.53 + (i - 2) * 0.35 : 0.53;
       const p = body(
         player,
@@ -37,6 +31,15 @@ export function reset(m) {
       );
       p.team = side < 0 ? 0 : 1;
       p.number = i + 1;
+      // The conceding side takes the next centre kick.
+      if (
+        m.last !== undefined &&
+        m.mode !== "practice" &&
+        p.team !== m.last &&
+        i === 0
+      ) {
+        p.x = p.px = side * (p.r + m.ball.r + 8);
+      }
       m.players.push(p);
     }
   }
@@ -48,15 +51,14 @@ export function create(
   minutes = 2,
   limit = 3,
   level = 3,
+  overtime = true,
 ) {
-  const [name, w, h, goal, color] = arenas[arena];
-  const posts = [-1, 1].flatMap((x) =>
-    [-1, 1].map((y) => body(post, x * w, y * goal, 5, 0, 0.75)),
-  );
   const m = {
     mode,
     size,
-    field: { name, w, h, goal, color, posts },
+    field: stadium(arenas[arena]),
+    overtime,
+    events: [],
     ticks: minutes * 3600,
     score: [0, 0],
     limit,
@@ -113,6 +115,10 @@ export function tick(m, inputs) {
     }
     return;
   }
+  if (m.countdown) {
+    m.countdown--;
+    return;
+  }
   m.frame++;
   m.players.forEach((p, i) => {
     let control =
@@ -126,10 +132,20 @@ export function tick(m, inputs) {
   });
   const team = step(m.field, m.players, m.ball);
   if (m.mode !== "practice" && m.ticks) m.ticks--;
+
+  const timedOut = !m.ticks && m.mode !== "practice";
   if (team >= 0) {
+    const { last, previous } = m.ball;
+    const own = !!last && last.team !== team;
+    const assist = !own && previous?.team === team ? previous.number : null;
+    m.events.push({ team, scorer: last?.number, own, assist, frame: m.frame });
     m.score[team]++;
     m.delay = 84;
     m.last = team;
-    m.won = m.mode !== "practice" && (m.score[team] >= m.limit || !m.ticks);
-  } else if (!m.ticks && m.score[0] !== m.score[1]) m.over = true;
+  }
+  const tied = m.score[0] === m.score[1];
+  const reachedLimit =
+    m.mode !== "practice" && m.score.some((n) => n >= m.limit);
+  m.won = reachedLimit || (timedOut && (!tied || !m.overtime));
+  if (m.won && !m.delay) m.over = true;
 }

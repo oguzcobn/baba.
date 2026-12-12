@@ -45,6 +45,14 @@ test("high speed wall, post and goal crossing on every pitch", () => {
 });
 test("single goal, restart, timer and golden goal", () => {
   const m = create("local");
+  function kickoff() {
+    const time = m.ticks;
+    assert.equal(m.countdown, 120);
+    for (let i = 0; i < 120; i++) tick(m, [idle, idle]);
+    assert.equal(m.ticks, time);
+    assert.equal(m.countdown, 0);
+  }
+  kickoff();
   function score() {
     m.ball.x = m.field.w + 9;
     m.ball.vx = 2;
@@ -53,6 +61,7 @@ test("single goal, restart, timer and golden goal", () => {
   score();
   assert.deepEqual(m.score, [1, 0]);
   assert.equal(m.ball.x, 0);
+  kickoff();
   m.score[1] = 1;
   m.ticks = 1;
   tick(m, [idle, idle]);
