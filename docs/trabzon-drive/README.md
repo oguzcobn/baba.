@@ -22,11 +22,29 @@ Oyun kamerasıyla aynı noktadan alınan [önceki görüntü](once.png) ile kar�
 
 Bu örnek kare tüm oyun için FPS tahmini vermez. Tam oyunda ayrıca BMW ile sürüş başlatıldı ve hız göstergesi kontrol edildi.
 
-## 2. Sokak seviyesi ve performans
+## 2. Sokak seviyesi ve performans — uygulandı
 
-Önce balkonları ada bazında grupla. Uzakta cam ve korkulukları sadeleştir. Ardından Yıldızlı Değirmen Sokak’ta bina ve balkon kapıları, basamaklar, istinat duvarları, yağmur olukları ve kaldırım rampaları ekle. Yol ve yaya güzergâhlarına taşmayı iki yönde sürerek kontrol et.
+![Yıldızlı apartman girişleri](sokak.png)
 
-Her eklemede aynı 60 saniyelik rotayı gündüz ve yağmurlu gece koşullarında üç kez ölç. Orta sınıf telefonda 30 FPS, masaüstünde 60 FPS hedefle. Kare süresinin 95. yüzdeliğini ve bellek kullanımını kaydet. Hedef aşılırsa önce uzak ayrıntıları azalt.
+- Yola dönük cephelerde giriş kapısı, sundurma, basamaklar, yağmur iniş borusu ve balkon kapıları eklendi. Eğimli girişlerde alçak istinat duvarları kullanılıyor.
+- Kaldırım taşları, bordürler ve kavşak yaklaşımında alçalan yüzeyler oluşturuldu. Uygun girişlerden yakındaki kaldırıma taş yaya bağlantıları uzanıyor. Bu öğeler görsel amaçlı. Yaya rotaları ve araç çarpışma sınırları değişmedi.
+- Bina ayrıntıları 64 metrelik 10 bölgeye ayrıldı. Kamera bölge merkezinden 105 metre uzaklaşınca yalnızca balkon döşemesi ve giriş kapısı korunuyor. 215 metreden sonra ek parçalar çizilmiyor. Yaklaşırken geçiş mesafesi kısaltılarak sınırdaki titreşim önleniyor.
+
+### Ölçüm
+
+5c24e4c sürümüyle aynı Yıldızlı test sahnesinde karşılaştırma yapıldı. Kameranın X ve Y koordinatları ile hedef sabit tutuldu.
+
+| Kamera Z | Önceki üçgen | Yeni üçgen | Önceki çizim çağrısı | Yeni çizim çağrısı |
+|---|---:|---:|---:|---:|
+| 562,72 | 26.900 | 20.088 | 146 | 152 |
+| 437,72 | 31.518 | 29.734 | 410 | 422 |
+| 94,72 | 37.018 | 28.562 | 746 | 744 |
+
+İlk konuma dönüldüğünde başlangıçtaki ayrıntı düzeyi geri geldi. Yakın ve orta planda çizim çağrıları arttığı için gerçek cihazda kare süresi ayrıca ölçülmeli.
+
+### Kalan saha testleri
+
+Yıldızlı Değirmen Sokak’ı iki yönde sürerek kaldırım ve yaya bağlantılarını kontrol et. Her eklemede aynı 60 saniyelik rotayı gündüz ve yağmurlu gece koşullarında üç kez ölç. Orta sınıf telefonda 30 FPS, masaüstünde 60 FPS hedefle. Kare süresinin 95. yüzdeliğini ve bellek kullanımını kaydet. Hedef aşılırsa önce uzak ayrıntıları azalt.
 
 ## 3. Trabzon’a özgü çevre
 
