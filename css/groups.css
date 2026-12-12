@@ -109,31 +109,173 @@ body.hb-mode main{max-width:none;padding:0}
 .hb-card:hover .hb-photo .p1{transform:rotate(-28deg) translate(-70px,10px)}.hb-card:hover .hb-photo .p2{transform:rotate(-10deg) translate(-24px,-6px)}
 .hb-card:hover .hb-photo .p3{transform:rotate(10deg) translate(24px,-6px)}.hb-card:hover .hb-photo .p4{transform:rotate(26deg) translate(70px,10px)}
 
-/* ---------- SOSYAL · iOS Mesajlar sıcaklığı ---------- */
-.hb-sosyal{background:linear-gradient(160deg,#eef4ff 0,#f6efff 45%,#fff3ea 100%);color:#1d1d1f}
-.hb-sosyal h1 .hb-split{background:linear-gradient(90deg,#0a84ff,#5e5ce6 50%,#ff375f);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hb-sosyal .hb-split span{color:transparent}
-.hb-bubbles{position:absolute;inset:0;z-index:-1}
-.hb-bubbles span{position:absolute;bottom:-60px;left:calc(8% + var(--i)*11.5%);display:grid;place-items:center;width:64px;height:64px;border-radius:22px 22px 22px 6px;background:var(--bb-c-white);font-size:28px;box-shadow:0 20px 40px -18px #5e5ce666;animation:hbRise 14s linear infinite;animation-delay:calc(var(--i)*-1.8s)}
-.hb-bubbles span:nth-child(odd){border-radius:22px 22px 6px 22px;background:linear-gradient(135deg,#0a84ff,#5e5ce6)}
-@keyframes hbRise{from{transform:translateY(0) rotate(-6deg);opacity:0}10%{opacity:1}90%{opacity:1}to{transform:translateY(-110svh) rotate(8deg);opacity:0}}
-.hb-sosyal .hb-card{background:#ffffffcc;backdrop-filter:blur(20px);border:1px solid var(--bb-c-white);box-shadow:0 30px 60px -30px #5e5ce655}
-.hb-sosyal .hb-card:nth-child(1){background:linear-gradient(150deg,#0a84ff,#5e5ce6);color:var(--bb-c-white)}
-.hb-chat{display:grid;gap:10px;width:min(100%,380px)}
-.hb-chat p{margin:0;padding:12px 16px;border-radius:22px;font-size:16px;max-width:78%;opacity:0;transform:translateY(12px) scale(.96);animation:hbMsg 8s ease-in-out infinite}
-.hb-chat .l{justify-self:start;background:#ffffff2e;border-bottom-left-radius:6px}
-.hb-chat .r{justify-self:end;background:var(--bb-c-white);color:#1d1d1f;border-bottom-right-radius:6px}
-.hb-chat p:nth-child(2){animation-delay:.8s}.hb-chat p:nth-child(3){animation-delay:1.6s}.hb-chat p:nth-child(4){animation-delay:2.4s}
-.hb-chat .t{display:flex;gap:5px;padding:14px 16px}.hb-chat .t i{width:8px;height:8px;border-radius:50%;background:#8e8e93;animation:hbDot 1s ease-in-out infinite}
-.hb-chat .t i:nth-child(2){animation-delay:.15s}.hb-chat .t i:nth-child(3){animation-delay:.3s}
-@keyframes hbMsg{0%{opacity:0;transform:translateY(12px) scale(.96)}8%,85%{opacity:1;transform:none}100%{opacity:0}}
-@keyframes hbDot{50%{transform:translateY(-4px);opacity:.4}}
-.hb-breath{position:relative;display:grid;place-items:center;width:220px;height:220px}
-.hb-breath span{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#ffb38a55,#6a4bff22 60%,transparent 70%);animation:hbBreath 8s ease-in-out infinite}
-.hb-breath span:nth-child(2){inset:30px;background:radial-gradient(circle,#ffb38a88,#6a4bff33 70%,transparent 72%);animation-delay:.4s}
-.hb-breath span:nth-child(3){inset:64px;background:linear-gradient(135deg,#ff9f7a,#8b6bff);animation-delay:.8s}
-.hb-breath em{position:relative;font-style:normal;font-weight:700;color:var(--bb-c-white);font-size:15px;letter-spacing:.04em}
-@keyframes hbBreath{0%,100%{transform:scale(.82)}45%,55%{transform:scale(1.08)}}
+
+/* SOSYAL: a compact editorial lobby for Messenger and DOST. */
+.social-lobby {
+  --social-paper: #f3eee3;
+  --social-ink: #191b23;
+  --social-peach: #f8bd9d;
+  --social-lilac: #d6d9f5;
+  color: var(--social-ink);
+  background: var(--social-paper);
+  padding: clamp(16px, 4vw, 64px);
+  padding-bottom: max(88px, calc(36px + env(safe-area-inset-bottom)));
+  min-height: calc(100svh - 64px);
+}
+.social-shell { max-width: 1440px; margin-inline: auto; }
+.social-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: clamp(18px, 3vw, 38px);
+}
+.social-top a, .social-top span, .social-kicker, .social-meta {
+  font: 700 .76rem/1.35 ui-monospace, "Cascadia Mono", monospace;
+  letter-spacing: .07em;
+}
+.social-top a { color: inherit; text-decoration: none; padding: 12px 0; }
+.social-top a:hover { text-decoration: underline; }
+.social-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--social-ink);
+  color: var(--social-paper);
+  border-radius: 4px 4px clamp(26px, 5vw, 64px) 4px;
+}
+.social-intro {
+  align-self: center;
+  z-index: 1;
+  padding: clamp(26px, 5vw, 82px);
+  padding-right: 0;
+}
+.social-kicker { margin: 0 0 18px; color: var(--social-peach); }
+.social-hero h1 {
+  margin: 0;
+  font: 750 clamp(2.9rem, 8.15vw, 8.7rem)/.88 Georgia, "Times New Roman", serif;
+  letter-spacing: -.085em;
+}
+.social-hero h1 span { display: block; }
+.social-hero h1 em { color: var(--social-peach); font-weight: 400; }
+.social-summary {
+  max-width: 31ch;
+  margin: 24px 0 0;
+  color: #ded8cf;
+  font-size: clamp(.98rem, 1.55vw, 1.18rem);
+  line-height: 1.55;
+}
+.social-stage {
+  min-height: clamp(320px, 37vw, 530px);
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 31px, #eee4fa12 31px 32px),
+    repeating-linear-gradient(90deg, transparent 0 31px, #eee4fa12 31px 32px),
+    radial-gradient(ellipse at 50% 60%, #47445e, transparent 70%);
+  mask-image: linear-gradient(90deg, transparent, #000 22%);
+}
+.social-orbits { position: relative; width: min(77%, 430px); aspect-ratio: 1; }
+.social-orbits::before, .social-orbits::after {
+  content: "";
+  position: absolute;
+  inset: 22% -8%;
+  border: 1px solid #e9d9f375;
+  border-radius: 50%;
+  transform: rotate(-28deg);
+}
+.social-orbits::after { transform: rotate(26deg); opacity: .5; }
+.social-sphere {
+  position: absolute;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  box-shadow: inset -18px -20px 34px #18152966, 0 28px 54px #100d2366;
+  transition: transform .55s cubic-bezier(.2,.7,.25,1);
+}
+.social-sphere--warm {
+  z-index: 1;
+  width: 59%;
+  left: 7%;
+  top: 28%;
+  background: radial-gradient(circle at 34% 26%, #ffe8ce, #f0ad8c 29%, #c07776 61%, #654761 87%);
+}
+.social-sphere--cool {
+  width: 55%;
+  right: 5%;
+  top: 14%;
+  background: radial-gradient(circle at 40% 27%, #f5edff, #b4bcec 35%, #7883c3 58%, #42416e 88%);
+}
+.social-entries {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: clamp(12px, 2vw, 22px);
+  margin-top: clamp(12px, 2vw, 22px);
+}
+.social-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "kind arrow" "title arrow" "description description" "meta meta";
+  align-content: start;
+  align-items: center;
+  gap: 10px 14px;
+  min-width: 0;
+  padding: clamp(20px, 3vw, 40px);
+  border: 1px solid #191b2329;
+  border-radius: 4px 4px 24px 4px;
+  background: var(--social-peach);
+  color: var(--social-ink);
+  text-decoration: none;
+  transition: box-shadow .22s, border-color .22s;
+}
+.social-entry--dost { background: var(--social-lilac); }
+.social-entry:hover { border-color: var(--social-ink); box-shadow: 0 8px 22px #191b231d; }
+.social-entry .social-kind { grid-area: kind; margin: 0; color: inherit; }
+.social-entry h2 {
+  grid-area: title;
+  margin: 0;
+  font-size: clamp(1.55rem, 4vw, 4.35rem);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -.055em;
+  overflow-wrap: anywhere;
+}
+.social-entry p { grid-area: description; margin: 4px 0 0; max-width: 43ch; line-height: 1.5; }
+.social-meta { grid-area: meta; margin-top: 4px; }
+.social-arrow {
+  grid-area: arrow;
+  display: grid;
+  place-items: center;
+  width: clamp(42px, 5vw, 60px);
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 1.4rem;
+  transition: color .22s, background .22s;
+}
+.social-entry:hover .social-arrow, .social-entry:focus-visible .social-arrow {
+  color: var(--social-paper);
+  background: var(--social-ink);
+}
+.social-lobby a:focus-visible { outline: 3px solid #343a85; outline-offset: 4px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .social-shell:has(.social-entry--msn:is(:hover,:focus-visible)) .social-sphere--warm { transform: translate(-7%, 5%) rotate(-8deg); }
+  .social-shell:has(.social-entry--dost:is(:hover,:focus-visible)) .social-sphere--cool { transform: translate(8%, -7%) rotate(8deg); }
+}
+@media (max-width: 720px) {
+  .social-hero { grid-template-columns: minmax(0, 1fr); }
+  .social-intro { padding: 30px 24px 0; }
+  .social-hero h1 { font-size: clamp(2.75rem, 11vw, 5.1rem); }
+  .social-summary { margin-top: 16px; }
+  .social-stage { min-height: 0; padding: 2px 0 10px; mask-image: linear-gradient(180deg, transparent, #000 20%); }
+  .social-orbits { width: min(56%, 220px); }
+  .social-entries { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .social-lobby *, .social-lobby *::before, .social-lobby *::after { transition: none; }
+}
 
 /* ---------- İŞ · Mercedes havası ---------- */
 .hb-is{background:var(--bb-c-black);color:#e9ebee}

@@ -5,7 +5,7 @@
    Her merkezin kendi kimliği var (awwwards Sites of the Day ve büyük markaların dilinden esinlenildi):
    - KEŞFET  → OpenAI: kırık beyaz, yumuşak aurora gradyanı, editoryal tipografi
    - HAYAT   → Apple: siyah sahne, gün batımı gradyanlı dev başlık, ürün sahnesi gibi bento
-   - SOSYAL  → iOS Mesajlar sıcaklığı: pastel gradyan, uçuşan baloncuklar, nefes alan daire
+   - SOSYAL  → sıcak editoryal tipografi ve iki bağlantılı renkli panel
    - İŞ      → Mercedes: siyah-gümüş, ışık süzmesi, ince çizgiler ve hassas grid
    Logo ya da marka görseli kullanılmaz; tamamı bu uygulamaya özgü CSS/SVG.
    ===================================================================== */
@@ -19,8 +19,11 @@ const BABAGroups = (() => {
       items: [['gundem', 'GÜNDEM.', ['Haber kaynakları, ilgi alanları ve sonra oku listesi', 'News sources, topics and a read-later list'], 'news'], ['akis', 'AKIŞ.', ['Kendi paylaşımların ve notların', 'Your own posts and notes'], 'feed'], ['play', 'PLAY.', ['Dizi, film, müzik ve podcast rafın', 'Your shelf of shows, films, music and podcasts'], 'play']] },
     hayat: { theme: 'hayat', title: 'HAYAT.', eyebrow: ['Yolculuklar · Kareler · Anılar', 'Journeys · Frames · Memories'], subtitle: ['Yolculuklar ve fotoğraflar tek yerde.', 'Travel and photography in one place.'],
       items: [['seyahat', 'SEYAHAT.', ['Antalya’dan en ucuz uçuşlar, rezervasyon ve 3D dünya', 'Cheapest flights from Antalya, bookings and a 3D globe'], 'travel'], ['foto', 'FOTOĞRAF.', ['Günün fotoğrafçısı ve 3D sokak galerisi', 'Photographer of the day and a 3D street gallery'], 'photo']] },
-    sosyal: { theme: 'sosyal', title: 'SOSYAL.', eyebrow: ['Konuş · Paylaş · Nefes al', 'Talk · Share · Breathe'], subtitle: ['Mesajlaşma ve iyi hissetme alanı.', 'Messaging and wellbeing in one place.'],
-      items: [['msn', 'MESSENGER.', ['Aile, arkadaşlar ve iş — gruplar, titreşim, grup sohbeti', 'Family, friends and work — groups, nudges, group chats'], 'chat'], ['dost', 'DOST.', ['Psikoloji okuma alanı ve nefes molası', 'A psychology reading room and a breathing break'], 'breath']] },
+    sosyal: { theme: 'sosyal', title: 'SOSYAL.',
+      items: [
+        ['msn', 'Messenger.', ['Ailenle ve arkadaşlarınla konuş, grup sohbetlerini aç ve titreşim gönder.', 'Catch up with family and friends, open group chats and send nudges.'], ['Mesajlaşma', 'Messaging']],
+        ['dost', 'DOST.', ['Psikoloji yazılarını keşfet veya kısa bir nefes molası ver.', 'Explore psychology articles or take a short breathing break.'], ['Okuma ve nefes', 'Reading and breathing']]
+      ] },
     ismerkez: { theme: 'is', title: 'İŞ.', eyebrow: ['Hassasiyet · Düzen · Odak', 'Precision · Order · Focus'], subtitle: ['İş bağlantıları ve CBN iş araçları.', 'Work links and CBN work tools.'],
       items: [['is', 'İŞ MERKEZİ.', ['DSAn bağlantıları, hatırlatmalar ve takvim', 'DSAn links, reminders and calendar'], 'dial'], ['cbn/work', 'CBN İŞ ARAÇLARI.', ['Projeler, görevler ve iş alanı', 'Projects, tasks and the work space'], 'board']] }
   };
@@ -36,8 +39,6 @@ const BABAGroups = (() => {
       <g class="hb-plane"><path d="M-9 0 L9 0 M0 -7 L4 0 L0 7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
       <text x="62" y="196" fill="#ffb27a" font-size="13" font-weight="700" font-family="system-ui">AYT</text><text x="318" y="176" fill="#ff7aa5" font-size="13" font-weight="700" font-family="system-ui">EDI</text></svg>`,
     photo: () => `<div class="hb-art hb-photo" aria-hidden="true"><span class="p1"></span><span class="p2"></span><span class="p3"></span><span class="p4"></span></div>`,
-    chat: () => `<div class="hb-art hb-chat" aria-hidden="true"><p class="l">${tr('Akşam ne yiyoruz? 🍝', 'What’s for dinner? 🍝')}</p><p class="r">${tr('Mantı! 😋', 'Dumplings! 😋')}</p><p class="l">${tr('📳 Titreşim!', '📳 Nudge!')}</p><p class="r t"><i></i><i></i><i></i></p></div>`,
-    breath: () => `<div class="hb-art hb-breath" aria-hidden="true"><span></span><span></span><span></span><em>${tr('nefes al', 'breathe in')}</em></div>`,
     dial: () => `<svg class="hb-art hb-dial" viewBox="0 0 220 220" aria-hidden="true"><defs><linearGradient id="hbSil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".5" stop-color="#8a9099"/><stop offset="1" stop-color="#e6e9ec"/></linearGradient></defs>
       <circle cx="110" cy="110" r="96" fill="none" stroke="url(#hbSil)" stroke-width="1.5"/><circle cx="110" cy="110" r="78" fill="none" stroke="#2a2d33" stroke-width="1"/>
       ${Array.from({ length: 60 }, (_, i) => { const a = i / 60 * Math.PI * 2, r1 = i % 5 ? 88 : 82, x1 = 110 + Math.cos(a) * r1, y1 = 110 + Math.sin(a) * r1, x2 = 110 + Math.cos(a) * 94, y2 = 110 + Math.sin(a) * 94; return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${i % 5 ? '#4a4f57' : '#d9dde2'}" stroke-width="${i % 5 ? 1 : 2}"/>`; }).join('')}
@@ -49,7 +50,7 @@ const BABAGroups = (() => {
   function live(route) {
     try {
       if (route === 'seyahat') { const t = lsGet('trips', null); if (Array.isArray(t)) { const c = new Set(t.map(x => x.country).filter(Boolean)); return tr(`${t.length} şehir · ${c.size} ülke`, `${t.length} cities · ${c.size} countries`); } return tr('Gezilerim · 3D dünya', 'My travels · 3D globe'); }
-      if (route === 'msn') { const b = document.querySelector('.nav a[data-r=msn] .ms-nb'); return b && b.textContent ? tr(`${b.textContent} okunmamış`, `${b.textContent} unread`) : tr('Çevrimiçi ol', 'Go online'); }
+      if (route === 'msn') { const b = document.querySelector('.nav a[data-r=msn] .ms-nb'); return b && b.textContent ? tr(`${b.textContent} okunmamış`, `${b.textContent} unread`) : ''; }
       if (route === 'dost') return tr('12 yazı · 1–5 dk nefes', '12 articles · 1–5 min breathing');
       if (route === 'foto') return tr('24 usta fotoğrafçı', '24 master photographers');
       if (route === 'gundem') return new Intl.DateTimeFormat(I18N.locale, { day: 'numeric', month: 'long', weekday: 'long' }).format(new Date());
@@ -71,12 +72,48 @@ const BABAGroups = (() => {
   function heroArt(theme) {
     if (theme === 'kesfet') return `<div class="hb-aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>`;
     if (theme === 'hayat') return '';
-    if (theme === 'sosyal') return `<div class="hb-bubbles" aria-hidden="true">${['💬', '❤️', '😂', '👋', '📳', '🌿', '☕', '🎉'].map((e, i) => `<span style="--i:${i}">${e}</span>`).join('')}</div>`;
     return `<div class="hb-precision" aria-hidden="true"><i></i></div>`;
+  }
+
+  function openSocial(host, group) {
+    host.innerHTML = `<section class="bb-group-page social-lobby" aria-labelledby="social-title">
+      <div class="social-shell">
+        <div class="social-top">
+          <a href="#"><span aria-hidden="true">←</span> ${tr('Ana sayfa', 'Home')}</a>
+          <span>BABA. / ${tr('SOSYAL', 'SOCIAL')}</span>
+        </div>
+        <header class="social-hero">
+          <div class="social-intro">
+            <p class="social-kicker">${tr('Mesajlaşma ve iyi oluş', 'Messaging and wellbeing')}</p>
+            <h1 id="social-title"><span>${tr('Bağ kur.', 'Connect.')}</span> <em>${tr('Nefes al.', 'Breathe.')}</em></h1>
+            <p class="social-summary">${tr('Sevdiklerinle konuşmak ya da kendine kısa bir mola vermek için.', 'A place to catch up with loved ones or take a moment for yourself.')}</p>
+          </div>
+          <div class="social-stage" aria-hidden="true">
+            <div class="social-orbits">
+              <span class="social-sphere social-sphere--warm"></span>
+              <span class="social-sphere social-sphere--cool"></span>
+            </div>
+          </div>
+        </header>
+        <nav class="bb-group-grid social-entries" aria-label="${tr('Sosyal bölümler', 'Social sections')}">
+          ${group.items.map(([route, label, description, kind]) => {
+            const detail = live(route);
+            return `<a class="bb-group-card social-entry social-entry--${route}" href="#${route}">
+              <span class="social-kicker social-kind">${esc(tr(...kind))}</span>
+              <h2>${esc(label)}</h2>
+              <p>${esc(tr(...description))}</p>
+              ${detail ? `<span class="social-meta">${esc(detail)}</span>` : ''}
+              <span class="social-arrow" aria-hidden="true">↗</span>
+            </a>`;
+          }).join('')}
+        </nav>
+      </div>
+    </section>`;
   }
 
   function open(host, id) {
     const g = groups[id]; if (!g) return;
+    if (id === 'sosyal') return openSocial(host, g);
     const letters = [...g.title].map((ch, i) => `<span style="--d:${i * 55}ms">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('');
     host.innerHTML = `<section class="bb-group-page hb hb-${g.theme}">
       <header class="hb-hero">${heroArt(g.theme)}
