@@ -14,7 +14,7 @@ const BABALibrary = (() => {
 
   // Kategori ve kısa tanıtım metinleri (kart, vitrin ve şeritler)
   const META = {
-    'ninja-rift': {cat:'arc', accent:'#941b47', time:['8 karakter · 10 bölüm','8 heroes · 10 stages'], isNew:true, blurb:['Trabzonspor formalı Salah ile portallardan geç, 500 puanda Karadeniz Fırtınası’nı aç.','Cross portals with Salah in Trabzonspor colours and unleash the Black Sea Storm at 500 points.']},
+    'ninja-rift': {cat:'arc', accent:'#26bbad', time:['8 karakter · 10 bölüm','8 heroes · 10 stages'], isNew:true, blurb:['Sekiz kahramandan birini seç, on boyutu keşfet ve 500 puanda özel gücünü aç.','Choose one of eight heroes, explore ten dimensions and unlock your power at 500 points.']},
     'trabzon-drive-3d': {cat:'sim', accent:'#c81e45', time:['3D sürüş · drift','3D driving · drift'], isNew:true, blurb:['Trabzon sahil yolu, Boztepe, Papara Park ve Ganita drift arenasında 10 araç, dolmuş modu, polis takibi ve Karadeniz hava koşullarıyla 3D sürüş simülasyonu.','3D driving and drift simulation across Trabzon’s coastal highway, Boztepe, Papara Park and Ganita with 10 cars, dolmuş mode, police chases and Black Sea weather.']},
     'demir-cephe': {cat:'str', accent:'#a3b18a', time:['3D taktik','3D tactics'], isNew:true, blurb:['Birliklerini yönet, kaynaklarını kullan ve stratejik noktaları kontrol et.','Command your units, manage resources and control strategic objectives.']},
     'apex-gp': {cat:'sim', accent:'#ef4444', time:['3D yarış','3D racing'], isNew:true, blurb:['Beş pistte Grand Prix, zamana karşı, eleme ve şampiyona yarışlarına katıl; garajda aracını özelleştir.','Race on five tracks in Grand Prix, time attack, elimination and championship modes; customize your car in the garage.']},
