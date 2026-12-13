@@ -1,0 +1,23 @@
+[hidden]{display:none!important}
+main>div{min-width:0}
+#desk{position:relative;aspect-ratio:1672/941;background:#35201c url(office.webp) center/cover}
+#desk button{position:absolute;transform:translate(-50%,-50%);top:78%;left:20%;box-shadow:0 4px 18px #0008;background:#081524ee;border:1px solid #ffffff73;border-radius:30px;padding:10px 15px}
+#desk button:before{content:"";display:inline-block;border-radius:50%;width:7px;height:7px;background:#9ee2ff;box-shadow:0 0 0 4px #94dcff26;margin-right:9px}
+#desk button:hover,#desk button:focus-visible{background:#8d1943}
+#desk button:nth-child(2){left:52%;top:86%}
+#desk button:last-child{left:80%;top:86%}
+#desk button.pending:before{background:#ffc267}
+aside{border-left:1px solid #ffffff15}
+nav button.active{box-shadow:inset 0 -3px #93dfff}
+section{max-height:max(520px,40vw)}
+section h2{font-family:Georgia,serif;font-weight:400;font-size:26px}
+section .card{background:#192c41;border:1px solid #ffffff13;border-radius:12px;padding:15px;margin:12px 0}
+.card p{margin:8px 0 12px}
+.card button{margin:3px 4px 0 0;background:#34526d}
+.card button:hover{background:#883053}
+.card b{display:block;margin:5px 0}
+.card small{color:#f0c483}
+#news{line-height:1.55}
+@media(max-width:940px){section{max-height:none}#desk button{font-size:12px;padding:9px}#news{padding:10px 15px}footer{padding:12px}#feed{font-size:13px}#desk button:nth-child(2){left:50%}#desk button:last-child{left:82%}}
+#desk button{white-space:nowrap}
+@media(max-width:540px){header{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}header>div:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}header b{font-size:13px}}
