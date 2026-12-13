@@ -53,7 +53,7 @@ async function loadMatch(){
  if(loading)return
  loading=true
  try{
- for(const path of ['../koy/vendor/three.min.js','stadium.js?v=3']){
+ for(const path of ['../koy/vendor/three.min.js','stadium.js?v=4']){
  await new Promise((resolve,reject)=>{
  const script=document.createElement('script')
  script.src=path;script.onload=resolve;script.onerror=reject;document.body.append(script)

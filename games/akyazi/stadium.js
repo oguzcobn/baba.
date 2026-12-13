@@ -1,11 +1,12 @@
-const T=THREE,scene=new T.Scene(),camera=new T.PerspectiveCamera(54,1,.2,500)
+const touring=!document.getElementById("desk")
+const T=THREE,scene=new T.Scene(),camera=new T.PerspectiveCamera(54,1,.2,2500)
 const renderer=new T.WebGLRenderer({antialias:true})
 $('arena').append(renderer.domElement)
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))
-scene.background=new T.Color(0x183451)
-scene.fog=new T.FogExp2(0x7395ad,.003)
-scene.add(new T.HemisphereLight(0xfffaff,0x8595ac,1))
-const sun=new T.DirectionalLight(0xffedcf,.42)
+scene.background=new T.Color(0x88b4d4)
+scene.fog=new T.FogExp2(0xabc7dc,.0016)
+scene.add(new T.HemisphereLight(0xfffaff,0x8595ac,.78))
+const sun=new T.DirectionalLight(0xffedcf,.48)
 sun.position.set(-30,60,40);scene.add(sun)
 const cube=new T.BoxGeometry(),sphere=new T.SphereGeometry(1,12,9)
 function mesh(geo,color,x,y,z,w,h,d,parent=scene){
@@ -51,6 +52,11 @@ const fans=surface(2048,512,c=>{
  c.fillStyle='#231428';c.fillRect(0,0,2048,512)
  for(let y=23;y>=0;y--)for(let x=0;x<156;x++){
   const a=x*13+Math.random()*4,b=y*21+Math.random()*6
+  if(touring){
+   c.fillStyle=x%39<3?'#aab1b9':y<3||y>20?'#7d2043':'#167abb'
+   c.fillRect(x*13,y*21,12,19)
+   c.fillStyle='#ffffff44';c.fillRect(x*13,y*21,12,3);continue
+  }
   if(x%39<3){c.fillStyle='#848791';c.fillRect(a,b,14,17);continue}
   c.fillStyle=['#751234','#932348','#182539','#64b0e2','#461426','#acd6ed'][Math.floor(Math.random()*6)]
   c.beginPath();c.ellipse(a+6,b+9,6,10,0,0,Math.PI*2);c.fill()
@@ -62,10 +68,14 @@ const ribbon=surface(2048,64,c=>{
  c.fillStyle='#70102c';c.fillRect(0,0,2048,64);c.font='bold 45px Arial'
  for(let i=0;i<4;i++){c.fillStyle='#fff';c.fillText('TRABZONSPOR',512*i+8,48);c.fillStyle='#88d4ff';c.fillText('1967',512*i+390,48)}
 })
+// Space the ribs along the perimeter rather than clustering them at the corners.
 function rim(i,r,h){
- const a=i*Math.PI/64
- const f=v=>Math.sign(v)*Math.pow(Math.abs(v),.41)
- return new T.Vector3((59+r)*f(Math.cos(a)),h,(40+r)*f(Math.sin(a)))
+ const angle=i*Math.PI/64
+ const x=Math.cos(angle),z=Math.sin(angle)
+ const a=59+r,b=40+r
+ const exponent=r>35?4:8
+ const scale=(Math.abs(x/a)**exponent+Math.abs(z/b)**exponent)**(-1/exponent)
+ return new T.Vector3(x*scale,h,z*scale)
 }
 function ring(r,h,R,H,map,color=0xffffff){
  const geo=new T.BufferGeometry(),pts=[],uv=[],indices=[]
@@ -91,22 +101,118 @@ ring(17,12,17,16,null,0x152536)
 ring(17,12,17,13,ribbon)
 ring(17,16,38,30,fans,0xccccee)
 ring(38,30,39,35,null,0x344152)
-ring(39,35,1,32,null,0xb4bdc8)
-ring(1,31.6,1,32,null,0xffffff)
 function beam(a,b,w,color){
  const vec=b.clone().sub(a)
  obj.position.copy(a).lerp(b,.5);obj.scale.set(w,w,vec.length())
  obj.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),vec.normalize())
  obj.updateMatrix();blocks.setMatrixAt(count,obj.matrix);blocks.setColorAt(count++,new T.Color(color))
 }
+const facets=[],tones=[]
+function face(a,b,c,tint){
+ for(const v of [a,b,c]){
+  facets.push(v.x,v.y,v.z)
+  tones.push(...new T.Color(tint).toArray())
+ }
+}
+// Folded membrane and exposed lower V braces.
+for(let i=0;i<128;i+=4){
+ const a=rim(i,47,29),b=rim(i+4,47,29)
+ const top=rim(i+2,40,40),tip=rim(i+2,53,23)
+ const inside=rim(i,1,32),next=rim(i+4,1,32)
+ const foot=rim(i+2,42,4),base=rim(i,43,14),end=rim(i+4,43,14)
+ face(inside,top,a,0xf6f8fd);face(inside,next,top,0xf8faff);face(next,b,top,0xf4f7fb)
+ face(a,top,tip,0xf9fbff);face(tip,top,b,0xe3ebf4)
+ face(a,tip,base,0xc5cfd8);face(base,tip,end,0xb4c1cd);face(end,tip,b,0xe3edf5)
+ for(const [u,v] of [[tip,a],[tip,b],[tip,top],[top,a],[top,b],[base,tip],[end,tip]])beam(u,v,.18,0x777e87)
+ beam(foot,base,.98,0xe9e9ed);beam(foot,end,.98,0xe9e9ed)
+ beam(foot,tip,.45,0x969fa9)
+ beam(a,inside,.46,0xe5e8e9)
+ beam(inside,next,.54,0xf6f9ff)
+ const mid=rim(i+2,3,29)
+ beam(inside,mid,.31,0xc6cdd4);beam(mid,next,.31,0xc6cdd4)
+ beam(mid,top,.31,0xc6cdd4)
+ for(let k=0;k<12;k++){
+  const point=inside.clone().lerp(next,(k+.5)/12)
+  beam(point.clone().setY(30.6),point.clone().setY(31.4),.52,0xffffff)
+ }
+}
+const shell=new T.BufferGeometry()
+shell.setAttribute('position',new T.Float32BufferAttribute(facets,3))
+shell.setAttribute('color',new T.Float32BufferAttribute(tones,3));shell.computeVertexNormals()
+scene.add(new T.Mesh(shell,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})))
+ring(39,0,39,30,null,0x25303c)
+ring(39,5,39,6,null,0x718194)
+ring(39,11,39,12,null,0x798591)
 for(let i=0;i<128;i++){
- beam(rim(i,1,31),rim(i+1,39,34),.24,0x485260)
- beam(rim(i,1,31),rim(i-1,39,34),.24,0x485260)
- beam(rim(i,1,31),rim(i+1,1,31),.45,0xffffff)
  const n=Math.ceil(rim(i,17,13).distanceTo(rim(i+1,17,13))/3)
  for(let k=0;k<n;k++){
   const p=rim(i,17,13).lerp(rim(i+1,17,13),k/n)
   beam(p,p.clone().setY(16),.14,0xa3b9cc)
+ }
+ const col=rim(i,40,0)
+ beam(col,col.clone().setY(14),.6,0xbfc6cc)
+}
+// A blue lower tier with seat lettering across the east stand.
+const seats=surface(3072,576,c=>{
+ c.fillStyle='#1175ad';c.fillRect(0,0,3072,576)
+ c.fillStyle='white';c.textAlign='center';c.font='900 310px Arial'
+ c.fillText('TRABZONSPOR',1536,421,2780)
+ for(let y=0;y<30;y++)for(let x=0;x<192;x++){
+  const u=x*16,v=y*19.2
+  if(x%32<2){c.fillStyle='#bfc0ba';c.fillRect(u,v,16,18);continue}
+  c.fillStyle='#08182f99';c.fillRect(u,v,16,4);c.fillRect(u,v,2,20)
+  if(Math.random()<(touring ? 0 : .7)){
+   c.fillStyle=['#202536','#84203b','#3497d0','#2d4669'][Math.floor(Math.random()*4)]
+   c.fillRect(u+2,v+5,12,14);c.fillStyle='#422f26';c.fillRect(u+5,v+1,6,6)
+  }
+ }
+})
+const east=mesh(new T.PlaneGeometry(94,19.8),0xffffff,0,7.16,-48.5,1,1,1)
+east.rotation.x=-Math.atan(1.7);east.material.map=seats
+for(const k of [-1,1]){
+ const board=mesh(new T.PlaneGeometry(16,7),0xffffff,74*k,26,0,1,1,1)
+ board.rotation.y=-k*Math.PI/2
+ board.material.map=surface(768,336,c=>{
+  c.fillStyle='#0c1934';c.fillRect(0,0,768,336);c.textAlign='center'
+  c.fillStyle='#92dfff';c.font='bold 52px Arial';c.fillText('TRABZONSPOR',384,90)
+  c.fillStyle='white';c.font='bold 118px Arial';c.fillText('1967',384,239)
+ })
+ const dugout=mesh(cube,0x63132e,k*15,1,36.4,13,2,2)
+ block(k*15,2.1,36.4,13,.12,2.3,0xcdd6dd)
+ for(let j=0;j<13;j++)block(k*15-6+j,1,35.3,.8,1.1,.5,0x30578a)
+}
+if(touring){
+ const footprint=mesh(new T.PlaneGeometry(248,204),0xffffff,0,-.07,0,1,1,1)
+ footprint.rotation.x=-Math.PI/2
+ footprint.material=new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:surface(512,512,c=>{
+  c.filter='blur(9px)';c.fillStyle='#0c1422b0'
+  c.beginPath();c.roundRect(22,20,453,450,113);c.fill()
+ })})
+ mesh(cube,0x20628c,0,-5,0,3000,1,3000)
+ mesh(cube,0x8e9297,0,-2,34,328,3,310)
+ mesh(cube,0xaca9a2,0,-.6,0,253,1,214)
+ for(let i=-30;i<=30;i++){
+  block(i*5,-.4,123,3,.05,.3,0xffffff)
+  for(const k of [-1,1])block(k*139,-.4,i*3,.24,.05,2.8,0xffffff)
+ }
+ const hills=new T.PlaneGeometry(2100,800,180,64)
+ hills.rotateX(-Math.PI/2)
+ const vertices=hills.attributes.position
+ for(let i=0;i<vertices.count;i++){
+  const x=vertices.getX(i),z=vertices.getZ(i)+400
+  const profile=90+31*Math.sin(x*.012)+17*Math.cos(x*.026+z*.014)+9*Math.cos(x*.058-z*.04)
+  vertices.setY(i,(profile+Math.random()*6)*Math.min(1,z/335)-5)
+ }
+ hills.computeVertexNormals()
+ const ridge=new T.Mesh(hills,new T.MeshLambertMaterial({color:0x365743}))
+ ridge.position.z=660;scene.add(ridge)
+ mesh(cube,0x496355,0,-6,476,2000,7,600)
+ for(let i=0;i<450;i++){
+  const h=6+Math.random()*28
+  const bx=Math.random()*1300-650,bz=200+Math.random()*160
+  block(bx,h/2-3,bz,12,h,14,i%3?0xbcb5a9:0xa1918a)
+  block(bx,h-3,bz,13,.7,15,0x864c40)
+  for(let level=1;level<h/4;level++)block(bx,level*4-4,bz-7.1,10,1.3,.1,0x516374)
  }
 }
 blocks.count=count;scene.add(blocks)
@@ -156,7 +262,7 @@ function athlete(i){
   }
  }
 }
-const players=Array.from({length:22},(_,i)=>athlete(i))
+const players=touring?[]:Array.from({length:22},(_,i)=>athlete(i))
 const ball=mesh(sphere,0xffffff,0,.12,0,.128,.128,.128)
 for(const k of [-1,1])for(const axis of ['x','y','z']){
  const patch=mesh(sphere,0x182432,0,0,0,.38,.38,.38,ball);patch.position[axis]=k*.69
@@ -236,4 +342,33 @@ function frame(now){
  camera.lookAt(d*(cam===0?focus*.78:cam===2?x:focus),1,cam===1?z*.78:z)
  renderer.render(scene,camera)
 }
-requestAnimationFrame(frame)
+if(!touring)requestAnimationFrame(frame)
+else{
+ ball.visible=shade.visible=false
+ let selected=0,drag=null,rotation=0,zoom=1
+ const presets=[[90,80,-203,15,48],[18,270,-80,0,52],[0,16,53,7,67],[0,1.8,31,10,77],[54,3,6,7,80]]
+ const arena=$('arena')
+ function renderPark(){
+  const [x,y,z,h,fov]=presets[selected]
+  camera.position.set(x,y,z)
+  if(selected<2)camera.position.applyAxisAngle(V(0,1,0),rotation)
+  camera.fov=Math.min(110,(fov+Math.max(0,1.7-camera.aspect)*38)*zoom)
+  camera.updateProjectionMatrix();camera.lookAt(0,h,0)
+  if(selected>=2)camera.rotateY(rotation)
+  renderer.render(scene,camera)
+ }
+ const buttons=document.querySelectorAll('nav button')
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  selected=i;rotation=0;zoom=1
+  buttons.forEach(el=>el.classList.toggle('active',el===b));renderPark()
+ })
+ arena.onpointerdown=e=>{drag=e.clientX;arena.setPointerCapture(e.pointerId)}
+ arena.onpointermove=e=>{
+  if(drag===null)return
+  rotation+=(e.clientX-drag)*.006;drag=e.clientX;renderPark()
+ }
+ arena.onlostpointercapture=()=>drag=null
+ arena.onwheel=e=>{zoom=Math.min(1.45,Math.max(.45,zoom+e.deltaY*.001));renderPark()}
+ new ResizeObserver(()=>{resize();renderPark()}).observe(arena)
+ renderPark()
+}
