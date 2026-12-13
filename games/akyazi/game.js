@@ -7,7 +7,7 @@ const fixtures=Array.from({length:34},(_,w)=>{
  return ring.slice(0,9).map((a,i)=>((i?i:w%17)+Math.floor(w/17))%2?[ring[17-i],a]:[a,ring[17-i]])
 })
 let s=JSON.parse(localStorage.getItem(key))||{w:0,cash:35,debt:40,fan:72,bonus:0,wage:0,ticket:30,coach:0,youth:0,stad:0,sign:[],sold:[],history:[],table:teams.map(()=>[0,0,0]),used:[],note:'Yönetim hedefi ilk üç. Tutarlar milyon avro, mali veriler kurgusaldır.'}
-let page=0,speed=1,cam=0,elapsed=0
+let page=s.match||s.w===34?0:4,speed=1,cam=0,elapsed=0
 const $=id=>document.getElementById(id),round=n=>Math.round(n*10)/10,clamp=n=>Math.min(100,Math.max(0,n))
 const home=()=>s.w%2===0, opponent=()=>fixtures[s.w]?.[0].find(i=>i!==ts)
 const ranking=()=>teams.map((_,i)=>i).sort((a,b)=>s.table[b][0]-s.table[a][0]||s.table[b][1]-s.table[a][1]||s.table[b][2]-s.table[a][2])
@@ -42,7 +42,7 @@ function transfer(i,j,buy){
 function draw(){
  const end=s.w===34,m=s.match,locked=end||m,rank=ranking()
  $('stats').innerHTML='<div><strong>AKYAZI</strong><small>Trabzonspor · Başkanlık</small></div>'+[['Hafta',Math.min(s.w+1,34)+'/34'],['Kasa',s.cash+' M€'],['Borç',s.debt+' M€'],['Taraftar','%'+s.fan],['Güç',round(strength())],['Puan',s.table[ts][0]]].map(([a,b])=>'<div><small>'+a+'</small><b>'+b+'</b></div>').join('')
- $('tabs').innerHTML=['Ofis','Transfer','Kadro','Lig'].map((a,i)=>btn(a,'page='+i+';draw()',false,page===i?'active':'')).join('')
+ $('tabs').innerHTML=['Kulüp','Transfer','Kadro','Lig','Gündem'].slice(0,locked?4:5).map((a,i)=>btn(a,'openPage('+i+')',false,page===i?'active':'')).join('')
  $('views').innerHTML=['Loca','Yayın','Kale arkası'].map((a,i)=>btn(a,'cam='+i+';draw()',false,cam===i?'active':'')).join('')
  $('news').textContent=s.note
  $('play').innerHTML=end?btn('Yeni sezon','resetGame()',false,'cta'):m?btn(speed? 'Duraklat':'Devam','speed=speed?0:1;draw()')+' '+btn((speed||1)+'×','speed=speed===1?3:speed===3?6:1;draw()'):btn('Maçı izle  ▶','start()',false,'cta')
@@ -67,18 +67,18 @@ function draw(){
  }else{
  html='<h2>Süper Lig</h2><small>Sıra · Takım / Averaj · Puan</small>'+rank.map((i,k)=>row((k+1)+'. '+teams[i].name,'<b>'+s.table[i][1]+'　'+s.table[i][0]+'</b>')).join('')+'<h2>Fikstür</h2>'+fixtures.map((f,i)=>row((i+1)+'. '+f[0].map(j=>teams[j].short).join(' – '),s.history[i]||'—')).join('')
  }
- $('panel').innerHTML=html;score()
+ $('panel').innerHTML=html;score();officePanel();if(m)loadMatch()
 }
 function resetGame(){if(confirm('Sezon kaydı silinsin mi?')){localStorage.removeItem(key);location.reload()}}
 function score(){
  const m=s.match,f=fixtures[s.w]?.[0]
  $('score').innerHTML=f?'<span>'+teams[f[0]].short+'</span><em>'+(m?m.goals.join(' : '):'VS')+'</em><span>'+teams[f[1]].short+'</span><span>'+(m?Math.floor(elapsed)+'′':'SÜPER LİG')+'</span>':'<span>SEZON SONU</span>'
- $('feed').innerHTML=f?'<small>'+(home()?'Akyazı · İç saha':'Deplasman')+' / '+teams[opponent()].name+'</small>'+(m?m.text:'Kararlarını ver ve maçı başlat.'):'Sezon tamamlandı.'
+ $('feed').innerHTML=f?'<small>'+(home()?'Akyazı · İç saha':'Deplasman')+' / '+teams[opponent()].name+'</small>'+(m?m.text:'Maç günü · Güç '+round(strength()+(s.prep||0)+(s.prime||0))+''):'Sezon tamamlandı.'
 }
 function start(){
- elapsed=0;speed=1
+ page=0;elapsed=0;speed=1
  s.match={goals:[0,0],text:'İlk düdük çaldı.',events:Array.from({length:18},()=>{
- const left=Math.random()<.53+(strength()+(s.prime||0)-power(opponent()))*(home()?1:-1)*.015
+ const left=Math.random()<.53+(strength()+(s.prep||0)+(s.prime||0)-power(opponent()))*(home()?1:-1)*.015
  return [left?1:-1,Math.random()<.16,Math.random()*34-17]
  }),done:0,time:0};save();draw()
 }
@@ -98,7 +98,7 @@ function tick(dt){
  for(const [id,x,y] of [[i,a,b],[j,b,a]]){const t=s.table[id];t[0]+=x>y?3:x===y?1:0;t[1]+=x-y;t[2]+=x}
  })
  const net=income()+(result>0?.6:0),line=fixtures[s.w][0].map(i=>teams[i].short).join(' '+m.goals.join('–')+' ')
- s.history.push(m.goals.join('–'));s.w++;s.prime=0;s.match=null;elapsed=0
+ s.history.push(m.goals.join('–'));s.w++;s.decisions={};s.prep=0;page=s.w===34?0:4;s.prime=0;s.match=null;elapsed=0
  commit('Maç sonu · '+line+'  |  Haftalık net '+round(net)+' M€',-net,result*5-(s.cash+net<0?5:0))
 }
 elapsed=s.match?.time||0;draw()
