@@ -7,7 +7,7 @@ const fixtures=Array.from({length:34},(_,w)=>{
  return ring.slice(0,9).map((a,i)=>((i?i:w%17)+Math.floor(w/17))%2?[ring[17-i],a]:[a,ring[17-i]])
 })
 let s=JSON.parse(localStorage.getItem(key))||{w:0,cash:35,debt:40,fan:72,bonus:0,wage:0,ticket:30,coach:0,youth:0,stad:0,sign:[],sold:[],history:[],table:teams.map(()=>[0,0,0]),used:[],note:'Yönetim hedefi ilk üç. Tutarlar milyon avro, mali veriler kurgusaldır.'}
-let page=s.match||s.w===34?0:4,speed=1,cam=0,elapsed=0
+let page=s.match||s.w===34?0:4,speed=1,cam=1,elapsed=0
 const $=id=>document.getElementById(id),round=n=>Math.round(n*10)/10,clamp=n=>Math.min(100,Math.max(0,n))
 const home=()=>s.w%2===0, opponent=()=>fixtures[s.w]?.[0].find(i=>i!==ts)
 const ranking=()=>teams.map((_,i)=>i).sort((a,b)=>s.table[b][0]-s.table[a][0]||s.table[b][1]-s.table[a][1]||s.table[b][2]-s.table[a][2])
@@ -45,10 +45,10 @@ function draw(){
  $('tabs').innerHTML=['Kulüp','Transfer','Kadro','Lig','Gündem'].slice(0,locked?4:5).map((a,i)=>btn(a,'openPage('+i+')',false,page===i?'active':'')).join('')
  $('views').innerHTML=['Loca','Yayın','Kale arkası'].map((a,i)=>btn(a,'cam='+i+';draw()',false,cam===i?'active':'')).join('')
  $('news').textContent=s.note
- $('play').innerHTML=end?btn('Yeni sezon','resetGame()',false,'cta'):m?btn(speed? 'Duraklat':'Devam','speed=speed?0:1;draw()')+' '+btn((speed||1)+'×','speed=speed===1?3:speed===3?6:1;draw()'):btn('Maçı izle  ▶','start()',false,'cta')
+ $('play').innerHTML=end?btn('Yeni sezon','resetGame()',false,'cta'):m?btn(speed? 'Duraklat':'Devam','speed=speed?0:1;draw()')+' '+btn(speed===.5?'1×':'½×','speed=speed===.5?1:.5;draw()')+' '+btn('Tekrar','elapsed=0;speed=1;tick(0)')+' '+btn('Geç','speed=1;tick(8)'):btn('Golleri izle  ▶','start()',false,'cta')
  let html=''
  if(page===0){
- html='<small>Başkanlık ofisi</small><h2>'+(end?'Sezon bitti':m?'Maç devam ediyor':'Haftanın kararları')+'</h2>'
+ html='<small>Başkanlık ofisi</small><h2>'+(end?'Sezon bitti':m?'Gol özeti':'Haftanın kararları')+'</h2>'
  if(end)html+='<p>'+ (rank[0]===ts?'Şampiyon Trabzonspor!':(rank.indexOf(ts)+1)+'. sırada tamamladın.')+' Kongre desteği %'+clamp(s.fan+(rank.indexOf(ts)<3?15:-20)+(s.cash<0?-20:0))+'</p>'
  html+=row('Haftalık net',income()+' M€')+row('Bilet · '+crowd().toLocaleString('tr-TR')+' kişi',[15,30,50].map(n=>btn(n+'€','s.ticket='+n+';commit(\'Bilet fiyatı güncellendi.\')',locked,n===s.ticket?'active':'')).join(' '))
  html+='<p>Gişe geliri iç sahada alınır. Eksi bakiye her hafta 5 destek puanı kaybettirir.</p>'
@@ -72,7 +72,7 @@ function draw(){
 function resetGame(){if(confirm('Sezon kaydı silinsin mi?')){localStorage.removeItem(key);location.reload()}}
 function score(){
  const m=s.match,f=fixtures[s.w]?.[0]
- $('score').innerHTML=f?'<span>'+teams[f[0]].short+'</span><em>'+(m?m.goals.join(' : '):'VS')+'</em><span>'+teams[f[1]].short+'</span><span>'+(m?Math.floor(elapsed)+'′':'SÜPER LİG')+'</span>':'<span>SEZON SONU</span>'
+ $('score').innerHTML=f?'<span>'+teams[f[0]].short+'</span><em>'+(m?m.goals.join(' : '):'VS')+'</em><span>'+teams[f[1]].short+'</span><span>'+(m?m.events[m.done][3]+'′':'SÜPER LİG')+'</span>':'<span>SEZON SONU</span>'
  $('feed').innerHTML=f?'<small>'+(home()?'Akyazı · İç saha':'Deplasman')+' / '+teams[opponent()].name+'</small>'+(m?m.text:'Maç günü · Güç '+round(strength()+(s.prep||0)+(s.prime||0))+''):'Sezon tamamlandı.'
 }
 function start(){
@@ -80,18 +80,35 @@ function start(){
  s.match={goals:[0,0],text:'İlk düdük çaldı.',events:Array.from({length:18},()=>{
  const left=Math.random()<.53+(strength()+(s.prep||0)+(s.prime||0)-power(opponent()))*(home()?1:-1)*.015
  return [left?1:-1,Math.random()<.16,Math.random()*34-17]
- }),done:0,time:0};save();draw()
+ }),done:0,time:0};prepare()
 }
+function prepare(){
+ const m=s.match
+ if(!m.clips){
+  m.events=m.events.map((e,i)=>[...e,i*5+1+Math.floor(Math.random()*5),Math.floor(Math.random()*3)]).slice(m.done).filter(e=>e[1])
+  m.clips=true;m.done=0;m.base=m.goals.slice();elapsed=0
+ }
+ speed=1
+ tick(0)
+ if(s.match){page=0;save();draw()}
+}
+const finishTime=4.72
 function tick(dt){
  const m=s.match;if(!m||!speed)return
- elapsed=Math.min(90,elapsed+dt*speed*1.5);m.time=elapsed
- while(m.done<Math.floor(elapsed/5)){
- const [dir,goal]=m.events[m.done++],k=dir===1?0:1
- if(goal)m.goals[k]++
- m.text=teams[fixtures[s.w][0][k]].name+(goal?' GOL!':' şutunu çekti, kaleci kurtardı.');save()
+ elapsed+=dt*speed
+ if(elapsed>=7){m.base[m.events[m.done][0]===1?0:1]++;m.done++;elapsed=0}
+ m.time=elapsed
+ const e=m.events[m.done]
+ if(e){
+  const k=e[0]===1?0:1
+  m.goals=m.base.slice()
+  if(elapsed>=finishTime)m.goals[k]++
+  m.text=teams[fixtures[s.w][0][k]].name+' · '+(elapsed>=finishTime?'GOL!':['Ara pas','Kanattan orta','Ceza sahası dışından'][e[4]])+' · '+(m.done+1)+' / '+m.events.length
+  if(Math.floor(elapsed)!==Math.floor(elapsed-dt*speed)||elapsed===0)save()
+  score();return
  }
- score()
- if(elapsed<90)return
+ m.goals=m.base.slice()
+
  let [a,b]=m.goals,result=Math.sign((a-b)*(home()?1:-1))
  fixtures[s.w].forEach(([i,j],n)=>{
  if(n){a=0;b=0;for(let k=0;k<9;k++){a+=Math.random()<.18+(power(i)-power(j))*.009;b+=Math.random()<.14+(power(j)-power(i))*.009}}
@@ -99,6 +116,6 @@ function tick(dt){
  })
  const net=income()+(result>0?.6:0),line=fixtures[s.w][0].map(i=>teams[i].short).join(' '+m.goals.join('–')+' ')
  s.history.push(m.goals.join('–'));s.w++;s.decisions={};s.prep=0;page=s.w===34?0:4;s.prime=0;s.match=null;elapsed=0
- commit('Maç sonu · '+line+'  |  Haftalık net '+round(net)+' M€',-net,result*5-(s.cash+net<0?5:0))
+ commit((m.goals[0]+m.goals[1]?'Maç sonu · ':'Golsüz beraberlik · ')+line+'  |  Haftalık net '+round(net)+' M€',-net,result*5-(s.cash+net<0?5:0))
 }
-elapsed=s.match?.time||0;draw()
+elapsed=s.match?.time||0;if(s.match)prepare();else draw()
