@@ -98,7 +98,8 @@ new ResizeObserver(resize).observe($('arena'));resize()
 let last=performance.now(),previousView
 function frame(now){
  requestAnimationFrame(frame)
- tick(Math.min(.25,(now-last)/1000));last=now
+ tick(Math.max(0,Math.min(.25,(now-last)/1000)));last=now
+ if(!s.match)return
  const m=s.match,[dir,goal,lane]=m?.events[m.done]||[1,false,0]
  const t=elapsed%5/5
  const path=[[0,0],[18,lane],[28,-lane*.4],[41,lane*.35],[goal?54:51,Math.sign(lane)*2]]
