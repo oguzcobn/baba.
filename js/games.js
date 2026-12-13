@@ -213,6 +213,7 @@ const App = (() => {
     { id: 'ninja-rift', name: ['Multiverse Clash','Multiverse Clash'], tags: [['Aksiyon','Action'], ['Platform','Platform'], ['Arcade','Arcade']], best: () => T('7 karakter · 10 bölüm','7 heroes · 10 stages') },
     { id: 'trabzon-drive-3d', name: ['Trabzon Drive 3D — Sürüş & Drift', 'Trabzon Drive 3D — Driving & Drift'], tags: [['Simülasyon','Simulation'], ['Drift','Drift'], ['Trabzon','Trabzon']], best: () => { try { const b = +(localStorage.getItem('trabzon_drive_best_drift_v1') || 0); return b > 0 ? T('Drift ' + b.toLocaleString(I18N.locale), 'Drift ' + b.toLocaleString(I18N.locale)) : T('10 araç · Trabzon', '10 cars · Trabzon'); } catch (_) { return T('10 araç · Trabzon', '10 cars · Trabzon'); } } },
     { id: 'demir-cephe', name: ['DEMİR CEPHE — 3D Taktik Strateji', 'DEMİR CEPHE — 3D Tactical Strategy'], tags: [['Strateji','Strategy'], ['Gerçek zamanlı','Real-time'], ['3D','3D']], best: () => T('Yeni','New') },
+    { id: 'akyazi', name: ['Akyazı — Trabzonspor Başkanı','Akyazı — Club President'], tags: [['Simülasyon','Simulation'],['Futbol','Football'],['3D','3D']], best: () => '34 hafta' },
     { id: 'apex-gp', name: ['APEX GP — 3D Yarış Simülasyonu', 'APEX GP — 3D Racing Simulator'], tags: [['Simülasyon','Simulation'], ['Yarış','Racing'], ['3D','3D']], best: () => T('5 pist','5 tracks') },
     { id: 'yorunge', name: ['YÖRÜNGE 2.5D — Uzay Simülatörü', 'YÖRÜNGE 2.5D — Space Simulator'], tags: [['Simülasyon','Simulation'], ['Uzay','Space'], ['2.5D','2.5D']], best: () => T('Yeni','New') },
     {id:'iki-milyarin-golgesi',name:['İki Milyarın Gölgesi','İki Milyarın Gölgesi'],tags:[['Yaşam simülasyonu','Life simulation'],['Bilimkurgu','Science fiction']],best:()=>T('24 bölüm','24 chapters')},
@@ -394,6 +395,7 @@ const App = (() => {
     'ninja-rift': 'img/library/ninja-rift-shot.jpg',
     'trabzon-drive-3d': 'img/library/trabzon-drive-3d-shot.jpg',
     'demir-cephe': 'img/library/demir-cephe-1280.svg',
+    'akyazi': 'img/library/akyazi-shot.jpg',
     'apex-gp': 'img/library/apex-gp-1280.svg',
     'yorunge': 'img/library/yorunge-1280.svg',
     'iki-milyarin-golgesi':'img/library/iki-milyarin-golgesi-1280.webp',
@@ -1518,6 +1520,7 @@ const App = (() => {
       lead: T('Birliklerini yönet ve oyun haritasındaki stratejik noktaları kontrol et.', 'Command your units and control strategic objectives on the game map.'),
       tip: T('Fare veya dokunmatik kontrolleri kullan; oyun içi rehberi incele.', 'Use mouse or touch controls and consult the in-game guide.')
     });
+    else if (r === 'akyazi') openEmbeddedGame({ title:'Akyazı — Trabzonspor Başkanı', url:'games/akyazi/index.html', tag:'Futbol · 3D', lead:'Kulübü yönet, maçı locadan izle.', tip:'Kararlarını maçtan önce ver.' });
     else if (r === 'apex-gp') openEmbeddedGame({
       title: T('APEX GP — 3D Yarış Simülasyonu', 'APEX GP — 3D Racing Simulator'),
       url: 'games/apex-gp/index.html',
