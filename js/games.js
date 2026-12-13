@@ -210,6 +210,7 @@ const App = (() => {
 
   /* ---------------- menü ---------------- */
   const GAMES = [
+    { id: 'ninja-rift', name: ['Ninja Rift — Trabzonspor','Ninja Rift — Trabzonspor'], tags: [['Aksiyon','Action'], ['Platform','Platform'], ['Salah','Salah']], best: () => T('8 karakter · 10 bölüm','8 heroes · 10 stages') },
     { id: 'trabzon-drive-3d', name: ['Trabzon Drive 3D — Sürüş & Drift', 'Trabzon Drive 3D — Driving & Drift'], tags: [['Simülasyon','Simulation'], ['Drift','Drift'], ['Trabzon','Trabzon']], best: () => { try { const b = +(localStorage.getItem('trabzon_drive_best_drift_v1') || 0); return b > 0 ? T('Drift ' + b.toLocaleString(I18N.locale), 'Drift ' + b.toLocaleString(I18N.locale)) : T('10 araç · Trabzon', '10 cars · Trabzon'); } catch (_) { return T('10 araç · Trabzon', '10 cars · Trabzon'); } } },
     { id: 'demir-cephe', name: ['DEMİR CEPHE — 3D Taktik Strateji', 'DEMİR CEPHE — 3D Tactical Strategy'], tags: [['Strateji','Strategy'], ['Gerçek zamanlı','Real-time'], ['3D','3D']], best: () => T('Yeni','New') },
     { id: 'apex-gp', name: ['APEX GP — 3D Yarış Simülasyonu', 'APEX GP — 3D Racing Simulator'], tags: [['Simülasyon','Simulation'], ['Yarış','Racing'], ['3D','3D']], best: () => T('5 pist','5 tracks') },
@@ -390,6 +391,7 @@ const App = (() => {
   // Cover artwork for the six featured games. Others retain their original SVG artwork.
   // Oyun kütüphanesi kapakları (img/library/*-1280.webp; 640 px sürümü srcset ile)
   const GAME_COVERS = Object.freeze({
+    'ninja-rift': 'img/library/ninja-rift-shot.jpg',
     'trabzon-drive-3d': 'img/library/trabzon-drive-3d-shot.jpg',
     'demir-cephe': 'img/library/demir-cephe-1280.svg',
     'apex-gp': 'img/library/apex-gp-1280.svg',
@@ -1495,6 +1497,13 @@ const App = (() => {
     else if (r === 'rota-conference') rotaConference();
     else if (r === 'runaway-cheese') runawayCheese();
     else if (r === 'sis-hatti') sisHatti();
+    else if (r === 'ninja-rift') openEmbeddedGame({
+      title: 'Ninja Rift — Trabzonspor',
+      url: 'games/ninja-rift/index.html',
+      tag: T('2D aksiyon · Platform','2D action · Platform'),
+      lead: T('Salah ve yedi kahramanla on boyutta kayıp parşömenleri topla.', 'Collect lost scrolls across ten dimensions with Salah and seven other heroes.'),
+      tip: T('Oklarla hareket et. A ve D ile saldır. 500 puanda F ile özel gücü kullan.', 'Move with the arrows. Attack with A and D. Use F at 500 points.')
+    });
     else if (r === 'trabzon-drive-3d') openEmbeddedGame({
       title: T('Trabzon Drive 3D — Sürüş & Drift', 'Trabzon Drive 3D — Driving & Drift'),
       url: 'games/trabzon-drive-3d/index.html?v=3',
