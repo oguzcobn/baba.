@@ -53,7 +53,7 @@ async function loadMatch(){
  if(loading)return
  loading=true
  try{
- for(const path of ['../koy/vendor/three.min.js','stadium.js']){
+ for(const path of ['../koy/vendor/three.min.js','stadium.js?v=3']){
  await new Promise((resolve,reject)=>{
  const script=document.createElement('script')
  script.src=path;script.onload=resolve;script.onerror=reject;document.body.append(script)
@@ -61,7 +61,7 @@ async function loadMatch(){
  }
  if(!$('arena').querySelector('canvas'))throw Error()
  }catch{
- $('views').textContent='3B görüntü yok · Canlı anlatım'
+ $('views').textContent='3B görüntü yok · Gol özeti'
  setInterval(()=>tick(.2),200)
  }
 }
