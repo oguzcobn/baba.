@@ -281,65 +281,43 @@ function frame(now){
  requestAnimationFrame(frame)
  tick(Math.max(0,Math.min(.25,(now-last)/1000)));last=now
  if(!s.match)return
- const view=[cam,elapsed,s.w,camera.aspect,renderer.domElement.width].join()
+ const view=[cam,clockTime,s.w,camera.aspect,renderer.domElement.width].join()
  if(view===previousView)return
  previousView=view
- const [d,,lane,,type]=s.match.events[s.match.done],t=elapsed
- const side=Math.sign(lane)||1,wide=side*(type===1?21:10+Math.abs(lane)*.35)
- const endZ=-side*(2.46+Math.abs(lane)*.044),height=.38+Math.abs(lane)*.091
- const hitX=[40,44,31][type],hitZ=side*[3,1,5][type]
- const passX=[25,41,21][type],passTime=2.15
- const shotTime=finishTime-(52.5-hitX)/23
- const pass=unit((t-passTime)/(shotTime-passTime)),shot=unit((t-shotTime)/(finishTime-shotTime))
- const head=type===1?1.94:.13
- let x=passX-5*(passTime-t),z=wide,y=.13+.057*Math.abs(Math.sin(t*9))
- if(t>=passTime){
-  x=blend(passX,hitX,pass);z=blend(wide,hitZ,pass)
-  y=blend(.13,head,pass)+(type===1?3.45:.35)*4*pass*(1-pass)
+ const t=clockTime,frames=timeline.frames
+ const sample=(time,col)=>{
+  const k=Math.max(0,Math.min(21599.9999,time*4)),j=Math.floor(k),n=j*47+col
+  return blend(frames[n],frames[n+47],k-j)
  }
- if(t>=shotTime){
-  x=blend(hitX,52.5,shot);z=blend(hitZ,endZ,shot)
-  y=blend(head,height,shot)+4.9*(finishTime-shotTime)**2*shot*(1-shot)
- }
- if(t>=finishTime){
-  const v=t-finishTime
-  x=52.5+Math.min(1.85,v*22)-.85*unit(v-.09)
-  y=.13+(height-.13)*Math.abs(Math.cos(v*6))*Math.exp(-v*2)
- }
- ball.position.set(d*x,y,z);ball.rotation.z=-d*Math.min(4.8,t)*23;shade.position.set(d*x,.018,z)
+ const x=sample(t,0),y=sample(t,1),z=sample(t,2)
+ const e=currentEvent,age=t-e.time
+ ball.position.set(x,y,z)
+ ball.rotation.set(z*5,0,-x*5)
+ shade.position.set(x,.018,z)
  players.forEach((pose,i)=>{
-  const k=i%11,attack=(i<11)===(d===1),forward=attack?d:-d
-  let px=(attack?6:18)+k*2.1+t*(attack?2.3:1.6),pz=(k%4-1.5)*11+side*Math.sin(k+t)*2
-  let kick=0,dive=0,joy=0,jump=0,angle=forward*Math.PI/2
-  let stride=Math.sin(t*10+k)
-  if(!k){
-   px=attack?-48:50.8;pz=attack?0:side*(1-2.4*unit((t-shotTime-.1)/.5))
-   dive=attack?0:d*side*unit((t-shotTime-.13)/.51)
-   stride=0
-  }else if(attack&&k===9){
-   px=passX-.6+Math.min(0,t-passTime)*5+unit(t-passTime)*2;pz=wide
-   angle=Math.atan2(d*(hitX-passX),hitZ-wide)
-   kick=Math.exp(-120*(t-passTime)**2)
-  }else if(attack&&k===10){
-   px=hitX-.53+Math.min(0,t-shotTime)*4.5+unit((t-shotTime)/2)*5
-   pz=hitZ+side*(Math.max(0,shotTime-t)*1.4+unit(t-finishTime)*4)
-   angle=Math.atan2(d*(52.5-hitX),endZ-hitZ)
-   if(type===1)jump=.33*Math.exp(-15*(t-shotTime)**2)
-   else kick=Math.exp(-130*(t-shotTime)**2)-.68*Math.exp(-100*(t-shotTime+.2)**2)
-   stride*=1-Math.abs(kick)
-  }else if(!attack&&k===10){
-   px=hitX-1.9+Math.min(0,t-shotTime)*4+unit(t-shotTime)*5;pz=hitZ+side*2.1
+  const c=3+i*2,px=sample(t,c),pz=sample(t,c+1)
+  const dx=px-sample(t-.15,c),dz=pz-sample(t-.15,c+1)
+  const run=unit(Math.hypot(dx,dz)/.58)
+  let angle=run>.16?Math.atan2(dx,dz):Math.atan2(x-px,z-pz)
+  let stride=Math.sin(t*(i%2?10:11)+i)*run,kick=0,dive=0
+  if(i===e.actor&&(e.kind==='pass'||e.kind==='shot')&&age<.33){
+   angle=Math.atan2(e.x-px,e.z-pz);kick=Math.exp(-48*(age-.085)**2);stride*=1-kick
   }
-  if(k&&attack)joy=unit((t-finishTime)*3)
-  pose(d*px,pz,angle,stride,kick,dive,joy,jump)
+  if(i%11===0&&e.kind==='shot'&&e.target===i){
+   angle=-Math.sign(e.x)*Math.PI/2
+   dive=Math.sign(e.x)*Math.sign(pz-e.z)*unit((age-.14)/Math.max(.2,e.duration-.16))
+  }
+  const joy=e.kind==='goal'&&(i<11)===(e.actor<11)?unit(age*3):0
+  pose(px,pz,angle,stride,kick,dive,joy,joy*.22*Math.abs(Math.sin(age*5)))
  })
- const focus=blend(x,51,unit((t-shotTime+.45)*.9))
+ const focus=col=>[0,.12,.24,.36,.48].reduce((a,lag)=>a+sample(t-lag,col)/5,0)
+ const fx=focus(0),fz=focus(2)
  if(cam===0)camera.position.set(0,23,53)
- if(cam===1)camera.position.set(d*(focus-10),11,side*(26+Math.max(0,side*z)*.62))
- if(cam===2)camera.position.set(d*57,4.7,-side*6)
- camera.fov=(cam===0?51:cam===1?38:59)+Math.max(0,1.6-camera.aspect)*16
+ if(cam===1)camera.position.set(.76*fx,15,Math.min(38,31+.65*fz))
+ if(cam===2)camera.position.set(57,8,-6)
+ camera.fov=(cam===0?54:cam===1?47:62)+Math.max(0,1.6-camera.aspect)*16
  camera.updateProjectionMatrix()
- camera.lookAt(d*(cam===0?focus*.78:cam===2?x:focus),1,cam===1?z*.78:z)
+ camera.lookAt(cam===0?fx*.8:fx,1,fz)
  renderer.render(scene,camera)
 }
 if(!touring)requestAnimationFrame(frame)
