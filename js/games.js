@@ -394,7 +394,7 @@ const App = (() => {
   // Oyun kütüphanesi kapakları (img/library/*-1280.webp; 640 px sürümü srcset ile)
   const GAME_COVERS = Object.freeze({
     'ninja-rift': 'img/library/ninja-rift-shot.jpg',
-    'mahalle': 'img/library/mahalle-shot.webp',
+    'mahalle': 'img/library/mahalle-shot.jpg',
     'trabzon-drive-3d': 'img/library/trabzon-drive-3d-shot.jpg',
     'demir-cephe': 'img/library/demir-cephe-1280.svg',
     'akyazi': 'img/library/akyazi-shot.jpg',
