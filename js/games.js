@@ -210,6 +210,7 @@ const App = (() => {
 
   /* ---------------- menü ---------------- */
   const GAMES = [
+    { id: 'mahalle', name: ['Mahalle — Klasik Sanal Dünya', 'Mahalle — Classic Social World'], tags: [['Sosyal','Social'], ['Trabzon','Trabzon'], ['Keşif','Explore']], best: () => T('Trabzon Sokağı · 4 Bölge','Trabzon Street · 4 districts') },
     { id: 'ninja-rift', name: ['Multiverse Clash','Multiverse Clash'], tags: [['Aksiyon','Action'], ['Platform','Platform'], ['Arcade','Arcade']], best: () => T('7 karakter · 10 bölüm','7 heroes · 10 stages') },
     { id: 'trabzon-drive-3d', name: ['Trabzon Drive 3D — Sürüş & Drift', 'Trabzon Drive 3D — Driving & Drift'], tags: [['Simülasyon','Simulation'], ['Drift','Drift'], ['Trabzon','Trabzon']], best: () => { try { const b = +(localStorage.getItem('trabzon_drive_best_drift_v1') || 0); return b > 0 ? T('Drift ' + b.toLocaleString(I18N.locale), 'Drift ' + b.toLocaleString(I18N.locale)) : T('10 araç · Trabzon', '10 cars · Trabzon'); } catch (_) { return T('10 araç · Trabzon', '10 cars · Trabzon'); } } },
     { id: 'demir-cephe', name: ['DEMİR CEPHE — 3D Taktik Strateji', 'DEMİR CEPHE — 3D Tactical Strategy'], tags: [['Strateji','Strategy'], ['Gerçek zamanlı','Real-time'], ['3D','3D']], best: () => T('Yeni','New') },
@@ -393,6 +394,7 @@ const App = (() => {
   // Oyun kütüphanesi kapakları (img/library/*-1280.webp; 640 px sürümü srcset ile)
   const GAME_COVERS = Object.freeze({
     'ninja-rift': 'img/library/ninja-rift-shot.jpg',
+    'mahalle': 'img/library/mahalle-shot.webp',
     'trabzon-drive-3d': 'img/library/trabzon-drive-3d-shot.jpg',
     'demir-cephe': 'img/library/demir-cephe-1280.svg',
     'akyazi': 'img/library/akyazi-shot.jpg',
@@ -1505,6 +1507,13 @@ const App = (() => {
       tag: T('2D aksiyon · Platform','2D action · Platform'),
       lead: T('Yedi kahramandan birini seç ve on boyutta kayıp parşömenleri topla.', 'Collect lost scrolls across ten dimensions with one of seven heroes.'),
       tip: T('Oklarla hareket et. A ve D ile saldır. 500 puanda F ile özel gücü kullan.', 'Move with the arrows. Attack with A and D. Use F at 500 points.')
+    });
+    else if (r === 'mahalle') openEmbeddedGame({
+      title: T('Mahalle — Klasik Sanal Dünya', 'Mahalle — Classic Social World'),
+      url: 'games/mahalle/index.html',
+      tag: T('Sanal dünya · Trabzon · Keşif', 'Social world · Trabzon · Explore'),
+      lead: T('Trabzon Sokağı’nda dolaş, mahalle sakinleriyle tanış, görevleri tamamla ve klasik mahalle mekânlarını keşfet.', 'Explore Trabzon Street, meet neighbors, complete quests and visit classic neighborhood hangouts.'),
+      tip: T('WASD veya oklarla hareket et. Mobilde ekrandaki kontrolleri kullan. Haritadan kafe ve dükkânlara geç.', 'Move with WASD or arrow keys. Use the on-screen controls on mobile. Visit the cafe and shops from the map.')
     });
     else if (r === 'trabzon-drive-3d') openEmbeddedGame({
       title: T('Trabzon Drive 3D — Sürüş & Drift', 'Trabzon Drive 3D — Driving & Drift'),
