@@ -230,7 +230,6 @@ const App = (() => {
     { id: 'futbol', name: ['Futbol — Tarafını Seç', 'Football — Pick Your Side'], tags: [['Draft', 'Draft'], ['Kariyer', 'Career'], ['2D maç', '2D match']], best: () => T('2 mod', '2 modes') },
     { id: 'career', name: ['Menajerlik Kariyeri', 'Manager Career'], tags: [['Kariyer', 'Career'], ['Transfer', 'Transfers'], ['Canlı maç', 'Live match']], best: () => { try { const s = JSON.parse(localStorage.getItem('baba_career_save')); return s ? T(`Sezon ${s.season} · H${Math.min(s.week + 1, 34)}`, `Season ${s.season} · W${Math.min(s.week + 1, 34)}`) : T('Yeni', 'New'); } catch (e) { return ''; } } },
     { id: 'draft', name: 'Süper Lig Draft', tags: [['Futbol', 'Football'], ['18 kulüp', '18 clubs'], ['İstatistik', 'Stats']], best: () => ls.get('draft_best', 0) + T(' p', ' pts') },
-    { id: 'istiklal1919', name: ['1919: Medeniyetlerin Çağı', '1919: Age of Civilizations'], tags: [['Strateji', 'Strategy'], ['1919–1923', '1919–1923'], ['İki mod', 'Two modes']], best: () => T('Dünya modu · 32 bölgeli tarihsel senaryo', 'World mode · 32-region historical campaign') },
     { id: 'vadi', name: 'Empires of the Valley', tags: [['Strateji', 'Strategy'], ['Şehir kurma', 'City-building']], best: () => T('3 Bölümlük Sefer', 'Three-Chapter Campaign') },
     { id: 'runaway-cheese', name: ['Peynir Kaçışı 3D', 'Cheese Escape 3D'], tags: [['3D Arcade', '3D Arcade'], ['Fizik', 'Physics'], ['Kovalamaca', 'Chase']], best: () => { try { const v = Number(localStorage.getItem('baba_cheese_best') || 0); return v > 0 ? v + ' m' : T('Yeni', 'New'); } catch (e) { return T('Yeni', 'New'); } } },
     { id: 'sis-hatti', name: ['SİS HATTI. — 02:17', 'FOG LINE. — 02:17'], tags: [['Pixel Art', 'Pixel Art'], ['Hikâye', 'Story'], ['Gizem', 'Mystery']], best: () => { try { const data=JSON.parse(localStorage.getItem('baba_sis_hatti_v1') || '{}'); return data.ending ? T('Hikâye bitti', 'Story completed') : T('4 farklı son', '4 endings'); } catch (_) { return T('4 farklı son', '4 endings'); } } },
@@ -416,7 +415,6 @@ const App = (() => {
     'futbol': 'img/library/futbol-1280.webp',
     'career': 'img/library/career-1280.webp',
     'draft': 'img/library/draft-1280.webp',
-    'istiklal1919': 'img/library/istiklal1919-1280.webp',
     'vadi': 'img/library/vadi-1280.webp',
     'pitch': 'img/library/pitch-shot.jpg',
     'kafa-topu': 'img/library/kafa-topu-1280.webp',
@@ -459,7 +457,6 @@ const App = (() => {
   }
   const ART = {
     'hayat-oyunu': `<svg viewBox="0 0 200 130"><defs><linearGradient id="hgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset=".65" stop-color="#ff7a59"/><stop offset="1" stop-color="#c8486b"/></linearGradient><linearGradient id="hgW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a8fc7"/><stop offset="1" stop-color="#123d63"/></linearGradient></defs><rect width="200" height="130" fill="url(#hgS)"/><circle cx="148" cy="70" r="24" fill="#ffe9b0"/><g fill="#5b2a4e" opacity=".55"><rect x="8" y="50" width="16" height="50" rx="2"/><rect x="40" y="38" width="18" height="62" rx="2"/><rect x="92" y="46" width="16" height="54" rx="2"/><rect x="170" y="44" width="20" height="56" rx="2"/></g><g fill="#3a1b3d"><rect x="20" y="62" width="20" height="40" rx="2"/><rect x="60" y="48" width="22" height="54" rx="2"/><rect x="112" y="58" width="18" height="44" rx="2"/><rect x="150" y="66" width="22" height="36" rx="2"/></g><g fill="#ffd27a"><rect x="25" y="68" width="3" height="4"/><rect x="33" y="78" width="3" height="4"/><rect x="65" y="56" width="3" height="4"/><rect x="74" y="66" width="3" height="4"/><rect x="66" y="80" width="3" height="4"/><rect x="117" y="64" width="3" height="4"/><rect x="124" y="76" width="3" height="4"/><rect x="156" y="72" width="3" height="4"/><rect x="164" y="84" width="3" height="4"/></g><rect y="100" width="200" height="30" fill="url(#hgW)"/><path d="M118 108h16l-3 4h-10z" fill="#fff"/><path d="M126 108V97l6 10z" fill="#7b1e3b"/><text x="14" y="30" font-size="14">❤️</text><text x="84" y="26" font-size="13">💼</text><text x="176" y="28" font-size="13">🎓</text><text x="44" y="122" font-size="11">🏠</text></svg>`,
-    istiklal1919: `<svg viewBox="0 0 200 130" aria-hidden="true"><defs><linearGradient id="warBg" x2="1" y2="1"><stop stop-color="#263d32"/><stop offset="1" stop-color="#82714b"/></linearGradient></defs><rect width="200" height="130" fill="url(#warBg)"/><path d="M0 95L48 58 84 76 140 34 200 73v57H0Z" fill="#3d5441"/><path d="M0 117L53 75 111 94 159 49 200 80v50H0Z" fill="#273f31"/><path d="M100 18v83" stroke="#e4d2a0" stroke-width="2"/><path d="M100 20h53v31h-53Z" fill="#b43b34"/><path d="M122 27a10 10 0 1 0 0 18 8 8 0 1 1 0-18" fill="#fff"/><path d="m139 31 2 5 5 .2-4 3 1.5 5-4.5-3-4 3 1.5-5-4-3 5-.2Z" fill="#fff"/><text x="16" y="113" fill="#e9d9a8" font-size="29" font-weight="900" font-family="Georgia">1919</text></svg>`,
     vadi: `<svg viewBox="0 0 200 130"><rect width="200" height="130" fill="#bfe3f2"/><path d="M100 30 190 75 100 120 10 75Z" fill="#7cc04f"/><path d="M10 75 100 120v10L10 85Z" fill="#8a5a36"/><path d="M190 75 100 120v10l90-45Z" fill="#6f4628"/><path d="M40 60 70 75 55 82.500 25 67.500Z" fill="#4aa3df"/><path d="M118 62 140 73 118 84 96 73Z" fill="#8b5a2b" fill-opacity=".55"/><g><path d="M92 62v-14l12-7 12 7v14l-12 6Z" fill="#f3e3c3"/><path d="M90 48l14-9 14 9-14 7Z" fill="#b5523a"/><rect x="101" y="57" width="6" height="9" fill="#7a4a2a"/></g><g fill="#2f7d46"><path d="M150 78l7-16 7 16Z"/><path d="M160 86l7-16 7 16Z"/><path d="M140 88l7-16 7 16Z"/><path d="M62 96l7-16 7 16Z"/><path d="M76 102l7-16 7 16Z"/></g><g fill="#9aa3ad"><path d="M120 98l8-6 8 6-8 4Z"/><path d="M130 104l7-5 7 5-7 4Z"/></g></svg>`,
     futbol: `<svg viewBox="0 0 200 130"><rect width="100" height="130" fill="#e9542f"/><rect x="100" width="100" height="130" fill="#0b1c2e"/><g fill="#fff" opacity=".25">${Array.from({ length: 24 }, (_, i) => `<circle cx="${(i * 37) % 100}" cy="${(i * 23) % 130}" r="1.3"/>`).join('')}</g><text x="100" y="62" text-anchor="middle" font-size="26" font-weight="900" font-family="system-ui" fill="#fff" opacity=".92" letter-spacing="-1">TARAFINI</text><text x="100" y="88" text-anchor="middle" font-size="26" font-weight="900" font-family="system-ui" fill="#fff" opacity=".92" letter-spacing="-1">SEÇ.</text><rect x="22" y="104" width="56" height="14" fill="#d8f424"/><text x="50" y="114" text-anchor="middle" font-size="7.5" font-weight="900" font-family="system-ui" fill="#111">DRAFT</text><rect x="122" y="104" width="56" height="14" fill="#d8f424"/><text x="150" y="114" text-anchor="middle" font-size="7.5" font-weight="900" font-family="system-ui" fill="#111">KARİYER</text></svg>`,
     career: `<svg viewBox="0 0 200 130"><defs><linearGradient id="crG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e2a47"/><stop offset="1" stop-color="#1f8a4c"/></linearGradient></defs><rect width="200" height="130" fill="url(#crG)"/><g fill="#fff" opacity=".12">${Array.from({ length: 6 }, (_, i) => `<rect x="${12 + i * 30}" y="${96 - i * 12}" width="20" height="${14 + i * 12}" rx="3"/>`).join('')}</g><path d="M14 104 L44 92 L74 96 L104 78 L134 70 L164 48 L188 36" fill="none" stroke="#ffd54a" stroke-width="3.5" stroke-linecap="round"/><circle cx="188" cy="36" r="5" fill="#ffd54a"/><g transform="translate(22 18)"><rect width="64" height="44" rx="8" fill="#fff"/><text x="32" y="19" text-anchor="middle" font-size="11" font-weight="800" font-family="system-ui" fill="#0e2a47">2026/27</text><text x="32" y="35" text-anchor="middle" font-size="13" font-weight="900" font-family="system-ui" fill="#ff4d00">1.</text></g><text x="150" y="112" font-size="30">🏆</text></svg>`,
@@ -469,31 +466,6 @@ const App = (() => {
     mines: `<div class="minimn">${[1, 1, 2, '🚩', 1, 0, 1, 2, 3, '🚩', 0, 1, '💣', 2, 1, 0].map(v => `<i class="${v === 0 ? 'o' : ''}">${v || ''}</i>`).join('')}</div>`,
     blocks: `<div class="minibk">${[0, 0, 0, 'T', 0, 0, 0, 'T', 'T', 0, 'L', 0, 0, 'T', 'I', 'L', 'L', 'L', 'O', 'O', 'I', 'S', 'S', 'O', 'O', 'I', 'S', 'S', 'Z', 'Z'].map(v => `<i class="${v || ''}"></i>`).join('')}</div>`
   };
-
-  /* ==================== 1919 — İSTİKLAL HARBİ ==================== */
-  function istiklal1919() {
-    const src = 'games/1919/age.html?v=97';
-    const b = shell('1919: Medeniyetlerin Çağı', `<div class="vd-bar"><p class="bb-tip">${T('Dünya modu modern sınırlı ülkelerle; tarihsel 1919–1923 Anadolu modu 32 temsilî bölgeyle oynanır. Diplomasi, ordu ve ekonomi içerir.', 'World campaign with modern borders plus a 32-region historical Anatolian campaign (1919–1923). Diplomacy, armies and economy.')}</p><div class="vd-acts"><button class="bb-btn" data-a="full">${T('Tam ekran', 'Full screen')}</button><a class="bb-btn" href="${src}" target="_blank" rel="noopener">${T('Yeni sekmede aç', 'Open in a new tab')} ↗</a></div></div><div class="vd-frame"><iframe src="${src}" title="1919: Medeniyetlerin Çağı" allow="fullscreen" allowfullscreen loading="eager"></iframe></div><p class="bb-tip">${T('Haritadan eyalet seç, asker yetiştir, diplomasiyle savaş ilan et ve komşuya ilerle. Her tur ekonomi ve rakipler gelişir.', 'Select provinces, recruit armies, declare war through diplomacy and move to adjacent regions. Each turn advances the economy and rivals.')}</p>`, T('Tur bazlı strateji · 1919–1923','Turn-based strategy · 1919–1923'));
-    b.closest('.game-page').classList.add('vadi-page','ist1919-page');
-    const nav = document.querySelector('body > .nav');
-    if(nav){const update=()=>document.documentElement.style.setProperty('--baba-nav-height',Math.ceil(nav.getBoundingClientRect().height)+'px');update();try{window.__baba1919NavObserver?.disconnect();window.__baba1919NavObserver=new ResizeObserver(update);window.__baba1919NavObserver.observe(nav)}catch(_){}}
-    const frame = b.querySelector('.vd-frame');
-    const iframe = frame.querySelector('iframe');
-    iframe.addEventListener('load', () => {
-      try {
-        const d = iframe.contentDocument;
-        if (d && !d.querySelector('#app .top')) {
-          const error = d.querySelector('#boot-error');
-          if (error) error.textContent = T('Oyun başlatılamadı. Sayfayı yenile.', 'Game failed to start. Reload the page.');
-        }
-      } catch (_) {}
-    });
-    b.querySelector('[data-a=full]').onclick = async () => {
-      click();
-      try { await frame.requestFullscreen(); }
-      catch (_) { location.href = src; }
-    };
-  }
 
   /* ==================== EMPIRES OF THE VALLEY ==================== */
   // Oyun kendi deposunda (oguzcobn/empires-of-the-valley) durur ve aynı adres kökünden yayınlanır;
@@ -1495,7 +1467,6 @@ const App = (() => {
     else if ((r === 'dost' || r.startsWith('dost/')) && typeof Dost !== 'undefined') { root().innerHTML = '<div id="dostRoot"></div>'; window.scrollTo(0, 0); Dost.open(root().querySelector('#dostRoot'), r); }
     else if (r === 'msn' && typeof Msn !== 'undefined') { root().innerHTML = '<div id="msnRoot"></div>'; window.scrollTo(0, 0); Msn.mount(root().querySelector('#msnRoot')); }
     else if (r === 'skor' && typeof Scores !== 'undefined') { root().innerHTML = '<div id="scRoot"></div>'; window.scrollTo(0, 0); Scores.mount(root().querySelector('#scRoot')); }
-    else if (r === 'istiklal1919') istiklal1919();
     else if (r === 'vadi') vadi();
     else if (r === 'pitch') openEmbeddedGame({
       title: 'PITCH.', url: 'games/pitch/index.html',
@@ -1504,7 +1475,7 @@ const App = (() => {
       tip: T('Hareket için WASD veya oklar, şut için Boşluk veya X. İki kişilik maçta ikinci oyuncu okları ve Enter tuşunu kullanır.', 'Move with WASD or arrows and kick with Space or X. In local matches player two uses arrows and Enter.')
     });
     else if (r === 'kafa-topu') kafaTopu();
-    else if (r === 'ates-ve-su' || r === 'wild-ones' || r === 'age-of-war' || r === 'warfare-1917' || r === 'the-waitress' || r === 'fancy-pants-3' || r === 'territory-war' || r === 'electric-man-2' || r === 'gta-vice-city' || r === 'tekken-3') { location.replace('#oyunlar'); return; }
+    else if (r === 'istiklal1919' || r === 'ates-ve-su' || r === 'wild-ones' || r === 'age-of-war' || r === 'warfare-1917' || r === 'the-waitress' || r === 'fancy-pants-3' || r === 'territory-war' || r === 'electric-man-2' || r === 'gta-vice-city' || r === 'tekken-3') { location.replace('#oyunlar'); return; }
     else if (r === 'yilan-arenasi') yilanArenasi();
     else if (ARCADE_IMPORTED.some(g => g.id === r)) importedArcadeGame(r);
     else if (r === 'hungry-shark') hungryShark();
