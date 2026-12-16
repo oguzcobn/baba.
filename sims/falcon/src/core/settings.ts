@@ -31,7 +31,7 @@ export function preset(id: string): QualityPreset { return PRESETS.find((p) => p
 export interface UserSettings { quality: QualityPreset['id']; metric: boolean; volume: number; fov: number; livery: string; adaptiveResolution: boolean }
 const KEY = 'falcon.settings.v1';
 export function loadSettings(): UserSettings {
-  const def: UserSettings = { quality: 'high', metric: false, volume: 0.8, fov: 62, livery: 'ghost', adaptiveResolution: true };
+  const def: UserSettings = { quality: 'high', metric: false, volume: 0.8, fov: 72, livery: 'ghost', adaptiveResolution: true };
   try { return { ...def, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return def; }
 }
 export function saveSettings(s: UserSettings): void { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* ignore */ } }

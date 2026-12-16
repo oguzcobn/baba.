@@ -55,7 +55,8 @@ export class Ocean {
   update(dt: number, camRender: Vector3, originX: number, originZ: number): void {
     this.uniforms.uTime.value += dt;
     const snap = 40;
-    this.mesh.position.set(Math.round(camRender.x / snap) * snap, 0, Math.round(camRender.z / snap) * snap);
+    // the mesh lives in the floating-origin world group: centre it under the camera in world space
+    this.mesh.position.set(Math.round((camRender.x + originX) / snap) * snap, 0, Math.round((camRender.z + originZ) / snap) * snap);
     this.uniforms.uCamPos.value.set(originX, 0, originZ);
   }
 }

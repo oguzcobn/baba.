@@ -6,7 +6,7 @@ const KT = 1.943844, FT = 3.28084;
 export interface HudTarget { pos: Vector3; label: string; locked: boolean; friendly?: boolean; dist: number }
 export interface HudExtra {
   weapon?: string; ammo?: string; targets?: HudTarget[]; message?: string; messageTime?: number; waypoint?: Vector3 | null; waypointLabel?: string;
-  score?: string; timer?: string; metric?: boolean; night?: boolean; paused?: boolean; timeScale?: number; replay?: boolean;
+  score?: string; timer?: string; objective?: string; metric?: boolean; night?: boolean; paused?: boolean; timeScale?: number; replay?: boolean;
 }
 
 /**
@@ -202,11 +202,19 @@ export class Hud {
     }
     g.textAlign = 'right'; g.font = '600 14px Consolas, monospace';
     const tr: string[] = [];
+    if (x.objective) {
+      g.font = '500 14px Inter, system-ui, sans-serif'; g.textAlign = 'center';
+      const ow = g.measureText(x.objective).width + 28;
+      g.fillStyle = 'rgba(8,12,18,0.5)'; g.fillRect(this.w / 2 - ow / 2, 58, ow, 26);
+      g.fillStyle = '#ffd27a'; g.fillText(x.objective, this.w / 2, 76);
+      g.font = '500 16px Inter, system-ui, sans-serif';
+    }
     if (x.timer) tr.push(x.timer);
     if (x.score) tr.push(x.score);
     if (x.paused) tr.push('PAUSED');
     if (x.timeScale && x.timeScale !== 1) tr.push(`TIME ×${x.timeScale}`);
     if (x.replay) tr.push('● REPLAY');
+    g.textAlign = 'right';
     tr.forEach((s, i) => { g.fillStyle = 'rgba(8,12,18,0.5)'; g.fillRect(this.w - 200, 14 + i * 24, 186, 22); g.fillStyle = '#e8edf2'; g.fillText(s, this.w - 22, 25 + i * 24); });
   }
 

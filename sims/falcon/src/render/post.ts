@@ -53,6 +53,12 @@ export class Post {
     this.renderPass = new RenderPass(scene, camera);
     this.composer.addPass(this.renderPass);
     this.bloom = new UnrealBloomPass(new Vector2(size.x, size.y), s.bloom, 0.45, 5.0);
+    // soft-knee high pass: only the energy above the threshold blooms, and it is bounded, so a
+    // bright HDR sky around the sun cannot veil the whole frame (only highlights glow)
+    const hp = this.bloom.materialHighPassFilter;
+    hp.fragmentShader = hp.fragmentShader.replace('gl_FragColor = mix( outputColor, texel, alpha );',
+      'float e = clamp(v - luminosityThreshold, 0.0, 3.0); gl_FragColor = vec4(texel.rgb * (e / max(v, 1e-4)) * alpha, 1.0);');
+    hp.needsUpdate = true;
     this.composer.addPass(this.bloom);
     this.grade = new ShaderPass(GradeShader);
     this.composer.addPass(this.grade);
@@ -60,12 +66,19 @@ export class Post {
     this.smaa = new SMAAPass();
     this.composer.addPass(this.smaa);
     this.apply(s);
+    this.setScale(s.renderScale);
   }
   apply(s: PostSettings): void {
     this.bloom.enabled = s.bloom > 0.001;
     this.bloom.strength = s.bloom;
     this.smaa.enabled = s.smaa;
     this.grade.enabled = s.grade;
+  }
+  /** Internal resolution relative to the canvas (adaptive resolution / quality presets). */
+  scale = 1;
+  setScale(scale: number): void {
+    this.scale = scale;
+    this.composer.setPixelRatio(this.renderer.getPixelRatio() * scale);
   }
   setSize(w: number, h: number): void { this.composer.setSize(w, h); }
   render(dt: number): void { this.grade.uniforms.uTime.value += dt; this.composer.render(dt); }

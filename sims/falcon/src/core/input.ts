@@ -114,7 +114,7 @@ export class Input {
     let thrAbs: number | null = null;
     let lookX = 0, lookY = 0;
     if (this.settings.mouseStick && document.pointerLockElement == null) {
-      sx += this.curve(this.mouseStickX); sy += this.curve(this.mouseStickY) * (this.settings.axis.invertPitch ? 1 : 1);
+      sx += this.curve(this.mouseStickX); sy += this.curve(this.mouseStickY) * (this.settings.axis.invertPitch ? -1 : 1);
     }
     // gamepads / joysticks / HOTAS
     this.gamepadName = '';

@@ -26,6 +26,7 @@ import { City } from '../world/city';
 import { Lightning, Rain } from '../world/precip';
 import { WEATHER, type WeatherId } from '../world/weather-presets';
 import type { QualityPreset } from '../core/settings';
+import { Replay } from './replay';
 
 export interface SessionConfig {
   livery: string;
@@ -34,6 +35,8 @@ export interface SessionConfig {
   start: 'runway' | 'air' | 'approach' | 'parked';
   quality: QualityPreset;
   missionId?: string;
+  /** lower the internal resolution when the frame rate drops */
+  adaptive?: boolean;
 }
 
 /**
@@ -83,7 +86,13 @@ export class Session {
   onStep: ((dt: number) => void)[] = [];
   onFrame: ((dt: number, alpha: number) => void)[] = [];
   paused = false;
+  /** when true an autopilot owns stick/throttle (cinematic mode) */
+  controlOverride = false;
   timeScale = 1;
+  readonly replay = new Replay(90);
+  /** photo mode: physics frozen, HUD hidden, free cameras */
+  photo = false;
+  private adaptT = 0;
   private renderPos = new Vector3();
   private renderQuat = new Quaternion();
   private raf = 0;
@@ -188,6 +197,8 @@ export class Session {
     this.rig.towerPos.set(AIRPORT.apron.x0 + 10 - nx, AIRPORT.elevation + 34, AIRPORT.apron.z0 - 128 - nz);
   }
 
+  camTarget(): CamTarget { return { pos: this.renderPos, quat: this.renderQuat, vel: this.ac.vel, ac: this.ac, eyeLocal: this.parts.cockpitAnchor.position }; }
+
   toRender(p: Vector3, out: Vector3): Vector3 { return out.set(p.x - this.origin.x, p.y, p.z - this.origin.z); }
   groundRender = (x: number, z: number): number => Math.max(0, height(x + this.origin.x, z + this.origin.z));
 
@@ -197,7 +208,34 @@ export class Session {
     const loop = () => { if (!this.running) return; this.raf = requestAnimationFrame(loop); this.frame(); };
     loop();
   }
-  stop(): void { this.running = false; cancelAnimationFrame(this.raf); removeEventListener('resize', this.onResize); this.terrain.dispose(); this.hud.canvas.remove(); this.post.dispose(); this.audio.dispose(); removeEventListener('pointerdown', this.unlockAudio); removeEventListener('keydown', this.unlockAudio); this.input.dispose(); }
+  stop(): void { this.running = false; cancelAnimationFrame(this.raf); removeEventListener('resize', this.onResize); this.terrain.dispose(); this.hud.canvas.remove(); this.post.dispose(); this.audio.dispose(); removeEventListener('pointerdown', this.unlockAudio); removeEventListener('keydown', this.unlockAudio); this.input.dispose();
+    // free GPU memory: geometries, materials and textures owned by this flight
+    const seen = new Set<unknown>();
+    this.scene.traverse((o) => {
+      const m = o as unknown as { geometry?: { dispose(): void }; material?: unknown };
+      if (m.geometry && !seen.has(m.geometry)) { seen.add(m.geometry); m.geometry.dispose(); }
+      const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : [];
+      for (const mat of mats as Record<string, unknown>[]) {
+        if (seen.has(mat)) continue; seen.add(mat);
+        for (const v of Object.values(mat)) if (v && typeof v === 'object' && (v as { isTexture?: boolean }).isTexture && !seen.has(v)) { seen.add(v); (v as { dispose(): void }).dispose(); }
+        (mat as unknown as { dispose(): void }).dispose();
+      }
+    });
+    this.scene.environment?.dispose();
+  }
+
+  /** Adaptive resolution: trade internal resolution for frame rate (0.55 … preset scale). */
+  private adaptResolution(realDt: number): void {
+    if (!this.cfg.adaptive) return;
+    this.adaptT += realDt;
+    if (this.adaptT < 1.5) return;
+    this.adaptT = 0;
+    const max = this.cfg.quality.renderScale, cur = this.post.scale;
+    let next = cur;
+    if (this.fps < 45) next = Math.max(0.55, cur - 0.1);
+    else if (this.fps > 57 && cur < max) next = Math.min(max, cur + 0.05);
+    if (Math.abs(next - cur) > 1e-3) this.post.setScale(next);
+  }
 
   frame(): void {
     const now = performance.now();
@@ -207,10 +245,15 @@ export class Session {
     if (this.fpsAcc > 0.5) { this.fps = this.fpsN / this.fpsAcc; this.fpsAcc = 0; this.fpsN = 0; }
     const t0 = performance.now();
     this.handleInput(realDt);
-    this.clock.paused = this.paused;
+    const replaying = this.replay.active;
+    this.clock.paused = this.paused || replaying || this.photo;
     this.clock.timeScale = this.timeScale;
-    const alpha = this.clock.advance(realDt, (h) => { this.ac.step(h); if (this.ac.events.length) this.frameEvents.push(...this.ac.events); for (const f of this.onStep) f(h); });
-    const dt = this.paused ? 0 : realDt * this.timeScale;
+    const alpha = this.clock.advance(realDt, (h) => { this.ac.step(h); this.replay.record(this.ac, h); if (this.ac.events.length) this.frameEvents.push(...this.ac.events); for (const f of this.onStep) f(h); });
+    let dt = this.paused || this.photo ? 0 : realDt * this.timeScale;
+    let gameDt = dt;
+    if (replaying) { dt = Math.max(0, this.replay.step(this.ac, realDt)); gameDt = 0; }
+    this.hudExtra.replay = replaying;
+    this.adaptResolution(realDt);
     this.rebase();
     // interpolated render transform
     const ac = this.ac;
@@ -226,7 +269,7 @@ export class Session {
     const tgt: CamTarget = { pos: this.renderPos, quat: this.renderQuat, vel: ac.vel, ac, eyeLocal: this.parts.cockpitAnchor.position.clone().add(new Vector3(0, 0, 0)) };
     const rpmShake = ac.engine.rpm > 0.5 ? (ac.engine.rpm - 0.5) * 0.15 + ac.engine.ab * 0.25 : 0;
     this.rig.shake = Math.min(1, rpmShake * (ac.onGround ? 1 : 0.4) + ac.coeffs.buffet * 0.8 + (ac.onGround ? Math.min(1, ac.groundSpeed / 80) * 0.4 : 0) + ac.scrape);
-    this.rig.update(this.paused ? realDt : Math.min(0.25, realDt * this.timeScale), tgt, { ...m, lookX: this.input.state.lookX, lookY: this.input.state.lookY, lookBack: this.input.held('lookBack') }, this.groundRender);
+    this.rig.update(replaying ? realDt * (this.replay.playing ? this.replay.speed : 1) : this.paused || this.photo ? realDt : Math.min(0.25, realDt * this.timeScale), tgt, { ...m, lookX: this.input.state.lookX, lookY: this.input.state.lookY, lookBack: this.input.held('lookBack') }, this.groundRender);
     const camWorld = this.rig.cam.position.clone().add(this.origin);
     // world systems
     this.terrain.update(camWorld);
@@ -250,15 +293,16 @@ export class Session {
       for (const f of this.onEvent) f(ev);
     }
     this.frameEvents.length = 0;
-    this.audio.update(dt, ac, this.rig.cam, this.parts.root.localToWorld(this.tmpV.copy(this.engineFx.exitLocal)), cockpit, this.rain.intensity, this.timeScale, this.paused);
+    this.audio.update(dt, ac, this.rig.cam, this.parts.root.localToWorld(this.tmpV.copy(this.engineFx.exitLocal)), cockpit, this.rain.intensity, replaying ? this.replay.speed : this.timeScale, this.paused || this.photo || (replaying && !this.replay.playing));
     if (this.rig.mode === 'cockpit') { this.displays.setNight(1 - this.sky.daylight); this.displays.update(realDt, ac, ac.pos.x, ac.pos.z); }
-    for (const f of this.onFrame) f(dt, alpha);
+    for (const f of this.onFrame) f(gameDt, alpha);
     // g-effects on vision (subtle, entertainment)
     const gu = this.post.grade.uniforms;
     const gb = this.rig.mode === 'cockpit' ? MathUtils.clamp((ac.nz - 7.2) / 2.5, 0, 1) : 0;
     gu.uBlackout.value += (gb - gu.uBlackout.value) * Math.min(1, realDt * (gb > gu.uBlackout.value ? 0.8 : 2));
     gu.uRedout.value = this.rig.mode === 'cockpit' ? MathUtils.clamp((-ac.nz - 2.2) / 1.5, 0, 1) : 0;
-    this.hud.draw(this.rig.cam, ac, this.renderQuat, this.rig.mode === 'cockpit', { ...this.hudExtra, paused: this.paused, timeScale: this.timeScale });
+    if (!this.photo) this.hud.draw(this.rig.cam, ac, this.renderQuat, this.rig.mode === 'cockpit', { ...this.hudExtra, paused: this.paused, timeScale: replaying ? this.replay.speed : this.timeScale });
+    this.hud.canvas.style.display = this.photo ? 'none' : '';
     this.post.render(realDt);
     this.frameMs = performance.now() - t0;
   }
@@ -292,10 +336,10 @@ export class Session {
     const run = ac.engine.state === 'running' ? 0.35 + 0.65 * ac.engine.rpm : 0;
     const conS = MathUtils.clamp((236 - T) / 7, 0, 1) * run * 0.75;
     const exitW = this.parts.root.localToWorld(new Vector3(0, this.engineFx.exitLocal.y, 7)).add(this.origin);
-    if (dt > 0) this.contrail.step(dt, exitW, conS, wind);
+    if (dt > 0 && !this.replay.active) this.contrail.step(dt, exitW, conS, wind);
     const humid = Math.max(0, 1 - ac.pos.y / 5000);
     const vxS = MathUtils.clamp((ac.nz - 3.8) / 3, 0, 1) * humid * MathUtils.clamp((ac.tas - 90) / 60, 0, 1) * 0.55;
-    if (dt > 0) {
+    if (dt > 0 && !this.replay.active) {
       this.vortexL.step(dt, this.parts.root.localToWorld(new Vector3(-4.95, -0.05, 2.2)).add(this.origin), vxS, wind);
       this.vortexR.step(dt, this.parts.root.localToWorld(new Vector3(4.95, -0.05, 2.2)).add(this.origin), vxS, wind);
     }
@@ -319,24 +363,26 @@ export class Session {
     const inp = this.input;
     const s = inp.update(dt);
     const c = this.ac.controls;
-    c.stickX = s.stickX; c.stickY = s.stickY; c.pedals = s.pedals;
-    if (s.throttleAbs !== null) c.throttle = s.throttleAbs;
+    const fly = !this.replay.active && !this.photo;
+    if (fly && !this.controlOverride) { c.stickX = s.stickX; c.stickY = s.stickY; c.pedals = s.pedals; }
+    if (this.controlOverride || !fly) { /* autopilot owns the throttle / not flying */ }
+    else if (s.throttleAbs !== null) c.throttle = s.throttleAbs;
     else if (s.throttleRate !== 0) {
       const prev = c.throttle;
       c.throttle = MathUtils.clamp(c.throttle + s.throttleRate * dt * 0.45, 0, 1);
       // MIL detent: stop at 0.8 unless the key is released and pressed again
       if (prev <= 0.8 && c.throttle > 0.8 && prev > 0.79) c.throttle = 0.8;
     }
-    if (inp.take('throttleIdle')) c.throttle = 0;
-    if (inp.take('throttleMil')) c.throttle = 0.8;
-    if (inp.take('throttleAB')) c.throttle = 1;
-    c.brakes = s.brake;
-    if (inp.take('gear')) { c.gearDown = !c.gearDown; if (!this.ac.weightOnWheels) this.audio.motor(this.ac.cfg.gearRetractTime * 0.8); }
-    if (inp.take('airbrake')) c.airbrake = !c.airbrake;
-    if (inp.take('canopy')) { c.canopyOpen = !c.canopyOpen; this.audio.motor(this.ac.cfg.canopyTime * 0.8); }
-    if (inp.take('parkingBrake')) c.parkingBrake = !c.parkingBrake;
-    if (inp.take('engine')) { if (this.ac.engine.state === 'running') this.ac.engine.shutdown(); else this.ac.engine.start(); }
-    if (inp.take('fbw')) this.ac.fbw.pathHold = !this.ac.fbw.pathHold;
+    if (inp.take('throttleIdle') && fly) c.throttle = 0;
+    if (inp.take('throttleMil') && fly) c.throttle = 0.8;
+    if (inp.take('throttleAB') && fly) c.throttle = 1;
+    if (fly) c.brakes = s.brake;
+    if (inp.take('gear') && fly) { c.gearDown = !c.gearDown; if (!this.ac.weightOnWheels) this.audio.motor(this.ac.cfg.gearRetractTime * 0.8); }
+    if (inp.take('airbrake') && fly) c.airbrake = !c.airbrake;
+    if (inp.take('canopy') && fly) { c.canopyOpen = !c.canopyOpen; this.audio.motor(this.ac.cfg.canopyTime * 0.8); }
+    if (inp.take('parkingBrake') && fly) c.parkingBrake = !c.parkingBrake;
+    if (inp.take('engine') && fly) { if (this.ac.engine.state === 'running') this.ac.engine.shutdown(); else this.ac.engine.start(); }
+    if (inp.take('fbw') && fly) this.ac.fbw.pathHold = !this.ac.fbw.pathHold;
     if (inp.take('pause')) this.paused = !this.paused;
     if (inp.take('timeScale')) this.timeScale = this.timeScale === 1 ? 0.25 : this.timeScale === 0.25 ? 2 : this.timeScale === 2 ? 4 : 1;
     if (inp.take('hud')) this.hud.visible = !this.hud.visible;

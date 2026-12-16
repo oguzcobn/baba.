@@ -38,6 +38,12 @@ export class SkySystem {
     this.sky.material.depthWrite = false;
     this.sky.renderOrder = -10;
     this.sky.frustumCulled = false;
+    // soft-cap the scattered sky radiance (not the sun disc) below the bloom threshold: the mie
+    // glow around a high sun otherwise blooms into a veil over the whole frame
+    const sm = this.sky.material;
+    sm.fragmentShader = sm.fragmentShader.replace('vec3 texColor = ( Lin + L0 ) * 0.04 + sundiscColor',
+      'vec3 scat = ( Lin + L0 ) * 0.04; float sl = dot( scat, vec3( 0.2126, 0.7152, 0.0722 ) ); scat *= ( 3.0 * ( 1.0 - exp( -sl / 3.0 ) ) ) / max( sl, 1e-5 );\n\t\t\tvec3 texColor = scat + sundiscColor');
+    sm.needsUpdate = true;
     scene.add(this.sky);
     this.envSky.scale.setScalar(1000);
     // the HDR sun disc would turn the IBL into a giant light source; the DirectionalLight carries the sun
