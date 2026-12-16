@@ -535,14 +535,14 @@ export const SCHOOL: MissionDef[] = [
     { text: 'Extend the speed brake (B) and slow below 300 kt', check: (m) => m.s.ac.ias * KT < 300 && m.s.ac.surfaces.airbrake > 0.5 },
     { text: 'Retract the speed brake (B)', check: (m) => m.s.ac.surfaces.airbrake < 0.05 },
   ], (m) => { m.s.ac.placeInAir(0, 2800, 6000, 0, 190); m.s.ac.controls.throttle = 0.7; }),
-  lesson('school3', 'Lesson 3 — Circuit & Landing', 'Fly a visual circuit from downwind and land on runway 36.', 'air', [
+  lesson('school3', 'Lesson 3 — Circuit & Landing', 'Fly a left-hand visual circuit from the downwind leg (west of the field) and land on runway 36.', 'air', [
     { text: 'Slow below 250 kt on the downwind leg', check: (m) => m.s.ac.ias * KT < 250 },
     { text: 'Lower the gear (G)', check: (m) => m.s.ac.gearPos > 0.99 },
-    { text: 'Turn base: heading 270, about 200 kt', check: (m) => hdgErr(m.s.ac.heading, 1.5 * Math.PI) < 0.25 },
+    { text: 'Turn left onto base: heading 090, about 200 kt', check: (m) => hdgErr(m.s.ac.heading, 0.5 * Math.PI) < 0.25 },
     { text: 'Turn final: line up with runway 36', check: (m) => hdgErr(m.s.ac.heading, 0) < 0.15 && Math.abs(m.s.ac.pos.x) < 300 && m.s.ac.pos.z > R.z1 },
     { text: 'Fly the PAPI and touch down', check: (m) => !!m.data.touched },
     { text: 'Brake to a stop on the runway (Space)', check: (m) => m.stoppedOnRunway() },
-  ], (m) => { m.s.ac.placeInAir(1800, 480, -2500, Math.PI, 150); m.s.ac.gearPos = 0; m.s.ac.controls.gearDown = false; m.s.ac.controls.throttle = 0.6; }),
+  ], (m) => { m.s.ac.placeInAir(-2200, 650, -2500, Math.PI, 150); m.s.ac.gearPos = 0; m.s.ac.controls.gearDown = false; m.s.ac.controls.throttle = 0.6; }),
   lesson('school4', 'Lesson 4 — Energy & Aerobatics', 'Afterburner climb, a loop, an aileron roll and a high-g turn.', 'air', [
     { text: 'Select afterburner (3)', check: (m) => m.s.ac.engine.ab > 0.5 },
     { text: 'Climb to 15,000 ft', check: (m) => m.s.ac.pos.y * FT > 15000 },

@@ -236,6 +236,7 @@ const App = (() => {
     { id: 'sis-hatti', name: ['SİS HATTI. — 02:17', 'FOG LINE. — 02:17'], tags: [['Pixel Art', 'Pixel Art'], ['Hikâye', 'Story'], ['Gizem', 'Mystery']], best: () => { try { const data=JSON.parse(localStorage.getItem('baba_sis_hatti_v1') || '{}'); return data.ending ? T('Hikâye bitti', 'Story completed') : T('4 farklı son', '4 endings'); } catch (_) { return T('4 farklı son', '4 endings'); } } },
     { id: 'pirate', name: ['PIRATE. — Korsan Deniz Savaşı', 'PIRATE. — Caribbean Naval Battle'], tags: [['Korsan', 'Pirate'], ['Deniz savaşı', 'Naval combat'], ['3D', '3D']], best: () => T('Yeni', 'New') },
     { id: 'jack-boston', name: ['JACK. — Boston\'a Giden Yol', 'JACK. — The Road to Boston'], tags: [['Hikâye', 'Story'], ['Açık dünya', 'Open world'], ['2.5D', '2.5D']], best: () => { try { const d = JSON.parse(localStorage.getItem('jack_boston_save_v1') || 'null'); return d && d.story ? T(`Bölüm ${d.story.act}`, `Chapter ${d.story.act}`) : T('Yeni', 'New'); } catch (_) { return T('Yeni', 'New'); } } },
+    { id: 'falcon', name: ['FALCON — Uçuş Simülatörü', 'FALCON — Flight Simulator'], tags: [['3D', '3D'], ['Uçuş sim', 'Flight sim'], ['WebGL', 'WebGL']], best: () => { try { const p = JSON.parse(localStorage.getItem('falcon.progress.v1') || 'null'); return p && p.log && p.log.length ? T(`${p.log.length} uçuş`, `${p.log.length} flights`) : T('13 görev · uçuş okulu', '13 missions · flight school'); } catch (_) { return T('13 görev · uçuş okulu', '13 missions · flight school'); } } },
     { id: 'kafa-travma', name: ['Kafa Travması Simülatörü', 'Head Injury Simulator'], tags: [['Bilim', 'Science'], ['Biyomekanik', 'Biomechanics'], ['İSG', 'Safety']], best: () => T('Eğitim amaçlı biyomekanik model','Educational biomechanics model') },
     { id: 'human', name: ['HUMAN. — Dijital İnsan', 'HUMAN. — Digital Human'], tags: [['3D', '3D'], ['WebGL', 'WebGL'], ['Stüdyo', 'Studio']], best: () => T('Gerçekçi 3D yüz stüdyosu','Photoreal 3D face studio') },
     { id: 'living-island', name: ['ERGÜN’ÜN ÇİFTLİĞİ — Living Island', 'ERGÜN’S FARM — Living Island'], tags: [['2.5D', '2.5D'], ['Çiftlik', 'Farming'], ['Huzur', 'Cozy']], best: () => T('Yaşayan ada','Living island') },
@@ -418,6 +419,7 @@ const App = (() => {
     'vadi': 'img/library/vadi-1280.webp',
     'pitch': 'img/library/pitch-shot.jpg',
     'kafa-topu': 'img/library/kafa-topu-1280.webp',
+    'falcon': 'img/library/falcon-shot.jpg',
     'kafa-travma': 'img/library/kafa-travma-1280.svg',
     'human': 'img/library/human-1280.svg',
     'living-island': 'img/library/living-island-1280.svg',
@@ -1514,6 +1516,13 @@ const App = (() => {
       tag: T('2D aksiyon · Platform','2D action · Platform'),
       lead: T('Yedi kahramandan birini seç ve on boyutta kayıp parşömenleri topla.', 'Collect lost scrolls across ten dimensions with one of seven heroes.'),
       tip: T('Oklarla hareket et. A ve D ile saldır. 500 puanda F ile özel gücü kullan.', 'Move with the arrows. Attack with A and D. Use F at 500 points.')
+    });
+    else if (r === 'falcon') openEmbeddedGame({
+      title: T('FALCON — Uçuş Simülatörü', 'FALCON — Flight Simulator'),
+      url: 'games/falcon/index.html',
+      tag: T('3D uçuş simülatörü · WebGL', '3D flight simulator · WebGL'),
+      lead: T('F-16’dan esinlenen, 6 serbestlik dereceli fizikle uçan kurgusal bir jet: kalkış, iniş, kol uçuşu, akrobasi, fırtına, gece ve eğlence amaçlı drone muharebesi.', 'A fictional F-16-inspired jet flown with 6-DOF physics: takeoff, landing, formation, aerobatics, storms, night flying and entertainment-only drone combat.'),
+      tip: T('W/S burun, A/D yatış, Q/E dümen, Shift/Ctrl gaz, G iniş takımı, C kamera, Esc menü, / tuşlar. Gamepad ve joystick desteklenir.', 'W/S pitch, A/D roll, Q/E rudder, Shift/Ctrl throttle, G gear, C camera, Esc menu, / keys. Gamepads and joysticks work.')
     });
     else if (r === 'gezi') openEmbeddedGame({
       title: T('GEZİ. — Zen Şehir Yürüyüşleri', 'GEZİ. — Zen City Walks'),

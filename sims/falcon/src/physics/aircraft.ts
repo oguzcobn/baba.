@@ -153,6 +153,9 @@ export class Aircraft {
   /** Place in flight at altitude with speed (m/s TAS) on heading. */
   placeInAir(x: number, y: number, z: number, heading: number, speed: number, pitch = 0): void {
     // trim angle of attack for 1 g at this speed/altitude (bisection on the aero model)
+    // never spawn inside terrain (mission spawn heights themselves are checked by tests/spawn.test.ts)
+    this.ground.sample(x, z, this.gs);
+    y = Math.max(y, Math.max(0, this.gs.height) + 3);
     const atm = atmosphere(y);
     const qS = 0.5 * atm.density * speed * speed * this.cfg.wingArea;
     const need = (this.mass * G0 * Math.cos(pitch)) / Math.max(qS, 1);
@@ -371,6 +374,7 @@ export class Aircraft {
         continue;
       }
       if (this.gs.surface === 'water') { this.crash('Ditched in water'); return totalOut; }
+      if (pen > leg.stroke + 2.5) { this.crash('Terrain collision'); return totalOut; }
       anyWheel = true;
       up.set(this.gs.nx, this.gs.ny, this.gs.nz);
       // contact point velocity
@@ -434,6 +438,8 @@ export class Aircraft {
       this.ground.sample(px, pz, this.gs);
       const pen = this.gs.height - py;
       if (pen <= 0) continue;
+      // metres-deep penetration (e.g. flying into a slope) is an impact, never a spring force
+      if (pen > 2.5) { this.crash(this.gs.surface === 'water' ? 'Impact with water' : 'Terrain collision'); return totalOut; }
       up.set(this.gs.nx, this.gs.ny, this.gs.nz);
       rel.crossVectors(omegaW, r).add(this.vel);
       const vn = -rel.dot(up);

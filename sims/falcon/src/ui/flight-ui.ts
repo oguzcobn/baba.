@@ -152,7 +152,7 @@ export class FlightUi {
       ${sl('vig', 'Vignette', 0, 0.8, 0.02, gu.uVignette.value)}
       ${sl('tod', 'Time of day', 0, 23.9, 0.05, s.sky.state.timeOfDay)}
       <label class="row"><input type="checkbox" data-p="lb"> Cinematic letterbox</label>
-      <div class="hint">Drag to orbit · C cycles cameras · F free camera (arrows / WASD) · wheel or +/− zoom</div>
+      <div class="hint">Drag to orbit · C cycles cameras · F6 free camera (W/S/A/D move, Q/E height) · [ ] zoom</div>
       <div class="btns"><button data-shot>Save picture</button><button data-x>Exit</button></div>`;
     s.ui.appendChild(p);
     p.querySelectorAll<HTMLInputElement>('[data-p]').forEach((i) => i.oninput = () => {
