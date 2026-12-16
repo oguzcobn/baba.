@@ -416,7 +416,7 @@ body.cr-live-open{overflow:hidden}
 .cr-ti-notes li{padding:5px 9px;border-radius:8px;background:rgba(255,255,255,.04)}
 .cr-ti-notes li.good{border-left:3px solid #59e13b}.cr-ti-notes li.bad{border-left:3px solid #f4c20d}
 /* rakip analizi */
-#careerRoot .cr-scout,.cr-scout{display:block;margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08)}
+.cr-opp{display:block;margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08)}
 .cr-sc-bar{display:grid;grid-template-columns:34px 1fr 34px;align-items:center;gap:8px;margin:4px 0;position:relative}
 .cr-sc-bar b{font-variant-numeric:tabular-nums;font-size:13px;text-align:center}
 .cr-sc-bar div{height:7px;border-radius:99px;background:#e5484d;overflow:hidden}
