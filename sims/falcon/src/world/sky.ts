@@ -117,7 +117,7 @@ export class SkySystem {
     u.sunPosition.value.copy(this.sunDir);
     u.turbidity.value = s.turbidity + oc * 8;
     u.rayleigh.value = MathUtils.lerp(1.6, 0.6, oc) * (elev < 0.1 ? 1.6 : 1);
-    u.mieCoefficient.value = 0.004 + oc * 0.02;
+    u.mieCoefficient.value = 0.003 + oc * 0.02;
     u.mieDirectionalG.value = 0.82;
     this.sky.position.copy(camPos);
     this.stars.position.copy(camPos);
@@ -134,7 +134,7 @@ export class SkySystem {
     this.sun.intensity = sunI;
     if (elev < 0) { // moonlight
       this.sun.color.set('#8fa6d6');
-      this.sun.intensity = 0.35 * (1 - oc * 0.7);
+      this.sun.intensity = 0.9 * (1 - oc * 0.6);
     }
     const ld = elev < 0 ? this.moon.position.clone().sub(camPos).normalize() : this.sunDir;
     this.sun.position.copy(focus).addScaledVector(ld, 4000);
@@ -142,22 +142,25 @@ export class SkySystem {
     this.sun.target.updateMatrixWorld();
 
     // horizon / zenith colours for fog and ambient
-    const day = new Color('#a7bed6'), dusk = new Color('#d79a6a'), night = new Color('#0b1220'), grey = new Color('#8e979f');
+    const day = new Color('#93b0d3'), dusk = new Color('#d08c5e'), night = new Color('#142238'), grey = new Color('#7d8790');
     const h = new Color().lerpColors(dusk, day, warm);
     h.lerp(night, 1 - this.daylight);
-    h.lerp(grey.clone().multiplyScalar(0.25 + 0.75 * this.daylight), oc * 0.85);
+    h.lerp(grey.clone().multiplyScalar((0.25 + 0.75 * this.daylight) * (1 - 0.4 * oc * oc)), oc * 0.85);
     this.horizon.copy(h);
     this.zenith.copy(h).lerp(new Color('#3d6fb0').multiplyScalar(this.daylight), 0.5 * (1 - oc));
     this.fog.color.copy(h);
     const vis = Math.max(0.3, s.visibilityKm) * 1000;
-    this.fog.density = 3.2 / vis; // ~4 % contrast at visibility at sea level
+    this.fog.density = 2.4 / vis; // ~9 % contrast left at the visibility distance (crisper than a white wall)
     FogUniforms.uSunDir.value.copy(this.sunDir);
     FogUniforms.uSunFog.value.copy(sunCol).multiplyScalar(0.9 * this.daylight * (1 - oc * 0.7)).lerp(h, 0.3);
     FogUniforms.uFogFalloff.value = 1 / (1400 + 2600 * oc);
-    this.hemi.color.copy(this.zenith).multiplyScalar(0.6 + 0.4 * this.daylight);
+    this.hemi.color.copy(this.zenith).multiplyScalar(0.6 + 0.4 * this.daylight).lerp(new Color('#4a5f86'), 1 - this.daylight);
     this.hemi.groundColor.set('#4b4636').multiplyScalar(0.3 + 0.7 * this.daylight);
-    this.hemi.intensity = 0.24 + 0.04 * this.daylight + 0.12 * oc * this.daylight - 0.1 * oc;
-    this.scene.environmentIntensity = (0.15 + 0.45 * this.daylight) * (1 - 0.8 * oc);
+    // night keeps a moonlit ambient so terrain, aircraft and cockpit stay readable
+    this.hemi.intensity = 0.24 + 0.04 * this.daylight + 0.12 * oc * this.daylight - 0.1 * oc + 0.55 * (1 - this.daylight);
+    // sky IBL kept low: the Preetham environment is strongly blue and washed the aircraft paint out to
+    // near-white; the sun and hemisphere light carry the shading instead (measured on the chase view)
+    this.scene.environmentIntensity = (0.1 + 0.12 * this.daylight) * (1 - 0.6 * oc);
 
     // overcast deck
     const du = this.deck.material.uniforms;

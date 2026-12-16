@@ -104,8 +104,8 @@ export class Combat {
   shots: Shot[] = [];
   missiles: Missile[] = [];
   flares: Shot[] = [];
-  weapon: 'gun' | 'missile' = 'gun';
-  ammo = 510; missilesLeft = 4; flaresLeft = 30;
+  weapon: 'gun' | 'missile' = 'missile';
+  ammo = 510; missilesLeft = 6; flaresLeft = 30;
   lockIdx = 0; lockT = 0;
   kills = 0;
   private gunT = 0;
@@ -116,12 +116,21 @@ export class Combat {
   private droneMat = new MeshStandardMaterial({ color: new Color('#e0542e'), roughness: 0.5, metalness: 0.2, side: DoubleSide });
   private droneGeo = droneGeometry();
 
-  constructor(readonly s: Session, readonly m: MissionRunner, count: number) {
+  /** Free-flight practice: unarmed drones that respawn, and missiles re-armed on the ground. */
+  readonly practice: boolean;
+  private readonly centre: Vector3;
+  private respawnT: number[] = [];
+
+  constructor(readonly s: Session, readonly m: MissionRunner, count: number, opts: { practice?: boolean; centre?: [number, number] } = {}) {
+    this.practice = !!opts.practice;
+    this.centre = new Vector3(opts.centre?.[0] ?? 0, 0, opts.centre?.[1] ?? -8000);
+    if (this.practice) this.missilesLeft = 8;
     for (let i = 0; i < count; i++) {
       const a = (i / count) * Math.PI * 2;
       const mesh = new Mesh(this.droneGeo, this.droneMat); mesh.scale.setScalar(1.6); mesh.castShadow = true;
       this.group.add(mesh);
-      this.drones.push({ pos: new Vector3(Math.cos(a) * 9000, 2500 + (i % 3) * 600, -8000 + Math.sin(a) * 9000), vel: new Vector3(Math.sin(a) * 160, 0, -Math.cos(a) * 160), mesh, hp: 3, alive: true, t: 0, seed: i * 17.3, fireT: 20 + i * 9, armed: i % 2 === 1 });
+      this.drones.push({ pos: new Vector3(this.centre.x + Math.cos(a) * 9000, 2500 + (i % 3) * 600, this.centre.z + Math.sin(a) * 9000), vel: new Vector3(Math.sin(a) * 160, 0, -Math.cos(a) * 160), mesh, hp: 3, alive: true, t: 0, seed: i * 17.3, fireT: 20 + i * 9, armed: !this.practice && i % 2 === 1 });
+      this.respawnT.push(0);
     }
     this.tracers = new LineSegments(new BufferGeometry(), new LineBasicMaterial({ color: new Color(8, 6, 2.5), transparent: true, blending: AdditiveBlending, depthWrite: false }));
     this.tracers.geometry.setAttribute('position', new BufferAttribute(new Float32Array(400 * 6), 3));
@@ -166,12 +175,27 @@ export class Combat {
       this.flaresLeft -= 2; s.audio.flare();
     }
     const fwd = ac.bodyToWorld(1, 0, 0, new Vector3()).normalize();
-    // ---- target selection & lock (missiles): target inside a 30° cone and < 9 km for 1.5 s
+    // ---- practice mode: respawn drones 25 s after a kill, re-arm when stopped on the ground
+    if (this.practice) {
+      this.drones.forEach((d, i) => {
+        if (d.alive) return;
+        this.respawnT[i] += dt;
+        if (this.respawnT[i] > 25) {
+          const a = Math.random() * Math.PI * 2;
+          d.pos.set(ac.pos.x + Math.cos(a) * 10000, Math.max(height(ac.pos.x, ac.pos.z) + 900, 2200 + Math.random() * 1200), ac.pos.z + Math.sin(a) * 10000);
+          d.vel.set(-Math.sin(a) * 160, 0, Math.cos(a) * 160); d.hp = 3; d.alive = true; d.mesh.visible = true; this.respawnT[i] = 0;
+        }
+      });
+      if (ac.onGround && ac.groundSpeed < 3 && (this.missilesLeft < 8 || this.ammo < 510 || this.flaresLeft < 30)) {
+        this.missilesLeft = 8; this.ammo = 510; this.flaresLeft = 30; this.m.msg('RE-ARMED — 8 MSL · 510 GUN · 30 FLR', 3);
+      }
+    }
+    // ---- target selection & lock (missiles): target inside a 40° cone and < 15 km for 1 s
     const alive = this.drones.filter((d) => d.alive);
-    const cands = alive.filter((d) => tmp.copy(d.pos).sub(ac.pos).normalize().dot(fwd) > Math.cos(0.52) && d.pos.distanceTo(ac.pos) < 9000);
+    const cands = alive.filter((d) => tmp.copy(d.pos).sub(ac.pos).normalize().dot(fwd) > Math.cos(0.7) && d.pos.distanceTo(ac.pos) < 15000);
     const tgt = cands.length ? cands[this.lockIdx % cands.length] : null;
     if (this.weapon === 'missile' && tgt) this.lockT += dt; else this.lockT = 0;
-    const locked = this.lockT > 1.5 ? tgt : null;
+    const locked = this.lockT > 1 ? tgt : null;
     // ---- fire
     this.gunT -= dt;
     if (this.weapon === 'gun' && inp.held('fire') && this.ammo > 0) {
@@ -183,8 +207,10 @@ export class Combat {
         if (this.ammo % 3 === 0) s.audio.gun();
       }
     } else if (this.gunT < 0) this.gunT = 0;
+    if (this.weapon === 'missile' && firePress && this.missilesLeft <= 0) this.m.msg(this.practice ? 'NO MISSILES — land and stop to re-arm, or R for the gun' : 'NO MISSILES — R switches to the gun', 3);
     if (this.weapon === 'missile' && firePress && this.missilesLeft > 0) {
       this.missilesLeft--;
+      this.m.msg(locked ? 'FOX — missile away (guided)' : 'Missile away — unguided (no lock)', 2);
       this.launch(ac.pos.clone().add(ac.bodyToWorld(0, (this.missilesLeft % 2 ? 4.9 : -4.9), 0.2, new Vector3())), ac.vel.clone().addScaledVector(fwd, 20), locked, false);
       s.audio.launch();
     }
@@ -196,7 +222,7 @@ export class Combat {
       const desiredY = Math.max(ground + 500, 2200 + Math.sin(d.t * 0.11 + d.seed) * 700);
       const turn = Math.sin(d.t * 0.13 + d.seed) * 0.22 + Math.sin(d.t * 0.37 + d.seed * 2) * 0.12;
       // stay within ~16 km of the arena centre
-      const toC = tmp.set(-d.pos.x, 0, -8000 - d.pos.z);
+      const toC = this.practice ? tmp.set(ac.pos.x - d.pos.x, 0, ac.pos.z - d.pos.z) : tmp.set(this.centre.x - d.pos.x, 0, this.centre.z - d.pos.z);
       const hd = Math.atan2(d.vel.x, -d.vel.z);
       let steer = turn;
       if (toC.length() > 16000) { const hc = Math.atan2(toC.x, -toC.z); steer = Math.sign(((hc - hd + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) * 0.35; }
@@ -286,6 +312,7 @@ export class Combat {
     this.fx.burst(this.s.toRender(d.pos, new Vector3()), 1.4);
     this.s.audio.explosion(d.pos.distanceTo(this.s.ac.pos));
     this.m.add(1000, 'DRONE DESTROYED');
+    this.respawnT[this.drones.indexOf(d)] = 0;
     this.m.progress.kills++;
     if (this.m.progress.kills >= 5) this.m.achieve('ace');
   }

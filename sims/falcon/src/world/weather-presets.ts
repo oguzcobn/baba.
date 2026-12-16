@@ -20,11 +20,11 @@ export interface WeatherPreset {
 
 export const WEATHER: Record<WeatherId, WeatherPreset> = {
   clear: {
-    id: 'clear', label: 'Clear', overcast: 0, visibilityKm: 70, turbidity: 2.5, windFrom: 330, windSpeed: 3, turbulence: 0.04, rain: 0, lightning: false, skyCirrus: 0.15, tempOffset: 0,
+    id: 'clear', label: 'Clear', overcast: 0, visibilityKm: 80, turbidity: 2, windFrom: 330, windSpeed: 3, turbulence: 0.04, rain: 0, lightning: false, skyCirrus: 0.15, tempOffset: 0,
     clouds: { clusters: 12, base: 1700, depth: 500, spread: 700, puff: [260, 420], flat: 0.1, dark: 0 },
   },
   scattered: {
-    id: 'scattered', label: 'Scattered Cumulus', overcast: 0.1, visibilityKm: 45, turbidity: 3.5, windFrom: 300, windSpeed: 6, turbulence: 0.15, rain: 0, lightning: false, skyCirrus: 0.35, tempOffset: 0,
+    id: 'scattered', label: 'Scattered Cumulus', overcast: 0.1, visibilityKm: 55, turbidity: 2.6, windFrom: 300, windSpeed: 6, turbulence: 0.15, rain: 0, lightning: false, skyCirrus: 0.35, tempOffset: 0,
     clouds: { clusters: 45, base: 1300, depth: 1000, spread: 900, puff: [320, 560], flat: 0.05, dark: 0.15 },
   },
   overcast: {

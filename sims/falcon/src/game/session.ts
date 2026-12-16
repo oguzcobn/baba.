@@ -1,4 +1,4 @@
-import { Color, Group, MathUtils, Quaternion, Scene, Vector3, type WebGLRenderer } from 'three';
+import { Color, Group, MathUtils, Quaternion, SpotLight, Scene, Vector3, type WebGLRenderer } from 'three';
 import { Aircraft } from '../physics/aircraft';
 import { FixedStepClock } from '../core/loop';
 import { Input } from '../core/input';
@@ -72,6 +72,8 @@ export class Session {
   readonly lightning = new Lightning();
   weather: WeatherId = 'clear';
   readonly audio = new FlightAudio();
+  private readonly flood = new SpotLight('#ffe6c4', 0, 2.2, 0.55, 0.6, 2);
+  private exposure = 0.88;
   /** physics events gathered over the sub-steps of the current frame */
   frameEvents: FlightEvent[] = [];
   onEvent: ((e: FlightEvent) => void)[] = [];
@@ -124,6 +126,12 @@ export class Session {
     this.scene.add(this.parts.root);
     this.anim = new AircraftAnimator(this.parts);
     this.displays = new CockpitDisplays(this.parts.cockpit);
+    // cockpit flood light (instrument-panel / console flood), only lit at dusk & night
+    // a narrow spot from behind the pilot's head onto the panel, so it never lights the canopy glass
+    const eye = this.parts.cockpitAnchor.position;
+    this.flood.position.set(eye.x, eye.y + 0.05, eye.z + 0.25);
+    this.flood.target.position.set(0, 0.25, -5.2);
+    this.parts.cockpit.add(this.flood, this.flood.target);
     const noz = this.parts.root.getObjectByName('nozzle');
     this.engineFx = new EngineFx(this.parts.root, new Vector3(0, noz ? noz.position.y : 0, 5.18));
     this.vapor = new VaporFx(this.parts.root);
@@ -224,7 +232,7 @@ export class Session {
     this.scene.environment?.dispose();
   }
 
-  /** Adaptive resolution: trade internal resolution for frame rate (0.55 … preset scale). */
+  /** Adaptive resolution: trade internal resolution for frame rate (75 % of the preset scale … preset scale). */
   private adaptResolution(realDt: number): void {
     if (!this.cfg.adaptive) return;
     this.adaptT += realDt;
@@ -232,7 +240,7 @@ export class Session {
     this.adaptT = 0;
     const max = this.cfg.quality.renderScale, cur = this.post.scale;
     let next = cur;
-    if (this.fps < 45) next = Math.max(0.55, cur - 0.1);
+    if (this.fps < 45) next = Math.max(Math.max(0.7, max * 0.75), cur - 0.1);
     else if (this.fps > 57 && cur < max) next = Math.min(max, cur + 0.05);
     if (Math.abs(next - cur) > 1e-3) this.post.setScale(next);
   }
@@ -282,7 +290,15 @@ export class Session {
     ou.uHorizon.value.copy(this.sky.horizon); ou.uZenith.value.copy(this.sky.zenith); ou.uDaylight.value = this.sky.daylight;
     this.airport.update(1 - this.sky.daylight, ac.pos, ac.wind.fromHeading, ac.wind.speed, ac.time);
     this.anim.lightsOn = true;
-    this.anim.formationLights = 1 - this.sky.daylight;
+    this.anim.formationLights = 0.4 * (1 - this.sky.daylight);
+    // the forward formation strips sit right in front of the pilot's eyes: hide them in the cockpit
+    for (const f of this.parts.lights.formation) if (f.position.z < -3) f.visible = this.rig.mode !== 'cockpit';
+    // eye adaptation: brighter exposure at night / under a dark storm deck so the scene stays readable
+    const night = 1 - this.sky.daylight, oc = this.sky.state.overcast;
+    const targetExp = 0.84 * (1 + 1.4 * night);
+    this.exposure += (targetExp - this.exposure) * Math.min(1, realDt * 1.5);
+    this.renderer.toneMappingExposure = this.exposure;
+    this.flood.intensity = this.rig.mode === 'cockpit' ? 6 * Math.max(night, oc * 0.5) : 0;
     this.updateFx(realDt, dt);
     // events → audio / game hooks
     this.scrapeT -= realDt;
@@ -350,7 +366,7 @@ export class Session {
     this.clouds.update(realDt, cam.position, camWorld, this.origin.x, this.origin.z, { sunDir: this.sky.sunDir, sunCol: this.sky.sun.color, zenith: this.sky.zenith, horizon: this.sky.horizon, daylight: this.sky.daylight, fogDensity: this.sky.fog.density });
     if (this.clouds.inside > 0.001) {
       this.sky.fog.density = MathUtils.lerp(this.sky.fog.density, 0.012, this.clouds.inside);
-      this.sky.fog.color.lerp(new Color(0.75, 0.77, 0.8).multiplyScalar(0.3 + 0.7 * this.sky.daylight), this.clouds.inside);
+      this.sky.fog.color.lerp(new Color(0.75, 0.77, 0.8).multiplyScalar((0.3 + 0.7 * this.sky.daylight) * (1 - 0.55 * this.sky.state.overcast)), this.clouds.inside);
     }
     const below = ac.pos.y < (this.clouds.layer?.base ?? 1e9) + 200 ? 1 : 0.2;
     this.rain.intensity = (WEATHER[this.weather]?.rain ?? 0) * below;
