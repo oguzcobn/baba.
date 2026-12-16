@@ -210,6 +210,7 @@ const App = (() => {
 
   /* ---------------- menü ---------------- */
   const GAMES = [
+    { id: 'gezi', name: ['GEZİ. — Zen Şehir Yürüyüşleri', 'GEZİ. — Zen City Walks'], tags: [['Keşif','Explore'], ['Şehirler','Cities'], ['Zen','Zen']], best: () => T('13 şehir · 73 sahne','13 cities · 73 scenes') },
     { id: 'mahalle', name: ['Mahalle — Klasik Sanal Dünya', 'Mahalle — Classic Social World'], tags: [['Sosyal','Social'], ['Trabzon','Trabzon'], ['Keşif','Explore']], best: () => T('Trabzon Sokağı · 4 Bölge','Trabzon Street · 4 districts') },
     { id: 'ninja-rift', name: ['Multiverse Clash','Multiverse Clash'], tags: [['Aksiyon','Action'], ['Platform','Platform'], ['Arcade','Arcade']], best: () => T('7 karakter · 10 bölüm','7 heroes · 10 stages') },
     { id: 'trabzon-drive-3d', name: ['Trabzon Drive 3D — Sürüş & Drift', 'Trabzon Drive 3D — Driving & Drift'], tags: [['Simülasyon','Simulation'], ['Drift','Drift'], ['Trabzon','Trabzon']], best: () => { try { const b = +(localStorage.getItem('trabzon_drive_best_drift_v1') || 0); return b > 0 ? T('Drift ' + b.toLocaleString(I18N.locale), 'Drift ' + b.toLocaleString(I18N.locale)) : T('10 araç · Trabzon', '10 cars · Trabzon'); } catch (_) { return T('10 araç · Trabzon', '10 cars · Trabzon'); } } },
@@ -394,6 +395,7 @@ const App = (() => {
   // Oyun kütüphanesi kapakları (img/library/*-1280.webp; 640 px sürümü srcset ile)
   const GAME_COVERS = Object.freeze({
     'ninja-rift': 'img/library/ninja-rift-shot.jpg',
+    'gezi': 'img/library/gezi-shot.jpg',
     'mahalle': 'img/library/mahalle-shot.jpg',
     'trabzon-drive-3d': 'img/library/trabzon-drive-3d-shot.jpg',
     'demir-cephe': 'img/library/demir-cephe-1280.svg',
@@ -1507,6 +1509,13 @@ const App = (() => {
       tag: T('2D aksiyon · Platform','2D action · Platform'),
       lead: T('Yedi kahramandan birini seç ve on boyutta kayıp parşömenleri topla.', 'Collect lost scrolls across ten dimensions with one of seven heroes.'),
       tip: T('Oklarla hareket et. A ve D ile saldır. 500 puanda F ile özel gücü kullan.', 'Move with the arrows. Attack with A and D. Use F at 500 points.')
+    });
+    else if (r === 'gezi') openEmbeddedGame({
+      title: T('GEZİ. — Zen Şehir Yürüyüşleri', 'GEZİ. — Zen City Walks'),
+      url: 'games/gezi/index.html',
+      tag: T('Keşif · 13 şehir · 73 sahne', 'Explore · 13 cities · 73 scenes'),
+      lead: T('Trabzon’dan Antalya’ya, İstanbul’dan Zürih, Amsterdam ve New York’a; el çizimi sokaklarda sakin yürüyüşler.', 'Calm walks through hand-drawn streets from Trabzon and Antalya to Istanbul, Zurich, Amsterdam and New York.'),
+      tip: T('Yürümek için ekrana dokun ya da tıkla. Alttan şehir ve sahne seç; H ile arayüzü gizle.', 'Tap or click to walk. Pick a city and scene below; press H to hide the interface.')
     });
     else if (r === 'mahalle') openEmbeddedGame({
       title: T('Mahalle — Klasik Sanal Dünya', 'Mahalle — Classic Social World'),
