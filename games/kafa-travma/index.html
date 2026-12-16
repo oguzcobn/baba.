@@ -39,6 +39,16 @@ select{background:#0d151e}
 .bar i{display:block;height:100%;transition:width .3s}
 .verdict{margin-top:8px;padding:9px 10px;border-radius:8px;font-weight:600}
 .vmode{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.vmode button{border:0;border-radius:0;padding:7px 10px}.vmode button.on{background:var(--acc);color:#04222a;font-weight:700}.tg{display:inline-flex;gap:5px;align-items:center;font-size:12px;color:var(--mut)}
+.dim{position:absolute;top:20px;left:50%;transform:translateX(-50%);z-index:4;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#0b1118cc}
+.dim button{border:0;border-radius:0;padding:6px 14px;font-size:12px}.dim button.on{background:var(--acc);color:#04222a;font-weight:700}
+#v3d{position:relative;width:100%;aspect-ratio:4/3;border-radius:8px;background:#0a1017;overflow:hidden}
+#v3d[hidden]{display:none}
+.v3d-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:13px}
+.v3d-ui{position:absolute;top:56px;left:10px;display:grid;gap:4px;background:#0b1118d9;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:12px;z-index:2}
+.v3d-ui label{display:flex;gap:6px;align-items:center;color:var(--txt)}
+.v3d-ui input[type=range]{width:90px}
+.v3d-attr{position:absolute;left:0;right:0;bottom:0;padding:5px 10px;font-size:10.5px;color:var(--mut);background:linear-gradient(transparent,#0a1017ee);z-index:2}
+@media(max-width:700px){.v3d-ui{top:auto;bottom:26px;grid-template-columns:1fr 1fr;font-size:11px;padding:6px 8px}}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin-top:8px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
@@ -59,7 +69,25 @@ h3{margin:4px 0 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase
 </header>
 <div class="wrap">
   <section class="card stage">
+    <div class="dim"><button data-d="2d" class="on">2D Kesit</button><button data-d="3d">3D Model</button></div>
     <canvas id="view" width="1200" height="900" aria-label="Kafa kesiti animasyonu"></canvas>
+    <div id="v3d" hidden><div class="v3d-load">3D anatomi modeli yükleniyor… (~3,5 MB)</div>
+      <div class="v3d-ui">
+        <b>Katmanlar</b>
+        <label><input type="checkbox" data-l="skull" checked> Kafatası</label>
+        <label><input type="checkbox" data-l="face" checked> Yüz kemikleri, dişler</label>
+        <label><input type="checkbox" data-l="spine" checked> Boyun omurları</label>
+        <label><input type="checkbox" data-l="cortex" checked> Beyin korteksi</label>
+        <label><input type="checkbox" data-l="white" checked> Beyaz cevher</label>
+        <label><input type="checkbox" data-l="deep" checked> Derin çekirdekler</label>
+        <label><input type="checkbox" data-l="csf" checked> Ventriküller</label>
+        <label><input type="checkbox" data-l="dura" checked> Tentoryum (zar)</label>
+        <label>Kemik saydamlığı <input type="range" id="bop" min="0.15" max="1" step="0.05" value="1"></label>
+        <label><input type="checkbox" id="sec" checked> Kesit (yarısını kes)</label>
+        <label><input type="checkbox" id="rot"> Otomatik döndür</label>
+      </div>
+      <div class="v3d-attr">Anatomi verisi: BodyParts3D, © The Database Center for Life Science, CC BY 4.0 · Sürükle: döndür · Tekerlek/iki parmak: yakınlaş · Parçanın üzerine gel: adı</div>
+    </div>
     <div class="legend">
       <span><i style="background:#d9a688"></i>Deri ve deri altı</span><span><i style="background:#a9493f"></i>Şakak kası</span>
       <span><i style="background:#e8dcc2"></i>Kafatası (dış/iç tabla, diploe)</span>
@@ -134,6 +162,7 @@ h3{margin:4px 0 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase
         <li><b>Kafatası kırığı eşikleri (yaklaşık ortalama):</b> alın ~5,5 kN, şakak-yan ~3,1 kN, ense ~7 kN, tepe ~8 kN; küçük ve sert cisimde (çekiç, düşen alet) ve ≳8 J enerjide çökme kırığı eşiği ~%55'ine iner (Yoganandan &amp; Pintar, 2004 derlemesi; yaklaşık).</li>
         <li><b>Kafa içi basınç:</b> p ≈ ρ·a·L/2 (ρ = 1040 kg/m³). Darbe tarafında pozitif (coup), karşı tarafta negatif (contrecoup) basınç oluşur (Nahum vd., 1977).</li>
         <li><b>Baret:</b> EN 397 sanayi bareti, düşen cisme karşı (5 kg vurucu, 1 m, iletilen kuvvet ≤ 5 kN). <b>Kask:</b> EPS köpüklü bisiklet kaskı.</li>
+        <li><b>3D model:</b> Kafatası, yüz kemikleri, dişler, boyun omurları ve 100'ü aşkın beyin yapısı BodyParts3D veri tabanından alınmıştır (yetişkin erkek referans anatomisi; © The Database Center for Life Science, CC BY 4.0; Mitsuhashi vd., 2009). Kesit düzlemi açık yüzeyleri gösterir, tıbbi görüntü değildir.</li>
         <li><b>Sınırlar:</b> Dönme ivmesi modellenmemiştir; gerçek beyin hasarında (diffüz aksonal yaralanma, subdural kanama) dönme ivmesi kritiktir. Boyun, saç, yaş ve kişisel farklılıklar yoktur. Sonuçlar tanı, tedavi ya da adli değerlendirme için kullanılamaz.</li>
       </ul>
     </details>
@@ -324,8 +353,10 @@ const cv = $("view"), cx = cv.getContext("2d");
 const gv = $("graph"), gx = gv.getContext("2d");
 let time = 0, playing = false, last = 0;
 function idx() { return R ? Math.min(R.t.length - 1, Math.max(0, Math.round(time / R.sdt))) : 0; }
+let dim = "2d", V3 = null, v3loading = false;
 function draw() {
   if (!R) return;
+  if (dim === "3d") { if (V3) V3.update(R, idx(), state, Render.mode, { SCEN, SITES }); return; }
   Render.draw(cx, cv.width, cv.height, R, idx(), { state, SITES, SCEN, PROT, fmt, G });
   // anlık değerler
   const i = idx(), st = SITES[state.site], p = 1040 * R.a[i] * G * st.L / 2 / 1000;
@@ -381,6 +412,22 @@ function frame(ts) {
 }
 $("play").onclick = () => { if (time >= 0.03) time = 0; playing = !playing; last = performance.now(); $("play").textContent = playing ? "❚❚ Durdur" : "▶ Oynat"; };
 $("reset").onclick = () => { time = 0; playing = false; $("play").textContent = "▶ Oynat"; $("scrub").value = 0; };
+document.querySelectorAll(".dim button").forEach(b => b.onclick = () => {
+  dim = b.dataset.d; document.querySelectorAll(".dim button").forEach(x => x.classList.toggle("on", x === b));
+  const is3 = dim === "3d"; $("view").hidden = is3; $("v3d").hidden = !is3; $("lbl").parentElement.style.display = is3 ? "none" : "";
+  $("zoom").parentElement.style.display = is3 ? "none" : "";
+  if (V3) V3.setActive(is3);
+  if (is3 && !V3 && !v3loading) {
+    v3loading = true;
+    import("./view3d.js?v=1").then(m => m.create($("v3d"), {})).then(api => {
+      V3 = api; $("v3d").querySelector(".v3d-load").remove();
+      $("v3d").querySelectorAll("[data-l]").forEach(c => c.onchange = () => V3.setLayer(c.dataset.l, c.checked));
+      $("bop").oninput = e => V3.setBoneOpacity(+e.target.value);
+      $("sec").onchange = e => V3.setSection(e.target.checked);
+      $("rot").onchange = e => V3.setAutoRotate(e.target.checked);
+    }).catch(err => { $("v3d").querySelector(".v3d-load").textContent = "3D model açılamadı: " + err.message + " (WebGL gerekir)"; });
+  }
+});
 document.querySelectorAll(".vmode button").forEach(b => b.onclick = () => { Render.mode = b.dataset.m; document.querySelectorAll(".vmode button").forEach(x => x.classList.toggle("on", x === b)); });
 $("lbl").onchange = e => { Render.labels = e.target.checked; };
 $("zoom").onchange = e => { Render.zoom = e.target.checked; };
