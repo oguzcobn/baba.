@@ -45,7 +45,7 @@
 .cr-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cr-list-head .eyebrow{margin:0;display:flex;align-items:center;gap:6px}
 .cr-list-head b.full{color:var(--bb-c-green)}
-.cr-list.bench{max-height:none}
+.cr-list.bench{max-height:none;align-items:stretch;margin-top:0;gap:5px} /* app.css içindeki genel .bench (draft) kuralı sızmasın */
 
 /* antrenman */
 .cr-train-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin:6px 0 8px}
@@ -199,3 +199,4 @@
 /* devre arası ve değişiklik pencerelerinde ana düğme her zaman görünür kalır */
 .crm-ht .crm-row,.crm-subs .crm-row{position:sticky;bottom:-22px;z-index:2;margin-bottom:-22px;padding:14px 0 22px;background:linear-gradient(to top,#0f2433 72%,rgba(15,36,51,0))}
 @media (max-width:620px){.crm-ht .crm-row,.crm-subs .crm-row{bottom:-16px;margin-bottom:-16px;padding-bottom:16px}}
+.cr-pl .cr-bdg{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;min-width:0}.cr-pl .cr-bdg:empty{display:none}
