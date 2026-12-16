@@ -23,6 +23,7 @@ export interface AircraftParts {
   stations: Map<number, Object3D>;
   lights: { navL: Mesh; navR: Mesh; tail: Mesh; strobe: Mesh; formation: Mesh[]; landing: Object3D };
   materials: { skin: MeshStandardMaterial[]; glass: MeshPhysicalMaterial; hot: MeshStandardMaterial; lights: MeshStandardMaterial[] };
+  cockpit: Group;
   cockpitAnchor: Object3D; // eye point
   hudAnchor: Object3D;
   panelAnchor: Object3D;
@@ -106,6 +107,19 @@ export function buildAircraft(opts: BuildOptions = {}): AircraftParts {
   const fuselage = new Mesh(fuseGeo, [skinFuse, radomeMat]);
   fuselage.name = 'fuselage';
   root.add(fuselage);
+  // cockpit tub liner: follows the tub section just inside the skin so the interior reads dark, not painted
+  {
+    const za = COCKPIT.z0 + 0.22, zb = COCKPIT.z1 - 0.26;
+    const liner = new Mesh(gridSurface(24, 20, (i, j, out) => {
+      const z = za + (zb - za) * i / 23, acr = j / 19;
+      const depth = Math.pow(Math.sin(Math.PI * acr), 0.25);
+      return out.set(COCKPIT.halfW * (1 - 2 * acr) * 0.985, COCKPIT.sill - (COCKPIT.sill - COCKPIT.floor) * depth + 0.012, z);
+    }), std('#25292d', 0.85, 0.1));
+    (liner.material as MeshStandardMaterial).side = DoubleSide;
+    (liner.material as MeshStandardMaterial).envMapIntensity = 0.3;
+    liner.name = 'tubLiner';
+    root.add(liner);
+  }
 
   // pitot boom
   const pitot = new Mesh(placed(latheZ([[0, 0.0], [0.02, 0.022], [0.6, 0.018], [0.62, 0.012], [0.9, 0.009], [0.92, 0.0]].map(([z, r]) => [-z, r] as [number, number]), 10), 0, 0.0, Z_NOSE + 0.04), chrome);
@@ -250,6 +264,7 @@ export function buildAircraft(opts: BuildOptions = {}): AircraftParts {
     stations,
     lights: { navL, navR, tail, strobe, formation, landing: gear[0].oleo },
     materials: { skin: [skinFuse, skinWing, skinTail], glass, hot, lights: [navRedM, navGreenM, whiteM, strobeM, formM] },
+    cockpit: cockpit.group,
     cockpitAnchor: cockpit.eye,
     hudAnchor: cockpit.hud,
     panelAnchor: cockpit.panel,
@@ -548,10 +563,18 @@ function buildCockpit(detail: number, grey: Material, black: Material, dark: Mat
   const back = new Mesh(gridBox(0.48, 0.9, 0.14), seatM); back.position.set(0, 0.25, zSeat + 0.22); back.rotation.x = -30 * DEG; g.add(back);
   const head = new Mesh(gridBox(0.36, 0.3, 0.16), seatM); head.position.set(0, 0.78, zSeat + 0.5); head.rotation.x = -30 * DEG; g.add(head);
   const handle = new Mesh(new TorusGeometry(0.07, 0.012, 6, 14), std('#d9c22e', 0.5)); handle.position.set(0, -0.09, zSeat - 0.42); handle.rotation.x = Math.PI / 2; g.add(handle);
+  // tub: side walls, sill coaming, floor and aft bulkhead (the fuselage shell is single-sided)
+  for (const sx of [-1, 1]) {
+    // side-console detail: switch rows
+    for (let k = 0; k < 6; k++) { const sw = new Mesh(gridBox(0.1, 0.012, 0.06), black); sw.position.set(sx * 0.32, 0.067, zSeat - 0.05 - k * 0.16); g.add(sw); }
+  }
+  const floor = new Mesh(gridBox(0.75, 0.03, 2.7), grey); floor.position.set(0, -0.39, -4.65); g.add(floor);
+  const aft = new Mesh(gridBox(0.75, 0.9, 0.04), grey); aft.position.set(0, 0.04, -3.3); g.add(aft);
+  const fwdWall = new Mesh(gridBox(0.75, 0.8, 0.04), black); fwdWall.position.set(0, 0.04, -5.75); g.add(fwdWall);
   // instrument panel & glare shield
-  const panel = new Object3D(); panel.name = 'panelAnchor'; panel.position.set(0, 0.3, -5.55); g.add(panel);
-  const panelM = new Mesh(gridBox(0.78, 0.42, 0.05), black); panelM.position.set(0, 0.3, -5.58); panelM.rotation.x = -12 * DEG; g.add(panelM);
-  const glare = new Mesh(gridBox(0.8, 0.05, 0.36), dark); glare.position.set(0, 0.52, -5.72); g.add(glare);
+  const panel = new Object3D(); panel.name = 'panelAnchor'; panel.position.set(0, 0.3, -5.15); g.add(panel);
+  const panelM = new Mesh(gridBox(0.72, 0.42, 0.05), black); panelM.position.set(0, 0.3, -5.18); panelM.rotation.x = -12 * DEG; g.add(panelM);
+  const glare = new Mesh(gridBox(0.74, 0.05, 0.5), dark); glare.position.set(0, 0.52, -5.4); g.add(glare);
   // consoles
   for (const s of [-1, 1]) { const c = new Mesh(gridBox(0.16, 0.08, 1.3), grey); c.position.set(s * 0.32, 0.02, zSeat - 0.45); g.add(c); }
   // side stick (right) and throttle (left)
@@ -560,11 +583,13 @@ function buildCockpit(detail: number, grey: Material, black: Material, dark: Mat
   const throttle = new Object3D(); throttle.name = 'throttle'; throttle.position.set(-0.32, 0.07, zSeat - 0.55); g.add(throttle);
   const tg = new Mesh(new CapsuleGeometry(0.03, 0.08, 3, 8), black); tg.position.y = 0.08; tg.rotation.z = 0.4; throttle.add(tg);
   // HUD combiner (anchor for the HUD renderer) — two glass plates on a frame
-  const hud = new Object3D(); hud.name = 'hudAnchor'; hud.position.set(0, 0.72, -5.72); g.add(hud);
-  const hudFrame = new Mesh(gridBox(0.2, 0.04, 0.1), black); hudFrame.position.set(0, 0.56, -5.74); g.add(hudFrame);
+  const hud = new Object3D(); hud.name = 'hudAnchor'; hud.position.set(0, 0.72, -5.32); g.add(hud);
+  const hudFrame = new Mesh(gridBox(0.2, 0.04, 0.1), black); hudFrame.position.set(0, 0.56, -5.34); g.add(hudFrame);
   // eye point
   const eye = new Object3D(); eye.name = 'eye'; eye.position.set(0, 0.78, zSeat - 0.05); g.add(eye);
   void detail; void full;
+  // interiors are mostly shadowed by the canopy rails: keep sky reflections subdued
+  g.traverse((o) => { const m = (o as Mesh).material as MeshStandardMaterial | undefined; if (m && 'envMapIntensity' in m) m.envMapIntensity = 0.3; });
   return { group: g, stick, throttle, hud, panel, eye };
 }
 

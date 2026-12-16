@@ -72,7 +72,8 @@ export class Hud {
       const pxPerRad = this.h / (2 * Math.tan(MathUtils.degToRad(cam.fov) / 2));
       const R = Math.min(this.h * 0.42, pxPerRad * 0.26);
       g.save();
-      g.beginPath(); g.arc(bore.x, bore.y + R * 0.15, R * 1.25, 0, Math.PI * 2); g.clip();
+      // combiner field of view: ~±11° horizontally, +10°/−12° about the boresight (stays above the glare shield)
+      g.beginPath(); g.roundRect(bore.x - pxPerRad * 0.19, bore.y - pxPerRad * 0.17, pxPerRad * 0.38, pxPerRad * 0.38, pxPerRad * 0.03); g.clip();
       // boresight cross
       if (bore.ok) { g.beginPath(); g.moveTo(bore.x - 10, bore.y); g.lineTo(bore.x - 3, bore.y); g.moveTo(bore.x + 3, bore.y); g.lineTo(bore.x + 10, bore.y); g.moveTo(bore.x, bore.y - 10); g.lineTo(bore.x, bore.y - 3); g.stroke(); }
       // flight path marker

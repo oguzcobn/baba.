@@ -7,6 +7,7 @@ import { AircraftAnimator } from '../aircraft/animator';
 import { LIVERIES } from '../aircraft/liveries';
 import { CameraRig, type CamMode, type CamTarget } from '../camera/cameras';
 import { Hud, type HudExtra } from '../cockpit/hud';
+import { CockpitDisplays } from '../cockpit/instruments';
 import { Terrain } from '../world/terrain';
 import { SkySystem } from '../world/sky';
 import { Ocean } from '../world/ocean';
@@ -45,6 +46,7 @@ export class Session {
   readonly ocean: Ocean;
   readonly airport: Airport;
   readonly post: Post;
+  readonly displays: CockpitDisplays;
   readonly ground = new WorldGround();
   hudExtra: HudExtra = {};
   /** Hooks for missions / fx / audio. */
@@ -80,6 +82,7 @@ export class Session {
     this.parts = buildAircraft({ livery, detail: q.aircraftDetail, textureSize: q.textureSize });
     this.scene.add(this.parts.root);
     this.anim = new AircraftAnimator(this.parts);
+    this.displays = new CockpitDisplays(this.parts.cockpit);
     this.rig = new CameraRig(innerWidth / innerHeight);
     this.scene.add(this.rig.cam);
     this.hud = new Hud(ui);
@@ -166,7 +169,7 @@ export class Session {
     const tgt: CamTarget = { pos: this.renderPos, quat: this.renderQuat, vel: ac.vel, ac, eyeLocal: this.parts.cockpitAnchor.position.clone().add(new Vector3(0, 0, 0)) };
     const rpmShake = ac.engine.rpm > 0.5 ? (ac.engine.rpm - 0.5) * 0.15 + ac.engine.ab * 0.25 : 0;
     this.rig.shake = Math.min(1, rpmShake * (ac.onGround ? 1 : 0.4) + ac.coeffs.buffet * 0.8 + (ac.onGround ? Math.min(1, ac.groundSpeed / 80) * 0.4 : 0) + ac.scrape);
-    this.rig.update(realDt, tgt, { ...m, lookX: this.input.state.lookX, lookY: this.input.state.lookY, lookBack: this.input.held('lookBack') }, this.groundRender);
+    this.rig.update(this.paused ? realDt : Math.min(0.25, realDt * this.timeScale), tgt, { ...m, lookX: this.input.state.lookX, lookY: this.input.state.lookY, lookBack: this.input.held('lookBack') }, this.groundRender);
     const camWorld = this.rig.cam.position.clone().add(this.origin);
     // world systems
     this.terrain.update(camWorld);
@@ -178,6 +181,7 @@ export class Session {
     this.airport.update(1 - this.sky.daylight, ac.pos, ac.wind.fromHeading, ac.wind.speed, ac.time);
     this.anim.lightsOn = true;
     this.anim.formationLights = 1 - this.sky.daylight;
+    if (this.rig.mode === 'cockpit') { this.displays.setNight(1 - this.sky.daylight); this.displays.update(realDt, ac, ac.pos.x, ac.pos.z); }
     for (const f of this.onFrame) f(dt, alpha);
     // g-effects on vision (subtle, entertainment)
     const gu = this.post.grade.uniforms;

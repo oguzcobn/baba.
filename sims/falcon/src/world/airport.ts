@@ -215,7 +215,7 @@ function runwayTexture(short = false): CanvasTexture {
     const cx = Math.abs(x - W / 2) / (W / 2);
     const tdz = Math.min(Math.abs(y - H * 0.88), Math.abs(y - H * 0.12)) / H;
     const rubber = (1 - Math.min(1, cx * 1.6)) * (tdz < 0.06 ? 22 * (1 - tdz / 0.06) : 4);
-    img.data[i * 4] = Math.max(0, 58 + n - rubber); img.data[i * 4 + 1] = Math.max(0, 60 + n - rubber); img.data[i * 4 + 2] = Math.max(0, 62 + n - rubber);
+    img.data[i * 4] = Math.max(0, 64 + n - rubber); img.data[i * 4 + 1] = Math.max(0, 62 + n - rubber); img.data[i * 4 + 2] = Math.max(0, 58 + n - rubber);
   }
   g.putImageData(img, 0, 0);
   g.fillStyle = 'rgba(236,236,230,0.92)';
@@ -226,7 +226,6 @@ function runwayTexture(short = false): CanvasTexture {
   // centreline dashes
   for (let y = 120; y < len - 120; y += 60) rect(-0.45, y, 0.9, 36);
   for (const e of ends) {
-    const dir = e === 0 ? 1 : -1;
     // threshold piano keys
     const n = short ? 6 : 12;
     for (let k = 0; k < n; k++) { const x = -wid / 2 + 4.5 + k * ((wid - 9) / n) + (k >= n / 2 ? 2 : 0); rect(x, e === 0 ? 8 : len - 38, (wid - 13) / n - 1.2, 30); }
@@ -240,7 +239,7 @@ function runwayTexture(short = false): CanvasTexture {
     const label = short ? (e === 0 ? '16' : '34') : e === 0 ? '18' : '36';
     const yNum = e === 0 ? 70 : len - 70;
     g.translate(W / 2, yNum * my);
-    g.scale(1, (my / mx) * -dir * -1);
+    g.scale(1, my / mx); // glyph tops face the approach direction; the 18 end is rotated below
     g.font = `bold ${Math.round(18 * mx)}px Arial`;
     g.textAlign = 'center'; g.textBaseline = 'middle';
     if (e === 0) g.rotate(Math.PI);

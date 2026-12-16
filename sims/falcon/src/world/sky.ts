@@ -91,7 +91,7 @@ export class SkySystem {
     // sun light colour: warm at low elevation; dimmed by overcast
     const warm = MathUtils.smoothstep(elev, 0.0, 0.35);
     const sunCol = new Color().setRGB(1, 0.55 + 0.4 * warm, 0.3 + 0.62 * warm);
-    const sunI = 3.2 * MathUtils.smoothstep(elev, -0.03, 0.1) * (1 - 0.82 * oc);
+    const sunI = 3.8 * MathUtils.smoothstep(elev, -0.03, 0.1) * (1 - 0.82 * oc);
     this.sun.color.copy(sunCol);
     this.sun.intensity = sunI;
     if (elev < 0) { // moonlight
@@ -118,8 +118,8 @@ export class SkySystem {
     FogUniforms.uFogFalloff.value = 1 / (1400 + 2600 * oc);
     this.hemi.color.copy(this.zenith).multiplyScalar(0.6 + 0.4 * this.daylight);
     this.hemi.groundColor.set('#4b4636').multiplyScalar(0.3 + 0.7 * this.daylight);
-    this.hemi.intensity = 0.25 + 0.35 * this.daylight + 0.5 * oc * this.daylight;
-    this.scene.environmentIntensity = (0.2 + 0.55 * this.daylight) * (1 - 0.4 * oc);
+    this.hemi.intensity = 0.12 + 0.16 * this.daylight + 0.55 * oc * this.daylight;
+    this.scene.environmentIntensity = (0.15 + 0.45 * this.daylight) * (1 - 0.3 * oc);
 
     // regenerate IBL when the sun moved noticeably
     if (!this.env || this.lastEnvDir.angleTo(this.sunDir) > 0.03 || Math.abs(this.lastOvercast - oc) > 0.05) this.rebuildEnv();
