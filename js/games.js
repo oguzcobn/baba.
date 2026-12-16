@@ -236,6 +236,7 @@ const App = (() => {
     { id: 'sis-hatti', name: ['SİS HATTI. — 02:17', 'FOG LINE. — 02:17'], tags: [['Pixel Art', 'Pixel Art'], ['Hikâye', 'Story'], ['Gizem', 'Mystery']], best: () => { try { const data=JSON.parse(localStorage.getItem('baba_sis_hatti_v1') || '{}'); return data.ending ? T('Hikâye bitti', 'Story completed') : T('4 farklı son', '4 endings'); } catch (_) { return T('4 farklı son', '4 endings'); } } },
     { id: 'pirate', name: ['PIRATE. — Korsan Deniz Savaşı', 'PIRATE. — Caribbean Naval Battle'], tags: [['Korsan', 'Pirate'], ['Deniz savaşı', 'Naval combat'], ['3D', '3D']], best: () => T('Yeni', 'New') },
     { id: 'jack-boston', name: ['JACK. — Boston\'a Giden Yol', 'JACK. — The Road to Boston'], tags: [['Hikâye', 'Story'], ['Açık dünya', 'Open world'], ['2.5D', '2.5D']], best: () => { try { const d = JSON.parse(localStorage.getItem('jack_boston_save_v1') || 'null'); return d && d.story ? T(`Bölüm ${d.story.act}`, `Chapter ${d.story.act}`) : T('Yeni', 'New'); } catch (_) { return T('Yeni', 'New'); } } },
+    { id: 'kafa-travma', name: ['Kafa Travması Simülatörü', 'Head Injury Simulator'], tags: [['Bilim', 'Science'], ['Biyomekanik', 'Biomechanics'], ['İSG', 'Safety']], best: () => T('Eğitim amaçlı biyomekanik model','Educational biomechanics model') },
     { id: 'human', name: ['HUMAN. — Dijital İnsan', 'HUMAN. — Digital Human'], tags: [['3D', '3D'], ['WebGL', 'WebGL'], ['Stüdyo', 'Studio']], best: () => T('Gerçekçi 3D yüz stüdyosu','Photoreal 3D face studio') },
     { id: 'living-island', name: ['ERGÜN’ÜN ÇİFTLİĞİ — Living Island', 'ERGÜN’S FARM — Living Island'], tags: [['2.5D', '2.5D'], ['Çiftlik', 'Farming'], ['Huzur', 'Cozy']], best: () => T('Yaşayan ada','Living island') },
     { id: 'koy', name: ['KÖY. — İskoç Yayla Bahçesi', 'VILLAGE. — Scottish Highland Garden'], tags: [['3D Yaşam', '3D Life'], ['Huzur', 'Relaxing'], ['Glencoe', 'Glencoe']], best: () => T('Glenmore · 3D', 'Glenmore · 3D') },
@@ -417,6 +418,7 @@ const App = (() => {
     'vadi': 'img/library/vadi-1280.webp',
     'pitch': 'img/library/pitch-shot.jpg',
     'kafa-topu': 'img/library/kafa-topu-1280.webp',
+    'kafa-travma': 'img/library/kafa-travma-1280.svg',
     'human': 'img/library/human-1280.svg',
     'living-island': 'img/library/living-island-1280.svg',
     'koy': 'img/library/koy-1280.webp',
@@ -664,6 +666,9 @@ const App = (() => {
   }
 
   /* ==================== KÖY. / GLENMORE SCOTTISH HIGHLAND GARDEN ==================== */
+  function kafaTravma() {
+    openEmbeddedGame({title:'Kafa Travması Simülatörü',url:'games/kafa-travma/index.html?v=1',tag:'BABA. · Bilim',lead:T('Çekiç, düşen alet, düşme ve yumruk darbelerinin kafatası ve beyindeki etkisini ağır çekim kesitte gösteren eğitim amaçlı biyomekanik model.','Educational biomechanics model showing skull and brain response to impacts in slow-motion cross-section.'),tip:T('Senaryo, darbe bölgesi ve korumayı seç; Oynat ile ağır çekimde izle. Baret ve kask karşılaştırması sağ panelde.','Pick scenario, site and protection; press Play for slow motion.')});
+  }
   function humanEngine() {
     openEmbeddedGame({title:'HUMAN. — Dijital İnsan',url:'games/human/index.html?v=4',tag:'BABA. · 3D',lead:T('Gerçek zamanlı, fotogerçekçi dijital insan motoru. Yeni: 🎯 Fırlat Oyunu — taş, top, yumurta, pasta at; kafa fizikle sarsılır, yüz kaslarıyla tepki verir.','Real-time photoreal digital human engine: skin, lighting, DSLR camera and facial expressions.'),tip:T('Sürükleyerek döndür, tekerlek/iki parmakla yakınlaş. Işık ve kamera ayarlarını paneldeki düğmelerle değiştir. WebGL 2 gerekir.','Drag to rotate, wheel/pinch to zoom. Change light and camera from the panel. Requires WebGL 2.')});
   }
@@ -1561,6 +1566,7 @@ const App = (() => {
       tip: T('Gemiyi yönlendirmek için ekrandaki kontrolleri kullan.', 'Use the on-screen controls to steer your ship.')
     });
     else if (r === 'jack-boston') jackBoston();
+    else if (r === 'kafa-travma') kafaTravma();
     else if (r === 'human') humanEngine();
     else if (r === 'living-island') livingIsland();
     else if (r === 'koy') koy();

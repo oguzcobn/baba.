@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#0b1118"/><g stroke="#16222e">
+<path d="M0 120H1280M0 240H1280M0 360H1280M0 480H1280M0 600H1280M160 0V720M320 0V720M480 0V720M640 0V720M800 0V720M960 0V720M1120 0V720"/></g>
+<g transform="translate(560 340)"><ellipse rx="230" ry="250" fill="#c99a7b"/><ellipse rx="212" ry="232" fill="#efe6d2"/><ellipse rx="196" ry="216" fill="#d9c7a0"/><ellipse rx="186" ry="206" fill="#efe6d2"/><ellipse rx="178" ry="198" fill="#8fd0e8"/><ellipse rx="166" ry="186" fill="#c4a9ab"/><ellipse rx="140" ry="160" fill="#e6dad6"/><ellipse cx="-28" cy="-20" rx="14" ry="40" fill="#8fd0e8" transform="rotate(-18)"/><ellipse cx="28" cy="-20" rx="14" ry="40" fill="#8fd0e8" transform="rotate(18)"/>
+<path d="M60 -150 A166 186 0 0 1 166 0 A166 186 0 0 1 60 150 L0 0Z" fill="#ef6a5b" opacity=".45"/><path d="M-60 -150 A166 186 0 0 0 -166 0 A166 186 0 0 0 -60 150 L0 0Z" fill="#4f8df0" opacity=".45"/></g>
+<path d="M820 300h120v80H820z" fill="#9aa5ae"/><path d="M860 380h26v260h-26z" fill="#8a5a32"/>
+<path d="M60 640h400" stroke="#3fc1c9" stroke-width="3"/><path d="M60 640c60 0 80-180 110-180s50 160 110 175 120 5 180 5" fill="none" stroke="#3fc1c9" stroke-width="5"/>
+<text x="1220" y="640" text-anchor="end" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="58" font-weight="700">Kafa Travması</text><text x="1220" y="684" text-anchor="end" fill="#8ea1b3" font-family="system-ui,sans-serif" font-size="24" letter-spacing="6">BİYOMEKANİK SİMÜLATÖR</text></svg>
