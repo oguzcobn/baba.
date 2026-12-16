@@ -1,6 +1,6 @@
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, Color, DirectionalLight, FogExp2, HemisphereLight, MathUtils, Mesh,
-  MeshBasicMaterial, PMREMGenerator, Points, PointsMaterial, Scene, SphereGeometry, Vector3, type WebGLRenderer, type Texture,
+  MeshBasicMaterial, PMREMGenerator, ShaderMaterial, BackSide, Points, PointsMaterial, Scene, SphereGeometry, Vector3, type WebGLRenderer, type Texture,
 } from 'three';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
 import { FogUniforms } from './atmosphere-fx';
@@ -19,6 +19,8 @@ export class SkySystem {
   readonly fog = new FogExp2('#a9bcd0', 0.00004);
   readonly stars: Points;
   readonly moon: Mesh;
+  /** grey cloud-deck dome blended over the clear-sky model when overcast */
+  readonly deck: Mesh<SphereGeometry, ShaderMaterial>;
   env: Texture | null = null;
   private pmrem: PMREMGenerator;
   private envScene = new Scene();
@@ -56,6 +58,36 @@ export class SkySystem {
     this.moon = new Mesh(new SphereGeometry(1400, 24, 16), new MeshBasicMaterial({ color: '#dfe6f0', fog: false, transparent: true, blending: AdditiveBlending, depthWrite: false }));
     this.moon.renderOrder = -8;
     scene.add(this.moon);
+    this.deck = new Mesh(new SphereGeometry(1, 32, 16), new ShaderMaterial({
+      side: BackSide, transparent: true, depthWrite: false, fog: false,
+      uniforms: { uTop: { value: new Color() }, uHor: { value: new Color() }, uA: { value: 0 }, uFlash: { value: 0 }, uBand: { value: 0 } },
+      vertexShader: `varying vec3 vD;
+        #include <common>
+        #include <logdepthbuf_pars_vertex>
+        void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        #include <logdepthbuf_vertex>
+        }`,
+      fragmentShader: `uniform vec3 uTop, uHor; uniform float uA, uFlash, uBand; varying vec3 vD;
+        #include <common>
+        #include <logdepthbuf_pars_fragment>
+        float hh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float vn(vec2 x){ vec2 i = floor(x), f = fract(x); f = f*f*(3.0-2.0*f); return mix(mix(hh(i), hh(i+vec2(1,0)), f.x), mix(hh(i+vec2(0,1)), hh(i+vec2(1,1)), f.x), f.y); }
+        void main(){
+          #include <logdepthbuf_fragment>
+          float y = vD.y;
+          vec2 p = vD.xz / max(y, 0.04) * 1.5;
+          float n = vn(p) * 0.6 + vn(p * 2.3) * 0.3 + vn(p * 5.1) * 0.1;
+          vec3 c = mix(uHor, uTop * (0.75 + 0.5 * n), smoothstep(0.0, 0.5, y)) * (1.0 + uFlash);
+          float a = uA * mix(1.0, smoothstep(0.35, 0.65, n), 0.35 * (1.0 - uA)) * smoothstep(-0.25, 0.04, y);
+          // low-visibility haze band: the sky near the horizon disappears into the fog colour
+          float band = uBand * (1.0 - smoothstep(-0.1, mix(0.04, 3.0, uBand * uBand), y));
+          c = mix(c, uHor, band * (1.0 - a));
+          gl_FragColor = vec4(c, max(a, band));
+        }`,
+    }));
+    this.deck.scale.setScalar(120000);
+    this.deck.renderOrder = -7; this.deck.frustumCulled = false;
+    scene.add(this.deck);
   }
 
   /** Sun direction from local solar time (hours) at a fixed mid-latitude in summer. */
@@ -91,12 +123,12 @@ export class SkySystem {
     // sun light colour: warm at low elevation; dimmed by overcast
     const warm = MathUtils.smoothstep(elev, 0.0, 0.35);
     const sunCol = new Color().setRGB(1, 0.55 + 0.4 * warm, 0.3 + 0.62 * warm);
-    const sunI = 3.8 * MathUtils.smoothstep(elev, -0.03, 0.1) * (1 - 0.82 * oc);
+    const sunI = 3.8 * MathUtils.smoothstep(elev, -0.03, 0.1) * (1 - 0.9 * oc);
     this.sun.color.copy(sunCol);
     this.sun.intensity = sunI;
     if (elev < 0) { // moonlight
       this.sun.color.set('#8fa6d6');
-      this.sun.intensity = 0.18 * (1 - oc * 0.7);
+      this.sun.intensity = 0.35 * (1 - oc * 0.7);
     }
     const ld = elev < 0 ? this.moon.position.clone().sub(camPos).normalize() : this.sunDir;
     this.sun.position.copy(focus).addScaledVector(ld, 4000);
@@ -118,9 +150,17 @@ export class SkySystem {
     FogUniforms.uFogFalloff.value = 1 / (1400 + 2600 * oc);
     this.hemi.color.copy(this.zenith).multiplyScalar(0.6 + 0.4 * this.daylight);
     this.hemi.groundColor.set('#4b4636').multiplyScalar(0.3 + 0.7 * this.daylight);
-    this.hemi.intensity = 0.12 + 0.16 * this.daylight + 0.55 * oc * this.daylight;
-    this.scene.environmentIntensity = (0.15 + 0.45 * this.daylight) * (1 - 0.3 * oc);
+    this.hemi.intensity = 0.24 + 0.04 * this.daylight + 0.12 * oc * this.daylight - 0.1 * oc;
+    this.scene.environmentIntensity = (0.15 + 0.45 * this.daylight) * (1 - 0.8 * oc);
 
+    // overcast deck
+    const du = this.deck.material.uniforms;
+    this.deck.position.copy(camPos);
+    du.uA.value = MathUtils.smoothstep(oc, 0.05, 0.75) * 0.97;
+    du.uHor.value.copy(h);
+    du.uTop.value.set('#8e979f').multiplyScalar((0.12 + 0.6 * this.daylight) * (1 - 0.45 * oc));
+    du.uBand.value = MathUtils.clamp(1 - s.visibilityKm / 35, 0, 1);
+    this.deck.visible = du.uA.value > 0.01 || du.uBand.value > 0.01;
     // regenerate IBL when the sun moved noticeably
     if (!this.env || this.lastEnvDir.angleTo(this.sunDir) > 0.03 || Math.abs(this.lastOvercast - oc) > 0.05) this.rebuildEnv();
   }

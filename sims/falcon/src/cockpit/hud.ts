@@ -135,7 +135,7 @@ export class Hud {
       g.fillText(metric ? 'KM/H' : 'KCAS', sx, ay + 26);
       g.fillText(`M ${ac.mach.toFixed(2)}`, sx, ay + 44);
       g.fillText(`G ${ac.nz.toFixed(1)}`, sx, ay + 62);
-      g.fillText(`α ${MathUtils.radToDeg(ac.alpha).toFixed(1)}`, sx, ay - 30);
+      g.fillText(ac.tas > 25 ? `α ${MathUtils.radToDeg(ac.alpha).toFixed(1)}` : 'α --', sx, ay - 30);
       g.font = '600 15px Consolas, monospace';
       const altTxt = metric ? Math.round(ac.altitude).toString() : (Math.round(altFt / 10) * 10).toLocaleString('en-US');
       g.strokeRect(axr - 44, ay - 13, 88, 26); g.fillText(altTxt, axr, ay);
@@ -163,7 +163,7 @@ export class Hud {
       const lines = [
         `${metric ? 'IAS ' + Math.round(ac.ias * 3.6) + ' km/h' : 'IAS ' + Math.round(ias) + ' kt'}   M ${ac.mach.toFixed(2)}`,
         `${metric ? 'ALT ' + Math.round(ac.altitude) + ' m' : 'ALT ' + Math.round(altFt) + ' ft'}   VS ${metric ? ac.verticalSpeed.toFixed(0) + ' m/s' : Math.round(ac.verticalSpeed * FT * 60) + ' fpm'}`,
-        `HDG ${Math.round(MathUtils.radToDeg(ac.heading)).toString().padStart(3, '0')}   G ${ac.nz.toFixed(1)}   α ${MathUtils.radToDeg(ac.alpha).toFixed(0)}°`,
+        `HDG ${Math.round(MathUtils.radToDeg(ac.heading)).toString().padStart(3, '0')}   G ${ac.nz.toFixed(1)}   α ${ac.tas > 25 ? MathUtils.radToDeg(ac.alpha).toFixed(0) + '°' : '--'}`,
         `THR ${Math.round(ac.controls.throttle * 100)}%  RPM ${Math.round(ac.engine.rpm * 100)}%${ac.engine.ab > 0.02 ? '  AB' : ''}   FUEL ${Math.round(ac.fuel)} kg`,
         `${ac.gearPos > 0.98 ? 'GEAR DOWN' : ac.gearPos > 0.02 ? 'GEAR TRANSIT' : 'GEAR UP'}${ac.surfaces.airbrake > 0.05 ? '   SPEEDBRAKE' : ''}${ac.controls.parkingBrake ? '   PARK BRAKE' : ''}`,
       ];

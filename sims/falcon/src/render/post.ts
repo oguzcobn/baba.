@@ -10,12 +10,21 @@ export interface PostSettings { bloom: number; smaa: boolean; grade: boolean; re
 
 /** Colour grading + vignette + subtle film grain applied in linear HDR before tone mapping. */
 const GradeShader = {
-  uniforms: { tDiffuse: { value: null }, uExposure: { value: 1 }, uVignette: { value: 0.22 }, uTime: { value: 0 }, uSat: { value: 1.0 }, uRedout: { value: 0 }, uBlackout: { value: 0 }, uShake: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, uExposure: { value: 1 }, uVignette: { value: 0.22 }, uTime: { value: 0 }, uSat: { value: 1.0 }, uRedout: { value: 0 }, uBlackout: { value: 0 }, uShake: { value: 0 }, uHazeA: { value: new Vector2() }, uHazeB: { value: new Vector2() }, uHazeW: { value: 0.02 }, uHazeS: { value: 0 }, uAspect: { value: 1.7 } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uExposure, uVignette, uTime, uSat, uRedout, uBlackout, uShake; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uExposure, uVignette, uTime, uSat, uRedout, uBlackout, uShake, uHazeW, uHazeS, uAspect; uniform vec2 uHazeA, uHazeB; varying vec2 vUv;
   float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + uTime) * 43758.5453); }
   void main(){
     vec2 uv = vUv;
+    // exhaust heat haze: refraction-like wobble inside a cone that follows the projected plume axis
+    if (uHazeS > 0.001) {
+      vec2 ab = uHazeB - uHazeA;
+      float s = clamp(dot(uv - uHazeA, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
+      vec2 d2 = (uv - (uHazeA + ab * s)) * vec2(uAspect, 1.0);
+      float w = uHazeW * (0.5 + 1.6 * s);
+      float m = (1.0 - smoothstep(0.0, w, length(d2))) * smoothstep(0.0, 0.04, s) * (1.0 - s) * uHazeS;
+      uv += m * 0.0045 * vec2(sin(uv.y * 210.0 - uTime * 31.0) + 0.5 * sin(uv.x * 340.0 + uTime * 23.0), cos(uv.x * 190.0 + uTime * 27.0));
+    }
     vec3 c = texture2D(tDiffuse, uv).rgb * uExposure;
     float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
     c = mix(vec3(l), c, uSat);

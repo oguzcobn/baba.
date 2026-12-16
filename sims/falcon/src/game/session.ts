@@ -1,4 +1,4 @@
-import { Group, MathUtils, Quaternion, Scene, Vector3, type WebGLRenderer } from 'three';
+import { Color, Group, MathUtils, Quaternion, Scene, Vector3, type WebGLRenderer } from 'three';
 import { Aircraft } from '../physics/aircraft';
 import { FixedStepClock } from '../core/loop';
 import { Input } from '../core/input';
@@ -15,12 +15,18 @@ import { Airport } from '../world/airport';
 import { AIRPORT, WorldGround, height } from '../world/terrain-height';
 import { installAtmosphere } from '../world/atmosphere-fx';
 import { Post } from '../render/post';
+import { EngineFx } from '../fx/engine-fx';
+import { VaporFx } from '../fx/vapor';
+import { Trail } from '../fx/trails';
+import { Clouds } from '../world/clouds';
+import { Lightning, Rain } from '../world/precip';
+import { WEATHER, type WeatherId } from '../world/weather-presets';
 import type { QualityPreset } from '../core/settings';
 
 export interface SessionConfig {
   livery: string;
   timeOfDay: number;
-  weather: 'clear' | 'scattered' | 'overcast' | 'rain' | 'storm' | 'fog';
+  weather: WeatherId;
   start: 'runway' | 'air' | 'approach' | 'parked';
   quality: QualityPreset;
   missionId?: string;
@@ -47,6 +53,19 @@ export class Session {
   readonly airport: Airport;
   readonly post: Post;
   readonly displays: CockpitDisplays;
+  readonly engineFx: EngineFx;
+  readonly vapor: VaporFx;
+  readonly contrail = new Trail(500, 45, 1.2, 1.1, 0.12, new Color(1, 1, 1), 0.6);
+  readonly vortexL = new Trail(70, 1.4, 0.12, 0.5, 0.025, new Color(1, 1, 1), 0.05);
+  readonly vortexR = new Trail(70, 1.4, 0.12, 0.5, 0.025, new Color(1, 1, 1), 0.05);
+  readonly clouds: Clouds;
+  readonly rain = new Rain();
+  readonly lightning = new Lightning();
+  weather: WeatherId = 'clear';
+  /** Called with the distance of each lightning strike (audio schedules thunder). */
+  onThunder: ((distance: number) => void) | null = null;
+  private prevCam = new Vector3();
+  private camVel = new Vector3();
   readonly ground = new WorldGround();
   hudExtra: HudExtra = {};
   /** Hooks for missions / fx / audio. */
@@ -83,6 +102,13 @@ export class Session {
     this.scene.add(this.parts.root);
     this.anim = new AircraftAnimator(this.parts);
     this.displays = new CockpitDisplays(this.parts.cockpit);
+    const noz = this.parts.root.getObjectByName('nozzle');
+    this.engineFx = new EngineFx(this.parts.root, new Vector3(0, noz ? noz.position.y : 0, 5.18));
+    this.vapor = new VaporFx(this.parts.root);
+    this.scene.add(this.contrail.mesh, this.vortexL.mesh, this.vortexR.mesh);
+    this.clouds = new Clouds(Math.min(3600, q.clouds * 30));
+    this.scene.add(this.clouds.mesh, this.rain.mesh, this.lightning.bolt);
+    this.lightning.onStrike = (d) => this.onThunder?.(d);
     this.rig = new CameraRig(innerWidth / innerHeight);
     this.scene.add(this.rig.cam);
     this.hud = new Hud(ui);
@@ -93,6 +119,7 @@ export class Session {
     sh.mapSize.set(q.shadows, q.shadows);
     Object.assign(sh.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 10, far: 9000 });
     sh.bias = -0.0003; sh.normalBias = 0.03;
+    this.applyWeather(cfg.weather);
     this.placeStart(cfg.start);
     addEventListener('resize', this.onResize);
   }
@@ -106,6 +133,20 @@ export class Session {
     else { ac.placeInAir(0, 2500, 6000, 0, 210); ac.controls.throttle = 0.7; this.rig.setMode('chase'); }
     if (start === 'runway' || start === 'parked') ac.controls.throttle = 0;
     this.rebase(true);
+  }
+
+  applyWeather(id: WeatherId): void {
+    const w = WEATHER[id] ?? WEATHER.clear;
+    this.weather = w.id;
+    const st = this.sky.state;
+    st.overcast = w.overcast; st.visibilityKm = w.visibilityKm; st.turbidity = w.turbidity;
+    this.sky.sky.material.uniforms.cloudCoverage.value = w.skyCirrus;
+    const wf = this.ac.wind;
+    wf.fromHeading = w.windFrom * Math.PI / 180; wf.speed = w.windSpeed; wf.turbulence = w.turbulence; wf.tempOffset = w.tempOffset;
+    this.clouds.setLayer(w.clouds);
+    this.rain.intensity = w.rain;
+    this.lightning.enabled = w.lightning;
+    this.terrain.uniforms.uWet.value = w.rain > 0 ? 0.6 + 0.4 * w.rain : 0;
   }
 
   private onResize = () => {
@@ -181,6 +222,7 @@ export class Session {
     this.airport.update(1 - this.sky.daylight, ac.pos, ac.wind.fromHeading, ac.wind.speed, ac.time);
     this.anim.lightsOn = true;
     this.anim.formationLights = 1 - this.sky.daylight;
+    this.updateFx(realDt, dt);
     if (this.rig.mode === 'cockpit') { this.displays.setNight(1 - this.sky.daylight); this.displays.update(realDt, ac, ac.pos.x, ac.pos.z); }
     for (const f of this.onFrame) f(dt, alpha);
     // g-effects on vision (subtle, entertainment)
@@ -191,6 +233,58 @@ export class Session {
     this.hud.draw(this.rig.cam, ac, this.renderQuat, this.rig.mode === 'cockpit', { ...this.hudExtra, paused: this.paused, timeScale: this.timeScale });
     this.post.render(realDt);
     this.frameMs = performance.now() - t0;
+  }
+
+  private tmpV = new Vector3(); private tmpW = new Vector3(); private tmpU = new Vector3();
+  private updateFx(realDt: number, dt: number): void {
+    const ac = this.ac, cam = this.rig.cam, night = 1 - this.sky.daylight;
+    // camera velocity (for rain streaks) in world units
+    if (realDt > 0) { this.camVel.copy(cam.position).sub(this.prevCam).divideScalar(realDt); if (this.camVel.lengthSq() > 4e6) this.camVel.set(0, 0, 0); }
+    this.prevCam.copy(cam.position);
+    this.engineFx.update(dt, ac, night, cam);
+    // heat haze in screen space along the projected exhaust axis
+    const gu = this.post.grade.uniforms;
+    this.parts.root.updateMatrixWorld();
+    const a = this.parts.root.localToWorld(this.tmpV.copy(this.engineFx.exitLocal));
+    const b = this.parts.root.localToWorld(this.tmpW.copy(this.engineFx.exitLocal).add(new Vector3(0, 0, 9)));
+    const up = this.tmpU.set(0, 1, 0).applyQuaternion(cam.quaternion).multiplyScalar(0.7).add(a);
+    const pa = a.clone().project(cam), pb = b.clone().project(cam), pu = up.project(cam);
+    const visible = pa.z < 1 && pb.z < 1 && this.rig.mode !== 'cockpit';
+    gu.uHazeS.value = visible ? this.engineFx.haze : 0;
+    gu.uHazeA.value.set(pa.x * 0.5 + 0.5, pa.y * 0.5 + 0.5);
+    gu.uHazeB.value.set(pb.x * 0.5 + 0.5, pb.y * 0.5 + 0.5);
+    gu.uHazeW.value = Math.min(0.2, Math.hypot((pu.x - pa.x) * 0.5 * cam.aspect, (pu.y - pa.y) * 0.5));
+    gu.uAspect.value = cam.aspect;
+    // condensation
+    const sunL = new Vector3(this.sky.sun.color.r, this.sky.sun.color.g, this.sky.sun.color.b).multiplyScalar(0.55 * this.sky.daylight).addScalar(0.35 * (0.3 + 0.7 * this.sky.daylight));
+    this.vapor.update(dt, ac, sunL);
+    // trails: emitted in absolute world space
+    const wind = new Vector3(Math.sin(ac.wind.fromHeading + Math.PI), 0, -Math.cos(ac.wind.fromHeading + Math.PI)).multiplyScalar(ac.wind.speed * 1.8);
+    const T = ac.atm.temperature;
+    const run = ac.engine.state === 'running' ? 0.35 + 0.65 * ac.engine.rpm : 0;
+    const conS = MathUtils.clamp((236 - T) / 7, 0, 1) * run * 0.75;
+    const exitW = this.parts.root.localToWorld(new Vector3(0, this.engineFx.exitLocal.y, 7)).add(this.origin);
+    if (dt > 0) this.contrail.step(dt, exitW, conS, wind);
+    const humid = Math.max(0, 1 - ac.pos.y / 5000);
+    const vxS = MathUtils.clamp((ac.nz - 3.8) / 3, 0, 1) * humid * MathUtils.clamp((ac.tas - 90) / 60, 0, 1) * 0.55;
+    if (dt > 0) {
+      this.vortexL.step(dt, this.parts.root.localToWorld(new Vector3(-4.95, -0.05, 2.2)).add(this.origin), vxS, wind);
+      this.vortexR.step(dt, this.parts.root.localToWorld(new Vector3(4.95, -0.05, 2.2)).add(this.origin), vxS, wind);
+    }
+    const lightK = 0.25 + 0.75 * this.sky.daylight;
+    for (const t of [this.contrail, this.vortexL, this.vortexR]) { t.update(this.origin, cam.position); (t.mesh.material as unknown as { color: Color }).color.setScalar(lightK); }
+    // clouds, in-cloud whiteout, precipitation, lightning
+    const camWorld = cam.position.clone().add(this.origin);
+    this.clouds.update(realDt, cam.position, camWorld, this.origin.x, this.origin.z, { sunDir: this.sky.sunDir, sunCol: this.sky.sun.color, zenith: this.sky.zenith, horizon: this.sky.horizon, daylight: this.sky.daylight, fogDensity: this.sky.fog.density });
+    if (this.clouds.inside > 0.001) {
+      this.sky.fog.density = MathUtils.lerp(this.sky.fog.density, 0.012, this.clouds.inside);
+      this.sky.fog.color.lerp(new Color(0.75, 0.77, 0.8).multiplyScalar(0.3 + 0.7 * this.sky.daylight), this.clouds.inside);
+    }
+    const below = ac.pos.y < (this.clouds.layer?.base ?? 1e9) + 200 ? 1 : 0.2;
+    this.rain.intensity = (WEATHER[this.weather]?.rain ?? 0) * below;
+    this.rain.update(realDt, cam.position, this.camVel, wind, new Color().copy(this.sky.horizon).multiplyScalar(1.4));
+    this.lightning.update(realDt, cam.position, (this.clouds.layer?.base ?? 1500) + 1500);
+    if (this.lightning.flash > 0.01) { this.sky.hemi.intensity += this.lightning.flash * 2.5; this.sky.fog.color.lerp(new Color(0.8, 0.82, 1), this.lightning.flash * 0.5); }
   }
 
   private handleInput(dt: number): void {

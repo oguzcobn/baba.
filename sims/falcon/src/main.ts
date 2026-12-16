@@ -12,7 +12,7 @@ else {
   const s = new Session(renderer, canvas, ui, {
     livery: params.get('livery') ?? 'ghost',
     timeOfDay: Number(params.get('time') ?? 10.5),
-    weather: 'clear',
+    weather: (params.get('weather') as never) ?? 'clear',
     start: (params.get('start') as never) ?? 'runway',
     quality: preset(params.get('q') ?? 'high'),
   });
