@@ -289,6 +289,9 @@ test.describe('Manager career matchday, transfers and kits',()=>{
   await start(page);
   await page.evaluate(()=>{const S=Career.state();S.tv=false;S.ment='hucum';S.week=0;});
   await page.locator('[data-a="live"]').click();
+  // maç önü: kadro grafiği ve soyunma odası konuşması, sonra sahaya çıkılır
+  await expect(page.locator('.cr-pre [data-pre]')).toHaveCount(3);
+  await page.locator('.cr-pre [data-kick]').click();
   await page.locator('.cr-vsi').click({timeout:1500}).catch(()=>{});
   await expect(page.locator('.cr-dyn [data-m="hucum"]')).toHaveClass(/on/);
   await expect(page.locator('.cr-shouts [data-sh]')).toHaveCount(4);
@@ -327,6 +330,9 @@ test.describe('Manager career matchday, transfers and kits',()=>{
   test.setTimeout(150000);
   await start(page);
   await page.locator('[data-a="live"]').click();
+  // maç önü: kadro grafiği ve soyunma odası konuşması, sonra sahaya çıkılır
+  await expect(page.locator('.cr-pre [data-pre]')).toHaveCount(3);
+  await page.locator('.cr-pre [data-kick]').click();
   await page.locator('.cr-vsi').click({timeout:1500}).catch(()=>{});
   await expect(page.locator('.cr-pitch2d canvas').first()).toBeVisible();
   await page.addLocatorHandler(page.locator('.crm-subs .crm-x'),async x=>{await x.click();});
@@ -520,6 +526,8 @@ test.describe('Career live match full screen layout',()=>{
   await page.locator('#careerRoot [data-sp="0"]').click();
   await page.locator('#careerRoot [data-a=live]').click();
   await expect(page.locator('.cr-live-ov')).toBeVisible();
+  await page.locator('.cr-pre [data-kick]').click();
+  await page.locator('.cr-vsi').click({timeout:1500}).catch(()=>{});
   if(await page.locator('.cr-pitch2d[hidden]').count())await page.locator('.cr-live [data-l=tv]').click();
   await expect(page.locator('.cr-pitch2d canvas')).toBeVisible({timeout:15000});
   const geometry=await page.evaluate(()=>{
