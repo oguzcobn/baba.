@@ -1089,6 +1089,7 @@ const Match2D = (() => {
       let da = want - p.fa; da = Math.atan2(Math.sin(da), Math.cos(da)); p.fa += da * Math.min(1, (p.v > .8 ? 9 : 4) * (dt || .016));
       p.ph += d * 1.35; return { a: p.fa, ph: p.ph, amp: Math.min(.62, p.v * .075) };
     }
+    const cam = { z: 1, x: W / 2, y: H / 2 };
     function draw() {
       if (diagnostics) diagnostics.renderFrames++;
       const s = SC;
@@ -1202,6 +1203,11 @@ const Match2D = (() => {
       ctx.beginPath(); ctx.arc(bxx, byy, brr, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = .15; ctx.strokeStyle = '#111'; ctx.stroke();
       ctx.beginPath(); ctx.arc(bxx - brr * .22, byy - brr * .22, brr * .27, 0, 7); ctx.fillStyle = 'rgba(20,20,20,.7)'; ctx.fill();
       drawConfetti(); drawSkyFx(now);
+      // yayın kamerası: ceza sahası aksiyonu, duran top ve gol anında topa yumuşak yakınlaşma (azaltılmış hareket tercihinde kapalı)
+      const hot = !reduce && (now - goalAt < 2600 || state === 'PENALTY' || state === 'FREEKICK' || state === 'CORNER' || (beat && beat.k === 'shot') || ball.x < 21 || ball.x > W - 21);
+      cam.z += ((hot ? 1.2 : 1) - cam.z) * .04; cam.x += (ball.x - cam.x) * .07; cam.y += (ball.y - cam.y) * .07;
+      if (cam.z > 1.004) { ctx.setTransform(1, 0, 0, 1, 0, 0); const [X, Y] = proj(cam.x, cam.y), sw = cv.width / cam.z, sh = cv.height / cam.z, sx = clamp(X - sw / 2, 0, cv.width - sw), sy = clamp(Y - sh / 2, 0, cv.height - sh); ctx.drawImage(cv, sx, sy, sw, sh, 0, 0, cv.width, cv.height); }
+      if (diagnostics) diagnostics.camZoom = cam.z;
     }
     /* --------- stadyum: tribün, taraftar, reklam panoları, ışıklar --------- */
     const SEAT0 = 3.6, fans = [], groups = new Map(), confetti = [], flagPoles = [];

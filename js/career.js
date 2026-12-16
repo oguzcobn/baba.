@@ -1064,6 +1064,29 @@ const Career = (() => {
       ${young.length ? `<div class="cr-focus">${young.map(p => `<button type="button" data-focus="${p.id}" class="${S.focus.includes(p.id) ? 'on' : ''}" aria-pressed="${S.focus.includes(p.id)}"><span class="pz">${PZ(p.pos)}</span><b>${esc(p.name)}</b><em>${p.age} · ${p.r}→${p.pot}</em></button>`).join('')}</div><p class="muted sm">${T('Seçilen 1–2 genç oyuncu, maç oynamasa bile her hafta ek gelişim kazanır.', 'The 1–2 chosen youngsters gain extra development every week, even without playing.')}</p>` : `<p class="muted sm">${T('Kadroda gelişime açık 23 yaş altı oyuncu yok.', 'No under-23 players with room to grow.')}</p>`}</article>`;
   }
 
+  // oyuncu kartı: altıgen radar, özellikler, yetenekler, sezon ve kariyer istatistikleri
+  const flagOf = c => !c ? '' : c === 'EN' ? '🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}' : c.length === 2 ? String.fromCodePoint(...[...c.toUpperCase()].map(x => 0x1F1A5 + x.charCodeAt(0))) : '';
+  function playerCard(id) {
+    const p = P(id); if (!p || !UI) return;
+    const A = typeof Traits !== 'undefined' && Traits.attrs ? Traits.attrs(p.name, p.pos, p.r) : null, tr = traitsOf(p), LB = typeof Traits !== 'undefined' && Traits.LABEL ? Traits.LABEL() : {}, IC = (typeof Traits !== 'undefined' && Traits.ICON) || {};
+    const keys = [['pace', T('Hız', 'Pace')], ['shooting', T('Şut', 'Shooting')], ['passing', T('Pas', 'Passing')], ['dribbling', T('Top sürme', 'Dribbling')], ['defending', T('Savunma', 'Defending')], ['physical', T('Fizik', 'Physical')]];
+    const R = 74, cx = 100, cy = 92, pt = (i, v) => { const a = -Math.PI / 2 + i * Math.PI / 3, rr = R * v / 100; return [(cx + Math.cos(a) * rr).toFixed(1), (cy + Math.sin(a) * rr).toFixed(1)]; };
+    const ring = f => keys.map((_, i) => pt(i, f).join(',')).join(' ');
+    const radar = A ? `<svg class="crp-radar" viewBox="0 0 200 190" role="img" aria-label="${T('Özellik grafiği', 'Attribute chart')}">${[100, 75, 50, 25].map(f => `<polygon points="${ring(f)}" class="g"/>`).join('')}${keys.map((_, i) => `<line x1="${cx}" y1="${cy}" x2="${pt(i, 100)[0]}" y2="${pt(i, 100)[1]}" class="g"/>`).join('')}
+      <polygon class="v" points="${keys.map(([k], i) => pt(i, A[k]).join(',')).join(' ')}"/>${keys.map(([k, l], i) => { const [x, y] = pt(i, 122); return `<text x="${x}" y="${y}">${l} <tspan>${A[k]}</tspan></text>`; }).join('')}</svg>` : '';
+    const col = v => v >= 85 ? 'e' : v >= 75 ? 'g' : v >= 65 ? 'm' : 'l', mood = p.morale >= 80 ? ['😄', T('Çok mutlu', 'Delighted')] : p.morale >= 65 ? ['🙂', T('Mutlu', 'Happy')] : p.morale >= 45 ? ['😐', T('Normal', 'Okay')] : ['😟', T('Mutsuz', 'Unhappy')];
+    const st = (l, v) => `<div><b>${v}</b><small>${l}</small></div>`;
+    const html = `<div class="crp" style="--tc:${KIT(me()).c1}">
+      <header class="crp-head"><div class="crp-kit">${jersey(me(), { size: 86, num: p.num })}</div>
+        <div class="crp-id"><small>${flagOf(p.nat)} ${esc(p.nat || '')} · ${PZ(p.pos)} · ${p.age} ${T('yaş', 'yrs')}</small><h3>${esc(p.name)}</h3>
+        <div class="crp-tags">${tr.map(t => `<span>${IC[t] || '★'} ${esc(LB[t] || t)}</span>`).join('') || `<span class="muted">${T('Özel yetenek yok', 'No special traits')}</span>`}</div></div>
+        <div class="crp-ovr ${col(p.r)}"><b>${p.r}</b><small>${T('GÜÇ', 'OVR')}</small>${p.pot > p.r ? `<em>▲ ${p.pot}</em>` : ''}</div></header>
+      <div class="crp-body">${radar}<div class="crp-attrs">${A ? keys.map(([k, l]) => `<div class="crp-at ${col(A[k])}"><span>${l}</span><i><b style="width:${A[k]}%"></b></i><em>${A[k]}</em></div>`).join('') : ''}</div></div>
+      <div class="crp-stats">${st(T('Maç', 'Apps'), p.apps || 0)}${st(T('Sezon gol', 'Goals'), p.sg || 0)}${st(T('Sezon asist', 'Assists'), p.sa || 0)}${st(T('Kariyer gol', 'Career G'), p.g || 0)}${st(T('Kariyer asist', 'Career A'), p.a || 0)}</div>
+      <div class="crp-status"><div><small>${T('Kondisyon', 'Condition')}</small>${condBar(p)}<b>%${Math.round(p.cond)}</b></div><div><small>${T('Moral', 'Morale')}</small><b>${mood[0]} ${mood[1]}</b></div><div><small>${T('Değer', 'Value')}</small><b>${M(value(p))}</b></div><div><small>${T('Maaş', 'Wage')}</small><b>${M(wage(p) * 1000).replace(' M€', T(' B€', ' K€'))}/${T('hf', 'wk')}</b></div></div>
+      ${p.inj ? `<p class="crp-warn">🚑 ${T(`Sakat: ${p.inj} hafta`, `Injured: ${p.inj} wk`)}</p>` : ''}${p.sus ? `<p class="crp-warn">🟥 ${T(`Cezalı: ${p.sus} maç`, `Suspended: ${p.sus} match`)}</p>` : ''}</div>`;
+    UI.modal(html, { cls: 'crm-player', label: p.name });
+  }
   // takım talimatları kartı: dört eksen, plan uyumu notları ve etkinin özeti
   function tiCard() {
     const D = TI(), ti = S.ti || TI_DEF, st = S.style || 'dengeli', f = tiFit(ti, st), ad = tiAD(ti, st), fat = tiFat(ti);
@@ -1078,7 +1101,7 @@ const Career = (() => {
     const others = S.squad.filter(p => !xiSet.has(p.id)).sort((a, b) => POS.indexOf(a.pos) - POS.indexOf(b.pos) || b.r - a.r);
     const benchPl = others.filter(p => benchSet.has(p.id)), outPl = others.filter(p => !benchSet.has(p.id));
     const sel = selSlot != null ? F[selSlot] : null;
-    const rowOf = p => { const pen = sel ? fit(p, sel[0]) : 0, onB = benchSet.has(p.id); return `<div class="cr-plrow"><button class="cr-pl ${!avail(p) ? 'na' : ''} ${sel && avail(p) && pen === 0 ? 'fit' : ''}" data-pick="${p.id}" ${sel && avail(p) ? '' : sel ? 'disabled' : ''}><span class="pz">${PZ(p.pos)}</span><b><i class="cr-num">${p.num || ''}</i>${esc(p.name)}</b><span class="cr-bdg">${badge(p)}</span><em>${p.r}${sel && pen ? `<small>${pen}</small>` : ''}</em>${condBar(p)}</button><button type="button" class="cr-bt ${onB ? 'on' : ''}" data-bench="${p.id}" aria-pressed="${onB}" title="${onB ? T('Yedek kulübesinden çıkar', 'Remove from bench') : T('Yedek kulübesine al', 'Add to bench')}" ${!avail(p) && !onB ? 'disabled' : ''}>${ic('bench')}</button></div>`; };
+    const rowOf = p => { const pen = sel ? fit(p, sel[0]) : 0, onB = benchSet.has(p.id); return `<div class="cr-plrow"><button class="cr-pl ${!avail(p) ? 'na' : ''} ${sel && avail(p) && pen === 0 ? 'fit' : ''}" data-pick="${p.id}" ${sel && avail(p) ? '' : sel ? 'disabled' : ''}><span class="pz">${PZ(p.pos)}</span><b><i class="cr-num">${p.num || ''}</i>${esc(p.name)}</b><span class="cr-bdg">${badge(p)}</span><em>${p.r}${sel && pen ? `<small>${pen}</small>` : ''}</em>${condBar(p)}</button><button type="button" class="cr-bt cr-info" data-card="${p.id}" title="${T('Oyuncu kartı', 'Player card')}" aria-label="${T('Oyuncu kartı', 'Player card')}: ${esc(p.name)}">ℹ</button><button type="button" class="cr-bt ${onB ? 'on' : ''}" data-bench="${p.id}" aria-pressed="${onB}" title="${onB ? T('Yedek kulübesinden çıkar', 'Remove from bench') : T('Yedek kulübesine al', 'Add to bench')}" ${!avail(p) && !onB ? 'disabled' : ''}>${ic('bench')}</button></div>`; };
     return `<div class="cr-row wrap"><div class="cr-seg">${Object.keys(FORMATIONS).map(f => `<button data-f="${f}" class="${S.formation === f ? 'on' : ''}">${f}</button>`).join('')}</div>
         <div class="cr-seg" aria-label="${T('Mentalite', 'Mentality')}">${Object.entries(MENT()).map(([k, v]) => `<button data-ment="${k}" class="${S.ment === k ? 'on' : ''}">${v[0]}</button>`).join('')}</div><button class="pill sm" data-a="auto">✨ ${T('Otomatik en iyi 11', 'Auto-pick best XI')}</button></div>
       <div class="cr-row wrap"><span class="eyebrow" style="margin:0">📋 ${T('Hücum planı', 'Attacking plan')}</span><div class="cr-seg">${Object.entries(PLANS()).map(([k, v]) => `<button data-plan="${k}" class="${(S.style || 'dengeli') === k ? 'on' : ''}">${v}</button>`).join('')}</div><small class="muted">${(() => { const pm = planMod(S.style || 'dengeli', S.xi); return pm.me >= 1.06 ? T('Kadroya çok uygun', 'Great fit for the squad') : pm.me < .97 ? T('Kadro bu plana uygun değil', 'Squad doesn’t suit it') : T('Uyum: normal', 'Fit: normal'); })()} · ${T('Taktik uyumu', 'Familiarity')} %${Math.round(famNow())}</small></div>
@@ -1166,6 +1189,7 @@ const Career = (() => {
     $('[data-f]').forEach(b => b.onclick = () => { if (S.formation === b.dataset.f) return; S.formation = b.dataset.f; S.roles = {}; selSlot = null; autoXI(); cleanBench(); save(); render(true); });
     $('[data-ment]').forEach(b => b.onclick = () => { S.ment = b.dataset.ment; save(); render(); });
     $('[data-plan]').forEach(b => b.onclick = () => { S.style = b.dataset.plan; save(); render(); });
+    $('[data-card]').forEach(b => b.onclick = e => { e.stopPropagation(); playerCard(P(b.dataset.card) ? b.dataset.card : +b.dataset.card); });
     $('[data-ti]').forEach(b => b.onclick = () => { const [k, v] = b.dataset.ti.split(':'); S.ti[k] = v; save(); render(); });
     $('[data-train]').forEach(b => b.onclick = () => { S.training = b.dataset.train; save(); render(); });
     $('[data-focus]').forEach(b => b.onclick = () => { const id = b.dataset.focus; if (S.focus.includes(id)) S.focus = S.focus.filter(x => x !== id); else if (S.focus.length >= 2) return toast(T('En çok 2 oyuncuya odak atanabilir', 'You can focus on at most 2 players')); else S.focus.push(id); save(); render(); });

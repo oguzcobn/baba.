@@ -200,3 +200,35 @@
 .crm-ht .crm-row,.crm-subs .crm-row{position:sticky;bottom:-22px;z-index:2;margin-bottom:-22px;padding:14px 0 22px;background:linear-gradient(to top,#0f2433 72%,rgba(15,36,51,0))}
 @media (max-width:620px){.crm-ht .crm-row,.crm-subs .crm-row{bottom:-16px;margin-bottom:-16px;padding-bottom:16px}}
 .cr-pl .cr-bdg{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;min-width:0}.cr-pl .cr-bdg:empty{display:none}
+/* oyuncu kartı */
+.cr-plrow{grid-template-columns:minmax(0,1fr) auto auto}
+.cr-bt.cr-info{font-weight:900;font-size:16px;font-style:normal}
+.crm-player .crm{max-width:560px}
+.crp{--tc:#59e13b}
+.crp-head{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px;border-radius:16px;background:linear-gradient(120deg,color-mix(in srgb,var(--tc) 30%,transparent),rgba(255,255,255,.03) 65%);border:1px solid rgba(255,255,255,.12);position:relative;overflow:hidden}
+.crp-head::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.12) 50%,transparent 60%);transform:translateX(-100%);animation:crpShine 1.4s .2s ease-out forwards;pointer-events:none}
+@keyframes crpShine{to{transform:translateX(100%)}}
+.crp-id{min-width:0}.crp-id small{opacity:.75;font-weight:700;letter-spacing:.04em}
+.crp-id h3{margin:2px 0 6px;font-size:clamp(19px,4vw,24px);line-height:1.1}
+.crp-tags{display:flex;flex-wrap:wrap;gap:5px}.crp-tags span{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.12)}
+.crp-ovr{display:grid;place-items:center;min-width:68px;padding:8px 6px;border-radius:14px;background:rgba(0,0,0,.35);border:2px solid currentColor}
+.crp-ovr b{font-size:32px;line-height:1;font-variant-numeric:tabular-nums}.crp-ovr small{font-size:10px;letter-spacing:.12em;opacity:.7}.crp-ovr em{font-style:normal;font-size:11px;font-weight:800;color:#7cf05f}
+.crp .e{color:#ffd54a}.crp .g{color:#7cf05f}.crp .m{color:#f4c20d}.crp .l{color:#ff8a8d}
+.crp-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px;align-items:center;margin:12px 0}
+.crp-radar{width:100%;height:auto;overflow:visible}
+.crp-radar .g{fill:none;stroke:rgba(255,255,255,.14);stroke-width:1}
+.crp-radar .v{fill:color-mix(in srgb,var(--tc) 45%,transparent);stroke:#7cf05f;stroke-width:2;stroke-linejoin:round;transform-origin:100px 92px;animation:crpGrow .7s cubic-bezier(.2,1.3,.3,1) both}
+@keyframes crpGrow{from{transform:scale(.2);opacity:0}}
+.crp-radar text{fill:rgba(255,255,255,.7);font:700 9px system-ui,sans-serif;text-anchor:middle;dominant-baseline:middle}.crp-radar tspan{fill:#fff;font-weight:900}
+.crp-attrs{display:grid;gap:7px}
+.crp-at{display:grid;grid-template-columns:72px 1fr 26px;align-items:center;gap:8px;font-size:12.5px}
+.crp-at span{color:rgba(255,255,255,.8);font-weight:600}.crp-at em{font-style:normal;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+.crp-at i{height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}.crp-at i b{display:block;height:100%;border-radius:99px;background:currentColor;animation:crpBar .8s ease-out both}
+@keyframes crpBar{from{width:0!important}}
+.crp-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+.crp-stats div,.crp-status>div{padding:8px;border-radius:12px;background:rgba(255,255,255,.05);text-align:center}
+.crp-stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.crp-stats small,.crp-status small{font-size:10px;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
+.crp-status{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.crp-status b{display:block;font-size:13px;margin-top:3px}.crp-status .cr-cond{display:block;margin-top:5px}
+.crp-warn{margin:8px 0 0;font-weight:700;color:#ff8a8d}
+@media (max-width:520px){.crp-head{grid-template-columns:auto 1fr;}.crp-ovr{grid-column:1/-1;grid-template-columns:auto auto auto;gap:8px;justify-content:start;min-width:0}.crp-kit svg{width:64px;height:auto}.crp-body{grid-template-columns:1fr}.crp-radar{max-width:230px;margin:0 auto;display:block}.crp-ovr{justify-self:start;padding:6px 12px}.crp-stats{grid-template-columns:repeat(3,1fr)}.crp-status{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){.crp-head::after,.crp-radar .v,.crp-at i b{animation:none}}
