@@ -21,6 +21,8 @@ import type { FlightEvent } from '../physics/aircraft';
 import { VaporFx } from '../fx/vapor';
 import { Trail } from '../fx/trails';
 import { Clouds } from '../world/clouds';
+import { Vegetation } from '../world/vegetation';
+import { City } from '../world/city';
 import { Lightning, Rain } from '../world/precip';
 import { WEATHER, type WeatherId } from '../world/weather-presets';
 import type { QualityPreset } from '../core/settings';
@@ -61,6 +63,8 @@ export class Session {
   readonly vortexL = new Trail(70, 1.4, 0.12, 0.5, 0.025, new Color(1, 1, 1), 0.05);
   readonly vortexR = new Trail(70, 1.4, 0.12, 0.5, 0.025, new Color(1, 1, 1), 0.05);
   readonly clouds: Clouds;
+  readonly vegetation: Vegetation;
+  readonly city: City;
   readonly rain = new Rain();
   readonly lightning = new Lightning();
   weather: WeatherId = 'clear';
@@ -102,6 +106,8 @@ export class Session {
     this.world.add(this.ocean.mesh);
     this.airport = new Airport();
     this.world.add(this.airport.group);
+    this.vegetation = new Vegetation(this.world, q.vegetation * 6);
+    this.city = new City(this.world, q.id === 'low' ? 0.6 : 1);
 
     this.ac = new Aircraft(this.ground);
     const livery = LIVERIES.find((l) => l.id === cfg.livery) ?? LIVERIES[0];
@@ -224,6 +230,8 @@ export class Session {
     const camWorld = this.rig.cam.position.clone().add(this.origin);
     // world systems
     this.terrain.update(camWorld);
+    this.vegetation.update(camWorld);
+    this.city.setNight(1 - this.sky.daylight);
     this.sky.update(this.rig.cam.position, this.renderPos);
     this.ocean.update(realDt, this.rig.cam.position, this.origin.x, this.origin.z);
     const ou = this.ocean.uniforms;

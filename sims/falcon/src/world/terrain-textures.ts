@@ -58,16 +58,16 @@ export function makeTerrainTextures(size = 256): TerrainTextures {
     // canopy seen from above: clustered crowns with dark gaps
     const n = pfbm(u * P * 3, v * P * 3, P * 3, 4, 7), c = pfbm(u * P * 10, v * P * 10, P * 10, 2, 8);
     const crown = cl((n - 0.35) * 2.5) * (0.7 + 0.3 * c);
-    return mix([22, 30, 18], mix([44, 64, 32], [70, 88, 44], c), crown);
+    return mix([30, 40, 20], mix([54, 76, 34], [84, 100, 48], c), crown);
   });
   const urban = tex(size, (u, v) => {
     // city blocks: roads grid, roofs with varied tones
     const g = 8;
     const bu = (u * g) % 1, bv = (v * g) % 1;
     const road = bu < 0.08 || bv < 0.08;
-    if (road) return [64, 64, 66];
+    if (road) return [52, 53, 55];
     const lot = pnoise(Math.floor(u * g * 3), Math.floor(v * g * 3), g * 3, 9);
-    const roof = mix([120, 116, 110], [168, 150, 128], lot);
+    const roof = mix([86, 88, 82], [116, 108, 96], lot);
     const sub = (u * g * 3) % 1 < 0.1 || (v * g * 3) % 1 < 0.1;
     return sub ? mix(roof, [80, 90, 60], 0.6) : roof;
   });

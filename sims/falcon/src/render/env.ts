@@ -7,7 +7,7 @@ export function createRenderer(canvas: HTMLCanvasElement): WebGLRenderer {
   r.setSize(window.innerWidth, window.innerHeight, false);
   r.outputColorSpace = SRGBColorSpace;
   r.toneMapping = ACESFilmicToneMapping;
-  r.toneMappingExposure = 1.0;
+  r.toneMappingExposure = 0.88;
   r.shadowMap.enabled = true;
   r.shadowMap.type = PCFShadowMap;
   return r;
