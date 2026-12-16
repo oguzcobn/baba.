@@ -38,6 +38,7 @@ select{background:#0d151e}
 .bar{height:8px;border-radius:4px;background:#0d151e;overflow:hidden;border:1px solid var(--line)}
 .bar i{display:block;height:100%;transition:width .3s}
 .verdict{margin-top:8px;padding:9px 10px;border-radius:8px;font-weight:600}
+.vmode{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.vmode button{border:0;border-radius:0;padding:7px 10px}.vmode button.on{background:var(--acc);color:#04222a;font-weight:700}.tg{display:inline-flex;gap:5px;align-items:center;font-size:12px;color:var(--mut)}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin-top:8px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
@@ -58,12 +59,12 @@ h3{margin:4px 0 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase
 </header>
 <div class="wrap">
   <section class="card stage">
-    <canvas id="view" width="960" height="720" aria-label="Kafa kesiti animasyonu"></canvas>
+    <canvas id="view" width="1200" height="900" aria-label="Kafa kesiti animasyonu"></canvas>
     <div class="legend">
-      <span><i style="background:#c99a7b"></i>Deri (skalp)</span>
+      <span><i style="background:#d9a688"></i>Deri ve deri altı</span><span><i style="background:#a9493f"></i>Şakak kası</span>
       <span><i style="background:#e8dcc2"></i>Kafatası (dış/iç tabla, diploe)</span>
-      <span><i style="background:#8fd0e8"></i>Beyin omurilik sıvısı</span>
-      <span><i style="background:#b9a3a6"></i>Beyin (gri/beyaz cevher)</span>
+      <span><i style="background:#e7c9c4"></i>Dura</span><span><i style="background:#a9d3e0"></i>Beyin omurilik sıvısı</span>
+      <span><i style="background:#b49c9c"></i>Gri cevher</span><span><i style="background:#ece3df"></i>Beyaz cevher</span>
       <span><i style="background:#ef6a5b"></i>Pozitif basınç (coup)</span>
       <span><i style="background:#4f8df0"></i>Negatif basınç (contrecoup)</span>
     </div>
@@ -73,6 +74,11 @@ h3{margin:4px 0 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase
       <button id="reset">⟲ Başa</button>
       <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Zaman">
       <span id="tlabel" style="font-variant-numeric:tabular-nums;min-width:84px">0.00 ms</span>
+      <span class="vmode" role="group" aria-label="Görünüm">
+        <button data-m="anat" class="on">Anatomi</button><button data-m="pressure">Basınç</button><button data-m="strain">Gerinim</button>
+      </span>
+      <label class="tg"><input type="checkbox" id="lbl" checked> Etiketler</label>
+      <label class="tg"><input type="checkbox" id="zoom"> Yakın plan</label>
       <select id="slow" aria-label="Ağır çekim">
         <option value="100">100× yavaş</option>
         <option value="300" selected>300× yavaş</option>
@@ -134,6 +140,7 @@ h3{margin:4px 0 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase
   </aside>
 </div>
 
+<script src="render.js?v=1"></script>
 <script>
 "use strict";
 /* ============================ Veri ============================ */
@@ -312,201 +319,26 @@ function compare() {
     `<tr style="${k === state.prot ? "color:var(--acc)" : ""}"><td>${PROT[k].name}</td><td>${fmt(r.amax)}</td><td>${fmt(r.hic)}</td><td>%${fmt(r.pConc * 100)}</td><td>${r.fracture === "none" ? "–" : r.fracture === "linear" ? "Lineer" : "Çökme"}</td></tr>`).join("");
 }
 
-/* ============================ Çizim ============================ */
+/* ============================ Çizim (render.js) ============================ */
 const cv = $("view"), cx = cv.getContext("2d");
 const gv = $("graph"), gx = gv.getContext("2d");
 let time = 0, playing = false, last = 0;
 function idx() { return R ? Math.min(R.t.length - 1, Math.max(0, Math.round(time / R.sdt))) : 0; }
-
-// Kesit profili (mm): yön açısına göre yarıçap
-function headRadius(th, view) {
-  if (view === "coronal") return 72 * (1 + 0.08 * Math.sin(th) ** 2) * (Math.sin(th) > 0.3 ? 1 - 0.18 * (Math.sin(th) - 0.3) : 1);
-  // sagital: önde alın, arkada ense, yukarı kubbe
-  const c = Math.cos(th), s = Math.sin(th);
-  let r = 92 - 8 * s * s;
-  if (s > 0.35) r -= 22 * (s - 0.35);
-  return r * (c < 0 ? 1.02 : 1);
-}
-function ringPath(ctx, fn, ox, oy, sc, rot) {
-  ctx.beginPath();
-  for (let i = 0; i <= 180; i++) {
-    const th = (i / 180) * Math.PI * 2, r = fn(th);
-    const x = ox + Math.cos(th + rot) * r * sc, y = oy + Math.sin(th + rot) * r * sc;
-    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-  }
-  ctx.closePath();
-}
-
 function draw() {
   if (!R) return;
-  const W = cv.width, H = cv.height, i = idx();
-  const st = SITES[state.site], sc = SCEN[state.scen], pr = PROT[state.prot];
-  cx.clearRect(0, 0, W, H);
-  // ızgara
-  cx.strokeStyle = "#16222e"; cx.lineWidth = 1;
-  for (let x = 0; x < W; x += 40) { cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x, H); cx.stroke(); }
-  for (let y = 0; y < H; y += 40) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); }
-
-  const S = 2.6; // px/mm
-  const u = st.dir; // kafa merkezinden darbe noktasına birim yön (ekran)
-  const ang = Math.atan2(u[1], u[0]);
-  const view = st.view;
-  const xsmm = R.xsA[i] * 1000, relmm = R.rel[i] * 1000, comp = R.comp[i] * 1000;
-  const C0 = { x: W * 0.46, y: H * 0.54 };
-  // kafa, darbe yönünün tersine itilir (x+ → -u)
-  const C = { x: C0.x - u[0] * xsmm * S, y: C0.y - u[1] * xsmm * S };
-  const thImp = ang; // darbe açısı (yerel ölçüde rot=0)
-  const Rsurf = headRadius(thImp, view);
-  const fracNow = R.fracture !== "none" && R.t[i] >= R.fracT;
-  const fracAge = fracNow ? (R.t[i] - R.fracT) * 1000 : 0; // ms
-  const depDepth = R.fracture === "depressed" && fracNow ? Math.min(7, 2 + (R.Fmax / R.thrDep - 1) * 4) * Math.min(1, fracAge / 1.5) : 0;
-
-  const gauss = th => { let d = Math.atan2(Math.sin(th - thImp), Math.cos(th - thImp)); return Math.exp(-(d * d) / (2 * 0.16 * 0.16)); };
-  const dent = th => comp * gauss(th) * 0.9;            // deri sıkışması
-  const skullDent = th => depDepth * Math.exp(-((Math.atan2(Math.sin(th - thImp), Math.cos(th - thImp))) ** 2) / (2 * 0.1 * 0.1));
-  const rScalp = th => headRadius(th, view) - dent(th);
-  const rSkullO = th => headRadius(th, view) - 6 - skullDent(th) - dent(th) * 0.15;
-  const rSkullI = th => headRadius(th, view) - 13 - skullDent(th) * 0.9;
-  const rCSF = th => headRadius(th, view) - 14.5 - skullDent(th) * 0.8;
-
-  // Kask/baret kabuğu
-  if (pr.Fp) {
-    const crush = R.crush[i] * 1000;
-    const shell = th => headRadius(th, view) + (state.prot === "hardhat" ? 30 : 22) - crush * gauss(th) * 0.95;
-    cx.save();
-    ringPath(cx, shell, C.x, C.y, S, 0);
-    cx.fillStyle = state.prot === "hardhat" ? "#f0b52a" : "#3e8cd9"; cx.globalAlpha = .9; cx.fill();
-    ringPath(cx, th => shell(th) - (state.prot === "hardhat" ? 3 : 20), C.x, C.y, S, 0);
-    cx.fillStyle = state.prot === "hardhat" ? "#0d151e" : "#dfe6ea"; cx.globalAlpha = state.prot === "hardhat" ? 1 : .85; cx.fill();
-    cx.globalAlpha = 1;
-    if (state.prot === "hardhat") { // süspansiyon bantları
-      cx.strokeStyle = "#7d8a96"; cx.lineWidth = 2;
-      for (let k = -2; k <= 2; k++) { const th = thImp + k * .35; cx.beginPath(); cx.moveTo(C.x + Math.cos(th) * (shell(th) - 3) * S, C.y + Math.sin(th) * (shell(th) - 3) * S); cx.lineTo(C.x + Math.cos(th) * (headRadius(th, view) + 2) * S, C.y + Math.sin(th) * (headRadius(th, view) + 2) * S); cx.stroke(); }
-    }
-    cx.restore();
-  }
-  // Deri
-  ringPath(cx, rScalp, C.x, C.y, S, 0); cx.fillStyle = "#c99a7b"; cx.fill();
-  // Kafatası: dış tabla + diploe + iç tabla
-  ringPath(cx, rSkullO, C.x, C.y, S, 0); cx.fillStyle = "#efe6d2"; cx.fill();
-  ringPath(cx, th => rSkullO(th) - 2, C.x, C.y, S, 0); cx.fillStyle = "#d9c7a0"; cx.fill();
-  // diploe dokusu
-  cx.save(); ringPath(cx, th => rSkullO(th) - 2, C.x, C.y, S, 0); ringPath2(cx, th => rSkullI(th) + 2, C.x, C.y, S); cx.clip("evenodd");
-  cx.fillStyle = "#c2ad84";
-  for (let k = 0; k < 260; k++) { const th = k * 2.399, r = (headRadius(th, view) - 8.5) * S; cx.beginPath(); cx.arc(C.x + Math.cos(th) * r + Math.sin(k) * 3, C.y + Math.sin(th) * r + Math.cos(k * 1.3) * 3, 1.6, 0, 7); cx.fill(); }
-  cx.restore();
-  ringPath(cx, th => rSkullI(th) + 2, C.x, C.y, S, 0); cx.fillStyle = "#efe6d2"; cx.fill();
-  // Kafatası gerilim ısı haritası
-  const Fn = R.F[i] / Math.min(R.thrLin, R.thrDep);
-  if (Fn > 0.02) {
-    cx.save(); ringPath(cx, rSkullO, C.x, C.y, S, 0); ringPath2(cx, rSkullI, C.x, C.y, S); cx.clip("evenodd");
-    const px = C.x + Math.cos(thImp) * Rsurf * S, py = C.y + Math.sin(thImp) * Rsurf * S;
-    const g = cx.createRadialGradient(px, py, 0, px, py, (25 + 45 * Math.min(1.5, Fn)) * S);
-    const al = Math.min(.95, Fn * .9);
-    g.addColorStop(0, `rgba(255,60,40,${al})`); g.addColorStop(.35, `rgba(255,170,40,${al * .7})`); g.addColorStop(1, "rgba(255,220,60,0)");
-    cx.fillStyle = g; cx.fillRect(0, 0, W, H); cx.restore();
-  }
-  // Kırık çizgileri (yalnızca kemikte, şematik)
-  if (fracNow) {
-    cx.save(); ringPath(cx, rSkullO, C.x, C.y, S, 0); ringPath2(cx, rSkullI, C.x, C.y, S); cx.clip("evenodd");
-    cx.strokeStyle = "#2a1d14"; cx.lineWidth = 2.2; cx.lineCap = "round";
-    const grow = Math.min(1, fracAge / 2.5) * (R.fracture === "depressed" ? 0.8 : 1);
-    const span = (R.fracture === "linear" ? 0.75 : 0.45) * Math.min(1.8, R.Fmax / Math.min(R.thrLin, R.thrDep)) * grow;
-    for (const s of [-1, 1]) for (let b = 0; b < 2; b++) {
-      cx.beginPath(); let th = thImp + s * 0.02;
-      for (let k = 0; k <= 24; k++) {
-        const f = k / 24; th = thImp + s * (0.02 + span * f) + Math.sin(k * 2.7 + b * 4) * 0.012;
-        const r = (headRadius(th, view) - 6.5 - (b ? 4 : 2) + Math.sin(k * 3.1 + b) * 1.6) * S;
-        const x = C.x + Math.cos(th) * r, y = C.y + Math.sin(th) * r;
-        k ? cx.lineTo(x, y) : cx.moveTo(x, y);
-      }
-      cx.stroke();
-    }
-    if (R.fracture === "depressed") { // radyal çatlaklar
-      for (let k = -2; k <= 2; k++) { const th = thImp + k * 0.07; cx.beginPath(); cx.moveTo(C.x + Math.cos(th) * (Rsurf - 6) * S, C.y + Math.sin(th) * (Rsurf - 6) * S); cx.lineTo(C.x + Math.cos(th) * (Rsurf - 14) * S, C.y + Math.sin(th) * (Rsurf - 14) * S); cx.stroke(); }
-    }
-    cx.restore();
-  }
-  // BOS (beyin omurilik sıvısı)
-  ringPath(cx, rCSF, C.x, C.y, S, 0); cx.fillStyle = "#8fd0e8"; cx.fill();
-  // Beyin: göreli hareket 5× büyütülmüş
-  const vis = Math.max(-3.2, Math.min(3.2, relmm * 2.5)), Bx = C.x - u[0] * vis * S, By = C.y - u[1] * vis * S;
-  const brainR = th => (headRadius(th, view) - 17) * (1 + 0.022 * Math.sin(th * 23) + 0.012 * Math.sin(th * 51)) - skullDent(th) * 0.7;
-  ringPath(cx, brainR, Bx, By, S, 0); cx.fillStyle = "#c4a9ab"; cx.fill();
-  ringPath(cx, th => (headRadius(th, view) - 26) * (1 + 0.03 * Math.sin(th * 17)), Bx, By, S, 0); cx.fillStyle = "#e6dad6"; cx.fill();
-  // ventriküller
-  cx.fillStyle = "#8fd0e8";
-  if (view === "coronal") {
-    for (const s of [-1, 1]) { cx.beginPath(); cx.ellipse(Bx + s * 9 * S, By - 6 * S, 4 * S, 12 * S, s * 0.35, 0, 7); cx.fill(); }
-  } else { cx.beginPath(); cx.ellipse(Bx - 4 * S, By - 4 * S, 22 * S, 6 * S, -0.1, 0, 7); cx.fill(); }
-  // Basınç alanı (coup + / contrecoup −)
-  const aNow = R.a[i];
-  const p = 1040 * aNow * G * st.L / 2 / 1000;
-  if (Math.abs(p) > 1) {
-    cx.save(); ringPath(cx, brainR, Bx, By, S, 0); cx.clip();
-    const L = 80 * S, ax = Bx + u[0] * L, ay = By + u[1] * L, bx = Bx - u[0] * L, by = By - u[1] * L;
-    const gr = cx.createLinearGradient(ax, ay, bx, by), m = Math.min(.8, Math.abs(p) / 160);
-    const pos = p > 0 ? "239,106,91" : "79,141,240", neg = p > 0 ? "79,141,240" : "239,106,91";
-    gr.addColorStop(0, `rgba(${pos},${m})`); gr.addColorStop(.5, "rgba(0,0,0,0)"); gr.addColorStop(1, `rgba(${neg},${m})`);
-    cx.fillStyle = gr; cx.fillRect(0, 0, W, H); cx.restore();
-  }
-  // Çarpan cisim
-  drawImpactor(C0, u, i, S, Rsurf, view);
-  // Etiketler
-  cx.fillStyle = "#e6edf3"; cx.font = "600 15px system-ui"; cx.textAlign = "left";
-  cx.fillText(`${sc.name} · ${st.name} · ${PROT[state.prot].name}`, 16, 26);
-  cx.fillStyle = "#8ea1b3"; cx.font = "12px system-ui";
-  cx.fillText(`${view === "coronal" ? "Koronal" : "Sagital"} kesit · ölçek 1 cm = ${fmt(10 * S, 0)} px · beyin hareketi 2,5× büyütüldü (BOS aralığıyla sınırlı)`, 16, 46);
-  if (view === "sagittal") { cx.textAlign = "right"; cx.fillText("yüz (ön) →", W - 16, H - 16); cx.textAlign = "left"; }
+  Render.draw(cx, cv.width, cv.height, R, idx(), { state, SITES, SCEN, PROT, fmt, G });
   // anlık değerler
-  const box = [[`t = ${fmt(R.t[i] * 1000, 2)} ms`, "#e6edf3"], [`Kuvvet ${fmt(R.F[i] / 1000, 2)} kN`, "#f2b84b"], [`İvme ${fmt(aNow, 0)} g`, "#3fc1c9"], [`Beyin kayması ${fmt(Math.abs(relmm), 1)} mm`, "#b9a3a6"], [`Basınç ±${fmt(Math.abs(p), 0)} kPa`, "#ef6a5b"]];
-  cx.textAlign = "right"; cx.font = "600 13px system-ui";
-  box.forEach(([s, c], k) => { cx.fillStyle = c; cx.fillText(s, W - 16, 26 + k * 19); });
-  if (fracNow) { cx.fillStyle = "#ef6a5b"; cx.fillText(R.fracture === "depressed" ? "ÇÖKME KIRIĞI" : "LİNEER KIRIK", W - 16, 26 + 5 * 19 + 6); }
-  // coup / contrecoup etiketleri
-  if (Math.abs(p) > 15) {
-    cx.textAlign = "center"; cx.font = "600 12px system-ui";
-    const lx = (d, txt, col) => { cx.fillStyle = col; cx.fillText(txt, Bx + u[0] * d * S, By + u[1] * d * S + 4); };
-    lx(38, p > 0 ? "coup +" : "coup −", "#fff");
-    lx(-38, p > 0 ? "contrecoup −" : "contrecoup +", "#fff");
-  }
-}
-function ringPath2(ctx, fn, ox, oy, sc) { // ikinci alt yol (evenodd için)
-  for (let i = 0; i <= 180; i++) { const th = (i / 180) * Math.PI * 2, r = fn(th); const x = ox + Math.cos(th) * r * sc, y = oy + Math.sin(th) * r * sc; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
-  ctx.closePath();
-}
-function drawImpactor(C0, u, i, S, Rsurf, view) {
-  const sc = SCEN[state.scen], pr = PROT[state.prot];
-  const extra = pr.Fp ? (state.prot === "hardhat" ? 30 : 22) : 0;
-  // cismin uç noktası (mm, eksen üstünde): tip = C0 + u*(Rsurf+extra) - u*xi
-  const ximm = R.xiA[i] * 1000;
-  const along = Rsurf + extra - ximm + (pr.Fp ? 0 : 0);
-  const tx = C0.x + u[0] * along * S, ty = C0.y + u[1] * along * S;
-  const a = Math.atan2(u[1], u[0]);
-  cx.save(); cx.translate(tx, ty); cx.rotate(a);
-  // yerel: +x dışarı (kafadan uzağa)
-  if (sc.draw === "hammer") {
-    cx.fillStyle = "#9aa5ae"; cx.fillRect(0, -14 * S, 30 * S, 28 * S);
-    cx.fillStyle = "#c3ccd3"; cx.fillRect(0, -14 * S, 4 * S, 28 * S);
-    cx.fillStyle = "#8a5a32"; cx.fillRect(12 * S, 14 * S, 7 * S, 120 * S);
-  } else if (sc.draw === "wrench") {
-    cx.fillStyle = "#a9b4bc"; cx.beginPath(); cx.ellipse(10 * S, 0, 10 * S, 13 * S, 0, 0, 7); cx.fill();
-    cx.fillRect(14 * S, -5 * S, 110 * S, 10 * S);
-    cx.fillStyle = "#0d151e"; cx.beginPath(); cx.ellipse(6 * S, 0, 5 * S, 6 * S, 0, 0, 7); cx.fill();
-  } else if (sc.draw === "fist") {
-    cx.fillStyle = state.prot === "boxing" ? "#c33b30" : "#c99a7b";
-    const r = state.prot === "boxing" ? 26 : 18;
-    cx.beginPath(); cx.ellipse(r * S, 0, r * S, (r + 4) * S, 0, 0, 7); cx.fill();
-    cx.fillRect(r * S, -12 * S, 110 * S, 24 * S);
-  } else if (sc.draw === "floor") {
-    cx.fillStyle = "#5c6670"; cx.fillRect(0, -220 * S, 40 * S, 440 * S);
-    cx.fillStyle = "#77818b";
-    for (let k = -200; k < 220; k += 18) { cx.beginPath(); cx.arc(12 * S, k * S, 1.5 * S, 0, 7); cx.fill(); }
-    cx.save(); cx.translate(20 * S, 200 * S); cx.rotate(-Math.PI / 2); cx.fillStyle = "#e6edf3"; cx.font = "12px system-ui"; cx.textAlign = "left"; cx.fillText("beton zemin", 0, 4); cx.restore();
-  }
+  const i = idx(), st = SITES[state.site], p = 1040 * R.a[i] * G * st.L / 2 / 1000;
+  const box = [[`t = ${fmt(R.t[i] * 1000, 2)} ms`, "#e6edf3"], [`Kuvvet ${fmt(R.F[i] / 1000, 2)} kN`, "#f2b84b"], [`İvme ${fmt(R.a[i], 0)} g`, "#3fc1c9"], [`Beyin kayması ${fmt(Math.abs(R.rel[i] * 1000), 1)} mm`, "#d9c4c6"], [`Basınç ±${fmt(Math.abs(p), 0)} kPa`, "#ef6a5b"]];
+  cx.save(); cx.textAlign = "right"; cx.font = "600 13px system-ui";
+  box.forEach(([s, c], k) => { cx.fillStyle = c; cx.fillText(s, cv.width - 16, 26 + k * 19); });
+  cx.textAlign = "left"; cx.fillStyle = "#e6edf3"; cx.font = "600 15px system-ui";
+  cx.fillText(`${SCEN[state.scen].name} · ${st.name} · ${PROT[state.prot].name}`, 16, 26);
+  cx.fillStyle = "#8ea1b3"; cx.font = "12px system-ui";
+  cx.fillText(`${st.view === "coronal" ? "Koronal" : "Sagital"} kesit · beyin hareketi 2,5× büyütüldü · kayma dalgası ~6 m/s`, 16, 46);
+  if (playing) { cx.fillStyle = "#3fc1c9"; cx.font = "700 12px system-ui"; cx.fillText(`● AĞIR ÇEKİM ${$("slow").value}×`, 16, 66); }
   cx.restore();
 }
-
 function drawGraph() {
   if (!R) return;
   const W = gv.width, H = gv.height, pad = { l: 46, r: 12, t: 14, b: 22 };
@@ -549,6 +381,9 @@ function frame(ts) {
 }
 $("play").onclick = () => { if (time >= 0.03) time = 0; playing = !playing; last = performance.now(); $("play").textContent = playing ? "❚❚ Durdur" : "▶ Oynat"; };
 $("reset").onclick = () => { time = 0; playing = false; $("play").textContent = "▶ Oynat"; $("scrub").value = 0; };
+document.querySelectorAll(".vmode button").forEach(b => b.onclick = () => { Render.mode = b.dataset.m; document.querySelectorAll(".vmode button").forEach(x => x.classList.toggle("on", x === b)); });
+$("lbl").onchange = e => { Render.labels = e.target.checked; };
+$("zoom").onchange = e => { Render.zoom = e.target.checked; };
 $("scrub").oninput = e => { time = (+e.target.value / 1000) * 0.03; playing = false; $("play").textContent = "▶ Oynat"; };
 
 seg($("scen"), SCEN, "scen", setupSliders);

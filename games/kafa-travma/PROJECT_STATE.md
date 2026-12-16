@@ -4,3 +4,4 @@
 - Çıktılar: tepe kuvvet, g, HIC15 (Prasad–Mertz AIS3+), sarsıntı (Zhang 2004 lojistik), kırık eşikleri (Yoganandan & Pintar 2004; yaklaşık), coup/contrecoup basıncı.
 - Kapsam kararı: fotogerçekçi yüzde hasar/ateşli silah YOK; yalnız şematik anatomik kesit.
 - Açık: dönme ivmesi, boyun bağlantısı, 3D görünüm.
+- v2: render.js — anatomik atlas çizimi (koronal/sagital), beyin ekran dışı tuvalde + üçgen ağ deformasyonu (kayma dalgası ~6 m/s), kafatası içe bükülme/çökme, yüzey çatlak penceresi, Anatomi/Basınç/Gerinim modları, etiketler, yakın plan.
