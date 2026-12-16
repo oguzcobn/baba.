@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>FRONTLINE. — Realistic Tactical Browser FPS | Preview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    
+    <style>
+      :root {
+        --font-display: 'Barlow Condensed', system-ui, sans-serif;
+        --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      }
+      html,
+      body,
+      #root {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        font-family: var(--font-sans);
+        background-color: #111418;
+        color: #f4f5f7;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        touch-action: none;
+        overscroll-behavior: none;
+      }
+      .mob-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        background: rgba(9, 13, 20, 0.72);
+        border: 1.5px solid rgba(255, 255, 255, 0.22);
+        color: #f1f5f9;
+        font-family: var(--font-mono);
+        font-weight: 700;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        touch-action: none;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+        transition: transform 0.08s ease, background 0.1s ease, border-color 0.1s ease;
+      }
+      .mob-btn:active, .mob-btn.mob-active {
+        transform: scale(0.92);
+        background: rgba(245, 158, 11, 0.34);
+        border-color: #fbbf24;
+        color: #fef3c7;
+      }
+      .mob-fire {
+        background: radial-gradient(circle, rgba(245, 158, 11, 0.88) 0%, rgba(217, 119, 6, 0.78) 100%);
+        border: 2px solid rgba(254, 243, 199, 0.85);
+        color: #090d12;
+        box-shadow: 0 0 28px rgba(245, 158, 11, 0.45);
+      }
+      .mob-fire:active {
+        transform: scale(0.92);
+        box-shadow: 0 0 36px rgba(245, 158, 11, 0.75);
+      }
+      .font-display {
+        font-family: var(--font-display);
+      }
+      .font-mono-num {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+      input[type='range'].tactical-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.16);
+        border-radius: 2px;
+        outline: none;
+      }
+      input[type='range'].tactical-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 14px;
+        height: 14px;
+        border-radius: 2px;
+        background: #e5a024;
+        cursor: pointer;
+        border: 1px solid #111418;
+      }
+      input[type='range'].tactical-slider::-moz-range-thumb {
+        width: 14px;
+        height: 14px;
+        border-radius: 2px;
+        background: #e5a024;
+        cursor: pointer;
+        border: 1px solid #111418;
+      }
+      #boot-loader {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #111418;
+        color: #f4f5f7;
+        z-index: 9999;
+        font-family: var(--font-mono);
+        gap: 12px;
+      }
+      #boot-error {
+        display: none;
+        max-width: 640px;
+        padding: 16px;
+        border: 1px solid rgba(239, 68, 68, 0.5);
+        background: rgba(127, 29, 29, 0.35);
+        border-radius: 8px;
+        font-size: 12px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: #fecaca;
+      }
+    
+      .aaa-glass {
+        position: relative;
+        background: linear-gradient(180deg, rgba(10, 14, 20, 0.82) 0%, rgba(6, 9, 13, 0.90) 100%);
+        backdrop-filter: blur(16px) saturate(125%);
+        -webkit-backdrop-filter: blur(16px) saturate(125%);
+        border: 1px solid rgba(255, 255, 255, 0.11);
+        border-top-color: rgba(255, 255, 255, 0.20);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      }
+      .aaa-glass-strong {
+        position: relative;
+        background:
+          radial-gradient(120% 80% at 0% 0%, rgba(245, 158, 11, 0.08) 0%, transparent 55%),
+          linear-gradient(180deg, rgba(11, 16, 23, 0.94) 0%, rgba(6, 9, 14, 0.97) 100%);
+        backdrop-filter: blur(24px) saturate(135%);
+        -webkit-backdrop-filter: blur(24px) saturate(135%);
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        border-top-color: rgba(245, 158, 11, 0.42);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+      .aaa-chamfer {
+        clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+      }
+      .aaa-btn-primary {
+        position: relative;
+        overflow: hidden;
+        clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 48%, #d97706 100%);
+        box-shadow: 0 10px 28px rgba(245, 158, 11, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+        transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
+      }
+      .aaa-btn-primary:hover {
+        transform: translateX(3px);
+        filter: brightness(1.06);
+        box-shadow: 0 14px 36px rgba(245, 158, 11, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      }
+      .aaa-btn-secondary {
+        position: relative;
+        clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+        border-left: 2px solid rgba(255, 255, 255, 0.14);
+        transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background 0.2s ease;
+      }
+      .aaa-btn-secondary:hover {
+        transform: translateX(3px);
+        border-left-color: #f59e0b;
+      }
+      .aaa-tac-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 8px;
+        background: rgba(8, 12, 18, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-left: 2px solid rgba(245, 158, 11, 0.75);
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #cbd5e1;
+      }
+      @keyframes aaaRadarSweep {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      .aaa-radar-sweep {
+        background: conic-gradient(from 0deg, rgba(56, 189, 248, 0.22) 0deg, rgba(56, 189, 248, 0.0) 58deg, transparent 360deg);
+        animation: aaaRadarSweep 4.8s linear infinite;
+      }
+      .aaa-compass-mask {
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+        mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+      }
+      .aaa-crosshair-arm {
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.82), 0 0 4px rgba(0, 0, 0, 0.65);
+      }
+      .aaa-keycap {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 4px;
+        border-radius: 3px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.08);
+        font-family: var(--font-mono);
+        font-size: 9px;
+        font-weight: 700;
+        color: #e2e8f0;
+      }
+
+    
+      /* === AAA CINEMATIC MENU & BOOT ANIMATIONS === */
+      @keyframes aaaFadeUp {
+        0% { opacity: 0; transform: translateY(22px) scale(0.985); filter: blur(4px); }
+        100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+      }
+      @keyframes aaaSlideInRight {
+        0% { opacity: 0; transform: translateX(28px) scale(0.97); }
+        100% { opacity: 1; transform: translateX(0) scale(1); }
+      }
+      @keyframes aaaPopIn {
+        0% { opacity: 0; transform: scale(0.94) translateY(10px); }
+        100% { opacity: 1; transform: scale(1) translateY(0); }
+      }
+      @keyframes aaaTitleReveal {
+        0% { opacity: 0; letter-spacing: 0.34em; transform: translateY(12px); filter: blur(8px); }
+        100% { opacity: 1; letter-spacing: 0.09em; transform: translateY(0); filter: blur(0); }
+      }
+      @keyframes aaaFlareSweep {
+        0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+        25% { opacity: 0.85; }
+        100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+      }
+      @keyframes aaaSheen {
+        0% { transform: translateX(-140%) skewX(-24deg); }
+        100% { transform: translateX(260%) skewX(-24deg); }
+      }
+      @keyframes aaaHeroZoom {
+        0% { transform: scale(1.11); filter: brightness(0.45) blur(6px); }
+        100% { transform: scale(1.0); filter: brightness(1) blur(0); }
+      }
+      @keyframes aaaBarRetractTop {
+        0% { transform: translateY(0); }
+        100% { transform: translateY(-100%); }
+      }
+      @keyframes aaaBarRetractBottom {
+        0% { transform: translateY(0); }
+        100% { transform: translateY(100%); }
+      }
+      @keyframes aaaPulseGlow {
+        0%, 100% { box-shadow: 0 0 18px rgba(245, 158, 11, 0.32), 0 10px 30px rgba(0, 0, 0, 0.45); }
+        50% { box-shadow: 0 0 32px rgba(245, 158, 11, 0.58), 0 12px 36px rgba(0, 0, 0, 0.55); }
+      }
+      @keyframes aaaScanLine {
+        0% { transform: translateY(-100%); opacity: 0; }
+        20% { opacity: 0.35; }
+        80% { opacity: 0.35; }
+        100% { transform: translateY(100vh); opacity: 0; }
+      }
+      @keyframes aaaBootProgress {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(250%); }
+      }
+      .aaa-anim-up { animation: aaaFadeUp 0.72s cubic-bezier(0.16, 1, 0.3, 1) both; }
+      .aaa-anim-d1 { animation-delay: 0.08s; }
+      .aaa-anim-d2 { animation-delay: 0.16s; }
+      .aaa-anim-d3 { animation-delay: 0.24s; }
+      .aaa-anim-d4 { animation-delay: 0.32s; }
+      .aaa-anim-d5 { animation-delay: 0.40s; }
+      .aaa-anim-d6 { animation-delay: 0.48s; }
+      .aaa-anim-title { animation: aaaTitleReveal 0.95s cubic-bezier(0.16, 1, 0.3, 1) both; }
+      .aaa-anim-drawer { animation: aaaSlideInRight 0.38s cubic-bezier(0.16, 1, 0.3, 1) both; }
+      .aaa-anim-pop { animation: aaaPopIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both; }
+      .aaa-hero-enter { animation: aaaHeroZoom 1.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+      .aaa-cta-play {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 52%, #d97706 100%);
+        border: 1px solid rgba(254, 243, 199, 0.55);
+        border-radius: 6px;
+        animation: aaaPulseGlow 3.2s ease-in-out infinite;
+        transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease, box-shadow 0.2s ease;
+      }
+      .aaa-cta-play::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        width: 45%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.48), transparent);
+        transform: translateX(-140%) skewX(-24deg);
+        transition: none;
+        pointer-events: none;
+      }
+      .aaa-cta-play:hover {
+        transform: translateY(-2px) scale(1.012);
+        filter: brightness(1.07);
+      }
+      .aaa-cta-play:hover::after {
+        animation: aaaSheen 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .aaa-cta-play:active {
+        transform: translateY(0) scale(0.985);
+      }
+
+      .aaa-map-card {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(180deg, rgba(14, 19, 28, 0.78) 0%, rgba(8, 12, 18, 0.88) 100%);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        border-radius: 7px;
+        transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, background 0.22s ease, box-shadow 0.24s ease;
+      }
+      .aaa-map-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(251, 191, 36, 0.52);
+        background: linear-gradient(180deg, rgba(22, 30, 44, 0.86) 0%, rgba(11, 16, 24, 0.92) 100%);
+      }
+      .aaa-map-card.active {
+        border-color: rgba(251, 191, 36, 0.92);
+        background: linear-gradient(180deg, rgba(245, 158, 11, 0.20) 0%, rgba(14, 19, 28, 0.92) 100%);
+        box-shadow: 0 8px 26px rgba(245, 158, 11, 0.18), inset 0 1px 0 rgba(254, 243, 199, 0.25);
+      }
+
+      .aaa-nav-btn {
+        position: relative;
+        overflow: hidden;
+        background: rgba(10, 14, 21, 0.68);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        border-radius: 6px;
+        transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .aaa-nav-btn:hover {
+        border-color: rgba(255, 255, 255, 0.28);
+        background: rgba(255, 255, 255, 0.09);
+        transform: translateX(3px);
+      }
+      #boot-loader {
+        background: radial-gradient(ellipse at 50% 45%, #161d29 0%, #070a0f 70%) !important;
+        transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      #boot-loader.boot-fade-out {
+        opacity: 0;
+        transform: scale(1.04);
+        pointer-events: none;
+      }
+
+    </style>
+    
+    <script type="module" crossorigin src="./assets/index-kzQ--9M5.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Biy36rRg.css">
+  </head>
+  <body class="bg-[#111418] text-[#F4F5F7] antialiased selection:bg-amber-500/30 selection:text-amber-100 overflow-hidden">
+    <div id="boot-loader">
+      <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;">
+        <div style="font-size:10px;letter-spacing:0.34em;color:#f59e0b;opacity:0.85;text-transform:uppercase;">BABA. INTERACTIVE // ENGINE</div>
+        <div class="font-display aaa-anim-title" style="font-size:clamp(2.8rem,7vw,4.6rem);font-weight:700;letter-spacing:0.14em;line-height:1;color:#f8fafc;text-shadow:0 0 40px rgba(245,158,11,0.28);">FRONTLINE<span style="color:#fbbf24;">.</span></div>
+        <div style="width:220px;height:2px;background:rgba(255,255,255,0.10);border-radius:999px;overflow:hidden;position:relative;">
+          <div style="position:absolute;inset:0;width:45%;background:linear-gradient(90deg,transparent,#fbbf24,transparent);animation:aaaBootProgress 1.25s ease-in-out infinite;"></div>
+        </div>
+        <div id="boot-status" class="text-[11px] text-slate-400 tracking-[0.22em] uppercase">Motor Başlatılıyor · WebGL2 PBR &amp; Rapier 3D...</div>
+      </div>
+      <pre id="boot-error"></pre>
+    </div>
+    <div id="root"></div>
+    <script>
+      (function () {
+        const showErr = (msg) => {
+          const loader = document.getElementById('boot-loader');
+          if (!loader) return;
+          const el = document.getElementById('boot-error');
+          const st = document.getElementById('boot-status');
+          if (st) st.textContent = 'Engine startup error:';
+          if (el) {
+            el.style.display = 'block';
+            el.textContent += (el.textContent ? '\n' : '') + msg;
+          }
+        };
+        window.addEventListener('error', (e) => showErr(e.message || String(e.error || e)));
+        window.addEventListener('unhandledrejection', (e) => showErr(String(e.reason || e)));
+        const obs = new MutationObserver(() => {
+          const root = document.getElementById('root');
+          if (root && root.childElementCount > 0) {
+            const loader = document.getElementById('boot-loader');
+            if (loader) {
+              loader.classList.add('boot-fade-out');
+              setTimeout(() => loader.remove(), 560);
+            }
+            obs.disconnect();
+          }
+        });
+        obs.observe(document.getElementById('root'), { childList: true });
+      })();
+    </script>
+  </body>
+</html>

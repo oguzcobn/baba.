@@ -235,6 +235,9 @@ const App = (() => {
     { id: 'sis-hatti', name: ['SİS HATTI. — 02:17', 'FOG LINE. — 02:17'], tags: [['Pixel Art', 'Pixel Art'], ['Hikâye', 'Story'], ['Gizem', 'Mystery']], best: () => { try { const data=JSON.parse(localStorage.getItem('baba_sis_hatti_v1') || '{}'); return data.ending ? T('Hikâye bitti', 'Story completed') : T('4 farklı son', '4 endings'); } catch (_) { return T('4 farklı son', '4 endings'); } } },
     { id: 'pirate', name: ['PIRATE. — Korsan Deniz Savaşı', 'PIRATE. — Caribbean Naval Battle'], tags: [['Korsan', 'Pirate'], ['Deniz savaşı', 'Naval combat'], ['3D', '3D']], best: () => T('Yeni', 'New') },
     { id: 'jack-boston', name: ['JACK. — Boston\'a Giden Yol', 'JACK. — The Road to Boston'], tags: [['Hikâye', 'Story'], ['Açık dünya', 'Open world'], ['2.5D', '2.5D']], best: () => { try { const d = JSON.parse(localStorage.getItem('jack_boston_save_v1') || 'null'); return d && d.story ? T(`Bölüm ${d.story.act}`, `Chapter ${d.story.act}`) : T('Yeni', 'New'); } catch (_) { return T('Yeni', 'New'); } } },
+    { id: 'frontline', name: ['FRONTLINE. — Taktik 3D Savaş', 'FRONTLINE. — Tactical 3D Warfare'], tags: [['FPS', 'FPS'], ['3D', '3D'], ['Fetih · TDM', 'Conquest · TDM']], best: () => T('4 harita · 4 mod', '4 maps · 4 modes') },
+    { id: 'ay1', name: ['AY-1 — Ay Görevi Simülatörü', 'AY-1 — Moon Mission Simulator'], tags: [['Uzay', 'Space'], ['3D', '3D'], ['Apollo 11', 'Apollo 11']], best: () => T('25 bölüm · 12 kamera', '25 chapters · 12 cameras') },
+    { id: 'valenreach', name: ['VALENREACH — Ortaçağ Aksiyon RPG', 'VALENREACH — Medieval Action RPG'], tags: [['RPG', 'RPG'], ['3D', '3D'], ['Kuşatma', 'Siege']], best: () => T('Kampanya · kuşatma', 'Campaign · siege') },
     { id: 'touchline', name: ['TOUCHLINE. — İzometrik 3D Futbol', 'TOUCHLINE. — Isometric 3D Football'], tags: [['Futbol', 'Football'], ['3D', '3D'], ['5v5 – 11v11', '5v5 – 11v11']], best: () => { try { const d = JSON.parse(localStorage.getItem('touchline_progression_v1') || 'null'); const s = d && d.stats; return s && s.matchesPlayed ? T(`${s.matchesPlayed} maç · ${s.wins} galibiyet`, `${s.matchesPlayed} matches · ${s.wins} wins`) : T('10 mod · 6 stadyum', '10 modes · 6 stadiums'); } catch (_) { return T('10 mod · 6 stadyum', '10 modes · 6 stadiums'); } } },
     { id: 'falcon', name: ['FALCON — Uçuş Simülatörü', 'FALCON — Flight Simulator'], tags: [['3D', '3D'], ['Uçuş sim', 'Flight sim'], ['WebGL', 'WebGL']], best: () => { try { const p = JSON.parse(localStorage.getItem('falcon.progress.v1') || 'null'); return p && p.log && p.log.length ? T(`${p.log.length} uçuş`, `${p.log.length} flights`) : T('13 görev · uçuş okulu', '13 missions · flight school'); } catch (_) { return T('13 görev · uçuş okulu', '13 missions · flight school'); } } },
     { id: 'kafa-travma', name: ['Kafa Travması Simülatörü', 'Head Injury Simulator'], tags: [['Bilim', 'Science'], ['Biyomekanik', 'Biomechanics'], ['İSG', 'Safety']], best: () => T('Eğitim amaçlı biyomekanik model','Educational biomechanics model') },
@@ -419,6 +422,9 @@ const App = (() => {
     'pitch': 'img/library/pitch-shot.jpg',
     'kafa-topu': 'img/library/kafa-topu-1280.webp',
     'touchline': 'img/library/touchline-shot.jpg',
+    'frontline': 'img/library/frontline-shot.jpg',
+    'ay1': 'img/library/ay1-shot.jpg',
+    'valenreach': 'img/library/valenreach-shot.jpg',
     'falcon': 'img/library/falcon-shot.jpg',
     'kafa-travma': 'img/library/kafa-travma-1280.svg',
     'human': 'img/library/human-1280.svg',
@@ -1489,6 +1495,27 @@ const App = (() => {
       tag: T('2D aksiyon · Platform','2D action · Platform'),
       lead: T('Yedi kahramandan birini seç ve on boyutta kayıp parşömenleri topla.', 'Collect lost scrolls across ten dimensions with one of seven heroes.'),
       tip: T('Oklarla hareket et. A ve D ile saldır. 500 puanda F ile özel gücü kullan.', 'Move with the arrows. Attack with A and D. Use F at 500 points.')
+    });
+    else if (r === 'frontline') openEmbeddedGame({
+      title: T('FRONTLINE. — Taktik 3D Savaş', 'FRONTLINE. — Tactical 3D Warfare'),
+      url: 'games/frontline/index.html',
+      tag: T('Taktik FPS · 3D · 4 harita', 'Tactical FPS · 3D · 4 maps'),
+      lead: T('Sahara Storm, Metropol ve Iron Valley’de Fetih, Hücum, Ölüm Maçı ve Zırhlı modlarında timinle cepheyi tut: gerçek fizik, yıkım, araçlar ve manga emirleri.', 'Hold the front with your squad across Sahara Storm, Metropol and Iron Valley in Conquest, Assault, Deathmatch and Armored modes: real physics, destruction, vehicles and squad orders.'),
+      tip: T('WASD hareket, sol/sağ tık ateş ve nişan, 1-4 silah, R şarjör, E araca bin/in, T/Y manga emirleri, Tab skor, Esc menü. Atış Poligonu’nda silahları dene.', 'WASD move, left/right click fire and aim, 1-4 weapons, R reload, E enter/exit vehicle, T/Y squad orders, Tab score, Esc menu. Try weapons on the Firing Range.')
+    });
+    else if (r === 'ay1') openEmbeddedGame({
+      title: T('AY-1 — Ay Görevi Simülatörü', 'AY-1 — Moon Mission Simulator'),
+      url: 'games/ay1/index.html',
+      tag: T('Uzay simülasyonu · 3D · Apollo 11', 'Space simulation · 3D · Apollo 11'),
+      lead: T('Roketini tasarla ya da hazır araçla fırla: Dünya yörüngesi, Ay’a transfer ve yumuşak iniş, Mars ve derin uzay; NASA modelleriyle Apollo 11’in 25 bölümlük yolculuğu.', 'Design your rocket or launch a ready one: Earth orbit, lunar transfer and soft landing, Mars and deep space; Apollo 11’s 25-chapter journey with NASA models.'),
+      tip: T('Menüden görev seç. Ay yüzeyinde WASD/oklarla yürü. P fotoğraf, F tam ekran, H arayüzü gizle; zaman hızını 0.25×–8× arası ayarla. Ağır NASA modelleri ilk açılışta biraz sürebilir.', 'Pick a mission from the menu. Walk the lunar surface with WASD/arrows. P photo, F fullscreen, H hide HUD; set time from 0.25× to 8×. Heavy NASA models can take a moment the first time.')
+    });
+    else if (r === 'valenreach') openEmbeddedGame({
+      title: T('VALENREACH — Ortaçağ Aksiyon RPG', 'VALENREACH — Medieval Action RPG'),
+      url: 'games/valenreach/index.html',
+      tag: T('Ortaçağ sandbox · 3D · Kampanya', 'Medieval sandbox · 3D · Campaign'),
+      lead: T('Kampanya haritasında ordunu dolaştır, köy ve kalelerle ticaret yap, görev al; 150 askerlik meydan savaşlarına ve kale kuşatmalarına katıl.', 'Lead your warband across the campaign map, trade with villages and castles, take quests and fight 150-soldier field battles and castle sieges.'),
+      tip: T('Sol tık hareket / yerleşimi incele, WASD kaydır, Q/E döndür, tekerlek yakınlaştır. C karakter, I envanter, P birlik, M pazar, J görevler, K krallık. Sol üstteki VALENREACH başlığından sahne menüsünü aç.', 'Left click move / inspect, WASD pan, Q/E rotate, wheel zoom. C character, I inventory, P party, M market, J quests, K kingdom. Open the scene menu from the VALENREACH header at top left.')
     });
     else if (r === 'touchline') openEmbeddedGame({
       title: T('TOUCHLINE. — İzometrik 3D Futbol', 'TOUCHLINE. — Isometric 3D Football'),

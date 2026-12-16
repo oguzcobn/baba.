@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Valenreach — Ortaçağ Aksiyon RPG</title>
+    <style>
+      /* BABA.: geliştirici paneli varsayılan olarak kapalı; başlığa tıklayınca açılır */
+      .telemetry-hud .hud-header{cursor:pointer;user-select:none}
+      .telemetry-hud .hud-title::after{content:" \25BE";opacity:.7}
+      .telemetry-hud.vr-open .hud-title::after{content:" \25B4"}
+      .telemetry-hud:not(.vr-open){width:auto!important;padding-bottom:10px!important}
+      .telemetry-hud:not(.vr-open) .hud-badge,.telemetry-hud:not(.vr-open) .hud-metrics,.telemetry-hud:not(.vr-open) .hud-actions,.telemetry-hud:not(.vr-open) .hud-status{display:none!important}
+      .telemetry-hud:not(.vr-open) .hud-header{margin:0!important;padding:0!important;border:0!important}
+    </style>
+    <script type="module" crossorigin src="./assets/index-CjP-nOTL.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-BU6abWGr.js">
+    <link rel="modulepreload" crossorigin href="./assets/rapier-kLpJkVTz.js">
+    <link rel="modulepreload" crossorigin href="./assets/recast-yK461sBf.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-D9nQDdvv.css">
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      addEventListener("click",function(e){var h=e.target.closest&&e.target.closest(".telemetry-hud .hud-header");if(h)h.parentNode.classList.toggle("vr-open");});
+    </script>
+  </body>
+</html>

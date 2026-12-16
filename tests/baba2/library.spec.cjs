@@ -1,4 +1,4 @@
-/* BABA. 2.0 — Aşama 10 (KI-11): Oyunlar sayfası — video yalnız Wi-Fi/izinle, vitrin ve kapaklar tembel. */
+/* BABA. 2.0 — Oyunlar sayfası (Disney+ düzeni): vitrin, şerit ve kapak görselleri tembel iner. */
 'use strict';
 const { test, expect } = require('@playwright/test');
 const { isolateNetwork, collect, unexpected } = require('./_helpers.cjs');
@@ -15,53 +15,9 @@ async function openLib(page) {
   await page.goto('/#oyunlar');
   await page.waitForSelector('.lb-card');
   await page.waitForLoadState('load');
-  await page.waitForTimeout(3500);   // video boşta başlatılır (requestIdleCallback ≤ 2,5 sn)
+  await page.waitForTimeout(1500);
   return reqs;
 }
-const mp4 = reqs => reqs.filter(u => /\/media\/oyunlar-hero-\d+\.mp4/.test(u));
-
-test.describe('hero videosu', () => {
-  test('telefon, bağlantı türü bilinmiyor (iOS gibi): video inmez; ▶ izin verir, hatırlanır', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'yalnız mobil profil');
-    await fakeConn(page, null);
-    const reqs = await openLib(page);
-    expect(mp4(reqs), 'izinsiz video inmemeli').toEqual([]);
-    await expect(page.locator('.lb-vid')).not.toHaveAttribute('src', /mp4/);
-    await expect(page.locator('.lb-poster')).toBeVisible();
-    await expect(page.locator('.lb-vidctl')).toHaveAttribute('aria-pressed', 'true');
-    await page.locator('.lb-vidctl').click();
-    await expect(page.locator('.lb-vid')).toHaveAttribute('src', /media\/oyunlar-hero-1080\.mp4/);
-    expect(await page.evaluate(() => localStorage.getItem('baba_lib_video_ok'))).toBe('true');
-    // İzin hatırlanır: yeniden açılışta kendiliğinden başlar
-    await page.evaluate(() => { location.hash = '#'; }); await page.waitForTimeout(300);
-    await page.evaluate(() => { location.hash = '#oyunlar'; });
-    await expect(page.locator('.lb-vid')).toHaveAttribute('src', /mp4/, { timeout: 8000 });
-  });
-
-  test('telefon, hücresel bağlantı: video inmez', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'yalnız mobil profil');
-    await fakeConn(page, { type: 'cellular', effectiveType: '4g', saveData: false });
-    expect(mp4(await openLib(page))).toEqual([]);
-  });
-
-  test('telefon, Wi-Fi: video sayfa yüklendikten sonra kendiliğinden başlar', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'yalnız mobil profil');
-    await fakeConn(page, { type: 'wifi', effectiveType: '4g', saveData: false });
-    const reqs = await openLib(page);
-    expect(mp4(reqs).length).toBeGreaterThanOrEqual(1);
-  });
-
-  test('veri tasarrufu açıkken hiçbir cihazda video inmez', async ({ page }) => {
-    await fakeConn(page, { type: 'wifi', effectiveType: '4g', saveData: true });
-    expect(mp4(await openLib(page))).toEqual([]);
-  });
-
-  test('masaüstü (bağlantı türü yok): video yüklemeden sonra başlar', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'yalnız masaüstü');
-    const reqs = await openLib(page);
-    expect(mp4(reqs).length).toBeGreaterThanOrEqual(1);
-  });
-});
 
 test('vitrin: yalnız etkin ve sıradaki slayt görseli iner; ilerledikçe sonraki yüklenir', async ({ page }) => {
   const err = collect(page);
