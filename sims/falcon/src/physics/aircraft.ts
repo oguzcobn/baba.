@@ -243,10 +243,11 @@ export class Aircraft {
     const abMax = this.gearPos > 0.5 ? 43 * DEG : lim.airbrake;
     s.airbrake = actuate(s.airbrake, c.airbrake ? abMax : 0, rates.airbrake * dt);
     // differential stabilators assist roll, flaperons combine flap + aileron
-    s.elevL = clampA(s.elevator - s.aileron * 0.35, lim.elevator);
-    s.elevR = clampA(s.elevator + s.aileron * 0.35, lim.elevator);
-    s.flapL = clampA(s.flap - s.aileron, lim.flap + lim.aileron * 0.5);
-    s.flapR = clampA(s.flap + s.aileron, lim.flap + lim.aileron * 0.5);
+    // (TE-down positive; roll right = left TE down, right TE up)
+    s.elevL = clampA(s.elevator + s.aileron * 0.35, lim.elevator);
+    s.elevR = clampA(s.elevator - s.aileron * 0.35, lim.elevator);
+    s.flapL = clampA(s.flap + s.aileron, lim.flap + lim.aileron * 0.5);
+    s.flapR = clampA(s.flap - s.aileron, lim.flap + lim.aileron * 0.5);
 
     // ---- engine ----
     this.engine.update(dt, c.throttle, this.atm, this.mach, this.fuel > 0.5);

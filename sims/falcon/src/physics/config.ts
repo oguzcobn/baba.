@@ -53,21 +53,24 @@ export const FALCON: AircraftConfig = {
   tsfcAB: 0.197,
   surfaceLimits: { elevator: 25 * deg, aileron: 21.5 * deg, rudder: 30 * deg, flap: 20 * deg, airbrake: 60 * deg, lef: 25 * deg },
   surfaceRates: { elevator: 60 * deg, aileron: 80 * deg, rudder: 120 * deg, flap: 25 * deg, airbrake: 45 * deg, lef: 30 * deg },
+  // Geometry matches the procedural model (CG 9.4 m aft of the nose tip, wheelbase 4.0 m).
   gear: [
-    { name: 'nose', pos: [4.6, 0, 2.1], stroke: 0.32, springK: 160000, damperC: 22000, damperRebound: 30000, wheelRadius: 0.27, steerable: true, brakes: false },
-    { name: 'left', pos: [-0.45, -1.18, 2.05], stroke: 0.28, springK: 380000, damperC: 48000, damperRebound: 65000, wheelRadius: 0.39, steerable: false, brakes: true },
-    { name: 'right', pos: [-0.45, 1.18, 2.05], stroke: 0.28, springK: 380000, damperC: 48000, damperRebound: 65000, wheelRadius: 0.39, steerable: false, brakes: true },
+    { name: 'nose', pos: [3.4, 0, 2.1], stroke: 0.3, springK: 160000, damperC: 22000, damperRebound: 30000, wheelRadius: 0.27, steerable: true, brakes: false },
+    { name: 'left', pos: [-0.6, -1.2, 2.0], stroke: 0.28, springK: 380000, damperC: 48000, damperRebound: 65000, wheelRadius: 0.39, steerable: false, brakes: true },
+    { name: 'right', pos: [-0.6, 1.2, 2.0], stroke: 0.28, springK: 380000, damperC: 48000, damperRebound: 65000, wheelRadius: 0.39, steerable: false, brakes: true },
   ],
   hardPoints: [
-    [7.6, 0, 0.3], // nose cone
-    [-7.0, 0, 0.45], // nozzle
-    [-1.2, -4.95, 0.35], // left wing tip
-    [-1.2, 4.95, 0.35],
-    [-5.9, -2.75, 0.4], // stabilator tips
-    [-5.9, 2.75, 0.4],
-    [-6.2, 0, -3.2], // fin tip
-    [1.0, 0, 1.25], // belly / intake lip
-    [-3.5, 0, 1.0], // ventral
+    [9.4, 0, 0.0], // nose cone
+    [-5.6, 0, 0.45], // nozzle lower lip
+    [-1.9, -4.98, 0.15], // left wing-tip rail
+    [-1.9, 4.98, 0.15],
+    [-4.9, -2.75, 0.45], // stabilator tips (anhedral)
+    [-4.9, 2.75, 0.45],
+    [-4.6, 0, -2.75], // fin tip
+    [3.0, 0, 1.2], // intake bottom
+    [-1.0, 0, 1.05], // belly
+    [-3.2, -0.55, 1.4], // ventral fins
+    [-3.2, 0.55, 1.4],
   ],
   gearRetractTime: 6,
   canopyTime: 7,

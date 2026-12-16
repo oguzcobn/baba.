@@ -1,0 +1,6 @@
+:root { --fg: #e8edf2; --mute: #8d98a5; --accent: #7fd1ff; --hud: #8dff9a; --bg: rgba(10, 14, 20, 0.72); --line: rgba(255, 255, 255, 0.12); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #05070a; color: var(--fg); font: 14px/1.4 "Inter", "Segoe UI", system-ui, sans-serif; overflow: hidden; user-select: none; }
+#view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; outline: none; }
+#ui { position: fixed; inset: 0; pointer-events: none; }
+#ui > * { pointer-events: auto; }
