@@ -14,8 +14,8 @@ const BABALoad = (() => {
     // Oturum açık sayfaların ortak stilleri (ana sayfa kartları, özellik sayfaları) de burada
     social: { js: ['js/daily.js?v=51', 'js/groups.js?v=52'], css: ['css/features.css?v=50', 'css/social-media.css?v=47', 'css/four-identities.css?v=48', 'css/all-category-motion.css?v=47', 'css/daily.css?v=52', 'css/groups.css?v=52'] },
     football: {
-      js: ['js/draft-data.js?v=47', 'js/draft-nat.js?v=55', 'js/traits.js?v=62', 'js/club-id.js?v=60', 'js/career-ui.js?v=1', 'js/career-birthdates.js?v=3', 'js/career-2026-expansion.js?v=1', 'js/career.js?v=80', 'js/football-hub.js?v=62', 'js/match2d.js?v=76', 'js/draft-physics.js?v=54', 'js/draft.js?v=70', 'js/scores.js?v=50'],
-      css: ['css/draft-career.css?v=64', 'css/draft-manager.css?v=50', 'css/match2d.css?v=67', 'css/club-id.css?v=62', 'css/career.css?v=69', 'css/football-hub.css?v=63', 'css/draft-analytics.css?v=53', 'css/football-premium.css?v=8', 'css/career-plus.css?v=5'],
+      js: ['js/draft-data.js?v=47', 'js/draft-nat.js?v=55', 'js/traits.js?v=62', 'js/club-id.js?v=60', 'js/career-ui.js?v=1', 'js/career-birthdates.js?v=3', 'js/career-2026-expansion.js?v=1', 'js/career.js?v=81', 'js/football-hub.js?v=62', 'js/match2d.js?v=76', 'js/draft-physics.js?v=54', 'js/draft.js?v=70', 'js/scores.js?v=50'],
+      css: ['css/draft-career.css?v=64', 'css/draft-manager.css?v=50', 'css/match2d.css?v=67', 'css/club-id.css?v=62', 'css/career.css?v=69', 'css/football-hub.css?v=63', 'css/draft-analytics.css?v=53', 'css/football-premium.css?v=8', 'css/career-plus.css?v=6'],
     },
     dost: { js: ['js/dost-en.js?v=47', 'js/dost.js?v=47'], css: ['css/dost.css?v=48'] },
     is: { js: ['js/is.js?v=48'] },

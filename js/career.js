@@ -377,11 +377,32 @@ const Career = (() => {
   const myFixture = w => { const f = (S.fix[w] || []).find(([h, a]) => h === me().id || a === me().id); return f ? { h: f[0], a: f[1], home: f[0] === me().id, opp: S.teams.find(t => t.id === (f[0] === me().id ? f[1] : f[0])) } : null; };
 
   // Canlı maç: dakika dakika metin simülasyonu, durdur / taktik / oyuncu değişikliği
+  // tribün sesi: WebAudio ile üretilen uğultu (baskıyla yükselir), gol kükremesi ve hakem düdüğü; dosya indirmez, kapatılabilir
+  const Crowd = (() => {
+    let ac = null, base = null, filt = null;
+    const on = () => { try { return localStorage.getItem('baba_career_sound') !== '0'; } catch (e) { return true; } };
+    function noise(sec) { const b = ac.createBuffer(1, ac.sampleRate * sec, ac.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; last = (last + .02 * w) / 1.02; d[i] = last * 3.2 + w * .08; } return b; }
+    function start() {
+      if (ac || !on()) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      try { ac = new AC(); const src = ac.createBufferSource(); src.buffer = noise(3); src.loop = true; filt = ac.createBiquadFilter(); filt.type = 'bandpass'; filt.frequency.value = 520; filt.Q.value = .6; base = ac.createGain(); base.gain.value = 0;
+        src.connect(filt).connect(base).connect(ac.destination); src.start(); base.gain.setTargetAtTime(.05, ac.currentTime, 1.2); } catch (e) { ac = null; }
+    }
+    function level(v) { if (!ac) return; const t = ac.currentTime; base.gain.setTargetAtTime(.035 + clamp(v, 0, 1) * .06, t, 1.5); filt.frequency.setTargetAtTime(460 + v * 260, t, 1.5); }
+    function roar(big) { if (!ac) return; const t = ac.currentTime, src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = noise(4); f.type = 'bandpass'; f.frequency.value = big ? 900 : 650; f.Q.value = .5;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(big ? .42 : .16, t + .25); g.gain.exponentialRampToValueAtTime(.001, t + (big ? 3.8 : 2.2)); src.connect(f).connect(g).connect(ac.destination); src.start(t); src.stop(t + 4); }
+    function whistle(n) { if (!ac) return; for (let k = 0; k < (n || 1); k++) { const t = ac.currentTime + k * .55, o = ac.createOscillator(), lfo = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain(), dur = k === n - 1 && n > 1 ? .9 : .35;
+      o.frequency.value = 2900; lfo.frequency.value = 32; lg.gain.value = 140; lfo.connect(lg).connect(o.frequency); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07, t + .02); g.gain.setValueAtTime(.07, t + dur - .05); g.gain.linearRampToValueAtTime(0, t + dur);
+      o.connect(g).connect(ac.destination); o.start(t); lfo.start(t); o.stop(t + dur); lfo.stop(t + dur); } }
+    function stop() { if (ac) { try { ac.close(); } catch (e) {} } ac = null; }
+    function toggle() { const v = !on(); try { localStorage.setItem('baba_career_sound', v ? '1' : '0'); } catch (e) {} if (v) start(); else stop(); return v; }
+    return { start, level, roar, whistle, stop, toggle, on, pause: p => { if (ac) { try { p ? ac.suspend() : ac.resume(); } catch (e) {} } } };
+  })();
+  const REFS = ['Cüneyt Çakır', 'Halil Umut Meler', 'Arda Kardeşler', 'Ali Şansalan', 'Zorbay Küçük', 'Atilla Karaoğlan', 'Mete Kalkavan', 'Volkan Bayarslan', 'Yasin Kol', 'Kadir Sağlam'];
   function liveMatch(onEnd, quick) {
     const fx = myFixture(S.week); if (!fx) return;
     const F = FORMATIONS[S.formation];
     const st = { min: 0, gm: 0, go: 0, dGm: 0, dGo: 0, ment: S.ment, style: S.style || 'dengeli', reds: [], xi: S.xi.slice(), played: new Set(S.xi.filter(Boolean)), subs: 0, red: 0, oppRed: 0, ev: [], lines: [], paused: false, speed: 1, done: false, cards: {}, injured: [], ga: {},
-      boosts: [], shoutAt: -99, shoutN: 0, pressUntil: -1, ht: false, htOpen: false, htDone: false, talk: null, inMin: {}, outMin: {}, opCards: {}, opReds: {},
+      boosts: [], shoutAt: -99, shoutN: 0, pressUntil: -1, ht: false, htOpen: false, htDone: false, talk: null, pre: null, momH: [], inMin: {}, outMin: {}, opCards: {}, opReds: {},
       stats: { me: { shots: 0, on: 0, xg: 0, corners: 0, fouls: 0, pass: 0, passOk: 0, poss: 0, off: 0 }, op: { shots: 0, on: 0, xg: 0, corners: 0, fouls: 0, pass: 0, passOk: 0, poss: 0, off: 0 } } };
     S.xi.forEach(id => { if (id) st.inMin[id] = 0; });
     if (!S.bench || !S.bench.length) autoBench();
@@ -401,7 +422,7 @@ const Career = (() => {
     let m2 = null;
     const meH = fx.home ? 'h' : 'a', opH = fx.home ? 'a' : 'h';
     const tv = c => { if (m2 && !quick) m2.push(c); };
-    const meName = me().name, line = (txt, cls) => { st.lines.unshift({ m: st.min, txt, cls }); if (!quick) { if (cls === 'goal' || cls === 'conc' || cls === 'red') renderLive(); else drawLines(); } };
+    const meName = me().name, line = (txt, cls) => { st.lines.unshift({ m: st.min, txt, cls }); if (!quick) { if (cls === 'goal') Crowd.roar(fx.home); else if (cls === 'conc') Crowd.roar(!fx.home); } if (!quick) { if (cls === 'goal' || cls === 'conc' || cls === 'red') renderLive(); else drawLines(); } };
     const lams = () => { const mAD = myAD(st.xi, st.ment, st.red * 3.5), o = { att: oAD.att - st.oppRed * 3.5, def: oAD.def - st.oppRed * 3.5 }; const [lh, la] = fx.home ? lambdas(mAD, o) : lambdas(o, mAD); const pm = planMod(st.style, st.xi, (oAD.att + oAD.def) > (mAD.att + mAD.def) + 2); const r = fx.home ? { me: lh * pm.me, op: la * pm.op } : { me: la * pm.me, op: lh * pm.op }; /* fark 4'ü geçince öndeki takım tempoyu düşürür */ if (st.gm - st.go >= 4) r.me *= .4; if (st.go - st.gm >= 4) r.op *= .4; st.boosts.forEach(b => { if (st.min <= b.until) { r.me *= b.me; r.op *= b.op; } }); /* devre arası konuşması ve kenar komutları */ return r; };
     // gol şekli: plana ve golcünün mevkisine uygun (stoper ara pasla değil kafayla / kornerden atar)
     const POSHOW = { ST: ['corner', 'cross', 'rebound'], BK: ['corner', 'cross', 'rebound', 'cutback'], OS: ['long', 'through', 'rebound', 'cutback', 'target', 'fk', 'pen', 'corner'], KN: ['cutin', 'through', 'cutback', 'cross', 'long', 'pen', 'rebound'], FV: ['through', 'cross', 'cutback', 'pen', 'rebound', 'corner', 'target', 'long'] };
@@ -417,6 +438,8 @@ const Career = (() => {
       // maç istatistikleri: topla oynama, pas, şut, xG, korner, faul
       const SM = st.stats.me, SO = st.stats.op, dirShout = st.boosts.some(b => b.k === 'dikine' && m <= b.until);
       const shareP = clamp(L.me / (L.me + L.op) * .5 + .25 + (st.style === 'kisa' ? .06 : st.style === 'kontra' || st.style === 'uzun' ? -.06 : 0), .2, .8);
+      st.mw = (st.mw || 0) * .82 + (Math.random() - .5) * .55; st.momH[m - 1] = Math.round(clamp((L.me - L.op) / (L.me + L.op) * .75 + st.mw + (Math.random() - .5) * .25, -1, 1) * 100) / 100; // dakika dakika baskı (raporda grafik)
+      if (!quick) Crowd.level(clamp(.5 + (fx.home ? 1 : -1) * st.momH[m - 1] * .35 + (importantHome ? .2 : 0), 0, 1));
       if (Math.random() < shareP) SM.poss++; else SO.poss++;
       [[SM, L.me, shareP, st.style, true], [SO, L.op, 1 - shareP, 'dengeli', false]].forEach(([s, lam, sh, sty, mine]) => {
         const n = Math.round(sh * (sty === 'kisa' ? 12 : sty === 'uzun' ? 7 : 9) + Math.random() * 2);
@@ -481,7 +504,7 @@ const Career = (() => {
       if (cand && st.subs < 5) { if (m2) m2.sub(meH, P(outId).name, cand.name, null, cand.num, cand.cond); st.outMin[outId] = st.min; st.inMin[cand.id] = st.min; st.xi[i] = cand.id; st.played.add(cand.id); st.subs++; line(`🔁 ${st.min}' ${P(outId).name} ⟶ ${cand.name}`); } else st.xi[i] = null;
     }
     function end() {
-      st.done = true; clearInterval(timer);
+      st.done = true; clearInterval(timer); if (!quick) { Crowd.whistle(3); setTimeout(() => Crowd.level(.15), 1500); }
       const res = fx.home ? { h: me().id, a: opp.id, gh: st.gm, ga: st.go } : { h: opp.id, a: me().id, gh: st.go, ga: st.gm };
       const L = lams(); res.lh = fx.home ? L.me : L.op; res.la = fx.home ? L.op : L.me;
       if (m2) { m2.flush(); } st.dGm = st.gm; st.dGo = st.go;
@@ -510,7 +533,7 @@ const Career = (() => {
       op.forEach(x => { x.r = rate((oXI.find(o => o.name === x.name) || {}).r || 72, x.pos, x.g, x.a, x.yc, x.rc, st.gm, 90, lost, won, SM.on - st.gm); });
       const all = my.map(x => Object.assign({ me: true }, x)).concat(op), mvp = all.slice().sort((a, b) => b.r - a.r || b.g - a.g)[0];
       const side = s => ({ shots: s.shots, on: Math.min(s.shots, s.on), xg: Math.round(s.xg * 100) / 100, corners: s.corners, fouls: s.fouls, off: s.off, pass: s.pass ? Math.round(s.passOk / s.pass * 100) : 0 });
-      return { poss: Math.round(SM.poss / tp * 100), me: side(SM), op: side(SO), my: my.sort((a, b) => b.r - a.r), opp: op.sort((a, b) => b.r - a.r), mvp: mvp ? { name: mvp.name, r: mvp.r, me: !!mvp.me, g: mvp.g, a: mvp.a } : null, talk: st.talk };
+      return { poss: Math.round(SM.poss / tp * 100), me: side(SM), op: side(SO), my: my.sort((a, b) => b.r - a.r), opp: op.sort((a, b) => b.r - a.r), mvp: mvp ? { name: mvp.name, r: mvp.r, me: !!mvp.me, g: mvp.g, a: mvp.a } : null, talk: st.talk, mom: st.momH.slice(0, 90), evs: st.ev.map(e => ({ t: e.t, min: e.min, sc: e.sc })), reds: st.reds.map(c => ({ t: c.t, min: c.min })) };
     }
     const P2r = name => { const p = S.squad.find(q => q.name === name); return p ? p.r : 72; };
     let timer = 0;
@@ -553,7 +576,7 @@ const Career = (() => {
       if (m2) m2.setMomentum(fx.home ? share : 100 - share);
       const dyn = ov.querySelector('.cr-dyn');
       // Düğmeler her dakika yeniden çizilmez: yalnızca durumları değişince kurulur (aksi halde dokunuşlar kaçar)
-      const sig = [st.done, st.done && !!(m2 && m2.busy()), !!m2, st.paused, st.speed, st.subs, st.ment, st.style, JSON.stringify(S.ti), cool > 0, Object.keys(SH).map(k => st.boosts.some(b => b.k === k && st.min <= b.until) ? 1 : 0).join(''), typeof I18N !== 'undefined' ? I18N.lang : ''].join('|');
+      const sig = [st.done, st.done && !!(m2 && m2.busy()), !!m2, st.paused, st.speed, st.subs, st.ment, st.style, JSON.stringify(S.ti), Crowd.on(), cool > 0, Object.keys(SH).map(k => st.boosts.some(b => b.k === k && st.min <= b.until) ? 1 : 0).join(''), typeof I18N !== 'undefined' ? I18N.lang : ''].join('|');
       if (sig === st.sig && dyn.firstChild) { const c = dyn.querySelector('.cr-cool'); if (c) c.textContent = cool ? `(${cool} ${T('dk sonra', 'min')})` : ''; drawLines(); return; }
       st.sig = sig;
       if (st.done) {
@@ -561,7 +584,7 @@ const Career = (() => {
         dyn.innerHTML = ICZ(`<div class="cr-live-bar">${playing ? `<span class="cr-wait">${T('Son pozisyon oynanıyor…', 'Final passage of play…')}</span>` : ''}${typeof Match2D !== 'undefined' && st.ev.length ? `<button class="pill ghost" data-l="hl">📺 ${T('2D özet izle', 'Watch 2D highlights')}</button>` : ''}<button class="pill" data-l="close">${T('Kulüp Merkezi’ne dön', 'Back to Club Centre')} ▶</button></div><div class="cr-rep-wrap">${reportHTML(S.matchLog)}</div><details class="cr-rep-feed"><summary>${T('Maç anlatımı', 'Match commentary')}</summary><div class="cr-feed" aria-live="polite"></div></details>`);
       } else {
         dyn.innerHTML = ICZ(`<div class="cr-feed" aria-live="polite"></div>
-          <div class="cr-live-bar">${typeof Match2D !== 'undefined' ? `<button class="pill ghost ${m2 ? 'on' : ''}" data-l="tv">📺 ${m2 ? T('2D açık', '2D on') : T('2D izle', 'Watch 2D')}</button>` : ''}<button class="pill ghost" data-l="pause">${st.paused ? '▶ ' + T('Devam et', 'Resume') : '⏸ ' + T('Durdur', 'Pause')}</button><button class="pill ghost" data-l="spd">⏩ ${st.speed}x</button><button class="pill ghost" data-l="sub">🔁 ${T('Oyuncu değiştir', 'Substitute')} (${5 - st.subs})</button><button class="pill ghost" data-l="skip">⏭ ${T('Sona atla', 'Skip to end')}</button></div>
+          <div class="cr-live-bar">${typeof Match2D !== 'undefined' ? `<button class="pill ghost ${m2 ? 'on' : ''}" data-l="tv">📺 ${m2 ? T('2D açık', '2D on') : T('2D izle', 'Watch 2D')}</button>` : ''}<button class="pill ghost" data-l="pause">${st.paused ? '▶ ' + T('Devam et', 'Resume') : '⏸ ' + T('Durdur', 'Pause')}</button><button class="pill ghost" data-l="spd">⏩ ${st.speed}x</button><button class="pill ghost" data-l="sub">🔁 ${T('Oyuncu değiştir', 'Substitute')} (${5 - st.subs})</button><button class="pill ghost" data-l="skip">⏭ ${T('Sona atla', 'Skip to end')}</button><button class="pill ghost" data-l="snd" aria-pressed="${Crowd.on()}" aria-label="${T('Tribün sesi', 'Crowd sound')}">${Crowd.on() ? '🔊' : '🔇'}</button></div>
           <p class="cr-plan-lbl">📣 ${T('Kenar komutları', 'Touchline shouts')} <small class="cr-cool">${cool ? `(${cool} ${T('dk sonra', 'min')})` : ''}</small></p><div class="cr-ment cr-shouts">${Object.entries(SH).map(([k, v]) => `<button data-sh="${k}" class="${st.boosts.some(b => b.k === k && st.min <= b.until) ? 'on' : ''}" ${cool ? 'aria-disabled="true"' : ''}>${ic(v[1])}<span>${v[0]}</span></button>`).join('')}</div>
           <p class="cr-plan-lbl">${ic('shield')} ${T('Mentalite', 'Mentality')}</p><div class="cr-ment" aria-label="${T('Mentalite', 'Mentality')}">${Object.entries(MENT()).map(([k, v]) => `<button data-m="${k}" class="${st.ment === k ? 'on' : ''}">${v[0]}</button>`).join('')}</div>
           <p class="cr-plan-lbl">📋 ${T('Hücum planı', 'Attacking plan')}</p><div class="cr-ment cr-plan">${Object.entries(PLANS()).map(([k, v]) => `<button data-pl="${k}" class="${st.style === k ? 'on' : ''}">${v}</button>`).join('')}</div>
@@ -573,10 +596,11 @@ const Career = (() => {
       ov.querySelectorAll('.cr-dyn [data-lti]').forEach(b => b.onclick = () => { const [k, v] = b.dataset.lti.split(':'); if (S.ti[k] === v) return; S.ti[k] = v; if (m2) { m2.setTactic(meH, S.ti); m2.setPress(meH, st.ment === 'hucum' || st.ment === 'tumhucum' || S.ti.press === 'yuksek' || st.pressUntil >= st.min); } line(`🧠 ${st.min}' ${TI()[k][0]}: ${TI()[k][1][v][0]}`); renderLive(); });
       ov.querySelectorAll('[data-sh]').forEach(b => b.onclick = () => doShout(b.dataset.sh));
       const on = (k, f) => { const b = ov.querySelector(`[data-l=${k}]`); if (b) b.onclick = f; };
-      on('pause', () => { st.paused = !st.paused; if (m2) m2.pause(st.paused); renderLive(); });
+      on('pause', () => { st.paused = !st.paused; if (m2) m2.pause(st.paused); Crowd.pause(st.paused); renderLive(); });
       on('spd', () => { st.speed = st.speed === 1 ? 2 : st.speed === 2 ? 4 : 1; restart(); renderLive(); });
       on('sub', () => openSubs());
       on('tv', () => { if (m2) { stopTV(); S.tv = false; } else { S.tv = true; startTV(); } save(); renderLive(); });
+      on('snd', () => { Crowd.toggle(); renderLive(); });
       on('skip', () => { stopTV(); st.paused = false; st.ht = false; clearInterval(timer); while (!st.done) { const was = quick; quick = true; minuteTick(); quick = was; } renderLive(); });
       on('close', close);
       on('hl', () => watch2D());
@@ -602,7 +626,7 @@ const Career = (() => {
     }
     // Devre arası: maç durur; takım konuşması, taktik ve oyuncu değişikliği yapılabilir
     function openHalftime() {
-      st.htOpen = true; if (m2) m2.halftime(); let talk = null;
+      st.htOpen = true; if (m2) m2.halftime(); let talk = null; Crowd.whistle(2);
       const hm = UI.modal('', { mount: ov.parentNode, cls: 'crm-ht', noClose: true, sticky: true, label: T('Devre arası', 'Half-time') });
       const draw = () => {
         const a = st.stats.me, b = st.stats.op, tp = a.poss + b.poss || 1, TK = TALKS();
@@ -645,7 +669,7 @@ const Career = (() => {
       ov.style.display = 'none';
       Match2D.show(Object.assign({ gh: r.gh, ga: r.ga, lh: r.lh, la: r.la, ev, cards }, scene, sd), () => { ov.style.display = ''; });
     }
-    function close() { stopTV(); clearInterval(timer); clearInterval(endPoll); ov.remove(); document.body.classList.remove('cr-live-open'); tab = 'center'; render(); scrollTop(); }
+    function close() { Crowd.stop(); stopTV(); clearInterval(timer); clearInterval(endPoll); ov.remove(); document.body.classList.remove('cr-live-open'); tab = 'center'; render(); scrollTop(); }
     let endPoll = 0;
     const restart = () => { clearInterval(timer); if (m2) m2.setSpeed(st.speed); timer = setInterval(() => {
       if (st.done) return;
@@ -662,8 +686,29 @@ const Career = (() => {
       renderLive(); restart();
     };
     renderLive();
-    // derbi ve zirve maçlarında özel maç önü VS ekranı (formalar karşı karşıya)
-    if (isDerby || topClash || S.week === WEEKS - 1) vsIntro(homeT, awayT, isDerby ? T('DERBİ', 'DERBY') : S.week === WEEKS - 1 ? T('SEZONUN SON MAÇI', 'FINAL DAY') : T('ZİRVE MAÇI', 'TOP-OF-THE-TABLE CLASH'), ov, begin); else begin();
+    // maç önü: yayın tarzı kadro grafiği, hakem/hava/seyirci bilgisi ve soyunma odası konuşması
+    const PRE = () => ({ baski: [T('Erken baskı', 'Fast start'), T('İlk 25 dk hücum artar, rakip de açık bulur', 'More attack for 25 min, but you leave gaps'), 1.14, 1.05, 25], odak: [T('Odaklanın', 'Stay focused'), T('İlk 30 dk savunma sağlamlaşır', 'Tighter defence for 30 min'), .97, .86, 30], rahat: [T('Keyfini çıkarın', 'Enjoy it'), T('Moral +2, ilk yarı hafif üstünlük', 'Morale +2, a slight first-half edge'), 1.05, .97, 45] });
+    function prematch(done) {
+      const sd = sides(), H = sd.home, A = sd.away, att = fx.home ? Math.round(capacity() * Math.min(1, .45 + S.pop / 140) * (importantHome ? 1.15 : 1)) : Math.round(14000 + hash(opp.id) % 30000), ref = REFS[hash('ref' + S.season + S.week) % REFS.length];
+      const pz = { KL: 0, BK: 1, ST: 1, OS: 2, KN: 3, FV: 3 }, col = t => t.xi.map((p, i) => ({ p, i })).sort((a, b) => pz[a.p.pos] - pz[b.p.pos]).map(({ p }) => `<li><i>${p.num || ''}</i><b>${esc(p.name)}</b><small>${PZ(p.pos)}</small></li>`).join('');
+      const el = document.createElement('div'); el.className = 'cr-pre'; let pick2 = null;
+      const draw = () => { el.innerHTML = `<div class="cr-pre-in" role="dialog" aria-modal="true" aria-label="${T('Maç önü', 'Pre-match')}">
+        <p class="cr-pre-tag">${T('MAÇ ÖNÜ', 'PRE-MATCH')} · ${T('Hafta', 'Week')} ${S.week + 1}${isDerby ? ' · ' + T('DERBİ', 'DERBY') : topClash ? ' · ' + T('ZİRVE', 'TOP CLASH') : ''}</p>
+        <div class="cr-pre-teams"><div class="cr-pre-t" style="--c:${H.c1}"><header>${jersey(homeT, { size: 44 })}<b><span class="fn">${esc(H.name)}</span><span class="sn">${esc(H.short || H.name)}</span></b><small>${fx.home ? S.formation : '4-3-3'}</small></header><ol>${col(H)}</ol></div>
+          <div class="cr-pre-mid"><span>VS</span><dl><div><dt>👥 ${T('Seyirci', 'Attendance')}</dt><dd>${att.toLocaleString(T('tr-TR', 'en-GB'))}</dd></div><div><dt>🧑‍⚖️ ${T('Hakem', 'Referee')}</dt><dd>${esc(ref)}</dd></div><div><dt>${rainy ? '🌧' : night ? '🌙' : '☀️'} ${T('Hava', 'Weather')}</dt><dd>${rainy ? T('Yağmurlu', 'Rain') : night ? T('Gece maçı', 'Night game') : T('Açık', 'Clear')}</dd></div></dl></div>
+          <div class="cr-pre-t" style="--c:${A.c1}"><header>${jersey(awayT, { size: 44, away: cdist(KIT(homeT).c1, KIT(awayT).c1) < 110 })}<b><span class="fn">${esc(A.name)}</span><span class="sn">${esc(A.short || A.name)}</span></b><small>${fx.home ? '4-3-3' : S.formation}</small></header><ol>${col(A)}</ol></div></div>
+        <p class="cr-pre-lbl">🎤 ${T('Soyunma odası konuşması', 'Dressing-room talk')}</p>
+        <div class="cr-pre-talks">${Object.entries(PRE()).map(([k, v]) => `<button type="button" data-pre="${k}" class="${pick2 === k ? 'on' : ''}" aria-pressed="${pick2 === k}"><b>${v[0]}</b><small>${v[1]}</small></button>`).join('')}</div>
+        <div class="cr-pre-go"><button type="button" class="cr-pre-snd" data-snd aria-pressed="${Crowd.on()}">${Crowd.on() ? '🔊 ' + T('Tribün sesi açık', 'Crowd sound on') : '🔇 ' + T('Tribün sesi kapalı', 'Crowd sound off')}</button><button type="button" class="pill big" data-kick>⚽ ${T('Sahaya çık', 'Kick off')}</button></div></div>`;
+        el.querySelectorAll('[data-pre]').forEach(x => x.onclick = () => { pick2 = pick2 === x.dataset.pre ? null : x.dataset.pre; draw(); });
+        el.querySelector('[data-snd]').onclick = () => { Crowd.toggle(); Crowd.stop(); draw(); };
+        el.querySelector('[data-kick]').onclick = () => { if (pick2) { const v = PRE()[pick2]; st.pre = pick2; st.boosts.push({ k: 'pre', me: v[2], op: v[3], until: v[4] }); if (pick2 === 'rahat') st.xi.forEach(id => { const p = P(id); if (p) p.morale = clamp(p.morale + 2, 0, 100); }); line(`🎤 ${T('Maç önü konuşma', 'Pre-match talk')}: ${v[0]}`); }
+          Crowd.start(); Crowd.whistle(1); el.classList.add('out'); setTimeout(() => el.remove(), 320); done(); };
+      };
+      draw(); ov.appendChild(el); requestAnimationFrame(() => { const k = el.querySelector('[data-kick]'); if (k) k.focus({ preventScroll: true }); });
+    }
+    const intro = () => { if (isDerby || topClash || S.week === WEEKS - 1) vsIntro(homeT, awayT, isDerby ? T('DERBİ', 'DERBY') : S.week === WEEKS - 1 ? T('SEZONUN SON MAÇI', 'FINAL DAY') : T('ZİRVE MAÇI', 'TOP-OF-THE-TABLE CLASH'), ov, begin); else begin(); };
+    prematch(intro);
   }
 
   /* ---------------- maç önü VS ekranı ve maç sonu raporu ---------------- */
@@ -674,6 +719,19 @@ const Career = (() => {
     (mountEl || document.body).appendChild(el);
     let fired = false; const go = () => { if (fired) return; fired = true; el.classList.add('out'); setTimeout(() => el.remove(), 320); done && done(); };
     el.onclick = go; setTimeout(go, 2600);
+  }
+  // baskı grafiği: dakika dakika hangi takımın üstün olduğu (ev sahibi yukarı, deplasman aşağı), goller ve kırmızı kartlar işaretli
+  function momHTML(log, hT, aT) {
+    const r = log.report, mom = r && r.mom; if (!mom || mom.length < 10) return '';
+    const sg = log.home ? 1 : -1, W2 = 600, H2 = 120, mid = H2 / 2, bw = W2 / 90, hc = KIT(hT).c1 || '#59e13b', acol = cdist(KIT(hT).c1, KIT(aT).c1) < 110 ? (KIT(aT, true).c1 || '#ff6b6e') : (KIT(aT).c1 || '#ff6b6e');
+    const sm = mom.map((v, i) => (v + (mom[i - 1] ?? v) * .6 + (mom[i + 1] ?? v) * .6) / 2.2 * sg); // yumuşatılmış; ev sahibi bakış açısı
+    const bars = sm.map((v, i) => { const h = Math.abs(v) * (mid - 8); return `<rect x="${(i * bw + .4).toFixed(1)}" y="${(v > 0 ? mid - h : mid).toFixed(1)}" width="${(bw - .8).toFixed(1)}" height="${Math.max(.5, h).toFixed(1)}" fill="${v > 0 ? hc : acol}"/>`; }).join('');
+    const mark = (min, home, txt, cls) => { const x = clamp((min - .5) * bw, 6, W2 - 6); const y = home ? 8 : H2 - 8; return `<g class="${cls}"><line x1="${x}" x2="${x}" y1="${home ? 8 : mid}" y2="${home ? mid : H2 - 8}"/>${cls === 'g' ? `<circle cx="${x}" cy="${y}" r="5.5"/><path d="M${x - 2.4} ${y - 1}l2.4-1.8 2.4 1.8-.9 2.8h-3z"/>` : `<rect x="${x - 3.5}" y="${y - 5}" width="7" height="10" rx="1"/>`}</g>`; };
+    const marks = (r.evs || []).map(e => mark(e.min, (e.t === 'me') === log.home, '⚽', 'g')).join('') + (r.reds || []).map(c => mark(c.min, (c.t === 'me') === log.home, '🟥', 'c')).join('');
+    return `<div class="cr-mom2"><p class="eyebrow">📈 ${T('Baskı grafiği', 'Attack momentum')}</p><div class="cr-mom2-leg"><span style="--c:${hc}">${esc(teamName(log.res.h))}</span><span style="--c:${acol}">${esc(teamName(log.res.a))}</span></div>
+      <svg class="cr-mom2-chart" viewBox="0 0 ${W2} ${H2 + 14}" role="img" aria-label="${T('Dakika dakika baskı grafiği', 'Minute-by-minute momentum chart')}"><rect x="0" y="0" width="${W2}" height="${H2}" rx="8" class="bg"/>${bars}<line x1="0" x2="${W2}" y1="${mid}" y2="${mid}" class="axis"/><line x1="${45 * bw}" x2="${45 * bw}" y1="4" y2="${H2 - 4}" class="ht"/>${marks}
+      ${[0, 15, 30, 45, 60, 75, 90].map(m => `<text class="t" x="${clamp(m * bw, 8, W2 - 10)}" y="${H2 + 12}">${m}'</text>`).join('')}</svg>
+      <ul class="cr-mom2-ev">${(r.evs || []).slice().sort((a, b) => a.min - b.min).map(e => `<li class="${(e.t === 'me') === log.home ? 'h' : 'a'}"><b>${e.min}'</b> ⚽ ${esc(e.sc || '')}</li>`).join('')}</ul></div>`;
   }
   function reportHTML(log) {
     const r = log && log.report; if (!r) return '';
@@ -686,6 +744,7 @@ const Career = (() => {
       <header class="cr-rep-head"><p class="eyebrow">${ic('chart')} ${T('Maç Sonu Raporu', 'Post-Match Report')} · ${T('Hafta', 'Week')} ${log.week + 1}</p><h2><span>${jersey(hT, { size: 34 })}${esc(hN)}</span><b>${res.gh} – ${res.ga}</b><span>${esc(aN)}${jersey(aT, { size: 34 })}</span></h2></header>
       ${r.mvp ? `<div class="cr-rep-mvp">${jersey(mvpTeam, { size: 64, num: mvpNum })}<div><small>${ic('star')} ${T('MAÇIN ADAMI', 'MAN OF THE MATCH')}</small><b>${esc(r.mvp.name)}</b><span>${r.mvp.g ? r.mvp.g + ' ' + T('gol', 'goal') + ' · ' : ''}${r.mvp.a ? r.mvp.a + ' ' + T('asist', 'assist') + ' · ' : ''}${T('Maç puanı', 'Rating')}</span></div><strong>${r.mvp.r.toFixed(1)}</strong></div>` : ''}
       <div class="cr-rep-stats">${row(T('Topla oynama', 'Possession'), '%' + ph, '%' + (100 - ph), ph, 100 - ph)}${row(T('Toplam şut', 'Shots'), Hs.shots, As.shots, Hs.shots, As.shots)}${row(T('İsabetli şut', 'On target'), Hs.on, As.on, Hs.on, As.on)}${row(T('xG (gol beklentisi)', 'xG (expected goals)'), Hs.xg.toFixed(2), As.xg.toFixed(2), Hs.xg, As.xg)}${row(T('Korner', 'Corners'), Hs.corners, As.corners, Hs.corners, As.corners)}${row(T('Faul', 'Fouls'), Hs.fouls, As.fouls, Hs.fouls, As.fouls)}${row(T('Pas isabeti', 'Pass accuracy'), '%' + Hs.pass, '%' + As.pass, Hs.pass, As.pass)}${row(T('Ofsayt', 'Offsides'), Hs.off, As.off, Hs.off, As.off)}</div>
+      ${momHTML(log, hT, aT)}
       <div class="cr-rep-cols">${plist(log.home ? r.my : r.opp, hN, hT)}${plist(log.home ? r.opp : r.my, aN, aT)}</div></section>`;
   }
   // maç sonu basın toplantısı: verilen cevap oyuncu morali ve yönetim güvenini etkiler (maç başına bir kez)
