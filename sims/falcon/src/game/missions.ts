@@ -222,8 +222,10 @@ export const MISSIONS: MissionDef[] = [
   {
     id: 'free', title: 'Free Flight', category: 'free',
     summary: 'No objectives. Fly anywhere in the 130 km world: mountains, coast, islands, the city and two airfields.',
-    briefing: ['Explore at your own pace.', 'Esc opens the pause menu, C cycles cameras, P pauses, U changes time scale.'],
+    briefing: ['Explore at your own pace. Unarmed practice drones fly nearby: X / Enter fires a missile, T picks a target, R switches to the gun.', 'Esc opens the pause menu, C cycles cameras, P pauses, U changes time scale.'],
     defaults: { time: 10.5, weather: 'scattered', start: 'runway' },
+    setup(m) { m.combat = new Combat(m.s, m, 4, { practice: true, centre: [m.s.ac.pos.x, m.s.ac.pos.z] }); },
+    update(m, dt) { m.combat?.update(dt); },
   },
   {
     id: 'takeoff', title: 'Takeoff Challenge', category: 'challenge', medals: [2600, 2100, 1500],
@@ -436,7 +438,7 @@ export const MISSIONS: MissionDef[] = [
   {
     id: 'combat', title: 'Target Drones', category: 'combat', medals: [5000, 3500, 2000],
     summary: 'Fictional gunnery and missile practice against manoeuvring target drones. Entertainment only.',
-    briefing: ['X fires the selected weapon, R switches gun / missile, T cycles targets, Z drops flares.', 'Destroy all drones. Some drones launch training rockets at you — break hard and use flares.'],
+    briefing: ['X / Enter fires the selected weapon (missile by default), R switches missile / gun, T cycles targets, Z drops flares. Keep a drone within 40° of the nose for 1 s to lock.', 'Destroy all drones. Some drones launch training rockets at you — break hard and use flares.'],
     defaults: { time: 12, weather: 'scattered', start: 'air' },
     setup(m) {
       m.s.ac.placeInAir(0, 3000, 4000, 0, 220); m.s.ac.controls.throttle = 0.75;

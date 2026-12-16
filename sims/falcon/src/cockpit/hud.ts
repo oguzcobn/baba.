@@ -30,7 +30,7 @@ export class Hud {
     addEventListener('resize', () => this.resize());
   }
   resize(): void {
-    this.dpr = Math.min(2, devicePixelRatio);
+    this.dpr = Math.min(3, Math.max(1.5, devicePixelRatio));
     this.w = innerWidth; this.h = innerHeight;
     this.canvas.width = this.w * this.dpr; this.canvas.height = this.h * this.dpr;
   }

@@ -3,7 +3,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 
 export function createRenderer(canvas: HTMLCanvasElement): WebGLRenderer {
   const r = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', logarithmicDepthBuffer: true, stencil: false });
-  r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  r.setPixelRatio(Math.min(window.devicePixelRatio, 3));
   r.setSize(window.innerWidth, window.innerHeight, false);
   r.outputColorSpace = SRGBColorSpace;
   r.toneMapping = ACESFilmicToneMapping;

@@ -46,7 +46,9 @@ else {
     ui.appendChild(load);
     // let the loading screen paint before the (synchronous) world build
     setTimeout(() => {
-      const q = preset(params.get('q') ?? settings.quality);
+      const base = preset(params.get('q') ?? settings.quality);
+      const res = params.has('res') ? Math.min(2, Math.max(0.5, +params.get('res')! || 1)) : settings.resolution;
+      const q = { ...base, renderScale: base.renderScale * res };
       const s = session = new Session(renderer, canvas, ui, {
         livery: c.livery, timeOfDay: c.time, weather: c.weather, start: c.start, quality: q, missionId: def.id,
         adaptive: settings.adaptiveResolution && !params.has('noadapt'),

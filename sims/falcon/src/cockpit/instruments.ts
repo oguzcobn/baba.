@@ -3,6 +3,8 @@ import type { Aircraft } from '../physics/aircraft';
 import { AIRPORT, CARRIER, CITY, STRIP } from '../world/terrain-height';
 
 const W = 768, H = 256;
+/** Supersampling of the display atlas: drawn in 768×256 units into a 2× (1536×512) canvas for sharp text. */
+const SS = 2;
 const GREEN = '#7dff9a', AMBER = '#ffc04a', RED = '#ff4d3d', CYAN = '#6fe0ff', WHITE = '#e8f0f2', DIM = '#2e4a36';
 const R2D = 180 / Math.PI;
 
@@ -24,11 +26,11 @@ export class CockpitDisplays {
   contacts: { x: number; z: number; hostile: boolean }[] = [];
 
   constructor(parent: Object3D, night = 0) {
-    this.canvas.width = W; this.canvas.height = H;
+    this.canvas.width = W * SS; this.canvas.height = H * SS;
     this.ctx = this.canvas.getContext('2d')!;
     this.tex = new CanvasTexture(this.canvas);
     this.tex.colorSpace = SRGBColorSpace;
-    this.tex.anisotropy = 4;
+    this.tex.anisotropy = 8;
     const mat = new MeshStandardMaterial({ color: new Color('#050607'), emissive: new Color('#ffffff'), emissiveMap: this.tex, emissiveIntensity: 1.1 - night * 0.5, roughness: 0.25, metalness: 0 });
     this.mesh = new Mesh(new PlaneGeometry(0.66, 0.22), mat);
     this.mesh.name = 'cockpitDisplays';
@@ -44,6 +46,7 @@ export class CockpitDisplays {
     if (this.acc < 1 / 15) return;
     this.acc = 0;
     const g = this.ctx;
+    g.setTransform(SS, 0, 0, SS, 0, 0);
     g.fillStyle = '#0b0d0e'; g.fillRect(0, 0, W, H);
     this.engine(g, 0, ac);
     this.centre(g, 256, ac);

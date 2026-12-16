@@ -10,9 +10,9 @@ export interface PostSettings { bloom: number; smaa: boolean; grade: boolean; re
 
 /** Colour grading + vignette + subtle film grain applied in linear HDR before tone mapping. */
 const GradeShader = {
-  uniforms: { tDiffuse: { value: null }, uExposure: { value: 1 }, uVignette: { value: 0.22 }, uTime: { value: 0 }, uSat: { value: 1.0 }, uRedout: { value: 0 }, uBlackout: { value: 0 }, uShake: { value: 0 }, uHazeA: { value: new Vector2() }, uHazeB: { value: new Vector2() }, uHazeW: { value: 0.02 }, uHazeS: { value: 0 }, uAspect: { value: 1.7 } },
+  uniforms: { tDiffuse: { value: null }, uExposure: { value: 1 }, uVignette: { value: 0.22 }, uTime: { value: 0 }, uSat: { value: 1.1 }, uContrast: { value: 1.08 }, uRedout: { value: 0 }, uBlackout: { value: 0 }, uShake: { value: 0 }, uHazeA: { value: new Vector2() }, uHazeB: { value: new Vector2() }, uHazeW: { value: 0.02 }, uHazeS: { value: 0 }, uAspect: { value: 1.7 } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uExposure, uVignette, uTime, uSat, uRedout, uBlackout, uShake, uHazeW, uHazeS, uAspect; uniform vec2 uHazeA, uHazeB; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uContrast, uExposure, uVignette, uTime, uSat, uRedout, uBlackout, uShake, uHazeW, uHazeS, uAspect; uniform vec2 uHazeA, uHazeB; varying vec2 vUv;
   float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + uTime) * 43758.5453); }
   void main(){
     vec2 uv = vUv;
@@ -28,6 +28,8 @@ const GradeShader = {
     vec3 c = texture2D(tDiffuse, uv).rgb * uExposure;
     float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
     c = mix(vec3(l), c, uSat);
+    // gentle contrast around mid-grey in linear HDR (counteracts the milky look of aerial haze)
+    c = 0.18 * pow(max(c, vec3(0.0)) / 0.18, vec3(uContrast));
     float r = length(uv - 0.5);
     c *= 1.0 - uVignette * smoothstep(0.35, 0.85, r);
     // g-induced tunnel vision (grey/black-out) and red-out
@@ -78,7 +80,8 @@ export class Post {
   scale = 1;
   setScale(scale: number): void {
     this.scale = scale;
-    this.composer.setPixelRatio(this.renderer.getPixelRatio() * scale);
+    // cap the internal buffer at 3 device pixels per CSS pixel (4K-class supersampling is the ceiling)
+    this.composer.setPixelRatio(Math.min(3, this.renderer.getPixelRatio() * scale));
   }
   setSize(w: number, h: number): void { this.composer.setSize(w, h); }
   render(dt: number): void { this.grade.uniforms.uTime.value += dt; this.composer.render(dt); }

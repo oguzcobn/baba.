@@ -138,13 +138,34 @@ tests/       physics, autopilot, replay, world, model-structure (vitest)
   `tests/spawn.test.ts` flies every fixed spawn point hands-off for 5 s and checks the teleport case.
 
 ### Stage 10 — Optimisation & deploy — ✅
-* Adaptive resolution lowers the composer pixel ratio (down to 0.55) when FPS < 45, raises it again > 57.
+* Adaptive resolution (optional, off by default since the post-release fixes) lowers the composer pixel ratio when FPS < 45, raises it again > 57.
 * Fix: the ocean disc lived in the floating-origin group but was positioned in render space, so after a
   rebase its detailed centre was ~10 km away from the camera.
 * Production build (`npm run build`): three.js 552 kB (138 kB gzip), app 362 kB (142 kB gzip), worker 5 kB.
 * BABA registration: `js/games.js` (list, cover, embedded route `#falcon`), `js/oyunlar.js` (blurb),
   cover `img/library/falcon-shot.jpg` (in-engine frame), `sw.js` cache bump, `index.html` script version.
   Checked embedded in the portal (iframe loads, menu renders).
+
+### Post-release fixes (player feedback: too dark, missiles unusable, low resolution, washed-out light) — ✅
+* **Lighting.** The blue sky IBL (`scene.environmentIntensity`) dominated every surface and washed the
+  paint near-white; it is now `(0.1 + 0.12·daylight)·(1 − 0.6·overcast)`. Measured on the aircraft in a
+  light-toggle probe: daytime fuselage pixel went from ~[174,202,227] to ~[144,170,197] (grey, not white).
+  Clearer daytime air (visibility 80 / 55 km, lower turbidity), a mild contrast curve in the grade pass.
+* **Night / storm.** Exposure eases up at night (×2.4 at full dark), moonlight and night ambient raised,
+  a narrow warm spotlight floods the instrument panel in the cockpit view at night and in overcast,
+  forward formation-light strips are hidden in the cockpit view (they glared on the glare shield).
+  Storm horizon and in-cloud whiteout are darker grey instead of white.
+* **Weapons.** Free Flight now carries weapons and 4 unarmed practice drones that respawn 25 s after a kill
+  near the player; 8 missiles, re-armed when stopped on the ground. Missile is the default weapon in every
+  mode; lock cone 40°, range 15 km, lock time 1 s; a missile fired without a lock flies unguided. Messages
+  confirm launches and an empty rack; the start toast lists the weapon keys.
+  Verified in-browser: lock acquired, guided missile destroyed a drone 4 km away in 7.3 s of sim time,
+  the drone respawned.
+* **Resolution.** Renderer pixel ratio now uses the display's full devicePixelRatio (cap 3, was 2), a new
+  *Render resolution* setting (50–200 %, also `?res=`) multiplies the preset scale, presets raised
+  (low 0.8, medium 1, high 1, ultra 1.25, cinematic 1.5), adaptive resolution is off by default and never
+  drops below 75 % of the preset. The cockpit display atlas is drawn 2× (1536×512) and the HUD canvas at
+  ≥ 1.5× device pixels. Verified: at DPR 2 on a 960×540 viewport the composer renders 1920×1080.
 
 ## 5. QA
 
@@ -167,6 +188,8 @@ tests/       physics, autopilot, replay, world, model-structure (vitest)
 * Clouds are instanced billboards, not ray-marched volumes; flying through them uses a fog whiteout.
 * The replay records the player's aircraft only; AI aircraft, drones and effects stay frozen while it plays.
 * Menus are mouse/keyboard driven; gamepads fly the aircraft but do not navigate menus.
-* Night scenes are dark on the aircraft itself (only formation/nav lights and AB glow light it).
+* At night the outside of the aircraft is lit only by moonlight, formation/nav lights and AB glow; only the
+  cockpit panel has a flood light.
+* Supersampling above 100 % costs GPU time roughly with the square of the setting; it is a user choice.
 * Flight model numbers are plausible for a light-weight fighter from public sources; it is an
   entertainment simulator, not a training device or a reproduction of any real aircraft's data.

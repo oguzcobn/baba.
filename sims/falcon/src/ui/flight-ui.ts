@@ -23,10 +23,10 @@ export class FlightUi {
     runner.onEnd = (r) => this.debrief(r);
     const tip = document.createElement('div');
     tip.className = 'toast';
-    tip.innerHTML = '<kbd>Esc</kbd> menu · <kbd>/</kbd> keys · <kbd>`</kbd> replay · <kbd>O</kbd> photo · <kbd>C</kbd> camera';
+    tip.innerHTML = (runner.combat ? '<kbd>X</kbd>/<kbd>Enter</kbd> fire missile · <kbd>T</kbd> target · <kbd>R</kbd> gun/missile · <kbd>Z</kbd> flares<br>' : '') + '<kbd>Esc</kbd> menu · <kbd>/</kbd> keys · <kbd>`</kbd> replay · <kbd>O</kbd> photo · <kbd>C</kbd> camera';
     s.ui.appendChild(tip);
-    setTimeout(() => tip.classList.add('out'), 7000);
-    setTimeout(() => tip.remove(), 8000);
+    setTimeout(() => tip.classList.add('out'), 11000);
+    setTimeout(() => tip.remove(), 12000);
   }
 
   dispose(): void {

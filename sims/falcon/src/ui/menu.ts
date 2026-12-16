@@ -197,7 +197,9 @@ export class MainMenu {
     return `
       <div class="form">
         <label>Graphics quality<select data-s="quality">${q}</select></label>
-        <label class="row"><input type="checkbox" data-s="adaptiveResolution" ${s.adaptiveResolution ? 'checked' : ''}> Adaptive resolution (keeps the frame rate up)</label>
+        <label>Render resolution <span class="val">${Math.round(s.resolution * 100)}%</span><input type="range" min="0.5" max="2" step="0.05" value="${s.resolution}" data-s="resolution"></label>
+        <div class="hint">100 % = native screen pixels (up to 3× on high-DPI displays). Above 100 % supersamples for the sharpest image; lower it if the frame rate drops.</div>
+        <label class="row"><input type="checkbox" data-s="adaptiveResolution" ${s.adaptiveResolution ? 'checked' : ''}> Adaptive resolution (lowers resolution to keep the frame rate up)</label>
         <label>Field of view (cockpit) <span class="val">${s.fov}°</span><input type="range" min="55" max="100" step="1" value="${s.fov}" data-s="fov"></label>
         <label>Master volume <span class="val">${Math.round(s.volume * 100)}%</span><input type="range" min="0" max="1" step="0.05" value="${s.volume}" data-s="volume"></label>
         <label class="row"><input type="checkbox" data-s="metric" ${s.metric ? 'checked' : ''}> Metric units on the external data block</label>
@@ -243,7 +245,7 @@ export class MainMenu {
       const v = i.type === 'checkbox' ? i.checked : i.type === 'range' ? +i.value : i.value;
       (this.settings as unknown as Record<string, unknown>)[k] = v;
       saveSettings(this.settings);
-      const val = i.parentElement?.querySelector('.val'); if (val) val.textContent = k === 'volume' ? `${Math.round(+v * 100)}%` : k === 'fov' ? `${v}°` : String(v);
+      const val = i.parentElement?.querySelector('.val'); if (val) val.textContent = k === 'volume' || k === 'resolution' ? `${Math.round(+v * 100)}%` : k === 'fov' ? `${v}°` : String(v);
     });
     q<HTMLInputElement>('[data-a]').forEach((i) => i.oninput = i.onchange = () => {
       const s = loadInputSettings();
