@@ -1,0 +1,27 @@
+{
+  "name": "touchline",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "qa:phase12": "node scripts/qa-phase12.mjs",
+    "verify:all": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.64",
+    "@types/three": "^0.187.0",
+    "playwright-core": "^1.49.1",
+    "typescript": "^5.7.3",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8"
+  }
+}

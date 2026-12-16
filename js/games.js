@@ -236,6 +236,7 @@ const App = (() => {
     { id: 'sis-hatti', name: ['SİS HATTI. — 02:17', 'FOG LINE. — 02:17'], tags: [['Pixel Art', 'Pixel Art'], ['Hikâye', 'Story'], ['Gizem', 'Mystery']], best: () => { try { const data=JSON.parse(localStorage.getItem('baba_sis_hatti_v1') || '{}'); return data.ending ? T('Hikâye bitti', 'Story completed') : T('4 farklı son', '4 endings'); } catch (_) { return T('4 farklı son', '4 endings'); } } },
     { id: 'pirate', name: ['PIRATE. — Korsan Deniz Savaşı', 'PIRATE. — Caribbean Naval Battle'], tags: [['Korsan', 'Pirate'], ['Deniz savaşı', 'Naval combat'], ['3D', '3D']], best: () => T('Yeni', 'New') },
     { id: 'jack-boston', name: ['JACK. — Boston\'a Giden Yol', 'JACK. — The Road to Boston'], tags: [['Hikâye', 'Story'], ['Açık dünya', 'Open world'], ['2.5D', '2.5D']], best: () => { try { const d = JSON.parse(localStorage.getItem('jack_boston_save_v1') || 'null'); return d && d.story ? T(`Bölüm ${d.story.act}`, `Chapter ${d.story.act}`) : T('Yeni', 'New'); } catch (_) { return T('Yeni', 'New'); } } },
+    { id: 'touchline', name: ['TOUCHLINE. — İzometrik 3D Futbol', 'TOUCHLINE. — Isometric 3D Football'], tags: [['Futbol', 'Football'], ['3D', '3D'], ['5v5 – 11v11', '5v5 – 11v11']], best: () => { try { const d = JSON.parse(localStorage.getItem('touchline_progression_v1') || 'null'); const s = d && d.stats; return s && s.matchesPlayed ? T(`${s.matchesPlayed} maç · ${s.wins} galibiyet`, `${s.matchesPlayed} matches · ${s.wins} wins`) : T('10 mod · 6 stadyum', '10 modes · 6 stadiums'); } catch (_) { return T('10 mod · 6 stadyum', '10 modes · 6 stadiums'); } } },
     { id: 'falcon', name: ['FALCON — Uçuş Simülatörü', 'FALCON — Flight Simulator'], tags: [['3D', '3D'], ['Uçuş sim', 'Flight sim'], ['WebGL', 'WebGL']], best: () => { try { const p = JSON.parse(localStorage.getItem('falcon.progress.v1') || 'null'); return p && p.log && p.log.length ? T(`${p.log.length} uçuş`, `${p.log.length} flights`) : T('13 görev · uçuş okulu', '13 missions · flight school'); } catch (_) { return T('13 görev · uçuş okulu', '13 missions · flight school'); } } },
     { id: 'kafa-travma', name: ['Kafa Travması Simülatörü', 'Head Injury Simulator'], tags: [['Bilim', 'Science'], ['Biyomekanik', 'Biomechanics'], ['İSG', 'Safety']], best: () => T('Eğitim amaçlı biyomekanik model','Educational biomechanics model') },
     { id: 'human', name: ['HUMAN. — Dijital İnsan', 'HUMAN. — Digital Human'], tags: [['3D', '3D'], ['WebGL', 'WebGL'], ['Stüdyo', 'Studio']], best: () => T('Gerçekçi 3D yüz stüdyosu','Photoreal 3D face studio') },
@@ -419,6 +420,7 @@ const App = (() => {
     'vadi': 'img/library/vadi-1280.webp',
     'pitch': 'img/library/pitch-shot.jpg',
     'kafa-topu': 'img/library/kafa-topu-1280.webp',
+    'touchline': 'img/library/touchline-shot.jpg',
     'falcon': 'img/library/falcon-shot.jpg',
     'kafa-travma': 'img/library/kafa-travma-1280.svg',
     'human': 'img/library/human-1280.svg',
@@ -1516,6 +1518,13 @@ const App = (() => {
       tag: T('2D aksiyon · Platform','2D action · Platform'),
       lead: T('Yedi kahramandan birini seç ve on boyutta kayıp parşömenleri topla.', 'Collect lost scrolls across ten dimensions with one of seven heroes.'),
       tip: T('Oklarla hareket et. A ve D ile saldır. 500 puanda F ile özel gücü kullan.', 'Move with the arrows. Attack with A and D. Use F at 500 points.')
+    });
+    else if (r === 'touchline') openEmbeddedGame({
+      title: T('TOUCHLINE. — İzometrik 3D Futbol', 'TOUCHLINE. — Isometric 3D Football'),
+      url: 'games/touchline/index.html',
+      tag: T('Futbol · 5v5 – 11v11 · 3D', 'Football · 5v5 – 11v11 · 3D'),
+      lead: T('Magnus etkili top fiziği, taktik yapay zekâ ve altı stadyumla izometrik 3D futbol: hızlı maç, sokak futbolu, penaltı, serbest vuruş, turnuva, lig ve kariyer.', 'Isometric 3D football with Magnus-effect ball physics, tactical AI and six stadiums: quick match, street football, penalties, free kicks, cup, league and career.'),
+      tip: T('Oklar hareket, S pas, D şut, W ara pas, A orta, C plase, E/Shift depar, Q oyuncu değiştir. Savunmada S/D müdahale, A kayarak. Mobilde sanal kol ve düğmeler; gamepad desteklenir.', 'Arrows move, S pass, D shoot, W through ball, A cross, C finesse, E/Shift sprint, Q switch. On defence S/D tackle, A slide. Virtual stick and buttons on mobile; gamepads work.')
     });
     else if (r === 'falcon') openEmbeddedGame({
       title: T('FALCON — Uçuş Simülatörü', 'FALCON — Flight Simulator'),
