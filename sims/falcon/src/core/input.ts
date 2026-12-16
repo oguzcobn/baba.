@@ -52,8 +52,10 @@ export class Input {
   private gpPrev: boolean[] = [];
   enabled = true;
 
+  private abort = new AbortController();
   constructor(el: HTMLElement) {
     this.rebuild();
+    const signal = this.abort.signal;
     addEventListener('keydown', (e) => {
       if (!this.enabled) return;
       if ((e.target as HTMLElement)?.tagName === 'INPUT' || (e.target as HTMLElement)?.tagName === 'SELECT') return;
@@ -61,20 +63,22 @@ export class Input {
       if (acts || /^F\d+$/.test(e.code) || e.code === 'Space' || e.code === 'Tab' || e.code.startsWith('Arrow')) e.preventDefault();
       if (!this.down.has(e.code)) acts?.forEach((a) => this.pressed.add(a));
       this.down.add(e.code);
-    });
-    addEventListener('keyup', (e) => this.down.delete(e.code));
-    addEventListener('blur', () => this.down.clear());
-    el.addEventListener('mousedown', (e) => { this.mouseDown = true; if (e.button === 2) e.preventDefault(); });
-    addEventListener('mouseup', () => (this.mouseDown = false));
-    el.addEventListener('contextmenu', (e) => e.preventDefault());
+    }, { signal });
+    addEventListener('keyup', (e) => this.down.delete(e.code), { signal });
+    addEventListener('blur', () => this.down.clear(), { signal });
+    el.addEventListener('mousedown', (e) => { this.mouseDown = true; if (e.button === 2) e.preventDefault(); }, { signal });
+    addEventListener('mouseup', () => (this.mouseDown = false), { signal });
+    el.addEventListener('contextmenu', (e) => e.preventDefault(), { signal });
     addEventListener('mousemove', (e) => {
       if (this.mouseDown || document.pointerLockElement) { this.mouseDX += e.movementX; this.mouseDY += e.movementY; }
       const r = el.getBoundingClientRect();
       this.mouseStickX = ((e.clientX - r.left) / r.width) * 2 - 1;
       this.mouseStickY = ((e.clientY - r.top) / r.height) * 2 - 1;
-    });
-    el.addEventListener('wheel', (e) => { this.wheel += Math.sign(e.deltaY); e.preventDefault(); }, { passive: false });
+    }, { signal });
+    el.addEventListener('wheel', (e) => { this.wheel += Math.sign(e.deltaY); e.preventDefault(); }, { passive: false, signal });
   }
+
+  dispose(): void { this.abort.abort(); }
 
   rebuild(): void {
     this.keyToAction.clear();

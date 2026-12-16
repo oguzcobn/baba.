@@ -16,6 +16,8 @@ import { AIRPORT, WorldGround, height } from '../world/terrain-height';
 import { installAtmosphere } from '../world/atmosphere-fx';
 import { Post } from '../render/post';
 import { EngineFx } from '../fx/engine-fx';
+import { FlightAudio } from '../audio/audio';
+import type { FlightEvent } from '../physics/aircraft';
 import { VaporFx } from '../fx/vapor';
 import { Trail } from '../fx/trails';
 import { Clouds } from '../world/clouds';
@@ -62,6 +64,11 @@ export class Session {
   readonly rain = new Rain();
   readonly lightning = new Lightning();
   weather: WeatherId = 'clear';
+  readonly audio = new FlightAudio();
+  /** physics events gathered over the sub-steps of the current frame */
+  frameEvents: FlightEvent[] = [];
+  onEvent: ((e: FlightEvent) => void)[] = [];
+  private scrapeT = 0;
   /** Called with the distance of each lightning strike (audio schedules thunder). */
   onThunder: ((distance: number) => void) | null = null;
   private prevCam = new Vector3();
@@ -108,7 +115,8 @@ export class Session {
     this.scene.add(this.contrail.mesh, this.vortexL.mesh, this.vortexR.mesh);
     this.clouds = new Clouds(Math.min(3600, q.clouds * 30));
     this.scene.add(this.clouds.mesh, this.rain.mesh, this.lightning.bolt);
-    this.lightning.onStrike = (d) => this.onThunder?.(d);
+    this.lightning.onStrike = (d) => { this.onThunder?.(d); this.audio.thunder(d); };
+    addEventListener('pointerdown', this.unlockAudio); addEventListener('keydown', this.unlockAudio);
     this.rig = new CameraRig(innerWidth / innerHeight);
     this.scene.add(this.rig.cam);
     this.hud = new Hud(ui);
@@ -149,6 +157,8 @@ export class Session {
     this.terrain.uniforms.uWet.value = w.rain > 0 ? 0.6 + 0.4 * w.rain : 0;
   }
 
+  private unlockAudio = () => { this.audio.start(); };
+
   private onResize = () => {
     const w = innerWidth, h = innerHeight;
     this.renderer.setSize(w, h, false);
@@ -181,7 +191,7 @@ export class Session {
     const loop = () => { if (!this.running) return; this.raf = requestAnimationFrame(loop); this.frame(); };
     loop();
   }
-  stop(): void { this.running = false; cancelAnimationFrame(this.raf); removeEventListener('resize', this.onResize); this.terrain.dispose(); this.hud.canvas.remove(); this.post.dispose(); }
+  stop(): void { this.running = false; cancelAnimationFrame(this.raf); removeEventListener('resize', this.onResize); this.terrain.dispose(); this.hud.canvas.remove(); this.post.dispose(); this.audio.dispose(); removeEventListener('pointerdown', this.unlockAudio); removeEventListener('keydown', this.unlockAudio); this.input.dispose(); }
 
   frame(): void {
     const now = performance.now();
@@ -193,7 +203,7 @@ export class Session {
     this.handleInput(realDt);
     this.clock.paused = this.paused;
     this.clock.timeScale = this.timeScale;
-    const alpha = this.clock.advance(realDt, (h) => { this.ac.step(h); for (const f of this.onStep) f(h); });
+    const alpha = this.clock.advance(realDt, (h) => { this.ac.step(h); if (this.ac.events.length) this.frameEvents.push(...this.ac.events); for (const f of this.onStep) f(h); });
     const dt = this.paused ? 0 : realDt * this.timeScale;
     this.rebase();
     // interpolated render transform
@@ -223,6 +233,16 @@ export class Session {
     this.anim.lightsOn = true;
     this.anim.formationLights = 1 - this.sky.daylight;
     this.updateFx(realDt, dt);
+    // events → audio / game hooks
+    this.scrapeT -= realDt;
+    const cockpit = this.rig.mode === 'cockpit';
+    for (const ev of this.frameEvents) {
+      if (ev.type === 'scrape') { if (this.scrapeT > 0) continue; this.scrapeT = 0.3; }
+      this.audio.event(ev, cockpit);
+      for (const f of this.onEvent) f(ev);
+    }
+    this.frameEvents.length = 0;
+    this.audio.update(dt, ac, this.rig.cam, this.parts.root.localToWorld(this.tmpV.copy(this.engineFx.exitLocal)), cockpit, this.rain.intensity, this.timeScale, this.paused);
     if (this.rig.mode === 'cockpit') { this.displays.setNight(1 - this.sky.daylight); this.displays.update(realDt, ac, ac.pos.x, ac.pos.z); }
     for (const f of this.onFrame) f(dt, alpha);
     // g-effects on vision (subtle, entertainment)
@@ -303,9 +323,9 @@ export class Session {
     if (inp.take('throttleMil')) c.throttle = 0.8;
     if (inp.take('throttleAB')) c.throttle = 1;
     c.brakes = s.brake;
-    if (inp.take('gear')) c.gearDown = !c.gearDown;
+    if (inp.take('gear')) { c.gearDown = !c.gearDown; if (!this.ac.weightOnWheels) this.audio.motor(this.ac.cfg.gearRetractTime * 0.8); }
     if (inp.take('airbrake')) c.airbrake = !c.airbrake;
-    if (inp.take('canopy')) c.canopyOpen = !c.canopyOpen;
+    if (inp.take('canopy')) { c.canopyOpen = !c.canopyOpen; this.audio.motor(this.ac.cfg.canopyTime * 0.8); }
     if (inp.take('parkingBrake')) c.parkingBrake = !c.parkingBrake;
     if (inp.take('engine')) { if (this.ac.engine.state === 'running') this.ac.engine.shutdown(); else this.ac.engine.start(); }
     if (inp.take('fbw')) this.ac.fbw.pathHold = !this.ac.fbw.pathHold;
