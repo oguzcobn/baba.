@@ -7,7 +7,7 @@ const { test, expect } = require('@playwright/test');
 const { isolateNetwork, collect, unexpected } = require('./_helpers.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SDK_GAMES = ['kafa-topu', 'yilan-arenasi', 'runaway-cheese', 'akvaryum', 'dune'];
+const SDK_GAMES = ['kafa-topu', 'yilan-arenasi', 'runaway-cheese', 'akvaryum', 'dune', 'touchline'];
 
 test('statik: SDK, oyunların tüm betiklerinden önce yükleniyor', async () => {
   for (const id of SDK_GAMES) {
