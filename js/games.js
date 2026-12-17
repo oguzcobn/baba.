@@ -237,7 +237,7 @@ const App = (() => {
     { id: 'jack-boston', name: ['JACK. — Boston\'a Giden Yol', 'JACK. — The Road to Boston'], tags: [['Hikâye', 'Story'], ['Açık dünya', 'Open world'], ['2.5D', '2.5D']], best: () => { try { const d = JSON.parse(localStorage.getItem('jack_boston_save_v1') || 'null'); return d && d.story ? T(`Bölüm ${d.story.act}`, `Chapter ${d.story.act}`) : T('Yeni', 'New'); } catch (_) { return T('Yeni', 'New'); } } },
     { id: 'frontline', name: ['FRONTLINE. — Taktik 3D Savaş', 'FRONTLINE. — Tactical 3D Warfare'], tags: [['FPS', 'FPS'], ['3D', '3D'], ['Fetih · TDM', 'Conquest · TDM']], best: () => T('4 harita · 4 mod', '4 maps · 4 modes') },
     { id: 'ay1', name: ['AY-1 — Ay Görevi Simülatörü', 'AY-1 — Moon Mission Simulator'], tags: [['Uzay', 'Space'], ['3D', '3D'], ['Apollo 11', 'Apollo 11']], best: () => T('25 bölüm · 12 kamera', '25 chapters · 12 cameras') },
-    { id: 'valenreach', name: ['VALENREACH — Ortaçağ Aksiyon RPG', 'VALENREACH — Medieval Action RPG'], tags: [['RPG', 'RPG'], ['3D', '3D'], ['Kuşatma', 'Siege']], best: () => T('Kampanya · kuşatma', 'Campaign · siege') },
+    { id: 'kokturk', name: ['KÖK TÜRK — Göktürk Kağanlığı', 'KÖK TÜRK — The Göktürk Khaganate'], tags: [['Tarih RPG', 'History RPG'], ['3D', '3D'], ['MS 545–630', 'AD 545–630']], best: () => T('Bozkır seferi · kuşatma', 'Steppe campaign · siege') },
     { id: 'touchline', name: ['TOUCHLINE. — İzometrik 3D Futbol', 'TOUCHLINE. — Isometric 3D Football'], tags: [['Futbol', 'Football'], ['3D', '3D'], ['5v5 – 11v11', '5v5 – 11v11']], best: () => { try { const d = JSON.parse(localStorage.getItem('touchline_progression_v1') || 'null'); const s = d && d.stats; return s && s.matchesPlayed ? T(`${s.matchesPlayed} maç · ${s.wins} galibiyet`, `${s.matchesPlayed} matches · ${s.wins} wins`) : T('10 mod · 6 stadyum', '10 modes · 6 stadiums'); } catch (_) { return T('10 mod · 6 stadyum', '10 modes · 6 stadiums'); } } },
     { id: 'falcon', name: ['FALCON — Uçuş Simülatörü', 'FALCON — Flight Simulator'], tags: [['3D', '3D'], ['Uçuş sim', 'Flight sim'], ['WebGL', 'WebGL']], best: () => { try { const p = JSON.parse(localStorage.getItem('falcon.progress.v1') || 'null'); return p && p.log && p.log.length ? T(`${p.log.length} uçuş`, `${p.log.length} flights`) : T('13 görev · uçuş okulu', '13 missions · flight school'); } catch (_) { return T('13 görev · uçuş okulu', '13 missions · flight school'); } } },
     { id: 'kafa-travma', name: ['Kafa Travması Simülatörü', 'Head Injury Simulator'], tags: [['Bilim', 'Science'], ['Biyomekanik', 'Biomechanics'], ['İSG', 'Safety']], best: () => T('Eğitim amaçlı biyomekanik model','Educational biomechanics model') },
@@ -424,7 +424,7 @@ const App = (() => {
     'touchline': 'img/library/touchline-shot.jpg',
     'frontline': 'img/library/frontline-shot.jpg',
     'ay1': 'img/library/ay1-shot.jpg',
-    'valenreach': 'img/library/valenreach-shot.jpg',
+    'kokturk': 'img/library/kokturk-shot.jpg',
     'falcon': 'img/library/falcon-shot.jpg',
     'kafa-travma': 'img/library/kafa-travma-1280.svg',
     'human': 'img/library/human-1280.svg',
@@ -1510,12 +1510,12 @@ const App = (() => {
       lead: T('Roketini tasarla ya da hazır araçla fırla: Dünya yörüngesi, Ay’a transfer ve yumuşak iniş, Mars ve derin uzay; NASA modelleriyle Apollo 11’in 25 bölümlük yolculuğu.', 'Design your rocket or launch a ready one: Earth orbit, lunar transfer and soft landing, Mars and deep space; Apollo 11’s 25-chapter journey with NASA models.'),
       tip: T('Menüden görev seç. Ay yüzeyinde WASD/oklarla yürü. P fotoğraf, F tam ekran, H arayüzü gizle; zaman hızını 0.25×–8× arası ayarla. Ağır NASA modelleri ilk açılışta biraz sürebilir.', 'Pick a mission from the menu. Walk the lunar surface with WASD/arrows. P photo, F fullscreen, H hide HUD; set time from 0.25× to 8×. Heavy NASA models can take a moment the first time.')
     });
-    else if (r === 'valenreach') openEmbeddedGame({
-      title: T('VALENREACH — Ortaçağ Aksiyon RPG', 'VALENREACH — Medieval Action RPG'),
-      url: 'games/valenreach/index.html',
-      tag: T('Ortaçağ sandbox · 3D · Kampanya', 'Medieval sandbox · 3D · Campaign'),
-      lead: T('Kampanya haritasında ordunu dolaştır, köy ve kalelerle ticaret yap, görev al; 150 askerlik meydan savaşlarına ve kale kuşatmalarına katıl.', 'Lead your warband across the campaign map, trade with villages and castles, take quests and fight 150-soldier field battles and castle sieges.'),
-      tip: T('Sol tık hareket / yerleşimi incele, WASD kaydır, Q/E döndür, tekerlek yakınlaştır. C karakter, I envanter, P birlik, M pazar, J görevler, K krallık. Sol üstteki VALENREACH başlığından sahne menüsünü aç.', 'Left click move / inspect, WASD pan, Q/E rotate, wheel zoom. C character, I inventory, P party, M market, J quests, K kingdom. Open the scene menu from the VALENREACH header at top left.')
+    else if (r === 'kokturk') openEmbeddedGame({
+      title: T('KÖK TÜRK — Göktürk Kağanlığı', 'KÖK TÜRK — The Göktürk Khaganate'),
+      url: 'games/kokturk/index.html',
+      tag: T('Tarihî aksiyon RPG · 3D · MS 545–630', 'Historical action RPG · 3D · AD 545–630'),
+      lead: T('Birinci Göktürk Kağanlığı’nda bozkırdan İpek Yolu’na sefere çık: atlı okçuluk, Sasani, Bizans, Çin ve Avarlarla diplomasi, kuşatmalar, ana hikâye görevleri ve tarih ansiklopedisi.', 'Ride across the steppe and the Silk Road in the First Göktürk Khaganate: mounted archery, diplomacy with the Sasanians, Byzantium, China and the Avars, sieges, story quests and a history encyclopedia.'),
+      tip: T('Sol tık hareket / yerleşimi incele, WASD kaydır, Q/E döndür, tekerlek yakınlaştır. C karakter, I envanter, P birlik, M pazar, J görevler, K kağanlık. Sağ üstten Kronoloji & Hikâye ve Tarih Ansiklopedisi; sol üstteki KÖK TÜRK başlığından sahne menüsü.', 'Left click move / inspect, WASD pan, Q/E rotate, wheel zoom. C character, I inventory, P party, M market, J quests, K khaganate. Chronology & Story and the History Encyclopedia at top right; scene menu from the KÖK TÜRK header at top left.')
     });
     else if (r === 'touchline') openEmbeddedGame({
       title: T('TOUCHLINE. — İzometrik 3D Futbol', 'TOUCHLINE. — Isometric 3D Football'),
