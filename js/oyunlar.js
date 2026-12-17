@@ -7,13 +7,14 @@
 const BABALibrary = (() => {
   const reduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   const IMPORTED_ARCADE = new Set(["demir-cephe","apex-gp","yorunge","solstice-swell","kar","ambermere","element","surus","living-island","gunblood","wild-ones-world","rota-conference","runaway-cheese","sis-hatti","kafa-travma"]);
-  const SHOT = new Set(['frontline','ay1','kokturk','touchline','falcon','gezi','mahalle','akyazi','ninja-rift','pitch','trabzon-drive-3d','geko-bahcesi','lanternlight','human','demir-cephe','apex-gp','yorunge','solstice-swell','kar','ambermere','surus','living-island','runaway-cheese','sis-hatti','subterra']);
+  const SHOT = new Set(['gokyuzunun-son-carklari','frontline','ay1','kokturk','touchline','falcon','gezi','mahalle','akyazi','ninja-rift','pitch','trabzon-drive-3d','geko-bahcesi','lanternlight','human','demir-cephe','apex-gp','yorunge','solstice-swell','kar','ambermere','surus','living-island','runaway-cheese','sis-hatti','subterra']);
   const NO1920 = new Set(['pelagos','serpentia','yasam','dune','mudafi','mete-cubugu','kartal','astra-orbit','operasyon-hatti','simitci','yelken','subterra','impact']);
   const COVER = (id, w) => SHOT.has(id) ? `img/library/${id}-shot.jpg` : id === 'modern-age-2026' ? `img/library/modern-age-2026-${w <= 640 ? 640 : 1280}.webp` : IMPORTED_ARCADE.has(id) ? `img/library/${id}-1280.svg` : `img/library/${id}-${w}.webp`;
   const SRCSET = id => SHOT.has(id) ? `img/library/${id}-shot.jpg 960w` : NO1920.has(id) ? `img/library/${id}-640.webp 640w, img/library/${id}-1280.webp 1280w` : id === 'modern-age-2026' ? `${COVER(id, 640)} 640w, ${COVER(id, 1280)} 1280w` : IMPORTED_ARCADE.has(id) ? `${COVER(id, 1280)} 1280w` : `${COVER(id, 640)} 640w, ${COVER(id, 1280)} 1280w, ${COVER(id, 1920)} 1920w`;
 
   // Kategori ve kısa tanıtım metinleri (kart, vitrin ve şeritler)
   const META = {
+    'gokyuzunun-son-carklari': {cat:'act', accent:'#e7b863', time:['3D · Makine inşası','3D · Machine building'], isNew:true, blurb:['Kendi savaş makineni parçalardan inşa et, atölyeni kullan ve gökyüzünü savun.','Build your own war machine from parts, use your workshop and defend the skies.']},
     'ninja-rift': {cat:'arc', accent:'#26bbad', time:['7 karakter · 10 bölüm','7 heroes · 10 stages'], isNew:true, blurb:['Yedi kahramandan birini seç, on boyutu keşfet ve 500 puanda özel gücünü aç.','Choose one of seven heroes, explore ten dimensions and unlock your power at 500 points.']},
     'frontline': {cat:'act', accent:'#f5b324', time:['4 harita · 4 mod','4 maps · 4 modes'], isNew:true, blurb:['Taktik 3D savaş: Sahara Storm, Metropol ve Iron Valley’de fetih, hücum, ölüm maçı ve zırhlı muharebe; araçlar, yıkım ve manga emirleri.','Tactical 3D warfare: conquest, assault, deathmatch and armored battles across Sahara Storm, Metropol and Iron Valley; vehicles, destruction and squad orders.']},
     'ay1': {cat:'sim', accent:'#5ec8f5', time:['25 bölüm · 3D','25 chapters · 3D'], isNew:true, blurb:['Apollo 11’i yeniden yaşa: roketini tasarla, yörüngeye çık, Ay’a in ve Mars’a uzan; NASA modelleri ve görev kontrol ekranı.','Relive Apollo 11: design your rocket, reach orbit, land on the Moon and reach for Mars; NASA models and a mission control console.']},
@@ -85,11 +86,11 @@ const BABALibrary = (() => {
   ];
   // BABA. Seçkisi: en iyi oyunlar (oynama geçmişi azken vitrini de bunlar doldurur)
   // En son eklenenler (YENİ etiketi yalnız bunlarda; "Yeni eklenenler" şeridi bunlarla başlar)
-  const FRESH = ['impact', 'kokturk', 'frontline', 'ay1', 'touchline', 'falcon', 'gezi', 'mahalle', 'ninja-rift'];
+  const FRESH = ['gokyuzunun-son-carklari', 'impact', 'kokturk', 'frontline', 'ay1', 'touchline', 'falcon', 'gezi', 'mahalle', 'ninja-rift'];
   const PICKS = ['frontline', 'touchline', 'kokturk', 'ay1', 'falcon', 'trabzon-drive-3d', 'career', 'gezi', 'jack-boston', 'impact', 'apex-gp', 'lanternlight', 'demir-cephe', 'dsan-shipyard', 'human', 'kar', 'solstice-swell', 'mahalle', 'ninja-rift'];
   // İçeriğe göre şeritler (bir oyun birden çok şeritte yer alabilir; şeridi olmayan oyun "Arcade ve kısa molalar"a düşer)
   const ROWS = [
-    { id: 'act', tr: 'Aksiyon ve savaş', en: 'Action & warfare', ic: 'M14.5 4l5.5 5.5-9 9H5.5V13zM4 20l3-3', ids: ['frontline', 'kokturk', 'operasyon-hatti', 'lanternlight', 'jack-boston', 'ninja-rift', 'subterra', 'pirate', 'astra-orbit', 'gunblood', 'wild-ones-world', 'demir-cephe'] },
+    { id: 'act', tr: 'Aksiyon ve savaş', en: 'Action & warfare', ic: 'M14.5 4l5.5 5.5-9 9H5.5V13zM4 20l3-3', ids: ['gokyuzunun-son-carklari', 'frontline', 'kokturk', 'operasyon-hatti', 'lanternlight', 'jack-boston', 'ninja-rift', 'subterra', 'pirate', 'astra-orbit', 'gunblood', 'wild-ones-world', 'demir-cephe'] },
     { id: 'foot', tr: 'Futbol', en: 'Football', ic: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7.5l3.8 2.8-1.5 4.5H9.7l-1.5-4.5z', ids: ['touchline', 'career', 'futbol', 'draft', 'pitch', 'kafa-topu', 'akyazi'] },
     { id: 'drive', tr: 'Yarış ve sürüş', en: 'Racing & driving', ic: 'M5 16l1.6-5.2A2 2 0 018.5 9.4h7a2 2 0 011.9 1.4L19 16M4 16h16v3H4zM7 19v1.5M17 19v1.5', ids: ['trabzon-drive-3d', 'apex-gp', 'impact', 'dune', 'surus', 'kar', 'solstice-swell', 'yelken', 'runaway-cheese'] },
     { id: 'space', tr: 'Uçuş ve uzay', en: 'Flight & space', ic: 'M12 2c3 2.5 4.5 6 4.5 10l-2 4h-5l-2-4c0-4 1.5-7.5 4.5-10zM9.5 16l-2 4M14.5 16l2 4M12 9.5v.01', ids: ['ay1', 'falcon', 'yorunge', 'astra-orbit', 'kartal'] },
