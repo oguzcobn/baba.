@@ -1520,7 +1520,7 @@ const App = (() => {
     });
     else if (r === 'kokturk') openEmbeddedGame({
       title: T('KÖK TÜRK — Göktürk Kağanlığı', 'KÖK TÜRK — The Göktürk Khaganate'),
-      url: 'games/kokturk/index.html?v=4',
+      url: 'games/kokturk/index.html?v=5',
       tag: T('Tarihî aksiyon RPG · 3D · MS 545–630', 'Historical action RPG · 3D · AD 545–630'),
       lead: T('Birinci Göktürk Kağanlığı’nda bozkırdan İpek Yolu’na sefere çık: atlı okçuluk, Sasani, Bizans, Çin ve Avarlarla diplomasi, kuşatmalar, ana hikâye görevleri ve tarih ansiklopedisi.', 'Ride across the steppe and the Silk Road in the First Göktürk Khaganate: mounted archery, diplomacy with the Sasanians, Byzantium, China and the Avars, sieges, story quests and a history encyclopedia.'),
       tip: T('Sol tık hareket / yerleşimi incele, WASD kaydır, Q/E döndür, tekerlek yakınlaştır. C karakter, I envanter, P birlik, M pazar, J görevler, K kağanlık. Sağ üstten Kronoloji & Hikâye ve Tarih Ansiklopedisi; sol üstteki KÖK TÜRK başlığından sahne menüsü.', 'Left click move / inspect, WASD pan, Q/E rotate, wheel zoom. C character, I inventory, P party, M market, J quests, K khaganate. Chronology & Story and the History Encyclopedia at top right; scene menu from the KÖK TÜRK header at top left.')
