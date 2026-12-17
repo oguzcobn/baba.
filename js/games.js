@@ -210,6 +210,7 @@ const App = (() => {
 
   /* ---------------- menü ---------------- */
   const GAMES = [
+    { id: 'gokyuzunun-son-carklari', name: ['Gökyüzünün Son Çarkları', 'The Last Gears of the Sky'], tags: [['Aksiyon','Action'], ['İnşa','Building'], ['3D','3D']], best: () => T('Savaş makinesi · 3D','War machine · 3D') },
     { id: 'gezi', name: ['GEZİ. — Zen Şehir Yürüyüşleri', 'GEZİ. — Zen City Walks'], tags: [['Keşif','Explore'], ['Şehirler','Cities'], ['Zen','Zen']], best: () => T('13 şehir · 73 sahne','13 cities · 73 scenes') },
     { id: 'mahalle', name: ['Mahalle — Klasik Sanal Dünya', 'Mahalle — Classic Social World'], tags: [['Sosyal','Social'], ['Trabzon','Trabzon'], ['Keşif','Explore']], best: () => T('Trabzon Sokağı · 4 Bölge','Trabzon Street · 4 districts') },
     { id: 'ninja-rift', name: ['Multiverse Clash','Multiverse Clash'], tags: [['Aksiyon','Action'], ['Platform','Platform'], ['Arcade','Arcade']], best: () => T('7 karakter · 10 bölüm','7 heroes · 10 stages') },
@@ -400,6 +401,7 @@ const App = (() => {
   // Cover artwork for the six featured games. Others retain their original SVG artwork.
   // Oyun kütüphanesi kapakları (img/library/*-1280.webp; 640 px sürümü srcset ile)
   const GAME_COVERS = Object.freeze({
+    'gokyuzunun-son-carklari': 'img/library/gokyuzunun-son-carklari-shot.jpg',
     'ninja-rift': 'img/library/ninja-rift-shot.jpg',
     'gezi': 'img/library/gezi-shot.jpg',
     'mahalle': 'img/library/mahalle-shot.jpg',
@@ -1475,6 +1477,13 @@ const App = (() => {
     else if (r === 'msn' && typeof Msn !== 'undefined') { root().innerHTML = '<div id="msnRoot"></div>'; window.scrollTo(0, 0); Msn.mount(root().querySelector('#msnRoot')); }
     else if (r === 'skor' && typeof Scores !== 'undefined') { root().innerHTML = '<div id="scRoot"></div>'; window.scrollTo(0, 0); Scores.mount(root().querySelector('#scRoot')); }
     else if (r === 'vadi') vadi();
+    else if (r === 'gokyuzunun-son-carklari') openEmbeddedGame({
+      title: T('Gökyüzünün Son Çarkları', 'The Last Gears of the Sky'),
+      url: 'games/gokyuzunun-son-carklari/index.html',
+      tag: T('BABA. · 3D aksiyon · İnşa', 'BABA. · 3D action · Building'),
+      lead: T('Kendi savaş makineni inşa et ve gökyüzünü savun.', 'Build your own war machine and defend the skies.'),
+      tip: T('Mobilde yatay ekran önerilir. Kontroller için oyun içi rehberi aç.', 'Landscape is recommended on mobile. Open the in-game guide for controls.')
+    });
     else if (r === 'impact') openEmbeddedGame({
       title: T('IMPACT. — Araç Kaza Simülatörü', 'IMPACT. — Vehicle Crash Simulator'),
       url: 'games/impact/index.html',
