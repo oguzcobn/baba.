@@ -44,7 +44,9 @@ test('localStorage + CBN IndexedDB: gezinme, oyun aç/kapat, yeniden yükleme ve
 
   const afterLocal = await dumpLocal(page);
   const afterCbn = await cbnNote(page);
-  const deleted = Object.keys(beforeLocal).filter(k => !(k in afterLocal) && k !== 'baba_ok');
+  // cbn_owner_pending_v1 / cbn_pending_v1:* geçici yazım günlüğüdür: IndexedDB yazımı bitince bilerek silinir
+  const transient = k => k === 'baba_ok' || k === 'cbn_owner_pending_v1' || k.startsWith('cbn_pending_v1:');
+  const deleted = Object.keys(beforeLocal).filter(k => !(k in afterLocal) && !transient(k));
   const changedSentinels = Object.keys(SENTINELS).filter(k => afterLocal[k] !== SENTINELS[k]);
   record('data-preservation', { project: info.project.name, keysBefore: Object.keys(beforeLocal).length, keysAfter: Object.keys(afterLocal).length, deleted, changedSentinels, lockedKeys: Object.keys(lockedLocal).length, cbnBefore: beforeCbn.count, cbnAfter: afterCbn.count, cbnDb: afterCbn.db, pageErrors: c.pageErrors });
 
