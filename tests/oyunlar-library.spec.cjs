@@ -13,7 +13,7 @@ for (const vp of [{width:1440,height:900},{width:390,height:844}]) test.describe
     // Disney+ düzeni: vitrin, kategori karoları ve içeriğe göre şeritler
     await expect(page.locator('.lb-slide.on .lb-btn.pri')).toBeVisible();
     expect(await page.locator('.lb-brand-tile').count()).toBeGreaterThanOrEqual(6);
-    for (const id of ['frontline','ay1','valenreach']) await expect(page.locator(`#lbRow-new .lb-tile[data-id="${id}"]`)).toHaveCount(1);
+    for (const id of ['frontline','ay1','kokturk']) await expect(page.locator(`#lbRow-new .lb-tile[data-id="${id}"]`)).toHaveCount(1);
     await expect(page.locator('.lb-card')).toHaveCount(IDS.length);
     for (const id of IDS) await expect(page.locator(`[data-game-cover="${id}"] img`)).toHaveAttribute('src',new RegExp(`^img/library/${id}-(shot\\.jpg|1280\\.(svg|webp))$`));
     const broken = await page.evaluate(async()=>{const imgs=[...document.querySelectorAll('.lb-card img')];await Promise.all(imgs.map(i=>{i.loading='eager';return i.decode().catch(()=>{});}));return imgs.filter(i=>!i.naturalWidth).map(i=>i.src);});
