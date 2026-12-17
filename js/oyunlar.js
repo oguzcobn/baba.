@@ -8,7 +8,7 @@ const BABALibrary = (() => {
   const reduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   const IMPORTED_ARCADE = new Set(["demir-cephe","apex-gp","yorunge","solstice-swell","kar","ambermere","element","surus","living-island","gunblood","wild-ones-world","rota-conference","runaway-cheese","sis-hatti","kafa-travma"]);
   const SHOT = new Set(['frontline','ay1','kokturk','touchline','falcon','gezi','mahalle','akyazi','ninja-rift','pitch','trabzon-drive-3d','geko-bahcesi','lanternlight','human','demir-cephe','apex-gp','yorunge','solstice-swell','kar','ambermere','surus','living-island','runaway-cheese','sis-hatti','subterra']);
-  const NO1920 = new Set(['pelagos','serpentia','yasam','dune','mudafi','mete-cubugu','kartal','astra-orbit','operasyon-hatti','simitci','yelken','subterra']);
+  const NO1920 = new Set(['pelagos','serpentia','yasam','dune','mudafi','mete-cubugu','kartal','astra-orbit','operasyon-hatti','simitci','yelken','subterra','impact']);
   const COVER = (id, w) => SHOT.has(id) ? `img/library/${id}-shot.jpg` : id === 'modern-age-2026' ? `img/library/modern-age-2026-${w <= 640 ? 640 : 1280}.webp` : IMPORTED_ARCADE.has(id) ? `img/library/${id}-1280.svg` : `img/library/${id}-${w}.webp`;
   const SRCSET = id => SHOT.has(id) ? `img/library/${id}-shot.jpg 960w` : NO1920.has(id) ? `img/library/${id}-640.webp 640w, img/library/${id}-1280.webp 1280w` : id === 'modern-age-2026' ? `${COVER(id, 640)} 640w, ${COVER(id, 1280)} 1280w` : IMPORTED_ARCADE.has(id) ? `${COVER(id, 1280)} 1280w` : `${COVER(id, 640)} 640w, ${COVER(id, 1280)} 1280w, ${COVER(id, 1920)} 1920w`;
 
@@ -26,6 +26,7 @@ const BABALibrary = (() => {
     'demir-cephe': {cat:'str', accent:'#a3b18a', time:['3D taktik','3D tactics'], isNew:true, blurb:['Birliklerini yönet, kaynaklarını kullan ve stratejik noktaları kontrol et.','Command your units, manage resources and control strategic objectives.']},
     'akyazi': {cat:'sim', accent:'#80d6ff', time:['34 hafta','34 weeks'], isNew:true, blurb:['Trabzonspor başkanı ol, transferleri yönet ve maçları locadan izle.','Lead Trabzonspor and watch matches in 3D.']},
     'apex-gp': {cat:'sim', accent:'#ef4444', time:['3D yarış','3D racing'], isNew:true, blurb:['Beş pistte Grand Prix, zamana karşı, eleme ve şampiyona yarışlarına katıl; garajda aracını özelleştir.','Race on five tracks in Grand Prix, time attack, elimination and championship modes; customize your car in the garage.']},
+    'impact': {cat:'sim', accent:'#ff6b35', time:['Araç fiziği · 3D','Vehicle physics · 3D'], isNew:true, blurb:['Çarpışma senaryolarını kur; araç deformasyonunu, fizik verilerini ve hasar analizini gerçek zamanlı incele.','Set up crash scenarios and inspect vehicle deformation, physics telemetry and damage analysis in real time.']},
     yorunge: {cat:'sim', accent:'#38bdf8', time:['2.5D uzay','2.5D space'], isNew:true, blurb:["Roketini tasarla, Dünya yörüngesine çık, Ay'a ve Mars'a iniş yap.","Design your rocket, reach Earth orbit and land on the Moon and Mars."]},
     pirate: {cat:'arc', accent:'#d4a847', time:['3D deniz savaşı','3D naval combat'], isNew:true, blurb:['Karayip takımadalarında kaleleri fethet, geminin zırhını ve toplarını geliştir.','Capture Caribbean forts and upgrade your ship’s armor and cannons.']},
     'iki-milyarin-golgesi':{cat:'sim',accent:'#e0a96d',time:['24 bölüm','24 chapters'],isNew:true,blurb:['Doğum ve ölüm sayıları neden birbirini tutuyor? Gerçeği ararken kime güveneceğine karar ver.','Why do births and deaths match? Decide whom to trust as you search for the truth.']},
@@ -84,13 +85,13 @@ const BABALibrary = (() => {
   ];
   // BABA. Seçkisi: en iyi oyunlar (oynama geçmişi azken vitrini de bunlar doldurur)
   // En son eklenenler (YENİ etiketi yalnız bunlarda; "Yeni eklenenler" şeridi bunlarla başlar)
-  const FRESH = ['kokturk', 'frontline', 'ay1', 'touchline', 'falcon', 'gezi', 'mahalle', 'ninja-rift'];
-  const PICKS = ['frontline', 'touchline', 'kokturk', 'ay1', 'falcon', 'trabzon-drive-3d', 'career', 'gezi', 'jack-boston', 'apex-gp', 'lanternlight', 'demir-cephe', 'dsan-shipyard', 'human', 'kar', 'solstice-swell', 'mahalle', 'ninja-rift'];
+  const FRESH = ['impact', 'kokturk', 'frontline', 'ay1', 'touchline', 'falcon', 'gezi', 'mahalle', 'ninja-rift'];
+  const PICKS = ['frontline', 'touchline', 'kokturk', 'ay1', 'falcon', 'trabzon-drive-3d', 'career', 'gezi', 'jack-boston', 'impact', 'apex-gp', 'lanternlight', 'demir-cephe', 'dsan-shipyard', 'human', 'kar', 'solstice-swell', 'mahalle', 'ninja-rift'];
   // İçeriğe göre şeritler (bir oyun birden çok şeritte yer alabilir; şeridi olmayan oyun "Arcade ve kısa molalar"a düşer)
   const ROWS = [
     { id: 'act', tr: 'Aksiyon ve savaş', en: 'Action & warfare', ic: 'M14.5 4l5.5 5.5-9 9H5.5V13zM4 20l3-3', ids: ['frontline', 'kokturk', 'operasyon-hatti', 'lanternlight', 'jack-boston', 'ninja-rift', 'subterra', 'pirate', 'astra-orbit', 'gunblood', 'wild-ones-world', 'demir-cephe'] },
     { id: 'foot', tr: 'Futbol', en: 'Football', ic: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7.5l3.8 2.8-1.5 4.5H9.7l-1.5-4.5z', ids: ['touchline', 'career', 'futbol', 'draft', 'pitch', 'kafa-topu', 'akyazi'] },
-    { id: 'drive', tr: 'Yarış ve sürüş', en: 'Racing & driving', ic: 'M5 16l1.6-5.2A2 2 0 018.5 9.4h7a2 2 0 011.9 1.4L19 16M4 16h16v3H4zM7 19v1.5M17 19v1.5', ids: ['trabzon-drive-3d', 'apex-gp', 'dune', 'surus', 'kar', 'solstice-swell', 'yelken', 'runaway-cheese'] },
+    { id: 'drive', tr: 'Yarış ve sürüş', en: 'Racing & driving', ic: 'M5 16l1.6-5.2A2 2 0 018.5 9.4h7a2 2 0 011.9 1.4L19 16M4 16h16v3H4zM7 19v1.5M17 19v1.5', ids: ['trabzon-drive-3d', 'apex-gp', 'impact', 'dune', 'surus', 'kar', 'solstice-swell', 'yelken', 'runaway-cheese'] },
     { id: 'space', tr: 'Uçuş ve uzay', en: 'Flight & space', ic: 'M12 2c3 2.5 4.5 6 4.5 10l-2 4h-5l-2-4c0-4 1.5-7.5 4.5-10zM9.5 16l-2 4M14.5 16l2 4M12 9.5v.01', ids: ['ay1', 'falcon', 'yorunge', 'astra-orbit', 'kartal'] },
     { id: 'str', tr: 'Strateji ve inşa', en: 'Strategy & building', ic: 'M4 21V9l4-3 4 3v12M12 21V5l4-2 4 2v16M3 21h18', ids: ['demir-cephe', 'modern-age-2026', 'kokturk', 'vadi', 'yayla-savunmasi'] },
     { id: 'biz', tr: 'Yönetim ve işletme', en: 'Management & business', ic: 'M4 8h16v12H4zM9 8V5h6v3M4 13h16', ids: ['dsan-shipyard', 'simitci', 'amsterdam-coffeeshop', 'rota-conference', 'akyazi', 'mete-cubugu'] },

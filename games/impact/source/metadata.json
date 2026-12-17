@@ -1,0 +1,6 @@
+{
+  "name": "IMPACT. — Advanced Vehicle Crash Simulator",
+  "description": "Photorealistic 3D browser vehicle crash simulator with Rapier3D physics, XPBD node-and-beam soft-body deformation, Pacejka vehicle dynamics, and crash-test telemetry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

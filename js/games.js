@@ -217,6 +217,7 @@ const App = (() => {
     { id: 'demir-cephe', name: ['DEMİR CEPHE — 3D Taktik Strateji', 'DEMİR CEPHE — 3D Tactical Strategy'], tags: [['Strateji','Strategy'], ['Gerçek zamanlı','Real-time'], ['3D','3D']], best: () => T('Yeni','New') },
     { id: 'akyazi', name: ['Akyazı — Trabzonspor Başkanı','Akyazı — Club President'], tags: [['Simülasyon','Simulation'],['Futbol','Football'],['3D','3D']], best: () => '34 hafta' },
     { id: 'apex-gp', name: ['APEX GP — 3D Yarış Simülasyonu', 'APEX GP — 3D Racing Simulator'], tags: [['Simülasyon','Simulation'], ['Yarış','Racing'], ['3D','3D']], best: () => T('5 pist','5 tracks') },
+    { id: 'impact', name: ['IMPACT. — Araç Kaza Simülatörü', 'IMPACT. — Vehicle Crash Simulator'], tags: [['Simülasyon','Simulation'], ['Araç fiziği','Vehicle physics'], ['3D','3D']], best: () => T('Çarpışma laboratuvarı','Crash test lab') },
     { id: 'yorunge', name: ['YÖRÜNGE 2.5D — Uzay Simülatörü', 'YÖRÜNGE 2.5D — Space Simulator'], tags: [['Simülasyon','Simulation'], ['Uzay','Space'], ['2.5D','2.5D']], best: () => T('Yeni','New') },
     {id:'iki-milyarin-golgesi',name:['İki Milyarın Gölgesi','İki Milyarın Gölgesi'],tags:[['Yaşam simülasyonu','Life simulation'],['Bilimkurgu','Science fiction']],best:()=>T('24 bölüm','24 chapters')},
     {id:'sisli-yokus',name:['Sisli Yokuş','Sisli Yokuş'],tags:[['Görsel roman','Visual novel'],['Trabzon','Trabzon']],best:()=>T('35 bölüm','35 chapters')},
@@ -1474,6 +1475,13 @@ const App = (() => {
     else if (r === 'msn' && typeof Msn !== 'undefined') { root().innerHTML = '<div id="msnRoot"></div>'; window.scrollTo(0, 0); Msn.mount(root().querySelector('#msnRoot')); }
     else if (r === 'skor' && typeof Scores !== 'undefined') { root().innerHTML = '<div id="scRoot"></div>'; window.scrollTo(0, 0); Scores.mount(root().querySelector('#scRoot')); }
     else if (r === 'vadi') vadi();
+    else if (r === 'impact') openEmbeddedGame({
+      title: T('IMPACT. — Araç Kaza Simülatörü', 'IMPACT. — Vehicle Crash Simulator'),
+      url: 'games/impact/index.html',
+      tag: T('BABA. · 3D simülasyon · Araç fiziği', 'BABA. · 3D simulation · Vehicle physics'),
+      lead: T('Çarpışma senaryolarını kur, araç hasarını ve fizik verilerini gerçek zamanlı incele.', 'Set up collision scenarios and inspect vehicle damage and physics telemetry in real time.'),
+      tip: T('Mobilde yatay ekran önerilir. Menüden senaryoyu, aracı ve kamera görünümünü seç; çarpışmayı başlatıp analizi incele.', 'Landscape is recommended on mobile. Choose the scenario, vehicle and camera, then start the crash and review the analysis.')
+    });
     else if (r === 'pitch') openEmbeddedGame({
       title: 'PITCH.', url: 'games/pitch/index.html',
       tag: T('Futbol · 1v1 – 11v11','Football · 1v1 – 11v11'),
