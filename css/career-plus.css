@@ -348,3 +348,32 @@ html[lang=en] .cr-acad-row.new::before{content:"NEW"}
 @media(hover:hover){#careerRoot .cr-choice:hover,.dk-fixtures button:hover{border-color:var(--dk);transform:translateY(-3px)}}
 @media(max-width:760px){.dk-fixtures{flex-direction:column;gap:5px}.dk-fixtures button{padding:8px 12px}#careerRoot .dk-cover{padding:16px;min-height:210px}#careerRoot .dk-cover h1{font-size:12vw}.dk-art{background-position:64% center}#careerRoot .cr-choices{grid-template-columns:minmax(0,1fr)}.dk-stats{gap:10px}.dk-stats b{font-size:17px}#careerRoot .cr-choice{padding:16px}#careerRoot .cr-choice select{max-width:100%}}
 @media(prefers-reduced-motion:reduce){#careerRoot *, .cr-live-ov *{animation:none!important;transition:none!important}.cr-live-ov .dk-goal:after{display:none}}
+
+/* Transfer centre */
+#careerRoot .dk-desk{padding:clamp(20px,3vw,46px);background:linear-gradient(90deg,#041214fa,transparent 94%),url(../img/library/doksan-transfer.webp) center 64%/cover;border-radius:18px;color:#fff}
+#careerRoot .dk-desk h2{font:italic 900 clamp(36px,5vw,74px)/1 Arial;letter-spacing:-.05em;color:white;margin:14px 0 6px}
+#careerRoot .dk-desk p{margin:0;color:white}
+.dk-desk small,.dk-report>small{font:800 11px Arial;color:#baff58;letter-spacing:.12em}
+.dk-list{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:16px 0;color:#cadada;font-size:13px}
+.dk-list button,.dk-name{cursor:pointer;font:inherit;font-weight:750;color:#bdff73;background:none;border:0;padding:6px 0;text-align:left}
+.dk-list button{padding:9px 12px;border-radius:9px;background:#203733}
+.dk-list button:hover,.dk-name:hover{text-decoration:underline}
+.dk-report label{display:block;margin:18px 0 12px;font-size:13px}
+.dk-report select{display:block;margin-top:6px;padding:10px;border-radius:8px;background:#172e36;color:white;border:1px solid #45616b;width:100%;font:inherit}
+.dk-analysis,.dk-map{animation:dkRise .3s both}
+.dk-pair,.dk-money,.dk-map{display:flex;gap:10px;margin:14px 0;align-items:center}
+.dk-pair>div,.dk-money>span{display:grid;flex:1;min-width:0;gap:5px;text-align:center;justify-items:center;overflow-wrap:anywhere}
+.dk-pair small,.dk-money span,.dk-map small,.dk-map span{color:#b7cdd3;font-size:12px}
+.dk-pair strong,.dk-money b,.dk-map strong{color:white;font-weight:800}
+.dk-duel{display:grid;grid-template-columns:26px 1fr minmax(78px,20%) 1fr 26px;align-items:center;gap:4px;font:600 12px Arial;text-align:center;margin:9px 0}
+.dk-duel div{height:6px;background:#ffffff19;border-radius:4px;overflow:hidden}
+.dk-duel div:before{display:block;content:"";width:var(--v);height:100%;background:#67d9ff;transform-origin:left;animation:dkBar .6s both}
+.dk-duel div:first-of-type:before{margin-left:auto;background:#baff58;transform-origin:right}
+.dk-map{background:#04171c90;border-radius:12px;padding:12px;gap:18px}
+.dk-map strong{display:block;font-size:22px;margin:6px 0}
+.dk-grass{position:relative;width:88px;height:110px;flex:none;border:1px solid #74a596;background:radial-gradient(circle,transparent 13%,#74a596 14%,transparent 15%),linear-gradient(transparent 49%,#74a596 50%,transparent 51%),repeating-linear-gradient(#194c40 0 11px,#154238 11px 22px)}
+.dk-grass i{position:absolute;width:6px;height:6px;background:#9dbaa9;border-radius:100%;transform:translate(-50%,-50%)}
+.dk-grass i.best{background:#baff58;width:9px;height:9px;box-shadow:0 0 0 4px #baff5833,0 0 10px #baff58}
+.dk-report .crm-row{flex-wrap:wrap}
+.dk-money{border-block:1px solid #ffffff21;padding:13px 0}
+@media(prefers-reduced-motion:reduce){.dk-map,.dk-analysis,.dk-duel div:before{animation:none}}
