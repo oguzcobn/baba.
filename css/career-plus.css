@@ -302,3 +302,49 @@ html[lang=en] .cr-acad-row.new::before{content:"NEW"}
 .cr-mom2-ev li{padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.06)}.cr-mom2-ev li.a{background:rgba(255,255,255,.03);opacity:.85}
 .cr-pre-go [data-kick]{background:#59e13b;color:#0b1410;border:0;font-weight:900;padding:14px 28px;box-shadow:0 8px 28px rgba(89,225,59,.35)}.cr-pre-go [data-kick]:hover,.cr-pre-go [data-kick]:focus-visible{background:#7cf05f}
 .cr-pre-t header .sn{display:none}@media (max-width:760px){.cr-pre-t header .fn{display:none}.cr-pre-t header .sn{display:inline}}
+
+/* DOKSAN. */
+#careerRoot{--dk:#baff58;--bb-c-green:var(--dk)}
+#careerRoot .dk-cover,#careerRoot .dk-stage{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;background:#07141a;color:white}
+#careerRoot .dk-cover{padding:clamp(24px,5vw,74px);min-height:clamp(240px,30vw,420px);display:flex;flex-direction:column;justify-content:center}
+.dk-art,#careerRoot .dk-stage:before{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#031113ee,transparent 82%),url(../img/library/doksan.webp) 50% 30%/cover;animation:dkFilm 7s ease-out both}
+#careerRoot .dk-cover h1,#careerRoot .dk-stage h2{font:1000 italic clamp(46px,10vw,148px)/1 Arial,sans-serif;letter-spacing:-.085em;color:#fff;margin:12px 0 6px;text-shadow:0 4px 32px #00131855;animation:dkRise .65s both}
+#careerRoot .dk-cover h1 span,.dk-label{color:var(--dk)}
+.dk-label{font:800 clamp(10px,1vw,13px)/1.5 Arial;letter-spacing:.14em}
+.dk-label:before{content:"";display:inline-block;width:6px;height:1em;transform:skew(-18deg);background:currentColor;margin-right:15px;box-shadow:5px 0 currentColor;vertical-align:middle}
+#careerRoot .dk-cover p{margin:0;font:600 clamp(14px,1.5vw,22px)/1.5 Arial;color:white}
+#careerRoot .cr-choice,#careerRoot .cr-card:not(.gold,.event){background:linear-gradient(135deg,#16292c,#0d191d);border:1px solid #ffffff21;border-radius:16px;transition:border-color .24s,transform .24s}
+#careerRoot .cr-choice{animation:dkRise .5s backwards;min-width:0}
+#careerRoot .cr-choice:nth-child(2){animation-delay:.09s}
+#careerRoot .cr-choice:nth-child(3){animation-delay:.18s}
+#careerRoot .cr-ico{color:var(--dk);font-size:30px}
+#careerRoot .cr-head{background:linear-gradient(110deg,#0b171b 35%,#142c32);border:1px solid #ffffff20;border-radius:16px}
+#careerRoot .cr-tabs{background:#081214ef}
+#careerRoot .cr-tabs button:not(.on){background:#17292d;border-color:#284047}
+#careerRoot .dk-stage:before{background:linear-gradient(90deg,#051116ea,#07121755 62%,#06131988),url(../img/library/doksan-night.webp) center 60%/cover;mask-image:none;animation:none}
+#careerRoot .dk-stage:after{display:none}
+#careerRoot .dk-stage h2{font-size:clamp(30px,4vw,62px);letter-spacing:-.055em;overflow-wrap:anywhere;line-height:1.05}
+#careerRoot .dk-stage{padding:clamp(16px,2.6vw,36px);border-left:5px solid var(--team-accent);align-items:center;margin-bottom:10px}
+#careerRoot .cr-spotlight-side{background:#031116cc;backdrop-filter:blur(14px);padding:16px;border-radius:14px;border:1px solid #ffffff24}
+.dk-stats,.dk-fixtures{display:flex;gap:10px}
+.dk-stats{margin:22px 0;flex-wrap:wrap;gap:16px}
+.dk-stats small,.dk-fixtures small{display:block;color:#c0d4d5;font:600 12px Arial;margin-bottom:5px}
+.dk-stats b{color:white;font:800 22px Arial}
+.dk-fixtures{margin-bottom:18px}
+.dk-fixtures button{min-width:0;flex:1;display:flex;gap:10px;align-items:center;background:#142529;border:1px solid #ffffff21;color:white;border-radius:13px;padding:12px;text-align:left;cursor:pointer;font:700 14px Arial;transition:.2s}
+.dk-fixtures span{flex:1;overflow-wrap:anywhere}
+.dk-fixtures strong{color:var(--dk)}
+#careerRoot .cr-body,.cr-kitprev figure,.cr-live-ov .cr-live{animation:dkRise .36s ease-out backwards}
+#careerRoot .cr-card.next{background:linear-gradient(#061317bb,#0d191d 245px),url(../img/library/doksan-night.webp) center top/100% auto no-repeat,#0d191d}
+#careerRoot .cr-card:focus{outline:2px solid var(--dk)}
+#careerRoot .cr-sc-bar i{transform-origin:left;animation:dkBar .75s ease-out both}
+.cr-live-ov .cr-top{background:linear-gradient(110deg,#071418,#1a393c);padding:10px;border-radius:14px}
+.cr-live-ov .cr-prog i,.cr-live-ov .cr-mom i{transition:width .4s}
+.cr-live-ov .dk-goal:after{content:attr(data-goal);position:fixed;top:35%;left:50%;z-index:100;pointer-events:none;background:#baff58;color:#071418;font:italic 1000 clamp(40px,8vw,96px)/1 Arial;padding:12px 32px;animation:dkGoal 1.6s both}
+@keyframes dkGoal{0%,100%{opacity:0;transform:translateX(-50%) scale(.75)}15%,80%{opacity:1;transform:translateX(-50%) skew(-8deg)}}
+@keyframes dkFilm{from{transform:scale(1.07)}to{transform:scale(1)}}
+@keyframes dkRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes dkBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(hover:hover){#careerRoot .cr-choice:hover,.dk-fixtures button:hover{border-color:var(--dk);transform:translateY(-3px)}}
+@media(max-width:760px){.dk-fixtures{flex-direction:column;gap:5px}.dk-fixtures button{padding:8px 12px}#careerRoot .dk-cover{padding:16px;min-height:210px}#careerRoot .dk-cover h1{font-size:12vw}.dk-art{background-position:64% center}#careerRoot .cr-choices{grid-template-columns:minmax(0,1fr)}.dk-stats{gap:10px}.dk-stats b{font-size:17px}#careerRoot .cr-choice{padding:16px}#careerRoot .cr-choice select{max-width:100%}}
+@media(prefers-reduced-motion:reduce){#careerRoot *, .cr-live-ov *{animation:none!important;transition:none!important}.cr-live-ov .dk-goal:after{display:none}}

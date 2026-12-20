@@ -567,12 +567,20 @@ const Career = (() => {
       st.xi.forEach(id => { const p = P(id); if (p) p.morale = clamp(p.morale + mor, 20, 99); });
       line(`🎤 ${T('Devre arası konuşması', 'Half-time team talk')}: ${name} — ${msg}`, 'ht');
     }
+    let shownScore='0:0';
     function renderLive() {
       if (!ov) return;
       const L = lams(), share = clamp(Math.round(L.me / (L.me + L.op) * 100), 25, 75), SH = SHOUTS(), cool = Math.max(0, 6 - (st.min - st.shoutAt));
-      ov.querySelector('.cr-top').innerHTML = ICZ(`<div class="cr-match-kicker"><span>⚽ BABA. / ${T('MAÇ MERKEZİ', 'MATCH CENTRE')}</span><span class="cr-live-status">${st.done ? T('MAÇ BİTTİ', 'FULL TIME') : st.htOpen ? T('DEVRE ARASI', 'HALF-TIME') : '● ' + T('CANLI MAÇ', 'LIVE MATCH')}</span></div><header class="cr-score"><span><i class="cr-score-kit">${jersey(homeT, { size: 26 })}</i>${esc(homeT.name)}</span><b>${fx.home ? st.dGm : st.dGo} – ${fx.home ? st.dGo : st.dGm}</b><span>${esc(awayT.name)}<i class="cr-score-kit">${jersey(awayT, { size: 26, away: cdist(KIT(homeT).c1, KIT(awayT).c1) < 110 })}</i></span><em>${st.done ? T('MS', 'FT') : st.min + "'"}</em></header>
+      ov.querySelector('.cr-top').innerHTML = ICZ(`<div class="cr-match-kicker"><span>DOKSAN. / ${T('MAÇ MERKEZİ', 'MATCH CENTRE')}</span><span class="cr-live-status">${st.done ? T('MAÇ BİTTİ', 'FULL TIME') : st.htOpen ? T('DEVRE ARASI', 'HALF-TIME') : '● ' + T('CANLI MAÇ', 'LIVE MATCH')}</span></div><header class="cr-score"><span><i class="cr-score-kit">${jersey(homeT, { size: 26 })}</i>${esc(homeT.name)}</span><b>${fx.home ? st.dGm : st.dGo} – ${fx.home ? st.dGo : st.dGm}</b><span>${esc(awayT.name)}<i class="cr-score-kit">${jersey(awayT, { size: 26, away: cdist(KIT(homeT).c1, KIT(awayT).c1) < 110 })}</i></span><em>${st.done ? T('MS', 'FT') : st.min + "'"}</em></header>
         <div class="cr-prog"><i style="width:${st.min / 90 * 100}%"></i></div>
         <div class="cr-mom"><span>${T('Baskı', 'Momentum')}</span><div><i style="width:${share}%"></i></div><small>${share}% – ${100 - share}%</small></div>`);
+      const score=st.dGm+':'+st.dGo;
+      if(score!==shownScore){
+        shownScore=score;
+        const live=ov.querySelector('.cr-live');
+        live.dataset.goal=T('GOL!','GOAL!');
+        live.classList.remove('dk-goal');void live.offsetWidth;live.classList.add('dk-goal');
+      }
       if (m2) m2.setMomentum(fx.home ? share : 100 - share);
       const dyn = ov.querySelector('.cr-dyn');
       // Düğmeler her dakika yeniden çizilmez: yalnızca durumları değişince kurulur (aksi halde dokunuşlar kaçar)
@@ -1034,14 +1042,13 @@ const Career = (() => {
     let ds = null; try { ds = JSON.parse(localStorage.getItem('draft_state')); } catch (e) {}
     const dn = ds ? Object.values(ds.picks || {}).filter(Boolean).length : 0;
     host.innerHTML = `<section id="career-section" class="cr cr-start">
-      <p class="eyebrow">BABA. / ${T('Oyunlar', 'Games')} / ${T('Menajerlik Kariyeri', 'Manager Career')}</p>
-      <h1 class="display">${T('Menajerlik<br><em>kariyeri.</em>', 'Manager<br><em>career.</em>')}</h1>
-      <p class="cr-lead">${T('Draft’tan bağımsız, sezonlar boyu süren bir kariyer: bütçe, transfer, kondisyon, sakatlık, sponsorlar, tesisler, altyapı ve canlı maç müdahalesi.', 'A multi-season career, separate from the Draft: budget, transfers, fitness, injuries, sponsors, facilities, academy and live match control.')}</p>
+      <header class="dk-cover"><div class="dk-art"></div><div class="dk-label">BABA. / ${T('FUTBOL MENAJERLİĞİ','FOOTBALL MANAGEMENT')}</div>
+<h1>DOKSAN<span>.</span></h1><p>${T('90 dakika. Bir ömürlük kariyer.', '90 minutes. A lifetime in football.')}</p></header>
       <div class="cr-choices">
         <article class="cr-choice"><span class="cr-ico">🏗️</span><h2>${T('Yeni Kariyer Başlat', 'Start a New Career')}</h2><p>${T('Kendi kulübünü kur: başlangıç kadrosu (23 oyuncu) ve 25 M€ bütçe. Ligin en zayıf takımının yerini alırsın.', 'Found your own club: a 23-man starting squad and a €25M budget. You replace the league’s weakest side.')}</p>
           <details class="cr-idwrap"><summary>🛡️ ${T('Kulüp kimliğini ayarla (isim, renk, forma, şehir, logo)', 'Set up your club identity (name, colours, kit, city, crest)')}</summary><div class="cr-idhost"></div></details>
           <button class="pill big" data-s="new">${T('Kulübümü kur', 'Found my club')} →</button></article>
-        <article class="cr-choice"><span class="cr-ico">🏟️</span><h2>${T('Mevcut Kulübü Çalıştır', 'Manage an Existing Club')}</h2><p>${T('Süper Lig kulüplerinden birinin başına geç: gerçek kadro, kulübün gücüne göre bütçe.', 'Take charge of a Süper Lig club: real squad, budget by club size.')}</p>
+        <article class="cr-choice"><span class="cr-ico">🏟️</span><h2>${T('Mevcut Kulübü Çalıştır', 'Manage an Existing Club')}</h2><p>${T('Süper Lig’den TFF 2. Lig’e kadar bir kulüp seç. Transfer bütçen kulübüne bağlı.', 'Choose a team from the top three Turkish tiers. Your transfer budget depends on the club.')}</p>
           <select class="cr-clubsel" aria-label="${T('Kulüp seç', 'Choose a club')}">
             <optgroup label="Süper Lig">${clubs().filter(c => (c.league || 'TUR_SL') === 'TUR_SL').map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>
             <optgroup label="TFF 1. Lig">${clubs().filter(c => c.league === 'TUR_1L').map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>
@@ -1069,12 +1076,14 @@ const Career = (() => {
     if (m.identity && typeof ClubID !== 'undefined' && ClubID.get()) { const c = ClubID.get(); Object.assign(m, { name: c.name || m.name, short: c.short || ClubID.autoShort(c.name) || m.short, c1: c.c1, c2: c.c2, kit: c.kit }); }
     const body = tab === 'squad' ? squadTab() : tab === 'transfer' ? transferTab() : tab === 'league' ? leagueTab() : tab === 'club' ? clubTab() : centerTab();
     host.innerHTML = ICZ(`<section id="career-section" class="cr">
-      <header class="cr-head">${logoOf(m, 58)}<div class="cr-id"><p class="eyebrow">${T('Menajerlik Kariyeri', 'Manager Career')} · ${T('Sezon', 'Season')} ${S.season} (${S.year}/${String(S.year + 1).slice(2)})</p><h1>${esc(m.name)}</h1></div>
+      <header class="cr-head">${logoOf(m, 58)}<div class="cr-id"><p class="eyebrow">${'DOKSAN.'} · ${T('Sezon', 'Season')} ${S.season} (${S.year}/${String(S.year + 1).slice(2)})</p><h1>${esc(m.name)}</h1></div>
         <div class="cr-head-kits" aria-label="${T('Formalar', 'Kits')}"><figure>${jersey(m, { size: 58, title: T('1. forma (iç saha)', 'Home kit') })}<figcaption>${T('1. forma', 'Home')}</figcaption></figure><figure>${jersey(m, { size: 58, away: true, title: T('2. forma (deplasman)', 'Away kit') })}<figcaption>${T('2. forma', 'Away')}</figcaption></figure></div>
         <div class="cr-kpis"><span class="chip">💰 <b>${M(S.budget)}</b></span><span class="chip">📅 ${T('Hafta', 'Week')} <b>${Math.min(S.week + 1, WEEKS)}/${WEEKS}</b></span><span class="chip">🏆 <b>${rank}.</b></span><span class="chip">⭐ <b>${rating()}</b></span></div></header>
       <nav class="cr-tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</nav>
       <div class="cr-body">${body}</div></section>`);
     bind();
+    const focus = host.querySelector('[data-dk-focus]');
+    if (focus) focus.onclick=()=>{const el=host.querySelector('.cr-grid2 .cr-card.big, .cr-card.next');if(el){el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}};
     const tb = host.querySelector('.cr-tabs'), on = tb && tb.querySelector('.on'); if (on) tb.scrollLeft = on.offsetLeft - 16;
     if (before && before.size && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
       host.querySelectorAll('.cr-slot[data-pid]').forEach(el => { const o = before.get(el.dataset.pid); if (!o) { el.classList.add('pop'); return; } const n = el.getBoundingClientRect(), dx = o.left - n.left, dy = o.top - n.top; if (Math.abs(dx) + Math.abs(dy) < 2) return;
@@ -1114,18 +1123,22 @@ const Career = (() => {
     const clubColor = /^#[0-9a-fA-F]{3,8}$/.test(me().c1 || '') ? me().c1 : '#59e13b';
     const featured = S.squad.filter(p => Number.isFinite(p.r)).slice().sort((a,b) => b.r - a.r).slice(0,3);
     const myForm = (S.table[me().id] && Array.isArray(S.table[me().id].form)) ? S.table[me().id].form.slice(-5) : [];
-    const showcase = `<section class="cr-team-spotlight" style="--team-accent:${clubColor}" aria-label="${T('Kulüp vitrini','Club showcase')}">
+    const starters = S.xi.map(P).filter(Boolean);
+    const readiness = starters.length ? Math.round(avg(starters.map(p=>p.cond))) : 0;
+    const row = S.table[me().id];
+    const upcoming = [0,1,2].map(offset=>myFixture(S.week+offset)).filter(f=>f && f.opp);
+    const showcase = `<section class="cr-team-spotlight dk-stage" style="--team-accent:${clubColor}">
       <div class="cr-spotlight-copy">
-        <p class="cr-spotlight-kicker">BABA. / ${T('KULÜP MERKEZİ','CLUB CENTRE')} · ${S.year}/${String(S.year+1).slice(-2)}</p>
-        <div class="cr-spotlight-identity">${logoOf(me(),76)}<div><small>${T('TAKIMININ HİKÂYESİNİ YAZ','WRITE YOUR CLUB STORY')}</small><h2>${esc(me().name)}</h2><p>${T('Her hafta yeni bir karar. Her maç yeni bir mücadele.','A new decision each week. A new challenge every match.')}</p></div></div>
-        <div class="cr-spotlight-metrics"><div><span>${T('LİG SIRASI','LEAGUE RANK')}</span><strong>#${rank}</strong></div><div><span>${T('TAKIM GÜCÜ','TEAM RATING')}</span><strong>${rating()}</strong></div><div><span>${T('SEZON','SEASON')}</span><strong>${S.season}</strong></div></div>
-        <div class="cr-spotlight-actions"><button type="button" class="pill" data-spotlight-tab="squad">${T('Kadroyu yönet','Manage squad')} →</button><button type="button" class="pill ghost" data-spotlight-tab="league">${T('Puan durumu','Standings')}</button></div>
+        <div class="dk-label">${fx ? T('HAFTA','WEEK')+' '+(S.week+1)+' / '+(fx.home?T('İÇ SAHA','HOME'):T('DEPLASMAN','AWAY')) : T('SEZON SONU','END OF SEASON')}</div>
+        <h2>${fx ? esc(fx.opp.name) : esc(me().name)}</h2>
+        <div class="dk-stats">${[[T('Puan','Points'),row.pts],[T('Averaj','Goal diff.'),row.gf-row.ga],[T('Diziliş','Formation'),S.formation],[T('11 kondisyon','XI fitness'),readiness+'%']].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+        <div class="cr-spotlight-actions"><button class="pill" data-dk-focus>${!S.sponsor&&S.offers?T('Sponsor seç','Pick sponsor'):pend?T('Kararı incele','Review decision'):T('Maç hazırlığı','Match preview')} →</button><button class="pill ghost" data-spotlight-tab="squad">${T('Taktik','Tactics')}</button></div>
       </div>
       <div class="cr-spotlight-side"><p class="cr-spotlight-kicker">${T('ÖNE ÇIKAN OYUNCULAR','KEY PLAYERS')}</p>
         <div class="cr-spotlight-players">${featured.map((p,i)=>`<div class="cr-featured-player"><div class="cr-featured-kit" aria-hidden="true">${jersey(me(), { size: 46, num: p.num })}</div><div class="cr-featured-info"><b>${esc(p.name)}</b><small>${PZ(p.pos)} · ${p.age} ${T('yaş','yrs')}</small></div><strong>${p.r}</strong></div>`).join('')}</div>
-        <div class="cr-spotlight-form"><span>${T('SON MAÇLAR','RECENT FORM')}</span><div>${myForm.length?myForm.map(x=>`<i class="${x}">${x}</i>`).join(''):'<small>—</small>'}</div></div>
+        <div class="cr-spotlight-form"><span>${T('SON MAÇLAR','RECENT FORM')}</span><div>${myForm.length?myForm.map(x=>`<i class="${x}">${T(x,({G:'W',M:'L',B:'D'})[x]||x)}</i>`).join(''):'<small>—</small>'}</div></div>
       </div></section>`;
-    return showcase + `<div class="cr-grid2">
+    return showcase + (upcoming.length ? `<div class="dk-fixtures">${upcoming.map((f,i)=>`<button data-spotlight-tab="league">${jersey(f.opp,{size:38})}<span><small>${T('Hafta','Week')} ${S.week+i+1} · ${f.home?T('İç saha','Home'):T('Deplasman','Away')}</small><b>${esc(f.opp.name)}</b></span><strong>#${currentStandings.findIndex(t=>t.id===f.opp.id)+1}</strong></button>`).join('')}</div>`:'') + `<div class="cr-grid2">
       <div>${card}
         ${S.sponsor && !(pend && pend.kind === 'season') ? boardCard(rank) : ''}
         ${fx && !pend && S.sponsor ? `<article class="cr-card next"><p class="eyebrow">${T('Sıradaki maç', 'Next match')} · ${T('Hafta', 'Week')} ${S.week + 1} · ${fx.home ? T('İç saha', 'Home') : T('Deplasman', 'Away')}</p>
