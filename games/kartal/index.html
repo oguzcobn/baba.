@@ -2,9 +2,10 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Altın Kartal — 6-DoF Gerçekçi Uçuş, Avlanma &amp; Yaşam Döngüsü Simülasyonu</title>
   <script src="vendor/three.min.js"></script>
+  <script src="../shared/baba-mobile-controls.js?v=2"></script>
   <style>
     :root {
       --bg-dark: #0b1320;
@@ -3803,6 +3804,8 @@
 
           // Kontroller (%100 Klavye — Fare uçuşta devre dışı)
           var keys = {};
+          var mobileAxis = {x:0,y:0};
+          var mobileKeys = {};
           var isStarted = false;
           var isVisionActive = false;
           var invertPitch = false;
@@ -3852,6 +3855,35 @@
           window.addEventListener('keyup', function (e) {
             keys[e.code] = false;
           });
+
+          if (window.BABAMobileControls) {
+            var touch = BABAMobileControls.mount({
+              joystick: {label:'Uçuş yönü',onMove:function(x,y){mobileAxis.x=x;mobileAxis.y=y;}},
+              right: [
+                {label:'Kanat',code:'Space',key:' '},
+                {label:'Dalış',code:'ShiftLeft',key:'Shift'},
+                {label:'Fren',code:'KeyB',key:'b'},
+                {label:'Görüş',code:'KeyE',key:'e'},
+                {label:'Kamera',code:'KeyC',key:'c'},
+                {label:'Otomatik',code:'KeyO',key:'o'}
+              ],
+              onInput:function(k,down){
+                mobileKeys[k.code]=down;
+                if(down && ['KeyE','KeyC','KeyO'].indexOf(k.code)!==-1){
+                  window.dispatchEvent(new KeyboardEvent('keydown',{code:k.code,key:k.key,bubbles:true}));
+                  window.dispatchEvent(new KeyboardEvent('keyup',{code:k.code,key:k.key,bubbles:true}));
+                }
+              }
+            });
+            touch.setVisible(false);
+            var syncTouch=function(){touch.setVisible(isStarted && !document.getElementById('settings-panel').classList.contains('open'));};
+            document.getElementById('start-btn').addEventListener('click',syncTouch);
+            autoModeBtn.addEventListener('click',syncTouch);
+            new MutationObserver(syncTouch).observe(document.getElementById('settings-panel'),{attributes:true,attributeFilter:['class']});
+            new MutationObserver(syncTouch).observe(startOverlay,{attributes:true,attributeFilter:['class']});
+          }
+          window.addEventListener('blur',function(){keys={};});
+          document.addEventListener('visibilitychange',function(){if(document.hidden)keys={};});
 
           // Ayar Paneli Etkileşimleri
           var settingsPanel = document.getElementById('settings-panel');
@@ -3938,12 +3970,14 @@
             var rawPitch = 0.0;
             if (keys.KeyW || keys.ArrowUp) rawPitch -= 1.0;
             if (keys.KeyS || keys.ArrowDown) rawPitch += 1.0;
+            rawPitch = clamp(rawPitch + mobileAxis.y, -1, 1);
             if (invertPitch) rawPitch = -rawPitch;
 
             var rawRoll = 0.0;
             if (keys.KeyA || keys.ArrowLeft) rawRoll -= 1.0;
             if (keys.KeyD || keys.ArrowRight) rawRoll += 1.0;
 
+            rawRoll = clamp(rawRoll + mobileAxis.x, -1, 1);
             var rate = clamp(dt * 8.5, 0, 1);
             smoothPitch = lerp(smoothPitch, rawPitch, rate);
             smoothRoll = lerp(smoothRoll, rawRoll, rate);
@@ -3952,9 +3986,9 @@
               pitch: smoothPitch,
               roll: smoothRoll,
               yaw: 0.0,
-              tuck: !!(keys.ShiftLeft || keys.ShiftRight),
-              brake: !!(keys.KeyB || keys.ControlLeft || keys.ControlRight),
-              flapHold: !!keys.Space,
+              tuck: !!(keys.ShiftLeft || keys.ShiftRight || mobileKeys.ShiftLeft),
+              brake: !!(keys.KeyB || keys.ControlLeft || keys.ControlRight || mobileKeys.KeyB),
+              flapHold: !!(keys.Space || mobileKeys.Space),
               huntingSwoop: hunting.nearestPreyDist < 65.0
             };
           }
