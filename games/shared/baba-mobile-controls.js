@@ -28,9 +28,10 @@ function mount(options){
  pad.append(knob);root.append(pad);
  const left=root.querySelector('.bmc-left');if(left)left.style.bottom='calc(max(20px,env(safe-area-inset-bottom)) + clamp(100px,24vmin,148px) + 8px)';
  let pointer=null;
+ const math=global.BABAMobileMath, fx=math&&j.filter?new math.OneEuro(1.5,.25):null, fy=math&&j.filter?new math.OneEuro(1.5,.25):null;
  function axis(x,y){knob.style.transform='translate('+x*30+'px,'+y*30+'px)';if(j.onMove)j.onMove(x,y);}
- function move(e){if(pointer!==e.pointerId)return;const r=pad.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const len=Math.hypot(x,y);if(len>1){x/=len;y/=len;}if(len<0.14){x=0;y=0;}axis(x,y);}
- function stop(){if(pointer===null)return;const id=pointer;pointer=null;if(pad.hasPointerCapture(id))pad.releasePointerCapture(id);axis(0,0);}
+ function move(e){if(pointer!==e.pointerId)return;const r=pad.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);if(fx&&fy){const t=performance.now()/1000;x=fx.sample(x,t);y=fy.sample(y,t);}if(math){[x,y]=math.radial(x,y,j.deadzone??.12,j.gamma??1.35);}else{const len=Math.hypot(x,y);if(len>1){x/=len;y/=len;}if(len<0.14){x=0;y=0;}}axis(x,y);}
+ function stop(){if(pointer===null)return;const id=pointer;pointer=null;if(fx)fx.reset();if(fy)fy.reset();if(pad.hasPointerCapture(id))pad.releasePointerCapture(id);axis(0,0);}
  pad.addEventListener('pointerdown',e=>{if(pointer!==null)return;e.preventDefault();pointer=e.pointerId;pad.setPointerCapture(pointer);move(e);});
  pad.addEventListener('pointermove',move);
  for(const event of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(event,e=>{if(e.pointerId===pointer)stop();});
