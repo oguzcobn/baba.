@@ -37,6 +37,41 @@ export const DrivingTelemetryHud: React.FC<DrivingTelemetryHudProps> = ({
 }) => {
   const [steering,setSteering]=React.useState(0);
   const [pedals,setPedals]=React.useState({brake:0,throttle:0});
+  const [tilt,setTilt]=React.useState(false);
+  const [tiltStatus,setTiltStatus]=React.useState('');
+  const [sensitivity,setSensitivity]=React.useState(1);
+  const neutral=React.useRef<number|null>(null);
+  const filtered=React.useRef(0);
+  const enableTilt=async()=>{
+    if(tilt){setTilt(false);setTiltStatus('');return;}
+    try{
+      const api=window.DeviceOrientationEvent as typeof DeviceOrientationEvent & {requestPermission?:()=>Promise<string>};
+      if(!api){setTiltStatus('Sensör desteklenmiyor');return;}
+      if(api.requestPermission && await api.requestPermission()!=='granted'){setTiltStatus('Sensör izni verilmedi');return;}
+      neutral.current=null;filtered.current=0;setTilt(true);setTiltStatus('Telefonu düz tutun');
+    }catch{setTiltStatus('Sensör erişimi başarısız');}
+  };
+  React.useEffect(()=>{
+    if(!tilt)return;
+    let last=0;
+    const reset=()=>{neutral.current=null;filtered.current=0;setSteering(0);onTouchInput({steer:0});};
+    const update=(e:DeviceOrientationEvent)=>{
+      if(document.hidden||e.gamma===null||e.beta===null)return;
+      const angle=screen.orientation?.angle ?? Number((window as Window & {orientation?:number}).orientation ?? 0);
+      const raw=angle===90?e.beta:angle===270||angle===-90?-e.beta:angle===180?-e.gamma:e.gamma;
+      if(neutral.current===null){neutral.current=raw;setTiltStatus('Eğim aktif');}
+      const delta=((raw-neutral.current+540)%360)-180;
+      const target=Math.abs(delta)<3?0:Math.max(-1,Math.min(1,-delta*sensitivity/32));
+      filtered.current+=(target-filtered.current)*0.24;
+      last=performance.now();setSteering(filtered.current);onTouchInput({steer:filtered.current});
+    };
+    const timer=window.setInterval(()=>{if(last&&performance.now()-last>600){reset();last=0;setTiltStatus('Sensör bekleniyor');}},250);
+    window.addEventListener('deviceorientation',update);
+    window.addEventListener('orientationchange',reset);
+    window.addEventListener('blur',reset);
+    document.addEventListener('visibilitychange',reset);
+    return()=>{window.clearInterval(timer);window.removeEventListener('deviceorientation',update);window.removeEventListener('orientationchange',reset);window.removeEventListener('blur',reset);document.removeEventListener('visibilitychange',reset);reset();};
+  },[tilt,sensitivity,onTouchInput]);
   const wheelPointer=React.useRef<number|null>(null);
   const wheelOrigin=React.useRef(0);
   const releaseWheel=(e:React.PointerEvent<HTMLDivElement>)=>{if(wheelPointer.current!==e.pointerId)return;wheelPointer.current=null;setSteering(0);onTouchInput({steer:0});};
@@ -401,10 +436,15 @@ export const DrivingTelemetryHud: React.FC<DrivingTelemetryHudProps> = ({
       {/* Analog mobile driving controls */}
       <div className="impact-touch-controls pointer-events-none fixed inset-x-0 z-30 flex justify-between items-end" style={{bottom:'calc(76px + env(safe-area-inset-bottom))',paddingLeft:'max(12px, env(safe-area-inset-left))',paddingRight:'max(12px, env(safe-area-inset-right))'}}>
         <div className="pointer-events-auto relative flex items-center justify-center rounded-full border-4 border-slate-400/70 bg-slate-950/80 select-none" role="slider" aria-label="Direksiyon" aria-valuemin={-100} aria-valuemax={100} aria-valuenow={Math.round(steering*100)} style={{width:'clamp(92px,22vmin,140px)',aspectRatio:1,touchAction:'none',transform:'rotate('+(-steering*85)+'deg)'}}
-          onPointerDown={e=>{if(wheelPointer.current!==null)return;e.preventDefault();wheelPointer.current=e.pointerId;e.currentTarget.setPointerCapture(e.pointerId);wheelOrigin.current=e.clientX;}}
+          onPointerDown={e=>{if(tilt||wheelPointer.current!==null)return;e.preventDefault();wheelPointer.current=e.pointerId;e.currentTarget.setPointerCapture(e.pointerId);wheelOrigin.current=e.clientX;}}
           onPointerMove={e=>{if(wheelPointer.current!==e.pointerId)return;const value=Math.max(-1,Math.min(1,(wheelOrigin.current-e.clientX)/55));setSteering(value);onTouchInput({steer:value});}}
           onPointerUp={releaseWheel} onPointerCancel={releaseWheel} onLostPointerCapture={releaseWheel}>
           <div className="absolute inset-x-2 h-2 bg-slate-400/70 rounded pointer-events-none"/><div className="absolute bottom-2 top-1/2 w-2 bg-slate-400/70 rounded pointer-events-none"/><span className="relative rounded-full bg-slate-800 p-3 text-xs text-white pointer-events-none">IMPACT</span>
+        </div>
+        <div className="pointer-events-auto absolute left-3 bottom-full mb-2 flex flex-col gap-1 rounded-lg bg-slate-950/80 p-2 text-xs text-white">
+          <button type="button" className="min-h-10 px-2 border rounded" onClick={enableTilt}>{tilt?'Direksiyona dön':'Eğimle sür'}</button>
+          {tilt&&<><button type="button" className="min-h-10 border rounded" onClick={()=>{neutral.current=null;filtered.current=0;onTouchInput({steer:0});}}>Kalibre et</button><label>Hassasiyet <input type="range" min="0.5" max="1.8" step="0.1" value={sensitivity} onChange={e=>setSensitivity(Number(e.target.value))}/></label></>}
+          {tiltStatus&&<span role="status">{tiltStatus}</span>}
         </div>
         <div className="pointer-events-auto flex items-end gap-2">
           <button type="button" aria-label="El freni" className="rounded-lg border border-white/30 bg-slate-950/90 px-3 h-12 text-xs text-white" style={{touchAction:'none'}} onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);onTouchInput({handbrake:true});}} onPointerUp={()=>onTouchInput({handbrake:false})} onPointerCancel={()=>onTouchInput({handbrake:false})} onLostPointerCapture={()=>onTouchInput({handbrake:false})}>EL FRENİ</button>
