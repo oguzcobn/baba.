@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>PELAGOS — Hidrodinamik Suya Giriş &amp; Akışkan Fiziği Laboratuvarı</title>
 <link rel="stylesheet" href="tailwind.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2578,7 +2578,29 @@
   $('btnBreach').addEventListener('click', () => { LIFE.life.whale = true; document.querySelector('[data-life=whale]').checked = true; LIFE.breach(); });
   $('btnHunt').addEventListener('click', () => { LIFE.life.shark = true; document.querySelector('[data-life=shark]').checked = true; LIFE.hunt(); });
   $('btnDolphins').addEventListener('click', () => { LIFE.life.dolphins = true; document.querySelector('[data-life=dolphins]').checked = true; LIFE.callDolphins(); });
-  document.querySelectorAll('[data-pad]').forEach((b) => { const k = b.dataset.pad; b.addEventListener('pointerdown', (e) => { e.preventDefault(); LIFE.input[k] = true; }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, () => { LIFE.input[k] = false; })); });
+  const padPointers = new Map();
+  function clearPadInput() {
+    padPointers.clear();
+    for (const k of Object.keys(LIFE.input)) LIFE.input[k] = false;
+  }
+  document.querySelectorAll('[data-pad]').forEach((b) => {
+    const k = b.dataset.pad;
+    b.style.touchAction = 'none';
+    b.setAttribute('aria-label', ({up:'İleri',down:'Geri',left:'Sol',right:'Sağ'})[k] || k);
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); b.setPointerCapture(e.pointerId);
+      padPointers.set(e.pointerId,k); LIFE.input[k] = true;
+    });
+    const release = (e) => {
+      if(padPointers.get(e.pointerId)!==k) return;
+      padPointers.delete(e.pointerId);
+      LIFE.input[k] = Array.from(padPointers.values()).includes(k);
+    };
+    for(const ev of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(ev,release);
+  });
+  window.addEventListener('blur',clearPadInput);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearPadInput();});
+  $('btnExitVeh').addEventListener('click',clearPadInput);
   document.querySelectorAll('.tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
