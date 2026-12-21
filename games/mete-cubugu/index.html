@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>Mete'nin Çubuğu — Osmanlı Kılıç Sanatı ve Bedesten Mezadı</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1145,22 +1145,34 @@ function initThree() {
   img.src = DAMASCUS_DATA_URL;
 
   // Input listeners for 360° orbit & zoom
+  const orbitPointers = new Map();
+  wrap.style.touchAction = 'none';
   wrap.addEventListener('pointerdown', (e) => {
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    wrap.setPointerCapture(e.pointerId);
+    orbitPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     camCtrl.dragging = true;
-    camCtrl.lastX = e.clientX;
-    camCtrl.lastY = e.clientY;
     camCtrl.autoRotate = false;
     audio.unlock();
   });
-  window.addEventListener('pointermove', (e) => {
-    if (!camCtrl.dragging) return;
-    const dx = e.clientX - camCtrl.lastX;
-    const dy = e.clientY - camCtrl.lastY;
-    camCtrl.lastX = e.clientX; camCtrl.lastY = e.clientY;
-    camCtrl.targetTheta -= dx * 0.0085;
-    camCtrl.targetPhi = Math.max(0.35, Math.min(2.65, camCtrl.targetPhi - dy * 0.007));
+  wrap.addEventListener('pointermove', (e) => {
+    const prev = orbitPointers.get(e.pointerId);
+    if (!prev) return;
+    const other = Array.from(orbitPointers.entries()).find(([id])=>id!==e.pointerId);
+    orbitPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(other){
+      const p=other[1], before=Math.hypot(prev.x-p.x,prev.y-p.y), after=Math.hypot(e.clientX-p.x,e.clientY-p.y);
+      if(before>8 && after>8) camCtrl.targetRadius=Math.max(1.55,Math.min(7.2,camCtrl.targetRadius*before/after));
+    }else{
+      camCtrl.targetTheta -= (e.clientX-prev.x)*0.0085;
+      camCtrl.targetPhi=Math.max(0.35,Math.min(2.65,camCtrl.targetPhi-(e.clientY-prev.y)*0.007));
+    }
   });
-  window.addEventListener('pointerup', () => { camCtrl.dragging = false; });
+  const releaseOrbit = (e)=>{orbitPointers.delete(e.pointerId);camCtrl.dragging=orbitPointers.size>0;};
+  for(const ev of ['pointerup','pointercancel','lostpointercapture']) wrap.addEventListener(ev,releaseOrbit);
+  const resetOrbit=()=>{orbitPointers.clear();camCtrl.dragging=false;};
+  window.addEventListener('blur',resetOrbit);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)resetOrbit();});
   wrap.addEventListener('wheel', (e) => {
     e.preventDefault();
     camCtrl.targetRadius = Math.max(1.55, Math.min(7.2, camCtrl.targetRadius + e.deltaY * 0.0032));
