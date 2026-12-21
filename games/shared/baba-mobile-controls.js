@@ -2,7 +2,7 @@
 (function(global){
 'use strict';
 function mount(options){
- const o=options||{}, target=o.target||window, held=new Map(), active=new Map();
+ const o=options||{}, target=o.target||window, held=new Map(), active=new Map(), joystickResets=[];
  const root=document.createElement('div');
  root.className='baba-mobile-controls';
  root.setAttribute('aria-label','Game touch controls');
@@ -11,7 +11,7 @@ function mount(options){
  document.head.append(style);document.body.append(root);
  function emit(type,key){if(o.onInput){o.onInput(key,type==='keydown');return;}target.dispatchEvent(new KeyboardEvent(type,{key:key.key,code:key.code,bubbles:true,cancelable:true}));}
  function release(id){const item=active.get(id);if(!item)return;active.delete(id);const n=(held.get(item.code)||1)-1;if(n<=0){held.delete(item.code);emit('keyup',item);}else held.set(item.code,n);if(![...active.values()].some(x=>x.button===item.button))item.button.removeAttribute('data-held');}
- function reset(){for(const id of [...active.keys()])release(id);}
+ function reset(){for(const id of [...active.keys()])release(id);for(const stop of joystickResets)stop();}
  for(const side of ['left','right']){
  const group=document.createElement('div');group.className='bmc-group bmc-'+side;root.append(group);
  for(const cfg of (o[side]||[])){
@@ -20,6 +20,22 @@ function mount(options){
  for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,e=>release(e.pointerId));
  b.addEventListener('contextmenu',e=>e.preventDefault());
  }}
+ if(o.joystick){
+ const j=o.joystick, pad=document.createElement('div'), knob=document.createElement('div');
+ pad.setAttribute('aria-label',j.label||'Movement joystick');
+ pad.style.cssText='position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));width:clamp(100px,24vmin,148px);aspect-ratio:1;border-radius:50%;background:#10182088;border:1px solid #ffffff66;pointer-events:auto;touch-action:none;display:grid;place-items:center';
+ knob.style.cssText='width:42%;aspect-ratio:1;border-radius:50%;background:#ffffff99;pointer-events:none';
+ pad.append(knob);root.append(pad);
+ const left=root.querySelector('.bmc-left');if(left)left.style.bottom='calc(max(20px,env(safe-area-inset-bottom)) + clamp(100px,24vmin,148px) + 8px)';
+ let pointer=null;
+ function axis(x,y){knob.style.transform='translate('+x*30+'px,'+y*30+'px)';if(j.onMove)j.onMove(x,y);}
+ function move(e){if(pointer!==e.pointerId)return;const r=pad.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const len=Math.hypot(x,y);if(len>1){x/=len;y/=len;}if(len<0.14){x=0;y=0;}axis(x,y);}
+ function stop(){if(pointer===null)return;const id=pointer;pointer=null;if(pad.hasPointerCapture(id))pad.releasePointerCapture(id);axis(0,0);}
+ pad.addEventListener('pointerdown',e=>{if(pointer!==null)return;e.preventDefault();pointer=e.pointerId;pad.setPointerCapture(pointer);move(e);});
+ pad.addEventListener('pointermove',move);
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(event,e=>{if(e.pointerId===pointer)stop();});
+ joystickResets.push(stop);
+ }
  function visibility(){if(document.hidden)reset();}
  window.addEventListener('blur',reset);document.addEventListener('visibilitychange',visibility);
  return {reset,setVisible(v){if(!v)reset();root.hidden=!v;},destroy(){reset();window.removeEventListener('blur',reset);document.removeEventListener('visibilitychange',visibility);root.remove();style.remove();}};
