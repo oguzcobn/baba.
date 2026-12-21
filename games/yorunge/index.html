@@ -5124,6 +5124,9 @@
           else if (e.code === 'Comma') { sim.warpIdx = Math.max(0, sim.warpIdx - 1); updateWarpUI(); }
         });
         window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+        const clearFlightKeys = () => { for (const key of Object.keys(keys)) keys[key] = false; };
+        window.addEventListener('blur', clearFlightKeys);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) clearFlightKeys(); });
 
         overlayCanvas.addEventListener('wheel', (e) => { e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.18 : 1 / 1.18); }, { passive: false });
 
@@ -5232,9 +5235,21 @@
 
         const bindHold = (id, side) => {
           const el = document.getElementById(id);
-          const start = (e) => { e.preventDefault(); sound.init(); touchSteer[side] = true; };
-          const stop = () => { touchSteer[side] = false; };
-          el.addEventListener('pointerdown', start); el.addEventListener('pointerup', stop); el.addEventListener('pointerleave', stop); el.addEventListener('pointercancel', stop);
+          const pointers = new Set();
+          el.style.touchAction = 'none';
+          const start = (e) => {
+            e.preventDefault(); sound.init();
+            el.setPointerCapture(e.pointerId);
+            pointers.add(e.pointerId); touchSteer[side] = true;
+          };
+          const stop = (e) => {
+            pointers.delete(e.pointerId); touchSteer[side] = pointers.size > 0;
+          };
+          const reset = () => { pointers.clear(); touchSteer[side] = false; };
+          el.addEventListener('pointerdown', start);
+          for (const event of ['pointerup','pointercancel','lostpointercapture']) el.addEventListener(event, stop);
+          window.addEventListener('blur', reset);
+          document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
         };
         bindHold('btn-rot-left', 'left'); bindHold('btn-rot-right', 'right');
 
