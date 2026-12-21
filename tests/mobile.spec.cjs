@@ -478,7 +478,7 @@ test.describe('Premium football UI integration',()=>{
  test('Career start or saved dashboard remains visible with themed cards',async({page})=>{
   await page.goto(BASE+'#career');
   await expect(page.locator('#careerRoot .cr')).toBeVisible({timeout:15000});
-  await expect(page.locator('#careerRoot .cr .display, #careerRoot .cr-head').first()).toBeVisible();
+  await expect(page.locator('#careerRoot .cr .display, #careerRoot .dk-cover h1, #careerRoot .cr-head').first()).toBeVisible();
   const theme=await page.locator('#careerRoot').evaluate(el=>getComputedStyle(el).backgroundImage);
   expect(theme).toContain('gradient');
  });
