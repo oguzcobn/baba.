@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Camera,
   Eye,
@@ -332,9 +332,9 @@ export default function App() {
     showToast('Ekran görüntüsü indirildi');
   };
 
-  const handleTouchInput = (partial: Partial<ControlInput>) => {
+  const handleTouchInput = useCallback((partial: Partial<ControlInput>) => {
     engineRef.current?.setTouchInput(partial);
-  };
+  }, []);
 
   const handleChangeCameraFov = (fovDeg: number) => {
     setCameraFov(fovDeg);
