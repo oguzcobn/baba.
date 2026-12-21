@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>MÜDAFİ: Ağır Ceza Dosyası — 2026/418 E. "Liman Gecesi" | Av. Kaan</title>
   <!-- Tailwind CSS -->
   <link rel="stylesheet" href="tailwind.css" />
@@ -329,7 +329,22 @@
       .dock-item { min-width: 56px; padding: 7px 8px 6px; }
       .spatial-dock-bar { padding: 6px 8px 8px; gap: 4px; }
     }
-  </style>
+  
+    /* BABA mobile: preserve reading and decision-making space. */
+    @media (max-width: 780px), (pointer: coarse) {
+      #app { min-height: 100dvh; }
+      button, [role="button"] { min-height: 44px; touch-action: manipulation; }
+      .spatial-dock-bar { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+      .dock-item { flex-shrink: 0; min-width: 60px; min-height: 48px; }
+      #modal-root { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+      #modal-box { max-height: 85vh; max-height: calc(100dvh - max(24px, env(safe-area-inset-top) + env(safe-area-inset-bottom) + 24px)); overscroll-behavior: contain; }
+      #toast-container { max-width: calc(100vw - 32px); right: max(12px, env(safe-area-inset-right)); }
+      .vn-stage { border-radius: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .portrait-speaking, .portrait-enter, .animate-shake, .rain-layer, .pulse-gold { animation: none !important; }
+    }
+</style>
 </head>
 <body class="antialiased selection:bg-amber-600/40 selection:text-amber-100">
 
