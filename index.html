@@ -26,7 +26,14 @@ document.head.appendChild(l)})();</script>
 <style>/* Keep native scrolling and pinch zoom, but prevent double-tap zoom on controls. */
 a,button,[role="button"],[data-action],[data-game],input,select,textarea{touch-action:manipulation}
 
-/* Full-page game viewport; scoped to catalog game routes only. */
+@media (pointer:coarse), (max-width:700px) {
+.baba-play-bar{gap:5px;min-height:48px}
+.baba-play-bar a,.baba-play-bar button,.baba-play-help summary{min-height:44px;min-width:44px;padding:5px 7px}
+.baba-play-actions{gap:3px;max-width:75%;overflow-x:auto;scrollbar-width:none}
+.baba-play-help > div{position:fixed;top:calc(54px + env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));max-height:65dvh}
+body.baba-play-embedded #view .baba-play-frame{padding-bottom:env(safe-area-inset-bottom)!important}
+}
+ /* Full-page game viewport; scoped to catalog game routes only. */
 body.baba-play-route > header.nav,
 body.baba-play-route #bbMobileNav,
 body.baba-play-route #quickNavBtn {display:none!important}
