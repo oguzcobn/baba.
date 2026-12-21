@@ -667,3 +667,48 @@ test.describe('Footballer birthdate accuracy',()=>{
     expect(migrated).toEqual({age:29,dob:'1998-12-29',season:2028,stored:29});
   });
 });
+
+
+test.describe('Manager Career professional operations room',()=>{
+  test.use({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  test.beforeEach(async({page})=>await page.addInitScript(()=>sessionStorage.setItem('baba_ok','1')));
+  test('opens manager career and keeps all five menu sections accessible',async({page})=>{
+    await page.goto(BASE+'#career');
+    await expect(page.locator('#career-section.cr-start')).toBeVisible({timeout:15000});
+    await page.locator('#career-section [data-s="new"]').click();
+    await expect(page.locator('#career-section .cr-head')).toBeVisible({timeout:15000});
+    const tiles=page.locator('.cr-tabs .cr-nav-tile');
+    await expect(tiles).toHaveCount(5);
+    await expect(page.locator('.cr-command')).toBeVisible();
+    await expect(page.locator('.cr-command-metrics>div')).toHaveCount(4);
+    const dims=await page.evaluate(()=>({screen:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,tiles:[...document.querySelectorAll('.cr-nav-tile')].map(el=>({w:el.getBoundingClientRect().width,h:el.getBoundingClientRect().height}))}));
+    expect(dims.scroll).toBeLessThanOrEqual(dims.screen+3);
+    expect(dims.tiles.every(x=>x.w>=44&&x.h>=44)).toBeTruthy();
+    await tiles.nth(1).click();
+    await expect(tiles.nth(1)).toHaveAttribute('aria-selected','true');
+    await tiles.first().click();
+    await expect(page.locator('.cr-command')).toBeVisible();
+    await expect(page.locator('.cr-advice').first()).toBeVisible();
+    await page.locator('.cr-advice').first().click();
+    await expect(page.locator('.cr-tabs .cr-nav-tile.on')).not.toHaveAttribute('data-tab','center');
+  });
+});
+
+test.describe('Manager Career five European leagues',()=>{
+  test.use({viewport:{width:390,height:844}});
+  test.beforeEach(async({page})=>await page.addInitScript(()=>{sessionStorage.setItem('baba_ok','1');localStorage.removeItem('baba_career_save');}));
+  test('selects England and builds a 38-week career without altering save version',async({page})=>{
+    await page.goto(BASE+'#career');
+    await expect(page.locator('.cr-league-pick')).toHaveCount(6);
+    await page.locator('[data-league="en"]').click();
+    await expect(page.locator('[data-league="en"]')).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('.cr-clubsel option')).toHaveCount(20);
+    await page.locator('[data-s="club"]').click();
+    const save=await page.evaluate(()=>JSON.parse(localStorage.getItem('baba_career_save')));
+    expect(save.league).toBe('en');
+    expect(save.teams).toHaveLength(20);
+    expect(save.fix).toHaveLength(38);
+    expect(save.v).toBe(1);
+    await expect(page.locator('.cr-head')).toContainText('Premier League');
+  });
+});

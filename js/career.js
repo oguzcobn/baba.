@@ -84,7 +84,25 @@ const Career = (() => {
   const GOALS = () => ({ long: T('ceza sahası dışından müthiş bir şutla', 'with a stunning strike from outside the box'), cross: T('kanattan gelen ortada kafayla', 'with a header from a cross'), through: T('ara pasla kaleciyle karşı karşıya kalıp soğukkanlı bir vuruşla', 'one-on-one after a through ball, coolly'), corner: T('kornerden gelen topta', 'from a corner'), pen: T('penaltıdan', 'from the penalty spot'), rebound: T('dönen topu tamamlayarak', 'by tucking in the rebound'), fk: T('frikikten kavisli bir vuruşla', 'with a curling free kick'), cutin: T('içeri kat edip uzak köşeye plase vuruşla', 'cutting inside and curling into the far corner'), cutback: T('çizgiden geri çıkan topa vurarak', 'from a cutback'), target: T('pivotun indirdiği topa ilk vuruşla', 'first time from the target man’s lay-off') });
   const GW = { dengeli: { long: 1, cross: 1, through: 1.2, corner: .6, pen: .4, rebound: .8, fk: .3, cutin: .8, cutback: 1, target: .6 }, kisa: { through: 1.8, cutback: 1.4, rebound: 1, cutin: 1, long: .6, cross: .5, corner: .5, pen: .5, fk: .3, target: .3 }, kanat: { cross: 2.6, cutback: 2, corner: .9, cutin: 1.2, through: .6, long: .5, rebound: .9, pen: .4, fk: .3, target: .5 }, arapas: { through: 3, cutin: .8, long: .6, cutback: .8, cross: .5, rebound: .6, corner: .5, pen: .5, fk: .3, target: .4 }, uzun: { target: 2.6, cross: 1.6, corner: 1, rebound: 1.2, long: 1, through: .5, cutback: .4, pen: .4, fk: .4, cutin: .3 }, kontra: { through: 2.8, cutin: 1, long: .8, cutback: 1, cross: .5, rebound: .5, corner: .4, pen: .5, fk: .3, target: .4 } };
   const clubs = () => (typeof CAREER_2026_EXPANSION !== 'undefined' ? CAREER_2026_EXPANSION.getAllCareerClubs() : (typeof DRAFT_CLUBS !== 'undefined' ? DRAFT_CLUBS : []));
-  const CLUB = id => clubs().find(c => c.id === id);
+  // Illustrative, unlicensed club universes with generated fictional squads.
+  const EURO_LEAGUES = {"en":{"name":"Premier League","flag":"🏴","clubs":["Arsenal","Aston Villa","Bournemouth","Brentford","Brighton","Burnley","Chelsea","Crystal Palace","Everton","Fulham","Leeds United","Liverpool","Manchester City","Manchester United","Newcastle United","Nottingham Forest","Sunderland","Tottenham","West Ham","Wolves"]},"es":{"name":"LaLiga","flag":"🇪🇸","clubs":["Real Madrid","Barcelona","Atlético Madrid","Athletic Club","Real Sociedad","Villarreal","Real Betis","Sevilla","Valencia","Celta Vigo","Osasuna","Getafe","Rayo Vallecano","Mallorca","Espanyol","Girona","Alavés","Elche","Levante","Real Oviedo"]},"it":{"name":"Serie A","flag":"🇮🇹","clubs":["Inter","AC Milan","Juventus","Napoli","Roma","Lazio","Atalanta","Fiorentina","Bologna","Torino","Genoa","Udinese","Sassuolo","Parma","Cagliari","Lecce","Verona","Pisa","Cremonese","Como"]},"de":{"name":"Bundesliga","flag":"🇩🇪","clubs":["Bayern München","Borussia Dortmund","Bayer Leverkusen","RB Leipzig","Eintracht Frankfurt","VfB Stuttgart","Wolfsburg","Freiburg","Mainz 05","Werder Bremen","Borussia Mönchengladbach","Augsburg","Union Berlin","Hoffenheim","Heidenheim","Hamburger SV","Köln","St. Pauli"]},"fr":{"name":"Ligue 1","flag":"🇫🇷","clubs":["Paris Saint-Germain","Marseille","Monaco","Lyon","Lille","Nice","Lens","Rennes","Strasbourg","Toulouse","Nantes","Brest","Auxerre","Angers","Le Havre","Metz","Lorient","Paris FC"]}};
+  const FIRST = ['Alex','Lucas','Marco','Daniel','Leo','Noah','Oscar','Gabriel','Victor','Elias','Julian','Mateo','Adrian','Felix','Hugo','Rafael','Luca','Theo','Max','Nico'];
+  const LAST = ['Silva','Martin','Garcia','Müller','Rossi','Costa','Fernandez','Moreau','Andersson','Kovacs','Santos','Lopez','Dubois','Novak','Schmidt','Ricci','Williams','Meyer','Alvarez','Pereira'];
+  function euroClubs(key) {
+    const league=EURO_LEAGUES[key]; if(!league) return [];
+    return league.clubs.map((name,i)=>{
+      const seed=hash(key+':'+name), strength=clamp(68+seed%15+(i<5?4:0),65,89);
+      const pos=['KL','KL','ST','ST','ST','ST','BK','BK','BK','BK','OS','OS','OS','OS','OS','OS','KN','KN','KN','KN','FV','FV','FV'];
+      const players=pos.map((p,j)=>{const n=seed+j*47;return [FIRST[n%FIRST.length]+' '+LAST[(n*7+j*11)%LAST.length],p,clamp(strength-8+n%15,59,92),'FC27'];});
+      return {league:key,id:key+'-'+i,name,short:name.split(' ').map(x=>x[0]).join('').slice(0,3).toUpperCase(),c1:['#192f52','#8a2c46','#136b63','#6e4e9b','#bc782a'][i%5],c2:'#f2f2e9',players};
+    });
+  }
+  let setupLeague='tr';
+  const european = Object.fromEntries(Object.keys(EURO_LEAGUES).map(k=>[k,euroClubs(k)]));
+  const byId = new Map(Object.values(european).flat().map(c=>[c.id,c]));
+  const CLUB = id => byId.get(id) || clubs().find(c=>c.id===id);
+  const careerClubs=()=>european[setupLeague] || clubs();
+  const activeWeeks=()=>S?.fix?.length || WEEKS;
   const NAT = n => (typeof DRAFT_NAT !== 'undefined' && DRAFT_NAT[n]) || 'TR';
 
   /* ---------------- gerçek doğum tarihleri ---------------- */
@@ -296,13 +314,13 @@ const Career = (() => {
     S.xi = F.map((_, i) => xi[i] || null);
   }
   function starterSquad() {
-    const want = { KL: 2, ST: 4, BK: 4, OS: 6, KN: 4, FV: 3 }, pool = clubs().flatMap(c => c.players.filter(p => p[3] === 'FC27' && p[2] >= 66 && p[2] <= 75).map(p => ({ c: c.id, name: p[0], pos: p[1], r: p[2] }))), out = [];
+    const want = { KL: 2, ST: 4, BK: 4, OS: 6, KN: 4, FV: 3 }, pool = careerClubs().flatMap(c => c.players.filter(p => p[3] === 'FC27' && p[2] >= 66 && p[2] <= 75).map(p => ({ c: c.id, name: p[0], pos: p[1], r: p[2] }))), out = [];
     for (const [pos, n] of Object.entries(want)) pool.filter(p => p.pos === pos).sort(() => Math.random() - .5).slice(0, n).forEach(p => out.push(p));
     return out;
   }
   function create(kind, clubId) {
     const cid = (typeof ClubID !== 'undefined' && ClubID.get()) || null;
-    S = { v: VER, created: Date.now(), kind, season: 1, year: 2026, week: 0, budget: 20, formation: '4-3-3', roles: {}, ment: 'dengeli', ti: Object.assign({}, TI_DEF), academy: [], squad: [], xi: [], removed: [], added: {}, results: [], news: [], pending: null,
+    S = { v: VER, created: Date.now(), kind, league:setupLeague, season: 1, year: 2026, week: 0, budget: 20, formation: '4-3-3', roles: {}, ment: 'dengeli', ti: Object.assign({}, TI_DEF), academy: [], squad: [], xi: [], removed: [], added: {}, results: [], news: [], pending: null,
       sponsor: null, offers: null, fac: { train: 0, med: 0, stadium: 0, scout: 0 }, pop: 40, scout: null, scouts: [], scouted: [], history: [], fin: null, ticketDisc: 0, matchLog: null, bench: [], training: 'top', focus: [], fam: 55, lg: {}, cold: {} };
     let mine;
     if (kind === 'club') {
@@ -324,20 +342,20 @@ const Career = (() => {
         S.budget = 25;
       }
       // en zayıf kulübün yerini al
-      const weakest = clubs().map(c => ({ c, s: avg(clubXI(c).map(p => p.r)) })).sort((a, b) => a.s - b.s)[0];
+      const weakest = careerClubs().filter(c=>european[setupLeague] || (c.league||"TUR_SL")==="TUR_SL").map(c => ({ c, s: avg(clubXI(c).map(p => p.r)) })).sort((a, b) => a.s - b.s)[0];
       S.replaced = weakest ? weakest.c.id : null;
     }
-    const myLg = kind === 'club' ? ((CLUB(clubId) && CLUB(clubId).league) || 'TUR_SL') : 'TUR_SL';
+    const myLg = european[setupLeague] ? setupLeague : kind === 'club' ? ((CLUB(clubId) && CLUB(clubId).league) || 'TUR_SL') : 'TUR_SL';
     S.myLeague = myLg;
     S.myUefa = kind === 'club' ? ((CLUB(clubId) && CLUB(clubId).uefa) || null) : null;
-    S.teams = clubs().filter(c => (c.league || 'TUR_SL') === myLg && c.id !== (kind === 'club' ? clubId : S.replaced)).map(c => ({ id: c.id, name: c.name, short: c.short, c1: c.c1, c2: c.c2, league: c.league || 'TUR_SL' })).concat([mine]);
-    while (S.teams.length > 18) S.teams.splice(S.teams.findIndex(t => !t.me), 1);
+    S.teams = careerClubs().filter(c => (c.league || 'TUR_SL') === myLg && c.id !== (kind === 'club' ? clubId : S.replaced)).map(c => ({ id: c.id, name: c.name, short: c.short, c1: c.c1, c2: c.c2, league: c.league || 'TUR_SL' })).concat([mine]);
+    while (S.teams.length > (european[setupLeague]?.length || 18)) S.teams.splice(S.teams.findIndex(t => !t.me), 1);
     S.fix = fixtures(S.teams.map(t => t.id).sort(() => Math.random() - .5)); S.table = freshTable();
     initOtherLeaguesAndUEFA(true);
-    S.rev = kind === 'club' ? clamp(S.squad.reduce((a, p) => a + wage(p), 0) * WEEKS * 1.02 / estIncome(), 1, 5) : 1;
+    S.rev = kind === 'club' ? clamp(S.squad.reduce((a, p) => a + wage(p), 0) * activeWeeks() * 1.02 / estIncome(), 1, 5) : 1;
     autoXI(); assignNums(); autoBench(); S.famKey = famKey(); S.offers = sponsorOffers(); S.academy = Array.from({ length: 4 }, () => Object.assign(prospect(), { since: 0 }));
     news(kind === 'club' ? T(`${mine.name} yönetimi seni teknik direktör olarak açıkladı. Hedef: üst sıralar!`, `${mine.name} have appointed you as manager. The target: the top of the table!`)
-      : T(`${mine.name} kuruldu ve ${S.replaced ? CLUB(S.replaced).name + ' yerine ' : ''}Süper Lig'e katıldı.`, `${mine.name} has been founded and joins the Süper Lig${S.replaced ? ' in place of ' + CLUB(S.replaced).name : ''}.`), 'big');
+      : T(`${mine.name} kuruldu ve ${S.replaced ? CLUB(S.replaced).name + ' yerine ' : ''}${LG_LABEL()[S.myLeague]} ligine katıldı.`, `${mine.name} has been founded and joins ${LG_LABEL()[S.myLeague]}${S.replaced ? ' in place of ' + CLUB(S.replaced).name : ''}.`), 'big');
     save();
   }
 
@@ -354,7 +372,7 @@ const Career = (() => {
   const facCost = k => FAC()[k][3] * (S.fac[k] + 1);
   const capacity = () => Math.round(8000 + S.pop * 250 + S.fac.stadium * 7000);
   // kulüp büyüklüğü: büyük kulüplerin gelirleri maaş yüküyle orantılıdır
-  const estIncome = () => capacity() * Math.min(1, .45 + S.pop / 140) * 15 / 1e6 * 17 + S.pop * .0018 * WEEKS + 8 * (.5 + S.pop / 100) + 4;
+  const estIncome = () => capacity() * Math.min(1, .45 + S.pop / 140) * 15 / 1e6 * (activeWeeks()/2) + S.pop * .0018 * activeWeeks() + 8 * (.5 + S.pop / 100) + 4;
 
   /* ---------------- maç motoru ---------------- */
   const SCW = { FV: 3, KN: 2.2, OS: 1.3, ST: .35, BK: .45, KL: 0 }, ASW = { FV: 1.6, KN: 3.4, OS: 3, ST: .35, BK: 1.6, KL: .05 };
@@ -715,7 +733,7 @@ const Career = (() => {
       };
       draw(); ov.appendChild(el); requestAnimationFrame(() => { const k = el.querySelector('[data-kick]'); if (k) k.focus({ preventScroll: true }); });
     }
-    const intro = () => { if (isDerby || topClash || S.week === WEEKS - 1) vsIntro(homeT, awayT, isDerby ? T('DERBİ', 'DERBY') : S.week === WEEKS - 1 ? T('SEZONUN SON MAÇI', 'FINAL DAY') : T('ZİRVE MAÇI', 'TOP-OF-THE-TABLE CLASH'), ov, begin); else begin(); };
+    const intro = () => { if (isDerby || topClash || S.week === activeWeeks() - 1) vsIntro(homeT, awayT, isDerby ? T('DERBİ', 'DERBY') : S.week === activeWeeks() - 1 ? T('SEZONUN SON MAÇI', 'FINAL DAY') : T('ZİRVE MAÇI', 'TOP-OF-THE-TABLE CLASH'), ov, begin); else begin(); };
     prematch(intro);
   }
 
@@ -832,7 +850,7 @@ const Career = (() => {
     S.pop = clamp(S.pop + (won ? .7 : draw ? .1 : -.5), 10, 100);
     // scout
     // scout: aynı anda birden çok bölge; yeni rapor eski rapordaki imzalanmamış oyuncuları silmez
-    const absW = S.season * WEEKS + S.week;
+    const absW = S.season * activeWeeks() + S.week;
     S.scouts = (S.scouts || []).filter(sc => { sc.left--; if (sc.left > 0) return true; const R = REG()[sc.region]; S.scouted = S.scouted.concat(Array.from({ length: 3 }, () => Object.assign(regen(sc.region), { from: sc.region, exp: absW + 9 }))); news(T(`🔭 ${R.n} raporu geldi: 3 genç yetenek bulundu.`, `🔭 The ${R.n} scouting report is in: 3 young talents found.`), 'good'); return false; });
     S.scouted = S.scouted.filter(p => { if (p.exp == null || p.exp > absW) return true; news(T(`🔭 ${p.name} için bekleme süresi doldu; başka bir kulüple anlaştı.`, `🔭 ${p.name} got tired of waiting and signed elsewhere.`), 'warn'); return false; });
     while (S.scouted.length > 12) { const gone = S.scouted.shift(); news(T(`🔭 Rapor listesi doldu: ${gone.name} listeden çıkarıldı.`, `🔭 Report list full: ${gone.name} dropped.`), 'warn'); }
@@ -842,7 +860,7 @@ const Career = (() => {
     news(`${won ? '✅' : draw ? '➖' : '❌'} ${T('Hafta', 'Week')} ${w + 1}: ${teamName(mr.h)} ${mr.gh}–${mr.ga} ${teamName(mr.a)}`, won ? 'good' : draw ? '' : 'bad');
     simOtherLeaguesAndUEFA(w);
     S.week++;
-    if (S.week >= WEEKS) seasonEnd(); else rollEvent();
+    if (S.week >= activeWeeks()) seasonEnd(); else rollEvent();
     autoFixXI(); cleanBench(); save();
   }
   // yardımcı antrenör: hızlı simülasyonda çok yorgun oyuncuyu aynı mevkideki dinç yedekle değiştirir
@@ -889,7 +907,7 @@ const Career = (() => {
       p.hist = (p.hist || []).concat([[S.year, p.r]]).slice(-8);
       if (p.lent) { news(T(`↩ ${p.name} gelişim kiralamasından döndü (${p.r}).`, `↩ ${p.name} is back from his development loan (${p.r}).`)); p.lent = null; }
       p.age++;
-      if (p.age <= 21 && p.r < p.pot) p.r = Math.min(p.pot, p.r + Math.max(1, Math.round((p.pot - p.r) * .25 * (.6 + p.apps / WEEKS) * (1 + S.fac.train * .12))));
+      if (p.age <= 21 && p.r < p.pot) p.r = Math.min(p.pot, p.r + Math.max(1, Math.round((p.pot - p.r) * .25 * (.6 + p.apps / activeWeeks()) * (1 + S.fac.train * .12))));
       else if (p.age >= 32) p.r = Math.max(50, p.r - (1 + rnd(p.age >= 34 ? 3 : 2)));
       p.cond = 100; p.inj = 0; p.sus = 0; p.yc = 0; p.sg = 0; p.sa = 0; p.apps = 0; p.prog = 0; p.morale = clamp(p.morale + 5, 30, 90);
       if (p.age >= 37 || (p.age >= 35 && chance(.4))) gone.push(p);
@@ -969,7 +987,7 @@ const Career = (() => {
   // Gerçekçi pazarlık: bonservis + maaş teklifi ya da kiralama. Kulüp ve oyuncu ayrı ayrı ikna edilir.
   function openDeal(x) {
     if (!UI) return;
-    const absW = S.season * WEEKS + S.week;
+    const absW = S.season * activeWeeks() + S.week;
     if (S.cold[x.name] === absW) return UI.alert(T('Görüşmeler kesildi', 'Talks have broken down'), T(`${x.cname} bu hafta ${x.name} için yeniden masaya oturmuyor. Gelecek hafta tekrar dene.`, `${x.cname} will not reopen talks for ${x.name} this week. Try again next week.`), 'x');
     const tmp = mkPlayer(x.name, x.pos, x.r, x.obj ? { age: x.obj.age, pot: x.obj.pot } : null), val = value(tmp), ask = x.price, w0 = baseWage(tmp), r1 = v => Math.round(v * 10) / 10;
     const seed = hash(x.name + '|' + S.season + '|' + S.week), thr = r1(ask * (.9 + (seed % 19) / 100)); // kulübün kabul eşiği: istenen bedelin %90–108'i
@@ -990,12 +1008,12 @@ const Career = (() => {
         ${mode === 'buy' ? `<label class="cr-deal-f"><span>${T('Bonservis teklifin', 'Your bid')} <small>${T('istenen', 'asking')}: ${M(ask)}</small></span><input type="range" data-fee min="${minFee}" max="${maxFee}" step="0.1" value="${fee}"><output>${M(fee)}</output></label>`
           : `<div class="cr-deal-f"><span>${T('Kiralama bedeli', 'Loan fee')} <small>${T('sabit', 'fixed')}</small></span><output>${M(loanFee)}</output></div>`}
         <label class="cr-deal-f"><span>${T('Haftalık maaş teklifin', 'Weekly wage offer')} <small>${T('beklenti yaklaşık', 'expects about')}: ${KW(w0)}</small></span><input type="range" data-wage min="${(w0 * .7).toFixed(4)}" max="${(w0 * 1.9).toFixed(4)}" step="${(w0 / 40).toFixed(5)}" value="${wg}"><output>${KW(wg)}</output></label>
-        <div class="cr-deal-sum"><span>${T('İlk ödeme', 'Upfront')} <b>${M(cost)}</b></span><span>${T('Sezonluk maaş', 'Season wages')} <b>${M(wg * WEEKS)}</b></span><span class="${cost > S.budget ? 'bad' : ''}">${T('Kalan bütçe', 'Budget left')} <b>${M(S.budget - cost)}</b></span></div>
+        <div class="cr-deal-sum"><span>${T('İlk ödeme', 'Upfront')} <b>${M(cost)}</b></span><span>${T('Sezonluk maaş', 'Season wages')} <b>${M(wg * activeWeeks())}</b></span><span class="${cost > S.budget ? 'bad' : ''}">${T('Kalan bütçe', 'Budget left')} <b>${M(S.budget - cost)}</b></span></div>
         ${msg ? `<p class="cr-deal-msg ${msg[1] || ''}">${esc(msg[0])}</p>` : `<p class="cr-deal-msg">${T('Teklifini ayarla ve gönder. Kulüp bedeli, oyuncu maaşı değerlendirir.', 'Set your offer and submit. The club judges the fee, the player the wage.')}</p>`}
         <div class="crm-row"><button type="button" class="crm-btn ghost" data-crm-x>${T('Vazgeç', 'Walk away')}</button>${counter ? `<button type="button" class="crm-btn alt" data-counter>${T('Karşı teklifi kabul et', 'Accept counter-offer')} · ${M(counter)}</button>` : ''}<button type="button" class="crm-btn" data-send>${T('Teklifi gönder', 'Submit offer')}</button></div>`);
       const q = s => md.el.querySelector(s);
       md.el.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; counter = null; msg = null; draw(); });
-      const live = () => { const c2 = mode === 'loan' ? loanFee : fee, outs = md.el.querySelectorAll('.cr-deal-f output'), sum = md.el.querySelectorAll('.cr-deal-sum b'); if (mode === 'buy') outs[0].textContent = M(fee); outs[outs.length - 1].textContent = KW(wg); sum[0].textContent = M(c2); sum[1].textContent = M(wg * WEEKS); sum[2].textContent = M(S.budget - c2); sum[2].parentNode.className = c2 > S.budget ? 'bad' : ''; };
+      const live = () => { const c2 = mode === 'loan' ? loanFee : fee, outs = md.el.querySelectorAll('.cr-deal-f output'), sum = md.el.querySelectorAll('.cr-deal-sum b'); if (mode === 'buy') outs[0].textContent = M(fee); outs[outs.length - 1].textContent = KW(wg); sum[0].textContent = M(c2); sum[1].textContent = M(wg * activeWeeks()); sum[2].textContent = M(S.budget - c2); sum[2].parentNode.className = c2 > S.budget ? 'bad' : ''; };
       if (q('[data-fee]')) q('[data-fee]').oninput = e => { fee = r1(+e.target.value); counter = null; live(); };
       q('[data-wage]').oninput = e => { wg = +e.target.value; live(); };
       if (q('[data-counter]')) q('[data-counter]').onclick = () => { fee = counter; counter = null; submit(true); };
@@ -1039,28 +1057,57 @@ const Career = (() => {
   const condBar = p => `<i class="cr-cond ${p.cond < 60 ? 'low' : p.cond < 80 ? 'mid' : ''}"><b style="width:${p.cond}%"></b></i>`;
   const badge = p => (p.lent ? `<span class="cr-b" title="${T('Gelişim kiralığında', 'Out on loan')}">🔁</span>` : '') + (p.inj ? `<span class="cr-b inj" title="${T('Sakat', 'Injured')}">🚑 ${p.inj}h</span>` : '') + (p.sus ? `<span class="cr-b sus" title="${T('Cezalı', 'Suspended')}">🟥 ${p.sus}</span>` : '') + (p.yc >= 4 ? `<span class="cr-b">🟨${p.yc}</span>` : '') + (p.listed ? `<span class="cr-b">💼</span>` : '') + (p.loan ? `<span class="cr-b" title="${T('Kiralık', 'On loan')}">${T('KİR', 'LOAN')}</span>` : '') + (S.focus && S.focus.includes(p.id) ? `<span class="cr-b pot" title="${T('Bireysel gelişim odağı', 'Individual focus')}">🎯</span>` : '') + (p.age <= 21 && p.pot - p.r >= 8 ? `<span class="cr-b pot">⭐ ${p.pot}</span>` : '') + (typeof Traits !== 'undefined' ? traitsOf(p).map(t => `<span class="cr-b tr" title="${esc(Traits.LABEL()[t])}">${Traits.ICON[t]}</span>`).join('') : '');
 
+  /* Manager's desk: recommendations derived from live squad data, never cached in saves. */
+  function managerDesk() {
+    const active = S.xi.map(P).filter(Boolean);
+    const tired = active.filter(p => p.cond < 70);
+    const unavailable = active.filter(p => !avail(p));
+    const avgCondition = active.length ? Math.round(avg(active.map(p => p.cond))) : 0;
+    const avgMorale = S.squad.length ? Math.round(avg(S.squad.map(p => p.morale))) : 0;
+    const wages = S.squad.reduce((a, p) => a + wage(p), 0);
+    const readiness = Math.round(clamp((active.length / 11) * 55 + avgCondition * .3 + avgMorale * .15 - unavailable.length * 8, 0, 100));
+    const suggestions = [];
+    if (active.length < 11 || unavailable.length) suggestions.push({ icon: '🧩', title: T('İlk 11 kontrolü', 'Check starting XI'), desc: T(`${11 - active.length} boş yer · ${unavailable.length} cezalı/sakat oyuncu`, `${11 - active.length} empty slots · ${unavailable.length} unavailable players`), tab: 'squad' });
+    if (tired.length) suggestions.push({ icon: '🩺', title: T('Rotasyon gerekli', 'Rotation recommended'), desc: T(`${tired.length} oyuncu %70 kondisyonun altında`, `${tired.length} starters below 70% fitness`), tab: 'squad' });
+    if (S.squad.length < 20 && S.budget > 1) suggestions.push({ icon: '🔎', title: T('Kadro derinliği', 'Squad depth'), desc: T('Yedek alternatifleri için transfer pazarını incele', 'Explore transfer options for squad depth'), tab: 'transfer' });
+    if (S.budget < wages * 12) suggestions.push({ icon: '💼', title: T('Finansal planlama', 'Financial planning'), desc: T('Bütçe 12 haftalık maaşın altında', 'Budget covers fewer than 12 weeks of wages'), tab: 'club' });
+    if (!suggestions.length) suggestions.push({ icon: '✨', title: T('Maça hazırsın', 'Ready for kick-off'), desc: T('Kadron dengeli görünüyor; taktiklerini gözden geçir', 'Your squad looks balanced; review your tactics'), tab: 'squad' });
+    const fmt = n => Number.isFinite(n) ? n : 0;
+    return `<section class="cr-command" aria-label="${T('Menajer kontrol merkezi', 'Manager command centre')}">
+      <div class="cr-command-heading"><div><p class="cr-command-kicker">MANAGER HQ / ${T('HAFTA', 'WEEK')} ${Math.min(S.week + 1, activeWeeks())}</p><h2>${T('Maç haftası brifingi', 'Matchweek briefing')}</h2><p>${T('Kararların sahaya yansır. Önce takımının durumunu kontrol et.', 'Your decisions shape results. Start with your squad readiness.')}</p></div><div class="cr-readiness" role="img" aria-label="${T('Hazırlık puanı', 'Readiness score')} ${readiness}/100" style="--readiness:${readiness}%"><strong>${readiness}</strong><small>${T('HAZIRLIK', 'READINESS')}</small></div></div>
+      <div class="cr-command-metrics">
+        <div><span>⚡ ${T('Kondisyon', 'Fitness')}</span><strong>${fmt(avgCondition)}<small>%</small></strong><div class="cr-meter"><i style="width:${fmt(avgCondition)}%"></i></div></div>
+        <div><span>🤝 ${T('Moral', 'Morale')}</span><strong>${fmt(avgMorale)}<small>%</small></strong><div class="cr-meter"><i style="width:${fmt(avgMorale)}%"></i></div></div>
+        <div><span>🧠 ${T('Taktik', 'Tactics')}</span><strong>${esc(S.formation)}</strong><small>${esc(PLANS()[S.style] || PLANS().dengeli)}</small></div>
+        <div><span>💶 ${T('Maaş / hafta', 'Weekly wages')}</span><strong>${M(wages)}</strong><small>${T('Kalan bütçe', 'Available budget')}: ${M(S.budget)}</small></div>
+      </div>
+      <div class="cr-command-advice"><h3>${T('Teknik ekibin önerileri', 'Backroom staff advice')}</h3><div class="cr-advice-grid">${suggestions.slice(0, 3).map(a => `<button class="cr-advice" data-tab="${a.tab}"><span class="cr-advice-icon">${a.icon}</span><span><b>${a.title}</b><small>${a.desc}</small></span><span aria-hidden="true">↗</span></button>`).join('')}</div></div>
+    </section>`;
+  }
   function startScreen() {
     let ds = null; try { ds = JSON.parse(localStorage.getItem('draft_state')); } catch (e) {}
     const dn = ds ? Object.values(ds.picks || {}).filter(Boolean).length : 0;
     host.innerHTML = `<section id="career-section" class="cr cr-start">
       <header class="dk-cover"><div class="dk-art"></div><div class="dk-label">BABA. / ${T('FUTBOL MENAJERLİĞİ','FOOTBALL MANAGEMENT')}</div>
 <h1>DOKSAN<span>.</span></h1><p>${T('90 dakika. Bir ömürlük kariyer.', '90 minutes. A lifetime in football.')}</p></header>
+      <section class="cr-league-setup"><p class="eyebrow">FM CLASSIC · ${T('LİG SEÇİMİ','LEAGUE SELECT')}</p><h2>${T('Kariyerine nerede başlayacaksın?','Where will your career begin?')}</h2><div class="cr-league-list">${[['tr','🇹🇷',T('Türkiye','Türkiye')],...Object.entries(EURO_LEAGUES).map(([k,v])=>[k,v.flag,v.name])].map(([k,flag,name])=>`<button class="cr-league-pick ${setupLeague===k?'on':''}" data-league="${k}" aria-pressed="${setupLeague===k}"><span>${flag}</span><strong>${name}</strong><small>${k==='tr'?T('4 lig','4 leagues'):EURO_LEAGUES[k].clubs.length+' '+T('takım','clubs')}</small></button>`).join('')}</div><p class="cr-data-note">${T('Avrupa kulüpleri örnek simülasyon evrenidir; kadrolar kurgusaldır, resmi EA FC 27 verisi değildir.','European clubs are an illustrative simulation universe; squads are fictional, not official EA FC 27 data.')}</p></section>
       <div class="cr-choices">
         <article class="cr-choice"><span class="cr-ico">🏗️</span><h2>${T('Yeni Kariyer Başlat', 'Start a New Career')}</h2><p>${T('Kendi kulübünü kur: başlangıç kadrosu (23 oyuncu) ve 25 M€ bütçe. Ligin en zayıf takımının yerini alırsın.', 'Found your own club: a 23-man starting squad and a €25M budget. You replace the league’s weakest side.')}</p>
           <details class="cr-idwrap"><summary>🛡️ ${T('Kulüp kimliğini ayarla (isim, renk, forma, şehir, logo)', 'Set up your club identity (name, colours, kit, city, crest)')}</summary><div class="cr-idhost"></div></details>
           <button class="pill big" data-s="new">${T('Kulübümü kur', 'Found my club')} →</button></article>
-        <article class="cr-choice"><span class="cr-ico">🏟️</span><h2>${T('Mevcut Kulübü Çalıştır', 'Manage an Existing Club')}</h2><p>${T('Süper Lig’den TFF 2. Lig’e kadar bir kulüp seç. Transfer bütçen kulübüne bağlı.', 'Choose a team from the top three Turkish tiers. Your transfer budget depends on the club.')}</p>
+        <article class="cr-choice"><span class="cr-ico">🏟️</span><h2>${T('Mevcut Kulübü Çalıştır', 'Manage an Existing Club')}</h2><p>${T('Seçtiğin ligden bir kulüp belirle. Transfer bütçen kulübüne bağlı.', 'Choose a club from the selected league. Your transfer budget depends on the club.')}</p>
           <select class="cr-clubsel" aria-label="${T('Kulüp seç', 'Choose a club')}">
-            <optgroup label="Süper Lig">${clubs().filter(c => (c.league || 'TUR_SL') === 'TUR_SL').map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>
+            ${european[setupLeague] ? careerClubs().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('') : `            <optgroup label="Süper Lig">${clubs().filter(c => (c.league || 'TUR_SL') === 'TUR_SL').map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>
             <optgroup label="TFF 1. Lig">${clubs().filter(c => c.league === 'TUR_1L').map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>
             <optgroup label="TFF 2. Lig Beyaz Grup">${clubs().filter(c => c.league === 'TUR_2L_BEYAZ').map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>
-            <optgroup label="TFF 2. Lig Kırmızı Grup">${clubs().filter(c => c.league === 'TUR_2L_KIRMIZI').map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>
+            <optgroup label="TFF 2. Lig Kırmızı Grup">${clubs().filter(c => c.league === 'TUR_2L_KIRMIZI').map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>`}
           </select><div class="cr-kitprev" aria-live="polite"></div><button class="pill big" data-s="club">${T('Göreve başla', 'Take the job')} →</button></article>
         <article class="cr-choice ${dn ? '' : 'off'}"><span class="cr-ico">📥</span><h2>${T('Son Draft Kadromu Aktar', 'Import My Last Draft Squad')}</h2><p>${dn ? T(`Draft’ta kurduğun ${dn} kişilik kadro kariyerine taşınır; eksikler altyapıdan tamamlanır. Bütçe 12 M€.`, `Your ${dn}-player Draft squad moves into the career; gaps are filled from the academy. Budget €12M.`) : T('Önce Draft modunda bir kadro kur.', 'Build a squad in Draft mode first.')}</p>
           ${dn ? `<button class="pill big" data-s="draft">${T('Kadromu aktar', 'Import squad')} →</button>` : `<a class="pill big ghost" href="#draft">${T('Draft Moduna git', 'Go to Draft mode')} →</a>`}</article>
       </div></section>`;
     const idh = host.querySelector('.cr-idhost'); if (idh && typeof ClubID !== 'undefined') ClubID.editor(idh);
     // takım seçiminde kulübün 1. ve 2. (deplasman) forması gerçek tasarımıyla gösterilir
+    host.querySelectorAll('[data-league]').forEach(b=>b.onclick=()=>{setupLeague=b.dataset.league;startScreen();});
     const sel = host.querySelector('.cr-clubsel'), prev = host.querySelector('.cr-kitprev');
     const showKits = () => { const c = CLUB(sel.value); if (c && prev) prev.innerHTML = `<figure>${jersey(c, { size: 96, num: 10, title: c.name + ' — ' + T('iç saha forması', 'home kit') })}<figcaption>${T('1. forma', 'Home')}</figcaption></figure><figure>${jersey(c, { size: 96, num: 10, away: true, title: c.name + ' — ' + T('deplasman forması', 'away kit') })}<figcaption>${T('2. forma', 'Away')}</figcaption></figure><p><b>${esc(c.name)}</b><span>${c.players.filter(p => p[3] === 'FC27').length} ${T('oyuncu', 'players')}</span></p>`; };
     if (sel) { sel.onchange = showKits; showKits(); }
@@ -1077,15 +1124,15 @@ const Career = (() => {
     if (m.identity && typeof ClubID !== 'undefined' && ClubID.get()) { const c = ClubID.get(); Object.assign(m, { name: c.name || m.name, short: c.short || ClubID.autoShort(c.name) || m.short, c1: c.c1, c2: c.c2, kit: c.kit }); }
     const body = tab === 'squad' ? squadTab() : tab === 'transfer' ? transferTab() : tab === 'league' ? leagueTab() : tab === 'club' ? clubTab() : centerTab();
     host.innerHTML = ICZ(`<section id="career-section" class="cr">
-      <header class="cr-head">${logoOf(m, 58)}<div class="cr-id"><p class="eyebrow">${'DOKSAN.'} · ${T('Sezon', 'Season')} ${S.season} (${S.year}/${String(S.year + 1).slice(2)})</p><h1>${esc(m.name)}</h1></div>
+      <header class="cr-head">${logoOf(m, 58)}<div class="cr-id"><p class="eyebrow">DOKSAN. · ${esc(LG_LABEL()[S.myLeague]||'')} · ${T('Sezon', 'Season')} ${S.season} (${S.year}/${String(S.year + 1).slice(2)})</p><h1>${esc(m.name)}</h1></div>
         <div class="cr-head-kits" aria-label="${T('Formalar', 'Kits')}"><figure>${jersey(m, { size: 58, title: T('1. forma (iç saha)', 'Home kit') })}<figcaption>${T('1. forma', 'Home')}</figcaption></figure><figure>${jersey(m, { size: 58, away: true, title: T('2. forma (deplasman)', 'Away kit') })}<figcaption>${T('2. forma', 'Away')}</figcaption></figure></div>
-        <div class="cr-kpis"><span class="chip">💰 <b>${M(S.budget)}</b></span><span class="chip">📅 ${T('Hafta', 'Week')} <b>${Math.min(S.week + 1, WEEKS)}/${WEEKS}</b></span><span class="chip">🏆 <b>${rank}.</b></span><span class="chip">⭐ <b>${rating()}</b></span></div></header>
-      <nav class="cr-tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</nav>
+        <div class="cr-kpis"><span class="chip">💰 <b>${M(S.budget)}</b></span><span class="chip">📅 ${T('Hafta', 'Week')} <b>${Math.min(S.week + 1, activeWeeks())}/${activeWeeks()}</b></span><span class="chip">🏆 <b>${rank}.</b></span><span class="chip">⭐ <b>${rating()}</b></span></div></header>
+      <nav class="cr-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" aria-selected="${tab === k}" class="cr-nav-tile ${tab === k ? 'on' : ''}" data-tab="${k}"><span class="cr-nav-icon" aria-hidden="true">${l.split(' ')[0]}</span><span class="cr-nav-text">${l.slice(l.indexOf(' ') + 1)}</span></button>`).join('')}</nav>
       <div class="cr-body">${body}</div></section>`);
     bind();
     const focus = host.querySelector('[data-dk-focus]');
     if (focus) focus.onclick=()=>{const el=host.querySelector('.cr-grid2 .cr-card.big, .cr-card.next');if(el){el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}};
-    const tb = host.querySelector('.cr-tabs'), on = tb && tb.querySelector('.on'); if (on) tb.scrollLeft = on.offsetLeft - 16;
+
     if (before && before.size && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
       host.querySelectorAll('.cr-slot[data-pid]').forEach(el => { const o = before.get(el.dataset.pid); if (!o) { el.classList.add('pop'); return; } const n = el.getBoundingClientRect(), dx = o.left - n.left, dy = o.top - n.top; if (Math.abs(dx) + Math.abs(dy) < 2) return;
         el.style.transition = 'none'; el.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`; el.getBoundingClientRect(); el.style.transition = 'transform .6s cubic-bezier(.22,1,.36,1)'; el.style.transform = ''; el.addEventListener('transitionend', () => { el.style.transition = ''; }, { once: true }); });
@@ -1139,7 +1186,7 @@ const Career = (() => {
         <div class="cr-spotlight-players">${featured.map((p,i)=>`<div class="cr-featured-player"><div class="cr-featured-kit" aria-hidden="true">${jersey(me(), { size: 46, num: p.num })}</div><div class="cr-featured-info"><b>${esc(p.name)}</b><small>${PZ(p.pos)} · ${p.age} ${T('yaş','yrs')}</small></div><strong>${p.r}</strong></div>`).join('')}</div>
         <div class="cr-spotlight-form"><span>${T('SON MAÇLAR','RECENT FORM')}</span><div>${myForm.length?myForm.map(x=>`<i class="${x}">${T(x,({G:'W',M:'L',B:'D'})[x]||x)}</i>`).join(''):'<small>—</small>'}</div></div>
       </div></section>`;
-    return showcase + (upcoming.length ? `<div class="dk-fixtures">${upcoming.map((f,i)=>`<button data-spotlight-tab="league">${jersey(f.opp,{size:38})}<span><small>${T('Hafta','Week')} ${S.week+i+1} · ${f.home?T('İç saha','Home'):T('Deplasman','Away')}</small><b>${esc(f.opp.name)}</b></span><strong>#${currentStandings.findIndex(t=>t.id===f.opp.id)+1}</strong></button>`).join('')}</div>`:'') + `<div class="cr-grid2">
+    return showcase + managerDesk() + (upcoming.length ? `<div class="dk-fixtures">${upcoming.map((f,i)=>`<button data-spotlight-tab="league">${jersey(f.opp,{size:38})}<span><small>${T('Hafta','Week')} ${S.week+i+1} · ${f.home?T('İç saha','Home'):T('Deplasman','Away')}</small><b>${esc(f.opp.name)}</b></span><strong>#${currentStandings.findIndex(t=>t.id===f.opp.id)+1}</strong></button>`).join('')}</div>`:'') + `<div class="cr-grid2">
       <div>${card}
         ${S.sponsor && !(pend && pend.kind === 'season') ? boardCard(rank) : ''}
         ${fx && !pend && S.sponsor ? `<article class="cr-card next"><p class="eyebrow">${T('Sıradaki maç', 'Next match')} · ${T('Hafta', 'Week')} ${S.week + 1} · ${fx.home ? T('İç saha', 'Home') : T('Deplasman', 'Away')}</p>
@@ -1154,7 +1201,7 @@ const Career = (() => {
         ${trainCard()}
         <article class="cr-card"><p class="eyebrow">${T('Kulüp özeti', 'Club summary')}</p><div class="cr-stats"><div><small>${T('Bütçe', 'Budget')}</small><b>${M(S.budget)}</b></div><div><small>${T('Takım reytingi', 'Team rating')}</small><b>${rating()}</b></div><div><small>${T('Lig sırası', 'League position')}</small><b>${rank}.</b></div><div><small>${T('Popülarite', 'Popularity')}</small><b>${Math.round(S.pop)}</b></div><div><small>${T('Kadro', 'Squad')}</small><b>${S.squad.length}</b></div><div><small>${T('Haftalık maaş', 'Weekly wages')}</small><b>${M(S.squad.reduce((a, p) => a + wage(p), 0))}</b></div></div>
           ${S.sponsor ? `<p class="muted sm">${T('Sponsor', 'Sponsor')}: <b>${esc(S.sponsor.name)}</b></p>` : ''}</article>
-        <article class="cr-card"><p class="eyebrow">${T('Haberler', 'News')}</p><ul class="cr-news">${S.news.slice(0, 10).map(n => `<li class="${n.k}"><small>S${n.s} · ${T('H', 'W')}${Math.min(n.w + 1, WEEKS)}</small>${esc(n.t)}</li>`).join('')}</ul></article>
+        <article class="cr-card"><p class="eyebrow">${T('Haberler', 'News')}</p><ul class="cr-news">${S.news.slice(0, 10).map(n => `<li class="${n.k}"><small>S${n.s} · ${T('H', 'W')}${Math.min(n.w + 1, activeWeeks())}</small>${esc(n.t)}</li>`).join('')}</ul></article>
       </div></div>`;
   }
 
@@ -1270,7 +1317,7 @@ const Career = (() => {
     const order={potential:(a,b)=>b.pot-a.pot||b.r-a.r,price:(a,b)=>a.price-b.price||b.r-a.r,age:(a,b)=>a.age-b.age||b.pot-a.pot};
     const results=pool.filter(x=>(!mFilter.pos||x.pos===mFilter.pos) && (mFilter.max===-1?x.price<=S.budget:!mFilter.max||x.price<=mFilter.max) && (!mFilter.q||x.name.toLocaleLowerCase('tr-TR').includes(mFilter.q.toLocaleLowerCase('tr-TR')))).sort(order[mFilter.sort]||((a,b)=>b.r-a.r));
     const all=results.slice(0,mFilter.limit||60);
-    const absW = S.season * WEEKS + S.week;
+    const absW = S.season * activeWeeks() + S.week;
     return transferDesk(pool)+`<div class="cr-grid2"><div><article class="cr-card"><p class="eyebrow">${T('Oyuncu ara', 'Search players')} · ${T('Bütçe', 'Budget')}: <b>${M(S.budget)}</b></p>
         <div class="cr-filters"><input data-mf="q" placeholder="${T('İsim ara…', 'Search name…')}" value="${esc(mFilter.q)}"><select data-mf="pos"><option value="">${T('Tüm mevkiler', 'All positions')}</option>${POS.map(p => `<option value="${p}" ${mFilter.pos === p ? 'selected' : ''}>${PZ(p)}</option>`).join('')}</select>
           <select data-mf="sort" aria-label="${T('Sıralama','Sort')}">${[['rating',T('Güç','Overall')],['potential',T('Potansiyel','Potential')],['price',T('En ucuz','Lowest fee')],['age',T('En genç','Youngest')]].map(([v,l])=>`<option value="${v}" ${mFilter.sort===v?'selected':''}>${l}</option>`).join('')}</select><select data-mf="max"><option value="0">${T('Fiyat sınırı yok', 'No price limit')}</option>${[1, 3, 5, 10, 20].map(v => `<option value="${v}" ${mFilter.max === v ? 'selected' : ''}>≤ ${v} M€</option>`).join('')}<option value="-1" ${mFilter.max === -1 ? 'selected' : ''}>${T('Bütçeme uyanlar', 'Within my budget')}</option></select></div>
@@ -1284,7 +1331,7 @@ const Career = (() => {
   }
 
   function leagueTab() {
-    const w = fxWeek == null ? Math.min(S.week, WEEKS - 1) : fxWeek, res = S.results[w];
+    const w = fxWeek == null ? Math.min(S.week, activeWeeks() - 1) : fxWeek, res = S.results[w];
     const lg = Object.entries(S.lg || {}).map(([name, v]) => ({ name, g: v.g, a: v.a, t: S.teams.find(t => t.id === v.c) })).filter(x => x.t);
     const kingRow = (x, i, k) => `<li class="${x.t.me ? 'me' : ''}"><i>${i + 1}</i>${jersey(x.t, { size: 20 })}<b>${esc(x.name)}</b><small>${esc(x.t.short || x.t.name)}</small><strong>${x[k]}</strong></li>`;
     const goals = lg.filter(x => x.g).sort((a, b) => b.g - a.g || b.a - a.a).slice(0, 10), assists = lg.filter(x => x.a).sort((a, b) => b.a - a.a || b.g - a.g).slice(0, 10);
@@ -1293,7 +1340,7 @@ const Career = (() => {
       <p class="muted sm">${ic('sqb')} ${T('İlk 2: Avrupa', 'Top 2: Europe')} · ${ic('rc')} ${T('Son 3: küme düşme hattı', 'Bottom 3: relegation zone')} · AG: ${T('atılan gol', 'goals for')} · YG: ${T('yenilen gol', 'goals against')}</p></article>
       <div class="cr-kings"><article class="cr-card"><p class="eyebrow">${ic('ball')} ${T('Gol krallığı', 'Top scorers')} · ${T('tüm lig', 'whole league')}</p><ol class="cr-king">${goals.map((x, i) => kingRow(x, i, 'g')).join('') || `<li class="muted">${T('Henüz gol yok', 'No goals yet')}</li>`}</ol></article>
         <article class="cr-card"><p class="eyebrow">${ic('assist')} ${T('Asist krallığı', 'Top assists')} · ${T('tüm lig', 'whole league')}</p><ol class="cr-king">${assists.map((x, i) => kingRow(x, i, 'a')).join('') || `<li class="muted">${T('Henüz asist yok', 'No assists yet')}</li>`}</ol></article></div></div>
-      <div><article class="cr-card"><p class="eyebrow">${T('Fikstür', 'Fixtures')}</p><div class="cr-row"><button class="pill sm ghost" data-fw="-1" ${w <= 0 ? 'disabled' : ''} aria-label="${T('Önceki hafta', 'Previous week')}">←</button><b>${T('Hafta', 'Week')} ${w + 1}</b><button class="pill sm ghost" data-fw="1" ${w >= WEEKS - 1 ? 'disabled' : ''} aria-label="${T('Sonraki hafta', 'Next week')}">→</button></div>
+      <div><article class="cr-card"><p class="eyebrow">${T('Fikstür', 'Fixtures')}</p><div class="cr-row"><button class="pill sm ghost" data-fw="-1" ${w <= 0 ? 'disabled' : ''} aria-label="${T('Önceki hafta', 'Previous week')}">←</button><b>${T('Hafta', 'Week')} ${w + 1}</b><button class="pill sm ghost" data-fw="1" ${w >= activeWeeks() - 1 ? 'disabled' : ''} aria-label="${T('Sonraki hafta', 'Next week')}">→</button></div>
         <ul class="cr-fix">${S.fix[w].map(([h, a], i) => { const r = res && res[i]; const mine = h === me().id || a === me().id; return `<li class="${mine ? 'me' : ''}"><span>${esc(teamName(h))}</span><b>${r ? r.gh + ' – ' + r.ga : '–'}</b><span>${esc(teamName(a))}</span></li>`; }).join('')}</ul></article>
         <article class="cr-card"><p class="eyebrow">${T('Takımımızın golcüleri', 'Our scorers')}</p><ol class="cr-scorers">${S.squad.filter(p => p.sg || p.sa).sort((a, b) => b.sg - a.sg || b.sa - a.sa).slice(0, 8).map(p => `<li><b>${esc(p.name)}</b><span class="cr-ga"><i>${ic('ball')}${p.sg}</i><i>${ic('assist')}${p.sa}</i></span></li>`).join('') || `<li class="muted">${T('Henüz gol yok', 'No goals yet')}</li>`}</ol></article>
         ${uefaAndPyramidHTML()}${S.history.length ? `<article class="cr-card"><p class="eyebrow">${T('Geçmiş sezonlar', 'Past seasons')}</p><ul class="cr-news">${S.history.map(h => `<li>${h.champ ? '🏆' : ''} ${T('Sezon', 'Season')} ${h.season} (${h.year}) · ${h.rank}. · ${h.pts} ${T('puan', 'pts')} · ${esc(h.top)}</li>`).join('')}</ul></article>` : ''}</div></div>`;
@@ -1372,12 +1419,13 @@ const Career = (() => {
     $('[data-sign]').forEach(b => b.onclick = () => { const i = +b.dataset.sign, p = S.scouted[i]; if (!p) return; const c = scoutFee(p); if (S.budget < c) return poor(c, p.name); if (S.squad.length >= MAXSQ) return toast(T('Kadro dolu', 'Squad full')); ask(T(`${p.name} imzalansın mı?`, `Sign ${p.name}?`), T(`${PZ(p.pos)} · ${p.age} yaş · OVR ${p.r} · POT ${p.pot} — imza bedeli ${M(c)}.`, `${PZ(p.pos)} · age ${p.age} · OVR ${p.r} · POT ${p.pot} — signing fee ${M(c)}.`), T('İmzala', 'Sign')).then(ok => { if (!ok) return; S.budget -= c; delete p.exp; delete p.from; S.squad.push(p); S.scouted.splice(S.scouted.indexOf(p), 1); assignNums(); cleanBench(); news(T(`🌟 Genç yetenek ${p.name} imzaladı (POT ${p.pot}).`, `🌟 Young talent ${p.name} signs (POT ${p.pot}).`), 'good'); save(); render(); welcome(p); }); });
     $('[data-scout]').forEach(b => b.onclick = () => { const k = b.dataset.scout, r = REG()[k]; if ((S.scouts || []).length >= scoutSlots() || S.scouts.some(s => s.region === k)) return; if (S.budget < r.cost) return poor(r.cost, T(`${r.n} gözlemcisi`, `A scout in ${r.n}`)); S.budget -= r.cost; S.scouts.push({ region: k, left: 3 }); news(T(`🔭 Gözlemci ${r.n} bölgesine gönderildi.`, `🔭 Scout sent to ${r.n}.`)); save(); render(); });
     $('[data-fac]').forEach(b => b.onclick = () => { const k = b.dataset.fac, c = facCost(k); if (S.budget < c) return poor(c, FAC()[k][0]); S.budget -= c; S.fac[k]++; news(T(`🏗️ ${FAC()[k][0]} seviye ${S.fac[k]} oldu.`, `🏗️ ${FAC()[k][0]} upgraded to level ${S.fac[k]}.`), 'good'); save(); render(); });
-    $('[data-fw]').forEach(b => b.onclick = () => { const w = fxWeek == null ? Math.min(S.week, WEEKS - 1) : fxWeek; fxWeek = clamp(w + +b.dataset.fw, 0, WEEKS - 1); render(); });
+    $('[data-fw]').forEach(b => b.onclick = () => { const w = fxWeek == null ? Math.min(S.week, activeWeeks() - 1) : fxWeek; fxWeek = clamp(w + +b.dataset.fw, 0, activeWeeks() - 1); render(); });
     const idh = host.querySelector('.cr-idhost'); if (idh && typeof ClubID !== 'undefined') ClubID.editor(idh, () => { const h = host.querySelector('.cr-head'); if (h) { const m = me(), c = ClubID.get(); Object.assign(m, { name: c.name || m.name, c1: c.c1, c2: c.c2, kit: c.kit, short: c.short || ClubID.autoShort(c.name) }); h.querySelector('h1').textContent = m.name; save(); } });
   }
 
   /* ---------------- Çoklu Lig Piramidi & UEFA İsviçre Sistemi ---------------- */
   const LG_LABEL = () => ({
+    ...Object.fromEntries(Object.entries(EURO_LEAGUES).map(([k,v])=>[k,v.name])),
     TUR_SL: T('Süper Lig', 'Süper Lig'),
     TUR_1L: T('TFF 1. Lig', 'TFF 1. Lig'),
     TUR_2L_BEYAZ: T('TFF 2. Lig Beyaz Grup', 'TFF 2. Lig White Group'),
@@ -1511,7 +1559,7 @@ const Career = (() => {
     return out;
   }
 
-  function open(el) { host = el; S = load(); syncSavedAges(); migrate(); if (S) save(); tab = 'center'; fxWeek = null; selSlot = null; render(); }
+  function open(el) { host = el; S = load(); setupLeague=S?.league||'tr'; syncSavedAges(); migrate(); if (S) save(); tab = 'center'; fxWeek = null; selSlot = null; render(); }
   // test ve diğer modüller için küçük bir API
-  return { open, state: () => S, report: () => openReport(S && S.matchLog), _deal: openDeal, _market: market, _sim: (n) => { for (let i = 0; i < (n || 1) && S && S.week < WEEKS; i++) { if (!S.sponsor && S.offers) { S.sponsor = S.offers[0]; S.budget += S.sponsor.up; S.offers = null; } if (S.pending && S.pending.kind === 'event') resolve(S.pending.ch[0][1]); rotate(); liveMatch(null, true); } } };
+  return { open, state: () => S, report: () => openReport(S && S.matchLog), _deal: openDeal, _market: market, _sim: (n) => { for (let i = 0; i < (n || 1) && S && S.week < activeWeeks(); i++) { if (!S.sponsor && S.offers) { S.sponsor = S.offers[0]; S.budget += S.sponsor.up; S.offers = null; } if (S.pending && S.pending.kind === 'event') resolve(S.pending.ch[0][1]); rotate(); liveMatch(null, true); } } };
 })();
