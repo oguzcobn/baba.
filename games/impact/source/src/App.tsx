@@ -114,12 +114,38 @@ export default function App() {
     if (!mount) return;
 
     let cancelled = false;
-    const engine = new SimulationEngine(mount, 'high');
+    const mobile = window.matchMedia('(pointer: coarse)').matches;
+    const cores = navigator.hardwareConcurrency || 4;
+    const memory = (navigator as Navigator & {deviceMemory?: number}).deviceMemory ?? 4;
+    const engine = new SimulationEngine(mount, mobile ? (cores <= 4 || memory <= 4 ? 'low' : 'medium') : 'high');
+    let impactSeen = false;
+    let slowSamples = 0;
+    let lastAdjustment = performance.now();
+    let lastSample = 0;
+    let autoQuality = mobile;
+    const disableAutoQuality = () => { autoQuality = false; };
+    window.addEventListener('impact-manual-graphics', disableAutoQuality);
     engineRef.current = engine;
     setGraphics({ ...engine.graphics });
 
     engine.setTelemetryListener((snap) => {
-      if (!cancelled) setTelemetry(snap);
+      if (cancelled) return;
+      setTelemetry(snap);
+      if (mobile && snap.analysis.hasImpactOccurred && !impactSeen && !document.hidden && navigator.vibrate) {
+        navigator.vibrate(Math.round(Math.max(25, Math.min(180, snap.analysis.peakGForce * 4))));
+      }
+      impactSeen = snap.analysis.hasImpactOccurred;
+      const now = performance.now();
+      if (autoQuality && !document.hidden && now-lastSample >= 1000) {
+        lastSample = now;
+        slowSamples = snap.fps > 0 && snap.fps < 27 ? slowSamples+1 : 0;
+        if (slowSamples >= 5 && now-lastAdjustment > 12000 && engine.graphics.preset !== 'low') {
+          engine.setGraphicsSettings({preset:'low'});
+          setGraphics({...engine.graphics});
+          lastAdjustment = now;
+          slowSamples = 0;
+        }
+      }
     });
 
     engine
@@ -178,6 +204,7 @@ export default function App() {
 
     return () => {
       cancelled = true;
+      window.removeEventListener('impact-manual-graphics', disableAutoQuality);
       window.removeEventListener('keydown', onGlobalKey);
       engine.setTelemetryListener(null);
       engine.dispose();
@@ -311,6 +338,7 @@ export default function App() {
   };
 
   const handleUpdateGraphics = (next: Partial<GraphicsSettings>) => {
+    window.dispatchEvent(new Event('impact-manual-graphics'));
     engineRef.current?.setGraphicsSettings(next);
     if (engineRef.current) setGraphics({ ...engineRef.current.graphics });
   };
