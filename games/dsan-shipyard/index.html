@@ -2,7 +2,7 @@
 <html lang="tr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Damen Shipyards Antalya (DSAn) — 3D Shipyard Tycoon</title>
   <!-- Tailwind önceden derlendi (tailwind.css) ve Three.js r128 yerel: çevrimdışı/PWA'da da çalışır -->
   <link rel="stylesheet" href="tailwind.css?v=2">
@@ -73,6 +73,7 @@
     @media (max-width: 640px) { #threeViewportWrapper { border-radius: 12px; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
   </style>
+<style id="baba-mobile-baseline">@media(pointer:coarse){button,input[type=button],input[type=submit],select{min-height:44px;touch-action:manipulation}input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{font-size:16px}dialog{max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain}button{-webkit-tap-highlight-color:transparent} } </style>
 </head>
 <body class="min-h-screen flex flex-col bg-navy-950 text-slate-100">
 
