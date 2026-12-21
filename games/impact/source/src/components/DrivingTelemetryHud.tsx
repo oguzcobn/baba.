@@ -35,8 +35,15 @@ export const DrivingTelemetryHud: React.FC<DrivingTelemetryHudProps> = ({
   onShiftUp,
   onShiftDown,
 }) => {
+  const [steering,setSteering]=React.useState(0);
+  const [pedals,setPedals]=React.useState({brake:0,throttle:0});
+  const wheelPointer=React.useRef<number|null>(null);
+  const wheelOrigin=React.useRef(0);
+  const releaseWheel=(e:React.PointerEvent<HTMLDivElement>)=>{if(wheelPointer.current!==e.pointerId)return;wheelPointer.current=null;setSteering(0);onTouchInput({steer:0});};
+  const pedal=(e:React.PointerEvent<HTMLButtonElement>,field:'brake'|'throttle')=>{const r=e.currentTarget.getBoundingClientRect();const value=Math.max(0.15,Math.min(1,(r.bottom-e.clientY)/r.height));setPedals(p=>({...p,[field]:value}));onTouchInput({[field]:value});};
+  const releasePedal=(field:'brake'|'throttle')=>{setPedals(p=>({...p,[field]:0}));onTouchInput({[field]:0});};
   React.useEffect(() => {
-    const reset = () => onTouchInput({ steer: 0, throttle: 0, brake: 0, handbrake: false });
+    const reset = () => { wheelPointer.current=null;setSteering(0);setPedals({brake:0,throttle:0});onTouchInput({ steer: 0, throttle: 0, brake: 0, handbrake: false }); };
     const visibility = () => { if (document.hidden) reset(); };
     window.addEventListener('blur', reset);
     document.addEventListener('visibilitychange', visibility);
@@ -391,55 +398,20 @@ export const DrivingTelemetryHud: React.FC<DrivingTelemetryHudProps> = ({
         </div>
       </div>
 
-      {/* Mobile / Touch Driving Controls */}
-      <div className="pointer-events-auto fixed bottom-24 left-4 z-20 flex sm:hidden gap-2">
-        <button
-          type="button"
-          onPointerDown={(e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); onTouchInput({ steer: 1 }); }}
-          onPointerUp={() => onTouchInput({ steer: 0 })}
-          onPointerCancel={() => onTouchInput({ steer: 0 })}
-          onLostPointerCapture={() => onTouchInput({ steer: 0 })}
-          style={{ touchAction: 'none' }}
-          className="h-12 w-12 rounded-lg border border-white/15 bg-[#0B0D10]/90 text-sm font-semibold text-white active:bg-amber-500 active:text-black"
-        >
-          ←
-        </button>
-        <button
-          type="button"
-          onPointerDown={(e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); onTouchInput({ steer: -1 }); }}
-          onPointerUp={() => onTouchInput({ steer: 0 })}
-          onPointerCancel={() => onTouchInput({ steer: 0 })}
-          onLostPointerCapture={() => onTouchInput({ steer: 0 })}
-          style={{ touchAction: 'none' }}
-          className="h-12 w-12 rounded-lg border border-white/15 bg-[#0B0D10]/90 text-sm font-semibold text-white active:bg-amber-500 active:text-black"
-        >
-          →
-        </button>
+      {/* Analog mobile driving controls */}
+      <div className="impact-touch-controls pointer-events-none fixed inset-x-0 z-30 flex justify-between items-end" style={{bottom:'calc(76px + env(safe-area-inset-bottom))',paddingLeft:'max(12px, env(safe-area-inset-left))',paddingRight:'max(12px, env(safe-area-inset-right))'}}>
+        <div className="pointer-events-auto relative flex items-center justify-center rounded-full border-4 border-slate-400/70 bg-slate-950/80 select-none" role="slider" aria-label="Direksiyon" aria-valuemin={-100} aria-valuemax={100} aria-valuenow={Math.round(steering*100)} style={{width:'clamp(92px,22vmin,140px)',aspectRatio:1,touchAction:'none',transform:'rotate('+(-steering*85)+'deg)'}}
+          onPointerDown={e=>{if(wheelPointer.current!==null)return;e.preventDefault();wheelPointer.current=e.pointerId;e.currentTarget.setPointerCapture(e.pointerId);wheelOrigin.current=e.clientX;}}
+          onPointerMove={e=>{if(wheelPointer.current!==e.pointerId)return;const value=Math.max(-1,Math.min(1,(wheelOrigin.current-e.clientX)/55));setSteering(value);onTouchInput({steer:value});}}
+          onPointerUp={releaseWheel} onPointerCancel={releaseWheel} onLostPointerCapture={releaseWheel}>
+          <div className="absolute inset-x-2 h-2 bg-slate-400/70 rounded pointer-events-none"/><div className="absolute bottom-2 top-1/2 w-2 bg-slate-400/70 rounded pointer-events-none"/><span className="relative rounded-full bg-slate-800 p-3 text-xs text-white pointer-events-none">IMPACT</span>
+        </div>
+        <div className="pointer-events-auto flex items-end gap-2">
+          <button type="button" aria-label="El freni" className="rounded-lg border border-white/30 bg-slate-950/90 px-3 h-12 text-xs text-white" style={{touchAction:'none'}} onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);onTouchInput({handbrake:true});}} onPointerUp={()=>onTouchInput({handbrake:false})} onPointerCancel={()=>onTouchInput({handbrake:false})} onLostPointerCapture={()=>onTouchInput({handbrake:false})}>EL FRENİ</button>
+          {(['brake','throttle'] as const).map(field=><button key={field} type="button" aria-label={field==='brake'?'Fren':'Gaz'} className={'relative overflow-hidden rounded-lg border h-20 w-14 text-xs font-bold text-white '+(field==='brake'?'border-red-500 bg-red-950/80':'border-emerald-500 bg-emerald-950/80')} style={{touchAction:'none'}} onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);pedal(e,field);}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))pedal(e,field);}} onPointerUp={()=>releasePedal(field)} onPointerCancel={()=>releasePedal(field)} onLostPointerCapture={()=>releasePedal(field)}><span className="absolute inset-x-0 bottom-0 bg-white/25 pointer-events-none" style={{height:(pedals[field]*100)+'%'}}/><span className="relative">{field==='brake'?'FREN':'GAZ'}</span></button>)}
+        </div>
       </div>
-      <div className="pointer-events-auto fixed bottom-44 right-4 z-20 flex sm:hidden gap-2">
-        <button
-          type="button"
-          onPointerDown={(e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); onTouchInput({ brake: 1 }); }}
-          onPointerUp={() => onTouchInput({ brake: 0 })}
-          onPointerCancel={() => onTouchInput({ brake: 0 })}
-          onLostPointerCapture={() => onTouchInput({ brake: 0 })}
-          style={{ touchAction: 'none' }}
-          className="h-12 px-4 rounded-lg border border-red-500/40 bg-[#0B0D10]/90 text-xs font-semibold text-red-400 active:bg-red-600 active:text-white"
-        >
-          Fren
-        </button>
-        <button
-          type="button"
-          onPointerDown={(e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); onTouchInput({ throttle: 1 }); }}
-          onPointerUp={() => onTouchInput({ throttle: 0 })}
-          onPointerCancel={() => onTouchInput({ throttle: 0 })}
-          onLostPointerCapture={() => onTouchInput({ throttle: 0 })}
-          style={{ touchAction: 'none' }}
-          className="h-12 px-4 rounded-lg border border-amber-500/40 bg-[#0B0D10]/90 text-xs font-semibold text-amber-400 active:bg-amber-500 active:text-black"
-        >
-          Gaz
-        </button>
-      </div>
+      <style>{` .impact-touch-controls{display:none} @media(pointer:coarse){.impact-touch-controls{display:flex}.anim-hud-right{bottom:auto!important;top: max(70px,env(safe-area-inset-top));right:8px;min-width:150px;padding:8px;transform:scale(.85);transform-origin:top right}.anim-hud-left{display:none!important}} `}</style>
     </>
   );
 };
