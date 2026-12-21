@@ -35,6 +35,13 @@ export const DrivingTelemetryHud: React.FC<DrivingTelemetryHudProps> = ({
   onShiftUp,
   onShiftDown,
 }) => {
+  React.useEffect(() => {
+    const reset = () => onTouchInput({ steer: 0, throttle: 0, brake: 0, handbrake: false });
+    const visibility = () => { if (document.hidden) reset(); };
+    window.addEventListener('blur', reset);
+    document.addEventListener('visibilitychange', visibility);
+    return () => { window.removeEventListener('blur', reset); document.removeEventListener('visibilitychange', visibility); };
+  }, [onTouchInput]);
   if (!telemetry) return null;
 
   const speedVal = useMph ? telemetry.speedKmh * 0.621371 : telemetry.speedKmh;
@@ -388,18 +395,22 @@ export const DrivingTelemetryHud: React.FC<DrivingTelemetryHudProps> = ({
       <div className="pointer-events-auto fixed bottom-24 left-4 z-20 flex sm:hidden gap-2">
         <button
           type="button"
-          onPointerDown={() => onTouchInput({ steer: 1 })}
+          onPointerDown={(e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); onTouchInput({ steer: 1 }); }}
           onPointerUp={() => onTouchInput({ steer: 0 })}
-          onPointerLeave={() => onTouchInput({ steer: 0 })}
+          onPointerCancel={() => onTouchInput({ steer: 0 })}
+          onLostPointerCapture={() => onTouchInput({ steer: 0 })}
+          style={{ touchAction: 'none' }}
           className="h-12 w-12 rounded-lg border border-white/15 bg-[#0B0D10]/90 text-sm font-semibold text-white active:bg-amber-500 active:text-black"
         >
           ←
         </button>
         <button
           type="button"
-          onPointerDown={() => onTouchInput({ steer: -1 })}
+          onPointerDown={(e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); onTouchInput({ steer: -1 }); }}
           onPointerUp={() => onTouchInput({ steer: 0 })}
-          onPointerLeave={() => onTouchInput({ steer: 0 })}
+          onPointerCancel={() => onTouchInput({ steer: 0 })}
+          onLostPointerCapture={() => onTouchInput({ steer: 0 })}
+          style={{ touchAction: 'none' }}
           className="h-12 w-12 rounded-lg border border-white/15 bg-[#0B0D10]/90 text-sm font-semibold text-white active:bg-amber-500 active:text-black"
         >
           →
@@ -408,18 +419,22 @@ export const DrivingTelemetryHud: React.FC<DrivingTelemetryHudProps> = ({
       <div className="pointer-events-auto fixed bottom-44 right-4 z-20 flex sm:hidden gap-2">
         <button
           type="button"
-          onPointerDown={() => onTouchInput({ brake: 1 })}
+          onPointerDown={(e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); onTouchInput({ brake: 1 }); }}
           onPointerUp={() => onTouchInput({ brake: 0 })}
-          onPointerLeave={() => onTouchInput({ brake: 0 })}
+          onPointerCancel={() => onTouchInput({ brake: 0 })}
+          onLostPointerCapture={() => onTouchInput({ brake: 0 })}
+          style={{ touchAction: 'none' }}
           className="h-12 px-4 rounded-lg border border-red-500/40 bg-[#0B0D10]/90 text-xs font-semibold text-red-400 active:bg-red-600 active:text-white"
         >
           Fren
         </button>
         <button
           type="button"
-          onPointerDown={() => onTouchInput({ throttle: 1 })}
+          onPointerDown={(e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); onTouchInput({ throttle: 1 }); }}
           onPointerUp={() => onTouchInput({ throttle: 0 })}
-          onPointerLeave={() => onTouchInput({ throttle: 0 })}
+          onPointerCancel={() => onTouchInput({ throttle: 0 })}
+          onLostPointerCapture={() => onTouchInput({ throttle: 0 })}
+          style={{ touchAction: 'none' }}
           className="h-12 px-4 rounded-lg border border-amber-500/40 bg-[#0B0D10]/90 text-xs font-semibold text-amber-400 active:bg-amber-500 active:text-black"
         >
           Gaz
