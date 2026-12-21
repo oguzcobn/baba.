@@ -30,6 +30,7 @@ export class CameraRig {
   private isSoftwareGl: boolean;
 
   // Interactive 360° Chase Camera Orbit & Spring-Damper Inertia State
+  private touchPoints = new Map<number, {x:number;y:number}>();
   private chaseOrbitYaw = 0;
   private chaseOrbitPitch = 0;
   private chaseOrbitYawVel = 0;
@@ -72,6 +73,7 @@ export class CameraRig {
     window.addEventListener('pointermove', this.onChasePointerMove);
     window.addEventListener('pointerup', this.onChasePointerUp);
     window.addEventListener('pointercancel', this.onChasePointerUp);
+    this.domElement.addEventListener('lostpointercapture', this.onChasePointerUp);
   }
 
   /**
@@ -105,6 +107,11 @@ export class CameraRig {
     if (this.mode !== 'chase') return;
     // Allow left-click, right-click, or touch drag to orbit 360° around the vehicle
     if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 2) return;
+    if (e.pointerType === 'touch') {
+      this.domElement.setPointerCapture(e.pointerId);
+      this.touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(this.touchPoints.size>1){this.chaseDragVelYaw=0;this.chaseDragVelPitch=0;return;}
+    }
     this.isChaseDragging = true;
     this.isChaseRecentering = false;
     this.activeChasePointerId = e.pointerId;
@@ -121,6 +128,17 @@ export class CameraRig {
   };
 
   private onChasePointerMove = (e: PointerEvent) => {
+    if(this.mode==='chase' && this.touchPoints.has(e.pointerId)){
+      const old=this.touchPoints.get(e.pointerId)!;
+      const other=[...this.touchPoints.entries()].find(([id])=>id!==e.pointerId)?.[1];
+      this.touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(other){
+        const before=Math.hypot(old.x-other.x,old.y-other.y);
+        const after=Math.hypot(e.clientX-other.x,e.clientY-other.y);
+        if(before>8 && after>8)this.chaseZoomTarget=THREE.MathUtils.clamp(this.chaseZoomTarget*before/after,0.55,2.25);
+        return;
+      }
+    }
     if (!this.isChaseDragging || this.mode !== 'chase') return;
     if (this.activeChasePointerId !== null && e.pointerId !== this.activeChasePointerId) return;
     const now = performance.now();
@@ -151,6 +169,11 @@ export class CameraRig {
   };
 
   private onChasePointerUp = (e: PointerEvent) => {
+    if(this.touchPoints.delete(e.pointerId) && this.touchPoints.size){
+      const [id,p]=[...this.touchPoints.entries()][0];
+      this.activeChasePointerId=id;this.lastPointerX=p.x;this.lastPointerY=p.y;
+      this.lastDragMoveTimeMs=performance.now();this.chaseDragVelYaw=0;this.chaseDragVelPitch=0;return;
+    }
     if (!this.isChaseDragging) return;
     if (this.activeChasePointerId !== null && e.pointerId !== this.activeChasePointerId) return;
     this.isChaseDragging = false;
@@ -233,6 +256,7 @@ export class CameraRig {
   }
 
   public setMode(mode: CameraMode, vehicle?: VehicleInstance) {
+    this.touchPoints.clear();
     this.mode = mode;
     this.controls.enabled = mode === 'free' || mode === 'drone';
     this.isChaseDragging = false;
@@ -579,6 +603,8 @@ export class CameraRig {
     window.removeEventListener('pointermove', this.onChasePointerMove);
     window.removeEventListener('pointerup', this.onChasePointerUp);
     window.removeEventListener('pointercancel', this.onChasePointerUp);
+    this.domElement.removeEventListener('lostpointercapture', this.onChasePointerUp);
+    this.touchPoints.clear();
     this.domElement.style.cursor = '';
     this.controls.dispose();
   }
