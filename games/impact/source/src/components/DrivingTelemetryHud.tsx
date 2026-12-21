@@ -53,7 +53,7 @@ export const DrivingTelemetryHud: React.FC<DrivingTelemetryHudProps> = ({
   };
   React.useEffect(()=>{
     if(!tilt)return;
-    let last=0;
+    let last=performance.now();
     const reset=()=>{neutral.current=null;filtered.current=0;setSteering(0);onTouchInput({steer:0});};
     const update=(e:DeviceOrientationEvent)=>{
       if(document.hidden||e.gamma===null||e.beta===null)return;
@@ -65,7 +65,7 @@ export const DrivingTelemetryHud: React.FC<DrivingTelemetryHudProps> = ({
       filtered.current+=(target-filtered.current)*0.24;
       last=performance.now();setSteering(filtered.current);onTouchInput({steer:filtered.current});
     };
-    const timer=window.setInterval(()=>{if(last&&performance.now()-last>600){reset();last=0;setTiltStatus('Sensör bekleniyor');}},250);
+    const timer=window.setInterval(()=>{if(last&&performance.now()-last>1200){reset();last=0;setTiltStatus('Sensör verisi yok');setTilt(false);}},250);
     window.addEventListener('deviceorientation',update);
     window.addEventListener('orientationchange',reset);
     window.addEventListener('blur',reset);
@@ -74,15 +74,16 @@ export const DrivingTelemetryHud: React.FC<DrivingTelemetryHudProps> = ({
   },[tilt,sensitivity,onTouchInput]);
   const wheelPointer=React.useRef<number|null>(null);
   const wheelOrigin=React.useRef(0);
+  const pedalPointers=React.useRef<Partial<Record<'brake'|'throttle',number>>>({});
   const releaseWheel=(e:React.PointerEvent<HTMLDivElement>)=>{if(wheelPointer.current!==e.pointerId)return;wheelPointer.current=null;setSteering(0);onTouchInput({steer:0});};
   const pedal=(e:React.PointerEvent<HTMLButtonElement>,field:'brake'|'throttle')=>{const r=e.currentTarget.getBoundingClientRect();const value=Math.max(0.15,Math.min(1,(r.bottom-e.clientY)/r.height));setPedals(p=>({...p,[field]:value}));onTouchInput({[field]:value});};
-  const releasePedal=(field:'brake'|'throttle')=>{setPedals(p=>({...p,[field]:0}));onTouchInput({[field]:0});};
+  const releasePedal=(field:'brake'|'throttle',id:number)=>{if(pedalPointers.current[field]!==id)return;delete pedalPointers.current[field];setPedals(p=>({...p,[field]:0}));onTouchInput({[field]:0});};
   React.useEffect(() => {
-    const reset = () => { wheelPointer.current=null;setSteering(0);setPedals({brake:0,throttle:0});onTouchInput({ steer: 0, throttle: 0, brake: 0, handbrake: false }); };
+    const reset = () => { wheelPointer.current=null;pedalPointers.current={};setSteering(0);setPedals({brake:0,throttle:0});onTouchInput({ steer: 0, throttle: 0, brake: 0, handbrake: false }); };
     const visibility = () => { if (document.hidden) reset(); };
     window.addEventListener('blur', reset);
     document.addEventListener('visibilitychange', visibility);
-    return () => { window.removeEventListener('blur', reset); document.removeEventListener('visibilitychange', visibility); };
+    return () => { window.removeEventListener('blur', reset); document.removeEventListener('visibilitychange', visibility); onTouchInput({steer:0,throttle:0,brake:0,handbrake:false}); };
   }, [onTouchInput]);
   if (!telemetry) return null;
 
@@ -448,7 +449,7 @@ export const DrivingTelemetryHud: React.FC<DrivingTelemetryHudProps> = ({
         </div>
         <div className="pointer-events-auto flex items-end gap-2">
           <button type="button" aria-label="El freni" className="rounded-lg border border-white/30 bg-slate-950/90 px-3 h-12 text-xs text-white" style={{touchAction:'none'}} onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);onTouchInput({handbrake:true});}} onPointerUp={()=>onTouchInput({handbrake:false})} onPointerCancel={()=>onTouchInput({handbrake:false})} onLostPointerCapture={()=>onTouchInput({handbrake:false})}>EL FRENİ</button>
-          {(['brake','throttle'] as const).map(field=><button key={field} type="button" aria-label={field==='brake'?'Fren':'Gaz'} className={'relative overflow-hidden rounded-lg border h-20 w-14 text-xs font-bold text-white '+(field==='brake'?'border-red-500 bg-red-950/80':'border-emerald-500 bg-emerald-950/80')} style={{touchAction:'none'}} onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);pedal(e,field);}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))pedal(e,field);}} onPointerUp={()=>releasePedal(field)} onPointerCancel={()=>releasePedal(field)} onLostPointerCapture={()=>releasePedal(field)}><span className="absolute inset-x-0 bottom-0 bg-white/25 pointer-events-none" style={{height:(pedals[field]*100)+'%'}}/><span className="relative">{field==='brake'?'FREN':'GAZ'}</span></button>)}
+          {(['brake','throttle'] as const).map(field=><button key={field} type="button" aria-label={field==='brake'?'Fren':'Gaz'} className={'relative overflow-hidden rounded-lg border h-20 w-14 text-xs font-bold text-white '+(field==='brake'?'border-red-500 bg-red-950/80':'border-emerald-500 bg-emerald-950/80')} style={{touchAction:'none'}} onPointerDown={e=>{e.preventDefault();if(pedalPointers.current[field]!==undefined)return;pedalPointers.current[field]=e.pointerId;e.currentTarget.setPointerCapture(e.pointerId);pedal(e,field);}} onPointerMove={e=>{if(pedalPointers.current[field]===e.pointerId)pedal(e,field);}} onPointerUp={e=>releasePedal(field,e.pointerId)} onPointerCancel={e=>releasePedal(field,e.pointerId)} onLostPointerCapture={e=>releasePedal(field,e.pointerId)}><span className="absolute inset-x-0 bottom-0 bg-white/25 pointer-events-none" style={{height:(pedals[field]*100)+'%'}}/><span className="relative">{field==='brake'?'FREN':'GAZ'}</span></button>)}
         </div>
       </div>
       <style>{` .impact-touch-controls{display:none} @media(pointer:coarse){.impact-touch-controls{display:flex}.anim-hud-right{bottom:auto!important;top: max(70px,env(safe-area-inset-top));right:8px;min-width:150px;padding:8px;transform:scale(.85);transform-origin:top right}.anim-hud-left{display:none!important}} `}</style>
