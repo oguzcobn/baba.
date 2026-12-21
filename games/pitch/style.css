@@ -1054,3 +1054,13 @@ body:not(.classic) footer button {
     font-size: 1.6em;
   }
 }
+
+/* Mobile match UI */
+@media (pointer:coarse), (max-width:700px){
+button{min-height:44px;touch-action:manipulation}
+#pad,#kick,#change{touch-action:none}
+dialog{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
+#home .bar{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+#home .bottomBar{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+#help,.shortcuts{display:none}
+}
