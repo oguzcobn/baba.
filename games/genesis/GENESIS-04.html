@@ -1,0 +1,226 @@
+<!doctype html><html lang=tr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>GENESIS. / 04</title>
+<style>
+body{background:#0c1519;color:#eef6f3;font:16px system-ui;margin:5vh auto;width:min(94%,980px)}header,section,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header,small{font:13px monospace;letter-spacing:1px;color:#8adaca}h1{letter-spacing:-2px;font-size:clamp(30px,5vw,54px);margin:25px 0 5px}p{color:#b2c5ca;line-height:1.55}svg,section{background:#14262d;border-radius:18px;margin:14px 0}section{padding:20px}strong{display:block;font-size:28px}button{border:none;padding:14px;background:#243b44;color:white;border-radius:10px;font:bold 15px system-ui;cursor:pointer}button:hover{filter:brightness(1.18)}button:disabled{opacity:.45;cursor:wait}#run{background:#87edd3;color:#102828}input{accent-color:#87edd3}b{color:#ffab62}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin:14px 0}
+.card{background:#14262d;border-radius:18px;padding:16px;min-width:0}
+.card h3{font:13px monospace;letter-spacing:1px;color:#8adaca;margin:0 0 10px;font-weight:normal}
+canvas{width:100%;display:block}
+section.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+section.kv strong{font-size:22px}section .sub{font:12px monospace;color:#8fa9ae}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font:12px monospace;color:#b2c5ca;margin-top:8px}.legend i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;font:13px monospace}td,th{padding:7px 6px;border-bottom:1px solid #203841;text-align:left}th{color:#8adaca;font-weight:normal}
+#bench{overflow-x:auto}details{margin:14px 0}summary{cursor:pointer;color:#8adaca;font:14px monospace}
+input[type=number]{width:80px;background:#0c1519;color:#eef6f3;border:1px solid #243b44;border-radius:8px;padding:10px;font:15px monospace}
+label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:640px){nav button{flex:1 1 44%;padding:12px;font-size:14px}nav label{flex:1 1 100%}nav input[type=range]{flex:1}strong{font-size:22px}}
+</style>
+<header>◉ PROJECT GENESIS. <span>GEN-04 / DENEY 04 · YAPAY BEYİN</span></header>
+<h1>Topu hedefe ulaştır.</h1>
+<p>GEN-04 fiziği bilmiyor. Bir kuvvet seçiyor, topun nerede durduğunu gözlüyor ve yalnızca bu sonuçlardan öğreniyor. Hedeflerini kendisi seçiyor, merak ettiği kuvvetleri deniyor ve deneyimlerini kısa ve uzun süreli hafızasında tutuyor.</p>
+<svg viewBox="0 0 900 260" width="100%">
+<defs><pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#203841"/></pattern><radialGradient id="sun" cx=".32" cy=".25" r=".8"><stop stop-color="#ffda89"/><stop offset="1" stop-color="#fa691a"/></radialGradient></defs>
+<rect width="900" height="260" fill="url(#grid)"/>
+<path d="M0 203H900" stroke="#74979f" stroke-width="2"/>
+<g fill="#dae8e9"><rect x="44" y="128" width="54" height="57" rx="20"/><rect x="34" y="76" width="81" height="60" rx="26"/><rect x="53" y="86" width="60" height="40" rx="19" fill="#091b23"/><path stroke="#dae8e9" stroke-width="17" d="M57 174v27m28-27v27M80 149l33 24"/></g>
+<path stroke="#75ffdf" stroke-width="7" stroke-linecap="round" d="M77 102v9m19-9v9"/>
+<g id="goal" fill="#83efd0"><rect x="-25" y="75" height="128" width="50" opacity=".15"/><path d="M-25 203h50" stroke="#83efd0" stroke-width="6"/><text y="62" text-anchor="middle" font-size="19">Hedef</text></g>
+<g id="predMark" opacity="0"><path d="M0 95V203" stroke="#ffab62" stroke-width="2" stroke-dasharray="5 5"/><text y="248" text-anchor="middle" font-size="13" fill="#ffab62">tahmin</text></g>
+<circle id="ball" cx="142" cy="181" r="22" fill="url(#sun)"/>
+<text x="24" y="36" fill="#c2d8dc" font-size="19" id="info">Deney hazır</text>
+<text x="142" y="237" fill="#afc7ce" font-size="17">0 m</text><text x="797" y="237" fill="#afc7ce" font-size="17">9 m</text></svg>
+<nav><label>Hedef <input id="dist" type="range" min="1" max="9" step="0.25" value="6"> <b id="m"></b></label><button id="test">Tek atış</button><button id="run">▶ Eğitimi başlat</button><button id="fast">+500 deneme</button><button id="reset">Sıfırla</button></nav>
+<section class=kv><div>Deneme<strong id="count"></strong></div><div>İlk test<strong id="first"></strong><span class=sub id="firstUn"></span></div><div>Güncel test<strong id="score" style="color:#87edd3"></strong><span class=sub>tanıdık hedefler</span></div><div>Görülmemiş hedefler<strong id="unseen" style="color:#ffab62"></strong><span class=sub>eğitimde hiç seçilmedi</span></div><div>Seçilen hedef için en iyi tahmin<strong id="best"></strong><span class=sub id="bestSub"></span></div></section>
+<small id="status"></small>
+<div class=grid>
+<div class=card><h3>SİNİR AĞI ETKİNLİĞİ · Q-AĞI 2→32→32→1</h3><canvas id="net"></canvas><div class=legend><span><i style="background:#87edd3"></i>pozitif</span><span><i style="background:#ffab62"></i>negatif</span><span id="netInfo"></span></div></div>
+<div class=card><h3>KARAR PANELİ · 37 KUVVET</h3><canvas id="bars"></canvas><div class=legend><span><i style="background:#87edd3"></i>birleşik değer</span><span><i style="background:#ffab62"></i>merak</span><span><i style="background:#fff"></i>seçilen</span></div></div>
+<div class=card><h3>ÖĞRENİLMİŞ DÜNYA MODELİ · KUVVET → MESAFE</h3><canvas id="wmc"></canvas><div class=legend><span><i style="background:#87edd3"></i>modelin tahmini</span><span><i style="background:#ffab62"></i>kısa süreli hafıza</span><span><i style="background:#5f8a94"></i>uzun süreli hafıza</span></div></div>
+<div class=card><h3>ÖĞRENME PERFORMANSI</h3><canvas id="perf"></canvas><div class=legend><span><i style="background:#87edd3"></i>tanıdık isabet</span><span><i style="background:#ffab62"></i>görülmemiş isabet</span><span><i style="background:#9fb6ff"></i>model hatası (0–2 m)</span><span><i style="background:#8fa9ae"></i>keşif ε</span></div></div>
+</div>
+<section class=kv><div>Keşif oranı ε<strong id="eps"></strong></div><div>Merak (tahmin hatası)<strong id="cur"></strong></div><div>Model tabanlı ağırlık<strong id="wmb"></strong></div><div>Kısa / uzun hafıza<strong id="mem"></strong></div><div>Uyku · unutulan<strong id="sleep"></strong></div><div>Hedef seçimi<strong><label style="font-size:15px"><input type=checkbox id="auto" checked> otonom</label></strong></div></section>
+<nav><label>Tohum <input id="seed" type=number min=1 max=99999 value=42></label><button id="exp">⇩ JSON dışa aktar</button><button id="imp">⇧ JSON içe aktar</button><input id="file" type=file accept="application/json,.json" hidden><button id="bench-btn">Tekrarlanabilir test</button></nav>
+<div class=card id="bench"><small>Tekrarlanabilir test: 5 farklı tohumla sıfırdan 1500'er deneme eğitir, tanıdık ve görülmemiş hedeflerde ölçer. Kendi ajanına dokunmaz.</small></div>
+<p>Eğitimde ajan hedefini kendisi seçer: ilerleme kaydettiği ya da henüz beceremediği mesafelere yönelir. Durdurup mesafeyi seç ve “Tek atış” ile öğrendiği seçimi izle. Testler hafızayı değiştirmez.</p>
+<details><summary>Başarı nasıl ölçülüyor?</summary><p>Her testte aynı hedefler için ajanın en yüksek değerli bulduğu kuvvet seçilir ve simülasyonda denenir. İsabet toleransı ±0,34 m. <b>Tanıdık</b> test 1–9 m arasındaki dokuz tam sayı hedeftir. Bunlar eğitim havuzunda da var. <b>Görülmemiş</b> test ise eğitimde hiç seçilmeyen sekiz hedeftir (1,25 · 2,75 · 3,25 · 4,75 · 5,25 · 6,75 · 7,25 · 8,75 m). Eğitim havuzu 0,5 m aralıklı 17 hedeften oluşur. Testler sabit tohumlu ayrı bir gürültü akışı kullanır ve hafızayı değiştirmez. Grafiklerdeki her nokta bu gerçek testlerden gelir.</p>
+<p><b>Fizik ve bilgi ayrı.</b> Simülasyonda 1 kg'lık top bir metrelik itme bölgesinde enerji kazanır. Ardından sabit sürtünmeyle durur. Kuvvet ve sürtünmede küçük rastgele dalgalanmalar var. Ajan bu kodu hiç çağırmaz. Yalnızca seçtiği kuvveti ve topun durduğu yeri görür. Ödül gözlenen sonuçtan hesaplanır: isabette +1, aksi hâlde −(sapma/9). Ajana yalnızca görev ölçütü (±0,34 m) söylenir; doğru kuvvet hiçbir yerde hesaplanmaz.</p>
+<p><b>Mimari.</b> Q-ağı (2→32→32→1, tanh, Adam, geri yayılım) (hedef, kuvvet) çiftinin beklenen ödülünü öğrenir. Görev tek adımlıdır (bağlamsal haydut), bu yüzden gelecek ödül yoktur. İleri dünya modeli (1→16→16→1) kuvvetten durma mesafesini tahmin eder. Ajan iki sistemi birleştirir. Model tabanlı değer, dünya modelinin tahminini görev ölçütüyle puanlar. İki sistemin ağırlığı, hangisinin ödülü yakın zamanda daha iyi tahmin ettiğine göre kendiliğinden ayarlanır. Merak, dünya modelinin tahmin hatasıdır. Hata büyükse o kuvvet ve komşuları daha ilginç görünür. Keşif oranı ε başarı ve şaşkınlığa göre 0,03–0,6 arasında uyarlanır.</p>
+<p><b>Hafıza.</b> Her deneyim önce 24 kayıtlık kısa süreli hafızaya girer. Hafıza dolunca bir “uyku” evresi başlar. Şaşırtıcı deneyimler (yüksek ödül ve model hatası) uzun süreli hafızaya pekiştirilir, kalanların çoğu unutulur. Ardından çevrimdışı tekrar yapılır. Uzun süreli hafıza (en çok 1200 kayıt) öncelikli deneyim tekrarı ile örneklenir (α=0,6, önem ağırlığı β 0,4→1). Kapasite aşılınca önceliği düşük ve uzun süredir tekrar edilmeyen anılar silinir. Ağ ağırlıklarında küçük bir sinaptik zayıflama da var. Bu bir öğrenme algoritmasıdır; bilinç ya da insan düzeyinde zekâ iddiası taşımaz.</p></details>
+<script>
+/*CORE-START*/
+const ACTIONS=Array.from({length:37},(_,i)=>.5+i*.25);
+const TRAIN_GOALS=Array.from({length:17},(_,i)=>1+i*.5);
+const FAMILIAR=[1,2,3,4,5,6,7,8,9];
+const UNSEEN=[1.25,2.75,3.25,4.75,5.25,6.75,7.25,8.75];
+const GOAL_TOL=.34; // görev ölçütü: ajana söylenen tek bilgi
+const argmax=a=>{let b=0;for(let i=1;i<a.length;i++)if(a[i]>a[b])b=i;return b};
+
+class RNG{constructor(s){this.s=(s|0)||1}
+ next(){let a=this.s=(this.s+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+ gauss(){const u=this.next()||1e-12,v=this.next();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+ int(n){return Math.floor(this.next()*n)}}
+
+/* ===== SİMÜLASYON FİZİĞİ — ajan bu nesneye hiç erişmez ===== */
+const World={MASS:1,PUSH:1,DECEL:1,FORCE_NOISE:.005,FRICTION_NOISE:.015,
+ simulate(F,rng){const f=Math.max(0,F*(1+this.FORCE_NOISE*rng.gauss())),dec=this.DECEL*(1+this.FRICTION_NOISE*rng.gauss()),v0=Math.sqrt(2*f*this.PUSH/this.MASS);return{d:v0*v0/(2*dec),v0,dec,t:v0/dec}}};
+/* ===== GÖREV — ödül gözlenen sonuçtan hesaplanır ===== */
+const Task={reward(g,d){const e=Math.abs(d-g);return e<GOAL_TOL?1:-e/9},hit(g,d){return Math.abs(d-g)<GOAL_TOL}};
+
+/* ===== Çok katmanlı sinir ağı: tanh gizli katmanlar, doğrusal çıktı, geri yayılım, Adam ===== */
+class MLP{
+ constructor(sizes,rng){this.sizes=sizes;this.t=0;for(const k of['W','b','mW','vW','mb','vb'])this[k]=[];
+  for(let l=0;l<sizes.length-1;l++){const n=sizes[l],m=sizes[l+1],s=Math.sqrt(1/n),W=new Float64Array(n*m);if(rng)for(let k=0;k<W.length;k++)W[k]=rng.gauss()*s;
+   this.W.push(W);this.b.push(new Float64Array(m));this.mW.push(new Float64Array(n*m));this.vW.push(new Float64Array(n*m));this.mb.push(new Float64Array(m));this.vb.push(new Float64Array(m))}}
+ forward(x){const acts=[Float64Array.from(x)],L=this.W.length;
+  for(let l=0;l<L;l++){const n=this.sizes[l],m=this.sizes[l+1],a=acts[l],W=this.W[l],b=this.b[l],o=new Float64Array(m);
+   for(let j=0;j<m;j++){let s=b[j];const r=j*n;for(let i=0;i<n;i++)s+=W[r+i]*a[i];o[j]=l<L-1?Math.tanh(s):s}acts.push(o)}return acts}
+ out(x){const a=this.forward(x);return a[a.length-1][0]}
+ zeroGrads(){return{gW:this.W.map(w=>new Float64Array(w.length)),gb:this.b.map(b=>new Float64Array(b.length))}}
+ accum(acts,dOut,g){let delta=Float64Array.from(dOut);
+  for(let l=this.W.length-1;l>=0;l--){const n=this.sizes[l],m=this.sizes[l+1],a=acts[l],W=this.W[l],gW=g.gW[l],gb=g.gb[l];
+   for(let j=0;j<m;j++){const d=delta[j];gb[j]+=d;const r=j*n;for(let i=0;i<n;i++)gW[r+i]+=d*a[i]}
+   if(l>0){const p=new Float64Array(n);for(let i=0;i<n;i++){let s=0;for(let j=0;j<m;j++)s+=W[j*n+i]*delta[j];p[i]=s*(1-a[i]*a[i])}delta=p}}}
+ step(g,lr,scale,decay,clip=1){let nrm=0;for(const A of[...g.gW,...g.gb])for(let k=0;k<A.length;k++)nrm+=A[k]*A[k];nrm=Math.sqrt(nrm)*scale;const c=scale*(nrm>clip?clip/nrm:1);
+  this.t++;const b1=.9,b2=.999,bc1=1-b1**this.t,bc2=1-b2**this.t;
+  const upd=(P,G,M,V,wd)=>{for(let k=0;k<P.length;k++){const gr=G[k]*c;M[k]=b1*M[k]+(1-b1)*gr;V[k]=b2*V[k]+(1-b2)*gr*gr;P[k]-=lr*(M[k]/bc1)/(Math.sqrt(V[k]/bc2)+1e-8);P[k]*=1-wd}};
+  for(let l=0;l<this.W.length;l++){upd(this.W[l],g.gW[l],this.mW[l],this.vW[l],decay);upd(this.b[l],g.gb[l],this.mb[l],this.vb[l],0)}return nrm}
+ toJSON(){const A=x=>x.map(a=>Array.from(a));return{sizes:this.sizes,W:A(this.W),b:A(this.b),mW:A(this.mW),vW:A(this.vW),mb:A(this.mb),vb:A(this.vb),t:this.t}}
+ static from(o){const m=new MLP(o.sizes,null);for(const k of['W','b','mW','vW','mb','vb']){if(!Array.isArray(o[k])||o[k].length!==m[k].length)throw Error('Ağ boyutu uyumsuz');
+  m[k]=o[k].map((a,i)=>{if(!Array.isArray(a)||a.length!==m[k][i].length||a.some(v=>!Number.isFinite(v)))throw Error('Ağ ağırlıkları geçersiz');return Float64Array.from(a)})}m.t=o.t|0;return m}}
+
+/* ===== AJAN — yalnızca (hedef, kuvvet, gözlenen mesafe, ödül) görür ===== */
+const STM_CAP=24,LTM_CAP=1200,ALPHA=.6;
+class Agent{
+ constructor(seed){this.seed=seed;this.rng=new RNG(seed*7919+1);this.q=new MLP([2,32,32,1],this.rng);this.wm=new MLP([1,16,16,1],this.rng);
+  this.stm=[];this.ltm=[];this.cur=Array(ACTIONS.length).fill(1);this.gs=TRAIN_GOALS.map(()=>({f:-.4,s:-.4,n:0}));
+  this.eQ=.5;this.eMB=.5;this.succ=0;this.surp=1;this.eps=.5;this.n=0;this.autoGoal=true;this.sleeps=0;this.kept=0;this.forgot=0;this.rIntAvg=1}
+ predict(a){return this.wm.out([a/10])*10}
+ goalValue(g,d){const e=Math.abs(d-g);return(e<GOAL_TOL?1:0)-e/9} // görev ölçütü, fizik değil
+ wMB(){return this.eQ/(this.eQ+this.eMB+1e-9)}
+ evaluate(g){const pred=ACTIONS.map(a=>this.predict(a)),q=ACTIONS.map(a=>this.q.out([g/10,a/10])),mb=pred.map(d=>this.goalValue(g,d)),w=this.wMB();return{g,pred,q,mb,w,score:q.map((v,i)=>(1-w)*v+w*mb[i])}}
+ greedy(g,mode='combined'){const e=this.evaluate(g);return{ai:argmax(mode==='q'?e.q:mode==='mb'?e.mb:e.score),mode:'test',...e}}
+ act(g){const e=this.evaluate(g);this.eps=Math.min(.6,Math.max(.03,.03+.55*(1-this.succ)*(.25+.75*Math.min(1,this.surp))));let ai,mode;
+  if(this.rng.next()<this.eps){const ws=this.cur.map(c=>Math.exp(c/.25)),tot=ws.reduce((a,b)=>a+b);let r=this.rng.next()*tot;ai=0;while(ai<ws.length-1&&(r-=ws[ai])>0)ai++;mode='merakla keşif'}
+  else{const k=.15*this.eps/.6;ai=argmax(e.score.map((v,i)=>v+k*this.cur[i]));mode='sömürü'}
+  return{ai,mode,...e}}
+ chooseGoal(){let i;if(!this.autoGoal||this.rng.next()<.15)i=this.rng.int(TRAIN_GOALS.length);
+  else{const ws=this.gs.map(s=>{const lp=Math.abs(s.f-s.s),comp=Math.min(1,Math.max(0,(s.f+.2)/1.2));return Math.exp((4*lp+.6*(1-comp)+(s.n<3?.5:0))/.15)}),tot=ws.reduce((a,b)=>a+b);let r=this.rng.next()*tot;i=0;while(i<ws.length-1&&(r-=ws[i])>0)i++}
+  return TRAIN_GOALS[i]}
+ learn(g,ai,d,r){const a=ACTIONS[ai],pred=this.predict(a),eWM=Math.abs(pred-d),qv=this.q.out([g/10,a/10]),mbv=this.goalValue(g,pred);
+  this.eQ=.95*this.eQ+.05*Math.abs(r-qv);this.eMB=.95*this.eMB+.05*Math.abs(r-mbv);
+  const rInt=Math.min(1,eWM/.5);this.rIntAvg=.9*this.rIntAvg+.1*rInt;this.surp=.9*this.surp+.1*rInt;
+  for(let j=0;j<this.cur.length;j++){const k=Math.exp(-(((j-ai)*.25)**2)/.6);this.cur[j]+=.35*k*(rInt-this.cur[j])}
+  this.succ=.95*this.succ+.05*(r>=1?1:0);const gi=TRAIN_GOALS.indexOf(g);if(gi>=0){const s=this.gs[gi];s.f=.7*s.f+.3*r;s.s=.95*s.s+.05*r;s.n++}
+  const x={g,a:ai,d,r,p:Math.pow(Math.abs(r-qv)+eWM/9+.02,ALPHA),t:this.n,tl:this.n};this.stm.push(x);
+  const beta=Math.min(1,.4+.6*this.n/3000),batch=[{x,w:1},...this.sampleLTM(12,beta)];
+  for(let k=0;k<3&&this.stm.length>1;k++)batch.push({x:this.stm[this.rng.int(this.stm.length)],w:.5});
+  const loss=this.train(batch);this.n++;const sleep=this.stm.length>=STM_CAP?this.consolidate():null;return{eWM,pred,rInt,qv,loss,sleep}}
+ sampleLTM(k,beta){const L=this.ltm,N=L.length;if(!N)return[];let tot=0;for(const e of L)tot+=e.p;const out=[];let mx=0;
+  for(let s=0;s<k;s++){let r=this.rng.next()*tot,i=0;while(i<N-1&&(r-=L[i].p)>0)i++;const w=Math.pow(N*L[i].p/tot,-beta);mx=Math.max(mx,w);out.push({x:L[i],w})}
+  for(const o of out)o.w/=mx;return out}
+ train(batch){const gq=this.q.zeroGrads(),gw=this.wm.zeroGrads();let lq=0,lw=0;
+  for(const{x,w}of batch){const aq=this.q.forward([x.g/10,ACTIONS[x.a]/10]),o=aq[aq.length-1][0],dq=Math.max(-1,Math.min(1,o-x.r));this.q.accum(aq,[dq*w],gq);lq+=dq*dq;
+   const aw=this.wm.forward([ACTIONS[x.a]/10]),ow=aw[aw.length-1][0],dw=ow-x.d/10;this.wm.accum(aw,[dw],gw);lw+=dw*dw;
+   x.p=Math.pow(Math.abs(o-x.r)+Math.abs(dw)*10/9+.02,ALPHA);x.tl=this.n}
+  const B=batch.length;this.q.step(gq,.003,1/B,2e-5);this.wm.step(gw,.004,1/B,2e-5);return{lq:lq/B,lw:lw/B}}
+ consolidate(){const S=this.stm,sal=S.map(x=>Math.abs(x.r-this.q.out([x.g/10,ACTIONS[x.a]/10]))+Math.abs(this.predict(ACTIONS[x.a])-x.d)/9),med=[...sal].sort((a,b)=>a-b)[S.length>>1];
+  let kept=0,dropped=0;S.forEach((x,i)=>{if(sal[i]>=med||this.rng.next()<.25){this.ltm.push(x);kept++}else dropped++});this.stm=[];
+  for(let k=0;k<6;k++){const b=this.sampleLTM(16,1);if(b.length)this.train(b)}
+  let evicted=0;while(this.ltm.length>LTM_CAP){let worst=0,ws=Infinity;for(let s=0;s<24;s++){const i=this.rng.int(this.ltm.length),x=this.ltm[i],ret=x.p*Math.exp(-(this.n-x.tl)/2500);if(ret<ws){ws=ret;worst=i}}this.ltm.splice(worst,1);evicted++}
+  this.sleeps++;this.kept+=kept;this.forgot+=dropped+evicted;return{kept,dropped,evicted}}
+ toJSON(){return{...this,rng:this.rng.s,q:this.q.toJSON(),wm:this.wm.toJSON()}}
+ static from(o){const A=Object.create(Agent.prototype);Object.assign(A,o);A.rng=new RNG(1);A.rng.s=o.rng|0;A.q=MLP.from(o.q);A.wm=MLP.from(o.wm);
+  if(A.q.sizes.join()!=='2,32,32,1'||A.wm.sizes.join()!=='1,16,16,1'||!Array.isArray(A.cur)||A.cur.length!==ACTIONS.length||!Array.isArray(A.gs)||A.gs.length!==TRAIN_GOALS.length||!Array.isArray(A.stm)||!Array.isArray(A.ltm))throw Error('Ajan yapısı uyumsuz');
+  for(const x of[...A.stm,...A.ltm])if(!(x.a>=0&&x.a<ACTIONS.length&&Number.isFinite(x.d)&&Number.isFinite(x.r)&&x.p>0))throw Error('Hafıza kaydı geçersiz');return A}}
+
+/* ===== LABORATUVAR — fizik ile ajanı buluşturur, ölçer ===== */
+class Lab{
+ constructor(seed){this.seed=seed;this.agent=new Agent(seed);this.env=new RNG(seed*104729+7);this.testRng=new RNG(seed+99);this.hist=[];this.init=this.evaluate();this.log(this.init)}
+ step(evalEvery=25){const A=this.agent,g=A.chooseGoal(),dec=A.act(g),F=ACTIONS[dec.ai],out=World.simulate(F,this.env),r=Task.reward(g,out.d),info=A.learn(g,dec.ai,out.d,r);
+  if(evalEvery&&A.n%evalEvery===0)this.log(this.evaluate());return{g,dec,F,out,r,info}}
+ evaluate(){const A=this.agent,rng=new RNG(4242),res={};
+  for(const[name,set]of[['fam',FAMILIAR],['un',UNSEEN]])for(const mode of['combined','q','mb']){let hits=0,err=0;for(const g of set){const o=World.simulate(ACTIONS[A.greedy(g,mode).ai],rng);if(Task.hit(g,o.d))hits++;err+=Math.abs(o.d-g)}res[name+'_'+mode]=hits/set.length;res[name+'_'+mode+'_err']=err/set.length}
+  let e=0;for(const a of ACTIONS)e+=Math.abs(A.predict(a)-World.simulate(a,rng).d);res.wm=e/ACTIONS.length;return res}
+ log(r){const A=this.agent;this.hist.push({n:A.n,fam:r.fam_combined,un:r.un_combined,famQ:r.fam_q,unQ:r.un_q,famMB:r.fam_mb,unMB:r.un_mb,wm:r.wm,eps:A.eps,cur:A.rIntAvg,w:A.wMB()});
+  if(this.hist.length>320)this.hist=this.hist.filter((_,i)=>i%2===0||i===this.hist.length-1)}
+ toJSON(){return{v:4,app:'GENESIS-04',seed:this.seed,env:this.env.s,test:this.testRng.s,hist:this.hist,init:this.init,agent:this.agent.toJSON()}}
+ static from(o){if(!o||o.v!==4||o.app!=='GENESIS-04')throw Error('Bu dosya bir GENESIS-04 ajanı değil');const L=Object.create(Lab.prototype);L.seed=o.seed;L.env=new RNG(1);L.env.s=o.env|0;L.testRng=new RNG(1);L.testRng.s=o.test|0;
+  L.hist=Array.isArray(o.hist)?o.hist:[];L.init=o.init;if(!L.init||typeof L.init.fam_combined!=='number')throw Error('İlk test kaydı eksik');L.agent=Agent.from(o.agent);return L}}
+function randomBaseline(){const rng=new RNG(4242),res={};for(const[name,set]of[['fam',FAMILIAR],['un',UNSEEN]]){let p=0;for(const g of set){let h=0;for(const a of ACTIONS)if(Task.hit(g,World.simulate(a,rng).d))h++;p+=h/ACTIONS.length}res[name]=p/set.length}return res}
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return(h>>>0).toString(16)}
+/*CORE-END*/
+
+/* ===== ARAYÜZ ===== */
+const $=id=>document.getElementById(id),key='genesis.agent.v4';
+let lab,timer,anim,lastDec=null,lastSave=0;
+try{lab=Lab.from(JSON.parse(localStorage.getItem(key)))}catch{lab=null}
+lab ||= new Lab(42);$('seed').value=lab.seed;$('auto').checked=lab.agent.autoGoal;
+const pct=v=>Math.round(v*100)+'%',fmt=(v,d=2)=>v.toFixed(d).replace('.',',');
+const goalKind=g=>TRAIN_GOALS.includes(g)?(FAMILIAR.includes(g)?'tanıdık test hedefi':'eğitim hedefi'):'eğitimde görülmemiş';
+function save(force){const now=Date.now();if(!force&&now-lastSave<2000)return;lastSave=now;
+ try{localStorage.setItem(key,JSON.stringify(lab));$('status').textContent='● Hafıza bu tarayıcıya kaydedildi · tohum '+lab.seed}catch{$('status').textContent='Kaydetme kapalı · Yalnızca bu oturum · JSON dışa aktarmayı kullan'}}
+function update(force){const A=lab.agent,h=lab.hist[lab.hist.length-1],g=+$('dist').value,b=A.greedy(g);
+ $('count').textContent=A.n;$('first').textContent=Math.round(lab.init.fam_combined*9)+' / 9';$('firstUn').textContent='görülmemiş: '+Math.round(lab.init.un_combined*8)+' / 8';
+ $('score').textContent=Math.round(h.fam*9)+' / 9';$('unseen').textContent=Math.round(h.un*8)+' / 8';
+ $('best').textContent=fmt(ACTIONS[b.ai])+' N';$('bestSub').textContent='model tahmini '+fmt(b.pred[b.ai])+' m';
+ $('eps').textContent=fmt(A.eps);$('cur').textContent=fmt(A.rIntAvg);$('wmb').textContent=pct(A.wMB());$('mem').textContent=A.stm.length+' / '+A.ltm.length;$('sleep').textContent=A.sleeps+' · '+A.forgot;
+ drawPerf();if(!lastDec||lastDec.g!==g&&!timer)lastDec=b;drawNet(lastDec);drawBars(lastDec);drawWM(lastDec);save(force)}
+function aim(g){cancelAnimationFrame(anim);$('dist').value=g;$('m').textContent=fmt(g)+' m · '+goalKind(g);$('goal').setAttribute('transform','translate('+(142+74*g)+' 0)');$('ball').setAttribute('cx',142);$('predMark').setAttribute('opacity',0);$('info').textContent='GEN-04 / Hazır'}
+function shot(g,dec,out,tag){aim(g);lastDec=dec;const F=ACTIONS[dec.ai],p=dec.pred[dec.ai];$('predMark').setAttribute('transform','translate('+(142+74*Math.min(11,Math.max(0,p)))+' 0)');$('predMark').setAttribute('opacity',1);
+ let start=performance.now();function frame(now){let t=Math.min(1,Math.max(0,(now-start)/620));$('ball').setAttribute('cx',142+74*out.d*t*(2-t));
+  $('info').textContent=fmt(F)+' N  /  '+(t<1?'Hareket halinde':Task.hit(g,out.d)?'İsabet':'Sapma '+fmt(Math.abs(out.d-g))+' m')+'  ·  '+tag;if(t<1)anim=requestAnimationFrame(frame)}anim=requestAnimationFrame(frame);update()}
+function stop(){clearInterval(timer);timer=null;$('run').textContent='▶ Eğitimi başlat'}
+function trainStep(){const s=lab.step();shot(s.g,s.dec,s.out,s.dec.mode+' · hedefi ajan seçti')}
+$('run').onclick=()=>{if(timer)return stop();$('run').textContent='Ⅱ Durdur';trainStep();timer=setInterval(trainStep,950)};
+$('dist').oninput=()=>{stop();aim(+$('dist').value);lastDec=null;update()};
+$('test').onclick=()=>{stop();const g=+$('dist').value,d=lab.agent.greedy(g);shot(g,d,World.simulate(ACTIONS[d.ai],lab.testRng),'test · hafıza değişmez')};
+$('fast').onclick=()=>{stop();for(let k=0;k<500;k++)lab.step();save(true);$('test').click()};
+$('reset').onclick=()=>{stop();if(confirm('Öğrenilen tüm ağırlıklar ve hafıza silinsin mi?')){lab=new Lab(Math.max(1,(+$('seed').value|0)||42));$('seed').value=lab.seed;$('auto').checked=true;aim(6);lastDec=null;update(true)}};
+$('auto').onchange=()=>{lab.agent.autoGoal=$('auto').checked;save(true)};
+$('exp').onclick=()=>{const blob=new Blob([JSON.stringify(lab)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='genesis-04-ajan-'+lab.agent.n+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{stop();lab=Lab.from(JSON.parse(await f.text()));$('seed').value=lab.seed;$('auto').checked=lab.agent.autoGoal;aim(+$('dist').value);lastDec=null;update(true);$('status').textContent='● İçe aktarıldı · '+lab.agent.n+' deneme'}catch(err){$('status').textContent='İçe aktarma başarısız: '+err.message}e.target.value=''};
+
+/* ===== Çizimler — tümü ajanın gerçek ağırlık ve etkinliklerinden ===== */
+function fit(c,h){const w=c.clientWidth||300,d=devicePixelRatio||1;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}c.style.height=h+'px';const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);x.font='11px monospace';return{x,w,h}}
+const col=(v,a)=>v>=0?`rgba(135,237,211,${a})`:`rgba(255,171,98,${a})`;
+function drawNet(dec){const{x,w,h}=fit($('net'),260),A=lab.agent,F=ACTIONS[dec.ai],acts=A.q.forward([dec.g/10,F/10]),S=A.q.sizes,L=S.length,px=l=>30+(w-60)*l/(L-1),py=(l,i)=>S[l]===1?h/2:16+(h-32)*i/(S[l]-1);
+ for(let l=0;l<L-1;l++){const n=S[l],m=S[l+1],W=A.q.W[l];for(let j=0;j<m;j++)for(let i=0;i<n;i++){const c=W[j*n+i]*acts[l][i],a=Math.min(.55,Math.abs(c)*.6);if(a<.02)continue;x.strokeStyle=col(c,a);x.lineWidth=.6+Math.min(2,Math.abs(c));x.beginPath();x.moveTo(px(l),py(l,i));x.lineTo(px(l+1),py(l+1,j));x.stroke()}}
+ for(let l=0;l<L;l++)for(let i=0;i<S[l];i++){const v=acts[l][i],r=S[l]>4?4:8;x.fillStyle='#0c1519';x.beginPath();x.arc(px(l),py(l,i),r+1.5,0,7);x.fill();x.fillStyle=col(v,.25+.75*Math.min(1,Math.abs(v)));x.beginPath();x.arc(px(l),py(l,i),r,0,7);x.fill()}
+ x.fillStyle='#b2c5ca';x.fillText('hedef',4,py(0,0)-12);x.fillText('kuvvet',4,py(0,1)+20);x.textAlign='right';x.fillText('Q='+fmt(acts[L-1][0]),w-4,h/2-14);x.textAlign='left';
+ $('netInfo').textContent='girdi: '+fmt(dec.g)+' m, '+fmt(F)+' N'}
+function drawBars(dec){const{x,w,h}=fit($('bars'),260),A=lab.agent,n=ACTIONS.length,bw=(w-20)/n,s=dec.score,lo=Math.min(...s,-1),hi=Math.max(...s,1),Y=v=>h-24-(h-44)*(v-lo)/(hi-lo);
+ x.strokeStyle='#203841';x.beginPath();x.moveTo(10,Y(0));x.lineTo(w-10,Y(0));x.stroke();
+ for(let i=0;i<n;i++){x.fillStyle=i===dec.ai?'#ffffff':'rgba(135,237,211,.75)';const y0=Y(0),y1=Y(s[i]);x.fillRect(10+i*bw+1,Math.min(y0,y1),bw-2,Math.max(1,Math.abs(y1-y0)))}
+ x.strokeStyle='#ffab62';x.lineWidth=2;x.beginPath();A.cur.forEach((c,i)=>{const yy=h-24-(h-44)*Math.min(1.2,c)/1.2*.35;i?x.lineTo(10+(i+.5)*bw,yy):x.moveTo(10+(i+.5)*bw,yy)});x.stroke();
+ x.fillStyle='#8fa9ae';x.fillText('0,5 N',10,h-6);x.textAlign='center';x.fillText('5 N',10+18.5*bw,h-6);x.textAlign='right';x.fillText('9,5 N',w-10,h-6);
+ x.textAlign='left';x.fillStyle='#b2c5ca';x.fillText('seçilen '+fmt(ACTIONS[dec.ai])+' N · '+dec.mode+' · model ağırlığı '+pct(dec.w),10,12)}
+function drawWM(dec){const{x,w,h}=fit($('wmc'),260),A=lab.agent,X=a=>34+(w-44)*a/10,Y=d=>h-22-(h-36)*Math.min(11,Math.max(0,d))/11;
+ x.strokeStyle='#203841';for(let k=0;k<=10;k+=2){x.beginPath();x.moveTo(X(0),Y(k));x.lineTo(X(10),Y(k));x.stroke();x.fillStyle='#8fa9ae';x.fillText(k+' m',2,Y(k)+4);x.fillText(k+' N',X(k)-8,h-6)}
+ const lt=A.ltm.length>300?A.ltm.slice(-300):A.ltm;x.fillStyle='#5f8a94';for(const e of lt){x.beginPath();x.arc(X(ACTIONS[e.a]),Y(e.d),2,0,7);x.fill()}
+ x.fillStyle='#ffab62';for(const e of A.stm){x.beginPath();x.arc(X(ACTIONS[e.a]),Y(e.d),3.5,0,7);x.fill()}
+ x.strokeStyle='#87edd3';x.lineWidth=2.5;x.beginPath();for(let a=0;a<=10.001;a+=.1){const p=A.predict(a);a?x.lineTo(X(a),Y(p)):x.moveTo(X(a),Y(p))}x.stroke();x.lineWidth=1;
+ x.setLineDash([4,4]);x.strokeStyle='rgba(131,239,208,.6)';x.beginPath();x.moveTo(X(0),Y(dec.g));x.lineTo(X(10),Y(dec.g));x.stroke();x.strokeStyle='rgba(255,255,255,.5)';x.beginPath();x.moveTo(X(ACTIONS[dec.ai]),Y(0));x.lineTo(X(ACTIONS[dec.ai]),Y(11));x.stroke();x.setLineDash([]);
+ x.fillStyle='#b2c5ca';x.fillText('hedef '+fmt(dec.g)+' m',X(0)+4,Y(dec.g)-5)}
+function drawPerf(){const{x,w,h}=fit($('perf'),260),H=lab.hist,N=Math.max(1,H[H.length-1].n),X=n=>34+(w-44)*n/N,Y=v=>h-22-(h-36)*Math.min(1,Math.max(0,v));
+ x.strokeStyle='#203841';for(const v of[0,.5,1]){x.beginPath();x.moveTo(X(0),Y(v));x.lineTo(X(N),Y(v));x.stroke();x.fillStyle='#8fa9ae';x.fillText(Math.round(v*100)+'%',2,Y(v)+4)}
+ x.fillText('0',X(0),h-6);x.textAlign='right';x.fillText(N+' deneme',X(N),h-6);x.textAlign='left';
+ const line=(f,c,dash)=>{x.strokeStyle=c;x.lineWidth=2;x.setLineDash(dash||[]);x.beginPath();H.forEach((p,i)=>{i?x.lineTo(X(p.n),Y(f(p))):x.moveTo(X(p.n),Y(f(p)))});x.stroke();x.setLineDash([])};
+ line(p=>p.eps,'#8fa9ae',[3,4]);line(p=>p.wm/2,'#9fb6ff');line(p=>p.un,'#ffab62');line(p=>p.fam,'#87edd3');
+ if(H.length<2){x.fillStyle='#b2c5ca';x.fillText('Eğitimi başlat: her 25 denemede bir test noktası eklenir',40,30)}}
+
+/* ===== Tekrarlanabilir öğrenme testi ===== */
+$('bench-btn').onclick=async()=>{stop();const btn=$('bench-btn'),box=$('bench'),tick=()=>new Promise(r=>setTimeout(r,0)),seeds=[11,22,33,44,55],EP=1500,rows=[];btn.disabled=true;
+ try{for(const s of seeds){const L=new Lab(s);for(let k=0;k<EP;k++){L.step(0);if(k%100===99){box.innerHTML='<small>Tohum '+s+' eğitiliyor: '+(k+1)+' / '+EP+'</small>';await tick()}}rows.push({s,...L.evaluate()})}
+  box.innerHTML='<small>Belirlenimlilik denetimi…</small>';await tick();
+  const sig=s=>{const L=new Lab(s);for(let k=0;k<200;k++)L.step(0);return hashStr(JSON.stringify(L.agent.q.toJSON().W))+hashStr(JSON.stringify(L.agent.wm.toJSON().W))},h1=sig(11),h2=sig(11),rb=randomBaseline();
+  const m=k=>rows.reduce((a,r)=>a+r[k],0)/rows.length,sd=k=>{const mu=m(k);return Math.sqrt(rows.reduce((a,r)=>a+(r[k]-mu)**2,0)/rows.length)},ms=k=>pct(m(k))+' ± '+Math.round(sd(k)*100);
+  box.innerHTML='<h3>TEKRARLANABİLİR TEST · 5 TOHUM × '+EP+' DENEME</h3><table><tr><th>Tohum</th><th>Tanıdık</th><th>Görülmemiş</th><th>Q-ağı (tanıdık / görülmemiş)</th><th>Dünya modeli (tanıdık / görülmemiş)</th><th>Model hatası</th></tr>'+
+   rows.map(r=>`<tr><td>${r.s}</td><td>${pct(r.fam_combined)}</td><td>${pct(r.un_combined)}</td><td>${pct(r.fam_q)} / ${pct(r.un_q)}</td><td>${pct(r.fam_mb)} / ${pct(r.un_mb)}</td><td>${fmt(r.wm)} m</td></tr>`).join('')+
+   `<tr><th>Ortalama</th><th>${ms('fam_combined')}</th><th>${ms('un_combined')}</th><th>${pct(m('fam_q'))} / ${pct(m('un_q'))}</th><th>${pct(m('fam_mb'))} / ${pct(m('un_mb'))}</th><th>${fmt(m('wm'))} m</th></tr>`+
+   `<tr><td>Rastgele politika</td><td>${pct(rb.fam)}</td><td>${pct(rb.un)}</td><td colspan=3>beklenen isabet (karşılaştırma tabanı)</td></tr></table>`+
+   `<p><small>Belirlenimlilik: tohum 11 iki kez 200 deneme eğitildi → ağırlık özeti ${h1} / ${h2} · ${h1===h2?'aynı ✓':'FARKLI ✗'}</small></p>`}
+ catch(err){box.innerHTML='<small>Test hatası: '+err.message+'</small>'}btn.disabled=false};
+
+addEventListener('resize',()=>update());
+aim(+$('dist').value);update(true)
+</script></html>

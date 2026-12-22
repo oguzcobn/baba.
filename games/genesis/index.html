@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PROJECT GENESIS</title>
+  <meta name="description" content="Tarayıcıda çalışan 3B robot bahçesi simülasyonu. GEN-01 robotu ve Ulaş karakteri top ve küplerle deney yapar, sohbet eder, yol bulur, nesne taşır ve ortak görevler yapar. Sohbet, Keşif, Öğret, Dünya ve Ayarlar sekmeleri vardır; WebGL yoksa üstten harita modunda açılır.">
+  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/studio21.css">
+  <script src="../_lib/baba-sdk.js?v=1"></script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three@0.170.0/build/three.module.js",
+      "three/addons/": "./vendor/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="viewport"></div>
+
+  <div id="loader">
+    <div class="loader-ring"></div>
+    <div id="loader-title">PROJECT GENESIS · AŞAMA 40</div>
+    <div id="loader-text">3B yapay yaşam ortamı başlatılıyor…</div>
+  </div>
+
+  <!-- First-person Robot Vision Overlay -->
+  <div id="fpv-hud">
+    <div class="fpv-reticle"></div>
+  </div>
+
+  <div id="manual-hint">WASD / Ok Tuşları: Yürü · C: Çömel · E: Laboratuvar Kapısı · M: Motor Öğrenme · Boşluk: Duraklat</div>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <strong>PROJECT GENESIS</strong>
+      <span>AŞAMA 40 · GEN-01 + GEN-02</span>
+    </div>
+
+    <div class="toolbar-group">
+      <button data-cam="cinematic" class="active" title="Kısayol: 1">Sinematik</button>
+      <button data-cam="orbit" title="Kısayol: 2">Serbest Yörünge</button>
+      <button data-cam="fpv" title="Kısayol: 3">Robot Görüşü</button>
+      <button data-cam="topdown" title="Kısayol: 4">Kuş Bakışı</button>
+      <button data-cam="drone" title="Kısayol: 5">Kamera Ajanı</button>
+    </div>
+
+    <div class="toolbar-group">
+      <select id="speed-select" title="Simülasyon Hızı">
+        <option value="0.5">Hız: 0,5×</option>
+        <option value="1" selected>Hız: 1×</option>
+        <option value="2">Hız: 2×</option>
+        <option value="4">Hız: 4×</option>
+      </select>
+      <select id="quality-select" title="Grafik Kalitesi">
+        <option value="auto" selected>Kalite: Otomatik</option>
+        <option value="low">Kalite: Düşük</option>
+        <option value="medium">Kalite: Orta</option>
+        <option value="high">Kalite: Yüksek</option>
+      </select>
+      <button id="pause-btn" aria-label="Duraklat">Ⅱ<span class="lbl21"> Duraklat</span></button>
+      <button id="legacy-btn">Orijinal Laboratuvar (GEN-04)</button>
+      <button id="toggle-left" title="Sol Paneli Gizle/Göster">◀</button>
+      <button id="toggle-right" title="Sağ Paneli Gizle/Göster">▶</button>
+    </div>
+  </header>
+
+  <!-- Left Panel: GEN-01 Body Status, Energy, Sensors & World Controls -->
+  <aside id="panel-left" class="side-panel left">
+    <section class="section-card">
+      <h3 class="section-title">Karakterle konuş <span id="memory10">Türkçe</span></h3>
+      <div class="social11"><label>Konuşma ve vizör <select id="who11"><option value="0">GEN-01</option><option value="1">Ulaş · GEN-02</option></select></label>
+      <b id="state11"></b><span id="score11"></span>
+      <div><button data-say>Birlikte keşfet</button><button data-say>Takip et</button><button data-say>GEN-02 bekle</button><button data-say>Yanına gel</button><button data-say>Paylaş</button></div>
+      <label><input id="auto11" type="checkbox" checked> Yakındayken otomatik paylaş</label>
+      <span id="event11"></span></div>
+      <details id="learn12"><summary>GEN-02 · Takip hafızası</summary>
+<div id="progress12"></div><progress id="bar12" max="3" value="0"></progress>
+<div id="recent12"></div>
+<details><summary>Mesafeleri karşılaştır</summary><p>GEN-02 hareket hâlindeki her 3 saniyede bir sonuç kaydeder. 0,85–2,40 m aralığında kalmak puan kazandırır. Takılmak puanı düşürür. Hız sınırı 1,15 m/sn.</p>
+<table><thead><tr><th>Hedef</th><th>Yavaş</th><th>Hızlı</th></tr></thead><tbody id="arms12"></tbody></table>
+<p>Hücrelerde 100 üzerinden puan ve deneme sayısı gösterilir. Son 500 deneyim saklanır.</p>
+<button id="export12">JSON indir</button> <button id="reset12">Takibi sıfırla</button></details>
+<label><input type="checkbox" id="on12" checked> Deneyimlerden öğren</label>
+</details>
+      <div id="dialog10" role="log" aria-live="polite"></div>
+      <form id="form10"><input id="say10" placeholder="Bir komut yaz…" maxlength="100" aria-label="Türkçe komut" autocomplete="off"><button class="primary">Gönder</button></form>
+      <div id="cmd10"><button data-say>Bu nedir?</button><button data-say>Topa yaklaş</button><button data-say>Keşfet</button><button data-say>Dur</button><button data-say>Devam</button><button data-say>Yardım</button><button id="clear10">Sohbeti sil</button></div>
+    </section>
+    <section class="section-card">
+      <h3 class="section-title">GEN-01 Canlı Durum <span id="status-fps" class="tag-orange">60 FPS</span></h3>
+      <div class="kv-grid">
+        <div class="kv-item full">
+          <span class="kv-label">Durum</span>
+          <span id="status-phase" class="kv-value cyan">Hazır</span>
+        </div>
+        <div class="kv-item full">
+          <span class="kv-label">Fizik Motoru</span>
+          <span id="status-physics" class="kv-value">Başlatılıyor…</span>
+        </div>
+      </div>
+      <div id="status-controller" class="controller-badge">Prosedürel Hareket Denetleyicisi (Öğrenilmiş Politika İçin Hazır)</div>
+    </section>
+
+    <section class="section-card" style="overflow-wrap:anywhere">
+      <h3 class="section-title">Görsel hafıza <span id="labels9">0 örnek</span></h3>
+      <canvas id="eye9" width="256" height="160" style="width:100%;height:auto;cursor:crosshair;border-radius:9px" aria-label="GEN-01 vizör görüntüsü"></canvas>
+      <div id="read9" style="font-size:12px;color:var(--cyan);margin:6px 0">Vizör açılıyor…</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px"><button id="freeze9">Dondur</button><button id="teach9" disabled>Ad öğret</button><button id="forget9">Temizle</button></div>
+      <p style="font-size:11px;color:var(--muted)">Bir kutuya dokun ve adını öğret. Hız, görüntüdeki hareketi ölçer. Dondur yalnızca vizörü durdurur.</p>
+      <small id="list9"></small>
+    </section>
+    <section class="section-card">
+      <h3 class="section-title">Keşif haritası <span id="area8">0 m²</span></h3>
+      <section style="background:#102432;color:#e0f4ff;border:1px solid #356370;padding:12px;border-radius:10px;font-size:12px;line-height:1.6;margin-bottom:8px">
+        <label style="display:flex;align-items:center;gap:8px;font-weight:600"><input type="checkbox" id="coach20"> Öz değerlendirme · Aşama 20</label>
+        <div id="report20" style="white-space:pre-line;margin:8px 0;border-left:2px solid #70e6cc;padding-left:8px"></div>
+        <details><summary>Tur geçmişi ve hedefler</summary>
+        <p>Tur · Yeni hücre · Çarpışmalı adım · Hata (cm)</p>
+        <div id="history20" style="white-space:pre-line;font-variant-numeric:tabular-nums;color:#70e6cc"></div>
+        <p>Bu seçenek dünya modelini açar. Son üç tam turda hedefinden oransal olarak en uzak gösterge sonraki turda rota seçimine yön verir. Hedefler 60 yeni hücre, en fazla 2 çarpışmalı kontrol adımı ve en fazla 25 cm ortalama konum hatasıdır.</p>
+        <p>Son 20 tur bu tarayıcıda saklanır. Burada en yeni 5 tur görünür. Yarım kalan turlar sayılmaz.</p>
+        <button id="clear20">Değerlendirmeleri sil</button></details>
+      </section>
+      <section style="padding:12px;background:#102432;color:#e0f4ff;border-radius:10px;font-size:12px;line-height:1.6">
+        <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="memory19"> Uzun süreli hafıza · Aşama 19</label>
+        <div id="report19" style="white-space:pre-line;border-left:2px solid #70e6cc;padding-left:8px;margin:8px 0"></div>
+        <details><summary>GEN-01 neyi hatırlıyor?</summary>
+        <p>Bu seçenek dünya modelini açar. GEN-01 benzer yön, mesafe ve engel açıklığında yaşadığı sorunları hatırlayıp hedef puanını azaltabilir. Aynı türden tekrarları tek kayıtta birleştirir.</p>
+        <p>Normal kayıtların etkisi 32, en az 60 cm hatalı tahminlerin 128, çarpışmaların 256 yeni hareketten sonra yarıya iner. Etkisi %6,25’in altına inen kayıtlar silinir. Hafıza dolduğunda önceliği en düşük kayıt çıkar.</p>
+        <p>Kayıtlar bu tarayıcıda saklanır. Hafıza kapalıyken değişmez ve rotayı etkilemez.</p>
+        <button id="clear19">Uzun süreli hafızayı sil</button></details>
+      </section>
+      <label style="display:flex;align-items:center;gap:8px;margin:10px 0"><input type="checkbox" id="curious15"> Merak modu · Aşama 15</label>
+      <div id="reason15" style="border-left:2px solid #70e6cc;padding:6px 10px;margin-bottom:10px;font-size:12px;line-height:1.5"></div>
+      <label style="display:flex;align-items:center;gap:8px;margin:10px 0"><input type="checkbox" id="world16"> Dünya modeli · Aşama 16</label>
+      <div id="report16" style="border-left:2px solid #75cbff;padding:6px 10px;margin-bottom:8px;font-size:12px;line-height:1.5"></div>
+      <details style="font-size:12px;margin-bottom:10px"><summary>Tahminler nasıl okunur?</summary><p>Mavi halka ilk saniye sonunda beklenen konumu, mor çizgi varsa alternatif rotayı gösterir. Hedef daha erken değişirse hata o anda ölçülür. GEN-01 geçmiş hareketlerden ilerlemeyi ve engelle karşılaşma olasılığını tahmin eder. Veriler bu tarayıcıda saklanır.</p><button id="forget16">Hareket tahminlerini sil</button></details>
+      <div style="padding:10px;background:#102432;border-radius:9px;color:#e0f4ff;font-size:12px;line-height:1.5;margin-bottom:10px">
+        <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input id="replay17" type="checkbox"> Deneyimleri yeniden oynat · 17</label>
+        <div id="summary17" aria-live="polite" style="margin:7px 0"></div>
+        <details><summary>Hareketleri incele</summary>
+          <div id="view17" hidden>
+            <canvas id="canvas17" width="240" height="132" style="background:#091a26;width:100%;border-radius:6px" aria-label="Tahmin ve gerçekleşen hareket"></canvas>
+            <div style="display:flex;justify-content:space-between"><span style="color:#70e6cc">Gerçek</span><span style="color:#75cbff">Tahmin</span><span style="color:#b29eff">Alternatif</span></div>
+            <div id="caption17" style="margin:6px 0"></div>
+            <div style="display:flex;gap:6px"><button id="prev17">← Önceki</button><button id="next17">Sonraki →</button></div>
+          </div>
+          <p>Dünya modeli de açılır. Tur bitince son 128 hareket incelenir. Engel ve tahmin hatası yüksek olan yönler sonraki turda puan kaybeder. Mor çizgi, denenmemiş bir yön için tahmindir. Kayıtlar bu tarayıcıda saklanır.</p>
+          <button id="clear17">Tekrar kayıtlarını sil</button>
+        </details>
+      </div>
+      <section style="background:#102432;color:#def5ff;border-radius:10px;padding:10px;margin-bottom:10px;font-size:12px;line-height:1.6">
+        <label style="display:flex;align-items:center;gap:8px;font-weight:600"><input type="checkbox" id="lab18"> Açı deneyleri · Aşama 18</label>
+        <div id="report18" style="white-space:pre-line;font-variant-numeric:tabular-nums;border-left:2px solid #ffb875;padding-left:8px;margin:8px 0"></div>
+        <details><summary>Deney nasıl işliyor?</summary>
+        <p>Önde 4 m içinde engel varsa GEN-01 yeni hedef seçerken bahçenin 2B kopyasında üç yönü dener. Her deneme aynı konumda, aynı enerjiyle ve durarak başlar. Yalnızca 3 m uzaktaki hedefin açısı değişir.</p>
+        <p>1,5 saniyede hedefe ne kadar yaklaştığı ölçülür. Bir çarpışma varsa puandan 1,5 düşülür. Son 80 deney bu tarayıcıda tutulur. Yalnızca çarpışma öngörülen yönde, açık bir alternatif varsa rota puanı düşebilir. Benzer geçmiş deneyler bu indirimi etkiler.</p>
+        <button id="clear18">Açı deneylerini sil</button></details>
+      </section>
+      <div style="display:flex;gap:10px;align-items:center">
+        <canvas id="map8" width="280" height="280" style="width:46%;height:auto;border-radius:8px"></canvas>
+        <div style="display:grid;gap:7px;flex:1"><button class="primary" id="go8">Keşfi başlat</button>
+        <button id="clear8">Haritayı sil</button><small id="stat8" aria-live="polite">30 sn · Hazır PPO modeli</small></div>
+      </div>
+      <div class="kv-label" style="margin-top:7px">Beyaz robot · Turuncu hedef · Turkuaz ziyaret</div>
+    </section>
+
+    <section class="section-card">
+      <h3 class="section-title">Enerji <span id="energy-val">%100</span></h3>
+      <div class="energy-track"><div id="energy-fill" class="energy-fill"></div></div>
+      <div class="control-row">
+        <span id="energy-state" class="kv-label">Aktif tüketim</span>
+        <button id="charger-btn">Şarj İstasyonuna Git</button>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h3 class="section-title">Güncel Gözlemler <span>Sensörler</span></h3>
+      <canvas id="radar-canvas" class="chart"></canvas>
+      <div class="kv-grid" style="margin-top:8px">
+        <div class="kv-item"><span class="kv-label">Ön Mesafe</span><span id="obs-front" class="kv-value">0,00 m</span></div>
+        <div class="kv-item"><span class="kv-label">Topa Mesafe</span><span id="obs-ball" class="kv-value orange">0,00 m</span></div>
+        <div class="kv-item"><span class="kv-label">Zemin Teması</span><span id="obs-contact" class="kv-value">Sol ✓ / Sağ ✓</span></div>
+        <div class="kv-item"><span class="kv-label">Yüzey</span><span id="obs-surface" class="kv-value">beton</span></div>
+        <div class="kv-item full"><span class="kv-label">Konum &amp; Yönelim</span><span id="obs-orient" class="kv-value">(0,0, 0,0) · 0°</span></div>
+        <div class="kv-item full"><span class="kv-label">Eklem Açıları</span><span id="obs-joints" class="kv-value">Baş 0° · Diz 0°</span></div>
+        <div class="kv-item full"><span class="kv-label">Çarpışma Algılama</span><span id="obs-collisions" class="kv-value">Temas yok</span></div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h3 class="section-title">Mod &amp; Ortam Kontrolleri</h3>
+      <div class="btn-grid">
+        <button id="mode-auto-btn" class="active">Otonom Mod</button>
+        <button id="mode-manual-btn">Manuel Mod</button>
+        <button id="door-btn" class="full">Kapıyı Aç</button>
+      </div>
+      <div class="control-row" style="margin-top:10px">
+        <label>Güneş Saati</label>
+        <input id="time-slider" type="range" min="0" max="23.9" step="0.1" value="16.4">
+        <span id="time-val" class="kv-value">16:24</span>
+      </div>
+      <div class="control-row">
+        <label><input id="auto-day-toggle" type="checkbox"> Otomatik gün/gece döngüsü</label>
+      </div>
+    </section>
+  </aside>
+
+  <!-- Right Panel: Preserved GENESIS-04 Artificial Brain, Neural Activation, Memory & Performance -->
+  <aside id="panel-right" class="side-panel right">
+    <section class="section-card">
+      <h3 class="section-title">Güncel Eylem · 3B Top Deneyi</h3>
+      <div class="control-row">
+        <label>Hedef</label>
+        <input id="goal-slider" type="range" min="1" max="9" step="0.25" value="6">
+        <span id="goal-val" class="kv-value cyan">6,00 m</span>
+      </div>
+      <div class="btn-grid">
+        <button id="train-btn" class="primary full">▶ 3B Eğitimi Başlat</button>
+        <button id="test-btn">Tek Atış (3B)</button>
+        <button id="fast-btn">+500 Simülasyon</button>
+      </div>
+      <div class="kv-grid" style="margin-top:8px">
+        <div class="kv-item"><span class="kv-label">Seçilen Kuvvet</span><span id="act-force" class="kv-value cyan">0,00 N</span></div>
+        <div class="kv-item"><span class="kv-label">Hedef</span><span id="act-goal" class="kv-value">6,00 m</span></div>
+        <div class="kv-item"><span class="kv-label">Karar Modu</span><span id="act-mode" class="kv-value orange">test</span></div>
+        <div class="kv-item"><span class="kv-label">Son Ödül</span><span id="act-reward" class="kv-value">0,00</span></div>
+        <div class="kv-item full"><span class="kv-label">Canlı 3B · son 50</span><span class="kv-value" id="live06">—</span></div>
+        <div class="kv-item full"><span class="kv-label">Son Deney</span><span id="act-tag" class="kv-value">Hazır</span></div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h3 class="section-title">Gerçek Sinir Ağı Etkinliği <span>2→32→32→1</span></h3>
+      <canvas id="net-canvas" class="chart"></canvas>
+      <canvas id="bars-canvas" class="chart" style="margin-top:6px"></canvas>
+      <div class="legend-row">
+        <span><i style="background:#67f0d4"></i>Q/Değer</span>
+        <span><i style="background:#ff8b42"></i>Merak</span>
+        <span><i style="background:#ffffff"></i>Seçilen</span>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h3 class="section-title">Bellek Kullanımı <span>STM / LTM</span></h3>
+      <div class="kv-grid">
+        <div class="kv-item"><span class="kv-label">Kısa Süreli (STM)</span><span id="mem-stm" class="kv-value">0 / 24</span></div>
+        <div class="kv-item"><span class="kv-label">Uzun Süreli (LTM)</span><span id="mem-ltm" class="kv-value cyan">0 / 1200</span></div>
+        <div class="kv-item"><span class="kv-label">Uyku Pekiştirme</span><span id="mem-sleeps" class="kv-value">0</span></div>
+        <div class="kv-item"><span class="kv-label">Unutulan</span><span id="mem-forgot" class="kv-value">0</span></div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h3 class="section-title">Öğrenme Performansı <span id="perf-episodes">0</span></h3>
+      <canvas id="perf-canvas" class="chart"></canvas>
+      <div class="kv-grid" style="margin-top:8px">
+        <div class="kv-item"><span class="kv-label">Tanıdık Hedefler</span><span id="perf-fam" class="kv-value cyan">0 / 9</span></div>
+        <div class="kv-item"><span class="kv-label">Görülmemişler</span><span id="perf-unseen" class="kv-value orange">0 / 8</span></div>
+        <div class="kv-item"><span class="kv-label">Model Hatası</span><span id="perf-wm" class="kv-value">0,00 m</span></div>
+        <div class="kv-item"><span class="kv-label">Keşif ε / Merak</span><span class="kv-value"><span id="perf-eps">0,50</span> / <span id="perf-cur">1,00</span></span></div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h3 class="section-title">Kayıt &amp; Yükleme</h3>
+      <div class="btn-grid">
+        <button id="export-btn">⇩ JSON Kaydet</button>
+        <button id="import-btn">⇧ JSON Yükle</button>
+        <button id="reset-btn" class="full">Beyni Sıfırla</button>
+      </div>
+      <input id="import-file" type="file" accept="application/json,.json" hidden>
+      <div id="save-status" class="save-status">● Tarayıcı hafızası etkin</div>
+    </section>
+  </aside>
+
+  <!-- Accessible Original GENESIS-04 Laboratory Overlay -->
+  <div id="legacy-modal" aria-hidden="true">
+    <div class="legacy-header">
+      <span>◉ ORİJİNAL EĞİTİM LABORATUVARI · GENESIS-04 (CANLI BEYİN SENKRONİZE)</span>
+      <button id="legacy-close" class="primary">3B Ortama Dön</button>
+    </div>
+    <iframe id="legacy-frame" title="GENESIS-04 Orijinal Laboratuvar"></iframe>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

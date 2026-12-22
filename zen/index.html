@@ -10,8 +10,8 @@
 <style>
 :root{--bg:#05080c;--ink:#e9eef2;--dim:#7d8a94;--line:rgba(233,238,242,.12);--ice:#b9d6e4;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--sans:"Helvetica Neue",Inter,Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit;text-decoration:none}
 .mono{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
 header{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(18px,4vw,48px);mix-blend-mode:difference}
@@ -293,6 +293,7 @@ const Scenes = {
 };
 
 const ZEN = [
+  { cover: 'genesis', title: 'GENESIS', sub: '3D · Öğrenen Robotlar', url: '../games/genesis/index.html', draw: Scenes.town, closeBottom: '50dvh' },
   { cover: 'zen-yolculuk', title: 'Zen Yolculuk', sub: '3D · Sakin Sürüş', url: '../games/zen-yolculuk/index.html', draw: Scenes.town, closeSide: 'right', closeBottom: 190 },
   { cover: 'ember', title: 'EMBER.', sub: '3D · Kamp Ateşi Simülasyonu', url: '../games/ember/index.html', draw: Scenes.ember, closeSide: 'right', closeBottom: 160 },
   { cover: 'railway', title: 'RAILWAY.', sub: '3D · A Journey to Nowhere', url: '../games/railway/index.html', draw: Scenes.railway, closeSide: 'right', closeBottom: 155 },
@@ -396,7 +397,7 @@ function openStage(z){
   const bar=stage.querySelector('.bar');
   bar.style.left=z.closeSide==='right'?'auto':'';
   bar.style.right=z.closeSide==='right'?'18px':'';
-  bar.style.bottom=z.closeBottom?'calc('+z.closeBottom+'px + env(safe-area-inset-bottom))':'';
+  bar.style.bottom=z.closeBottom?'calc('+(typeof z.closeBottom==='string'?z.closeBottom:z.closeBottom+'px')+' + env(safe-area-inset-bottom))':'';
   const xl=document.getElementById('extLink');xl.style.display=z.url?'':'none';if(z.url){xl.href=z.url;xl.title='Oyunu doğrudan aç';xl.setAttribute('aria-label','Oyunu doğrudan aç');}
   stage.classList.add('on');document.body.style.overflow='hidden';poke();
   if(!z.url){stageEl=document.createElement('canvas');stage.prepend(stageEl);stageLoop=mount(stageEl,z.draw,.75);stageLoop.visible=true;return;}
