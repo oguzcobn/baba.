@@ -1,0 +1,20 @@
+# Bisikletle Trabzon: proje durumu
+- index.html (arayüz), data.js (OSM kaynaklı yol/bina/kıyı/yükselti), world.js (arazi, yollar, binalar), landmarks.js (yapılar), app.js (sürüş, kamera, harita).
+- Veri: OpenTopoMap z16 görüntülerinden çıkarıldı (22 Aralık 2026). 1.821 yol parçası, 329 km; 15.936 bina parçası. Lisans: ODbL / CC-BY-SA, atıf sayfada.
+- Temsilî: bina kat sayısı ve cephesi, mahalle camileri, sur ayrıntısı. Tüneller yok.
+- Sıradaki fikir: ham .osm dosyasıyla kopuk sokakları ve sokak adlarını tamamlamak.
+- 22 Aralık: Meydan, eski belediye, İskenderpaşa Camii ve Uzun Sokak açık lisanslı fotoğraflara göre yenilendi. Tek tek bina eşleşmesi yaklaşık. Panoramax'ta Tabakhane çevresinde sokak görüntüsü dizisi var (koleksiyon c838537f, Robot8A).
+- 22 Aralık: Ortahisar Fatih Camii, Tabakhane Camii, Zağnos Vadisi Parkı, viyadük, surlar ve İç Kale fotoğraflara göre yenilendi. Damga sayısı 16. Sırada: Ayasofya, Boztepe, Kunduracılar.
+- 22 Aralık: Ayasofya ve Atatürk Köşkü fotoğraflara göre baştan modellendi. Sırada: Boztepe, Kunduracılar, Gülbahar Hatun.
+- 22 Aralık: Gülbahar Hatun, Bedesten + çarşı tezgâhları, Kızlar Manastırı, Ahi Evren Dede Camii fotoğraflara göre. Damga 18. Boztepe çay bahçesi için fotoğraf yok, temsilî. Sırada: Ganita/liman, stadyum, KTÜ.
+- 22 Aralık: Papara Park ve Akyazı kompleksi: membran kabuk, iki kat tribün, platform (rampa: batı yanı), güney tünelinden sahaya giriş, 7 antrenman sahası, tesisler, otoparklar. DK[] = binilebilir üst kotlar.
+- 22 Aralık: ses sistemi sound.js + ses/*.mp3 (snd/mk.py üretir). mix() = yere göre karışım; bisiklet: ses/b_*.mp3 gerçek kayıt (snd/mkbike.py).
+- 22 Aralık: Ganita/Güzelhisar kayalığı (GZP, GZY), liman (PORT, PQY), mendirek (MEND) fotoğraf ve haritaya göre. Erdoğdu: ERS = elle çizilen 56 sokak, ERB = çatı ayrıntısı alan binalar; cephe/dükkân temsilî.
+- 22 Aralık: fitBox/roadGap binaları yol+kaldırım dışına alır; buildSide = yaklaşınca kurulan kaldırım, bordür, yaya geçidi; asphalt()/paving() dokuları; wetRoads yağmurda ıslak yol.
+- 22 Aralık: sürücü = Rocketbox Male_Adult_10 (MIT), insan.js: loadMan + poseMan (ters kinematik); dönüştürücü /home/claude/rb/exp.py. Yayalar hâlâ geometrik.
+- 22 Aralık: dünya batıya 1,5 km genişledi (GX=-11300, NX=760; osm/mosaic2, extract2, merge). Yıldızlı: YRS yolları, ZP = nokta karesi, YZ0 merkez, DET = uzaklığa göre gizlenen ayrıntı. Kullanıcının verdiği nokta 41.0030887,39.6139973; ayrıntı için kullanıcı fotoğrafı bekleniyor.
+- Foto-gerçekçi aşama: isik.js (malzemeler MKIND, 2 kademeli gölge, son işlem Son, ağaç/insan görüntü atlasları), foto/ (CC0 dokular, 2-4 MB). Üreticiler /home/claude/bake (bake.html, yaya.html, mk*.py). Kalite kademesi kalite(0-4), düğme tGfx.
+- Kanuni İlköğretim Okulu: okL/okW yerel çerçeve, inOk alan, landmarks.js'te blok; cephe temsilî, fotoğraf bekleniyor.
+- Tevfik Serdar A.L.: tsL/tsW çerçeve, TSP sınır, TSY düz platform, kind 'mozaik'; cephe okul sitesi fotoğrafına bakılarak, kat sayısı tahmin.
+- Yıldızlı TOKİ: TOKI/TKC/PLT (YL lise, RST restoran, CO1-CO2 çay ocağı), YTR iç yollar, tokiKur() [world.js]; ayrıntılar landmarks.js "Yıldızlı Anadolu Lisesi, TOKİ" bölümü; park araçları parkKur(), gece ışığı ICM [app.js]. Yerler OSM; cephe, kat, renk, çay ocağı yeri temsilî.
+- Sera Gölü: sera.js (vadi yükseltisi, Terrain Tiles z14), world.js 'Sera Gölü' bölümü (GOL kıyı çokgeni, GRY yollar, ince ızgara SF 6,25 m, golD göle uzaklık, ISK iskele, GYP yapılar), gol.js (orman, evler, su+yansıma, tesisler, tekneler, kazlar; golTik). LY=93,2 m. Kıyı yolu çizgisi, adacıklar, evler, binalar temsilî.
