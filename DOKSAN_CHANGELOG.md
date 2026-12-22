@@ -1,5 +1,12 @@
 # DOKSAN — Değişiklikler
 
+## v0.7.0 — 2026-12-22 (YAYINDA) · Aşama 07 (ilk bölüm)
+**Eklenen:** `finance-engine.js`: bilet, kombine, VIP loca, mağaza, forma, sponsor, yayın, Avrupa, lig ödülü; maaş, prim, teknik ekip, tesis, stadyum, seyahat, altyapı, menajer komisyonu (%5), vergi (%20). Taksitli transfer (yarısı şimdi, +%6), kredi çekme/ödeme, borç sınırında transfer yasağı, başkan desteği. Finans kartı: gelir tablosu, beklenen sezon sonucu, geçmiş sezonlar.
+**Değişen:** gelirler lige göre ölçeklenir; popülarite yükseldikçe daha yavaş artar. Kasa eksiye düşmez, yerine kredi açılır.
+**Düzeltilen (B2):** işlem yapılmayan 20 sezonda kasa 250–520 M€ yerine 0–270 M€ (6 kariyer ölçümü; Trabzonspor üst uç).
+**Kayıt:** mevcut kasaya dokunulmaz. `eco`, `led`, `books`, `dues`, `loan` isteğe bağlı alanlar; şema 3 aynı. Eski kayıtta gelir ölçeği kadro maaşına göre bir kez ayarlanır.
+**Açık:** maaş/transfer bütçesi ayrımı, sponsor pazarlığı, bilet fiyatı seçimi.
+
 ## v0.6.0 — 2026-12-22 (YAYINDA) · Aşama 05
 **Eklenen:** 4 yeni diziliş (4-3-1-2, 3-4-3, 3-4-2-1, 5-4-1; toplam 10). Sürükleyerek özel diziliş; mevki bölgeden belirlenir, kural dışı bırakış geri döner, ok tuşları çalışır. Oyuncu başına görev (Savun / Destekle / Hücum et). 7 hazır taktik. Alan / adam markajı (maç içinde de).
 **Değişen:** rol ve görev toplam puana eklenmiyor; maç motorunda oyuncunun yerini, şut, orta, pas ve top kesme davranışını değiştiriyor. Rol seçilmemişse "Dengeli".
