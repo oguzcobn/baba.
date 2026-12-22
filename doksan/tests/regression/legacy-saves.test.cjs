@@ -6,7 +6,7 @@ const plain = x => JSON.parse(JSON.stringify(x));
 for (const n of names) test('eski kayıt: ' + n, () => {
   const raw = fixture(n), old = JSON.parse(raw), t = boot(7, { [KEY]: raw }), s = t.open();
   assert.ok(s, 'açılmalı'); assert.equal(t.mem.baba_career_save_v1_yedek, raw, 'dönüşüm öncesi kayıt aynen saklandı');
-  assert.equal(t.DK.migration.essence(s), t.DK.migration.essence(old)); assert.equal(s.v, 1); assert.equal(s.schema, 2);
+  assert.equal(t.DK.migration.essence(s), t.DK.migration.essence(old)); assert.equal(s.v, 1); assert.equal(s.schema, 3);
   assert.equal(s.myLeague, n === 'v1-kacan-yukselme' ? 'TUR_1L' : old.myLeague);
   if (n !== 'v1-kacan-yukselme') { assert.deepEqual(plain(s.table), old.table, 'puan tablosu'); assert.deepEqual(plain(s.fix), old.fix, 'fikstür'); assert.deepEqual(plain(s.results), old.results); assert.deepEqual(plain(s.otherLeagues), old.otherLeagues); }
   const j = t.mem[KEY]; for (let i = 0; i < 100; i++) t.open(); assert.equal(t.mem[KEY], j, '100 açılışta kayıt değişmedi');

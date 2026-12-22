@@ -60,3 +60,16 @@ test('depolama dolunca ilerleme ikinci kopyada kalır ve sonraki açılışta ge
   await page.evaluate(k => { const o = Storage.prototype.setItem; Storage.prototype.setItem = function (a, v) { if (a === k) throw new DOMException('dolu', 'QuotaExceededError'); return o.call(this, a, v); }; Career._sim(2); }, KEY);
   await expect.poll(async () => JSON.parse((await idb(page, 'saves'))[0].json).week).toBe(14); await page.reload(); await expect.poll(() => st(page, s => s.week)).toBe(14);
 });
+test('rakip kulüp penceresi, dünya haberleri ve canlı maçta rakip oyun anlayışı', async ({ page }) => {
+  await seed(page, fixture('v1-sampiyon-sezon-sonu')); await page.locator('[data-a=newseason]').click();
+  await page.locator('[data-tab=league]').first().click(); await expect(page.locator('.dk-world li').first()).toBeVisible(); await page.locator('.dk-world').scrollIntoViewIfNeeded(); await page.waitForTimeout(900); await shot(page, 'v2-dunya'); await noOverflow(page);
+  await page.locator('.cr-table.league .dk-clubbtn').first().click(); await expect(page.locator('.dk-club-grid')).toContainText('Teknik direktör'); await expect(page.locator('.dk-club-sq tbody tr').nth(17)).toBeAttached(); await page.waitForTimeout(600); await shot(page, 'v2-kulup'); await noOverflow(page); await page.locator('[data-crm-x]').click();
+  await page.locator('[data-tab=transfer]').first().click(); await expect(page.locator('[data-target], [data-buy]').first()).toBeAttached(); await page.waitForTimeout(700); await shot(page, 'v2-transfer');
+  await page.locator('[data-tab=center]').first().click(); await page.locator('[data-sp="0"]').click(); await expect(page.locator('.cr-opp')).toContainText('Kulübü incele'); await page.locator('.cr-opp').scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await shot(page, 'v2-rakip');
+  await page.locator('[data-a=quick]').click(); expect(await st(page, s => s.week)).toBe(1);
+});
+test('çevrimdışı: ikinci açılıştan sonra ağ kapalıyken kariyer açılır ve oynanır', async ({ browser }) => {
+  const c = await browser.newContext({ serviceWorkers: 'allow' }), p = await c.newPage(); await c.addInitScript(() => sessionStorage.setItem('baba_ok', '1'));
+  await p.goto(BASE); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(1500); await p.goto(BASE + '#career'); await p.reload(); await p.locator('[data-s=club]').click(); await expect(p.locator('.cr-head h1')).toBeVisible(); await p.waitForTimeout(2500);
+  await c.setOffline(true); await p.reload(); await expect(p.locator('.cr-head h1')).toBeVisible({ timeout: 20000 }); await p.evaluate(() => Career._sim(1)); expect(await p.evaluate(() => Career.state().week)).toBe(1); await c.close();
+});

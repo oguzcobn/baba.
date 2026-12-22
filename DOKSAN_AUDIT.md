@@ -29,17 +29,24 @@ Tarih: 2026-12-22 · Temel: `ae032f5` · Durum etiketleri: VERIFIED (test kanıt
 | A11 | P2 | Tabloda her ligde "ilk 2 Avrupa, son 3 düşer" yazıyor | Lige göre bölge ve açıklama, IMPLEMENTED |
 | A12 | P2 | Kulüp listesi her aramada yeniden üretiliyor | Önbellek eklendi; toplam sezon süresi kısalmadı (aşağıda) |
 
+## 2b. v0.2'de kapananlar
+| # | Önem | Bulgu | Sonuç |
+|---|---|---|---|
+| B1 | P1 | Rakip kadrolar sabitti | Yaşayan dünya motoru, VERIFIED |
+| B9 | P1 | Her açılışta önbellek siliniyor, çevrimdışı açılmıyordu | `index.html` düzeltildi, VERIFIED (Chrome) |
+| A13 | P2 | Sıradaki maç kutusunda takım adları okunmuyordu; lig değişince son rakibin adı kısaltmaya düşüyordu | Düzeltildi, IMPLEMENTED |
+
 ## 3. Açık bulgular (düzeltilmedi)
 | # | Önem | Bulgu |
 |---|---|---|
-| B1 | P1 | Rakip kadrolar yaşlanmıyor, transfer yapmıyor, güçleri sezonlar boyunca sabit |
 | B2 | P1 | Ekonomi şişiyor: harcama yapılmazsa 20 sezonda bütçe 250–520 M€ (3 kariyer simülasyonu) |
 | B3 | P1 | Avrupa kupaları yalnız lig aşaması; eleme turları, final ve kupa yok. Yabancı ligden Avrupa'ya katılım yok |
 | B4 | P2 | Türkiye Kupası yok; yabancı liglerde küme düşme yok (alt lig verisi yok) |
 | B5 | P2 | Transfer pazarı yalnız kendi ligini gösteriyor |
 | B6 | P2 | Oyuncunun kulübü play-off'ta simüle ediliyor, canlı oynanamıyor |
 | B7 | P2 | career.js hâlâ büyük; taktik, ekonomi, transfer ayrılmadı |
-| B9 | P1 | Kariyer çevrimdışı güvenilir açılmıyor (yayındaki sürümde de aynı). Neden: `index.html` satır 199–212 her açılışta servis çalışanını kaldırıp bütün önbelleği siliyor. Bütün BABA'yı etkilediği için bu aşamada dokunulmadı; `sw.js` zaten önce ağa baktığından silme gereksiz görünüyor |
+| B10 | P2 | Rakip kulüpler maç içinde taktik değiştirmiyor; oyun anlayışı yalnız teknik direktör değişince değişiyor |
+| B11 | P2 | Yabancı lig kariyerinde Türk ligleri yalnız güç sayısıyla ilerliyor (kadro ve transfer yok) |
 | B8 | P3 | Sezon sonu metni "altyapıdan 2 oyuncu" diyor; gerçekte 3–4 aday geliyor |
 
 ## 4. Mantık ölçümü (20 sezon × 3 kariyer)
