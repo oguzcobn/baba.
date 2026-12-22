@@ -42,7 +42,7 @@ const FootballHub = (() => {
         <div class="fh-mesh"></div>${CAREER_ART}
         <div class="fh-info"><p class="fh-k">02 · ${T('Sezonlar boyu süren kariyer', 'A career over many seasons')}</p><h2>${T('Menajerlik<br>Kariyeri', 'Manager<br>Career')}</h2>
           <p>${T('Bütçe, transfer, kondisyon, sponsor, tesis, altyapı ve canlı maçta taktik müdahale.', 'Budget, transfers, fitness, sponsors, facilities, academy and live tactical control.')}</p>
-          <p class="fh-meta">${carMe ? `${esc(carMe.name)} · ${T('Sezon', 'Season')} ${car.season} · ${T('Hafta', 'Week')} ${Math.min(car.week + 1, 34)} · ${carRank}.` : T('Yeni kariyer seni bekliyor', 'A new career awaits')}</p>
+          <p class="fh-meta">${carMe ? `${esc(carMe.name)} · ${T('Sezon', 'Season')} ${car.season} · ${T('Hafta', 'Week')} ${Math.min(car.week + 1, (car.fix || []).length || 34)} · ${carRank}.` : T('Yeni kariyer seni bekliyor', 'A new career awaits')}</p>
           <span class="fh-btn">${carMe ? T('Kariyere devam et', 'Continue career') : T('Kariyere başla', 'Start a career')}</span></div></a>
       <div class="fh-title" aria-hidden="true"><b>${T('TARAFINI', 'PICK')}</b><b>${T('SEÇ.', 'YOUR SIDE.')}</b><small>${T('OYUNU SEN YÖNET', 'RUN THE GAME')}</small></div>
       <h1 class="fh-sr">${T('Futbol: Draft Modu ya da Menajerlik Kariyeri', 'Football: Draft Mode or Manager Career')}</h1>

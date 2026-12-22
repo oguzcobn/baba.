@@ -46,3 +46,4 @@
 
 - 2026-12-22: ZEN.'e Derinin İçine (games/skin-zoom; tek sayfa, Three r160 yerel, lisansıyla) eklendi: deri yüzeyinden atom çekirdeğine 9 düzeyli 3B yakınlaştırma, TR/EN (baba_lang), harici model/görsel yok. SW v290. Geri dönüş: bu commit'i revert et.
 - 2026-12-22: 3D maçta sebepsiz taç kaldırıldı: taç yalnız çizgi kenarı mücadelesinden (tackleOut), aut ileri bölgede kaçan uzun toptan çıkar; boş ataklarda daha çok pas. match2d v78, loader v40, SW baba-v291.
+- 2026-12-22: DOKSAN v0.1 (dal doksan/v0.1, YAYINLANMADI): lig motoru, gerçek play-off, kayıt yöneticisi, çift yükselme düzeltmesi. Ayrıntı: DOKSAN_CHANGELOG.md / DOKSAN_ROADMAP.md.

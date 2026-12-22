@@ -1,0 +1,14 @@
+/* DOKSAN v0.1 — kayıtlar, sezon sonucu, kurtarma ekranı */
+.dk-saves-strip{margin:18px 0}.dk-slots{display:flex;flex-wrap:wrap;gap:10px}
+.dk-slots button{flex:1 1 210px;min-height:56px;text-align:left;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:#101722;color:#f5f7fa;font:inherit;cursor:pointer}
+.dk-slots button.alt{background:transparent}.dk-slots b,.dk-slots small{display:block}.dk-slots small{color:#94a3b8;margin-top:3px;font-size:12.5px}
+.dk-recover{margin:18px 0;padding:18px;border-radius:14px;border:1px solid #d9b76c;background:#19212d;color:#f5f7fa}.dk-recover h2{margin:4px 0 8px}.dk-recover p{margin:0 0 12px}
+.dk-savebox h4{margin:20px 0 8px;font-size:14px}.dk-tools{justify-content:flex-start!important}
+.dk-list{list-style:none;margin:0;padding:0;max-height:34vh;overflow:auto}.dk-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.12)}
+.dk-list div{min-width:0}.dk-list b{display:block;overflow-wrap:anywhere}.dk-list small{color:#a9bac8;font-size:12.5px;line-height:1.4}
+.dk-list .crm-btn{min-height:44px;flex:none}.crm-btn:disabled{opacity:.45;cursor:not-allowed}
+.dk-note{padding:10px 12px;border-radius:10px;background:rgba(57,230,180,.14);margin:0 0 12px}.dk-note.bad{background:rgba(240,82,82,.18)}
+.dk-outcome{margin:14px 0}.dk-outcome>p{margin:0;padding:8px 0;border-top:1px solid rgba(148,163,184,.25);display:grid;gap:2px;font-size:14px}
+.dk-outcome .up{color:#39c08a}.dk-outcome .down{color:#f0716f}.dk-outcome summary{cursor:pointer;font-weight:700;padding:10px 0;font-size:13.5px}.dk-outcome .cr-fix b small{display:block;font-size:10.5px;font-weight:500;opacity:.75}
+.cr-table tr.po td:first-child{box-shadow:inset 3px 0 0 #d9b76c}.dk-po{display:inline-block;width:10px;height:10px;border-radius:2px;background:#d9b76c;vertical-align:-1px}
+.dk-list .chip{background:rgba(183,255,71,.16);color:#b7ff47;border:1px solid rgba(183,255,71,.4);padding:5px 11px;border-radius:99px;font-size:12.5px;font-weight:700;flex:none}

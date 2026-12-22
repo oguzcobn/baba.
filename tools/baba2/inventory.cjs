@@ -81,7 +81,7 @@ function buildInventory() {
 
   // Aşama 03: js/loader.js paketleri (tembel yüklenen modüller)
   const loaderSrc = exists('js/loader.js') ? read('js/loader.js') : '';
-  const loaderFiles = uniq([...loaderSrc.matchAll(/'((?:js|css)\/[^'?]+)\?v=[^']*'/g)].map(m => m[1]));
+  const loaderFiles = uniq([...loaderSrc.matchAll(/'((?:js|css|doksan)\/[^'?]+)\?v=[^']*'/g)].map(m => m[1]));
   const loaderMissing = loaderFiles.filter(f => !exists(f));
   const referencedJs = new Set([...scripts.map(s => s.file), ...loaderFiles]);
   const referencedCss = new Set([...styles.map(s => s.file), ...loaderFiles]);

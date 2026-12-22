@@ -31,6 +31,7 @@ jobs:
         run: |
           node tests/baba2/static-integrity.cjs
           node tests/sw-safety.cjs && node tests/match-rules.cjs && node tests/lab-catalog.cjs && node tests/lab-models.cjs && node tests/career-birthdates.cjs
+          node --test 'doksan/tests/**/*.test.cjs'
       - run: npm install --no-save --package-lock=false @playwright/test@1.58.2
       - name: Kabuk rotaları, veri koruma, güvenlik (masaüstü + mobil)
         run: npx playwright test --config=tests/baba2/playwright.config.cjs tests/baba2/app-routes.spec.cjs tests/baba2/data-preservation.spec.cjs tests/baba2/security.spec.cjs

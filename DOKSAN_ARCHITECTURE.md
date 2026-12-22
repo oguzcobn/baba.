@@ -1,0 +1,26 @@
+# DOKSAN — Mimari
+Derleme yok; klasik betikler `js/loader.js` futbol paketinde sırayla yüklenir ve `DOKSAN` ad alanına yazılır. Node testleri aynı dosyaları kullanır.
+
+```
+doksan/core/configuration.js      lig kuralları (kota, play-off, Avrupa), sürüm ve şema no
+doksan/core/random-engine.js      rastgelelik; seed(n) ile yinelenebilir test
+doksan/core/migration-manager.js  kayıt denetimi, onarım, bir kez çalışan dönüşümler, doğrulama
+doksan/core/save-manager.js       localStorage + IndexedDB, yedek, kurtarma, dışa/içe aktarma
+doksan/simulation/league-engine.js fikstür, BAY, sıralama, play-off, yükselme/düşme, dünya denetimi (saf)
+doksan/presentation/save-panel.js Kayıtlar penceresi
+js/career.js                      durum `S`, ekranlar ve henüz ayrılmamış sistemler
+doksan/tests/                     unit · integration · simulation · regression · fixtures (eski sürümün gerçek kayıtları)
+```
+
+## Kayıt
+- Etkin kariyer: `baba_career_save` (biçim eskisiyle uyumlu, `v:1` değişmedi). Diğer BABA sayfaları bunu okumaya devam eder.
+- İkinci kopya: IndexedDB `doksan` → `saves` (kariyer başına bir), `backups` (sezon sonu 5, elle 10, silinen 5, geri yükleme öncesi 5; dönüşüm öncesi ve bozuk kayıtlar budanmaz).
+- Yeni alanlar: `schema` (2), `sid` (kariyer kimliği), `world` (hangi kulüp hangi ligde), `otherRounds`, `lastSeason`.
+- Eski kayıt: önce aynen `baba_career_save_v1_yedek` ve IndexedDB'ye kopyalanır → bellekte dönüştürülür → kadro/bütçe/geçmiş karşılaştırılır → yazılır. Uymazsa asıl kayda dokunulmaz.
+
+## Sezon akışı
+`finishWeek → seasonEnd` (sonuç bir kez hesaplanıp `S.pending.outcome`'a yazılır) `→ newSeason → applyOutcome` (bütün ligler aynı anda) `→ setupSeason`.
+Değişmezler: 4 lig × 18 = 72 kulüp, her kulüp tek ligde; bir sezon bir kez kapanır; kaydı açmak ligi değiştirmez.
+
+## Kural
+Lig kuralı eklemek/değiştirmek yalnız `configuration.js`'te yapılır. Yeni kayıt dönüşümü: `SCHEMA`'yı artır, `STEPS`'e tek adım ekle, eski kaydı `tests/fixtures`'a koy.
