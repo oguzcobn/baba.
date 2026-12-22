@@ -73,3 +73,8 @@ test('çevrimdışı: ikinci açılıştan sonra ağ kapalıyken kariyer açıl�
   await p.goto(BASE); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(1500); await p.goto(BASE + '#career'); await p.reload(); await p.locator('[data-s=club]').click(); await expect(p.locator('.cr-head h1')).toBeVisible(); await p.waitForTimeout(2500);
   await c.setOffline(true); await p.reload(); await expect(p.locator('.cr-head h1')).toBeVisible({ timeout: 20000 }); await p.evaluate(() => Career._sim(1)); expect(await p.evaluate(() => Career.state().week)).toBe(1); await c.close();
 });
+test('oyuncu kartı: özellikler, kişilik ve veri notu telefonda okunur', async ({ page }) => {
+  await seed(page, fixture('v1-sezon-ortasi')); await page.evaluate(() => { Career._sim(3); }); await page.locator('[data-tab=squad]').first().click(); await page.locator('[data-card]').first().click();
+  await expect(page.locator('.dk-pfacts')).toContainText('Kişilik'); await page.locator('.dk-attr summary').click(); expect(await page.locator('.dk-attr li').count()).toBeGreaterThanOrEqual(32); await expect(page.locator('.dk-src')).toBeAttached();
+  await page.waitForTimeout(500); await page.locator('.dk-pfacts').scrollIntoViewIfNeeded(); await shot(page, 'v3-oyuncu1'); await page.locator('.dk-attr ul').first().scrollIntoViewIfNeeded(); await shot(page, 'v3-oyuncu2'); await noOverflow(page);
+});

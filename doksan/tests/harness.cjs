@@ -1,7 +1,7 @@
 // Kariyeri tarayıcısız çalıştırır: gerçek kaynak dosyalar, bellekte localStorage, yutulan DOM.
 const fs = require('node:fs'), path = require('node:path'), zlib = require('node:zlib');
 const ROOT = path.resolve(__dirname, '../..');
-const FILES = ['js/draft-data.js', 'js/draft-nat.js', 'js/career-birthdates.js', 'js/career-2026-expansion.js', 'doksan/core/configuration.js', 'doksan/core/random-engine.js', 'doksan/simulation/league-engine.js', 'doksan/simulation/universe-engine.js', 'doksan/core/migration-manager.js', 'doksan/core/save-manager.js', 'doksan/presentation/club-card.js', 'js/career.js'];
+const FILES = ['js/draft-data.js', 'js/draft-nat.js', 'js/career-birthdates.js', 'js/career-2026-expansion.js', 'doksan/core/configuration.js', 'doksan/core/random-engine.js', 'doksan/simulation/league-engine.js', 'doksan/simulation/player-engine.js', 'doksan/simulation/universe-engine.js', 'doksan/core/migration-manager.js', 'doksan/core/save-manager.js', 'doksan/presentation/club-card.js', 'doksan/presentation/player-attributes.js', 'js/career.js'];
 const factory = new Function('globalThis', 'module', 'I18N', 'localStorage', 'document', 'window', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'matchMedia', 'toast', 'indexedDB', FILES.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n').replace('const DK = DOKSAN,', 'const DK = globalThis.DOKSAN,') + '\n;return Career;');
 const KEY = 'baba_career_save';
 function boot(seed, mem = {}, opt = {}) {

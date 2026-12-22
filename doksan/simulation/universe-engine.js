@@ -118,9 +118,10 @@
         // yaş, gelişim, düşüş, bırakma
         U.squads[id] = sq.filter(p => {
           const real = p[GEN] ? null : ctx.age && ctx.age(p[N]); p[AGE] = real != null ? real + 1 : p[AGE] + 1;
-          if (p[R] < p[POT] && p[AGE] <= 27) p[R] = Math.min(p[POT], p[R] + Math.round((p[POT] - p[R]) * (p[AGE] <= 21 ? .3 : .22) * (.6 + rng() * .8) + c.co.q * .08));
-          else if (p[AGE] >= 31) { p[R] = Math.max(45, p[R] - (p[POS] === 'KL' ? int(2) : p[AGE] >= 34 ? 1 + int(3) : int(3))); }
-          if (p[AGE] > 27) p[POT] = p[R];
+          const top = D.player ? D.player.peak({ name: p[N], pos: p[POS] }) : 28;                      // herkes aynı yaşta zirve yapmaz
+          if (p[R] < p[POT] && p[AGE] < top) p[R] = Math.min(p[POT], p[R] + Math.round((p[POT] - p[R]) * (p[AGE] <= 21 ? .3 : .22) * (.6 + rng() * .8) + c.co.q * .08));
+          else if (p[AGE] >= top + 3) { p[R] = Math.max(45, p[R] - (p[POS] === 'KL' ? int(2) : p[AGE] >= top + 6 ? 1 + int(3) : int(3))); }
+          if (p[AGE] >= top) p[POT] = p[R];
           return !(p[AGE] >= 39 || (p[AGE] >= 35 && chance(.38)) || (p[AGE] >= 30 && p[R] < level(U, id, lg) - 10));
         });
         for (let k = 0, m = 1 + (chance(.35 + c.yth * .1) ? 1 : 0); k < m; k++) { const y = homegrown(U, id, lg, used); U.squads[id].push(y); if (y[POT] >= TIER[tierOf(lg)].lvl + LX + 8) note(U, 'genc', { id, lg, n: y[N], pos: y[POS], r: y[R], pot: y[POT] }); }

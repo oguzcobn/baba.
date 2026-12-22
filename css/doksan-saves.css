@@ -20,3 +20,7 @@
 #careerRoot .cr .cr-card.next .cr-vs{background:rgba(255,255,255,.06)}
 .crm .dk-club-grid>div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}.crm .dk-club-grid small{color:#a9bac8}.crm .dk-club-grid b{color:#f5f7fa;font-size:15px}
 .crm .dk-club-sq th{background:#17364a;color:#cfe0ea}.crm .dk-club-sq td{border-color:rgba(255,255,255,.12)}
+/* v0.3 — oyuncu profili */
+.dk-pfacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.dk-pfacts>div{padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.07)}.dk-pfacts small{display:block;color:#a9bac8;font-size:12px}.dk-pfacts b{font-size:13.5px;color:#f5f7fa}
+.dk-attr summary{cursor:pointer;font-weight:800;padding:12px 0;min-height:44px;box-sizing:border-box}.dk-attr h4{margin:12px 0 4px;font-size:13px;color:#b7ff47}.dk-attr ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+.dk-attr li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.09);font-size:13px;color:#b9c8d3}.dk-attr li.key span{font-weight:800;color:#f5f7fa}.dk-attr b.e{color:#39e6b4}.dk-attr b.g{color:#b7ff47}.dk-attr b.m{color:#ffd166}.dk-attr b.l{color:#94a3b8}.dk-src{margin:10px 0 0}

@@ -9,7 +9,7 @@
    ===================================================================== */
 const Career = (() => {
   'use strict';
-  const DK = DOKSAN, CF = DK.config, LE = DK.league, RND = () => DK.random.next(); // rastgelelik tek kaynaktan (testte tohumlanır)
+  const DK = DOKSAN, CF = DK.config, LE = DK.league, PL = DK.player, RND = () => DK.random.next(); // rastgelelik tek kaynaktan (testte tohumlanır)
   const VER = 1, WEEKS = 34, MAXSQ = 30, MINSQ = 16;
   const T = (tr, en) => (typeof I18N !== 'undefined' && I18N.lang === 'en') ? en : tr;
   // Türkçe ek uyumu: Salah'ın, Onuachu'nun, Fabinho'nun, Muçi'de, Şimşir'den
@@ -49,6 +49,7 @@ const Career = (() => {
   const MENT = () => ({ savunma: [T('Otobüsü çek', 'Park the bus'), -4, 4], temkinli: [T('Temkinli', 'Cautious'), -2, 2], dengeli: [T('Dengeli', 'Balanced'), 0, 0], hucum: [T('Hücuma kalk', 'Attack'), 3, -3], tumhucum: [T('Topyekûn hücum', 'All-out attack'), 5, -5] });
   const PLANS = () => (typeof Match2D !== 'undefined' && Match2D.STYLES ? Match2D.STYLES() : { dengeli: T('Dengeli', 'Balanced'), kisa: T('Kısa pasla çık', 'Play out short'), kanat: T('Kanatlardan orta', 'Cross from wide'), arapas: T('Ara pas & derin koşu', 'Through balls'), uzun: T('Uzun top & pivot', 'Long ball to target'), kontra: T('Kontra atak', 'Counter-attack') });
   const traitsOf = p => p.traits || (typeof Traits !== 'undefined' ? Traits.of(p.name, p.pos, p.r) : []);
+  DK.traitsOf = traitsOf;
   // plan × kadro özellikleri → gol beklentisi çarpanları (plan kadroya uyuyorsa işe yarar)
   // takım talimatları: [etiket, hücum, savunma, dakika başı ek yorgunluk]
   const TI = () => ({
@@ -188,7 +189,7 @@ const Career = (() => {
   const stars = v => { const n = clamp(Math.round((v - 58) / 7 * 2) / 2, .5, 5); return '★'.repeat(Math.floor(n)) + (n % 1 ? '⯪' : '') + '☆'.repeat(5 - Math.ceil(n)); };
   function academyWeek() {
     const boost = 1 + S.fac.train * .15;
-    (S.academy || []).forEach(p => { if (p.r >= p.pot) return; p.prog = (p.prog || 0) + (.09 + (p.pot - p.r) * .004) * boost; if (p.prog >= 1) { p.prog -= 1; p.r++; } });
+    (S.academy || []).forEach(p => { if (p.r >= p.pot) return; p.prog = (p.prog || 0) + (.09 + (p.pot - p.r) * .004) * boost * (.75 + PL.hidden(p).pro * .023); if (p.prog >= 1) { p.prog -= 1; p.r++; } });
     if (S.academy && S.academy.length && chance(.18)) { const p = pick(S.academy); news(T(`🌱 U19: ${p.name} hafta sonu maçında parladı.`, `🌱 U19: ${p.name} starred for the youth side at the weekend.`)); p.prog = (p.prog || 0) + .3; }
   }
   function promote(id) {
@@ -203,7 +204,8 @@ const Career = (() => {
   // tarayıcıdaki kayıt yöneticisi (ilk açılışta kurulur)
   let SM_ = null; const SM = () => SM_ || (SM_ = DK.saves.create({ storage: localStorage, indexedDB: (() => { try { return typeof indexedDB !== 'undefined' ? indexedDB : null; } catch (e) { return null; } })() }));
   let recovery = null, slotList = [], saveWarned = false;
-  const save = () => { if (!S) return true; const ok = SM().save(S); if (!ok && !saveWarned) { saveWarned = true; toast(T('Telefonun depolama alanı dolu: kariyer yalnız ikinci kopyaya yazılıyor. Kulüp & Tesis → Kayıtlar’dan dışa aktar.', 'Storage is full: the career is only being written to the second copy. Export it from Club → Saves.')); } return ok; };
+  const syncAttrs = () => { for (const l of [S.squad, S.academy, S.scouted]) (l || []).forEach(p => { if (POS.includes(p.pos)) PL.sync(p); }); }; // özellikler her zaman oyuncunun gücüyle uyumlu
+  const save = () => { if (!S) return true; syncAttrs(); const ok = SM().save(S); if (!ok && !saveWarned) { saveWarned = true; toast(T('Telefonun depolama alanı dolu: kariyer yalnız ikinci kopyaya yazılıyor. Kulüp & Tesis → Kayıtlar’dan dışa aktar.', 'Storage is full: the career is only being written to the second copy. Export it from Club → Saves.')); } return ok; };
   function syncSavedAges() {
     if (!S) return;
     (S.squad || []).forEach(syncAge);
@@ -269,7 +271,7 @@ const Career = (() => {
     return { att: att + Math.max(0, avg(sa) - att) * .35, def: def + Math.max(0, avg(sd) - def) * .25 };
   }
   const oppAD = t => { const c = CLUB(t.id); if (!c) return { att: 70, def: 70 }; const ad = adFrom(clubXI(c).map(p => ({ slot: p.pos, r: p.r }))), u = S && S.uni && S.uni.clubs[c.id]; if (u) { const f = DK.universe.PHIL[u.ph], q = (u.co.q - 3) * .2; ad.att += f[0] + q; ad.def += f[1] + q; } return ad; }; // rakibin oyun anlayışı ve teknik direktörü
-  const eff = (p, slotPos) => (p.r + fit(p, slotPos)) * (.91 + .09 * p.cond / 100) + clamp((p.morale - 65) / 15, -2, 2) + 1.5; // +1.5: rakiplerle aynı tam kondisyon tabanı
+  const eff = (p, slotPos) => (p.r + fit(p, slotPos)) * (.91 + .09 * p.cond / 100) + clamp((p.morale - 65) / 15, -2, 2) + (p.day || 0) * .4 + 1.5; // +1.5: rakiplerle aynı tam kondisyon tabanı
   function myAD(xiIds, ment, extra) {
     const F = FORMATIONS[S.formation], R = ROLES();
     const list = F.map(([pos], i) => { const p = P(xiIds[i]); return p ? { slot: pos, r: eff(p, pos), p } : { slot: pos, r: 45 }; });
@@ -398,7 +400,8 @@ const Career = (() => {
   const REFS = ['Cüneyt Çakır', 'Halil Umut Meler', 'Arda Kardeşler', 'Ali Şansalan', 'Zorbay Küçük', 'Atilla Karaoğlan', 'Mete Kalkavan', 'Volkan Bayarslan', 'Yasin Kol', 'Kadir Sağlam'];
   function liveMatch(onEnd, quick) {
     const fx = myFixture(S.week); if (!fx) { playBye(); return; }
-    const F = FORMATIONS[S.formation];
+    const F = FORMATIONS[S.formation], bigGame = S.week >= activeWeeks() - 4;
+    S.squad.forEach(p => { PL.sync(p); p.day = PL.day(p, { big: bigGame, rng: RND }); }); // günün performansı: yalnız bu maç
     const st = { min: 0, gm: 0, go: 0, dGm: 0, dGo: 0, ment: S.ment, style: S.style || 'dengeli', reds: [], xi: S.xi.slice(), played: new Set(S.xi.filter(Boolean)), subs: 0, red: 0, oppRed: 0, ev: [], lines: [], paused: false, speed: 1, done: false, cards: {}, injured: [], ga: {},
       boosts: [], shoutAt: -99, shoutN: 0, pressUntil: -1, ht: false, htOpen: false, htDone: false, talk: null, pre: null, momH: [], inMin: {}, outMin: {}, opCards: {}, opReds: {},
       stats: { me: { shots: 0, on: 0, xg: 0, corners: 0, fouls: 0, pass: 0, passOk: 0, poss: 0, off: 0 }, op: { shots: 0, on: 0, xg: 0, corners: 0, fouls: 0, pass: 0, passOk: 0, poss: 0, off: 0 } } };
@@ -425,7 +428,7 @@ const Career = (() => {
     // gol şekli: plana ve golcünün mevkisine uygun (stoper ara pasla değil kafayla / kornerden atar)
     const POSHOW = { ST: ['corner', 'cross', 'rebound'], BK: ['corner', 'cross', 'rebound', 'cutback'], OS: ['long', 'through', 'rebound', 'cutback', 'target', 'fk', 'pen', 'corner'], KN: ['cutin', 'through', 'cutback', 'cross', 'long', 'pen', 'rebound'], FV: ['through', 'cross', 'cutback', 'pen', 'rebound', 'corner', 'target', 'long'] };
     const howFor = (p, styleKey) => { const w = GW[styleKey] || GW.dengeli, ok = (POSHOW[p.pos] || Object.keys(w)).filter(k => k !== 'fk' || traitsOf(p).includes('FREEKICK_MASTER') || p.pos === 'OS'); return wpick(ok, k => (w[k] || .3) * (k === 'cross' && traitsOf(p).includes('AERIAL_THREAT') ? 2 : 1) * (k === 'cutin' && traitsOf(p).includes('FINESSE_SHOT') ? 2.5 : 1)); };
-    const scorerMe = () => { const ps = st.xi.map((id, i) => ({ p: P(id), pos: F[i][0] })).filter(x => x.p); const s = wpick(ps.filter(x => x.pos !== 'KL'), x => (SCW[x.pos] || .2) * Math.pow(1.06, x.p.r - 70) * (traitsOf(x.p).includes('AERIAL_THREAT') && (st.style === 'kanat' || st.style === 'uzun') ? 1.4 : 1)); const as = chance(.78) ? wpick(ps.filter(x => x !== s), x => (ASW[x.pos] || .2) * Math.pow(1.04, x.p.r - 70)) : null; return [s, as]; };
+    const scorerMe = () => { const ps = st.xi.map((id, i) => ({ p: P(id), pos: F[i][0] })).filter(x => x.p); const s = wpick(ps.filter(x => x.pos !== 'KL'), x => (SCW[x.pos] || .2) * Math.pow(1.06, x.p.r - 70) * Math.pow(1.03, PL.edge(x.p, 'fin') + PL.edge(x.p, 'com') * .4) * (traitsOf(x.p).includes('AERIAL_THREAT') && (st.style === 'kanat' || st.style === 'uzun') ? 1.4 : 1)); const as = chance(.78) ? wpick(ps.filter(x => x !== s), x => (ASW[x.pos] || .2) * Math.pow(1.025, PL.edge(x.p, 'vis') + PL.edge(x.p, 'cro') * .5) * Math.pow(1.04, x.p.r - 70)) : null; return [s, as]; };
     const scorerOp = () => { const s = wpick(oXI.filter(x => x.pos !== 'KL'), x => (SCW[x.pos] || .2) * Math.pow(1.06, x.r - 70)); const as = chance(.75) ? wpick(oXI.filter(x => x !== s), x => ASW[x.pos] || .2) : null; return [s, as]; };
     const HOW = () => [T('ceza sahası dışından müthiş bir şutla', 'with a stunning strike from outside the box'), T('sağ kanattan gelen ortada kafayla', 'with a header from a right-wing cross'), T('kaleciyle karşı karşıya kalıp soğukkanlı bir vuruşla', 'one-on-one with the keeper, coolly'), T('kısa korner organizasyonunda', 'from a short corner routine'), T('penaltıdan', 'from the penalty spot'), T('kafa vuruşunda dönen topu tamamlayarak', 'by tucking in the rebound'), T('serbest vuruştan', 'from a free kick')];
     let ov = null;
@@ -487,9 +490,9 @@ const Career = (() => {
       if (RND() < .011) { const yp = pick(oXI.filter(x => x.pos !== 'KL' && !st.opReds[x.name])); if (yp) { st.opCards[yp.name] = (st.opCards[yp.name] || 0) + 1; SO.fouls++; if (m2 && !quick) m2.card(opH, yp.name, 'Y'); line(`🟨 ${m}' ${opp.name}: ${yp.name} ${T('sarı kart gördü.', 'is booked.')}`); } }
       if (RND() < .0008 && !st.oppRed) { st.oppRed = 1; const rp = pick(oXI.filter(x => x.pos !== 'KL' && x.pos !== 'FV')); st.opReds[rp.name] = 1; st.reds.push({ t: 'op', name: rp.name, min: m, red: true, dogso: true }); const show = () => line(`🟥 ${m}' ${rp.name} ${T(`kırmızı kart gördü, ${opp.name} 10 kişi kaldı!`, `is sent off — ${opp.name} are down to ten!`)}`, 'red'); if (m2 && !quick) tv({ kind: 'red', side: meH, min: m, fouler: rp.name, dogso: true, out: pick(['save', 'miss', 'block']), onShow: show }); else show(); }
       // kondisyon ve sakatlık
-      st.xi.forEach(id => { const p = P(id); if (!p) return; p.cond = clamp(p.cond - (.22 + (p.age > 30 ? .05 : 0) + (st.ment === 'tumhucum' || st.ment === 'hucum' ? .03 : 0) + (st.pressUntil >= m ? .07 : 0) + tiFat(S.ti || TI_DEF)) * (S.training === 'fizik' ? .85 : 1), 0, 100);
-        const risk = .00012 * (p.cond < 55 ? 3.2 : p.cond < 70 ? 1.8 : 1) * (1 - S.fac.med * .08) * (S.training === 'fizik' ? .8 : 1);
-        if (RND() < risk) { p.inj = Math.max(1, Math.round((1 + rnd(5)) * (1 - S.fac.med * .12))); st.injured.push(p.id); line(`🚑 ${m}' ${p.name} ${T(`sakatlandı (${p.inj} hafta)!`, `is injured (${p.inj} wk)!`)}${st.subs < 5 ? ' ' + T('Oyuncu değişikliği yap.', 'Make a substitution.') : ''}`, 'inj'); if (quick || st.subs >= 5) autoSubFor(p.id); else { st.paused = true; if (!quick) { renderLive(); openSubs(p.id); } } } });
+      st.xi.forEach(id => { const p = P(id); if (!p) return; p.cond = clamp(p.cond - (.22 + (p.age > 30 ? .05 : 0) + (st.ment === 'tumhucum' || st.ment === 'hucum' ? .03 : 0) + (st.pressUntil >= m ? .07 : 0) + tiFat(S.ti || TI_DEF)) * PL.stamina(p) * (S.training === 'fizik' ? .85 : 1), 0, 100);
+        const risk = .00012 * (p.cond < 55 ? 3.2 : p.cond < 70 ? 1.8 : 1) * (1 - S.fac.med * .08) * (S.training === 'fizik' ? .8 : 1) * PL.injuryRisk(p);
+        if (RND() < risk) { p.inj = Math.max(1, Math.round((1 + rnd(5)) * (1 - S.fac.med * .12))); p.wear = (p.wear || 0) + p.inj; p.ih = (p.ih || []).concat([[S.year, p.inj]]).slice(-8); st.injured.push(p.id); line(`🚑 ${m}' ${p.name} ${T(`sakatlandı (${p.inj} hafta)!`, `is injured (${p.inj} wk)!`)}${st.subs < 5 ? ' ' + T('Oyuncu değişikliği yap.', 'Make a substitution.') : ''}`, 'inj'); if (quick || st.subs >= 5) autoSubFor(p.id); else { st.paused = true; if (!quick) { renderLive(); openSubs(p.id); } } } });
       if (m === 45) { line(`⏸ 45' ${T('İlk yarı sona erdi', 'Half-time')}: ${scoreTxt(st.gm, st.go)}`, 'ht'); if (!quick && !st.htDone) { st.ht = true; st.paused = true; } } // devre arası: maç otomatik durur
       if (m === 61 && /trabzonspor/i.test(homeT.name)) line(`${m}' ${T('Tribünler ayakta, telefon ışıkları yandı: “BİZE HER YER TRABZON!”', 'The whole ground is on its feet with phone lights: “BİZE HER YER TRABZON!”')}`, 'ht');
       if (m >= 90) { end(); return; }
@@ -516,8 +519,8 @@ const Career = (() => {
     // Maç sonu raporu: takım istatistikleri, her oyuncuya 1.0–10.0 maç puanı ve maçın adamı
     function buildReport() {
       const SM = st.stats.me, SO = st.stats.op, tp = SM.poss + SO.poss || 1, won = st.gm > st.go, lost = st.gm < st.go;
-      const rate = (r, pos, g, a, yc, rc, conc, mins, w, l, saves) => {
-        let v = 6.2 + (r - 72) * .03 + (w ? .35 : l ? -.3 : 0) + g * 1.15 + a * .7 - yc * .35 - rc * 1.6 + (RND() - .5) * .9;
+      const rate = (r, pos, g, a, yc, rc, conc, mins, w, l, saves, day) => {
+        let v = 6.2 + (r - 72) * .03 + (w ? .35 : l ? -.3 : 0) + g * 1.15 + a * .7 - yc * .35 - rc * 1.6 + (day == null ? (RND() - .5) * .9 : day * .22);
         if (pos === 'KL' || pos === 'ST' || pos === 'BK') v += conc === 0 ? .7 : -Math.min(1.2, conc * .28);
         if (pos === 'KL') v += Math.min(1.2, (saves || 0) * .2);
         if (mins < 25) v = 6 + (v - 6) * .55;
@@ -526,7 +529,7 @@ const Career = (() => {
       const cnt = (t, name, k) => st.ev.filter(e => e.t === t && e[k] === name).length;
       const my = [...st.played].map(id => P(id)).filter(Boolean).map(p => { const mins = (st.outMin[p.id] != null ? st.outMin[p.id] : Math.max(st.min, 90)) - (st.inMin[p.id] || 0), sent = st.sentOff && st.sentOff[p.id];
         return { name: p.name, pos: p.pos, num: p.num, g: cnt('me', p.name, 'sc'), a: cnt('me', p.name, 'as'), yc: sent ? 0 : (st.cards[p.id] ? 1 : 0), rc: sent ? 1 : 0, mins: clamp(mins, 1, 90), sub: (st.inMin[p.id] || 0) > 0 }; });
-      my.forEach(x => { x.r = rate(P2r(x.name), x.pos, x.g, x.a, x.yc, x.rc, st.go, x.mins, won, lost, SO.on - st.go); });
+      my.forEach(x => { x.r = rate(P2r(x.name), x.pos, x.g, x.a, x.yc, x.rc, st.go, x.mins, won, lost, SO.on - st.go, (S.squad.find(p => p.name === x.name) || {}).day); const q = S.squad.find(p => p.name === x.name); if (q) q.form = (q.form || []).concat([x.r]).slice(-5); });
       const op = oXI.map(x => ({ name: x.name, pos: x.pos, g: cnt('op', x.name, 'sc'), a: cnt('op', x.name, 'as'), yc: st.opCards[x.name] ? 1 : 0, rc: st.opReds[x.name] ? 1 : 0, mins: 90 }));
       op.forEach(x => { x.r = rate((oXI.find(o => o.name === x.name) || {}).r || 72, x.pos, x.g, x.a, x.yc, x.rc, st.gm, 90, lost, won, SM.on - st.gm); });
       const all = my.map(x => Object.assign({ me: true }, x)).concat(op), mvp = all.slice().sort((a, b) => b.r - a.r || b.g - a.g)[0];
@@ -815,6 +818,7 @@ const Career = (() => {
       <div><b>${mood}</b>${b.last ? ` <small class="${b.last > 0 ? 'up' : 'down'}">${b.last > 0 ? '▲' : '▼'} ${Math.abs(b.last).toFixed(1)}</small>` : ''}<p class="muted sm" style="margin:4px 0 0">${T('Sezon hedefi', 'Season target')}: <b>${T(`İlk ${b.target}`, `Top ${b.target}`)}</b> · ${S.week ? `${T('Şu an', 'Now')}: <b class="${onTrack ? 'up' : 'down'}">${rank}.</b>` : T('Sezon başlamadı', 'Season not started')}</p></div></div></article>`;
   }
   function finishWeek(myRes, st) {
+    S.squad.forEach(p => { delete p.day; });
     const w = S.week, fx = S.fix[w], results = [];
     fx.forEach(([h, a]) => { const r = (myRes && ((h === myRes.h && a === myRes.a))) ? myRes : quickMatch(h, a); record(r); results.push({ h: r.h, a: r.a, gh: r.gh, ga: r.ga }); });
     S.results[w] = results;
@@ -830,12 +834,8 @@ const Career = (() => {
       p.cond = clamp(p.cond + (played ? 16.5 : 30) + S.fac.med * 1.5 - (played && p.age > 30 ? 2 : 0) + (S.training === 'dinlen' ? 10 : S.training === 'fizik' ? -6 : 0), 0, 100);
       p.morale = clamp(p.morale + (bye ? 0 : (won ? 4 : draw ? 1 : -3) + (played ? 1 : -1)) + (p.morale < 55 ? 1.5 : p.morale > 85 ? -1 : 0) + (S.training === 'dinlen' ? 2 : 0), 20, 99);
       // gelişim: maç oynayan gençler + bireysel gelişim odağı + fizik antrenmanı
-      let gain = 0;
-      if (played && p.age <= 22 && p.r < p.pot) gain += .1 * (1 + S.fac.train * .2) + (st ? st.ev.filter(e => e.t === 'me' && (e.sc === p.name || e.as === p.name)).length * .06 : 0);
-      if (S.focus.includes(p.id) && p.age <= 23 && p.r < p.pot) gain += .14 * (1 + S.fac.train * .2);
-      if (S.training === 'fizik' && p.age <= 23 && p.r < p.pot) gain += .02;
-      if (p.lent && p.r < p.pot) gain += .17 * (1 + S.fac.train * .1); // gelişim kiralaması: düzenli forma süresi
-      if (gain) { p.prog += gain; if (p.prog >= 1) { p.prog = 0; p.r++; news(T(`📈 ${p.name} gelişti: reyting ${p.r}.`, `📈 ${p.name} has improved: rating ${p.r}.`), 'good'); } }
+      const gain = PL.weekly(PL.sync(p), { train: S.fac.train, played, inj: p.inj > 0, focus: S.focus.includes(p.id), lent: !!p.lent, coach: 1 + (S.fam - 55) / 300 });
+      if (gain > 0) { const up = PL.grow(p, gain, S.training); if (up > 0) news(T(`📈 ${p.name} gelişti: reyting ${p.r}.`, `📈 ${p.name} has improved: rating ${p.r}.`), 'good'); }
     });
     // finans
     const fin = { gate: 0, merch: 0, spon: 0, wages: 0, other: 0 };
@@ -939,10 +939,10 @@ const Career = (() => {
     S.lg = {}; S.cold = {};
     S.squad.forEach(p => {
       p.hist = (p.hist || []).concat([[S.year, p.r]]).slice(-8);
+      p.wear = Math.round((p.wear || 0) * 6) / 10;
       if (p.lent) { news(T(`↩ ${p.name} gelişim kiralamasından döndü (${p.r}).`, `↩ ${p.name} is back from his development loan (${p.r}).`)); p.lent = null; }
       p.age++;
-      if (p.age <= 21 && p.r < p.pot) p.r = Math.min(p.pot, p.r + Math.max(1, Math.round((p.pot - p.r) * .25 * (.6 + p.apps / activeWeeks()) * (1 + S.fac.train * .12))));
-      else if (p.age >= 32) p.r = Math.max(50, p.r - (1 + rnd(p.age >= 34 ? 3 : 2)));
+      PL.season(PL.sync(p), RND); // zirve yaşını geçenlerde gerileme
       p.cond = 100; p.inj = 0; p.sus = 0; p.yc = 0; p.sg = 0; p.sa = 0; p.apps = 0; p.prog = 0; p.morale = clamp(p.morale + 5, 30, 90);
       if (p.age >= 37 || (p.age >= 35 && chance(.4))) gone.push(p);
     });
@@ -1266,8 +1266,8 @@ const Career = (() => {
   // oyuncu kartı: altıgen radar, özellikler, yetenekler, sezon ve kariyer istatistikleri
   const flagOf = c => !c ? '' : c === 'EN' ? '🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}' : c.length === 2 ? String.fromCodePoint(...[...c.toUpperCase()].map(x => 0x1F1A5 + x.charCodeAt(0))) : '';
   function playerCard(id) {
-    const p = P(id) || AC(id); if (!p || !UI) return;
-    const A = typeof Traits !== 'undefined' && Traits.attrs ? Traits.attrs(p.name, p.pos, p.r) : null, tr = traitsOf(p), LB = typeof Traits !== 'undefined' && Traits.LABEL ? Traits.LABEL() : {}, IC = (typeof Traits !== 'undefined' && Traits.ICON) || {};
+    const p = P(id) || AC(id); if (!p || !UI) return; PL.sync(p);
+    const A = PL.axes(p), tr = traitsOf(p), LB = typeof Traits !== 'undefined' && Traits.LABEL ? Traits.LABEL() : {}, IC = (typeof Traits !== 'undefined' && Traits.ICON) || {};
     const keys = [['pace', T('Hız', 'Pace')], ['shooting', T('Şut', 'Shooting')], ['passing', T('Pas', 'Passing')], ['dribbling', T('Top sürme', 'Dribbling')], ['defending', T('Savunma', 'Defending')], ['physical', T('Fizik', 'Physical')]];
     const R = 74, cx = 100, cy = 92, pt = (i, v) => { const a = -Math.PI / 2 + i * Math.PI / 3, rr = R * v / 100; return [(cx + Math.cos(a) * rr).toFixed(1), (cy + Math.sin(a) * rr).toFixed(1)]; };
     const ring = f => keys.map((_, i) => pt(i, f).join(',')).join(' ');
@@ -1283,6 +1283,7 @@ const Career = (() => {
       ${tacticMap(p)}<div class="crp-body">${radar}<div class="crp-attrs">${A ? keys.map(([k, l]) => `<div class="crp-at ${col(A[k])}"><span>${l}</span><i><b style="width:${A[k]}%"></b></i><em>${A[k]}</em></div>`).join('') : ''}</div></div>
       ${(() => { const h = (p.hist || []).concat([[S.year, p.r]]); if (h.length < 2) return ''; const lo = Math.min(...h.map(x => x[1])) - 2, hi = Math.max(...h.map(x => x[1]), p.pot) + 1, X = i => 8 + i * (284 / (h.length - 1)), Y = v => 54 - (v - lo) / (hi - lo || 1) * 46;
         return `<div class="crp-hist"><small>${T('Gelişim', 'Progression')}</small><svg viewBox="0 0 300 62" role="img" aria-label="${T('Sezonluk güç', 'Rating by season')}"><line x1="0" x2="300" y1="${Y(p.pot).toFixed(1)}" y2="${Y(p.pot).toFixed(1)}" class="pot"/><polyline points="${h.map((x, i) => X(i).toFixed(1) + ',' + Y(x[1]).toFixed(1)).join(' ')}"/>${h.map((x, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(x[1]).toFixed(1)}" r="3"/><text x="${X(i).toFixed(1)}" y="${(Y(x[1]) - 7).toFixed(1)}">${x[1]}</text>`).join('')}</svg></div>`; })()}
+      ${DK.playerAttributes ? DK.playerAttributes.html(p, { T, esc, real: !p.youth && !!birthDate(p.name) }) : ''}
       <div class="crp-stats">${st(T('Maç', 'Apps'), p.apps || 0)}${st(T('Sezon gol', 'Goals'), p.sg || 0)}${st(T('Sezon asist', 'Assists'), p.sa || 0)}${st(T('Kariyer gol', 'Career G'), p.g || 0)}${st(T('Kariyer asist', 'Career A'), p.a || 0)}</div>
       <div class="crp-status"><div><small>${T('Kondisyon', 'Condition')}</small>${condBar(p)}<b>%${Math.round(p.cond)}</b></div><div><small>${T('Moral', 'Morale')}</small><b>${mood[0]} ${mood[1]}</b></div><div><small>${T('Değer', 'Value')}</small><b>${M(value(p))}</b></div><div><small>${T('Maaş', 'Wage')}</small><b>${M(wage(p) * 1000).replace(' M€', T(' B€', ' K€'))}/${T('hf', 'wk')}</b></div></div>
       ${p.inj ? `<p class="crp-warn">🚑 ${T(`Sakat: ${p.inj} hafta`, `Injured: ${p.inj} wk`)}</p>` : ''}${p.acad ? `<p class="crp-note">🌱 ${T('Altyapı oyuncusu', 'Academy prospect')} · POT ${potRange(p).join('–')}</p>` : ''}${p.lent ? `<p class="crp-note">🔁 ${T('Gelişim kiralığında', 'On development loan at')}: ${esc(p.lent.club)}</p>` : ''}${p.sus ? `<p class="crp-warn">🟥 ${T(`Cezalı: ${p.sus} maç`, `Suspended: ${p.sus} match`)}</p>` : ''}</div>`;
@@ -1329,7 +1330,7 @@ const Career = (() => {
   }
   function compareReport(x,p) {
     const fields=[['r',T('Genel güç','Overall')],['pot',T('Potansiyel','Potential')]];
-    const attrs=q=>typeof Traits!=='undefined'&&Traits.attrs?Traits.attrs(q.name,q.pos,q.r):{};
+    const attrs=q=>PL.axes(q.at?q:PL.sync(Object.assign({},q)));
     const a={...attrs(x),...x}, b={...attrs(p),...p};
     if(a.pace!=null && b.pace!=null) fields.push(['pace',T('Hız','Pace')],['shooting',T('Şut','Shooting')],['passing',T('Pas','Passing')],['dribbling',T('Top sürme','Dribbling')],['defending',T('Savunma','Defending')],['physical',T('Fizik','Physical')]);
     const diff=x.r-p.r;

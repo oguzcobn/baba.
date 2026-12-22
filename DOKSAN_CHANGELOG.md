@@ -1,12 +1,17 @@
 # DOKSAN — Değişiklikler
 
-## v0.2.0 — 2026-12-22 (dal `doksan/v0.1`, yayınlanmadı)
+## v0.3.0 — 2026-12-22 (dal `doksan/v0.3`, yayınlanmadı)
+**Eklenen:** oyuncu başına 38 özellik ve mevkiye göre ağırlıklı güç; 8 gizli özellik ve kişilik; oyuncuya göre değişen zirve yaşı; günlük form; yıpranma ve sakatlık geçmişi; oyuncu kartında ayrıntılı profil ve veri kaynağı notu.
+**Değişen:** haftalık gelişim formüle bağlandı (yaş, potansiyel açığı, antrenman, oynama, uyum, profesyonellik, kondisyon). 22–28 yaş da gelişebilir; sezon sonu ani sıçraması kalktı. Antrenman türü hangi özelliğin gelişeceğini belirler. Bitiricilik ve oyun görüşü golcü/asist seçimini, dayanıklılık yorulmayı, yatkınlık sakatlığı etkiler.
+**Kayıt:** şema değişmedi; eski oyuncuların gücü ve potansiyeli aynı kalır.
+
+## v0.2.0 — 2026-12-22 (YAYINDA, ae0c472)
 **Eklenen:** yaşayan dünya: rakip kulüpler yaşlanır, genç yetiştirir, transfer yapar, borca girer, teknik direktör ve oyun anlayışı değiştirir. Lig tablosunda kulübe dokununca kulüp penceresi; "Futbol dünyası" haberleri; rakip analizinde teknik direktör ve oyun anlayışı.
 **Değişen:** pazar artık rakiplerin güncel kadrosunu gösterir; ödediğin para satan kulübe gider, sattığın oyuncu alıcının kadrosuna girer. Rakipler geliştiği için hiçbir şey yapmadan yükselmek zorlaştı.
 **Düzeltilen:** uygulama her açılışta önbelleğini silmiyor, kariyer çevrimdışı açılıyor; sıradaki maç kutusunda takım adları okunuyor.
 **Kayıt:** şema 3; eski kayıtlar aynı kadro ve güçle geçer. Boyut yaklaşık 42 → 130 KB.
 
-## v0.1.0 — 2026-12-22 (dal `doksan/v0.1`, yayınlanmadı)
+## v0.1.0 — 2026-12-22 (YAYINDA, v0.2 ile)
 **Düzeltilen:** çift yükselme; bozuk kaydın üzerine yazılması; yabancı lige Türk kulübü girmesi; kaybolan kulüpler; BAY haftasında kilitlenme; 20 takımlı ligde eksi ödül; sessiz kayıt hatası.
 **Eklenen:** lig motoru (fikstür, gerçek play-off, eşzamanlı yükselme/düşme, kalıcı lig dünyası); kayıt yöneticisi (IndexedDB, çoklu kariyer, yedek, elle kayıt, JSON dışa/içe aktarma, kurtarma ekranı); sezon sonu özeti; Kayıtlar penceresi; çift yükselmiş eski kayıtlara "doğru lige geç" seçeneği.
 **Değişen kural:** play-off artık şans oranı değil maç. 1. Lig 3–7. sıra, 2. Lig 2–5. sıra. 2. Lig gruplarından toplam 3 kulüp çıkar.

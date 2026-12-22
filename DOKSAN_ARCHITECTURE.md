@@ -7,8 +7,10 @@ doksan/core/random-engine.js      rastgelelik; seed(n) ile yinelenebilir test
 doksan/core/migration-manager.js  kayıt denetimi, onarım, bir kez çalışan dönüşümler, doğrulama
 doksan/core/save-manager.js       localStorage + IndexedDB, yedek, kurtarma, dışa/içe aktarma
 doksan/simulation/league-engine.js fikstür, BAY, sıralama, play-off, yükselme/düşme, dünya denetimi (saf)
+doksan/simulation/player-engine.js futbolcu: özellik, güç, gizli karakter, gelişim, gerileme, form (saf)
 doksan/simulation/universe-engine.js rakip kulüpler: kadro, para, teknik direktör, transfer (saf)
 doksan/presentation/save-panel.js Kayıtlar penceresi
+doksan/presentation/player-attributes.js oyuncu kartı ayrıntıları
 doksan/presentation/club-card.js  rakip kulüp penceresi, dünya haberi metinleri
 js/career.js                      durum `S`, ekranlar ve henüz ayrılmamış sistemler
 doksan/tests/                     unit · integration · simulation · regression · fixtures (eski sürümün gerçek kayıtları)
@@ -24,6 +26,9 @@ doksan/tests/                     unit · integration · simulation · regressio
 ## Sezon akışı
 `finishWeek → seasonEnd` (sonuç bir kez hesaplanıp `S.pending.outcome`'a yazılır) `→ newSeason → applyOutcome` (bütün ligler aynı anda) `→ setupSeason`.
 Değişmezler: 4 lig × 18 = 72 kulüp, her kulüp tek ligde; bir sezon bir kez kapanır; kaydı açmak ligi değiştirmez.
+
+## Futbolcu
+`p.at`: 38 özellik, sırası `player-engine.js` içindeki `KEYS` (değiştirme, yalnız sona ekle). Değişmez: `round(ovr(p.at)) === p.r`; `save()` her yazımdan önce uyumlar. Gizli özellikler ve zirve yaşı kaydedilmez, ad+mevkiden üretilir.
 
 ## Yaşayan dünya
 Sezon dönüşü: gelir−maaş → itibar → teknik direktör → yaş/gelişim/bırakma → altyapı → transfer. Hafta %30, %50, %72'de teknik direktör değerlendirmesi; %50'de devre arası transferi. Kulübün doğal düzeyi (`TIER.lvl` + itibar) güçleri uzun vadede dengede tutar.

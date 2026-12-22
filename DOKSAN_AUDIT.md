@@ -47,6 +47,8 @@ Tarih: 2026-12-22 · Temel: `ae032f5` · Durum etiketleri: VERIFIED (test kanıt
 | B7 | P2 | career.js hâlâ büyük; taktik, ekonomi, transfer ayrılmadı |
 | B10 | P2 | Rakip kulüpler maç içinde taktik değiştirmiyor; oyun anlayışı yalnız teknik direktör değişince değişiyor |
 | B11 | P2 | Yabancı lig kariyerinde Türk ligleri yalnız güç sayısıyla ilerliyor (kadro ve transfer yok) |
+| B12 | P2 | Hırs, sadakat ve uyum yalnız kişilikte görünüyor; transfer kararını etkilemiyor |
+| B13 | P2 | Rakip oyuncularda günlük form yok |
 | B8 | P3 | Sezon sonu metni "altyapıdan 2 oyuncu" diyor; gerçekte 3–4 aday geliyor |
 
 ## 4. Mantık ölçümü (20 sezon × 3 kariyer)
