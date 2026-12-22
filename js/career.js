@@ -248,6 +248,7 @@ const Career = (() => {
     if (!S.myLeague) S.myLeague = 'TUR_SL';
     if (!Array.isArray(S.academy)) S.academy = Array.from({ length: 4 }, () => Object.assign(prospect(), { since: 0 }));
     S.ti = Object.assign({}, TI_DEF, S.ti || {}); Object.keys(TI_DEF).forEach(k => { if (!TI()[k][1][S.ti[k]]) S.ti[k] = TI_DEF[k]; });
+    if (new Set(S.xi.filter(Boolean)).size < S.xi.filter(Boolean).length) autoFixXI(); // eski kayıtta kalmış çift yazım
     assignNums(); cleanBench();
   }
   const P = id => S.squad.find(p => p.id === id);
@@ -887,7 +888,8 @@ const Career = (() => {
   const teamName = id => clubName(id); // lig değişse de son maçtaki rakibin adı kaybolmaz
   function autoFixXI() { // sakat / cezalı oyuncuyu ilk 11'den çıkar, boşluğu en iyi uygun oyuncuyla doldur
     const F = FORMATIONS[S.formation];
-    S.xi = S.xi.map((id, i) => { const p = P(id); if (p && avail(p)) return id; const pos = F[i][0], cand = S.squad.filter(q => avail(q) && !S.xi.includes(q.id)).sort((a, b) => eff(b, pos) - eff(a, pos))[0]; if (p) news(T(`${p.name} ${p.inj ? 'sakat' : 'cezalı'} olduğu için ilk 11'den çıkarıldı${cand ? ', yerine ' + cand.name : ''}.`, `${p.name} was removed from the XI (${p.inj ? 'injured' : 'suspended'})${cand ? ', replaced by ' + cand.name : ''}.`), 'warn'); return cand ? cand.id : null; });
+    const seen = new Set(), keep = S.xi.map(id => { const p = P(id); if (!p || !avail(p) || seen.has(id)) return false; seen.add(id); return true; }); // aynı oyuncu iki mevkide olamaz
+    S.xi = S.xi.map((id, i) => { const p = P(id); if (keep[i]) return id; const pos = F[i][0], cand = S.squad.filter(q => avail(q) && !seen.has(q.id)).sort((a, b) => eff(b, pos) - eff(a, pos))[0]; if (cand) seen.add(cand.id); if (p && !avail(p)) news(T(`${p.name} ${p.inj ? 'sakat' : 'cezalı'} olduğu için ilk 11'den çıkarıldı${cand ? ', yerine ' + cand.name : ''}.`, `${p.name} was removed from the XI (${p.inj ? 'injured' : 'suspended'})${cand ? ', replaced by ' + cand.name : ''}.`), 'warn'); return cand ? cand.id : null; });
   }
   /* Sezon sonucu (şampiyonlar, play-off maçları, bütün liglerin yükselme/düşmesi) bir kez hesaplanır ve kayda yazılır;
      sayfa yenilense de değişmez. forced: eski sürümde zaten ilan edilmiş hareket { id, to } */

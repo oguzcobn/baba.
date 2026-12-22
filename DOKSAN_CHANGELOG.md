@@ -3,7 +3,7 @@
 ## v0.4.0 — 2026-12-22 (dal `doksan/v0.4`, yayınlanmadı)
 **Eklenen:** olay tabanlı maç motoru: pas, çalım, baskı, ofsayt, orta, korner, serbest vuruş, penaltı, blok, kurtarış, ikili mücadele. xG modeli. Uzatma dakikaları. Rakip teknik direktör skora göre taktik ve oyuncu değiştiriyor. Rapora oyuncu istatistikleri.
 **Değişen:** skor artık dakikalık gol olasılığından değil, sahadaki olaylardan çıkıyor. Rapor, anlatım, 2D/3D pozisyonlar ve hızlı simülasyon aynı olayları kullanıyor. Oyuncu notu yapılanlardan hesaplanıyor. Play-off ve Avrupa maçların da bu motorla.
-**Düzeltilen:** beyaz formalı takımın gol yazısı okunmuyordu; ikinci sarıdan rakip hiç atılmıyordu.
+**Düzeltilen:** beyaz formalı takımın gol yazısı okunmuyordu; ikinci sarıdan rakip hiç atılmıyordu; iki oyuncu aynı anda sakat/cezalıysa aynı yedek iki mevkiye yazılıyor, takım 10 kişi oynuyordu.
 
 ## v0.3.0 — 2026-12-22 (dal `doksan/v0.3`, yayınlanmadı)
 **Eklenen:** oyuncu başına 38 özellik ve mevkiye göre ağırlıklı güç; 8 gizli özellik ve kişilik; oyuncuya göre değişen zirve yaşı; günlük form; yıpranma ve sakatlık geçmişi; oyuncu kartında ayrıntılı profil ve veri kaynağı notu.

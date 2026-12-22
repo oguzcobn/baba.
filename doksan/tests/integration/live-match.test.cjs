@@ -13,3 +13,7 @@ test('kariyer maçı: rapor, skor, golcüler, kartlar ve tablo aynı olaylardan 
   assert.ok(late > 0, 'uzatma dakikası golü'); assert.ok(subs > 20, 'rakip değişiklik ' + subs);
 });
 test('Avrupa maçları da motorla oynanır, puanlar tutar', () => { const t = boot(6); t.open(); t.C._create('club', 'gs'); t.C._sim(34); const u = t.C.state().uefaState, m = u.table[me(t.C.state()).id]; assert.equal(m.p, 8); assert.equal(m.gf, u.myMatches.reduce((a, x) => a + (x.home ? x.gh : x.ga), 0)); assert.equal(m.pts, m.w * 3 + m.d); });
+test('aynı anda birden çok sakat/cezalı olunca hiçbir oyuncu iki mevkiye yazılmaz (10 sezon tohumu)', () => {
+  for (let sd = 1; sd <= 10; sd++) { const t = boot(sd); t.open(); t.C._create('club', 'ts'); for (let w = 0; w < 34; w++) { const s = t.C.state(), xi = s.xi.filter(Boolean); assert.equal(new Set(xi).size, xi.length, `tohum ${sd} hafta ${w}`); t.C._sim(1); } }
+  const t = boot(3); t.open(); t.C._create('club', 'ts'); const s = t.C.state(); s.xi[4] = s.xi[1]; t.C._saves().save(s); const q = t.open(); assert.equal(new Set(q.xi).size, 11, 'eski kayıttaki çift yazım açılışta düzelir');
+});
