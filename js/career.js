@@ -498,6 +498,143 @@ const Career = (() => {
     return script;
   }
 
+  // Historical records, independent of the simulated season.
+  // TFF honours and scorers https://www.tff.org/Default.aspx?pageID=545
+  // Cup finals https://www.tff.org/Default.aspx?pageID=411
+  // TFF promotion reports: ftxtID 41282, 43855, 50679, 31385.
+  // UEFA https://www.uefa.com/uefaeuropaleague/news/016e-0e6a3091ff2c-b6d02ad6a643-1000--1999-2000-galatasaray-the-pride-of-turkey/
+  const clubArchive = {
+    ts:[
+      ['Trabzonspor ilk lig şampiyonluğunu 1975/76 sezonunda kazandı. Bir yıl sonra yine zirvedeydi.', 'Trabzonspor won their first league title in 1975/76 and retained it a year later.'],
+      ['2004/05 sezonunda Fatih Tekke, Trabzonspor formasıyla 31 gol atarak gol kralı oldu.', 'Fatih Tekke topped the scoring charts with 31 goals for Trabzonspor in 2004/05.'],
+      ['Trabzonspor 2021/22 sezonunda Süper Lig şampiyonluğuna ulaştı.', 'Trabzonspor lifted the Süper Lig trophy in 2021/22.'],
+      ['2011/12 sezonunu hatırlayalım. Trabzonspor’dan Burak Yılmaz 33 golle ligin gol kralıydı.', 'Burak Yılmaz led the league with 33 goals for Trabzonspor in 2011/12.']],
+    gs:[
+      ['Galatasaray 2000’de Arsenal’i penaltılarla geçerek UEFA Kupası’nı kazandı.', 'Galatasaray beat Arsenal on penalties to lift the UEFA Cup in 2000.'],
+      ['Galatasaray formasıyla Mauro Icardi, 2023/24 sezonunda 25 golle gol kralı oldu.', 'Mauro Icardi finished top scorer with 25 goals for Galatasaray in 2023/24.'],
+      ['Galatasaray 2025 Türkiye Kupası finalinde Trabzonspor’u 3–0 yendi.', 'Galatasaray beat Trabzonspor 3–0 in the 2025 Turkish Cup final.']],
+    fb:[
+      ['1959’da oynanan ilk Millî Lig sezonunu Fenerbahçe şampiyon tamamladı.', 'Fenerbahçe won the inaugural Millî Lig season in 1959.'],
+      ['2010/11 sezonunda Fenerbahçe’den Alex, 28 golle gol kralı oldu.', 'Alex scored 28 for Fenerbahçe to lead the league in 2010/11.'],
+      ['2023 Türkiye Kupası finalinde Fenerbahçe, Başakşehir’i 2–0 mağlup etti.', 'Fenerbahçe defeated Başakşehir 2–0 in the 2023 Turkish Cup final.']],
+    bjk:[
+      ['Beşiktaş 1989/90’dan 1991/92’ye kadar üç sezon üst üste ligi zirvede bitirdi.', 'Beşiktaş won three straight league titles from 1989/90 to 1991/92.'],
+      ['Mario Gomez, 2015/16 sezonunda Beşiktaş formasıyla 26 gol attı ve gol kralı oldu.', 'Mario Gomez was the league’s leading scorer with 26 goals for Beşiktaş in 2015/16.'],
+      ['Beşiktaş 2024 Türkiye Kupası finalinde Trabzonspor’u 3–2 yendi.', 'Beşiktaş beat Trabzonspor 3–2 in the 2024 Turkish Cup final.']],
+    ibfk:[['Başakşehir ilk Süper Lig şampiyonluğunu 2019/20 sezonunda kazandı.', 'Başakşehir won their first Süper Lig title in 2019/20.']],
+    goz:[['Göztepe 1969 ve 1970’te iki yıl üst üste Türkiye Kupası’nı İzmir’e götürdü.', 'Göztepe brought the Turkish Cup back to İzmir in both 1969 and 1970.']],
+    sam:[['Samsunspor’un golcüsü Serkan Aykut, 1999/2000 sezonunda 30 golle gol kralı oldu.', 'Serkan Aykut topped the league with 30 goals for Samsunspor in 1999/2000.']],
+    kas:[['Kasımpaşa’dan Umut Bozok 2021/22 sezonunda 20 golle gol kralı oldu.', 'Umut Bozok scored 20 goals for Kasımpaşa to lead the league in 2021/22.']],
+    kon:[['Konyaspor 2017’de Başakşehir’i penaltılarla geçip Türkiye Kupası’nı kaldırdı.', 'Konyaspor won the 2017 Turkish Cup on penalties against Başakşehir.']],
+    ala:[['Alanyaspor 2020 Türkiye Kupası finalinde Trabzonspor ile karşılaştı.', 'Alanyaspor faced Trabzonspor in the 2020 Turkish Cup final.']],
+    riz:[['Çaykur Rizespor 2023’te Samsunspor’un ardından Süper Lig’e yükseldi.', 'Çaykur Rizespor followed Samsunspor into the Süper Lig in 2023.']],
+    gfk:[['Gaziantep FK, Gazişehir Gaziantep adıyla 2019’da Hatayspor ile play-off finaline kaldı.', 'Gaziantep FK reached the 2019 promotion final against Hatayspor as Gazişehir Gaziantep.']],
+    eyu:[['Eyüpspor 2024’te ligin bitimine beş hafta kala Süper Lig’e yükselmeyi garantiledi.', 'Eyüpspor secured promotion to the Süper Lig with five games to spare in 2024.']],
+    koc:[['Kocaelispor 1997’de Trabzonspor’u iki maç sonunda geçip Türkiye Kupası’nı kazandı.', 'Kocaelispor beat Trabzonspor over two legs to win the Turkish Cup in 1997.']],
+    gen:[['Gençlerbirliği 2001 Türkiye Kupası finalinde Fenerbahçe’yi penaltılarla yendi.', 'Gençlerbirliği defeated Fenerbahçe on penalties in the 2001 Turkish Cup final.']],
+    ers:[['Erzurumspor 2025/26 sezonunda ilk ikiye girerek doğrudan Süper Lig’e çıktı.', 'Erzurumspor went up automatically with a top-two finish in 2025/26.']],
+    amed:[['Amedspor 2025/26 sezonunda ilk ikiye girip play-off oynamadan Süper Lig’e çıktı.', 'Amedspor secured automatic promotion to the Süper Lig in 2025/26.']],
+    corum:[['Çorum FK 2026’da play-off yoluyla Süper Lig’e yükseldi.', 'Çorum FK earned promotion to the Süper Lig through the 2026 play-offs.']],
+    brs:[['Bursaspor 2009/10 sezonunda Süper Lig şampiyonluğunu kazandı.', 'Bursaspor won the Süper Lig in 2009/10.']],
+    ant:[['Antalyaspor 2021 Türkiye Kupası finalinde Beşiktaş ile karşılaştı.', 'Antalyaspor faced Beşiktaş in the 2021 Turkish Cup final.']],
+    siv:[['Sivasspor 2022 Türkiye Kupası finalinde Kayserispor’u uzatmada 3–2 yendi.', 'Sivasspor beat Kayserispor 3–2 after extra time in the 2022 Turkish Cup final.']],
+    kay:[['Kayserispor 2008 Türkiye Kupası finalinde penaltılarda Gençlerbirliği’ni 11–10 geçti.', 'Kayserispor edged Gençlerbirliği 11–10 on penalties in the 2008 Turkish Cup final.']],
+    esk:[['Eskişehirspor 1971’de ilk maçı kaybetmesine rağmen Bursaspor’u geçerek Türkiye Kupası’nı kazandı.', 'Eskişehirspor overcame a first-leg loss to beat Bursaspor in the 1971 Turkish Cup final.']],
+    ank:[['Ankaragücü 1981 Türkiye Kupası finalinde Boluspor’u iki maç sonunda geçti.', 'Ankaragücü beat Boluspor over two legs in the 1981 Turkish Cup final.']],
+    sak:[['Sakaryaspor 1988’de Samsunspor’u geçerek Türkiye Kupası’nı kazandı.', 'Sakaryaspor won the Turkish Cup against Samsunspor in 1988.']]
+  };
+
+  function broadcastScript(s,home,away,order,derby,lineups,labels) {
+    const base=seasonScript(s,home,away,order,derby);
+    const card=(kind,txt)=>({kind,txt});
+    const positions={
+      KL:T('kaleci','goalkeeper'), ST:T('stoper','centre-back'), BK:T('bek','full-back'),
+      OS:T('orta saha oyuncusu','midfielder'), KN:T('kanat oyuncusu','winger'), FV:T('forvet','forward')
+    };
+    function profile(team,xi,visitor) {
+      const id=team.id, n=team.name;
+      const rows=s.uni?.squads?.[id] || [];
+      const squad=team.me ? (s.squad||[]) : [];
+      const players=xi.filter(p=>p && p.name).map(p=>{
+        const row=rows.find(r=>r[0]===p.name), own=squad.find(q=>q.name===p.name);
+        const age=own?.age ?? row?.[3];
+        const entry=s.lg?.[p.name];
+        const totals=entry?.c===id ? entry : null;
+        return {name:p.name,role:positions[p.pos],num:p.num,age,
+          g:totals?.g||0,a:totals?.a||0,apps:own?.apps, rating:p.r||0};
+      });
+      const seed=hash(id+'-'+s.year)+s.week;
+      const stories=[];
+      const threats=players.filter(p=>p.g+p.a>0).sort((p,q)=>(q.g+q.a)-(p.g+p.a));
+      const star=threats.length ? threats[seed%Math.min(3,threats.length)] : null;
+      if(star){
+        const {name,g,a}=star;
+        const line=g && a ? T(`${n} adına dikkat çeken isim ${name}. Bu maça ligde ${g} gol, ${a} asistle geldi.`,
+          `Watch ${name} for ${n}. ${g} league goals and ${a} assists before kick-off.`)
+          : g ? T(`${n} hücumunda gözler ${name} üzerinde. Bu maçtan önce ligde ${g} golü vardı.`,
+          `Keep an eye on ${name} for ${n}, with ${g} league goals before this match.`)
+          : T(`${n} forması giyen ${name}, maç öncesinde ligde ${a} asist yapmıştı.`,
+          `${name} came into this match with ${a} league assists for ${n}.`);
+        stories.push(card('player',line));
+      }
+      const starters=players.filter(p=>p!==star && p.role).sort((p,q)=>q.rating-p.rating);
+      if(starters.length){
+        const p=starters[seed%Math.min(5,starters.length)];
+        const age=Number.isInteger(p.age)&&p.age>=14&&p.age<=55;
+        const shirt=Number.isInteger(p.num)&&p.num>0;
+        const options=[T(
+          `${n} maça ${age?p.age+' yaşındaki ':''}${p.role} ${p.name} ile başladı.${shirt?' Forma numarası '+p.num+'.':''}`,
+          `${n} started with ${age?p.age+'-year-old ':''}${p.role} ${p.name}${shirt?', number '+p.num:''}.`)];
+        if(shirt) options.push(T(
+          `${n} formasıyla bugün ${p.num} numarayı ${p.name} taşıyor.${age?' '+p.age+' yaşındaki '+p.role+' ilk on birde.':''}`,
+          `${p.name} wears number ${p.num} for ${n}. The ${age?p.age+'-year-old ':''}${p.role} started today.`));
+        if(age) options.push(T(
+          `${n} kadrosuna bakalım… ${p.name}, ${p.age} yaşında. Bugün ilk on birde görev aldı.`,
+          `A name on the ${n} team sheet today is ${p.name}. The ${p.age}-year-old made the starting eleven.`));
+        stories.push(card('player',options[(s.week+Number(visitor))%options.length]));
+      }
+      const regular=players.filter(p=>p.apps>=5 && p.apps===s.table[id]?.p && p!==star).sort((a,b)=>b.rating-a.rating)[0];
+      if (regular) stories.push(card('player',T(
+        `${n} bu maçtan önce ligde ${regular.apps} kez sahaya çıktı. ${regular.name} hepsinde süre aldı.`,
+        `${regular.name} appeared in all ${regular.apps} of ${n}’s league matches before today.`)));
+      const past=[];
+      const book=Object.hasOwn(clubArchive,id) ? clubArchive[id] : null;
+      if(book) past.push(card('archive',T(...book[seed%book.length])));
+      const prior=team.me ? (s.history||[]).filter(r=>r.year<s.year).map(r=>[r.year,r.league,r.rank])
+        : (s.uni?.clubs?.[id]?.h||[]).filter(r=>Array.isArray(r)&&r[0]<s.year);
+      const seasons=prior.filter(([year,league,rank])=>Number.isInteger(year)&&labels[league]&&Number.isInteger(rank)&&rank>0);
+      if(seasons.length) {
+        const [year,league,rank]=seasons[seed%seasons.length];
+        past.push(card('career',T(`${n} ${year}/${year+1} sezonunda ${labels[league]} sıralamasında ${rank}. oldu.`,
+          `${n} finished the ${year}/${year+1} season in position ${rank} in ${labels[league]}.`)));
+      } else if(team.me && id==='me' && s.season===1) {
+        past.push(card('career',T(`${n} için tarihi bir sezon. Kulüp bu yıl kuruldu ve ilk lig sezonunu oynuyor.`,
+          `${n} were founded this year and are playing their first league season.`)));
+      } else if(!book || book.length===1) {
+        const completed=(s.results||[]).slice(0,s.week).flat().filter(g=>g&&(g.h===id||g.a===id)&&Number.isInteger(g.gh)&&Number.isInteger(g.ga));
+        const diff=g=>g.h===id ? g.gh-g.ga : g.ga-g.gh;
+        const win=completed.find(g=>diff(g)>0);
+        const game=win && seed%3 ? win : completed[0];
+        if(game) {
+          const opponent=order.find(t=>t.id===(game.h===id?game.a:game.h));
+          const score=game.h===id ? game.gh+'–'+game.ga : game.ga+'–'+game.gh;
+          if(opponent && completed.length===s.table[id]?.p)past.push(card('career',game===win?
+            T(`${n} bu sezon ligdeki ilk galibiyetini ${opponent.name} karşısında ${score} aldı.`,
+              `${n} earned their first league win this season by beating ${opponent.name} ${score}.`):
+            T(`${n} bu sezonun ilk lig maçında ${opponent.name} ile karşılaştı.`,
+              `${n} opened this league season against ${opponent.name}.`)));
+        }
+      }
+      if(past.length>1 && seed%2)past.reverse();
+      if (past.length>1 && book?.length===1) past.pop();
+      return {stories,past};
+    }
+    const h=profile(home,lineups.home.xi,false), a=profile(away,lineups.away.xi,true);
+    const script=[base[0],h.stories[0],a.stories[0],h.past[0],a.past[0],base[1],base[2],
+      h.stories[1],a.stories[1],...base.slice(3,5),h.past[1],a.past[1],h.stories[2],a.stories[2],...base.slice(5)];
+    return script.filter(Boolean);
+  }
+
   function matchCommentator(lines, bulletin) {
     const bar=document.createElement('div');
     bar.className='dk-spiker';
@@ -515,10 +652,11 @@ const Career = (() => {
       if(clock<hold) return;
       priority=0; history=false;
       if(index<lines.length && clock>=next) {
-        const txt=lines[index++];
+        const item=lines[index++], kind=item.kind||'season', txt=item.txt||item;
+        const label=kind==='player'?T('OYUNCU','PLAYER'):kind==='archive'?T('ARŞİV','ARCHIVE'):kind==='career'?T('KARİYER','CAREER'):T('SPİKER','LIVE');
         history=true;
-        show(T('SPİKER','LIVE'),txt,'season',Math.max(4000,txt.length*53));
-        next=hold+(index===1?0:5400);
+        show(label,txt,kind,Math.max(3800,txt.length*51));
+        next=hold+(index===1?0:index<5?1600:4800);
       } else if(clock-hold>900 && (index>=lines.length || next-clock>2200)) {
         show(T('SPİKER','LIVE'),bulletin(),'play',3100);
       }
@@ -797,7 +935,7 @@ const Career = (() => {
       return fx.home ? { home: meSide, away: opSide } : { home: opSide, away: meSide };
     }
     let bulletinIndex=0;
-    speaker=matchCommentator(seasonScript(S,homeT,awayT,tableOrder,isDerby),()=>{
+    speaker=matchCommentator(broadcastScript(S,homeT,awayT,tableOrder,isDerby,sides(),LG_LABEL()),()=>{
       const home=fx.home?st.stats.me:st.stats.op, away=fx.home?st.stats.op:st.stats.me;
       const h=homeT.name, a=awayT.name;
       if(bulletinIndex++%2 && home.shots+away.shots)

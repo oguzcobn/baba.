@@ -161,3 +161,12 @@
 @container (max-width:390px){
   .cr-live .dk-broadcast>.dk-spiker b{display:none}
 }
+
+.cr-live .dk-spiker[data-kind="player"]{--accent:#8edaff}
+.cr-live .dk-spiker[data-kind="archive"]{--accent:#ffcf7e}
+.cr-live .dk-spiker[data-kind="career"]{--accent:#d3b4ff}
+@container (max-width:390px){
+  .cr-live .dk-broadcast>.dk-spiker:is([data-kind="career"],[data-kind="archive"]) b{
+    display:block;font-size:9px;padding-right:4px
+  }
+}

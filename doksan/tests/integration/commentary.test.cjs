@@ -4,7 +4,7 @@ const {boot,ROOT}=require('../harness.cjs');
 const src=require('node:fs').readFileSync(ROOT+'/js/career.js','utf8');
 const code=src.slice(src.indexOf('function seasonScript('),src.indexOf('function liveMatch('));
 const document={createElement:()=>({dataset:{},setAttribute(){},append(...kids){this.kids=kids}})};
-const api=lang=>new Function('T','hash','document',code+';return {seasonScript,matchCommentator}')(
+const api=lang=>new Function('T','hash','document',code+';return {seasonScript,matchCommentator,broadcastScript,clubArchive}')(
  (tr,en)=>lang==='en'?en:tr,()=>3,document);
 const {seasonScript,matchCommentator}=api('tr');
 
@@ -69,4 +69,50 @@ test('Spiker – canlı maçta saha katmanına bağlanır, normal mod değişmez
    assert.equal(mount.child.querySelector('.m2d-pitch').child,commentator?.bar);
    live.pause(true);live.close();
  }
+});
+
+test('Spiker – 18 kulübün arşivi, iki ilk on bir ve sezon başı',()=>{
+ const t=boot(77); t.open(); t.C._create('club','ts');
+ const s=t.C.state(), tr=api('tr'), en=api('en');
+ assert.equal(s.teams.length,18);
+ for(const home of s.teams){
+   const away=s.teams.find(c=>c.id!==home.id);
+   const lineup=club=>({xi:club.me ? s.xi.map(id=>s.squad.find(p=>p.id===id)) :
+     s.uni.squads[club.id].slice(0,11).map(([name,pos,r],i)=>({name,pos,r,num:i+1}))});
+   const picks={home:lineup(home),away:lineup(away)};
+   for(const lang of [tr,en]){
+     const lines=lang.broadcastScript(s,home,away,s.teams,false,picks,{});
+     for(const [i,key] of ['home','away'].entries()){
+       assert.equal(lines[i+1].kind,'player');
+       assert.ok(picks[key].xi.some(p=>lines[i+1].txt.includes(p.name)));
+       assert.equal(lines[i+3].kind,'archive');
+       assert.ok(lines[i+3].txt.includes([home,away][i].name));
+     }
+     assert.doesNotMatch(JSON.stringify(lines),/undefined|NaN/);
+   }
+ }
+});
+test('Spiker – doğru takıma ait gol ve asistler, geçmiş sezon ve bilinmeyen kulüp',()=>{
+ const {broadcastScript}=api('tr');
+ const home={id:'me',me:true,name:'Mavi'}, away={id:'x',name:'Kıyı'};
+ const s={season:2,year:2027,week:1,table:{me:{p:1,w:1,pts:3},x:{p:1,w:0,pts:0}},
+   squad:[{name:'Ali',age:20}],history:[{year:2026,league:'L',rank:2}],
+   uni:{clubs:{x:{h:[[2026,'L',7]]}},squads:{x:[['Can','OS',71,23]]}},
+   lg:{Ali:{g:2,a:1,c:'me'},Can:{g:5,a:2,c:'other'},Bek:{g:8,a:1,c:'x'}}};
+ const picks={home:{xi:[{name:'Ali',num:9,pos:'FV'}]},away:{xi:[{name:'Can',num:8,pos:'OS'}]}};
+ const before=JSON.stringify(s),lines=broadcastScript(s,home,away,[home,away],false,picks,{L:'Lig'});
+ assert.match(lines[1].txt,/Ali.*2 gol, 1 asist/);
+ assert.match(lines[2].txt,/Can.*23 yaşında/);
+ assert.doesNotMatch(JSON.stringify(lines),/5 gol|Bek|archive/);
+ assert.equal(lines[3].kind,'career');assert.match(lines[3].txt,/2026.*2\. oldu/);
+ assert.match(lines[4].txt,/2026.*7\. oldu/);
+ assert.equal(JSON.stringify(s),before);
+});
+test('Spiker – arşiv etiketi ve yarım kalan anlatım',()=>{
+ const c=matchCommentator([{kind:'archive',txt:'Tarih'},{kind:'player',txt:'Oyuncu'}],()=> 'Skor');
+ const [tag,copy]=c.bar.kids;
+ assert.equal(tag.textContent,'ARŞİV');
+ c.say(3,'Gol','goal'); c.advance(3600);
+ assert.equal(copy.textContent,'Tarih');assert.equal(tag.textContent,'ARŞİV');
+ c.advance(4000);assert.equal(tag.textContent,'OYUNCU');
 });
