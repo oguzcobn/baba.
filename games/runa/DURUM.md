@@ -1,0 +1,11 @@
+# Runa'nın İzinde: proje durumu (22.12.2026)
+- Three.js 0.180, derleme yok. Giriş: index.html -> js/main.js. "Çölde yalnız yolcu" motorundan türetildi.
+- Hikâye ve bölümler: js/story.js (ch dizisi: yer, metin, düşman, kazanma sözü; day: yol boyunca saat/kar/rüzgâr)
+- Kişiler: js/man.js (yürüyüş, koşu, ayak IK, baba, pelerin), js/raider.js (düşman davranışı), kurt: js/wolf.js. Güç ayarları main.js cfg
+- Yoldaş kurt Boz: js/boz.js (iz sürer, boncuk bulur, uyarır, saldırır; G komutu); nereye götüreceği story.js guide()
+- Görüntü: js/post.js zamansal süper çözünürlük (küçük çizilir, geçmiş karelerden ekran boyutuna kurulur). Ağaçlar: branch.webp + branchn.webp
+- Dövüş hareketleri: js/fight.js. Malzemeler: js/looks.js. Yapılar/silahlar/su: js/props.js. Orman: js/trees.js. Ateş/kar: js/fire.js
+- Arazi: land.png (16 bit yükseklik + zemin maskesi), path.json (yol, 4 m aralık)
+- Sesler: js/sfx.js + snd/ (gerçek kayıt), yedek yapay sesler js/audio.js; kaynak ve lisans SESLER.md
+- Kaynaklar: beden MakeHuman (CC0), yürüyüş/koşu klipleri three.js örnekleri (Mixamo), kurt ve dokular önceki projeden
+- Bilinen: gerçek cihazda fps ölçülmedi; ağaç/yapı kamerayı kapatabilir
