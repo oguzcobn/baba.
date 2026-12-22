@@ -1,0 +1,14 @@
+const { chromium } = require('playwright');
+const http=require('http'),fs=require('fs'),path=require('path');
+(async()=>{const root=process.cwd();const server=http.createServer((req,res)=>{let p=path.join(root,decodeURIComponent(req.url.split('?')[0]));try{res.setHeader('Content-Type',p.endsWith('.js')?'application/javascript':'text/html');res.end(fs.readFileSync(p))}catch{res.writeHead(404).end()}}).listen(18843,'127.0.0.1');
+const browser=await chromium.launch({headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']});
+try{const page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1});
+page.on('pageerror',e=>console.log('PAGEERROR',String(e)));
+await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:')?r.continue():r.abort());await page.goto('http://127.0.0.1:18843/games/solaris/index.html',{waitUntil:'domcontentloaded',timeout:120000});
+await page.waitForSelector('#canvas-container canvas',{timeout:120000});
+await page.waitForFunction(()=>document.querySelector('#loading-overlay')?.classList.contains('hidden-fade'),{timeout:120000});
+await page.evaluate(()=>{ const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Satürn'); if(b)b.click(); else if(typeof focusBody==='function')focusBody('saturn'); });
+await page.addStyleTag({content:'body > *:not(#canvas-container):not(script):not(style) { visibility:hidden !important; } #canvas-container { visibility:visible !important; }'});
+await page.waitForTimeout(4000);
+await page.screenshot({path:'solaris-shot.jpg',type:'jpeg',quality:87,timeout:120000}); console.log('Captured '+fs.statSync('solaris-shot.jpg').size+' bytes');
+}finally{await browser.close();server.close()}})().catch(e=>{console.error(e);process.exit(1)});
