@@ -71,3 +71,6 @@
 .m3d-full .m3d-bug{top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left))}.m3d-full .m3d-ctl{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}
 @media(prefers-reduced-motion:reduce){.m3d-ui *{animation-duration:.01s!important;animation-delay:0s!important}.gs,.gw,.m3d-wipe,.m3d-title{display:none}.gl,.m3d-ev{animation:none}}
 @media(max-width:640px){.m3d-title .a{bottom:20%}.m3d-title .h{bottom:calc(20% + min(27cqh,calc(118cqw/var(--n)))*.92)}}
+
+.m3d-fps{position:absolute;right:12px;bottom:58px;font:700 13px/1 "Sofia XC","Arial Narrow",Arial,sans-serif;color:#fff;background:rgba(11,18,13,.6);padding:4px 7px;border-radius:3px;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.m3d-ctl button{padding:0 9px;font-size:16px}}

@@ -1133,12 +1133,14 @@ const Match2D = (() => {
     }
     function stop3D() { if (!v3) return; flushDeferred(true); v3.dispose(); v3 = null; q('.m2d-pitch').classList.remove('is3d'); }
     let want3D = !diagnostics && o.view !== '2d' && typeof Match3D !== 'undefined' && Match3D.pref.get();
+    const STEP3 = 1 / 60; let acc3 = 0;
     function tick(ts) {
       // Request every refresh (60 fps on a 60 Hz display); the crowd layer is cached.
       const dt = paused ? 0 : Math.min(.05, (ts - (last || ts)) / 1000) * speed; last = ts;
-      if (!paused) { updateMatch(ts, dt); simClock += dt; if (v3) { feed3(dt); flushDeferred(); } }
+      // 3D'de maç sabit adımla ilerler, görüntü ekranın her karesinde ara konumla çizilir (60 / 90 / 120 Hz aynı oyun, farklı akıcılık)
+      if (!paused) { if (v3) { acc3 = Math.min(acc3 + dt, .25); while (acc3 >= STEP3) { acc3 -= STEP3; updateMatch(ts, STEP3); simClock += STEP3; feed3(STEP3); } flushDeferred(); } else { updateMatch(ts, dt); simClock += dt; } }
       if (diagnostics && ts - lastSample >= 120) { lastSample = ts; diagnostics.frames.push({ time: ts, clip: seg, beat: beat && beat.k, state, ball: { x: ball.x, y: ball.y }, players: P.h.concat(P.a).map(p => ({ x: p.x, y: p.y, name: p.name, off: p.off })) }); if (diagnostics.frames.length > 1500) diagnostics.frames.shift(); }
-      if (v3) v3.render(ts); else draw();
+      if (v3) v3.render(ts, acc3); else draw();
       if (!closed && (LIVE || ci < clips.length)) raf = requestAnimationFrame(tick);
     }
     // koşu animasyonu: kare-kare hız ölçülür, adım fazı kat edilen mesafeyle ilerler; yön harekete ya da topa döner

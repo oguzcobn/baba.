@@ -1,5 +1,11 @@
 # DOKSAN — Değişiklikler
 
+## v0.5.0 — 2026-12-22 (dal `doksan/v0.5-grafik`, yayınlanmadı)
+**Eklenen:** 3D maçta 60/90/120 Hz desteği: simülasyon sabit 1/60 sn adımla ilerler, görüntü her ekran karesinde ara konumla çizilir. Ekran hızı ölçülür, kalite altı basamak arasında kendiliğinden ayarlanır. Kalite düğmesi (Otomatik / Akıcı / Sinema) ve gerçek FPS göstergesi. Ortam gölgesi, çatı gölgesi, tribünde ışık ve derinlik.
+**Değişen:** film tipi ton eşleme (AgX) ve renk ayarı; çim, ten, forma ve tribün renkleri. Uzak oyuncular ve gölgeler sade modelle çizilir: kare başına yaklaşık 672 bin yerine 175–210 bin üçgen.
+**Düzeltilen:** yakın plandaki çimde siyah noktalar.
+**Doğrulanmayan:** gerçek cihazda 120 FPS (geliştirme ortamında ekran kartı yok).
+
 ## v0.4.0 — 2026-12-22 (dal `doksan/v0.4`, yayınlanmadı)
 **Eklenen:** olay tabanlı maç motoru: pas, çalım, baskı, ofsayt, orta, korner, serbest vuruş, penaltı, blok, kurtarış, ikili mücadele. xG modeli. Uzatma dakikaları. Rakip teknik direktör skora göre taktik ve oyuncu değiştiriyor. Rapora oyuncu istatistikleri.
 **Değişen:** skor artık dakikalık gol olasılığından değil, sahadaki olaylardan çıkıyor. Rapor, anlatım, 2D/3D pozisyonlar ve hızlı simülasyon aynı olayları kullanıyor. Oyuncu notu yapılanlardan hesaplanıyor. Play-off ve Avrupa maçların da bu motorla.
