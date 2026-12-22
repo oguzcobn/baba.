@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Derinin İçine · ZEN.</title>
+<script src="../_lib/baba-sdk.js?v=1"></script>
+<meta name="description" content="Deri yüzeyinden tek bir hücreye, DNA'ya ve atom çekirdeğine inen etkileşimli 3B yakınlaştırma. Parmakla, kaydırarak ya da Dal düğmesiyle ilerle.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff6f0;--soft:#fff6f0c9;--hot:#ff9b7d;--bg:#1c0f0d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 "Hanken Grotesk",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#v{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}#v:active{cursor:grabbing}
+.shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(#000a,#0000 27%),linear-gradient(0deg,#000e,#000b 22%,#0000 44%)}
+header{position:fixed;top:0;left:0;right:0;padding:18px 20px;pointer-events:none;display:flex;justify-content:space-between;gap:16px;align-items:flex-start;text-shadow:0 1px 12px #000a}
+h1{margin:0;font-weight:600;font-size:clamp(30px,5.4vw,50px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+.size{text-align:right;flex:none;font-size:14px;color:var(--soft);line-height:1.3}
+.size b{display:block;font-weight:600;font-size:clamp(20px,3vw,28px);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+<canvas id="v" aria-label="İnsan derisinin 3B görünümü. Döndürmek için sürükle, yakınlaştırmak için kıstır ya da kaydır."></canvas>
+<div class="shade"></div>
+<div id="labels" aria-hidden="true"></div>
+<header><h1 id="name">Deri yüzeyi</h1><div class="size"><span id="sl">Görüntü genişliği</span><b id="size">5 mm</b></div></header>
+<style>
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden;transition:opacity .3s}
+#labels div{position:absolute;left:0;top:0;font-size:14px;line-height:1.2;white-space:nowrap;text-shadow:0 0 5px #000,0 0 10px #000,0 1px 2px #000}
+#labels div::before{content:"";position:absolute;left:-4px;top:5px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #0006}
+#labels span{display:block;padding-left:13px}#labels .l span{transform:translateX(-100%);padding:0 13px 0 0}
+footer{position:fixed;left:0;right:0;bottom:0;padding:0 20px 16px;max-width:900px;margin:auto}
+footer p{margin:0 0 10px;max-width:62ch;text-wrap:pretty;text-shadow:0 1px 8px #000}
+.row{display:flex;gap:10px;align-items:center}
+.row button{height:46px;border:0;border-radius:23px;padding:0 18px;background:#ffffff24;font-weight:600;white-space:nowrap}
+.row button:hover{background:#ffffff3a}
+#dive{background:var(--ink);color:#2a120d;min-width:92px}#dive:hover{background:#fff}
+#lab[aria-pressed=false]{opacity:.6}
+#prev,#next{width:46px;padding:0;font-size:22px;line-height:1}
+.gap{flex:1}
+.note{font-size:13px;color:var(--soft);font-weight:400;margin:10px 0 0;max-width:none}
+#z{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+#z::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--hot) var(--p,0%),#fff5 var(--p,0%))}
+#z::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--hot) var(--p,0%),#fff5 var(--p,0%))}
+#z::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 10px #0009}
+#z::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:0}
+#msg{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;pointer-events:none;transition:opacity .6s}
+@media(max-height:480px){footer p{display:none}}
+</style>
+<footer>
+<p id="text">Derinin dışı: ince oluklardan bir ağ; gözenekler, kıllar ve ter damlaları.</p>
+<input id="z" type="range" min="0" max="8" step="0.001" value="0" aria-label="Yakınlaştırma derinliği">
+<div class="row"><button id="dive">Dal</button><button id="prev" aria-label="Önceki düzey">&minus;</button><button id="next" aria-label="Sonraki düzey">+</button><span class="gap"></span><button id="lab" aria-pressed="true">Etiketler</button></div>
+<p class="note" id="note">Bilgisayar modeli, fotoğraf değil. Hücreden küçük ölçekte renkler temsilî.</p>
+</footer>
+<div id="msg">Deri oluşturuluyor…</div>
+<script src="vendor/three@0.160.0/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), V=(x,y,z)=>new THREE.Vector3(x,y,z), PI=Math.PI;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)}, mix=(a,b,t)=>a+(b-a)*t;
+
+/* ---------- levels: name, true width of view in metres, text ---------- */
+let EN=false;try{EN=localStorage.getItem('baba_lang')==='en'}catch(e){}
+const INFO_EN=[
+['Skin surface',5e-3,'The outside of your skin: a mesh of fine furrows, dotted with pores, hairs and sweat.'],
+['Dead outer layer',1.5e-4,'Flat, dead cells stacked like roof tiles. They keep water in and germs out, and flake off all the time.'],
+['Living skin cells',6e-5,'Below the flakes, living keratinocytes pack tightly. Tiny bridges called desmosomes rivet each cell to the next.'],
+['Inside one cell',1.6e-5,'A keratinocyte cut open. Keratin fibres make it tough, and dark pigment sits over the nucleus like a sunshade.'],
+['Nucleus wall',5e-7,'Ring-shaped gates stud the wall of the nucleus. Each is built from hundreds of proteins and controls what goes in and out.'],
+['Packed DNA',3.7e-8,'DNA winds around protein spools called nucleosomes. That is how about 2 metres of it fits in one nucleus.'],
+['DNA double helix',3e-9,'Every ball is an atom. The base pairs in the middle spell the genetic code; phosphates run along the outside.'],
+['Carbon atom',2.2e-10,'One atom of the DNA. Electrons have no fixed orbit, so the cloud shows where they are likely to be.'],
+['Atomic nucleus',7e-15,'The heart of the carbon atom: 6 protons and 6 neutrons, roughly 30,000 times narrower than the atom around them.']];
+const INFO_TR=[
+['Deri yüzeyi',5e-3,'Derinin dışı: ince oluklardan bir ağ; gözenekler, kıllar ve ter damlaları.'],
+['Ölü dış tabaka',1.5e-4,'Kiremit gibi üst üste dizilmiş yassı, ölü hücreler. Suyu içeride, mikropları dışarıda tutar ve sürekli dökülürler.'],
+['Canlı deri hücreleri',6e-5,'Pulların altında canlı keratinositler sıkıca dizilir. Desmozom denen minik köprüler her hücreyi komşusuna perçinler.'],
+['Bir hücrenin içi',1.6e-5,'İçi açılmış bir keratinosit. Keratin lifleri onu sağlam yapar; koyu pigment çekirdeğin üstünde güneşlik gibi durur.'],
+['Çekirdek duvarı',5e-7,'Çekirdeğin duvarı halka biçimli kapılarla doludur. Her kapı yüzlerce proteinden oluşur ve giriş çıkışı denetler.'],
+['Paketlenmiş DNA',3.7e-8,'DNA, nükleozom denen protein makaralarına sarılır. Yaklaşık 2 metre DNA tek bir çekirdeğe böyle sığar.'],
+['DNA çift sarmalı',3e-9,'Her top bir atomdur. Ortadaki baz çiftleri genetik kodu yazar; fosfatlar dış kenar boyunca dizilir.'],
+['Karbon atomu',2.2e-10,'DNA\'nın bir atomu. Elektronların sabit bir yörüngesi yoktur; bulut, bulunmalarının olası olduğu yerleri gösterir.'],
+['Atom çekirdeği',7e-15,'Karbon atomunun kalbi: 6 proton ve 6 nötron. Çevresindeki atomdan yaklaşık 30.000 kat daha dardır.']];
+const INFO=EN?INFO_EN:INFO_TR, LAB={"Pore": "Gözenek", "Furrow": "Oluk", "Dead flake (corneocyte)": "Ölü pul (korneosit)", "Living cells below": "Alttaki canlı hücreler", "Nucleus": "Çekirdek", "Cell membrane": "Hücre zarı", "Desmosome bridges": "Desmozom köprüleri", "Melanin pigment": "Melanin pigmenti", "Mitochondrion": "Mitokondri", "Endoplasmic reticulum": "Endoplazmik retikulum", "Nuclear pore": "Çekirdek gözeneği", "Ribosome": "Ribozom", "Histone proteins": "Histon proteinleri", "Phosphate": "Fosfat", "Base pair": "Baz çifti", "Water": "Su", "Nucleus (drawn far too big)": "Çekirdek (çok büyütülmüş)", "Bond to the next atom": "Komşu atomla bağ", "Electron cloud": "Elektron bulutu", "Neutron": "Nötron"}, tl=t=>EN?t:LAB[t]||t;
+const UI=EN?{dive:'Dive',pause:'Pause',again:'Restart'}:{dive:'Dal',pause:'Duraklat',again:'Baştan'};
+
+const N=INFO.length;
+
+if(EN){document.documentElement.lang='en';document.title='Skin deep zoom · ZEN.';for(const[i,t]of[['sl','View across'],['dive','Dive'],['lab','Labels'],['note','Computer-modelled, not a photo. Colours below cell scale are artistic.'],['msg','Building the skin…']])$(i).textContent=t;for(const[i,t]of[['v','3D view of human skin. Drag to turn, pinch or scroll to zoom.'],['z','Zoom depth'],['prev','Previous level'],['next','Next level']])$(i).setAttribute('aria-label',t)}
+
+/* ---------- random + noise ---------- */
+let seed=7; const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}, rr=(a,b)=>a+(b-a)*rnd();
+const h3=(x,y,z)=>{let n=Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(z,1440662683)|0;n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
+function ns(x,y,z=0){const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z);x-=i;y-=j;z-=k;x=x*x*(3-2*x);y=y*y*(3-2*y);z=z*z*(3-2*z);
+ const e=(a,b)=>mix(h3(i,j+a,k+b),h3(i+1,j+a,k+b),x);return mix(mix(e(0,0),e(1,0),y),mix(e(0,1),e(1,1),y),z)}
+const fbm=(x,y,z=0)=>ns(x,y,z)*.55+ns(x*2.1+5,y*2.1,z*2.1)*.28+ns(x*4.3,y*4.3+9,z*4.3)*.17;
+function vor(x,y){const i=Math.floor(x),j=Math.floor(y);let a=9,b=9;for(let u=-1;u<2;u++)for(let v=-1;v<2;v++){const p=i+u+.1+.8*h3(i+u,j+v,1)-x,q=j+v+.1+.8*h3(i+u,j+v,2)-y,d=Math.hypot(p,q);if(d<a){b=a;a=d}else if(d<b)b=d}return b-a}
+const dirRnd=()=>{const z=rr(-1,1),a=rr(0,2*PI),s=Math.sqrt(1-z*z);return V(s*Math.cos(a),s*Math.sin(a),z)};
+
+/* ---------- organic material: standard PBR + noise relief + soft scatter ---------- */
+const T={value:0};
+const NOISE=`float hs(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+vec4 nd(vec3 x){vec3 i=floor(x),w=fract(x),u=w*w*w*(w*(w*6.-15.)+10.),du=30.*w*w*(w*(w-2.)+1.);
+float a=hs(i),b=hs(i+vec3(1,0,0)),c=hs(i+vec3(0,1,0)),d=hs(i+vec3(1,1,0)),e=hs(i+vec3(0,0,1)),f=hs(i+vec3(1,0,1)),g=hs(i+vec3(0,1,1)),h=hs(i+vec3(1));
+float k1=b-a,k2=c-a,k3=e-a,k4=a-b-c+d,k5=a-c-e+g,k6=a-b-e+f,k7=-a+b+c-d+e-f-g+h;
+return vec4(a+k1*u.x+k2*u.y+k3*u.z+k4*u.x*u.y+k5*u.y*u.z+k6*u.z*u.x+k7*u.x*u.y*u.z,du*vec3(k1+k4*u.y+k6*u.z+k7*u.y*u.z,k2+k5*u.z+k4*u.x+k7*u.z*u.x,k3+k6*u.x+k5*u.y+k7*u.x*u.y));}\n`;
+function mat(o){
+ const m=new THREE.MeshPhysicalMaterial({color:o.c??0xffffff,roughness:o.r??.5,clearcoat:o.coat??0,clearcoatRoughness:.22,envMapIntensity:o.env??1,vertexColors:!!o.vc,side:o.side??THREE.FrontSide,transparent:o.a!==undefined,emissive:o.e??0});
+ const u={uT:T,uC2:{value:new THREE.Color(o.c2??o.c??0xffffff)},uRim:{value:new THREE.Color(o.rim??0)},uB:{value:new THREE.Vector4(o.bump??.25,o.f??3,o.a??1,o.wob??0)},uH:{value:o.holes??0},uM:{value:o.c2===undefined?0:o.mx??1}};
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
+  s.vertexShader='uniform float uT;uniform vec4 uB;varying vec3 vO;\n'+s.vertexShader.replace('#include <project_vertex>',`vec4 w0=vec4(transformed,1.);vec3 ph;
+#ifdef USE_INSTANCING
+ w0=instanceMatrix*w0;ph=instanceMatrix[3].xyz*2.7;
+#else
+ ph=w0.xyz*.45;
+#endif
+ w0=modelMatrix*w0;vO=w0.xyz;
+ #include <project_vertex>
+ vec3 dr=uB.w*vec3(sin(uT*.9+ph.x+ph.z),sin(uT*.75+ph.y+ph.x),sin(uT*.8+ph.z+ph.y));
+ mvPosition.xyz+=mat3(viewMatrix)*dr;gl_Position=projectionMatrix*mvPosition;`);
+  s.fragmentShader='uniform vec3 uC2,uRim;uniform vec4 uB;uniform float uH,uM;varying vec3 vO;\n'+NOISE+s.fragmentShader
+  .replace('#include <color_fragment>',`#include <color_fragment>
+ vec4 n1=nd(vO*uB.y),n2=nd(vO*uB.y*2.7+7.),n3=nd(vO*uB.y*7.1+3.);
+ if(uH>0.&&nd(vO*1.5+2.).x*.75+n1.x*.25<uH)discard;
+ float hh=n1.x*.5+n2.x*.3+n3.x*.2;
+ diffuseColor.rgb=mix(diffuseColor.rgb,uC2,uM*smoothstep(.36,.68,hh))*mix(1.,mix(.72,1.14,smoothstep(.3,.7,n2.x*.5+n3.x*.5)),max(uM,.25));`)
+  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ {vec3 g=mat3(viewMatrix)*(n1.yzw*.5+n2.yzw*.42+n3.yzw*.4);normal=normalize(normal-uB.x*(g-dot(g,normal)*normal));}
+ float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.2);
+ diffuseColor.a=mix(uB.z,1.,fr*step(uB.z,.99)+step(.99,uB.z));totalEmissiveRadiance+=uRim*(fr+.07);`)};
+ return m}
+
+/* ---------- geometry helpers ---------- */
+function merge(list){let v=0,n=0;list.forEach(g=>{v+=g.attributes.position.count;n+=g.index.count});
+ const p=new Float32Array(v*3),q=new Float32Array(v*3),ix=new Uint32Array(n);let a=0,b=0;
+ list.forEach(g=>{p.set(g.attributes.position.array,a*3);q.set(g.attributes.normal.array,a*3);const I=g.index.array;for(let i=0;i<I.length;i++)ix[b+i]=I[i]+a;a+=g.attributes.position.count;b+=I.length});
+ const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(p,3));G.setAttribute('normal',new THREE.BufferAttribute(q,3));G.setIndex(new THREE.BufferAttribute(ix,1));return G}
+const tube=(pts,r,seg=24,rad=6)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),seg,r,rad,false);
+function sph(f,w=48,h=32){const g=new THREE.SphereGeometry(1,w,h),p=g.attributes.position,v=V();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);f(v);p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();
+ const n=g.attributes.normal;for(let j=0;j<=h;j++){const a=j*(w+1),b=a+w;v.set(n.getX(a)+n.getX(b),n.getY(a)+n.getY(b),n.getZ(a)+n.getZ(b)).normalize();n.setXYZ(a,v.x,v.y,v.z);n.setXYZ(b,v.x,v.y,v.z)}return g}
+const lump=(amp,fr,o=0,w,h)=>sph(v=>v.multiplyScalar(1+amp*(fbm(v.x*fr+o+9,v.y*fr+9,v.z*fr+9)-.5)*2),w,h);
+const O=new THREE.Object3D();
+function inst(S,g,m,arr,opt={}){const M=new THREE.InstancedMesh(g,m,arr.length);arr.forEach((a,i)=>{O.position.copy(a.p);if(a.q)O.quaternion.copy(a.q);else if(a.d)O.quaternion.setFromUnitVectors(V(0,1,0),a.d);else O.rotation.set(a.rx||0,a.ry||0,a.rz||0);
+ a.s?.isVector3?O.scale.copy(a.s):O.scale.setScalar(a.s??1);O.updateMatrix();M.setMatrixAt(i,O.matrix);if(a.c)M.setColorAt(i,a.c)});M.frustumCulled=false;return add(S,M,opt)}
+function add(S,M,{cast=1,recv=1}={}){M.castShadow=!!cast;M.receiveShadow=!!recv;S.add(M);return M}
+const mesh=(S,g,m,o)=>add(S,new THREE.Mesh(g,m),o);
+const col=(h,j=.06)=>{const c=new THREE.Color(h);return c.offsetHSL(rr(-j,j)*.3,0,rr(-j,j))};
+function lights(S,k,ki,f,fi,pos=[7,9,8],sz=11){const L=new THREE.DirectionalLight(k,ki);L.position.set(...pos).multiplyScalar(1.6);L.castShadow=true;L.shadow.mapSize.set(2048,2048);const c=L.shadow.camera;c.left=c.bottom=-sz;c.right=c.top=sz;c.near=1;c.far=50;L.shadow.normalBias=.04;L.shadow.radius=4;S.add(L);
+ const R=new THREE.DirectionalLight(f,fi);R.position.set(-8,3,-5);S.add(R);S.add(new THREE.HemisphereLight(k,f,.35))}
+function grid(n,W,hf,cf,warp=1){const p=new Float32Array((n+1)**2*3),c=new Float32Array(p.length),I=new Uint32Array(n*n*6),k=new THREE.Color();let a=0;
+ const w=t=>Math.sign(t)*Math.abs(t)**warp*W;
+ for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const x=w(i/n*2-1),y=w(j/n*2-1);p.set([x,hf(x,y),-y],a);cf(k,x,y,p[a+1]);c.set([k.r,k.g,k.b],a);a+=3}
+ a=0;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const o=j*(n+1)+i;I.set([o,o+1,o+n+2,o,o+n+2,o+n+1],a);a+=6}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setIndex(new THREE.BufferAttribute(I,1));g.computeVertexNormals();return g}
+
+/* ---------- the nine scenes. Each is about 10 units tall at rest ---------- */
+const BUILD=[
+/* 0 skin surface */
+S=>{const pores=[];for(let i=0;i<70;i++){const p=[rr(-13,13),rr(-13,13)];if(Math.hypot(...p)>1.7&&pores.every(q=>Math.hypot(p[0]-q[0],p[1]-q[1])>1.9))pores.push(p)}
+ const H=(x,y)=>{const a=fbm(x*.45,y*.45)*.8,b=fbm(x*.45+30,y*.45)*.8;let v=vor(x*.62+a+y*.2,y*.78+b),w=vor(x*1.7+b,y*1.9+a);
+  let h=.2*Math.sqrt(ss(-.02,.42,v))+.055*ss(0,.4,w)+fbm(x*.2,y*.2)*1.2+fbm(x*2.4,y*2.4)*.05;
+  for(const q of pores){const d=(x-q[0])**2+(y-q[1])**2;if(d<1)h+=-.7*Math.exp(-d/.03)+.12*Math.exp(-((Math.sqrt(d)-.38)**2)/.02)}return h};
+ const A=new THREE.Color(0xd8a184),B=new THREE.Color(0xb06a52),C=new THREE.Color(0xe9bda2);
+ const g=grid(440,17,H,(k,x,y)=>{const a=fbm(x*.45,y*.45)*.8,b=fbm(x*.45+30,y*.45)*.8;k.copy(B).lerp(A,ss(0,.22,vor(x*.62+a+y*.2,y*.78+b))).lerp(C,ss(.45,.75,fbm(x*.5+9,y*.5))*.7);for(const q of pores){const d=(x-q[0])**2+(y-q[1])**2;if(d<.2)k.lerp(B,Math.exp(-d/.03)*.9)}},1.25);
+ mesh(S,g,mat({vc:1,r:.5,coat:.22,bump:.13,f:4.5,mx:.45,c2:0xcd8468,rim:0x5a160c}));
+ const hair=[];pores.forEach((q,i)=>{if(i%3==0)return;const y=H(...q),a=.5+rr(-.35,.35),l=rr(2.5,6),b=V(q[0],y,-q[1]);
+  const t=tube([0,.25,.55,.8,1].map(t=>V(b.x+Math.cos(a)*l*t*t*.9+t*.3,b.y-.15+l*(t*.75-t*t*.38),b.z-Math.sin(a)*l*t*t*.7)),.055,40,8),p=t.attributes.position,c=t.parameters.path;
+  for(let s=0;s<=40;s++){const P=c.getPointAt(s/40),k=1-.88*(s/40)**1.6;for(let j=0;j<=8;j++){const o=s*9+j;p.setXYZ(o,P.x+(p.getX(o)-P.x)*k,P.y+(p.getY(o)-P.y)*k,P.z+(p.getZ(o)-P.z)*k)}}hair.push(t)});
+ mesh(S,merge(hair),mat({c:0x3a1d10,c2:0x5d3018,r:.36,coat:.5,bump:.15,f:9,rim:0x4a2510}));
+ const dr=[];for(let i=0;i<46;i++){const x=rr(-8,8),y=rr(-8,8),r=.08+.34*rnd()**3;if(Math.hypot(x,y)>1.3)dr.push({p:V(x,H(x,y)+r*.25,-y),s:V(r,r*.72,r)})}
+ inst(S,new THREE.SphereGeometry(1,32,20),mat({c:0xffe3d4,r:.04,coat:1,a:.2,bump:0,env:2.2}),dr);
+ lights(S,0xfff0e0,3.3,0xff9f7f,1,[-7,4,3],16);S.userData.H=H;
+ return{bg:0x2a120d,dist:17,dir:[.25,.8],lim:[3,.4,1.35],ap:1.5,lab:pores.length?[...pores.filter(q=>q[1]<0&&Math.hypot(...q)<4.5).slice(0,1).map(q=>[V(q[0],H(...q),-q[1]),'Pore']),[V(.2,H(.2,1),-1),'Furrow']]:[]}},
+/* 1 corneum */
+S=>{const flakes=[0,1,2,3].map(k=>{const R=[...Array(7)].map(()=>rr(.86,1.1)),n=6;const rad=a=>{a=((a/(2*PI)*n)%n+n)%n;const i=a|0,f=a-i,s=PI/n;return Math.cos(s)/Math.cos((f-.5)*2*s)*mix(R[i],R[(i+1)%6],f)};
+  const g=sph(v=>{const a=Math.atan2(v.z,v.x),e=Math.min(1,Math.hypot(v.x,v.z)),q=e**.55,r=rad(a),t=v.y;v.x=Math.cos(a)*q*r;v.z=Math.sin(a)*q*r;
+   v.y=t*.035+.17*q**4*(.35+ns(Math.cos(a)*1.4+k*7,Math.sin(a)*1.4,3)*1.3)+(fbm(v.x*1.6+k*9,v.z*1.6)-.5)*.22},56,36);return g});
+ const A=[[],[],[],[]];for(let L=0;L<6;L++)for(let j=-9;j<=9;j++)for(let i=-9;i<=9;i++){const x=(i+(j&1)/2)*2.05+rr(-.25,.25)+L*.7,z=j*1.78+rr(-.25,.25)+L*.5,d=Math.hypot(x,z)+rr(-.5,.5);if(d<1.5+L*.78||d>17||(L==5&&rnd()<.35))continue;
+  A[rnd()*4|0].push({p:V(x,L*.36-2.2+rr(-.05,.05),z),rx:rr(-.13,.13),rz:rr(-.13,.13),ry:rr(0,6.3),s:rr(1.15,1.42),c:col([0xd7a98c,0xdfb79b,0xe6c4a8,0xeacdb3,0xeed6bf,0xf2dfcc][L],.05)})}
+ A.forEach((a,i)=>inst(S,flakes[i],mat({r:.55,coat:.18,bump:.3,f:2.6,c2:0xf3dcc8,rim:0x8a3a20,side:2}),a));
+ const u=[];for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++)u.push({p:V((i+(j&1)/2)*1.25+rr(-.1,.1),-3.3+rr(-.12,.12),j*1.08+rr(-.1,.1)),s:V(.72,.62,.72),ry:rr(0,6)});
+ inst(S,lump(.13,1.5),mat({c:0xd4574c,c2:0xf08a76,r:.35,coat:.7,bump:.16,f:4,rim:0xb02818}),u);
+ mesh(S,new THREE.PlaneGeometry(40,40).rotateX(-PI/2).translate(0,-3.5,0),mat({c:0x7a2a24}));
+ lights(S,0xfff0e0,3.3,0xff7a5c,1.4,[-7,6,3],16);
+ return{bg:0x2e1410,at:V(0,-2.4,0),dist:17,dir:[.4,.85],lim:[3,.5,1.4],ap:1.4,lab:[[V(3.5,.1,2),'Dead flake (corneocyte)'],[V(.1,-2.8,.3),'Living cells below']]}},
+/* 2 living cells */
+S=>{const P=[],s=2.75;for(let k=-4;k<=1;k++)for(let j=-3;j<=3;j++)for(let i=-4;i<=4;i++){P.push(V(i*s*1.02+((j+k)&1)*s*.5,j*s*.86+(k&1)*.5,k*s*.84).add(dirRnd().multiplyScalar(.42)))}
+ let c0=0;P.forEach((p,i)=>{if(p.length()<P[c0].length())c0=i});P[c0].set(0,0,0);
+ const out=[],inn=[],br=[];const show=P.filter(p=>p.z<.5+.05*(p.x*p.x+p.y*p.y)*.7&&p.z<1.9);
+ show.forEach(p=>{const nb=P.filter(q=>q!==p&&q.distanceTo(p)<s*1.7).map(q=>{const d=q.clone().sub(p),l=d.length();return[d.divideScalar(l),l/2-.1,q]});
+  const rad=v=>{let e=Math.exp(-7*1.75);for(const[n,d]of nb){const c=v.dot(n);if(c>.08)e+=Math.exp(-7*d/c)}return-Math.log(e)/7};
+  const lp=p.length(),far=lp>6.5;const g=sph(v=>{const r=rad(v)+(fbm(v.x*3+p.x*5,v.y*3+p.y,v.z*3)-.5)*.1;v.multiplyScalar(r)},far?32:56,far?22:38);g.translate(p.x,p.y,p.z);out.push(g);
+  if(!far)for(let i=0;i<46;i++){const v=dirRnd(),r=rad(v);let b=9;for(const[n,d]of nb){const c=v.dot(n);if(c>.1)b=Math.min(b,Math.abs(d/c-r))}if(b<.07)br.push({p:p.clone().addScaledVector(v,r+.07),d:v,s:V(.034,.16,.034)})}
+  inn.push({p:p.clone().addScaledVector(dirRnd(),.15).add(V(0,0,.25)),s:V(.72,.62,.7).multiplyScalar(rr(.92,1.1)),rx:rr(0,3),ry:rr(0,3)})});
+ inst(S,lump(.09,1.6),mat({c:0x5a2f86,c2:0x8d55b0,r:.4,coat:.5,bump:.22,f:4,rim:0x6a2aa0}),inn);
+ mesh(S,merge(out),mat({c:0xe58a72,c2:0xf2b096,r:.36,coat:.75,bump:.17,f:3.2,rim:0xd2452c,a:.5}),{cast:0});
+ inst(S,new THREE.SphereGeometry(1,8,8),mat({c:0xffdcb8,r:.4,bump:0}),br,{cast:0});
+ mesh(S,new THREE.PlaneGeometry(80,80).translate(0,0,-11),mat({c:0x8a3428}));
+ lights(S,0xffeadb,2.9,0xff6a50,2.2,[-6,8,9],13);
+ return{bg:0x3a1512,dist:16.5,dir:[.12,.1],lim:[.65,-.5,.6],ap:1.2,lab:[[V(0,0,1),'Nucleus'],[V(-1.3,-.95,.9),'Cell membrane'],[V(1.35,.6,.9),'Desmosome bridges']]}},
+/* 3 one cell, cut open */
+S=>{const cut=1.02,prof=[],R=5,th=.17;for(let i=0;i<=44;i++){const a=mix(PI,cut,i/44);prof.push([R,a])}for(let i=1;i<8;i++){const b=i/8*PI;prof.push([R-th/2+Math.cos(b)*th/2,cut-Math.sin(b)*th/2/R])}for(let i=0;i<=44;i++)prof.push([R-th,mix(cut,PI,i/44)]);
+ const g=new THREE.LatheGeometry(prof.map(([r,a])=>new THREE.Vector2(Math.max(1e-4,Math.sin(a)*r),Math.cos(a)*r)),110);g.rotateX(PI/2);
+ const shape=v=>{const d=v.clone().normalize(),k=1+(fbm(d.x*1.5+4,d.y*1.5+4,d.z*1.5+4)-.5)*.42+.045*Math.cos(6*Math.atan2(d.y,d.x))*Math.hypot(d.x,d.y);v.multiplyScalar(k);v.y*=.94;return v};
+ const p=g.attributes.position,v=V();for(let i=0;i<p.count;i++){shape(v.fromBufferAttribute(p,i));p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();
+ mesh(S,g,mat({c:0xd97863,c2:0xf0a68b,r:.36,coat:.7,bump:.16,f:2.6,rim:0xc23a22,side:2}));
+ const nc=V(.3,.1,.1),nr=1.75,ok=(q,r)=>q.distanceTo(nc)>nr+r+(r>.09&&q.x<.4?1.15:0)&&q.distanceTo(V(2.5,-1,1.3))>r*2.6&&q.length()<4.35-r&&q.z<2.2;
+ mesh(S,lump(.05,1.3,3,72,48).scale(nr,nr*.96,nr).translate(...nc),mat({c:0x5b3a9a,c2:0x8462c4,r:.38,coat:.55,bump:.13,f:3,rim:0x5a2fc0}));
+ const np=[];for(let i=0;i<230;i++){const y=1-2*(i+.5)/230,a=i*2.39996,s=Math.sqrt(1-y*y),d=V(s*Math.cos(a),y,s*Math.sin(a));np.push({p:nc.clone().addScaledVector(d,nr*1.0),d,s:.085})}
+ inst(S,new THREE.TorusGeometry(.62,.3,8,14).rotateX(PI/2),mat({c:0xc9b2f5,r:.4,bump:.1}),np,{cast:0});
+ const er=[];for(let k=0;k<6;k++){const g=new THREE.SphereGeometry(1,90,44,-PI*.55+k*.04,PI*.88-k*.05,.75+k*.06,1.7-k*.09),q=g.attributes.position;for(let i=0;i<q.count;i++){v.fromBufferAttribute(q,i);const r=nr+.24+k*.23+(fbm(v.x*2.3+k*3,v.y*2.3+8,v.z*2.3+8)-.5)*.42;v.multiplyScalar(r).applyAxisAngle(V(0,1,0),(fbm(v.y*1.6+k*5,3,k)-.5)*1.3).add(nc);q.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();er.push(g)}
+ const erM=merge(er);mesh(S,erM,mat({c:0x3f8fb5,c2:0x6cc0d6,r:.4,coat:.5,bump:.12,f:4,rim:0x1b6a9a,side:2,holes:.36}));
+ const rb=[],ep=erM.attributes.position,en=erM.attributes.normal;for(let i=0;i<2600;i++){const j=rnd()*ep.count|0;rb.push({p:V(ep.getX(j)+en.getX(j)*.03,ep.getY(j)+en.getY(j)*.03,ep.getZ(j)+en.getZ(j)*.03).add(dirRnd().multiplyScalar(.04)),s:.034})}
+ for(let i=0;i<2600;i++){const q=dirRnd().multiplyScalar(4.4*rnd()**.4);if(ok(q,.05))rb.push({p:q,s:.03})}
+ inst(S,new THREE.IcosahedronGeometry(1,1),mat({c:0xe8f3ee,r:.5,bump:0}),rb,{cast:0});
+ const mt=[],mp=[];let tr=0;while(mt.length<30&&tr++<4000){const q=dirRnd().multiplyScalar(rr(2.3,4));if(!ok(q,.34)||q.z<-2.6||mp.some(m=>m.distanceTo(q)<1.02))continue;mp.push(q);mt.push({p:q,q:new THREE.Quaternion().setFromUnitVectors(V(0,1,0),dirRnd()),s:rr(.85,1.2)})}
+ const mg=sph(v=>{const y=v.y;const r=Math.pow(1-Math.abs(y)**3.2,.42),l=Math.hypot(v.x,v.z)||1e-6,k=.24*r*(1+.05*Math.sin(y*26));v.x=v.x/l*k+.13*y*y;v.z=v.z/l*k;v.y=y*.62},30,56);
+ inst(S,mg,mat({c:0xe8742c,c2:0xffa552,r:.35,coat:.7,bump:.14,f:6,rim:0xb03a08}),mt);
+ const gg=[];for(let k=0;k<6;k++){const g=sph(v=>{const x=v.x,z=v.z,e=Math.hypot(x,z);v.x=x*(1.02-k*.07);v.z=z*.62;v.y=v.y*.045*(1+1.6*e**6)+k*.135+.3*x*x+(ns(x*2+k,z*2)-.5)*.08},44,24);gg.push(g)}
+ mesh(S,merge(gg).rotateX(1).rotateZ(-2.1).translate(2.6,-1,1.2),mat({c:0xe9b93d,c2:0xffdc7a,r:.35,coat:.7,bump:.09,f:4,rim:0xa86a10}));
+ const ve=[];for(let i=0;i<34;i++){const q=V(2.6,-1,1.2).add(dirRnd().multiplyScalar(rr(.9,1.5)));if(ok(q,.1))ve.push({p:q,s:rr(.06,.13),c:col(0xffd884)})}for(let i=0;i<30;i++){const q=dirRnd().multiplyScalar(rr(2.2,4));if(ok(q,.2)&&mp.every(m=>m.distanceTo(q)>.7))ve.push({p:q,s:rr(.12,.24),c:col(0x63b98b,.1)})}
+ inst(S,lump(.08,2),mat({r:.3,coat:.8,bump:.12,f:7,rim:0x204a30}),ve);
+ const me=[];tr=0;while(me.length<36&&tr++<3000){const d=V(rr(-.9,.9),1,rr(-.45,1)).normalize(),q=nc.clone().addScaledVector(d,nr+rr(.24,.72));if(me.every(m=>m.p.distanceTo(q)>.27))me.push({p:q,q:new THREE.Quaternion().setFromUnitVectors(V(1,0,0),dirRnd()),s:V(.21,.125,.125)})}
+ inst(S,lump(.06,2),mat({c:0x24120c,c2:0x4a2a18,r:.28,coat:1,bump:.12,f:8,rim:0x4a2008}),me);
+ const kf=[];for(let i=0;i<130;i++){const d=dirRnd();if(d.z>.45)continue;const e=shape(d.clone().multiplyScalar(4.78)),d2=d.clone().add(dirRnd().multiplyScalar(.7)).normalize(),a=nc.clone().addScaledVector(d2,nr+.1);const m=a.clone().lerp(e,.5).add(dirRnd().multiplyScalar(.7));for(let k=0;k<2;k++){const o=dirRnd().multiplyScalar(.07);kf.push(tube([a.clone().add(o),a.clone().lerp(m,.6).add(o),m.clone().sub(o),m.clone().lerp(e,.55).add(o),e],.02,26,5))}}
+ mesh(S,merge(kf),mat({c:0xf6d9c4,r:.45,bump:.05,rim:0x6a3020}),{cast:0});
+ lights(S,0xfff0e4,3.3,0x5f8cff,1.6,[-5,7,10],8);
+ return{bg:0x11182a,at:V(.3,.1,0),dist:18.5,dir:[.06,.12],lim:[.85,-.7,.8],ap:.75,lab:[[V(.4,-.2,1.95),'Nucleus'],[V(.5,2.35,.9),'Melanin pigment'],[V(2.75,-1.1,1.75),'Golgi'],[mp.filter(m=>m.y<-1.3).sort((a,b)=>b.z-a.z)[0]||mp[0],'Mitochondrion'],[V(-1.75,.5,1.6),'Endoplasmic reticulum']]}},
+/* 4 nuclear envelope */
+S=>{const P=[[0,0]];let tr=0;while(P.length<58&&tr++<9000){const p=[rr(-15,15),rr(-15,15)];if(P.every(q=>Math.hypot(p[0]-q[0],p[1]-q[1])>3))P.push(p)}
+ const base=(x,y)=>fbm(x*.33+20,y*.33+20)*1.2-(x*x+y*y)*.012, b0=P.map(p=>base(...p));
+ const H=(x,y)=>{let h=base(x,y)+(fbm(x*2.2,y*2.2)-.5)*.16;P.forEach((p,i)=>{const d=Math.hypot(x-p[0],y-p[1]);if(d<1.7)h=mix(b0[i]-1.9*(1-ss(.5,.86,d)),h,ss(.75,1.6,d))+.12*Math.exp(-((d-1.15)**2)/.05)});return h};
+ const A=new THREE.Color(0x7a5cc0),B=new THREE.Color(0x160a34),C=new THREE.Color(0xa78be0);
+ mesh(S,grid(380,16,H,(k,x,y)=>{k.copy(A).lerp(C,fbm(x*.6,y*.6+4)*.8);for(const p of P){const d=Math.hypot(x-p[0],y-p[1]);if(d<1)k.lerp(B,1-ss(.45,.95,d))}},1.1),mat({vc:1,c2:0x8f72d2,r:.38,coat:.55,bump:.24,f:2.6,rim:0x4a22b0}));
+ const a=[],b=[],c=[];P.forEach((p,i)=>{const o=rr(0,1),y=b0[i];for(let k=0;k<8;k++){const t=o+k*PI/4,q=(r,h,e=0)=>V(p[0]+Math.cos(t+e)*r,y+h,-p[1]-Math.sin(t+e)*r);
+  a.push({p:q(.98,.1),s:V(.27,.2,.27),c:col(0xffb27a)},{p:q(.8,-.14,.39),s:V(.22,.24,.22),c:col(0xf08a5c)},{p:q(1.16,.02,.39),s:V(.19,.15,.19),c:col(0xffcfa0)});b.push({p:q(.58,-.18),s:V(.19,.12,.13),ry:t,c:col(0xff8c78)},{p:q(.6,-.55),s:.14,c:col(0xd4605a)});
+  if(i<14||k%2)c.push(tube([q(.98,.15),q(1.02,.5,.1),q(.85+rr(-.2,.3),.85+rr(-.1,.3),.2+rr(-.3,.3)),q(.75+rr(-.3,.5),1.2+rr(-.2,.4),rr(-.3,.5))],.035,14,5));
+  if(i<10)for(let f=0;f<2;f++)c.push(tube([q(.56,-.2),q(.36,-.1+rr(-.2,.2),rr(-.4,.4)),q(rr(.1,.3),rr(-.4,.1),rr(-.6,.6))],.022,10,4))}});
+ inst(S,lump(.2,2.2,0,24,16),mat({r:.42,coat:.45,bump:.28,f:6,c2:0xffc79a,rim:0x9a3a14}),a.concat(b));
+ mesh(S,merge(c),mat({c:0xffe3c0,r:.45,bump:.1,rim:0x6a3a10}));
+ const r=[];for(let i=0;i<150;i++){const x=rr(-13,13),y=rr(-13,13);if(P.every(p=>Math.hypot(p[0]-x,p[1]-y)>1.75)){r.push({p:V(x,H(x,y)+.2,-y),s:V(.36,.3,.34),ry:rr(0,6)},{p:V(x+.08,H(x,y)+.52,-y),s:V(.26,.2,.24),ry:rr(0,6)})}}
+ inst(S,lump(.3,2.4,5,26,18),mat({c:0x49b3a8,c2:0x8fe0cf,r:.42,coat:.4,bump:.34,f:5,rim:0x0f6a60}),r);
+ const fl=[];for(let i=0;i<60;i++)fl.push({p:V(rr(-9,9),rr(1.6,6),rr(-9,9)),s:rr(.05,.16),c:col(0x9fd0ff,.12)});inst(S,lump(.25,2,1,16,12),mat({r:.4,bump:.3,f:7,wob:.12}),fl.filter(f=>Math.hypot(f.p.x,f.p.z)>1.5),{cast:0});
+ lights(S,0xfff0ea,3.3,0x5f7dff,2,[-7,6,4],15);
+ return{bg:0x130b2c,at:V(0,b0[0]-.1,0),dist:17,dir:[.3,.78],lim:[3,.45,1.45],ap:1.4,lab:[[V(.95,b0[0]+.2,.5),'Nuclear pore'],[r[0]?r.map(q=>q.p).filter(p=>p.x<-1.5&&p.z<1.5&&p.z>-4).sort((a,b)=>a.length()-b.length())[0]||r[0].p:V(3,1,3),'Ribosome']]}},
+/* 5 chromatin */
+S=>{const turns=1.65,sr=1.36,ph=.86,am=.2,tw=turns*7.6*2*PI,tot=turns*2*PI;
+ const frame=(c,t,n)=>{const b=V().crossVectors(t,n).normalize();return a=>c.clone().addScaledVector(n,Math.cos(a)*am).addScaledVector(b,Math.sin(a)*am)};
+ const wrap=u=>{const a=(u-.5)*tot;return{c:V(Math.cos(a)*sr,(u-.5)*ph*turns,Math.sin(a)*sr),t:V(-Math.sin(a)*sr*tot,ph*turns,Math.cos(a)*sr*tot).normalize(),n:V(Math.cos(a),0,Math.sin(a))}};
+ const strandG=[],rg=[];for(const o of[0,2.4]){const pts=[];for(let i=0;i<=150;i++){const w=wrap(i/150);pts.push(frame(w.c,w.t,w.n)(i/150*tw+o))}strandG.push(tube(pts,.075,200,6))}
+ const rung=(a,b)=>{const g=new THREE.CylinderGeometry(.034,.034,a.distanceTo(b),5,1);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),b.clone().sub(a).normalize()));const m=a.clone().lerp(b,.5);return g.translate(m.x,m.y,m.z)};
+ for(let i=0;i<=108;i++){const u=i/108,w=wrap(u),f=frame(w.c,w.t,w.n);rg.push(rung(f(u*tw),f(u*tw+2.4)))}
+ const dna=merge(strandG),run=merge(rg),nuc=[],lk=[],lr=[],M=[];
+ const place=(p,q)=>{M.push({p,q});nuc.push({p,q})};
+ const fib=(n,f)=>{let pr=null;for(let i=0;i<n;i++){const{p,q}=f(i-(n>>1));place(p,q);const T=u=>{const w=wrap(u);return{c:w.c.applyQuaternion(q).add(p),t:w.t.applyQuaternion(q),n:w.n.applyQuaternion(q)}};const s=T(0),e=T(1);
+   if(pr){const d=pr.c.distanceTo(s.c)*.9,cv=new THREE.CubicBezierCurve3(pr.c,pr.c.clone().addScaledVector(pr.t,d),s.c.clone().addScaledVector(s.t,-d),s.c),L=cv.getLength(),K=Math.max(20,L*9|0),A=[],B=[],n=pr.n.clone(),k=Math.round((L/1.12*2*PI-0)/(2*PI))*2*PI;
+    for(let j=0;j<=K;j++){const u=j/K,t=cv.getTangent(u);n.addScaledVector(t,-n.dot(t)).normalize();const F=frame(cv.getPoint(u),t,n);A.push(F(tw+u*k));B.push(F(tw+u*k+2.4));if(j%1==0)lr.push(rung(A[j],B[j]))}lk.push(tube(A,.075,K*2,6),tube(B,.075,K*2,6))}
+   pr=e}};
+ const Q=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z));
+ fib(11,i=>i==0?{p:V(0,0,0),q:Q(.42,.5,-.18)}:{p:V(i*2.25,Math.sin(i*1.1)*1.3+(i&1?1.9:-1.6)*.9,Math.cos(i*1.3)*1.4-1.9),q:Q(rr(-.7,.7),rr(0,6),rr(-.7,.7))});
+ fib(11,i=>({p:V(i*2.6+1,4.6+Math.sin(i)*1.1+(i&1?1.3:-1.2),-6+Math.cos(i*1.7)*1.5),q:Q(rr(-1,1),rr(0,6),rr(-1,1))}));
+ fib(11,i=>({p:V(i*2.6-1,-4.9+Math.sin(i*1.4)+(i&1?1.3:-1.2),-5+Math.cos(i)*1.5),q:Q(rr(-1,1),rr(0,6),rr(-1,1))}));
+ fib(13,i=>({p:V(i*3,Math.sin(i*.9)*2+(i&1?1.8:-1.8),-12+Math.cos(i*1.7)*1.5),q:Q(rr(-1,1),rr(0,6),rr(-1,1))}));
+ const his=[],hc=[0x4fb6c4,0x6fa8e8,0x7bd0a4,0x9b8fe8];M.forEach(({p,q})=>{for(let k=0;k<8;k++){const a=k*PI/2+(k>3?.7:0),v=V(Math.cos(a)*.52,(k>3?.31:-.31),Math.sin(a)*.52).applyQuaternion(q).add(p);his.push({p:v,s:V(.6,.48,.56),q,c:col(hc[k%4],.04)})}his.push({p:p.clone(),s:.62,c:col(0x5b9fd0)})});
+ const tails=[];M.slice(0,22).forEach(({p,q})=>{for(let k=0;k<7;k++){const a=rr(0,6.3),y=rr(-.4,.4),e=V(Math.cos(a),y,Math.sin(a));tails.push(tube([e.clone().multiplyScalar(.9),e.clone().multiplyScalar(1.5),e.clone().multiplyScalar(1.85).add(dirRnd().multiplyScalar(.25)),e.clone().multiplyScalar(2.05).add(dirRnd().multiplyScalar(.5))].map(v=>v.applyQuaternion(q).add(p)),.045,14,5))}});
+ const dm=mat({c:0xff9a4a,c2:0xffbd72,r:.36,coat:.6,bump:.22,f:9,rim:0xa03c08}),rm=mat({c:0xffe2a8,r:.45,bump:.05,rim:0x5a3008});
+ inst(S,lump(.24,2.3,2,36,24),mat({r:.44,coat:.4,bump:.34,f:4.5,c2:0x9fdcea,rim:0x0f4f7a}),his);
+ inst(S,dna,dm,nuc);inst(S,run,rm,nuc,{cast:0});mesh(S,merge(lk),dm);mesh(S,merge(lr),rm,{cast:0});mesh(S,merge(tails),mat({c:0xbfeef2,r:.45,bump:.1,rim:0x1a5a70}));
+ lights(S,0xfff2e6,3.4,0x4a86ff,2.2,[-5,8,9],14);
+ return{bg:0x07182a,dist:17,dir:[.15,.12],lim:[1,-.8,.9],ap:1.1,at:V(0,0,.4),lab:[[V(-.1,.5,1.0),'Histone proteins'],[V(1.1,-.55,1.25),'DNA']]}},
+/* 6 DNA atoms: fitted B-form backbone and standard base coordinates, in angstrom */
+S=>{const K=.33,BB=[['P',.55,9.04,-1.71],['O',-.19,10.31,-1.61],['O',1.82,8.88,-.95],['O',-.43,7.84,-1.31],['C',-1.44,7.44,-2.22],['C',-2.77,7.14,-1.58],['O',-2.86,5.71,-1.33],['C',-3.05,7.66,-.18],['O',-4.45,7.59,.13],['C',-2.26,6.69,.71],['C',-2.48,5.35,0]];
+ const Bs={A:'N-1.291,4.498 C.024,4.897 N.877,3.902 C.071,2.771 C.369,1.398 N1.611,.909 N-.668,.532 C-1.912,1.023 N-2.32,2.29 C-1.267,3.124',T:'N-1.284,4.5 C-1.462,3.135 O-2.562,2.608 N-.298,2.407 C.994,2.897 O1.944,2.119 C1.106,4.338 C2.466,4.961 C-.024,5.057',G:'N-1.289,4.551 C.023,4.962 N.87,3.969 C.071,2.833 C.424,1.46 O1.554,.955 N-.7,.641 C-1.999,1.087 N-2.949,.139 N-2.342,2.364 C-1.265,3.177',C:'N-1.285,4.542 C-1.472,3.158 O-2.628,2.709 N-.391,2.344 C.837,2.868 N1.875,2.027 C1.056,4.275 C-.023,5.068'};
+ const pal={P:0xff8a1f,O:0xe8402f,N:0x3f6df0,C:0x8d949e},rad={P:1.5,O:1.2,N:1.22,C:1.3},tint={A:0x58b487,T:0xd9a63a,G:0x5c8fd8,C:0xb77ad0},at=[],bd=[],seq='GATTACAGCGTATCCGATGCATTAGCCGTACG',pr={A:'T',T:'A',G:'C',C:'G'};
+ [...seq].forEach((s,i)=>{const k=i-15.5,a=k*PI/5,one=(b,f)=>{const L=[];const pu=(e,x,y,z,base)=>{y*=f;z*=f;const p=V(x*Math.cos(a)-y*Math.sin(a),z+k*3.38,x*Math.sin(a)+y*Math.cos(a));p.z*=-1;p.multiplyScalar(K);L.push(p);at.push({p,s:rad[e]*K*(base?.62:.7),c:col(base&&e=='C'?tint[b]:pal[e],.025)})};
+   BB.forEach(q=>pu(...q,0));Bs[b].split(' ').forEach(q=>{const[x,y]=q.slice(1).split(',').map(Number);pu(q[0],x,y,0,1)});
+   for(let m=0;m<L.length;m++)for(let n=m+1;n<L.length;n++){const d=L[m].distanceTo(L[n]);if(d<1.75*K)bd.push({p:L[m].clone().lerp(L[n],.5),d:L[n].clone().sub(L[m]).normalize(),s:V(.3*K,d,.3*K)})}};one(s,1);one(pr[s],-1)});
+ const G=new THREE.Group();G.rotation.set(.12,0,-.5);S.add(G);
+ inst(G,new THREE.SphereGeometry(1,24,16),mat({r:.3,coat:.8,bump:.07,f:5,rim:0x1c2c44}),at);inst(G,new THREE.CylinderGeometry(1,1,1,8),mat({c:0xb9c0c8,r:.4,bump:.03}),bd);
+ const w=[],hy=[];for(let i=0;i<230;i++){const p=V(rr(-11,11),rr(-11,11),rr(-10,6)),q=V(p.x*Math.cos(.5)-p.y*Math.sin(.5),0,p.z);if(q.length()<4.6)continue;w.push({p,s:.3});const o=dirRnd();hy.push({p:p.clone().addScaledVector(o,.27),s:.19},{p:p.clone().addScaledVector(o.add(dirRnd()).normalize(),.27),s:.19})}
+ inst(S,new THREE.SphereGeometry(1,16,12),mat({c:0x9a2f2a,r:.25,coat:.8,bump:0,env:1.2}),w);inst(S,new THREE.SphereGeometry(1,14,10),mat({c:0xc9d6e4,r:.3,coat:.6,bump:0}),hy);
+ lights(S,0xfff4ea,3.2,0x4f9bff,2.4,[-6,7,9],12);
+ const L=(i,o)=>{const p=at[i].p.clone().applyEuler(G.rotation);return[p,o]};const front=(f)=>at.map((a,i)=>[a,i]).filter(([a])=>f(a.p.clone().applyEuler(G.rotation))).sort((x,y)=>y[0].p.clone().applyEuler(G.rotation).z-x[0].p.clone().applyEuler(G.rotation).z);
+ const tgt=front(p=>Math.hypot(p.x,p.y)<1)[0][0].p.clone().applyEuler(G.rotation);
+ const ps=at.filter(a=>a.s>1.04*K).map(a=>a.p.clone().applyEuler(G.rotation)).filter(p=>p.z>2&&p.length()<4.6),bs=at.filter(a=>Math.hypot(a.p.x,a.p.z)<1).map(a=>a.p.clone().applyEuler(G.rotation)).filter(p=>p.length()>1.6&&p.length()<3.5&&p.x<0).sort((a,b)=>b.z-a.z);
+ const ls=[];if(ps[0])ls.push([ps[0],'Phosphate']);if(bs[0])ls.push([bs[0],'Base pair']);ls.push([w.map(q=>q.p).filter(p=>Math.abs(p.x)<4&&Math.abs(p.y)<3.4&&p.z>-3).sort((a,b)=>b.z-a.z)[0]||w[0].p,'Water']);
+ return{bg:0x0b1420,dist:17,dir:[.1,.05],lim:[9,-.9,.9],ap:1.1,at:tgt.multiplyScalar(.6),spin:.05,lab:ls}},
+/* 7 carbon atom */
+S=>{const n=90000,p=new Float32Array(n*3),c=new Float32Array(n*3),a=new Float32Array(n*2),dirs=[0,1,2].map(i=>V(Math.cos(i*2*PI/3+PI/2),Math.sin(i*2*PI/3+PI/2),0)),nb=dirs.map(d=>d.clone().multiplyScalar(6.4)),k=new THREE.Color(),g=()=>-Math.log(1-rnd()*.9999);
+ const samp=o=>{const t=rnd();let v;if(t<.16){v=dirRnd().multiplyScalar((g()+g()+g())*.13);k.set(0xfff0c8)}else if(t<.72){const d=dirs[rnd()*3|0];do v=dirRnd();while(rnd()>(.25+.97*v.dot(d))**2/1.49);v.multiplyScalar((g()+g()+g()+g()+g())*.52);k.set(0x3fc2ff).lerp(new THREE.Color(0x7d7bff),rnd())}
+  else{do v=dirRnd();while(rnd()>v.z*v.z);v.multiplyScalar((g()+g()+g()+g()+g())*.44);k.set(0xff5f8f).lerp(new THREE.Color(0xffa36b),rnd())}return v.add(o)};
+ for(let i=0;i<n;i++){const o=i<n*.62?V(0,0,0):nb[i%3];const v=samp(o);p.set([v.x,v.y,v.z],i*3);c.set([k.r,k.g,k.b],i*3);a.set([rr(0,6.28),i%60==0?rr(14,30):rr(.6,1.7)],i*2)}
+ const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(p,3));G.setAttribute('color',new THREE.BufferAttribute(c,3));G.setAttribute('a',new THREE.BufferAttribute(a,2));
+ const m=new THREE.ShaderMaterial({uniforms:{uT:T,uPx:PX},vertexShader:`attribute vec3 color;attribute vec2 a;uniform float uT,uPx;varying vec4 c;void main(){vec4 q=viewMatrix*vec4(position+.09*sin(uT*vec3(1.3,1.1,1.7)+a.x*vec3(1,2,3)),1.);float big=step(5.,a.y);c=vec4(color,mix(.3+.32*sin(uT*2.+a.x*9.),.022,big));gl_PointSize=min(a.y*uPx*.078/-q.z,uPx*.5);c.a*=smoothstep(.6,2.5,-q.z);gl_Position=projectionMatrix*q;}`,
+  fragmentShader:`varying vec4 c;void main(){float d=length(gl_PointCoord-.5)*2.;float f=max(0.,1.-d);gl_FragColor=vec4(c.rgb*c.a*f*f*1.5,1.);}`,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,transparent:true});
+ const P=new THREE.Points(G,m);P.frustumCulled=false;S.add(P);S.add(glow(1.1,0xffe0a0,1.6));S.add(glow(.22,0xffffff,5));
+ return{bg:0x03060f,dist:17,dir:[.35,.3],lim:[9,-1.2,1.2],ap:0,ao:0,spin:.09,lab:[[V(0,0,0),'Nucleus (drawn far too big)'],[V(0,3.2,0),'Bond to the next atom'],[V(1.6,-1.8,1.2),'Electron cloud']]}},
+/* 8 atomic nucleus */
+S=>{const f=(1+5**.5)/2,q=[];for(const s of[-1,1])for(const t of[-f,f])q.push(V(0,s,t),V(s,t,0),V(t,0,s));
+ const pr=[],ne=[];q.sort(()=>rnd()-.5).forEach((v,i)=>(i%2?pr:ne).push({p:v.normalize().multiplyScalar(2.02).add(dirRnd().multiplyScalar(.14)),s:1.17}));
+ const g=lump(.045,1.5,0,72,48);inst(S,g,mat({c:0xe5381f,c2:0xff8a4a,r:.3,coat:.9,bump:.13,f:1.9,mx:.35,rim:0xff5a1a,wob:.07,e:0x3a0800}),pr);inst(S,g,mat({c:0x5d7694,c2:0xa9c0d8,r:.3,coat:.9,bump:.13,f:1.9,mx:.35,rim:0x4f8fd8,wob:.07,e:0x050a14}),ne);
+ S.add(glow(9,0xff6a2a,.42));S.add(glow(2.4,0xffb070,1.5));
+ lights(S,0xfff0e0,3,0xff8a4a,2.6,[-5,7,9],6);
+ return{bg:0x120604,dist:17,dir:[.3,.2],lim:[9,-1.2,1.2],ap:.5,spin:.16,lab:[[pr.slice().sort((a,b)=>b.p.z+b.p.x*.6-a.p.z-a.p.x*.6)[0].p,'Proton'],[ne.slice().sort((a,b)=>b.p.z-b.p.x*.6-a.p.z+a.p.x*.6)[0].p,'Neutron']]}}];
+const PX={value:800};
+function glow(r,c,i){const s=new THREE.Mesh(new THREE.PlaneGeometry(2*r,2*r),new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color(c).multiplyScalar(i)}},vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;vec4 q=modelViewMatrix*vec4(0,0,0,1);q.xy+=position.xy;gl_Position=projectionMatrix*q;}',fragmentShader:'uniform vec3 c;varying vec2 u;void main(){float f=max(0.,1.-length(u));gl_FragColor=vec4(c*f*f*f,1.);}',blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));s.frustumCulled=false;return s}
+
+/* ---------- renderer and post: contact shadows, depth of field, cross-dissolve, grain ---------- */
+const R=new THREE.WebGLRenderer({canvas:$('v'),powerPreference:'high-performance',antialias:false,preserveDrawingBuffer:!!window.TEST});
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=THREE.NoToneMapping;R.outputColorSpace=THREE.LinearSRGBColorSpace;
+const env=(()=>{const E=new THREE.Scene();E.background=new THREE.Color(.09,.08,.085);const box=(x,y,z,w,h,c,i)=>{const b=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:2}));b.position.set(x,y,z);b.lookAt(0,0,0);E.add(b)};
+ box(-6,7,5,6,4,0xfff1e2,7);box(8,3,3,2,7,0xffd9c4,3.4);box(0,9,-4,9,2,0xe2ecff,4);box(-8,-1,-4,3,6,0xffb79a,1.8);box(0,-8,0,14,14,0xff9a80,.35);const p=new THREE.PMREMGenerator(R),t=p.fromScene(E,.03).texture;p.dispose();return t})();
+const cam=new THREE.PerspectiveCamera(32,1,.1,90);
+const mk=(d)=>{const t=new THREE.WebGLRenderTarget(8,8,{type:THREE.HalfFloatType,samples:d?4:0,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});if(d)t.depthTexture=new THREE.DepthTexture(8,8,THREE.UnsignedIntType);return t};
+const raw=mk(1),RT=[mk(0),mk(0)];
+const FS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',quadS=new THREE.Scene(),quadC=new THREE.Camera(),quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2));quad.frustumCulled=false;quadS.add(quad);
+const aoM=new THREE.ShaderMaterial({vertexShader:FS,depthTest:false,depthWrite:false,uniforms:{c:{value:raw.texture},d:{value:raw.depthTexture},px:{value:new THREE.Vector2()},P:{value:new THREE.Vector4()},o:{value:new THREE.Vector4()},bg:{value:new THREE.Color()}},fragmentShader:`
+uniform sampler2D c,d;uniform vec2 px;uniform vec4 P,o;uniform vec3 bg;varying vec2 u;
+float Z(vec2 q){float z=texture2D(d,q).x*2.-1.;return 2.*P.x*P.y/(P.y+P.x-z*(P.y-P.x));}
+vec3 W(vec2 q,float z){return vec3((q*2.-1.)*P.zw*z,-z);}
+void main(){vec3 col=texture2D(c,u).rgb;float z=Z(u);vec3 p=W(u,z);float ao=0.;
+if(o.z>0.&&z<P.y*.9){vec2 e=px;vec3 r=W(u+vec2(e.x,0),Z(u+vec2(e.x,0)))-p,l=p-W(u-vec2(e.x,0),Z(u-vec2(e.x,0))),t=W(u+vec2(0,e.y),Z(u+vec2(0,e.y)))-p,b=p-W(u-vec2(0,e.y),Z(u-vec2(0,e.y)));
+vec3 n=normalize(cross(abs(r.z)<abs(l.z)?r:l,abs(t.z)<abs(b.z)?t:b));float a=6.2832*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))),R=o.w;
+for(int i=0;i<14;i++){float f=(float(i)+.5)/14.;a+=2.39996;vec2 q=u+vec2(cos(a),sin(a))*f*R/(z*P.zw)*.5;vec3 v=W(q,Z(q))-p;float D=dot(v,v);ao+=max(0.,dot(v,n)-.02*z*.1)/(D+.02)*sqrt(D+.0001)*max(0.,1.-D/(R*R*1.6));}
+ao=clamp(1.-ao/14.*1.9*o.z,0.,1.);}else ao=1.;
+col*=mix(vec3(.16,.05,.05)*.6+ao*.4,vec3(1),ao);
+float fog=smoothstep(o.x*1.12,o.x*2.3+6.,z);col=mix(col,bg*(1.25-.7*length(u-.5)),o.z>0.?fog:0.);
+gl_FragColor=vec4(col,clamp((z-o.x)/z*o.y,-1.,1.));}`});
+const outM=new THREE.ShaderMaterial({vertexShader:FS,depthTest:false,depthWrite:false,uniforms:{A:{value:RT[0].texture},B:{value:RT[1].texture},k:{value:0},s:{value:new THREE.Vector2()},t:T,asp:{value:1}},fragmentShader:`
+uniform sampler2D A,B;uniform float k,t,asp;uniform vec2 s;varying vec2 u;
+vec3 dof(sampler2D X,float jt){vec4 c=texture2D(X,u);vec3 a=c.rgb;float w=1.,mx=s.y*.017;vec3 hl=vec3(0);
+for(int i=0;i<30;i++){float f=sqrt((float(i)+.5)/30.),g=float(i)*2.39996+jt;vec2 o=vec2(cos(g),sin(g))*f*mx;vec4 q=texture2D(X,u+o/s);float co=abs(q.a)*mx;if(q.a>c.a)co=min(co,abs(c.a)*mx*1.4);float m=smoothstep(f*mx-1.,f*mx+1.,co);vec3 v=min(q.rgb,vec3(6.));a+=v*m;w+=m;hl+=max(v-1.1,0.);}
+return a/w+hl/30.*.22;}
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+vec3 aces(vec3 x){x*=.82;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+void main(){float j=h(gl_FragCoord.xy)*.9;vec3 c;vec2 q=(u-vec2(.5,.575))*vec2(asp,1.);float r=length(q)/length(vec2(asp,1.)*.5);
+float m=k<=0.?0.:smoothstep(0.,1.,(k*1.6-r)/.6);if(m<=0.)c=dof(A,j);else if(m>=1.)c=dof(B,j);else c=mix(dof(A,j),dof(B,j),m);
+c*=1.-.42*smoothstep(.35,1.1,r);c=aces(c);c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));
+c+=(h(gl_FragCoord.xy+fract(t)*91.)-.5)*.028;gl_FragColor=vec4(c,1.);}`});
+const stages=Array(N).fill(null);
+function build(i){if(stages[i])return stages[i];seed=101+i*77;const S=new THREE.Scene();S.environment=env;const d=BUILD[i](S);S.userData={};d.S=S;d.at??=V(0,0,0);d.ao??=1;d.c=new THREE.Color(d.bg);S.background=d.c;S.updateMatrixWorld(true);d.fresh=true;
+ d.el=d.lab.map(([,t])=>{const e=document.createElement('div'),s=document.createElement('span');s.textContent=tl(t);e.append(s);e.hidden=true;$('labels').append(e);return e});return stages[i]=d}
+
+/* ---------- view state ---------- */
+let W=1,Hh=1,z=0,zt=0,yaw=0,pit=0,yt=0,ptt=0,cur=-1,diving=false,labels=true,spin=0,scale=Math.min(devicePixelRatio||1,Math.min(innerWidth,innerHeight)<600?2:1.5);
+function size(){W=innerWidth;Hh=innerHeight;const w=Math.max(2,W*scale|0),h=Math.max(2,Hh*scale|0);R.setPixelRatio(1);R.setSize(w,h,false);for(const t of[raw,...RT])t.setSize(w,h);aoM.uniforms.px.value.set(1/w,1/h);outM.uniforms.s.value.set(w,h);outM.uniforms.asp.value=W/Hh;PX.value=h;cam.aspect=W/Hh;cam.setViewOffset(W,Hh,0,Hh*.075,W,Hh);cam.updateProjectionMatrix()}
+function setCam(d,t){const fit=W<Hh?(Hh/W)**.42:1,D=d.dist*fit*Math.pow(3.6,-t),sp=(d.spin||0)*spin,y=d.dir[0]+clamp(yaw,-d.lim[0],d.lim[0])+sp,p=clamp(d.dir[1]+pit,d.lim[1],d.lim[2]);
+ cam.position.set(Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p)).multiplyScalar(D).add(d.at);cam.lookAt(d.at);cam.updateMatrixWorld();return D}
+function draw(i,t,rt){const d=build(i),D=setCam(d,t);if(d.fresh){R.shadowMap.needsUpdate=true;d.fresh=false}R.setRenderTarget(raw);R.render(d.S,cam);
+ const f=Math.tan(cam.fov*PI/360),U=aoM.uniforms;U.P.value.set(cam.near,cam.far,f*cam.aspect,f);U.o.value.set(D,d.ap*1.7,d.ao,.9);U.bg.value.copy(d.c);quad.material=aoM;R.setRenderTarget(rt);R.render(quadS,quadC)}
+const fmt=m=>{for(const[u,n]of[[1e-3,'mm'],[1e-6,'µm'],[1e-9,'nm'],[1e-12,'pm'],[0,'fm']])if(m>=u*.95||!u){const x=m/(u||1e-15);return(x<10?x.toFixed(1).replace('.0','').replace('.',EN?'.':','):x<100?Math.round(x):Math.round(x/10)*10)+' '+n}};
+const pv=V();
+function frame(){const i=clamp(Math.floor(z),0,N-1),f=z-i,k=ss(.34,.66,f);
+ if(k<1)draw(i,f,RT[0]);if(k>0)draw(i+1,f-1,RT[1]);
+ outM.uniforms.k.value=k;quad.material=outM;R.setRenderTarget(null);R.render(quadS,quadC);
+ const a=Math.round(z),near=ss(.3,.14,Math.abs(z-a));
+ if(a!==cur){cur=a;$('name').textContent=INFO[a][0];$('text').textContent=INFO[a][2]}
+ $('size').textContent=fmt(Math.exp(mix(Math.log(INFO[i][1]),Math.log(INFO[Math.min(i+1,N-1)][1]),f)));
+ const s=$('z');if(document.activeElement!==s||!sliding)s.value=z;s.style.setProperty('--p',z/(N-1)*100+'%');s.setAttribute('aria-valuetext',INFO[a][0]);
+ const show=labels&&near>.02;$('labels').style.opacity=show?near:0;
+ stages.forEach((d,j)=>d&&d.el.forEach(e=>e.hidden=!(show&&j===a)));
+ if(show&&stages[a]){const d=stages[a];setCam(d,z-a);const used=[];d.lab.forEach(([p],n)=>{const e=d.el[n];pv.copy(p).project(cam);const x=(pv.x+1)/2*W;let y=(1-pv.y)/2*Hh;if(pv.z>1||x<8||x>W-8||y<90||y>Hh-200||used.some(q=>Math.abs(q-y)<22)){e.hidden=true;return}used.push(y);e.className=x>W*.56?'l':'';e.style.transform=`translate(${x}px,${y-9}px)`})}}
+
+/* ---------- controls ---------- */
+let sliding=false;const c=$('v'),pts=new Map();let pd=0;
+const go=v=>{zt=clamp(v,0,N-1)},stop=()=>{diving=false;$('dive').textContent=zt>N-1.02?UI.again:UI.dive};
+c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);pd=0});
+c.addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pts.size===1){yt-=dx*.006;ptt+=dy*.005;const d=stages[Math.round(z)];if(d){yt=clamp(yt,-d.lim[0],d.lim[0]);ptt=clamp(ptt,d.lim[1]-d.dir[1],d.lim[2]-d.dir[1])}}
+ else{const[a,b]=[...pts.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd){stop();go(zt+Math.log(q/pd)*.75)}pd=q}});
+for(const n of['pointerup','pointercancel'])c.addEventListener(n,e=>{pts.delete(e.pointerId);pd=0});
+c.addEventListener('wheel',e=>{e.preventDefault();stop();go(zt-clamp(e.deltaY*(e.deltaMode?16:1),-120,120)*(e.ctrlKey?.008:.0014))},{passive:false});
+$('z').addEventListener('input',e=>{sliding=true;stop();go(+e.target.value)});$('z').addEventListener('change',()=>sliding=false);
+const step=s=>{stop();go(s>0?Math.floor(zt+1.001):Math.ceil(zt-1.001));stop()};
+$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
+$('dive').onclick=()=>{if(diving)return stop();if(zt>N-1.02){z=zt=0}diving=true;$('dive').textContent=UI.pause};
+$('lab').onclick=e=>{labels=!labels;e.currentTarget.setAttribute('aria-pressed',labels)};
+addEventListener('keydown',e=>{if(e.target===$('z'))return;if(e.key==='ArrowRight'||e.key==='ArrowUp'||e.key==='+')step(1);if(e.key==='ArrowLeft'||e.key==='ArrowDown'||e.key==='-')step(-1)});
+addEventListener('resize',size);
+
+/* ---------- loop: lowers resolution if the device is slow ---------- */
+let last=0,slow=0,warm=0,ready=1,nb=1;
+function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000||.016,dt=Math.min(.05,raw);last=t;
+ if(!still)T.value+=dt;if(!still||diving)spin+=still?0:dt;
+ if(diving){const f=zt-Math.floor(zt);go(zt+dt*(.045+.42*Math.sin(PI*f)**2));if(zt>=N-1)stop()}
+ z+=(zt-z)*(1-Math.exp(-dt*6));if(Math.abs(zt-z)<1e-4)z=zt;yaw+=(yt-yaw)*(1-Math.exp(-dt*9));pit+=(ptt-pit)*(1-Math.exp(-dt*9));
+ frame();
+ if(nb<N&&!pts.size&&++warm%12===0){build(nb++);slow=0;return}
+ if(nb>=N&&raw<.4){slow=slow*.95+raw*.05;if(slow>.036&&++ready>70&&scale>.7){scale*=.82;size();slow=.02;ready=0}}}
+try{size();setTimeout(()=>{try{build(0);frame();$('msg').style.opacity=0;if(window.TEST){window.shot=(v,y=0,p=0)=>{z=zt=v;yaw=y;pit=p;frame();return document.querySelectorAll('#labels div:not([hidden])').length}}else requestAnimationFrame(loop)}catch(e){fail(e)}},30)}catch(e){fail(e)}
+function fail(e){console.error(e);$('msg').textContent=EN?'This 3D view needs WebGL 2, which this browser could not start.':'Bu 3B görünüm WebGL 2 istiyor; tarayıcı bunu başlatamadı.'}
+}
+</script></body></html>
