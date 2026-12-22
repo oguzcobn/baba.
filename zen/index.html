@@ -44,7 +44,6 @@ section.wrap{padding:clamp(80px,14vh,160px) clamp(18px,4vw,48px)}
 .frame .cover-state{position:absolute;left:12px;bottom:12px;max-width:80%;padding:5px 8px;border-radius:3px;background:rgba(5,8,12,.72);color:#e9eef2;font-size:9px;letter-spacing:.06em;z-index:1}
 .frame .idx,.frame .go{z-index:2}
 .card:hover canvas,.card:hover .cover-img{transform:scale(1.04);filter:brightness(1.15)}
-.zen-cover-source{position:fixed;left:0;top:0;width:960px;height:600px;border:0;opacity:0.001;pointer-events:none;z-index:-1}
 .frame .idx{position:absolute;top:14px;left:14px;color:rgba(255,255,255,.7)}
 .frame .go{position:absolute;bottom:14px;right:14px;width:42px;height:42px;border:1px solid rgba(255,255,255,.35);border-radius:50%;display:grid;place-items:center;opacity:0;transform:scale(.8);transition:.5s}
 .card:hover .go{opacity:1;transform:none}
@@ -174,7 +173,6 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 
 /* Sahne fonksiyonları: (ctx, w, h, t, s) — s: sahneye özel kalıcı durum */
 const Scenes = {
-  // EMBER: campfire illustration until the actual WebGL scene is captured.
   ember(c,w,h,t) {
     c.fillStyle='#10151a';c.fillRect(0,0,w,h);
     const sky=c.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#0b1720');sky.addColorStop(.7,'#172322');sky.addColorStop(1,'#201b19');c.fillStyle=sky;c.fillRect(0,0,w,h);
@@ -186,7 +184,6 @@ const Scenes = {
     for(let i=0;i<6;i++){const f=.5+.5*Math.sin(t*.004+i*1.9),dx=(i-2.5)*w*.024,fh=h*(.13+.23*f);const flame=c.createLinearGradient(x,y-fh,x,y);flame.addColorStop(0,'rgba(245,66,14,.06)');flame.addColorStop(.4,'#ef6c20');flame.addColorStop(.84,'#ffbf54');flame.addColorStop(1,'#fff1a3');c.fillStyle=flame;c.beginPath();c.moveTo(x+dx-w*.047,y);c.bezierCurveTo(x+dx-w*.08,y-fh*.42,x+dx+w*.04,y-fh*.6,x+dx+w*.018*Math.sin(t*.003+i),y-fh);c.bezierCurveTo(x+dx+w*.065,y-fh*.43,x+dx+w*.065,y-fh*.2,x+dx+w*.04,y);c.closePath();c.fill();}
     for(let i=0;i<22;i++){const a=((t*.00016+i*.139)%1),px=x+Math.sin(i*7.13+a*4)*w*.11*a,py=y-a*h*.47;c.fillStyle='rgba(255,172,65,'+(.8*(1-a))+')';c.beginPath();c.arc(px,py,Math.max(.6,w*.002*(1-a)),0,Math.PI*2);c.fill();}
   },
-  // RAILWAY: illustrated landscape while the actual game-scene cover loads.
   railway(c,w,h) {
     const sky=c.createLinearGradient(0,0,0,h); sky.addColorStop(0,'#809da6'); sky.addColorStop(.7,'#dcd3af'); sky.addColorStop(1,'#76866a'); c.fillStyle=sky;c.fillRect(0,0,w,h);
     for(let j=0;j<3;j++){c.fillStyle=['#859998','#667f72','#3d594b'][j];c.beginPath();c.moveTo(0,h);for(let i=0;i<=12;i++)c.lineTo(w*i/12,h*(.46+j*.12+.12*Math.sin(i*1.37+j)+.06*Math.sin(i*2.7)));c.lineTo(w,h);c.closePath();c.fill();}
@@ -197,7 +194,6 @@ const Scenes = {
     c.fillStyle='#253f36';c.fillRect(x-b/2,y,b,v);c.fillStyle='#182c26';c.fillRect(x-b*.55,y-h*.028,b*1.1,h*.035);c.fillStyle='#b8914f';c.fillRect(x-b*.38,y+v*.20,b*.31,v*.24);c.fillRect(x+b*.07,y+v*.20,b*.31,v*.24);
     c.fillStyle='#242a27';for(const k of [-.29,.29]){c.beginPath();c.arc(x+b*k,y+v,b*.15,0,Math.PI*2);c.fill();}
   },
-  // DEMOLITION: lightweight fallback until the actual game-scene cover is captured.
   demolition(c, w, h) {
     const g = c.createLinearGradient(0,0,0,h);
     g.addColorStop(0,'#7b8d9d'); g.addColorStop(.64,'#c5c1b7'); g.addColorStop(1,'#665e52');
@@ -379,7 +375,6 @@ items.forEach((z, i) => {
   io.observe(a);
 });
 
-/* Full-screen game lifecycle: only one active iframe, no cover renderer. */
 const stage=document.getElementById('stage');
 const loader=document.getElementById('stage-loader');
 let stageLoop=null,stageEl=null,idleT,loadingT,launchFrame=0,zenHost=null,lastZ=null;
