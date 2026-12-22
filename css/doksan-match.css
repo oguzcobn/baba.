@@ -131,3 +131,33 @@
 .cr-live-ov .cr-live .cr-live-bar .pill[data-l=skip]{grid-column:span 2}
 .cr-live-ov.fin .cr-live .cr-live-bar{grid-template-columns:repeat(2,minmax(0,300px))}
 @media(max-width:640px){.cr-live-ov .cr-live .cr-score.cr-score span{font-size:17.5px!important}.cr-live-ov.fin .cr-live .cr-score.cr-score span{font-size:19px!important}.cr-live-ov .cr-live .cr-score.cr-score em{margin-right:5px;min-width:30px}}
+
+/* DOKSAN · keep the caption strip outside the radar and camera controls. */
+.cr-live .dk-spiker{
+  --accent:#c6ff4f;display:flex;align-items:center;justify-content:center;gap:12px;
+  flex:0 0 auto;box-sizing:border-box;width:100%;min-height:52px;
+  padding:6px 14px;background:linear-gradient(100deg,#111c18,#0a100e 74%);
+  color:#f7faf8;border-top:1px solid #ffffff26;
+  font:600 clamp(13px,1.05vw,17px)/1.28 Arial,sans-serif;text-align:left;
+  pointer-events:none;letter-spacing:normal;
+}
+.cr-live>.dk-spiker{order:4;position:sticky;bottom:0;z-index:4}
+.cr-live .dk-spiker b{
+  color:var(--accent);font:800 12px/1.3 Arial,sans-serif;letter-spacing:.06em;
+  padding-right:10px;border-right:2px solid currentColor;white-space:nowrap;
+}
+.cr-live .dk-spiker span{overflow-wrap:anywhere;max-width:86ch;text-wrap:pretty}
+.cr-live .dk-spiker[data-kind="key"]{--accent:#ffdc77;color:#fff3cd}
+.cr-live .m2d-pitch.dk-broadcast{--strip:56px;box-sizing:border-box;container-type:inline-size}
+.cr-live .dk-broadcast>.dk-spiker{position:absolute;inset:auto 0 0;z-index:5;min-height:var(--strip)}
+.cr-live .dk-broadcast>.m3d{bottom:var(--strip)}
+.cr-live .dk-broadcast:not(.is3d)>canvas{max-height:calc(100% - var(--strip))!important;margin-bottom:var(--strip)}
+.cr-live .dk-broadcast.m3d-full{--strip:calc(58px + env(safe-area-inset-bottom,0px))}
+.cr-live .dk-broadcast.m3d-full>.dk-spiker{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+@container (max-width:600px){
+  .cr-live .dk-broadcast>.dk-spiker{gap:7px;padding-inline:8px;font-size:12px;line-height:1.2}
+  .cr-live .dk-broadcast>.dk-spiker b{font-size:10px;padding-right:6px}
+}
+@container (max-width:390px){
+  .cr-live .dk-broadcast>.dk-spiker b{display:none}
+}

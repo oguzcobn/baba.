@@ -416,6 +416,126 @@ const Career = (() => {
     return { start, level, roar, whistle, stop, toggle, on, pause: p => { if (ac) { try { p ? ac.suspend() : ac.resume(); } catch (e) {} } } };
   })();
   const REFS = ['Cüneyt Çakır', 'Halil Umut Meler', 'Arda Kardeşler', 'Ali Şansalan', 'Zorbay Küçük', 'Atilla Karaoğlan', 'Mete Kalkavan', 'Volkan Bayarslan', 'Yasin Kol', 'Kadir Sağlam'];
+  // Capture the league before kick-off. No simulation RNG or writes to the save.
+  function seasonScript(s, home, away, order, derby) {
+    const season = s.year + '/' + String(s.year + 1).slice(-2);
+    const names = new Map(order.map(t => [t.id,t.name]));
+    const games = (s.results || []).slice(0,s.week).flat().filter(r =>
+      r && Number.isInteger(r.gh) && Number.isInteger(r.ga));
+    const row = t => s.table[t.id] || {};
+    const h = row(home), a = row(away), H = home.name, A = away.name;
+    const seed = hash([s.year,s.week,home.id,away.id].join('/'));
+    const script = [];
+    if (h.p && a.p) {
+      script.push(T(`Bu maça ${H} ${h.pts}, ${A} ise ${a.pts} puanla çıktı.`,
+        `${H} came into this match on ${h.pts} points, ${A} on ${a.pts}.`));
+    } else {
+      script.push(T(`${season} sezonu, ${s.week+1}. hafta. ${H} bugün ${A} ile karşılaşıyor.`,
+        `${season}, week ${s.week+1}. ${H} host ${A} today.`));
+    }
+    function stories(team, atHome) {
+      const r=row(team), n=team.name, id=team.id, lines=[];
+      const rank=order.findIndex(t=>t.id===id)+1;
+      const played=games.filter(g=>g.h===id || g.a===id);
+      const gf=g=>g.h===id ? g.gh : g.ga, ga=g=>g.h===id ? g.ga : g.gh;
+      if (!r.p) {
+        lines.push(atHome
+          ? T(`${n} sezonun ilk lig maçına kendi sahasında çıkıyor.`,`${n} open their league season at home.`)
+          : T(`${n} için lig maratonu deplasmanda başlıyor.`,`${n} start their league campaign away from home.`));
+      } else {
+        if (rank) lines.push(T(`${n} haftaya ${rank}. sırada girdi. ${r.p} maçta ${r.w} galibiyeti var.`,
+          `${n} started the round in position ${rank} with ${r.w} wins from ${r.p} games.`));
+        const recent=(r.form || []).slice(-5);
+        if (recent.length>=2) {
+          const wins=recent.filter(v=>v==='G').length, pts=wins*3+recent.filter(v=>v==='B').length;
+          if (!recent.includes('M')) lines.push(T(`${n} son ${recent.length} lig maçında yenilmedi. Bu seride ${pts} puan topladı.`,
+            `${n} are unbeaten in their last ${recent.length} league games, picking up ${pts} points.`));
+          else lines.push(T(`${n} son ${recent.length} lig maçından ${pts} puan çıkardı.`,
+            `${n} took ${pts} points from their last ${recent.length} league outings.`));
+        }
+        if (r.p>=2) lines.push(T(`${n} bu sezon ligde ${r.gf} gol attı, kalesinde ${r.ga} gol gördü.`,
+          `${n} have scored ${r.gf} and conceded ${r.ga} in the league this season.`));
+        if (r.p>=3 && order.every(t=>row(t).p===r.p)) {
+          if (r.gf>0 && order.every(t=>row(t).gf<=r.gf)) lines.push(T(
+            `${n} tam ${r.gf} gol attı. Bu sezon ligde bu sayıyı aşan takım yok.`,
+            `${n} have scored ${r.gf}. Nobody in the league has more this season.`));
+          if (order.every(t=>row(t).ga>=r.ga)) lines.push(T(
+            `${n} savunmasına dikkat. Ligde ${r.ga} gol yediler, daha az gol yiyen yok.`,
+            `${n} have conceded ${r.ga} goals. No side has conceded fewer in the league.`));
+        }
+        if (played.length===r.p) {
+          const venue=played.filter(g=>atHome ? g.h===id : g.a===id);
+          const last=played[played.length-1], rival=names.get(last.h===id ? last.a : last.h);
+          if (rival) lines.push(T(`${n} son lig maçında ${rival} ile karşılaştı. ${gf(last)===ga(last)?'Maç '+gf(last)+'–'+ga(last)+' bitti.':gf(last)>ga(last)?gf(last)+'–'+ga(last)+' kazandı.':gf(last)+'–'+ga(last)+' kaybetti.'}`,
+            `Last time out in the league it finished ${n} ${gf(last)}–${ga(last)} ${rival}.`));
+          if (venue.length>=2) {
+            const points=venue.reduce((sum,g)=>sum+(gf(g)>ga(g)?3:gf(g)===ga(g)?1:0),0);
+            lines.push(T(`${n} bu sezon ${atHome?'iç sahada':'deplasmanda'} oynadığı ${venue.length} lig maçında ${points} puan aldı.`,
+              `${n} have taken ${points} points from ${venue.length} ${atHome?'home':'away'} league games.`));
+          }
+          const shutouts=played.filter(g=>ga(g)===0).length;
+          if (shutouts && r.p>=3) lines.push(T(`${n} bu sezon ${shutouts} lig maçında rakiplerine gol izni vermedi.`,
+            `${n} have kept ${shutouts} clean sheets in the league this season.`));
+        }
+      }
+      if (lines.length>1) lines.push(...lines.splice(0,(seed+(atHome?0:1))%lines.length));
+      const next=(s.fix||[]).slice(s.week+1).flat().find(pair=>Array.isArray(pair)&&pair.includes(id));
+      const rival=next && names.get(next[0]===id?next[1]:next[0]);
+      if (rival) lines.push(T(`${n} bir sonraki lig maçında ${rival} ile ${next[0]===id?'kendi sahasında':'deplasmanda'} karşılaşacak.`,
+        `${n} face ${rival} ${next[0]===id?'at home':'away'} in their next league game.`));
+      return lines;
+    }
+    const hosts=stories(home,true), visitors=stories(away,false);
+    const prior=games.find(g=>g.h===away.id && g.a===home.id);
+    for(let i=0;i<Math.max(hosts.length,visitors.length);i++) {
+      if(hosts[i]) script.push(hosts[i]);
+      if(visitors[i]) script.push(visitors[i]);
+      if(i===0 && prior) script.push(T(`İlk maçın sonucunu hatırlayalım. ${A} ${prior.gh}–${prior.ga} ${H}.`,
+        `The reverse fixture this season finished ${A} ${prior.gh}–${prior.ga} ${H}.`));
+      if(i===0 && !prior && h.p && a.p && h.pts===a.pts) script.push(T(`İki takım da haftaya aynı puanla başladı. ${derby?'Derbide':'Bugün'} kazanan rakibinin önüne geçecek.`,
+        'Both clubs started level on points. A win puts either side ahead of the other.'));
+    }
+    return script;
+  }
+
+  function matchCommentator(lines, bulletin) {
+    const bar=document.createElement('div');
+    bar.className='dk-spiker';
+    bar.setAttribute('aria-live','polite');
+    bar.setAttribute('aria-atomic','true');
+    const tag=document.createElement('b'), copy=document.createElement('span');
+    bar.append(tag,copy);
+    let clock=0, next=0, hold=0, index=0, priority=0, history=false;
+    function show(label,txt,kind,ms) {
+      tag.textContent=label; copy.textContent=txt; bar.dataset.kind=kind;
+      hold=clock+ms;
+    }
+    function advance(ms) {
+      clock+=ms;
+      if(clock<hold) return;
+      priority=0; history=false;
+      if(index<lines.length && clock>=next) {
+        const txt=lines[index++];
+        history=true;
+        show(T('SPİKER','LIVE'),txt,'season',Math.max(4000,txt.length*53));
+        next=hold+(index===1?0:5400);
+      } else if(clock-hold>900 && (index>=lines.length || next-clock>2200)) {
+        show(T('SPİKER','LIVE'),bulletin(),'play',3100);
+      }
+    }
+    function say(min,txt,cls) {
+      if(!txt || (txt===copy.textContent && clock<hold)) return;
+      const weight=cls==='goal'||cls==='conc'||cls==='red'?3:cls==='miss'||txt.includes('🟨')?2:1;
+      if(weight===1 && index<lines.length && clock>=next) return;
+      if(clock<hold && (priority>weight || (weight===1 && (history || priority===1)))) return;
+      if(history && hold-clock>2000) { index--; next=clock+3000; }
+      history=false; priority=weight;
+      show(min+'′',txt,weight===3?'key':'play',weight===3?3400:weight===2?2200:1550);
+    }
+    advance(0);
+    return {bar,say,advance};
+  }
+
   function liveMatch(onEnd, quick) {
     const fx = myFixture(S.week); if (!fx) { playBye(); return; }
     const F = FORMATIONS[S.formation], bigGame = S.week >= activeWeeks() - 4;
@@ -438,10 +558,10 @@ const Career = (() => {
     const isDerby = ids.every(i => BIG.includes(i)) || (ids.includes('ts') && (ids.includes('riz') || ids.includes('sam')));
     const topClash = myRank > 0 && opRank > 0 && myRank <= 6 && opRank <= 6 && S.week > 3;
     const importantHome = isDerby || topClash;
-    let m2 = null;
+    let m2 = null, speaker = null;
     const meH = fx.home ? 'h' : 'a', opH = fx.home ? 'a' : 'h';
     const tv = c => { if (m2 && !quick) m2.push(c); };
-    const meName = me().name, line = (txt, cls) => { st.lines.unshift({ m: st.min, txt, cls }); if (!quick) { if (cls === 'goal') Crowd.roar(fx.home); else if (cls === 'conc') Crowd.roar(!fx.home); } if (!quick) { if (cls === 'goal' || cls === 'conc' || cls === 'red') renderLive(); else drawLines(); } };
+    const meName = me().name, line = (txt, cls) => { st.lines.unshift({ m: st.min, txt, cls }); if (!quick && speaker && !m2 && cls) speaker.say(st.min,txt,cls); if (!quick) { if (cls === 'goal') Crowd.roar(fx.home); else if (cls === 'conc') Crowd.roar(!fx.home); } if (!quick) { if (cls === 'goal' || cls === 'conc' || cls === 'red') renderLive(); else drawLines(); } };
     /* motor takımları: benim takımım her dakika ekrandaki kadro, taktik ve komutlardan yeniden kurulur */
     const EP = new Map(), mineT = { name: me().name, players: [], bench: [] }, opT = rivalTeam(opp.id, bigGame), mm = m => m > 90 ? '90+' + (m - 90) : m;
     if (!opT.players.length) opT.players = plainTeam(opp.name, 66).players;
@@ -624,7 +744,7 @@ const Career = (() => {
       on('tv', () => { if (m2) { stopTV(); S.tv = false; } else { S.tv = true; startTV(); } save(); renderLive(); });
       on('v3', () => { const v = !Match3D.pref.get(); Match3D.pref.set(v); if (m2) m2.set3D(v); renderLive(); });
       on('snd', () => { Crowd.toggle(); renderLive(); });
-      on('skip', () => { stopTV(); st.paused = false; st.ht = false; clearInterval(timer); while (!st.done) { const was = quick; quick = true; minuteTick(); quick = was; } renderLive(); });
+      on('skip', () => { stopTV(); st.paused = false; st.ht = false; clearInterval(timer); while (!st.done) { const was = quick; quick = true; minuteTick(); quick = was; } dockSpeaker(); renderLive(); });
       on('close', close);
       on('hl', () => watch2D());
     }
@@ -676,14 +796,24 @@ const Career = (() => {
       const opSide = { name: opp.name, short: opp.short, c1: ok2.c1, c2: ok2.c2, kit: dk(ok2), xi: oXI.map(p => ({ name: p.name, pos: p.pos, r: p.r, num: oNum.get(p) })), slots: oXI.map(p => { const k = used[p.pos] = (used[p.pos] || 0) + 1; const c = (DS[p.pos] || [[50, 50]])[k - 1] || [50, 50]; return { x: c[0], y: c[1] }; }), style: oSt };
       return fx.home ? { home: meSide, away: opSide } : { home: opSide, away: meSide };
     }
+    let bulletinIndex=0;
+    speaker=matchCommentator(seasonScript(S,homeT,awayT,tableOrder,isDerby),()=>{
+      const home=fx.home?st.stats.me:st.stats.op, away=fx.home?st.stats.op:st.stats.me;
+      const h=homeT.name, a=awayT.name;
+      if(bulletinIndex++%2 && home.shots+away.shots)
+        return T(`Şutlarda son durum… ${h} ${home.shots}, ${a} ${away.shots}.`,`Shots so far — ${h} ${home.shots}, ${a} ${away.shots}.`);
+      return T(`Dakika ${mm(st.min)}. ${scoreTxt(st.dGm,st.dGo)}.`,`Minute ${mm(st.min)}. ${scoreTxt(st.dGm,st.dGo)}.`);
+    });
+    const dockSpeaker=()=>{ if(st.done) speaker.bar.remove(); else ov.querySelector('.cr-dyn').before(speaker.bar); };
+    dockSpeaker();
     const scene = { important: importantHome, derby: isDerby, night, weather: rainy ? 'rain' : 'clear' };
     // canlı 2D: metin saati olay anlarında 2D pozisyon bitene kadar bekler
     function startTV() {
       if (typeof Match2D === 'undefined' || m2 || st.done) return; const box = ov.querySelector('.cr-pitch2d'); box.hidden = false; box.innerHTML = '';
-      m2 = Match2D.show(Object.assign({ live: true, mount: box, gh: 0, ga: 0, lh: 1, la: 1, ev: [] }, scene, sides()));
+      m2 = Match2D.show(Object.assign({ live: true, mount: box, commentator: speaker, gh: 0, ga: 0, lh: 1, la: 1, ev: [] }, scene, sides()));
       if (m2) { m2.setMin(Math.max(1, st.min)); m2.setSpeed(st.speed); m2.setScore(fx.home ? st.gm : st.go, fx.home ? st.go : st.gm); }
     }
-    function stopTV() { if (m2) { m2.close(); m2 = null; } const box = ov && ov.querySelector('.cr-pitch2d'); if (box) { box.hidden = true; box.innerHTML = ''; } }
+    function stopTV() { if (m2) { m2.close(); m2 = null; } dockSpeaker(); const box = ov && ov.querySelector('.cr-pitch2d'); if (box) { box.hidden = true; box.innerHTML = ''; } }
     function watch2D() {
       const sd = sides(true);
       const ev = st.ev.map(e => ({ t: (e.t === 'me') === fx.home ? 'h' : 'a', sc: e.sc, as: e.as, min: e.min, how: e.how, style: e.style }));
@@ -694,9 +824,13 @@ const Career = (() => {
     }
     function close() { Crowd.stop(); stopTV(); clearInterval(timer); clearInterval(endPoll); ov.remove(); document.body.classList.remove('cr-live-open'); tab = 'center'; render(); scrollTop(); }
     let endPoll = 0;
-    const restart = () => { clearInterval(timer); if (m2) m2.setSpeed(st.speed); timer = setInterval(() => {
+    let speakerAt=0;
+    const restart = () => { speakerAt=performance.now(); clearInterval(timer); if (m2) m2.setSpeed(st.speed); timer = setInterval(() => {
       if (st.done) return;
       if (st.ht && !st.htOpen) { if (!(m2 && m2.busy())) openHalftime(); return; } // devre arası: sahadaki pozisyon bitince açılır
+      const now=performance.now();
+      if(!st.paused && !st.ht) speaker.advance(Math.min(300,now-speakerAt));
+      speakerAt=now;
       if (!st.paused && !(m2 && m2.busy())) { minuteTick(); if (m2) m2.setMin(st.min); }
     }, 160 / st.speed); };
     onEnd = (prev => () => { // maç bitince 2D'deki son pozisyonun bitmesi beklenir, sonra saha kapanıp rapor tam ekran gösterilir

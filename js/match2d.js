@@ -103,6 +103,11 @@ const Match2D = (() => {
       <div class="m2d-bar"><span class="m2d-cnt">0/${clips.length}</span><button data-k="spd">⏩ 2x</button><button data-k="next">⏭ ${T('Sonraki pozisyon', 'Next highlight')}</button><button data-k="end" class="pr">${T('Özeti bitir', 'Skip to full time')}</button></div></div>`;
     if (EMBED) o.mount.appendChild(ov); else { (document.fullscreenElement || document.webkitFullscreenElement || document.querySelector('#draft-section.football-fullscreen-fallback, #career-section.football-fullscreen-fallback') || document.body).appendChild(ov); document.body.classList.add('m2d-open'); }
     const cv = ov.querySelector('canvas'), screenCtx = cv.getContext('2d'), q = s => ov.querySelector(s);
+    if (LIVE && o.commentator) {
+      const pitch=q('.m2d-pitch');
+      pitch.classList.add('dk-broadcast');
+      pitch.appendChild(o.commentator.bar);
+    }
     let ctx = screenCtx;
     const vert = EMBED ? o.mount.clientWidth < 520 && o.mount.clientHeight > o.mount.clientWidth * .9 : innerWidth < 640 && innerHeight > innerWidth;
     if (vert) ov.querySelector('.m2d').classList.add('vert');
@@ -133,7 +138,7 @@ const Match2D = (() => {
     const e3 = (k, d) => { if (v3) v3.emit(k, d); };
     const kick3 = (p, type, dest, x) => { if (!v3 || !p) return; const dx = dest.x - ball.x, dy = dest.y - ball.y; e3('kick', { p: pid(p), type, bx: ball.x, by: ball.y, dir: Math.atan2(dx, dy), left: type !== 'throw' && (p.pos === 'KN' || p.pos === 'BK') && p.base.y < 30, ...x }); };
     const com = (min, txt, cls) => later(() => com0(min, txt, cls));
-    const com0 = (min, txt, cls) => { q('.m2d-cm').textContent = min + "'"; const p = q('.m2d-com p'); p.textContent = txt; p.className = cls || ''; };
+    const com0 = (min, txt, cls) => { q('.m2d-cm').textContent = min + "'"; const p = q('.m2d-com p'); p.textContent = txt; p.className = cls || ''; if (LIVE && o.commentator) o.commentator.say(min,txt,cls); };
 
     /* --------- oyuncu nesneleri (Player) ---------
        { name, pos, num, side, base, x, y, tx, ty, traits:[...], off:false, run:{x,y,sp}|null } */
