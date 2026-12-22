@@ -35,4 +35,31 @@ test('rakip teknik direktör: geride yüklenir, öndeyken kapanır, oyuncu deği
   const M = E.start({ home: team('h', 70), away: team('a', 70), rng: R.create(3) }), t = M.a, A = t.A; assert.equal(E.manage(M, t, -1, 65, R.create(1)).mode, 'hucum'); assert.ok(t.A > A); assert.equal(E.manage(M, t, -1, 85, R.create(1)).mode, 'yuklen'); assert.equal(E.manage(M, t, 1, 84, R.create(1)).mode, 'kapan'); assert.ok(t.A < A);
   many(70, 70, 80).forEach(x => [x.M.h, x.M.a].forEach(q => assert.ok((q.subs || 0) <= 5))); assert.ok(avg(many(70, 70, 80), x => x.M.h.subs || 0) > 1);
 });
+test('talimat değişimi: canlı güncelleme, birikme ve rakibe sızıntı yok', () => {
+  const h = team('h', 70, {ti:{}}), a = team('a',70), game = E.start({home:h,away:a,rng:R.create(19)});
+  const original = {...a.S};
+  Object.assign(h.ti,{width:'genis',tempo:'hizli',line:'yuksek'});
+  for(let n=0;n<90;n++) game.setTeam(h);
+  assert.equal(h.S.line,original.line+2); assert.equal(h.S.k,1.14); assert.equal(h.S.w,1.16);
+  assert.deepEqual(a.S,original);
+  h.ti={width:'dar',tempo:'yavas',line:'derin'}; game.setTeam(h);
+  assert.equal(h.S.line,-2); assert.equal(h.S.k,.88); assert.equal(h.S.w,.82);
+  h.ti={}; game.setTeam(h);
+  assert.equal(h.S.line,0); assert.equal(h.S.k,1); assert.equal(h.S.w,1);
+});
+test('eşleşmiş 120 tohum: genişlik ve tempo farklı maç davranışları üretir', tt => {
+  const run = ti => many(70,70,120,{ti});
+  const crosses = l => avg(l,x=>x.M.ev.filter(e=>e.t==='h' && e.how==='cross').length);
+  const passes = l => avg(l,x=>x.M.h.s.pass);
+  const narrow=crosses(run({width:'dar'})), wide=crosses(run({width:'genis'}));
+  const slow=passes(run({tempo:'yavas'})), fast=passes(run({tempo:'hizli'}));
+  tt.diagnostic(JSON.stringify({narrow,wide,slow,fast}));
+  assert.ok(wide>narrow); assert.ok(fast>slow);
+});
 test('hız: tam maç 30 ms altında', tt => { const t = process.hrtime.bigint(); many(70, 70, 100); const ms = Number(process.hrtime.bigint() - t) / 1e8; tt.diagnostic(ms.toFixed(1) + ' ms/maç'); assert.ok(ms < 30); });
+
+test('savunma çizgisi: rakibin ofsayt sayısı değişir', tt => {
+  const off = line => avg(many(70,70,180,{ti:{line}}),x=>x.M.a.s.off);
+  const deep=off('derin'), high=off('yuksek');
+  tt.diagnostic(JSON.stringify({deep,high})); assert.ok(high>deep);
+});

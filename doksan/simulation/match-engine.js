@@ -27,6 +27,16 @@
   const DEFAULT_SLOTS = { KL: [[50, 94]], ST: [[37, 80], [63, 80]], BK: [[12, 74], [88, 74]], OS: [[28, 54], [50, 60], [72, 54]], KN: [[14, 24], [86, 24]], FV: [[50, 14]] };
 
   /* takım: { name, style, press 0–1, line m, A, B (hücum/savunma ek puanı), players:[{ id, name, pos, slot:[x,y], at, cond, day, morale }] } */
+  // Manager instructions are applied to the original plan on every refresh.
+  // These are game balance parameters, not measured tracking data.
+  function instructions(t) {
+    const base = STYLE[t.style] || STYLE.dengeli, ti = t.ti;
+    if (!ti) return base;
+    const width = ti.width === 'dar' ? .82 : ti.width === 'genis' ? 1.16 : 1;
+    const tempo = ti.tempo === 'yavas' ? .88 : ti.tempo === 'hizli' ? 1.14 : 1;
+    const line = ti.line === 'derin' ? -2 : ti.line === 'yuksek' ? 2 : 0;
+    return { ...base, width, w: base.w * width, k: base.k * tempo, line: base.line + line };
+  }
   function prep(t) {
     const used = {};
     t.players.forEach(p => {
@@ -35,7 +45,7 @@
     });
     if (!t.s) t.s = { shots: 0, on: 0, xg: 0, corners: 0, fouls: 0, off: 0, pass: 0, passOk: 0, poss: 0, tackles: 0, saves: 0, goals: 0 };
     let q = 0, n = 0; t.players.forEach(p => { if (!p.off && p.pos !== 'KL') { q += p.at[IX.pas] + p.at[IX.dec] + p.at[IX.tac] * .5 + p.at[IX.wor] * .5; n++; } }); t.q = n ? q / n / 3 : 50;
-    t.S = STYLE[t.style] || STYLE.dengeli; t.A = t.A || 0; t.B = t.B || 0; return t;
+    t.S = instructions(t); t.A = t.A || 0; t.B = t.B || 0; return t;
   }
   const blank = () => ({ g: 0, a: 0, sh: 0, on: 0, ps: 0, ok: 0, key: 0, tk: 0, sv: 0, fo: 0, xg: 0, lost: 0 });
   // yorgunluk, günlük form ve moral özelliklere o an uygulanır
@@ -60,7 +70,7 @@
     const near = (x, y) => { let b = null, bd = 99; for (let i = 0; i < dn; i++) { const d = hyp(DP[i].x - x, DP[i].y - y); if (d < bd) { bd = d; b = DP[i].p; } } return [b, bd]; };
     const press = (d, t) => clamp(Math.exp(-d * tight / 5.2) * (.8 + (t.press || 0) * .5), 0, 1.15);
     const lane = (x1, y1, x2, y2) => { let n = 0; const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy || 1; for (let i = 0; i < dn; i++) { const u = clamp(((DP[i].x - x1) * dx + (DP[i].y - y1) * dy) / l2, .15, .9), d = hyp(DP[i].x - x1 - u * dx, DP[i].y - y1 - u * dy); if (d < 2.6 / tight) n += 1 - d * tight / 2.6; } return n; };
-    const spot = (p, bx, by, off) => { const t = T[who], fwd = (p.bx - 50) * .62 + (t.A > 1 ? 2 : 0); return [clamp(Math.min(bx + fwd * (bx > 70 ? .75 : 1) + num() * 6 + (trans > 0 ? 5 : 0), off - .3 + (p.pos === 'FV' || p.pos === 'KN' ? num() * 1.1 : -2)), 3, 101), clamp(p.by + (by - 34) * .22 + num() * 6, 2, 66)]; };
+    const spot = (p, bx, by, off) => { const t = T[who], fwd = (p.bx - 50) * .62 + (t.A > 1 ? 2 : 0); return [clamp(Math.min(bx + fwd * (bx > 70 ? .75 : 1) + num() * 6 + (trans > 0 ? 5 : 0), off - .3 + (p.pos === 'FV' || p.pos === 'KN' ? num() * 1.1 : -2)), 3, 101), clamp(p.by + (p.by - 34) * ((t.S.width || 1) - 1) + (by - 34) * .22 + num() * 6, 2, 66)]; };
     function pickBy(t, w) { let s = 0; const l = t.players, W = pickBy.W || (pickBy.W = []); for (let i = 0; i < l.length; i++) { W[i] = l[i].off ? 0 : Math.max(0, w(l[i])); s += W[i]; } let r = rng() * s; for (let i = 0; i < l.length; i++) { r -= W[i]; if (r <= 0 && W[i] > 0) return l[i]; } return keeper(t); }
 
     const tick = s => { sec += s; T[who].s.poss += Math.min(s, 6); };
@@ -160,7 +170,7 @@
       }
       if (!best) { tick(1.5); ball = [clamp(x + num() * 3, 3, 100), y]; return; }
       const [q, qx, qy, z, thr, long, L] = best; tick((1.9 + L * .045 + rng() * 1.9) / S.k); at.s.pass++; p.s.ps++;
-      if (thr && rng() < clamp(.072 - (v(q, 'ant') - 60) * .0009 + (df.line || 0) * .004, .02, .16)) { at.s.off++; emit({ k: 'offside', p: q }); dead += 14; at.s.pass--; p.s.ps--; return give(1 - who, GX - qx, 68 - qy); }
+      if (thr && rng() < clamp(.072 - (v(q, 'ant') - 60) * .0009 + ((df.line || 0) + (df.ti ? df.S.line - (STYLE[df.style] || STYLE.dengeli).line : 0)) * .004, .02, .16)) { at.s.off++; emit({ k: 'offside', p: q }); dead += 14; at.s.pass--; p.s.ps--; return give(1 - who, GX - qx, 68 - qy); }
       if (rng() < sig(z)) {
         at.s.passOk++; p.s.ok++; prevPass = { from: p, kind: thr ? 'through' : long ? 'long' : 'short' }; hold = q; ball = [thr ? clamp(qx + 4 + rng() * 6, 0, 99) : qx, qy];
         if (thr && ball[0] > 84 && Math.abs(qy - 34) < 15 && rng() < .46) { tick(2); const c = near(ball[0], ball[1]); return shoot(q, ball[0], qy + (34 - qy) * .4, press(c[1], df) * .7, 'through', p, { one: true }); }
@@ -189,7 +199,7 @@
   function manage(M, t, diff, min, rng) {
     const base = t.base || (t.base = { A: t.A, B: t.B, style: t.style, press: t.press || .3, line: t.line || 0 }), old = t.mode || 'normal';
     let mode = 'normal'; if (min >= 60 && diff < 0) mode = min >= 80 || diff <= -2 ? 'yuklen' : 'hucum'; else if (min >= 70 && diff > 0) mode = min >= 82 ? 'kapan' : 'koru'; if (diff <= -4) mode = 'normal';
-    if (mode !== old) { t.mode = mode; const d = { normal: [0, 0, 0, 0], hucum: [1.4, -1.3, .15, 3], yuklen: [2.4, -2.8, .25, 6], koru: [-1.2, 1.1, -.1, -3], kapan: [-2.3, 2, -.15, -6] }[mode]; t.A = base.A + d[0]; t.B = base.B + d[1]; t.press = clamp(base.press + d[2], 0, 1); t.line = base.line + d[3]; t.style = mode === 'yuklen' && min >= 80 ? 'uzun' : mode === 'kapan' ? 'kontra' : base.style; t.S = STYLE[t.style]; }
+    if (mode !== old) { t.mode = mode; const d = { normal: [0, 0, 0, 0], hucum: [1.4, -1.3, .15, 3], yuklen: [2.4, -2.8, .25, 6], koru: [-1.2, 1.1, -.1, -3], kapan: [-2.3, 2, -.15, -6] }[mode]; t.A = base.A + d[0]; t.B = base.B + d[1]; t.press = clamp(base.press + d[2], 0, 1); t.line = base.line + d[3]; t.style = mode === 'yuklen' && min >= 80 ? 'uzun' : mode === 'kapan' ? 'kontra' : base.style; t.S = instructions(t); }
     const subs = []; if (t.bench && t.bench.length && (t.subs || 0) < 5 && [58, 66, 74, 82].includes(min)) {
       const tired = t.players.filter(p => !p.off && p.pos !== 'KL').sort((a, b) => (a.cond - (a.yc ? 8 : 0)) - (b.cond - (b.yc ? 8 : 0)));
       for (const o of tired.slice(0, 4)) { if (subs.length >= (min === 66 ? 2 : 1) || t.subs >= 5) break; const same = t.bench.filter(b => b.pos === o.pos).sort((a, b) => b.r - a.r)[0]; if (!same || (same.r < o.r - 5 && o.cond > 60)) continue; t.bench.splice(t.bench.indexOf(same), 1); M.replace(t, o, same); t.subs = (t.subs || 0) + 1; subs.push([o, same]); }

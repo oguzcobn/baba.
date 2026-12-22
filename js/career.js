@@ -298,7 +298,7 @@ const Career = (() => {
   }
   const STAND = ['KL', 'ST', 'ST', 'BK', 'BK', 'OS', 'OS', 'OS', 'KN', 'KN', 'FV'];
   const plainTeam = (name, ovr) => ({ name, style: 'dengeli', press: .3, A: 0, B: 0, players: STAND.map((pos, i) => rivalPlayer({ name: name + ' ' + i, pos, r: ovr })) }); // kadrosu bilinmeyen Avrupa kulübü
-  function myTeamNow() { const F = FORMATIONS[S.formation], e = myEdge(S.xi, S.ment); return { name: me().name, style: S.style || 'dengeli', press: S.ti && S.ti.press === 'yuksek' ? .7 : .3, A: e.att, B: e.def, players: F.map(([pos, x, y], i) => { const p = P(S.xi[i]); return p && minePlayer(p, pos, [x, y]); }).filter(Boolean), bench: [] }; }
+  function myTeamNow() { const F = FORMATIONS[S.formation], e = myEdge(S.xi, S.ment); return { name: me().name, style: S.style || 'dengeli', ti: S.ti, press: S.ti && S.ti.press === 'yuksek' ? .7 : S.ti && S.ti.press === 'dusuk' ? .15 : .3, A: e.att, B: e.def, players: F.map(([pos, x, y], i) => { const p = P(S.xi[i]); return p && minePlayer(p, pos, [x, y]); }).filter(Boolean), bench: [] }; }
   const engTeam = id => id === me().id ? myTeamNow() : rivalTeam(id, true);
   const rating = () => { const ad = myAD(S.xi, 'dengeli'); return Math.round((ad.att + ad.def) / 2); };
   const capFor = d => d > 10 ? .85 : d > 6 ? 1.15 : d > 3 ? 1.6 : 3.6;
@@ -449,7 +449,7 @@ const Career = (() => {
       const oldPl = mineT.players; mineT.players = st.xi.map((id, i) => { const p = P(id); if (!p) return null; let q = EP.get(id); if (!q || q.pos !== F[i][0]) { const s = q && q.s; q = minePlayer(p, F[i][0], [F[i][1], F[i][2]]); if (s) q.s = s; EP.set(id, q); } q.cond = p.cond; q.morale = p.morale; q.slot = [F[i][1], F[i][2]]; q.yc = st.cards[id] || 0; q.off = false; return q; }).filter(Boolean);
       const e = myEdge(st.xi, st.ment), pm = planMod(st.style, st.xi, opT.A + avg(oXI.map(p => p.r)) > rating() + 2), D = st.gm - st.go; let a = e.att + pts(pm.me), b = e.def - pts(pm.op);
       st.boosts.forEach(x => { if (st.min <= x.until) { a += pts(x.me); b -= pts(x.op); } }); if (D >= 4) a -= 7;
-      mineT.A = a; mineT.B = b; mineT.style = st.style; mineT.press = st.pressUntil >= st.min ? .85 : S.ti && S.ti.press === 'yuksek' ? .7 : st.ment === 'hucum' || st.ment === 'tumhucum' ? .45 : .3; mineT.line = st.ment === 'tumhucum' ? 5 : st.ment === 'hucum' ? 2.5 : 0;
+      mineT.A = a; mineT.B = b; mineT.style = st.style; mineT.ti = S.ti; mineT.press = st.pressUntil >= st.min ? .85 : S.ti && S.ti.press === 'yuksek' ? .7 : S.ti && S.ti.press === 'dusuk' ? .15 : st.ment === 'hucum' || st.ment === 'tumhucum' ? .45 : .3; mineT.line = st.ment === 'tumhucum' ? 5 : st.ment === 'hucum' ? 2.5 : 0;
       return oldPl;
     };
     syncMine();
@@ -609,7 +609,7 @@ const Career = (() => {
           <p class="cr-plan-lbl">📣 ${T('Kenar komutları', 'Touchline shouts')} <small class="cr-cool">${cool ? `(${cool} ${T('dk sonra', 'min')})` : ''}</small></p><div class="cr-ment cr-shouts">${Object.entries(SH).map(([k, v]) => `<button data-sh="${k}" class="${st.boosts.some(b => b.k === k && st.min <= b.until) ? 'on' : ''}" ${cool ? 'aria-disabled="true"' : ''}>${ic(v[1])}<span>${v[0]}</span></button>`).join('')}</div>
           <p class="cr-plan-lbl">${ic('shield')} ${T('Mentalite', 'Mentality')}</p><div class="cr-ment" aria-label="${T('Mentalite', 'Mentality')}">${Object.entries(MENT()).map(([k, v]) => `<button data-m="${k}" class="${st.ment === k ? 'on' : ''}">${v[0]}</button>`).join('')}</div>
           <p class="cr-plan-lbl">📋 ${T('Hücum planı', 'Attacking plan')}</p><div class="cr-ment cr-plan">${Object.entries(PLANS()).map(([k, v]) => `<button data-pl="${k}" class="${st.style === k ? 'on' : ''}">${v}</button>`).join('')}</div>
-          <p class="cr-plan-lbl">🧠 ${T('Talimatlar', 'Instructions')}</p>${['press', 'line', 'tempo'].map(k => `<div class="cr-ment cr-lti" aria-label="${TI()[k][0]}"><small>${TI()[k][0]}</small>${Object.entries(TI()[k][1]).map(([v, o]) => `<button data-lti="${k}:${v}" class="${S.ti[k] === v ? 'on' : ''}">${o[0]}</button>`).join('')}</div>`).join('')}`);
+          <p class="cr-plan-lbl">🧠 ${T('Talimatlar', 'Instructions')}</p>${['press', 'line', 'width', 'tempo'].map(k => `<div class="cr-ment cr-lti" aria-label="${TI()[k][0]}"><small>${TI()[k][0]}</small>${Object.entries(TI()[k][1]).map(([v, o]) => `<button data-lti="${k}:${v}" class="${S.ti[k] === v ? 'on' : ''}">${o[0]}</button>`).join('')}</div>`).join('')}`);
       }
       drawLines(); ov.classList.toggle('fin', !!st.done);
       { const m = ov.querySelector('.mvp-art'); if (m && !m.dataset.on) { m.dataset.on = 1; heroArt(m, homeT, awayT, [{ name: m.dataset.mvp, label: surn(m.dataset.mvp), pos: (S.matchLog.report.mvp || {}).pos || 'OS', num: +m.dataset.num || [...oNum].filter(([p]) => p.name === m.dataset.mvp).map(([, n]) => n)[0] || 10, side: m.dataset.side, turn: .32 }], 560, 520, { y: 1.3, h: 1.12 }); } }

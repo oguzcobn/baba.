@@ -1,4 +1,10 @@
 # DOKSAN — Değişiklikler
+ 
+## Aşama 05 · İlk taktik güncellemesi (geliştirme dalı)
+- Canlı maçta genişlik seçimi. Pas alacak oyuncunun konumu ve kanat tercihi genişliğe, pas süresi tempoya, savunma bloğu ve ofsayt çizgisi hat talimatına göre değişir. Düşük pres orta presten ayrıldı.
+- Ayarlar her yenilemede temel oyun planından hesaplanır. Kayıt şeması değişmedi.
+- Denge katsayıları oyun varsayımıdır. Mobil tarayıcıda görsel doğrulama ve 3D saha takibi açık.
+- Katalog testinde kariyer için güncel doksan.webp yolu beklenir.
 
 ## v0.5.0 — 2026-12-22 (YAYINDA)
 **Eklenen:** 3D maçta 60/90/120 Hz desteği: simülasyon sabit 1/60 sn adımla ilerler, görüntü her ekran karesinde ara konumla çizilir. Ekran hızı ölçülür, kalite altı basamak arasında kendiliğinden ayarlanır. Kalite düğmesi (Otomatik / Akıcı / Sinema) ve gerçek FPS göstergesi. Ortam gölgesi, çatı gölgesi, tribünde ışık ve derinlik.

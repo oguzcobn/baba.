@@ -9,10 +9,10 @@
 | 03 | Futbolcu veritabanı ve gelişim (v0.3) | VERIFIED — YAYINDA (2026-12-22). PARTIAL: hırs, sadakat, uyum henüz transferi etkilemiyor (B12); rakiplerde günlük form yok (B13) |
 | 04 | Profesyonel maç motoru (v0.4) | VERIFIED — YAYINDA (2026-12-22). PARTIAL: görünen top fiziği 2D/3D sahada ayrı hesaplanıyor (B14); rakip–rakip lig maçları hızlı güç formülüyle (B15) |
 | Ara | 3D grafik ve 120 Hz (v0.5) | IMPLEMENTED — YAYINDA (2026-12-22). Gerçek cihazda FPS ölçümü bekliyor |
-| 05 | Taktik motoru | PLANNED (sıradaki) |
+| 05 | Taktik motoru | PARTIAL — genişlik, tempo, çizgi ve düşük pres bağlandı. Özel diziliş ve bireysel talimatlar açık |
 
 ## Sıradaki işler (öncelik sırasıyla)
-1. P1 · Aşama 05: taktik motoru; talimatların (genişlik, tempo, çizgi) maç motoruna doğrudan bağlanması
+1. P1 · Aşama 05: taktik motoru — mobil canlı maçta talimatları doğrula, özel diziliş ve bireysel görevleri tamamla, dengeyi ölç
 2. P1 · Ekonomi dengesi: kullanıcının bütçesi hâlâ şişiyor (B2; direktifte Aşama 07)
 3. P1 · Avrupa eleme turları ve final; yabancı liglerden katılım (B3)
 4. P2 · Play-off'u canlı oynama (B6), Türkiye Kupası (B4), ligler arası transfer (B5)

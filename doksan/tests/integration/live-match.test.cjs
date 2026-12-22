@@ -17,3 +17,16 @@ test('aynı anda birden çok sakat/cezalı olunca hiçbir oyuncu iki mevkiye yaz
   for (let sd = 1; sd <= 10; sd++) { const t = boot(sd); t.open(); t.C._create('club', 'ts'); for (let w = 0; w < 34; w++) { const s = t.C.state(), xi = s.xi.filter(Boolean); assert.equal(new Set(xi).size, xi.length, `tohum ${sd} hafta ${w}`); t.C._sim(1); } }
   const t = boot(3); t.open(); t.C._create('club', 'ts'); const s = t.C.state(); s.xi[4] = s.xi[1]; t.C._saves().save(s); const q = t.open(); assert.equal(new Set(q.xi).size, 11, 'eski kayıttaki çift yazım açılışta düzelir');
 });
+
+test('kariyer talimatları maç motoruna ve yeniden açılan kayda taşınır', () => {
+  const t=boot(43); t.open(); t.C._create('club','1461');
+  const ti={width:'genis',line:'derin',tempo:'hizli',press:'dusuk'};
+  t.C.state().ti={...ti};
+  const start=t.DK.match.start; let found=false;
+  t.DK.match.start=o=>{
+    const match=start(o), mine=[o.home,o.away].find(side=>side.ti);
+    if(mine){ found=true; assert.deepEqual(mine.ti,ti); assert.equal(mine.press,.15); }
+    return match;
+  };
+  t.C._sim(1); assert.ok(found); assert.deepEqual(t.open().ti,ti);
+});
