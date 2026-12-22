@@ -95,6 +95,97 @@ const Match3D = (() => {
       ctx.putImageData(pixels,0,0);
     });
   }
+  // Reduced-order cloth. Four relative shapes are shared per kit and build.
+  // Displacements are in bind-space metres, before skinning and the shadow pass.
+  const CLOTH = 4;
+  function tailor(g, keeper) {
+    const p = g.attributes.position, uv = g.attributes.uv;
+    const shapes = Array.from({length:CLOTH}, () => new THREE.BufferAttribute(new Float32Array(p.count*3),3));
+    for (let i=0; i<p.count; i++) {
+      const x=p.getX(i), y=p.getY(i), z=p.getZ(i), ax=Math.abs(x), v=uv.getY(i);
+      if (v<.158 || y<.57 || y>1.42) continue; // gloves, boots, socks and collar
+      const shirt=v>.405;
+      let dx=x, dz=z-.028, room, phase;
+      if (shirt) {
+        // Pin the shoulder seam and sleeve, open the lower hem over the waistband.
+        room=.028*(1-ss(1.01,1.4,y))*(1-ss(.07,.111,ax));
+        phase=31*(y-.94)+18*x;
+      } else {
+        // Each leg has its own axis. Leave the inner seam still to avoid crossing.
+        dx-=Math.sign(x)*(.11+(.93-y)*.105);
+        dz=z-.02;
+        room=.021*(1-ss(.63,.93,y))*ss(.035,.095,ax);
+        phase=29*(y-.6)+Math.sign(x)*1.57;
+      }
+      if (!room) continue;
+      const r=Math.max(.03,Math.hypot(dx,dz)), nx=dx/r, nz=dz/r;
+      const flare=room*(keeper && shirt ? .87 : 1);
+      // All modes are radial. Their combined negative lobes cannot exceed opening.
+      const factors=[1,nz,nx,Math.sin(phase+5*z)];
+      for (let k=0;k<CLOTH;k++) {
+        const d=flare*factors[k];
+        shapes[k].setXYZ(i,nx*d,d*(shirt ? .19:.12),nz*d);
+      }
+    }
+    // Compute changes, not absolute normals, preserving the imported seam shading.
+    const tmp=new THREE.BufferGeometry();
+    tmp.setIndex(g.index); tmp.setAttribute('position',p); tmp.computeVertexNormals();
+    const baseNormals=tmp.attributes.normal.array.slice();
+    const work=p.clone(); tmp.setAttribute('position',work);
+    g.morphTargetsRelative=true;
+    g.morphAttributes.position=shapes;
+    g.morphAttributes.normal=shapes.map(shape=>{
+      for(let j=0;j<work.array.length;j++) work.array[j]=p.array[j]+shape.array[j];
+      tmp.computeVertexNormals();
+      const n=tmp.attributes.normal.clone();
+      for(let j=0;j<n.array.length;j++) n.array[j]-=baseNormals[j];
+      return n;
+    });
+  }
+
+  function newCloth(mesh) {
+    return {weights:mesh.morphTargetInfluences, q:new Float32Array(CLOTH),
+      velocity:new Float32Array(CLOTH), ready:false, vx:0, vz:0, yaw:0, vertical:0};
+  }
+  function clothStep(f,dt,vx,vz,yaw,phase,lift,wet,reset) {
+    const q=f.q, vel=f.velocity, w=f.weights;
+    if (reset || !f.ready) {
+      q.fill(0); vel.fill(0); w.fill(0);
+      f.vx=vx; f.vz=vz; f.yaw=yaw; f.vertical=lift; f.ready=true;
+      return;
+    }
+    if (!(dt>0)) return;
+    const sn=Math.sin(yaw), cs=Math.cos(yaw);
+    const turn=Math.atan2(Math.sin(yaw-f.yaw),Math.cos(yaw-f.yaw))/dt;
+    const ax=(vx-f.vx)/dt, az=(vz-f.vz)/dt, vertical=(lift-f.vertical)/dt;
+    f.vx=vx; f.vz=vz; f.yaw=yaw; f.vertical=lift;
+    const speed=Math.min(1,Math.hypot(vx,vz)/8);
+    const drag=.115*speed;
+    const fore=clamp(-drag*(sn*vx+cs*vz)-.047*(sn*ax+cs*az),-1,1);
+    const side=clamp(-drag*(cs*vx-sn*vz)-.047*(cs*ax-sn*az)-.105*turn,-1,1);
+    const stride=Math.sin(phase*2*Math.PI);
+    const open=clamp(speed*.76+Math.abs(vertical)*.16+.22*Math.abs(turn)+.12*speed*stride,0,1);
+    const wave=clamp(speed*stride+.14*vertical+.07*turn,-1,1);
+    // Semi-implicit damped springs with bounded substeps, also at accelerated match speed.
+    const steps=Math.ceil(dt*120), h=dt/steps;
+    for(let k=0;k<CLOTH;k++) {
+      const target=k===0?open:k===1?fore:k===2?side:wave;
+      const omega=(k===3?32:k===0?18:22)*(wet ? .84:1);
+      const damping=omega*(wet?1.7:1.06);
+      for(let j=0;j<steps;j++) {
+        vel[k]+=h*(omega*omega*(target-q[k])-damping*vel[k]);
+        q[k]+=h*vel[k];
+      }
+    }
+    const gain=wet ? .61:1;
+    w[1]=gain*.35*clamp(q[1],-1,1);
+    w[2]=gain*.31*clamp(q[2],-1,1);
+    w[3]=gain*.22*clamp(q[3],-1,1);
+    // Outward envelope: don't pull cloth inside its rest surface when braking.
+    const radial=Math.hypot(w[1],w[2])+Math.abs(w[3]);
+    w[0]=Math.max(radial,gain*.51*clamp(q[0],0,1));
+  }
+
   function preload() {
     if (!supported) return Promise.reject(new Error('WebGL2 yok'));
     probeHz();
@@ -113,6 +204,7 @@ const Match3D = (() => {
           if (['skin','kit','kitgk'].includes(k)) {
             bodies.forEach((body,i)=>{
               body[key] = athlete(mk(data),hdr,i);
+              if (k==='kit' || k==='kitgk') tailor(body[key],k==='kitgk');
               addLod(body[key],.042);
             });
             geo[key] = bodies[1][key];
@@ -302,6 +394,7 @@ const Match3D = (() => {
       const {body,scale} = physique(p,h);
       a.eye = a.add(A.geo['eye' + sfx], eyeM, false); a.ms = [a.add(body['skin' + sfx], skinM[tone], true), a.add(body[gk ? 'kitgk' : 'kit'], a.kitMat, true), a.add(A.geo['hair' + hr + sfx], hairM[hc], false), a.eye];
       a.g.scale.setScalar(scale); a.sc = scale;
+      a.cloth = newCloth(a.ms[1]);
     }
     const act = o.players.map(p => { const a = actor(); dress(a, p); return a; }), refs = [0, 1, 2].map(i => { const a = actor(); dress(a, { name: 'ref' + i * 7, ref: true, pos: 'R', side: 'h', tone: [1, 3, 0][i] }); return a; }), ALL = act.concat(refs);
     [refs[1], refs[2]].forEach(a => { const g = new THREE.Group(), st = new THREE.Mesh(own(new THREE.CylinderGeometry(.008, .008, .55, 6)), own(new THREE.MeshStandardMaterial({ color: '#222' }))); st.position.y = -.2; const f = new THREE.Mesh(own(new THREE.PlaneGeometry(.32, .26)), own(new THREE.MeshStandardMaterial({ color: '#ff4a1c', side: THREE.DoubleSide }))); f.position.set(.16, -.36, 0); g.add(st, f); g.position.set(-.02, -.08, .03); a.bones[BI.RightHand].add(g); });
@@ -479,10 +572,10 @@ const Match3D = (() => {
     let focus = V(0, 0, 0), look = V(0, 0, 0), cp = V(0, 17.6, 61), shotCam = null, celebrate = null, replay = null, catchBy = -1, caught = 0, cardT = -9;
 
     /* ---------- tekrar kaydı ---------- */
-    const RN = 300, rec = { q: new Float32Array(RN * ALL.length * 104), b: new Float32Array(RN * 3), t: new Float32Array(RN), i: 0, n: 0 };
-    function record(t) { if (rec.n && t - rec.t[(rec.i + RN - 1) % RN] < 1 / 45) return; const k = rec.i; ALL.forEach((a, j) => { const o0 = (k * ALL.length + j) * 104; rec.q.set(a.out, o0); rec.q[o0 + 99] = a.g.visible ? a.g.position.x : 999; rec.q[o0 + 100] = a.g.position.y; rec.q[o0 + 101] = a.g.position.z; rec.q[o0 + 102] = a.yaw; rec.q[o0 + 103] = a.tilt; }); rec.b.set([B.x, B.y, B.z], k * 3); rec.t[k] = t; rec.i = (k + 1) % RN; rec.n = Math.min(RN, rec.n + 1); }
+    const RN = 300, frameSize = 104 + CLOTH, rec = { q: new Float32Array(RN * ALL.length * frameSize), b: new Float32Array(RN * 3), t: new Float32Array(RN), i: 0, n: 0 };
+    function record(t) { if (rec.n && t - rec.t[(rec.i + RN - 1) % RN] < 1 / 45) return; const k = rec.i; ALL.forEach((a, j) => { const o0 = (k * ALL.length + j) * frameSize; rec.q.set(a.out, o0); rec.q[o0 + 99] = a.g.visible ? a.g.position.x : 999; rec.q[o0 + 100] = a.g.position.y; rec.q[o0 + 101] = a.g.position.z; rec.q[o0 + 102] = a.yaw; rec.q[o0 + 103] = a.tilt; rec.q.set(a.cloth.weights, o0 + 104); }); rec.b.set([B.x, B.y, B.z], k * 3); rec.t[k] = t; rec.i = (k + 1) % RN; rec.n = Math.min(RN, rec.n + 1); }
     function playRec(t) { let i = (rec.i + RN - rec.n) % RN, k = 0; while (k < rec.n - 2 && rec.t[(i + 1) % RN] <= t) { i = (i + 1) % RN; k++; } const j = (i + 1) % RN, u = clamp((t - rec.t[i]) / Math.max(1e-4, rec.t[j] - rec.t[i]), 0, 1);
-      ALL.forEach((a, m) => { const x = (i * ALL.length + m) * 104, y = (j * ALL.length + m) * 104; for (let q = 0; q < 99; q++) a.out[q] = rec.q[x + q]; for (let b = 0; b < NB; b++) mix(a.out, b * 4, rec.q, y + b * 4, u); for (let q = 96; q < 99; q++) a.out[q] = lerp(rec.q[x + q], rec.q[y + q], u); const v = rec.q[x + 99] < 900 && rec.q[y + 99] < 900; show(a, v); if (!v) return; let dy = rec.q[y + 102] - rec.q[x + 102]; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); a.yaw = rec.q[x + 102] + dy * u; a.tilt = lerp(rec.q[x + 103], rec.q[y + 103], u); a.g.position.set(lerp(rec.q[x + 99], rec.q[y + 99], u), lerp(rec.q[x + 100], rec.q[y + 100], u), lerp(rec.q[x + 101], rec.q[y + 101], u)); apply(a); });
+      ALL.forEach((a, m) => { const x = (i * ALL.length + m) * frameSize, y = (j * ALL.length + m) * frameSize; for (let q = 0; q < 99; q++) a.out[q] = rec.q[x + q]; for (let b = 0; b < NB; b++) mix(a.out, b * 4, rec.q, y + b * 4, u); for (let q = 96; q < 99; q++) a.out[q] = lerp(rec.q[x + q], rec.q[y + q], u); const v = rec.q[x + 99] < 900 && rec.q[y + 99] < 900; show(a, v); if (!v) return; let dy = rec.q[y + 102] - rec.q[x + 102]; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); a.yaw = rec.q[x + 102] + dy * u; a.tilt = lerp(rec.q[x + 103], rec.q[y + 103], u); a.g.position.set(lerp(rec.q[x + 99], rec.q[y + 99], u), lerp(rec.q[x + 100], rec.q[y + 100], u), lerp(rec.q[x + 101], rec.q[y + 101], u)); for(let k=0;k<CLOTH;k++) a.cloth.weights[k]=lerp(rec.q[x+104+k], rec.q[y+104+k], u); apply(a); });
       const n = [0, 1, 2].map(q => lerp(rec.b[i * 3 + q], rec.b[j * 3 + q], u)); spin(n[0], n[1], n[2]); }
     const show = (a, v) => { a.g.visible = v; a.ms.forEach(m => { m.visible = v; }); }, fr = new THREE.Frustum(), frM = new THREE.Matrix4(), bs = new THREE.Sphere(V(0, 0, 0), 4.2);
     // kare dışındaki oyuncu çizilmez; ekranda küçük kalan sade modelle çizilir
@@ -526,7 +619,11 @@ const Match3D = (() => {
       if (A0 && A0.k === 'kick' && A0.dir != null && A0.type !== 'throw' && A0.type !== 'head') { // destek ayağı: vuruş anında top tam ayağın ucunda olsun
         if (!A0.o) { filt(get, A0.t, w, tmpB); const q = A0.left ? 1 : -1, dx = A0.bx - tmpB[0] - Math.sin(A0.dir) * .62 - q * Math.cos(A0.dir) * .16, dz = A0.by - tmpB[1] - Math.cos(A0.dir) * .62 + q * Math.sin(A0.dir) * .16, L = Math.max(1, Math.hypot(dx, dz) / 1.7); A0.o = [dx / L, dz / L]; }
         const u = t - A0.t, e = ss(-.45, -.04, u) * (1 - ss(.08, .75, u)); ox = A0.o[0] * e; oz = A0.o[1] * e; }
-      a.tilt = tilt; const cs = Math.cos(a.yaw), sn = Math.sin(a.yaw); a.g.position.set(x + sx * cs + ox, lift, z - sx * sn + oz); a.x = x; a.z = z; const vis = isRef || f.off[i] !== 1; show(a, vis); if (vis) apply(a);
+      a.tilt = tilt; const cs = Math.cos(a.yaw), sn = Math.sin(a.yaw); a.g.position.set(x + sx * cs + ox, lift, z - sx * sn + oz); a.x = x; a.z = z; const vis = isRef || f.off[i] !== 1; show(a, vis);
+      if (vis) {
+        if (!reduce) clothStep(a.cloth,dt,v*Math.sin(mv),v*Math.cos(mv),a.yaw,a.ph,lift,wet,cut0);
+        apply(a);
+      } else a.cloth.ready=false;
     }
     const KRL = new Float32Array(NB); A.hdr.mirror.forEach((m, i) => { KRL[i] = KICKRUN[m]; });
     const eadd = (q, b, r) => { const j = BI[b] * 4, s = Math.sin(r / 2), c = Math.cos(r / 2), x = q[j], y = q[j + 1], z = q[j + 2], w = q[j + 3]; q[j] = s * w + c * x; q[j + 1] = c * y - s * z; q[j + 2] = c * z + s * y; q[j + 3] = c * w - s * x; };
