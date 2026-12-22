@@ -210,6 +210,7 @@ const App = (() => {
 
   /* ---------------- menü ---------------- */
   const GAMES = [
+    { id: 'solaris', name: ['SOLARIS. — Güneş Sistemi','SOLARIS. — Solar System'], tags: [['Simülasyon','Simulation'], ['Uzay','Space'], ['3D','3D']], best: () => T('Gezegen keşfi · Uzay uçuşu','Planet exploration · Spaceflight') },
     { id: 'piksel-kupa-27', name: ['Piksel Kupa 27','Pixel Cup 27'], tags: [['Futbol','Football'], ['Arcade','Arcade'], ['İki kişilik','Two-player']], best: () => T('Tek maç · Turnuva','Single match · Cup') },
     { id: 'gokyuzunun-son-carklari', name: ['Gökyüzünün Son Çarkları', 'The Last Gears of the Sky'], tags: [['Aksiyon','Action'], ['İnşa','Building'], ['3D','3D']], best: () => T('Savaş makinesi · 3D','War machine · 3D') },
     { id: 'gezi', name: ['GEZİ. — Zen Şehir Yürüyüşleri', 'GEZİ. — Zen City Walks'], tags: [['Keşif','Explore'], ['Şehirler','Cities'], ['Zen','Zen']], best: () => T('13 şehir · 73 sahne','13 cities · 73 scenes') },
@@ -402,6 +403,7 @@ const App = (() => {
   // Cover artwork for the six featured games. Others retain their original SVG artwork.
   // Oyun kütüphanesi kapakları (img/library/*-1280.webp; 640 px sürümü srcset ile)
   const GAME_COVERS = Object.freeze({
+    'solaris': 'img/library/solaris-shot.jpg',
     'piksel-kupa-27': 'img/library/piksel-kupa-27-shot.jpg',
     'gokyuzunun-son-carklari': 'img/library/gokyuzunun-son-carklari-shot.jpg',
     'ninja-rift': 'img/library/ninja-rift-shot.jpg',
@@ -1492,6 +1494,12 @@ const App = (() => {
       tag: T('BABA. · 3D simülasyon · Araç fiziği', 'BABA. · 3D simulation · Vehicle physics'),
       lead: T('Çarpışma senaryolarını kur, araç hasarını ve fizik verilerini gerçek zamanlı incele.', 'Set up collision scenarios and inspect vehicle damage and physics telemetry in real time.'),
       tip: T('Mobilde yatay ekran önerilir. Menüden senaryoyu, aracı ve kamera görünümünü seç; çarpışmayı başlatıp analizi incele.', 'Landscape is recommended on mobile. Choose the scenario, vehicle and camera, then start the crash and review the analysis.')
+    });
+    else if (r === 'solaris') openEmbeddedGame({
+      title: T('SOLARIS. — Güneş Sistemi','SOLARIS. — Solar System'), url: 'games/solaris/index.html',
+      tag: T('BABA. · 3D uzay simülasyonu','BABA. · 3D space simulation'),
+      lead: T('Güneş sistemini keşfet, gezegen ve uydulara yaklaş, uzay aracınla yolculuğa çık.','Explore the solar system, approach planets and moons, and travel aboard your spacecraft.'),
+      tip: T('Gezegenleri menüden seç. Sürükleyerek kamerayı döndür, tekerlek veya iki parmakla yakınlaş.','Select planets from the menu. Drag to rotate the camera; scroll or pinch to zoom.')
     });
     else if (r === 'piksel-kupa-27') openEmbeddedGame({
       title: 'Piksel Kupa 27', url: 'games/piksel-kupa-27/index.html',

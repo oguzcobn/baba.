@@ -7,13 +7,14 @@
 const BABALibrary = (() => {
   const reduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   const IMPORTED_ARCADE = new Set(["demir-cephe","apex-gp","yorunge","solstice-swell","kar","ambermere","element","surus","living-island","gunblood","wild-ones-world","rota-conference","runaway-cheese","sis-hatti","kafa-travma"]);
-  const SHOT = new Set(['piksel-kupa-27','gokyuzunun-son-carklari','frontline','ay1','kokturk','touchline','falcon','gezi','mahalle','akyazi','ninja-rift','pitch','trabzon-drive-3d','geko-bahcesi','lanternlight','human','demir-cephe','apex-gp','yorunge','solstice-swell','kar','ambermere','surus','living-island','runaway-cheese','sis-hatti','subterra']);
+  const SHOT = new Set(['solaris','piksel-kupa-27','gokyuzunun-son-carklari','frontline','ay1','kokturk','touchline','falcon','gezi','mahalle','akyazi','ninja-rift','pitch','trabzon-drive-3d','geko-bahcesi','lanternlight','human','demir-cephe','apex-gp','yorunge','solstice-swell','kar','ambermere','surus','living-island','runaway-cheese','sis-hatti','subterra']);
   const NO1920 = new Set(['pelagos','serpentia','yasam','dune','mudafi','mete-cubugu','kartal','astra-orbit','operasyon-hatti','simitci','yelken','subterra','impact']);
   const COVER = (id, w) => SHOT.has(id) ? `img/library/${id}-shot.jpg` : id === 'modern-age-2026' ? `img/library/modern-age-2026-${w <= 640 ? 640 : 1280}.webp` : IMPORTED_ARCADE.has(id) ? `img/library/${id}-1280.svg` : `img/library/${id}-${w}.webp`;
   const SRCSET = id => SHOT.has(id) ? `img/library/${id}-shot.jpg 960w` : NO1920.has(id) ? `img/library/${id}-640.webp 640w, img/library/${id}-1280.webp 1280w` : id === 'modern-age-2026' ? `${COVER(id, 640)} 640w, ${COVER(id, 1280)} 1280w` : IMPORTED_ARCADE.has(id) ? `${COVER(id, 1280)} 1280w` : `${COVER(id, 640)} 640w, ${COVER(id, 1280)} 1280w, ${COVER(id, 1920)} 1920w`;
 
   // Kategori ve kısa tanıtım metinleri (kart, vitrin ve şeritler)
   const META = {
+    'solaris': {cat:'sim',accent:'#38bdf8',time:['3D uzay · Keşif','3D space · Exploration'],isNew:true,blurb:['Güneş sistemi, gezegenler, uydular, uzay araçları ve yüzey keşifleriyle 3D uzay simülasyonu.','A 3D space simulation with the solar system, planets, moons, spacecraft and surface exploration.']},
     'piksel-kupa-27': {cat:'foot', accent:'#34d399', time:['Tek maç · Turnuva','Single match · Cup'], isNew:true, blurb:['Yıldızını seç, özel güçlerle gol at; yapay zekâya veya arkadaşına karşı mücadele et.','Choose your star, score with special abilities and challenge the AI or a friend.']},
     'gokyuzunun-son-carklari': {cat:'act', accent:'#e7b863', time:['3D · Makine inşası','3D · Machine building'], isNew:true, blurb:['Kendi savaş makineni parçalardan inşa et, atölyeni kullan ve gökyüzünü savun.','Build your own war machine from parts, use your workshop and defend the skies.']},
     'ninja-rift': {cat:'arc', accent:'#26bbad', time:['7 karakter · 10 bölüm','7 heroes · 10 stages'], isNew:true, blurb:['Yedi kahramandan birini seç, on boyutu keşfet ve 500 puanda özel gücünü aç.','Choose one of seven heroes, explore ten dimensions and unlock your power at 500 points.']},
@@ -87,7 +88,7 @@ const BABALibrary = (() => {
   ];
   // BABA. Seçkisi: en iyi oyunlar (oynama geçmişi azken vitrini de bunlar doldurur)
   // En son eklenenler (YENİ etiketi yalnız bunlarda; "Yeni eklenenler" şeridi bunlarla başlar)
-  const FRESH = ['piksel-kupa-27', 'gokyuzunun-son-carklari', 'impact', 'kokturk', 'frontline', 'ay1', 'touchline', 'falcon', 'gezi', 'mahalle', 'ninja-rift'];
+  const FRESH = ['solaris', 'piksel-kupa-27', 'gokyuzunun-son-carklari', 'impact', 'kokturk', 'frontline', 'ay1', 'touchline', 'falcon', 'gezi', 'mahalle', 'ninja-rift'];
   const PICKS = ['frontline', 'touchline', 'kokturk', 'ay1', 'falcon', 'trabzon-drive-3d', 'career', 'gezi', 'jack-boston', 'impact', 'apex-gp', 'lanternlight', 'demir-cephe', 'dsan-shipyard', 'human', 'kar', 'solstice-swell', 'mahalle', 'ninja-rift'];
   // İçeriğe göre şeritler (bir oyun birden çok şeritte yer alabilir; şeridi olmayan oyun "Arcade ve kısa molalar"a düşer)
   const ROWS = [
