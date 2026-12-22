@@ -334,7 +334,7 @@ test.describe('Manager career matchday, transfers and kits',()=>{
   await expect(page.locator('.cr-pre [data-pre]')).toHaveCount(3);
   await page.locator('.cr-pre [data-kick]').click();
   await page.locator('.cr-vsi').click({timeout:1500}).catch(()=>{});
-  await expect(page.locator('.cr-pitch2d canvas').first()).toBeVisible();
+  await expect(page.locator('.cr-pitch2d canvas').filter({visible:true}).first()).toBeVisible();
   await page.addLocatorHandler(page.locator('.crm-subs .crm-x'),async x=>{await x.click();});
   await page.locator('[data-l="spd"]').click();await page.locator('[data-l="spd"]').click();
   await expect(page.locator('.crm-ht .crm')).toBeVisible({timeout:60000});
@@ -529,7 +529,7 @@ test.describe('Career live match full screen layout',()=>{
   await page.locator('.cr-pre [data-kick]').click();
   await page.locator('.cr-vsi').click({timeout:1500}).catch(()=>{});
   if(await page.locator('.cr-pitch2d[hidden]').count())await page.locator('.cr-live [data-l=tv]').click();
-  await expect(page.locator('.cr-pitch2d canvas')).toBeVisible({timeout:15000});
+  await expect(page.locator('.cr-pitch2d canvas').filter({visible:true}).first()).toBeVisible({timeout:15000});
   const geometry=await page.evaluate(()=>{
     const overlay=document.querySelector('.cr-live-ov').getBoundingClientRect();
     const pitch=document.querySelector('.cr-pitch2d').getBoundingClientRect();
