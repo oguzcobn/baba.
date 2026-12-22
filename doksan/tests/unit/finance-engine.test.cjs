@@ -9,7 +9,7 @@ test('eski kayıt açılınca kasa aynı kalır; bir hafta sonunda kasa, kalemle
   const again = boot(3, t.mem).open(); assert.equal(again.budget, q.budget); assert.deepEqual(again.led, q.led);
 });
 test('kasa eksiye düşünce kredi açılır, borç sınırında transfer durur, taksit defteri işler', () => {
-  const t = boot(5); t.open(); t.C._create('club', 'ts'); const s = t.C.state(); s.offers = null; s.sponsor = { win: 0, title: 0, up: 0 }; s.budget = -6; t.C._sim(1); assert.ok(t.C.state().budget >= 0 && t.C.state().loan.left > 4);
+  const t = boot(5); t.open(); t.C._create('club', 'ts'); const s = t.C.state(); s.squad.length = Math.min(26, s.squad.length); s.offers = null; s.sponsor = { win: 0, title: 0, up: 0 }; s.budget = -6; t.C._sim(1); assert.ok(t.C.state().budget >= 0 && t.C.state().loan.left > 4);
   const x = t.C._market().filter(q => q.price > 1).sort((a, b) => a.price - b.price)[0]; t.C.state().budget = 50; const z = t.C._buy(x, { fee: 2, wage: .01, loan: false, inst: true });
   if (t.C.state().loan.left > 6) assert.equal(z, null); t.C.state().loan = null; const b = t.C.state().budget, y = t.C._buy(x, { fee: 2, wage: .01, loan: false, inst: true }) || z; assert.ok(y); if (!z) assert.ok(Math.abs(b - t.C.state().budget - 1.1) < 1e-6); assert.equal(t.C.state().dues.length, 1); t.C._sim(1); assert.equal(t.C.state().dues[0].left, 33); assert.ok(t.C.state().fin.out.taksit > 0);
 });
