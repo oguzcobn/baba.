@@ -6,9 +6,9 @@
 | 00 | Teknik denetim ve belgeler | VERIFIED |
 | 01 | Kariyer motoru, kayıt güvenliği, lig geçişleri (v0.1) | VERIFIED — YAYINDA (2026-12-22, ae0c472) |
 | 02 | Yaşayan futbol evreni (v0.2) | VERIFIED — YAYINDA (2026-12-22, ae0c472). PARTIAL: maç içi rakip taktiği (B10), uzak lig kadroları (B11) |
-| 03 | Futbolcu veritabanı ve gelişim (v0.3) | VERIFIED — yayınlanmadı. PARTIAL: hırs, sadakat, uyum henüz transferi etkilemiyor (B12); rakiplerde günlük form yok (B13) |
-| 04 | Profesyonel maç motoru (v0.4) | VERIFIED — yayınlanmadı. PARTIAL: görünen top fiziği 2D/3D sahada ayrı hesaplanıyor (B14); rakip–rakip lig maçları hızlı güç formülüyle (B15) |
-| Ara | 3D grafik ve 120 Hz (v0.5) | IMPLEMENTED — yayınlanmadı. Gerçek cihazda FPS ölçümü bekliyor |
+| 03 | Futbolcu veritabanı ve gelişim (v0.3) | VERIFIED — YAYINDA (2026-12-22). PARTIAL: hırs, sadakat, uyum henüz transferi etkilemiyor (B12); rakiplerde günlük form yok (B13) |
+| 04 | Profesyonel maç motoru (v0.4) | VERIFIED — YAYINDA (2026-12-22). PARTIAL: görünen top fiziği 2D/3D sahada ayrı hesaplanıyor (B14); rakip–rakip lig maçları hızlı güç formülüyle (B15) |
+| Ara | 3D grafik ve 120 Hz (v0.5) | IMPLEMENTED — YAYINDA (2026-12-22). Gerçek cihazda FPS ölçümü bekliyor |
 | 05 | Taktik motoru | PLANNED (sıradaki) |
 
 ## Sıradaki işler (öncelik sırasıyla)
