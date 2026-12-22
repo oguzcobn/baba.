@@ -210,6 +210,7 @@ const App = (() => {
 
   /* ---------------- menü ---------------- */
   const GAMES = [
+    { id: 'piksel-kupa-27', name: ['Piksel Kupa 27','Pixel Cup 27'], tags: [['Futbol','Football'], ['Arcade','Arcade'], ['İki kişilik','Two-player']], best: () => T('Tek maç · Turnuva','Single match · Cup') },
     { id: 'gokyuzunun-son-carklari', name: ['Gökyüzünün Son Çarkları', 'The Last Gears of the Sky'], tags: [['Aksiyon','Action'], ['İnşa','Building'], ['3D','3D']], best: () => T('Savaş makinesi · 3D','War machine · 3D') },
     { id: 'gezi', name: ['GEZİ. — Zen Şehir Yürüyüşleri', 'GEZİ. — Zen City Walks'], tags: [['Keşif','Explore'], ['Şehirler','Cities'], ['Zen','Zen']], best: () => T('13 şehir · 73 sahne','13 cities · 73 scenes') },
     { id: 'mahalle', name: ['Mahalle — Klasik Sanal Dünya', 'Mahalle — Classic Social World'], tags: [['Sosyal','Social'], ['Trabzon','Trabzon'], ['Keşif','Explore']], best: () => T('Trabzon Sokağı · 4 Bölge','Trabzon Street · 4 districts') },
@@ -401,6 +402,7 @@ const App = (() => {
   // Cover artwork for the six featured games. Others retain their original SVG artwork.
   // Oyun kütüphanesi kapakları (img/library/*-1280.webp; 640 px sürümü srcset ile)
   const GAME_COVERS = Object.freeze({
+    'piksel-kupa-27': 'img/library/piksel-kupa-27-shot.jpg',
     'gokyuzunun-son-carklari': 'img/library/gokyuzunun-son-carklari-shot.jpg',
     'ninja-rift': 'img/library/ninja-rift-shot.jpg',
     'gezi': 'img/library/gezi-shot.jpg',
@@ -1490,6 +1492,12 @@ const App = (() => {
       tag: T('BABA. · 3D simülasyon · Araç fiziği', 'BABA. · 3D simulation · Vehicle physics'),
       lead: T('Çarpışma senaryolarını kur, araç hasarını ve fizik verilerini gerçek zamanlı incele.', 'Set up collision scenarios and inspect vehicle damage and physics telemetry in real time.'),
       tip: T('Mobilde yatay ekran önerilir. Menüden senaryoyu, aracı ve kamera görünümünü seç; çarpışmayı başlatıp analizi incele.', 'Landscape is recommended on mobile. Choose the scenario, vehicle and camera, then start the crash and review the analysis.')
+    });
+    else if (r === 'piksel-kupa-27') openEmbeddedGame({
+      title: 'Piksel Kupa 27', url: 'games/piksel-kupa-27/index.html',
+      tag: T('BABA. · Arcade futbol','BABA. · Arcade football'),
+      lead: T('Yıldızını seç; yapay zekâya veya bir arkadaşına karşı oyna, turnuvada kupayı kazan.','Pick a star, play against AI or a friend and win the cup.'),
+      tip: T('A/D: hareket, W: zıpla, F/Boşluk: şut, G/E: özel güç. Mobilde ekrandaki kontrolleri kullan.','A/D: move, W: jump, F/Space: shoot, G/E: special. Use on-screen controls on mobile.')
     });
     else if (r === 'pitch') openEmbeddedGame({
       title: 'PITCH.', url: 'games/pitch/index.html',
