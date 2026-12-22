@@ -9,7 +9,7 @@
    ===================================================================== */
 const Career = (() => {
   'use strict';
-  const DK = DOKSAN, CF = DK.config, LE = DK.league, PL = DK.player, RND = () => DK.random.next(); // rastgelelik tek kaynaktan (testte tohumlanır)
+  const DK = DOKSAN, CF = DK.config, LE = DK.league, PL = DK.player, ME = DK.match, RND = () => DK.random.next(); // rastgelelik tek kaynaktan (testte tohumlanır)
   const VER = 1, WEEKS = 34, MAXSQ = 30, MINSQ = 16;
   const T = (tr, en) => (typeof I18N !== 'undefined' && I18N.lang === 'en') ? en : tr;
   // Türkçe ek uyumu: Salah'ın, Onuachu'nun, Fabinho'nun, Muçi'de, Şimşir'den
@@ -85,7 +85,6 @@ const Career = (() => {
   }
   // gol şekilleri: plana göre olasılık
   const GOALS = () => ({ long: T('ceza sahası dışından müthiş bir şutla', 'with a stunning strike from outside the box'), cross: T('kanattan gelen ortada kafayla', 'with a header from a cross'), through: T('ara pasla kaleciyle karşı karşıya kalıp soğukkanlı bir vuruşla', 'one-on-one after a through ball, coolly'), corner: T('kornerden gelen topta', 'from a corner'), pen: T('penaltıdan', 'from the penalty spot'), rebound: T('dönen topu tamamlayarak', 'by tucking in the rebound'), fk: T('frikikten kavisli bir vuruşla', 'with a curling free kick'), cutin: T('içeri kat edip uzak köşeye plase vuruşla', 'cutting inside and curling into the far corner'), cutback: T('çizgiden geri çıkan topa vurarak', 'from a cutback'), target: T('pivotun indirdiği topa ilk vuruşla', 'first time from the target man’s lay-off') });
-  const GW = { dengeli: { long: 1, cross: 1, through: 1.2, corner: .6, pen: .4, rebound: .8, fk: .3, cutin: .8, cutback: 1, target: .6 }, kisa: { through: 1.8, cutback: 1.4, rebound: 1, cutin: 1, long: .6, cross: .5, corner: .5, pen: .5, fk: .3, target: .3 }, kanat: { cross: 2.6, cutback: 2, corner: .9, cutin: 1.2, through: .6, long: .5, rebound: .9, pen: .4, fk: .3, target: .5 }, arapas: { through: 3, cutin: .8, long: .6, cutback: .8, cross: .5, rebound: .6, corner: .5, pen: .5, fk: .3, target: .4 }, uzun: { target: 2.6, cross: 1.6, corner: 1, rebound: 1.2, long: 1, through: .5, cutback: .4, pen: .4, fk: .4, cutin: .3 }, kontra: { through: 2.8, cutin: 1, long: .8, cutback: 1, cross: .5, rebound: .5, corner: .4, pen: .5, fk: .3, target: .4 } };
   let clubList = null; // kulüp verisi sabittir; her maçta yeniden üretilmez
   const clubs = () => clubList || (clubList = typeof CAREER_2026_EXPANSION !== 'undefined' ? CAREER_2026_EXPANSION.getAllCareerClubs() : (typeof DRAFT_CLUBS !== 'undefined' ? DRAFT_CLUBS : []));
   // Illustrative, unlicensed club universes with generated fictional squads.
@@ -282,6 +281,24 @@ const Career = (() => {
     const ti = tiAD(S.ti || TI_DEF, S.style || 'dengeli');
     return { att: ti.att + ad.att + clamp(ra, -3, 3) * .6 + m[1] - (extra || 0) + fam + (tr === 'hucum' ? 1.2 : tr === 'top' ? .4 : 0), def: ad.def + clamp(rd, -3, 3) * .6 + m[2] - (extra || 0) + ti.def + fam + (tr === 'savunma' ? 1.2 : tr === 'top' ? .4 : 0) };
   }
+  /* ---- maç motoru takımları (doksan/simulation/match-engine.js) ---- */
+  // mentalite, rol, talimat, antrenman ve uyumun hücum/savunmaya kattığı puan (kadro gücü hariç)
+  function myEdge(xiIds, ment) {
+    const F = FORMATIONS[S.formation], ad = adFrom(F.map(([pos], i) => { const p = P(xiIds[i]); return p ? { slot: pos, r: eff(p, pos) } : { slot: pos, r: 45 }; })), full = myAD(xiIds, ment);
+    return { att: full.att - ad.att, def: full.def - ad.def };
+  }
+  const minePlayer = (p, pos, slot) => ({ id: p.id, ref: p, name: p.name, pos, slot, r: p.r, at: PL.sync(p).at, cond: p.cond, day: p.day || 0, morale: p.morale, fit: fit(p, pos) * .55 });
+  const rivalPlayer = (q, big) => { const p = PL.sync({ name: q.name, pos: q.pos, r: q.r, age: 26, pot: q.r }); p.id = q.name; p.cond = 97; p.morale = 70; p.day = PL.day(p, { big, rng: RND }); return p; };
+  const DIV = 12.5, pts = f => DIV * Math.log(Math.max(.05, f)); // eski güç formülündeki çarpanların özellik puanı karşılığı
+  function rivalTeam(id, big) {
+    const c = CLUB(id) || { id, name: id, players: [] }, xi = clubXI(c), names = new Set(xi.map(p => p.name)), rows = (S.uni && S.uni.squads[id]) || [], u = S.uni && S.uni.clubs[id], f = u ? ME && DK.universe.PHIL[u.ph] : [0, 0], q = u ? (u.co.q - 3) * .2 : 0;
+    const bench = rows.filter(x => !names.has(x[0])).map(x => ({ name: x[0], pos: x[1], r: x[2] })).sort((a, b) => b.r - a.r), gk = bench.find(x => x.pos === 'KL');
+    return { name: c.name, style: u ? u.ph : 'dengeli', press: .3, line: 0, A: f[0] + q, B: f[1] + q, players: xi.map(x => rivalPlayer(x, big)), bench: (gk ? [gk] : []).concat(bench.filter(x => x.pos !== 'KL').slice(0, 8)).map(x => rivalPlayer(x, big)) };
+  }
+  const STAND = ['KL', 'ST', 'ST', 'BK', 'BK', 'OS', 'OS', 'OS', 'KN', 'KN', 'FV'];
+  const plainTeam = (name, ovr) => ({ name, style: 'dengeli', press: .3, A: 0, B: 0, players: STAND.map((pos, i) => rivalPlayer({ name: name + ' ' + i, pos, r: ovr })) }); // kadrosu bilinmeyen Avrupa kulübü
+  function myTeamNow() { const F = FORMATIONS[S.formation], e = myEdge(S.xi, S.ment); return { name: me().name, style: S.style || 'dengeli', press: S.ti && S.ti.press === 'yuksek' ? .7 : .3, A: e.att, B: e.def, players: F.map(([pos, x, y], i) => { const p = P(S.xi[i]); return p && minePlayer(p, pos, [x, y]); }).filter(Boolean), bench: [] }; }
+  const engTeam = id => id === me().id ? myTeamNow() : rivalTeam(id, true);
   const rating = () => { const ad = myAD(S.xi, 'dengeli'); return Math.round((ad.att + ad.def) / 2); };
   const capFor = d => d > 10 ? .85 : d > 6 ? 1.15 : d > 3 ? 1.6 : 3.6;
   function lambdas(hAD, aAD) {
@@ -424,90 +441,93 @@ const Career = (() => {
     const meH = fx.home ? 'h' : 'a', opH = fx.home ? 'a' : 'h';
     const tv = c => { if (m2 && !quick) m2.push(c); };
     const meName = me().name, line = (txt, cls) => { st.lines.unshift({ m: st.min, txt, cls }); if (!quick) { if (cls === 'goal') Crowd.roar(fx.home); else if (cls === 'conc') Crowd.roar(!fx.home); } if (!quick) { if (cls === 'goal' || cls === 'conc' || cls === 'red') renderLive(); else drawLines(); } };
-    const lams = () => { const mAD = myAD(st.xi, st.ment, st.red * 3.5), o = { att: oAD.att - st.oppRed * 3.5, def: oAD.def - st.oppRed * 3.5 }; const [lh, la] = fx.home ? lambdas(mAD, o) : lambdas(o, mAD); const pm = planMod(st.style, st.xi, (oAD.att + oAD.def) > (mAD.att + mAD.def) + 2); const r = fx.home ? { me: lh * pm.me, op: la * pm.op } : { me: la * pm.me, op: lh * pm.op }; /* fark 4'ü geçince öndeki takım tempoyu düşürür */ if (st.gm - st.go >= 4) r.me *= .4; if (st.go - st.gm >= 4) r.op *= .4; st.boosts.forEach(b => { if (st.min <= b.until) { r.me *= b.me; r.op *= b.op; } }); /* devre arası konuşması ve kenar komutları */ return r; };
-    // gol şekli: plana ve golcünün mevkisine uygun (stoper ara pasla değil kafayla / kornerden atar)
-    const POSHOW = { ST: ['corner', 'cross', 'rebound'], BK: ['corner', 'cross', 'rebound', 'cutback'], OS: ['long', 'through', 'rebound', 'cutback', 'target', 'fk', 'pen', 'corner'], KN: ['cutin', 'through', 'cutback', 'cross', 'long', 'pen', 'rebound'], FV: ['through', 'cross', 'cutback', 'pen', 'rebound', 'corner', 'target', 'long'] };
-    const howFor = (p, styleKey) => { const w = GW[styleKey] || GW.dengeli, ok = (POSHOW[p.pos] || Object.keys(w)).filter(k => k !== 'fk' || traitsOf(p).includes('FREEKICK_MASTER') || p.pos === 'OS'); return wpick(ok, k => (w[k] || .3) * (k === 'cross' && traitsOf(p).includes('AERIAL_THREAT') ? 2 : 1) * (k === 'cutin' && traitsOf(p).includes('FINESSE_SHOT') ? 2.5 : 1)); };
-    const scorerMe = () => { const ps = st.xi.map((id, i) => ({ p: P(id), pos: F[i][0] })).filter(x => x.p); const s = wpick(ps.filter(x => x.pos !== 'KL'), x => (SCW[x.pos] || .2) * Math.pow(1.06, x.p.r - 70) * Math.pow(1.03, PL.edge(x.p, 'fin') + PL.edge(x.p, 'com') * .4) * (traitsOf(x.p).includes('AERIAL_THREAT') && (st.style === 'kanat' || st.style === 'uzun') ? 1.4 : 1)); const as = chance(.78) ? wpick(ps.filter(x => x !== s), x => (ASW[x.pos] || .2) * Math.pow(1.025, PL.edge(x.p, 'vis') + PL.edge(x.p, 'cro') * .5) * Math.pow(1.04, x.p.r - 70)) : null; return [s, as]; };
-    const scorerOp = () => { const s = wpick(oXI.filter(x => x.pos !== 'KL'), x => (SCW[x.pos] || .2) * Math.pow(1.06, x.r - 70)); const as = chance(.75) ? wpick(oXI.filter(x => x !== s), x => ASW[x.pos] || .2) : null; return [s, as]; };
-    const HOW = () => [T('ceza sahası dışından müthiş bir şutla', 'with a stunning strike from outside the box'), T('sağ kanattan gelen ortada kafayla', 'with a header from a right-wing cross'), T('kaleciyle karşı karşıya kalıp soğukkanlı bir vuruşla', 'one-on-one with the keeper, coolly'), T('kısa korner organizasyonunda', 'from a short corner routine'), T('penaltıdan', 'from the penalty spot'), T('kafa vuruşunda dönen topu tamamlayarak', 'by tucking in the rebound'), T('serbest vuruştan', 'from a free kick')];
+    /* motor takımları: benim takımım her dakika ekrandaki kadro, taktik ve komutlardan yeniden kurulur */
+    const EP = new Map(), mineT = { name: me().name, players: [], bench: [] }, opT = rivalTeam(opp.id, bigGame), mm = m => m > 90 ? '90+' + (m - 90) : m;
+    if (!opT.players.length) opT.players = plainTeam(opp.name, 66).players;
+    const syncMine = () => {
+      const oldPl = mineT.players; mineT.players = st.xi.map((id, i) => { const p = P(id); if (!p) return null; let q = EP.get(id); if (!q || q.pos !== F[i][0]) { const s = q && q.s; q = minePlayer(p, F[i][0], [F[i][1], F[i][2]]); if (s) q.s = s; EP.set(id, q); } q.cond = p.cond; q.morale = p.morale; q.slot = [F[i][1], F[i][2]]; q.yc = st.cards[id] || 0; q.off = false; return q; }).filter(Boolean);
+      const e = myEdge(st.xi, st.ment), pm = planMod(st.style, st.xi, opT.A + avg(oXI.map(p => p.r)) > rating() + 2), D = st.gm - st.go; let a = e.att + pts(pm.me), b = e.def - pts(pm.op);
+      st.boosts.forEach(x => { if (st.min <= x.until) { a += pts(x.me); b -= pts(x.op); } }); if (D >= 4) a -= 7;
+      mineT.A = a; mineT.B = b; mineT.style = st.style; mineT.press = st.pressUntil >= st.min ? .85 : S.ti && S.ti.press === 'yuksek' ? .7 : st.ment === 'hucum' || st.ment === 'tumhucum' ? .45 : .3; mineT.line = st.ment === 'tumhucum' ? 5 : st.ment === 'hucum' ? 2.5 : 0;
+      return oldPl;
+    };
+    syncMine();
+    const G = ME.start({ home: fx.home ? mineT : opT, away: fx.home ? opT : mineT, rng: RND });
+    st.stats = { me: mineT.s, op: opT.s }; let lastTo = 90, prevS = null;
     let ov = null;
     const minuteTick = () => {
       if (st.done) return;
       st.min++;
-      const L = lams(), m = st.min;
-      // maç istatistikleri: topla oynama, pas, şut, xG, korner, faul
-      const SM = st.stats.me, SO = st.stats.op, dirShout = st.boosts.some(b => b.k === 'dikine' && m <= b.until);
-      const shareP = clamp(L.me / (L.me + L.op) * .5 + .25 + (st.style === 'kisa' ? .06 : st.style === 'kontra' || st.style === 'uzun' ? -.06 : 0) - (oSt === 'kisa' ? .06 : oSt === 'kontra' || oSt === 'uzun' ? -.06 : 0), .2, .8);
-      st.mw = (st.mw || 0) * .82 + (RND() - .5) * .55; st.momH[m - 1] = Math.round(clamp((L.me - L.op) / (L.me + L.op) * .75 + st.mw + (RND() - .5) * .25, -1, 1) * 100) / 100; // dakika dakika baskı (raporda grafik)
-      if (!quick) Crowd.level(clamp(.5 + (fx.home ? 1 : -1) * st.momH[m - 1] * .35 + (importantHome ? .2 : 0), 0, 1));
-      if (RND() < shareP) SM.poss++; else SO.poss++;
-      [[SM, L.me, shareP, st.style, true], [SO, L.op, 1 - shareP, oSt, false]].forEach(([s, lam, sh, sty, mine]) => {
-        const n = Math.round(sh * (sty === 'kisa' ? 12 : sty === 'uzun' ? 7 : 9) + RND() * 2);
-        const acc = clamp(.78 + (mine ? (S.training === 'top' ? .04 : 0) + (famNow() - 50) / 800 - (dirShout ? .03 : 0) : 0) + (sty === 'kisa' ? .05 : sty === 'uzun' ? -.07 : sty === 'kontra' ? -.03 : 0), .55, .93);
-        s.pass += n; for (let i = 0; i < n; i++) if (RND() < acc) s.passOk++;
-        if (RND() < (3 + lam * 4.2) / 90) { s.shots++; s.xg += clamp(lam / (4 + lam * 4.5) * (.5 + RND() * .8), .02, .4); if (RND() < .28) s.on++; }
-        if (RND() < (2.4 + lam * 1.8) / 90) s.corners++;
-        if (RND() < .135) s.fouls++;
-      });
-      if (m2 && !quick) { m2.setPress(meH, st.ment === 'hucum' || st.ment === 'tumhucum' || S.ti.press === 'yuksek' || st.pressUntil >= m); if (m % 3 === 0) m2.setCond(meH, Object.fromEntries(st.xi.map(id => P(id)).filter(Boolean).map(p => [p.name, p.cond]))); }
-      // goller
-      if (RND() < L.me / 90) { st.gm++; let [s, a] = scorerMe(); const how = howFor(s.p, st.style); if (how === 'pen' || how === 'fk') a = null;
-        s.p.g++; s.p.sg++; if (a) { a.p.a++; a.p.sa++; } st.ev.push({ t: 'me', sc: s.p.name, as: a && a.p.name, min: m, how, style: st.style });
-        lgAdd(s.p.name, me().id, 1, 0); if (a) lgAdd(a.p.name, me().id, 0, 1); SM.shots++; SM.on++; SM.xg += how === 'pen' ? .76 : .22 + RND() * .3; if (how === 'corner') SM.corners++;
-        const fouler = pick(oXI).name, gm = st.gm, go = st.go;
-        let shownClip = null;
-        const show = () => {
-          const actualHow = (shownClip && shownClip.actualHow) || how;
-          if (actualHow === 'pen') line(`🟨 ${m}' ${T(`Penaltı! ${s.p.name} ceza sahasında düşürüldü, ${fouler} sarı kart gördü.`, `Penalty! ${s.p.name} is brought down in the box; ${fouler} is booked.`)}`);
-          if (actualHow === 'fk') line(`${m}' ${T('Faul sonrası serbest vuruş kullanılıyor.', 'A free kick follows the foul.')}`);
-          st.dGm++; line(`⚽ ${m}' ${T('GOL!', 'GOAL!')} ${s.p.name} ${GOALS()[actualHow]}${a ? ' — ' + T('asist', 'assist') + ': ' + a.p.name : ''}. ${scoreTxt(gm, go)}`, 'goal');
-        };
-        if (m2 && !quick) { shownClip = { side: meH, min: m, sc: s.p.name, as: a && a.p.name, out: 'goal', how, style: st.style, onShow: show }; tv(shownClip); } else show(); }
-      if (RND() < L.op / 90) { st.go++; let [s, a] = scorerOp(); const how = howFor(s, oSt); if (how === 'pen' || how === 'fk') a = null; st.ev.push({ t: 'op', sc: s.name, as: a && a.name, min: m, how });
-        lgAdd(s.name, opp.id, 1, 0); if (a) lgAdd(a.name, opp.id, 0, 1); SO.shots++; SO.on++; SO.xg += how === 'pen' ? .76 : .22 + RND() * .3; if (how === 'corner') SO.corners++;
-        const gm = st.gm, go = st.go;
-        let shownClip = null;
-        const show = () => {
-          const actualHow = (shownClip && shownClip.actualHow) || how;
-          if (actualHow === 'pen') line(`${m}' ${T(`${opp.name} lehine penaltı!`, `Penalty to ${opp.name}!`)}`);
-          else if (actualHow === 'fk') line(`${m}' ${T(`${opp.name} lehine serbest vuruş.`, `Free kick to ${opp.name}.`)}`);
-          st.dGo++; line(`⚽ ${m}' ${opp.name}: ${s.name} ${GOALS()[actualHow]}. ${scoreTxt(gm, go)}`, 'conc');
-        };
-        if (m2 && !quick) { shownClip = { side: opH, min: m, sc: s.name, as: a && a.name, out: 'goal', how, onShow: show }; tv(shownClip); } else show(); }
-      // büyük fırsatlar: metinde ne yazıyorsa 2D sahada o oynanır (kurtarış / aut / direk / blok / ofsayt)
-      if (RND() < .035) {
-        const mine = RND() < L.me / (L.me + L.op), nm = mine ? scorerMe()[0].p.name : scorerOp()[0].name, out = pick(['save', 'save', 'miss', 'miss', 'post', 'block', 'offside']), S2 = mine ? SM : SO;
-        if (out === 'offside') S2.off++; else { S2.shots++; S2.xg += .08 + RND() * .2; if (out === 'save') S2.on++; }
-        const txt = { save: T(`${trs(nm, 'gen')} şutunu kaleci son anda çeldi!`, `Great save to deny ${nm}!`), miss: T(`${nm} vurdu, top az farkla auta çıktı.`, `${nm} shoots — just wide.`), post: T(`${nm} vurdu, top direkten döndü!`, `${nm} hits the post!`), block: T(`${trs(nm, 'gen')} şutunda savunma araya girdi.`, `${nm}'s shot is blocked.`), offside: T(`${nm} ofsayta takıldı.`, `${nm} is caught offside.`) }[out];
-        let clip = null;
-        const show = () => { const real = (clip && clip.actualOut) || out; if (real !== out && out === 'offside') { S2.off--; S2.shots++; S2.xg += .06; } line(`${m}' ${real === out ? txt : T(`${trs(nm, 'gen')} şutunda savunma araya girdi.`, `${nm}'s shot is blocked.`)}`, 'ch'); }; // sahada ne oynandıysa o yazılır
-        if (m2 && !quick) tv(clip = { side: mine ? meH : opH, min: m, sc: nm, out, onShow: show }); else show();
+      const m = st.min, SM = st.stats.me, SO = st.stats.op;
+      syncMine(); G.setTeam(mineT);
+      if (m >= 55 && !st.oppFrozen) { const x = ME.manage(G, opT, st.go - st.gm, m, RND);
+        if (x.mode === 'hucum' || x.mode === 'yuklen') line(`📋 ${mm(m)}' ${T(`${opp.name} riske giriyor: savunma çizgisi öne çıktı.`, `${opp.name} take risks and push up.`)}`); if (x.mode === 'koru' || x.mode === 'kapan') line(`📋 ${mm(m)}' ${T(`${opp.name} skoru korumak için geri çekildi.`, `${opp.name} drop back to protect the lead.`)}`);
+        x.subs.forEach(([o, n]) => { const num = 30 + (st.opSubs = (st.opSubs || 0) + 1); if (m2) m2.sub(opH, o.name, n.name, null, num, n.cond); line(`🔁 ${mm(m)}' ${opp.name}: ${o.name} ⟶ ${n.name}`); }); }
+      const evs = G.minute(); G.tire(opT, .27);
+      if (m === 90) { lastTo = 90 + G.added(); line(`⏱ 90' ${T(`En az ${lastTo - 90} dakika eklenecek.`, `At least ${lastTo - 90} added minutes.`)}`, 'ht'); }
+      // baskı grafiği: o dakikadaki top sahipliği ve üretilen gol beklentisi
+      { const c = [SM.poss, SO.poss, SM.xg, SO.xg], d = prevS ? c.map((v, i) => v - prevS[i]) : c; prevS = c; const t = d[0] + d[1] || 1; st.mw = (st.mw || 0) * .6 + clamp((d[0] - d[1]) / t * .45 + (d[2] - d[3]) * 2.2, -1, 1) * .55; if (m <= 90) st.momH[m - 1] = Math.round(clamp(st.mw * 1.25, -1, 1) * 100) / 100; }
+      if (!quick) Crowd.level(clamp(.5 + (fx.home ? 1 : -1) * st.mw * .5 + (importantHome ? .2 : 0), 0, 1));
+      if (m2 && !quick) { m2.setPress(meH, st.ment === 'hucum' || st.ment === 'tumhucum' || S.ti.press === 'yuksek' || st.pressUntil >= m); m2.setPress(opH, opT.mode === 'hucum' || opT.mode === 'yuklen'); if (m % 3 === 0) m2.setCond(meH, Object.fromEntries(st.xi.map(id => P(id)).filter(Boolean).map(p => [p.name, p.cond]))); }
+      let pf = null;
+      for (const e of evs) {
+        const mine = e.t === meH;
+        if (e.k === 'foul') { pf = e; if (e.card) cardFor(!mine, e, m); }
+        else if (e.k === 'offside') { SM && RND() < .3 && chanceLine(mine, e.p, 'offside', null, m); }
+        else if (e.k === 'shot') { if (e.out === 'goal') goalLine(mine, e, pf, m); else if (e.how === 'pen' || e.out === 'post' || e.xg > (e.out === 'save' ? .13 : .2)) chanceLine(mine, e.p, e.out, e, m); }
       }
-      // kartlar
-      if (RND() < .011) { const cand = st.xi.map((id, i) => ({ p: P(id), pos: F[i][0] })).filter(x => x.p && x.pos !== 'KL'); const x = wpick(cand, c => ({ ST: 2, BK: 1.6, OS: 1.6, KN: .8, FV: .7 })[c.pos] || 1); if (x) { const n = (st.cards[x.p.id] || 0) + 1; st.cards[x.p.id] = n; if (n >= 2) { const show = () => line(`🟥 ${m}' ${x.p.name} ${T('ikinci sarıdan kırmızı kart gördü! 10 kişi kaldık.', 'is sent off for a second yellow! Down to ten.')}`, 'red'); st.reds.push({ t: 'me', name: x.p.name, min: m, red: true, dogso: false }); if (m2 && !quick) tv({ kind: 'red', side: opH, min: m, fouler: x.p.name, dogso: false, out: pick(['save', 'miss', 'block']), onShow: show }); else show(); sendOff(x.p); } else { x.p.yc++; SM.fouls++; if (m2 && !quick) m2.card(meH, x.p.name, 'Y'); line(`🟨 ${m}' ${x.p.name} ${T('sarı kart gördü.', 'is booked.')}`); } } }
-      if (RND() < .0009) { const cand = st.xi.map(id => P(id)).filter(p => p && p.pos !== 'KL'); const p = pick(cand); if (p) { const show = () => line(`🟥 ${m}' ${p.name} ${T('son adam olarak rakibi düşürdü — direkt kırmızı kart!', 'brings down the last man — straight red!')}`, 'red'); st.reds.push({ t: 'me', name: p.name, min: m, red: true, dogso: true }); if (m2 && !quick) tv({ kind: 'red', side: opH, min: m, fouler: p.name, dogso: true, out: pick(['save', 'miss', 'block']), onShow: show }); else show(); p.sus = 2; sendOff(p); } }
-      if (RND() < .011) { const yp = pick(oXI.filter(x => x.pos !== 'KL' && !st.opReds[x.name])); if (yp) { st.opCards[yp.name] = (st.opCards[yp.name] || 0) + 1; SO.fouls++; if (m2 && !quick) m2.card(opH, yp.name, 'Y'); line(`🟨 ${m}' ${opp.name}: ${yp.name} ${T('sarı kart gördü.', 'is booked.')}`); } }
-      if (RND() < .0008 && !st.oppRed) { st.oppRed = 1; const rp = pick(oXI.filter(x => x.pos !== 'KL' && x.pos !== 'FV')); st.opReds[rp.name] = 1; st.reds.push({ t: 'op', name: rp.name, min: m, red: true, dogso: true }); const show = () => line(`🟥 ${m}' ${rp.name} ${T(`kırmızı kart gördü, ${opp.name} 10 kişi kaldı!`, `is sent off — ${opp.name} are down to ten!`)}`, 'red'); if (m2 && !quick) tv({ kind: 'red', side: meH, min: m, fouler: rp.name, dogso: true, out: pick(['save', 'miss', 'block']), onShow: show }); else show(); }
       // kondisyon ve sakatlık
       st.xi.forEach(id => { const p = P(id); if (!p) return; p.cond = clamp(p.cond - (.22 + (p.age > 30 ? .05 : 0) + (st.ment === 'tumhucum' || st.ment === 'hucum' ? .03 : 0) + (st.pressUntil >= m ? .07 : 0) + tiFat(S.ti || TI_DEF)) * PL.stamina(p) * (S.training === 'fizik' ? .85 : 1), 0, 100);
         const risk = .00012 * (p.cond < 55 ? 3.2 : p.cond < 70 ? 1.8 : 1) * (1 - S.fac.med * .08) * (S.training === 'fizik' ? .8 : 1) * PL.injuryRisk(p);
         if (RND() < risk) { p.inj = Math.max(1, Math.round((1 + rnd(5)) * (1 - S.fac.med * .12))); p.wear = (p.wear || 0) + p.inj; p.ih = (p.ih || []).concat([[S.year, p.inj]]).slice(-8); st.injured.push(p.id); line(`🚑 ${m}' ${p.name} ${T(`sakatlandı (${p.inj} hafta)!`, `is injured (${p.inj} wk)!`)}${st.subs < 5 ? ' ' + T('Oyuncu değişikliği yap.', 'Make a substitution.') : ''}`, 'inj'); if (quick || st.subs >= 5) autoSubFor(p.id); else { st.paused = true; if (!quick) { renderLive(); openSubs(p.id); } } } });
       if (m === 45) { line(`⏸ 45' ${T('İlk yarı sona erdi', 'Half-time')}: ${scoreTxt(st.gm, st.go)}`, 'ht'); if (!quick && !st.htDone) { st.ht = true; st.paused = true; } } // devre arası: maç otomatik durur
       if (m === 61 && /trabzonspor/i.test(homeT.name)) line(`${m}' ${T('Tribünler ayakta, telefon ışıkları yandı: “BİZE HER YER TRABZON!”', 'The whole ground is on its feet with phone lights: “BİZE HER YER TRABZON!”')}`, 'ht');
-      if (m >= 90) { end(); return; }
+      if (quick && m >= 58 && m % 8 === 2) assistantSubs();
+      if (m >= lastTo) { end(); return; }
       if (!quick) renderLive();
     };
+    // motor olayları → anlatım, 2D/3D pozisyon ve kayıt. Sahada, metinde ve istatistikte aynı olay görünür.
+    function goalLine(mine, e, pf, m) {
+      const how = e.how, sN = e.p.name, aN = e.as ? e.as.name : null; if (mine) st.gm++; else st.go++;
+      if (mine) { e.p.ref.g++; e.p.ref.sg++; if (e.as) { e.as.ref.a++; e.as.ref.sa++; } } const cid = mine ? me().id : opp.id; lgAdd(sN, cid, 1, 0); if (aN) lgAdd(aN, cid, 0, 1);
+      const ev = { t: mine ? 'me' : 'op', sc: sN, as: aN, min: m, how, xg: Math.round(e.xg * 100) / 100 }; if (mine) ev.style = st.style; st.ev.push(ev);
+      const gm = st.gm, go = st.go, tn = mine ? me().name : opp.name; let clip = null;
+      const show = () => {
+        const real = (clip && clip.actualHow) || how;
+        if (real === 'pen') line(`${mm(m)}' ${T(`${tn} lehine penaltı!`, `Penalty to ${tn}!`)}${pf && pf.pen ? ' ' + T(`Faulü yapan: ${pf.by.name}.`, `Foul by ${pf.by.name}.`) : ''}`);
+        else if (real === 'fk') line(`${mm(m)}' ${T(`${tn} lehine tehlikeli bölgede serbest vuruş.`, `Free kick to ${tn} in a dangerous area.`)}`);
+        if (mine) st.dGm++; else st.dGo++;
+        line(mine ? `⚽ ${mm(m)}' ${T('GOL!', 'GOAL!')} ${sN} ${GOALS()[real] || GOALS().through}${aN ? ' — ' + T('asist', 'assist') + ': ' + aN : ''}. ${scoreTxt(gm, go)}` : `⚽ ${mm(m)}' ${opp.name}: ${sN} ${GOALS()[real] || GOALS().through}. ${scoreTxt(gm, go)}`, mine ? 'goal' : 'conc');
+      };
+      if (m2 && !quick) { clip = { side: mine ? meH : opH, min: m, sc: sN, as: aN, out: 'goal', how, onShow: show }; if (mine) clip.style = st.style; tv(clip); } else show();
+    }
+    function chanceLine(mine, p, out, e, m) {
+      const nm = p.name, S2 = mine ? st.stats.me : st.stats.op, pen = e && e.how === 'pen';
+      const txt = pen ? (out === 'save' ? T(`PENALTI KAÇTI! ${trs(nm, 'gen')} vuruşunu kaleci kurtardı.`, `PENALTY SAVED! ${nm} is denied from the spot.`) : T(`PENALTI KAÇTI! ${nm} topu dışarı gönderdi.`, `PENALTY MISSED! ${nm} fails to score from the spot.`)) : { save: T(`${trs(nm, 'gen')} şutunu kaleci son anda çeldi!`, `Great save to deny ${nm}!`), miss: T(`${nm} vurdu, top az farkla auta çıktı.`, `${nm} shoots — just wide.`), post: T(`${nm} vurdu, top direkten döndü!`, `${nm} hits the post!`), block: T(`${trs(nm, 'gen')} şutunda savunma araya girdi.`, `${nm}'s shot is blocked.`), offside: T(`${nm} ofsayta takıldı.`, `${nm} is caught offside.`) }[out];
+      let clip = null;
+      const show = () => { const real = (clip && clip.actualOut) || out; if (real !== out && out === 'offside') S2.off = Math.max(0, S2.off - 1); line(`${mm(m)}' ${real === out ? txt : T(`${trs(nm, 'gen')} atağında savunma araya girdi.`, `${nm}'s attack is broken up.`)}`, 'ch'); };
+      if (m2 && !quick) { clip = { side: mine ? meH : opH, min: m, sc: nm, out, onShow: show }; if (e) clip.how = e.how; tv(clip); } else show();
+    }
+    function cardFor(mineCard, e, m) {
+      const p = e.by, nm = p.name, red = e.card !== 'yellow';
+      if (!red) { if (mineCard) { st.cards[p.id] = (st.cards[p.id] || 0) + 1; p.ref.yc++; } else st.opCards[nm] = (st.opCards[nm] || 0) + 1; if (m2 && !quick) m2.card(mineCard ? meH : opH, nm, 'Y'); line(`🟨 ${mm(m)}' ${mineCard ? '' : opp.name + ': '}${nm} ${T('sarı kart gördü.', 'is booked.')}`); return; }
+      const dogso = e.card === 'red'; st.reds.push({ t: mineCard ? 'me' : 'op', name: nm, min: m, red: true, dogso });
+      const show = () => line(`🟥 ${mm(m)}' ${mineCard ? '' : opp.name + ': '}${nm} ${dogso ? T('direkt kırmızı kart gördü!', 'is shown a straight red!') : T('ikinci sarıdan kırmızı kart gördü!', 'is sent off for a second yellow!')} ${T('Takımı eksik kaldı.', 'His side are a man down.')}`, 'red');
+      if (m2 && !quick) tv({ kind: 'red', side: mineCard ? opH : meH, min: m, fouler: nm, dogso, out: 'block', onShow: show }); else show();
+      if (mineCard) { if (dogso) p.ref.sus = 2; sendOff(p.ref); } else { st.oppRed++; st.opReds[nm] = 1; }
+    }
+    // hızlı simülasyonda yardımcı antrenör de rakip gibi yorulanı değiştirir
+    function assistantSubs() { if (st.subs >= 5) return; const i = st.xi.map((id, k) => [P(id), k]).filter(x => x[0] && F[x[1]][0] !== 'KL' && x[0].cond < 66).sort((a, b) => a[0].cond - b[0].cond).map(x => x[1])[0]; if (i == null) return; const pos = F[i][0], c = benchNow().filter(q => fit(q, pos) >= -3 && eff(q, pos) >= eff(P(st.xi[i]), pos) - 4).sort((a, b) => eff(b, pos) - eff(a, pos))[0]; if (c) autoSubFor(st.xi[i], c); }
     function sendOff(p) { const i = st.xi.indexOf(p.id); if (i >= 0) st.xi[i] = null; st.red++; p.sus = Math.max(p.sus, 1); st.outMin[p.id] = st.min; st.cards[p.id] = Math.max(2, st.cards[p.id] || 0); (st.sentOff = st.sentOff || {})[p.id] = 1; }
-    function autoSubFor(outId) {
+    function autoSubFor(outId, inn) {
       const i = st.xi.indexOf(outId); if (i < 0) return; const pos = F[i][0];
-      const cand = benchNow().sort((a, b) => eff(b, pos) - eff(a, pos))[0];
+      const cand = inn || benchNow().sort((a, b) => eff(b, pos) - eff(a, pos))[0];
       if (cand && st.subs < 5) { if (m2) m2.sub(meH, P(outId).name, cand.name, null, cand.num, cand.cond); st.outMin[outId] = st.min; st.inMin[cand.id] = st.min; st.xi[i] = cand.id; st.played.add(cand.id); st.subs++; line(`🔁 ${st.min}' ${P(outId).name} ⟶ ${cand.name}`); } else st.xi[i] = null;
     }
     function end() {
       st.done = true; clearInterval(timer); if (!quick) { Crowd.whistle(3); setTimeout(() => Crowd.level(.15), 1500); }
       const res = fx.home ? { h: me().id, a: opp.id, gh: st.gm, ga: st.go } : { h: opp.id, a: me().id, gh: st.go, ga: st.gm };
-      const L = lams(); res.lh = fx.home ? L.me : L.op; res.la = fx.home ? L.op : L.me;
+      res.lh = Math.max(.2, fx.home ? st.stats.me.xg : st.stats.op.xg); res.la = Math.max(.2, fx.home ? st.stats.op.xg : st.stats.me.xg);
       if (m2) { m2.flush(); } st.dGm = st.gm; st.dGo = st.go;
       line(`🏁 ${T('Maç sona erdi', 'Full time')}: ${scoreTxt(st.gm, st.go)}`, 'ft');
       st.played.forEach(id => { const p = P(id); if (p) { p.apps++; } });
@@ -519,28 +539,18 @@ const Career = (() => {
     // Maç sonu raporu: takım istatistikleri, her oyuncuya 1.0–10.0 maç puanı ve maçın adamı
     function buildReport() {
       const SM = st.stats.me, SO = st.stats.op, tp = SM.poss + SO.poss || 1, won = st.gm > st.go, lost = st.gm < st.go;
-      const rate = (r, pos, g, a, yc, rc, conc, mins, w, l, saves, day) => {
-        let v = 6.2 + (r - 72) * .03 + (w ? .35 : l ? -.3 : 0) + g * 1.15 + a * .7 - yc * .35 - rc * 1.6 + (day == null ? (RND() - .5) * .9 : day * .22);
-        if (pos === 'KL' || pos === 'ST' || pos === 'BK') v += conc === 0 ? .7 : -Math.min(1.2, conc * .28);
-        if (pos === 'KL') v += Math.min(1.2, (saves || 0) * .2);
-        if (mins < 25) v = 6 + (v - 6) * .55;
-        return clamp(Math.round(v * 10) / 10, 1, 10);
-      };
-      const cnt = (t, name, k) => st.ev.filter(e => e.t === t && e[k] === name).length;
-      const my = [...st.played].map(id => P(id)).filter(Boolean).map(p => { const mins = (st.outMin[p.id] != null ? st.outMin[p.id] : Math.max(st.min, 90)) - (st.inMin[p.id] || 0), sent = st.sentOff && st.sentOff[p.id];
-        return { name: p.name, pos: p.pos, num: p.num, g: cnt('me', p.name, 'sc'), a: cnt('me', p.name, 'as'), yc: sent ? 0 : (st.cards[p.id] ? 1 : 0), rc: sent ? 1 : 0, mins: clamp(mins, 1, 90), sub: (st.inMin[p.id] || 0) > 0 }; });
-      my.forEach(x => { x.r = rate(P2r(x.name), x.pos, x.g, x.a, x.yc, x.rc, st.go, x.mins, won, lost, SO.on - st.go, (S.squad.find(p => p.name === x.name) || {}).day); const q = S.squad.find(p => p.name === x.name); if (q) q.form = (q.form || []).concat([x.r]).slice(-5); });
-      const op = oXI.map(x => ({ name: x.name, pos: x.pos, g: cnt('op', x.name, 'sc'), a: cnt('op', x.name, 'as'), yc: st.opCards[x.name] ? 1 : 0, rc: st.opReds[x.name] ? 1 : 0, mins: 90 }));
-      op.forEach(x => { x.r = rate((oXI.find(o => o.name === x.name) || {}).r || 72, x.pos, x.g, x.a, x.yc, x.rc, st.gm, 90, lost, won, SM.on - st.gm); });
+      const cnt = (t, name, k) => st.ev.filter(e => e.t === t && e[k] === name).length, num = q => q.s ? { sh: q.s.sh, kp: q.s.key, tk: q.s.tk, sv: q.s.sv, pa: q.s.ps ? Math.round(q.s.ok / q.s.ps * 100) : 0 } : {};
+      const my = [...st.played].map(id => P(id)).filter(p => p && EP.get(p.id)).map(p => { const q = EP.get(p.id), mins = clamp((st.outMin[p.id] != null ? st.outMin[p.id] : 90) - (st.inMin[p.id] || 0), 1, 90), sent = st.sentOff && st.sentOff[p.id], yc = sent ? 0 : (st.cards[p.id] ? 1 : 0), rc = sent ? 1 : 0;
+        const x = Object.assign({ name: p.name, pos: p.pos, num: p.num, g: cnt('me', p.name, 'sc'), a: cnt('me', p.name, 'as'), yc, rc, mins, sub: (st.inMin[p.id] || 0) > 0 }, num(q)); x.r = ME.rating(q, { yc, rc, won, lost, conc: st.go, mins }); p.form = (p.form || []).concat([x.r]).slice(-5); return x; });
+      const op = opT.players.concat(opT.gone || []).map(q => { const yc = st.opReds[q.name] ? 0 : st.opCards[q.name] ? 1 : 0, rc = st.opReds[q.name] ? 1 : 0, sub = !oXI.some(o => o.name === q.name); return Object.assign({ name: q.name, pos: q.pos, g: cnt('op', q.name, 'sc'), a: cnt('op', q.name, 'as'), yc, rc, mins: 90, sub, r: ME.rating(q, { yc, rc, won: lost, lost: won, conc: st.gm, mins: sub ? 25 : 90 }) }, num(q)); });
       const all = my.map(x => Object.assign({ me: true }, x)).concat(op), mvp = all.slice().sort((a, b) => b.r - a.r || b.g - a.g)[0];
       const side = s => ({ shots: s.shots, on: Math.min(s.shots, s.on), xg: Math.round(s.xg * 100) / 100, corners: s.corners, fouls: s.fouls, off: s.off, pass: s.pass ? Math.round(s.passOk / s.pass * 100) : 0 });
       return { poss: Math.round(SM.poss / tp * 100), me: side(SM), op: side(SO), my: my.sort((a, b) => b.r - a.r), opp: op.sort((a, b) => b.r - a.r), mvp: mvp ? { name: mvp.name, r: mvp.r, me: !!mvp.me, g: mvp.g, a: mvp.a } : null, talk: st.talk, mom: st.momH.slice(0, 90), evs: st.ev.map(e => ({ t: e.t, min: e.min, sc: e.sc })), reds: st.reds.map(c => ({ t: c.t, min: c.min })) };
     }
-    const P2r = name => { const p = S.squad.find(q => q.name === name); return p ? p.r : 72; };
     let timer = 0;
     if (quick) { while (!st.done) minuteTick(); return; }
     // ---------- arayüz ----------
-    ov = document.createElement('div'); ov.className = 'cr-live-ov'; clubVars(ov, homeT, awayT); ov.style.setProperty('--me', fx.home ? 'var(--h)' : 'var(--a)'); ov.style.setProperty('--op', fx.home ? 'var(--a)' : 'var(--h)');
+    ov = document.createElement('div'); ov.className = 'cr-live-ov'; clubVars(ov, homeT, awayT); ov.style.setProperty('--mi', fx.home ? 'var(--hi)' : 'var(--ai)'); ov.style.setProperty('--me', fx.home ? 'var(--h)' : 'var(--a)'); ov.style.setProperty('--op', fx.home ? 'var(--a)' : 'var(--h)');
     ov.innerHTML = `<div class="cr-live" role="dialog" aria-modal="true" aria-label="${T('Canlı maç', 'Live match')}"><div class="cr-top"></div><div class="cr-pitch2d" hidden></div><div class="cr-dyn"></div></div>`;
     (document.fullscreenElement || document.webkitFullscreenElement || document.querySelector('#draft-section.football-fullscreen-fallback, #career-section.football-fullscreen-fallback') || document.body).appendChild(ov); document.body.classList.add('cr-live-open');
     const SHOUTS = () => ({ baski: [T('Baskıyı Artır', 'Press Harder'), 'press', 1.12, 1.05, 8], konsantre: [T('Konsantre Ol', 'Concentrate'), 'eye', 1, .88, 8], ov: [T('Öv', 'Praise'), 'thumb', 1.05, .98, 6], dikine: [T('Daha Dikine Oyna', 'Play More Direct'), 'arrowUp', 1.1, 1.04, 8] });
@@ -571,9 +581,9 @@ const Career = (() => {
     let shownScore='0:0';
     function renderLive() {
       if (!ov) return;
-      const L = lams(), share = clamp(Math.round(L.me / (L.me + L.op) * 100), 25, 75), SH = SHOUTS(), cool = Math.max(0, 6 - (st.min - st.shoutAt));
-      ov.querySelector('.cr-top').innerHTML = ICZ(`<div class="cr-match-kicker"><span>DOKSAN. / ${T('MAÇ MERKEZİ', 'MATCH CENTRE')}</span><span class="cr-live-status">${st.done ? T('MAÇ BİTTİ', 'FULL TIME') : st.htOpen ? T('DEVRE ARASI', 'HALF-TIME') : '● ' + T('CANLI MAÇ', 'LIVE MATCH')}</span></div><header class="cr-score"><span><i class="cr-score-kit">${jersey(homeT, { size: 26 })}</i>${esc(homeT.name)}</span><b>${fx.home ? st.dGm : st.dGo} – ${fx.home ? st.dGo : st.dGm}</b><span>${esc(awayT.name)}<i class="cr-score-kit">${jersey(awayT, { size: 26, away: cdist(KIT(homeT).c1, KIT(awayT).c1) < 110 })}</i></span><em>${st.done ? T('MS', 'FT') : st.min + "'"}</em></header>
-        <div class="cr-prog"><i style="width:${st.min / 90 * 100}%"></i></div>
+      const share = clamp(Math.round(50 + (st.mw || 0) * 45), 10, 90), SH = SHOUTS(), cool = Math.max(0, 6 - (st.min - st.shoutAt));
+      ov.querySelector('.cr-top').innerHTML = ICZ(`<div class="cr-match-kicker"><span>DOKSAN. / ${T('MAÇ MERKEZİ', 'MATCH CENTRE')}</span><span class="cr-live-status">${st.done ? T('MAÇ BİTTİ', 'FULL TIME') : st.htOpen ? T('DEVRE ARASI', 'HALF-TIME') : '● ' + T('CANLI MAÇ', 'LIVE MATCH')}</span></div><header class="cr-score"><span><i class="cr-score-kit">${jersey(homeT, { size: 26 })}</i>${esc(homeT.name)}</span><b>${fx.home ? st.dGm : st.dGo} – ${fx.home ? st.dGo : st.dGm}</b><span>${esc(awayT.name)}<i class="cr-score-kit">${jersey(awayT, { size: 26, away: cdist(KIT(homeT).c1, KIT(awayT).c1) < 110 })}</i></span><em>${st.done ? T('MS', 'FT') : mm(st.min) + "'"}</em></header>
+        <div class="cr-prog"><i style="width:${Math.min(100, st.min / 90 * 100)}%"></i></div>
         <div class="cr-mom"><span>${T('Baskı', 'Momentum')}</span><div><i style="width:${share}%"></i></div><small>${share}% – ${100 - share}%</small></div>`);
       const score=st.dGm+':'+st.dGo;
       if (st.done) shownScore = score;
@@ -754,19 +764,19 @@ const Career = (() => {
     const sg = log.home ? 1 : -1, W2 = 600, H2 = 120, mid = H2 / 2, bw = W2 / 90, hc = KIT(hT).c1 || '#59e13b', acol = matchKits(hT, aT).a.c1 || '#ff6b6e';
     const sm = mom.map((v, i) => (v + (mom[i - 1] ?? v) * .6 + (mom[i + 1] ?? v) * .6) / 2.2 * sg); // yumuşatılmış; ev sahibi bakış açısı
     const bars = sm.map((v, i) => { const h = Math.abs(v) * (mid - 8); return `<rect x="${(i * bw + .4).toFixed(1)}" y="${(v > 0 ? mid - h : mid).toFixed(1)}" width="${(bw - .8).toFixed(1)}" height="${Math.max(.5, h).toFixed(1)}" fill="${v > 0 ? hc : acol}"/>`; }).join('');
-    const mark = (min, home, txt, cls) => { const x = clamp((min - .5) * bw, 6, W2 - 6); const y = home ? 8 : H2 - 8; return `<g class="${cls}"><line x1="${x}" x2="${x}" y1="${home ? 8 : mid}" y2="${home ? mid : H2 - 8}"/>${cls === 'g' ? `<circle cx="${x}" cy="${y}" r="5.5"/><path d="M${x - 2.4} ${y - 1}l2.4-1.8 2.4 1.8-.9 2.8h-3z"/>` : `<rect x="${x - 3.5}" y="${y - 5}" width="7" height="10" rx="1"/>`}</g>`; };
+    const mark = (min, home, txt, cls) => { const x = clamp((Math.min(90, min) - .5) * bw, 6, W2 - 6); const y = home ? 8 : H2 - 8; return `<g class="${cls}"><line x1="${x}" x2="${x}" y1="${home ? 8 : mid}" y2="${home ? mid : H2 - 8}"/>${cls === 'g' ? `<circle cx="${x}" cy="${y}" r="5.5"/><path d="M${x - 2.4} ${y - 1}l2.4-1.8 2.4 1.8-.9 2.8h-3z"/>` : `<rect x="${x - 3.5}" y="${y - 5}" width="7" height="10" rx="1"/>`}</g>`; };
     const marks = (r.evs || []).map(e => mark(e.min, (e.t === 'me') === log.home, '⚽', 'g')).join('') + (r.reds || []).map(c => mark(c.min, (c.t === 'me') === log.home, '🟥', 'c')).join('');
     return `<div class="cr-mom2"><p class="eyebrow">📈 ${T('Baskı grafiği', 'Attack momentum')}</p><div class="cr-mom2-leg"><span style="--c:${hc}">${esc(teamName(log.res.h))}</span><span style="--c:${acol}">${esc(teamName(log.res.a))}</span></div>
       <svg class="cr-mom2-chart" viewBox="0 0 ${W2} ${H2 + 14}" role="img" aria-label="${T('Dakika dakika baskı grafiği', 'Minute-by-minute momentum chart')}"><rect x="0" y="0" width="${W2}" height="${H2}" rx="8" class="bg"/>${bars}<line x1="0" x2="${W2}" y1="${mid}" y2="${mid}" class="axis"/><line x1="${45 * bw}" x2="${45 * bw}" y1="4" y2="${H2 - 4}" class="ht"/>${marks}
       ${[0, 15, 30, 45, 60, 75, 90].map(m => `<text class="t" x="${clamp(m * bw, 8, W2 - 10)}" y="${H2 + 12}">${m}'</text>`).join('')}</svg>
-      <ul class="cr-mom2-ev">${(r.evs || []).slice().sort((a, b) => a.min - b.min).map(e => `<li class="${(e.t === 'me') === log.home ? 'h' : 'a'}"><b>${e.min}'</b> ⚽ ${esc(e.sc || '')}</li>`).join('')}</ul></div>`;
+      <ul class="cr-mom2-ev">${(r.evs || []).slice().sort((a, b) => a.min - b.min).map(e => `<li class="${(e.t === 'me') === log.home ? 'h' : 'a'}"><b>${e.min > 90 ? '90+' + (e.min - 90) : e.min}'</b> ⚽ ${esc(e.sc || '')}</li>`).join('')}</ul></div>`;
   }
   function reportHTML(log) {
     const r = log && log.report; if (!r) return '';
     const res = log.res, hN = teamName(res.h), aN = teamName(res.a), Hs = log.home ? r.me : r.op, As = log.home ? r.op : r.me, ph = log.home ? r.poss : 100 - r.poss;
     const hT = S.teams.find(t => t.id === res.h) || {}, aT = S.teams.find(t => t.id === res.a) || {};
     const row = (l, a, b, wa, wb) => { const sum = (wa + wb) || 1; return `<div class="cr-rep-row"><b>${a}</b><span>${l}</span><b>${b}</b><div class="cr-rep-bar"><i style="--w:${Math.round(wa / sum * 100)}%"></i><i style="--w:${Math.round(wb / sum * 100)}%"></i></div></div>`; };
-    const plist = (arr, title, team) => `<div class="cr-rep-team"><h4>${jersey(team, { size: 22 })}${esc(title)}</h4>${arr.map(p => `<div class="cr-rep-pl ${r.mvp && r.mvp.name === p.name ? 'mvp' : ''}"><span class="pz">${PZ(p.pos)}</span><b>${esc(p.name)}${p.sub ? ` <small>${T('yedek', 'sub')}</small>` : ''}</b><em>${ic('ball').repeat(Math.min(4, p.g || 0))}${ic('assist').repeat(Math.min(3, p.a || 0))}${p.yc ? ic('yc') : ''}${p.rc ? ic('rc') : ''}${r.mvp && r.mvp.name === p.name ? ic('star') : ''}</em><strong class="${p.r >= 7.5 ? 'hi' : p.r < 6 ? 'lo' : ''}">${p.r.toFixed(1)}</strong></div>`).join('')}</div>`;
+    const plist = (arr, title, team) => `<div class="cr-rep-team"><h4>${jersey(team, { size: 22 })}${esc(title)}</h4>${arr.map(p => `<div class="cr-rep-pl ${r.mvp && r.mvp.name === p.name ? 'mvp' : ''}"><span class="pz">${PZ(p.pos)}</span><b>${esc(p.name)}${p.sub ? ` <small>${T('yedek', 'sub')}</small>` : ''}${p.pa != null ? `<small class="dk-pl">${[p.sv ? p.sv + ' ' + T('kurtarış', 'saves') : '', p.sh ? p.sh + ' ' + T('şut', 'shots') : '', p.kp ? p.kp + ' ' + T('kilit pas', 'key passes') : '', p.tk ? p.tk + ' ' + T('top kazanma', 'tackles') : '', '%' + p.pa + ' ' + T('pas', 'passing')].filter(Boolean).join(' · ')}</small>` : ''}</b><em>${ic('ball').repeat(Math.min(4, p.g || 0))}${ic('assist').repeat(Math.min(3, p.a || 0))}${p.yc ? ic('yc') : ''}${p.rc ? ic('rc') : ''}${r.mvp && r.mvp.name === p.name ? ic('star') : ''}</em><strong class="${p.r >= 7.5 ? 'hi' : p.r < 6 ? 'lo' : ''}">${p.r.toFixed(1)}</strong></div>`).join('')}</div>`;
     const mvpTeam = r.mvp ? (r.mvp.me ? me() : S.teams.find(t => t.id === log.opp) || {}) : null, mvpNum = r.mvp && r.mvp.me ? ((S.squad.find(p => p.name === r.mvp.name) || {}).num || '') : '';
     const cv = matchKits(hT, aT), vars = `--h:${cv.h.c1};--h2:${cv.h.c2 || '#fff'};--hi:${inkOn(cv.h.c1)};--a:${cv.a.c1};--a2:${cv.a.c2 || '#fff'};--ai:${inkOn(cv.a.c1)}`, mvpH = r.mvp && (r.mvp.me === !!log.home);
     return `<section class="cr-rep" style="${vars}" aria-label="${T('Maç sonu raporu', 'Post-match report')}">
@@ -886,7 +896,8 @@ const Career = (() => {
     if (CF.league(own).system === 'TUR') std[own] = order;
     const ad = id => id === me().id ? myAD(S.xi) : oppAD({ id });
     const rates = (h, a, neutral) => { const H = ad(h), A = ad(a), x = lambdas(H, A); if (!neutral) return x; const y = lambdas(A, H); return [(x[0] + y[1]) / 2, (x[1] + y[0]) / 2]; };
-    const out = LE.resolveSeason('TUR', std, { rates, rng: RND, forced: forced && CF.league(own).system === 'TUR' ? forced : null });
+    const playKO = (h, a, neutral) => ME.play({ home: engTeam(h), away: engTeam(a), neutral, knockout: true, rng: RND }); // play-off maçları da aynı motorla oynanır
+    const out = LE.resolveSeason('TUR', std, { rates, play: playKO, rng: RND, forced: forced && CF.league(own).system === 'TUR' ? forced : null });
     out.champions[own] = order[0]; out.season = S.season;
     return out;
   }
@@ -1607,9 +1618,7 @@ const Career = (() => {
     const U = S.uefaState; if (!U) return;
     const m = U.myMatches.find(x => x.week === weekIdx && !x.played); if (!m) return;
     const myPow = rating(), opPow = m.opp.ovr;
-    const lh = m.home ? 1.35 * Math.exp((myPow - opPow) / 12) : 1.35 * Math.exp((opPow - myPow) / 12);
-    const la = m.home ? 1.15 * Math.exp((opPow - myPow) / 12) : 1.15 * Math.exp((myPow - opPow) / 12);
-    const gh = poisson(clamp(lh, .25, 3.4)), ga = poisson(clamp(la, .25, 3.4));
+    const mineU = myTeamNow(), oppU = plainTeam(m.opp.name, opPow), ru = m.home ? ME.play({ home: mineU, away: oppU, rng: RND }) : ME.play({ home: oppU, away: mineU, rng: RND }), gh = ru.gh, ga = ru.ga;
     m.played = true; m.gh = gh; m.ga = ga;
     const myGf = m.home ? gh : ga, myGa = m.home ? ga : gh;
     const applyRow = (r, f, a) => { if (!r) return; r.p++; r.gf += f; r.ga += a; if (f > a) { r.w++; r.pts += 3; } else if (f < a) r.l++; else { r.d++; r.pts++; } };

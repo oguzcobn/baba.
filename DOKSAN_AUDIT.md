@@ -45,10 +45,10 @@ Tarih: 2026-12-22 · Temel: `ae032f5` · Durum etiketleri: VERIFIED (test kanıt
 | B5 | P2 | Transfer pazarı yalnız kendi ligini gösteriyor |
 | B6 | P2 | Oyuncunun kulübü play-off'ta simüle ediliyor, canlı oynanamıyor |
 | B7 | P2 | career.js hâlâ büyük; taktik, ekonomi, transfer ayrılmadı |
-| B10 | P2 | Rakip kulüpler maç içinde taktik değiştirmiyor; oyun anlayışı yalnız teknik direktör değişince değişiyor |
 | B11 | P2 | Yabancı lig kariyerinde Türk ligleri yalnız güç sayısıyla ilerliyor (kadro ve transfer yok) |
 | B12 | P2 | Hırs, sadakat ve uyum yalnız kişilikte görünüyor; transfer kararını etkilemiyor |
-| B13 | P2 | Rakip oyuncularda günlük form yok |
+| B14 | P2 | 2D/3D sahadaki top hareketi pozisyonu canlandırır; sonucu motor belirler. Direnç/Magnus motorun kendisinde yok |
+| B15 | P2 | Rakiplerin kendi aralarındaki maçlar hızlı güç formülüyle hesaplanıyor (maç motoru haftada ~8 maç için telefonda yavaş kalır) |
 | B8 | P3 | Sezon sonu metni "altyapıdan 2 oyuncu" diyor; gerçekte 3–4 aday geliyor |
 
 ## 4. Mantık ölçümü (20 sezon × 3 kariyer)

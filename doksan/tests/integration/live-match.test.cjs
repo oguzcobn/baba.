@@ -1,0 +1,15 @@
+const test = require('node:test'), assert = require('node:assert/strict');
+const { boot, me } = require('../harness.cjs');
+test('kariyer maçı: rapor, skor, golcüler, kartlar ve tablo aynı olaylardan gelir (1 sezon)', () => {
+  const t = boot(5); t.open(); t.C._create('club', 'ts'); let late = 0, subs = 0;
+  for (let w = 0; w < 34; w++) {
+    t.C._sim(1); const s = t.C.state(), L = s.matchLog, r = L.report, gf = L.home ? L.res.gh : L.res.ga, ga = L.home ? L.res.ga : L.res.gh;
+    assert.equal(L.ev.filter(e => e.t === 'me').length, gf); assert.equal(L.ev.filter(e => e.t === 'op').length, ga);
+    assert.ok(r.me.on >= gf && r.me.shots >= r.me.on && r.op.on >= ga); assert.equal(r.my.reduce((a, p) => a + p.g, 0), gf); assert.equal(r.my.reduce((a, p) => a + p.sh, 0), r.me.shots);
+    assert.ok(r.my.length >= 11 && r.opp.length >= 11); r.my.concat(r.opp).forEach(p => assert.ok(p.r >= 1 && p.r <= 10)); assert.equal(r.mom.length, 90); assert.ok(r.my.filter(p => p.sub).length <= 5);
+    late += L.ev.filter(e => e.min > 90).length; subs += r.opp.filter(p => p.sub).length;
+    const res = s.results[w].find(q => q.h === me(s).id || q.a === me(s).id); assert.equal(res.gh, L.res.gh);
+  }
+  assert.ok(late > 0, 'uzatma dakikası golü'); assert.ok(subs > 20, 'rakip değişiklik ' + subs);
+});
+test('Avrupa maçları da motorla oynanır, puanlar tutar', () => { const t = boot(6); t.open(); t.C._create('club', 'gs'); t.C._sim(34); const u = t.C.state().uefaState, m = u.table[me(t.C.state()).id]; assert.equal(m.p, 8); assert.equal(m.gf, u.myMatches.reduce((a, x) => a + (x.home ? x.gh : x.ga), 0)); assert.equal(m.pts, m.w * 3 + m.d); });

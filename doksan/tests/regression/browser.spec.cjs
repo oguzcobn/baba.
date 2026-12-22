@@ -78,3 +78,14 @@ test('oyuncu kartı: özellikler, kişilik ve veri notu telefonda okunur', async
   await expect(page.locator('.dk-pfacts')).toContainText('Kişilik'); await page.locator('.dk-attr summary').click(); expect(await page.locator('.dk-attr li').count()).toBeGreaterThanOrEqual(32); await expect(page.locator('.dk-src')).toBeAttached();
   await page.waitForTimeout(500); await page.locator('.dk-pfacts').scrollIntoViewIfNeeded(); await shot(page, 'v3-oyuncu1'); await page.locator('.dk-attr ul').first().scrollIntoViewIfNeeded(); await shot(page, 'v3-oyuncu2'); await noOverflow(page);
 });
+test('canlı maç: saha açıkken oynanır, ekrandaki skor rapor ve kayıtla aynı', async ({ page }) => {
+  test.setTimeout(240000); await seed(page, fixture('v1-sezon-ortasi')); await expect(page.locator('.cr-head h1')).toBeVisible();
+  await page.evaluate(() => { const s = Career.state(); s.pending = null; Career._saves().save(s); try { Match3D.pref.set(false); } catch (e) {} }); await page.reload();
+  await page.locator('[data-a=live]').click(); const kick = page.locator('.cr-pre [data-kick]'); if (await kick.count()) await kick.click(); await page.locator('.cr-vsi').click({ timeout: 4000 }).catch(() => {});
+  await expect(page.locator('.cr-live')).toBeVisible(); await expect(page.locator('.cr-score em')).not.toHaveText("0'", { timeout: 30000 }); await page.waitForTimeout(12000); await shot(page, 'v4-canli');
+  for (let i = 0; i < 40 && !(await page.locator('.cr-rep').count()); i++) { if (await page.locator('[data-l=skip]').count()) await page.locator('[data-l=skip]').click({ timeout: 2000 }).catch(() => {}); if (await page.locator('.crm-ht [data-go], .crm-ht .crm-btn').count()) await page.locator('.crm-ht .crm-btn').last().click().catch(() => {}); await page.waitForTimeout(1500); }
+  await expect(page.locator('.cr-rep').first()).toBeVisible({ timeout: 60000 }); await page.waitForTimeout(800);
+  const L = await page.evaluate(() => { const l = Career.state().matchLog; return { h: l.res.gh, a: l.res.ga, n: l.ev.length, w: Career.state().week }; }); expect(L.n).toBe(L.h + L.a); expect(L.w).toBe(13);
+  expect((await page.locator('.cr-score b').innerText()).replace(/\s/g, '')).toBe(`${L.h}–${L.a}`); expect((await page.locator('.cr-rep-head b').innerText()).replace(/\s/g, '')).toBe(`${L.h}–${L.a}`);
+  await page.locator('.cr-rep-stats').scrollIntoViewIfNeeded(); await shot(page, 'v4-rapor'); await page.locator('.cr-rep-pl').nth(2).scrollIntoViewIfNeeded(); await shot(page, 'v4-oyuncular');
+});

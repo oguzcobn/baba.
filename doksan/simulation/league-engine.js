@@ -39,6 +39,7 @@
     let gh, ga, et = false, pens = null, w;
     const fix = o.force && (o.force.id === h || o.force.id === a) ? (o.force.win ? o.force.id : o.force.id === h ? a : h) : null;
     for (let i = 0; ; i++) {
+      if (o.play) { const q = o.play(h, a, !!o.neutral); gh = q.gh; ga = q.ga; et = q.et; pens = q.pens; w = gh > ga || (pens && pens[0] > pens[1]) ? h : a; if (!fix || w === fix) break; if (i > 25) { w = fix; gh = fix === h ? 1 : 0; ga = 1 - gh; et = false; pens = null; break; } continue; }
       gh = g(lh); ga = g(la); et = false; pens = null;
       if (gh === ga) { et = true; gh += rand.poisson(lh / 3, rng); ga += rand.poisson(la / 3, rng); }
       if (gh === ga) {

@@ -8,6 +8,7 @@ doksan/core/migration-manager.js  kayıt denetimi, onarım, bir kez çalışan d
 doksan/core/save-manager.js       localStorage + IndexedDB, yedek, kurtarma, dışa/içe aktarma
 doksan/simulation/league-engine.js fikstür, BAY, sıralama, play-off, yükselme/düşme, dünya denetimi (saf)
 doksan/simulation/player-engine.js futbolcu: özellik, güç, gizli karakter, gelişim, gerileme, form (saf)
+doksan/simulation/match-engine.js maç: top sahipliği, olaylar, xG, rakip yönetimi (saf)
 doksan/simulation/universe-engine.js rakip kulüpler: kadro, para, teknik direktör, transfer (saf)
 doksan/presentation/save-panel.js Kayıtlar penceresi
 doksan/presentation/player-attributes.js oyuncu kartı ayrıntıları
@@ -29,6 +30,11 @@ Değişmezler: 4 lig × 18 = 72 kulüp, her kulüp tek ligde; bir sezon bir kez 
 
 ## Futbolcu
 `p.at`: 38 özellik, sırası `player-engine.js` içindeki `KEYS` (değiştirme, yalnız sona ekle). Değişmez: `round(ovr(p.at)) === p.r`; `save()` her yazımdan önce uyumlar. Gizli özellikler ve zirve yaşı kaydedilmez, ad+mevkiden üretilir.
+
+## Maç
+`ME.start({home, away}).minute()` o dakikanın olaylarını döndürür; `career.js` bunları anlatıma, 2D/3D pozisyona ve kayda çevirir. İstatistikler `team.s` ve `player.s` içinde olay anında sayılır.
+**Katsayılar varsayımdır.** Elde doğrulanmış maç verisi yok; `K` tablosu maç başına takım için yaklaşık 1,5 gol, 12 şut, %82 pas verecek biçimde elle ayarlandı. Test aralıkları: `tests/simulation/match-engine.test.cjs`.
+Şut: z = sabit + uzaklık + açı + baskı + vuruş türü; xG = 1/(1+e^-z). Gol olasılığına ayrıca bitirici ve kaleci özelliği girer.
 
 ## Yaşayan dünya
 Sezon dönüşü: gelir−maaş → itibar → teknik direktör → yaş/gelişim/bırakma → altyapı → transfer. Hafta %30, %50, %72'de teknik direktör değerlendirmesi; %50'de devre arası transferi. Kulübün doğal düzeyi (`TIER.lvl` + itibar) güçleri uzun vadede dengede tutar.
