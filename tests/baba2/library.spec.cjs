@@ -38,10 +38,10 @@ test('vitrin: yalnız etkin ve sıradaki slayt görseli iner; ilerledikçe sonra
 test('kapaklar tembel: ilk açılışta 52 kapağın tamamı inmez; mobilde 640 px sürüm seçilir', async ({ page, isMobile }) => {
   await fakeConn(page, null);
   const reqs = await openLib(page);
-  const covers = reqs.filter(u => /\/img\/library\/(?!hero-)[^/]+-(640|1280|1920)\.webp|-shot\.jpg/.test(u));
+  const covers = reqs.filter(u => /\/img\/library\/(?!hero-)[^/]+-(640|1280|1920|hd-\d+)\.webp|-shot\.jpg/.test(u));
   const cards = await page.locator('.lb-card').count();
   expect(cards).toBeGreaterThanOrEqual(50);
   expect(covers.length, 'tüm kapaklar birden inmemeli').toBeLessThan(cards);
-  if (isMobile) expect(covers.filter(u => /-1920\.webp/.test(u)), 'mobilde 1920 kapak inmemeli').toEqual([]);
+  if (isMobile) expect(covers.filter(u => /-(1920|hd-2560)\.webp/.test(u)), 'mobilde 1920/2560 kapak inmemeli').toEqual([]);
   expect(await page.locator('.lb-card img[loading=lazy]').count()).toBe(cards);
 });

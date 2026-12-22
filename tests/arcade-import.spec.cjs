@@ -12,7 +12,7 @@ test('current imported arcade games appear in the BABA game library; removed one
   for (const id of ids) {
     const card=page.locator('.lb-card[data-id="'+id+'"]');
     await expect(card).toHaveCount(1);
-    await expect(card.locator('img')).toHaveAttribute('src','img/library/'+id+'-1280.svg');
+    await expect(card.locator('img')).toHaveAttribute('src','img/library/'+id+'-hd-1600.webp');
     await expect(card).toHaveAttribute('href','#'+id);
     const cover=await card.locator('img').evaluate(async image=>{ image.loading='eager'; await image.decode().catch(()=>{}); return image.naturalWidth; });
     expect(cover,'Broken cover: '+id).toBeGreaterThan(0);
