@@ -310,7 +310,7 @@ const PX={value:800};
 function glow(r,c,i){const s=new THREE.Mesh(new THREE.PlaneGeometry(2*r,2*r),new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color(c).multiplyScalar(i)}},vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;vec4 q=modelViewMatrix*vec4(0,0,0,1);q.xy+=position.xy;gl_Position=projectionMatrix*q;}',fragmentShader:'uniform vec3 c;varying vec2 u;void main(){float f=max(0.,1.-length(u));gl_FragColor=vec4(c*f*f*f,1.);}',blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));s.frustumCulled=false;return s}
 
 /* ---------- renderer and post: contact shadows, depth of field, cross-dissolve, grain ---------- */
-const R=new THREE.WebGLRenderer({canvas:$('v'),powerPreference:'high-performance',antialias:false,preserveDrawingBuffer:!!window.TEST});
+let R;try{R=new THREE.WebGLRenderer({canvas:$('v'),powerPreference:'high-performance',antialias:false,preserveDrawingBuffer:!!window.TEST})}catch(e){fail(e);throw e}
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=THREE.NoToneMapping;R.outputColorSpace=THREE.LinearSRGBColorSpace;
 const env=(()=>{const E=new THREE.Scene();E.background=new THREE.Color(.09,.08,.085);const box=(x,y,z,w,h,c,i)=>{const b=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:2}));b.position.set(x,y,z);b.lookAt(0,0,0);E.add(b)};
  box(-6,7,5,6,4,0xfff1e2,7);box(8,3,3,2,7,0xffd9c4,3.4);box(0,9,-4,9,2,0xe2ecff,4);box(-8,-1,-4,3,6,0xffb79a,1.8);box(0,-8,0,14,14,0xff9a80,.35);const p=new THREE.PMREMGenerator(R),t=p.fromScene(E,.03).texture;p.dispose();return t})();
