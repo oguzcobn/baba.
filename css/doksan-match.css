@@ -190,3 +190,16 @@
 .cr-job{margin:10px 0 12px;padding:0 0 0 18px;font-size:13.5px;line-height:1.5}
 @media(max-width:560px){.cr-presets{flex-direction:column;align-items:stretch;gap:6px}}
 #careerRoot .cr-body.still{animation:none}
+.cr-shapebtn{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:46px;margin:12px 0 0;padding:0 14px;border:1px solid rgba(255,255,255,.2);border-radius:4px;background:rgba(255,255,255,.06);color:#fff;font:inherit;font-weight:700}
+.cr-lshape{margin:10px 0}
+.cr-ljobs{display:grid;gap:10px;margin:12px 0}
+.cr-ljobs>div{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.12)}
+.cr-ljobs b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr-ljobs .pz{font-style:normal;font-size:12px;opacity:.75;margin-right:8px}
+.cr-ljobs em{font-style:normal;font-size:12px;color:#f4c95d}.cr-ljobs em.bad{color:#ff8a94}
+.cr-ljobs select{min-height:40px;max-width:170px;font-size:16px}
+.cr-ljobs .cr-seg{grid-column:1/-1;display:flex}.cr-ljobs .cr-seg button{flex:1;min-height:40px}
+.crm-shape .cr-ljobs .cr-seg{gap:4px;padding:0;border:0}
+.crm-shape .cr-ljobs .cr-seg button{border-radius:3px;background:rgba(255,255,255,.07);color:#fff}
+.crm-shape .cr-ljobs .cr-seg button.on{background:#c1ff4d;color:#0b120d}
+.crm-shape .cr-ljobs select{background:#1b2620;color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:3px;padding:0 8px;width:150px;color-scheme:dark}

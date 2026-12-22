@@ -21,3 +21,12 @@ test('özel diziliş, hazır taktik ve görev kaydedilir, maça taşınır, eski
   await page.reload(); await page.locator('[data-tab=squad]').first().click(); expect(await st(page, s => s.cf.on && s.cf.s[5][0])).toBe('ST'); expect(await st(page, s => s.formation)).toBe('4-3-3');
   await page.locator('[data-f="4-3-3"]').click(); expect(await st(page, s => s.cf.on)).toBe(false); expect(errors).toEqual([]);
 });
+test('maç içinde diziliş ve görev değişir, yalnız o maçta geçerlidir', async ({ page }) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message)); await page.addInitScript(() => sessionStorage.setItem('baba_ok', '1'));
+  await page.goto(BASE); await page.evaluate(([k, v]) => { localStorage.setItem(k, v); localStorage.setItem('baba_match3d', '0'); }, [KEY, fixture('v1-sezon-ortasi')]); await page.goto(BASE + '#career'); await page.reload();
+  const f0 = await st(page, s => s.formation), w = await st(page, s => s.week); await page.locator('[data-a=play],[data-a=live]').first().click(); await page.locator('.cr-pre-go button').last().click(); await page.waitForTimeout(3500); await page.locator('[data-l=shape]').click();
+  await expect(page.locator('.crm-shape')).toBeVisible(); await page.locator('.crm-shape [data-lf]', { hasText: '3-5-2' }).click(); await expect(page.locator('.crm-shape h3')).toContainText('3-5-2'); expect(await page.locator('.cr-ljobs>div').count()).toBe(11);
+  await page.locator('.crm-shape [data-ld="4:huc"]').click(); await expect(page.locator('.crm-shape [data-ld="4:huc"]')).toHaveAttribute('aria-pressed', 'true'); await shot(page, 'mac-dizilis'); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  await page.locator('.crm-shape [data-crm-x]').last().click(); await expect(page.locator('.cr-shapebtn')).toContainText('3-5-2'); await page.waitForTimeout(1500); await shot(page, 'mac-352');
+  await page.locator('[data-l=end],[data-l=skip]').first().click(); await expect.poll(() => st(page, s => s.week), { timeout: 40000 }).toBe(w + 1); expect(await st(page, s => s.formation)).toBe(f0); expect(errors).toEqual([]);
+});

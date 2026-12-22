@@ -24,7 +24,7 @@ test('kariyer talimatları maç motoruna ve yeniden açılan kayda taşınır', 
   t.C.state().ti={...eski};
   const start=t.DK.match.start; let found=false;
   t.DK.match.start=o=>{
-    const match=start(o), mine=[o.home,o.away].find(side=>side.ti);
+    const match=start(o), mine=[o.home,o.away].find(side=>side.mine);
     if(mine){ found=true; assert.deepEqual({mark:'alan',...mine.ti},ti); assert.equal(mine.press,.15); }
     return match;
   };
@@ -35,7 +35,7 @@ test('hazır dizilişler bölge kuralına uyar; özel diziliş ve görev motora 
   const t=boot(44); t.open(); t.C._create('club','1461'); const s=t.C.state();
   const base=[['KL',50,94],['ST',28,80],['ST',50,83],['ST',72,80],['BK',10,54],['OS',38,58],['OS',62,58],['BK',90,54],['KN',16,24],['FV',50,14],['KN',84,24]];
   s.cf={on:true,s:base}; s.duty={4:'huc'}; s.roles={5:'onlibero'}; const start=t.DK.match.start; let mine=null;
-  t.DK.match.start=o=>{ const m=start(o); mine=[o.home,o.away].find(q=>q.ti)||mine; return m; };
+  t.DK.match.start=o=>{ const m=start(o); mine=[o.home,o.away].find(q=>q.mine)||mine; return m; };
   t.C._sim(1); assert.ok(mine); const wb=mine.players.filter(p=>p.pos==='BK'&&!p.off); assert.ok(wb.some(p=>p.duty==='huc'&&p.j.dx===5)); assert.ok(mine.players.some(p=>p.role==='onlibero')); assert.equal(mine.players.filter(p=>p.pos==='ST').length,3);
   t.C.state().cf={on:true,s:base.slice(0,9)}; t.C._sim(1); const again=boot(1,t.mem).open(); assert.ok(!again.cf || !again.cf.on || again.cf.s.length===11);
 });

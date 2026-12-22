@@ -80,3 +80,7 @@ test('denge: hiçbir tek talimat eşit takıma karşı ezici üstünlük vermez'
   tt.diagnostic(JSON.stringify(o)); Object.entries(o).forEach(([k, v]) => assert.ok(Math.abs(v) < .25, k + ' ' + v));
 });
 test('sahadaki diziliş noktası motorla aynı yönde kayar', () => { const a = E.jobSlot('BK', 'hucum', 'huc', 12, 74), b = E.jobSlot('BK', 'savunma', 'sav', 12, 74), c = E.jobSlot('KN', 'ice', 'des', 86, 24); assert.ok(a[1] < 74 && b[1] > 74); assert.ok(c[0] < 86); assert.deepEqual(E.jobSlot('OS', null, 'des', 50, 60), [50, 60]); });
+test('rakip planı: anlayışa ve güç farkına göre; karşı hamle tek talimat değiştirir', () => {
+  assert.equal(E.plan('arapas', 0).press, 'yuksek'); assert.equal(E.plan('arapas', -8).line, 'derin'); assert.equal(E.plan('kontra', 8).line, 'orta'); assert.notEqual(E.plan('kisa', 0), E.plan('kisa', 0));
+  const h = team('h', 70, { ti: { line: 'yuksek' } }), a = team('a', 70, { ti: E.plan('dengeli', 0) }); E.start({ home: h, away: a, rng: R.create(1) }); assert.equal(E.react(a, h, 30, 5, () => 0), null); const x = E.react(a, h, 28, 5, () => 0); assert.deepEqual([x.key, x.to], ['tempo', 'hizli']); assert.equal(a.S.k, 1.14); assert.equal(E.react(a, h, 46, 1, () => .9), null);
+});

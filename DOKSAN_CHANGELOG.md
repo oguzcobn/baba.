@@ -5,7 +5,9 @@
 **Değişen:** rol ve görev toplam puana eklenmiyor; maç motorunda oyuncunun yerini, şut, orta, pas ve top kesme davranışını değiştiriyor. Rol seçilmemişse "Dengeli".
 **Düzeltilen:** yüksek hat, dar oyun ve hücum tercihleri motorda bedelsiz üstünlük veriyordu; savunma tercihleri savunmayı zayıflatıyordu. 1300'er maçlık eşit takım ölçümüyle dengelendi. Kadro sekmesinde her dokunuşta ekran yeniden solarak açılmıyor.
 **Kayıt:** `cf` ve `duty` isteğe bağlı alanlar; şema 3 aynı. Eski sürüm kaydı açarsa hazır dizilişe döner.
-**Açık:** maç içinde diziliş ve görev değiştirme; rakibin talimat kullanması.
+**Maç içi:** canlı maçta ve devre arasında diziliş, rol ve görev değiştirme; yalnız o maçta geçerli, 2D/3D sahada oyuncular yeni yerine koşar.
+**Rakip:** oyun anlayışı ve güç farkına göre pres, hat, genişlik, tempo talimatı; 28., 46. ve 63. dakikada senin talimatına karşı hamle. Beklenen plan rakip analizinde görünür.
+**Açık:** rakibin bireysel görev ve farklı diziliş kullanması.
  
 ## Aşama 05 · İlk taktik güncellemesi (geliştirme dalı)
 - Canlı maçta genişlik seçimi. Pas alacak oyuncunun konumu ve kanat tercihi genişliğe, pas süresi tempoya, savunma bloğu ve ofsayt çizgisi hat talimatına göre değişir. Düşük pres orta presten ayrıldı.

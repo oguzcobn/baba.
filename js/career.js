@@ -300,8 +300,7 @@ const Career = (() => {
   }
   const oppAD = t => { const c = CLUB(t.id); if (!c) return { att: 70, def: 70 }; const ad = adFrom(clubXI(c).map(p => ({ slot: p.pos, r: p.r }))), u = S && S.uni && S.uni.clubs[c.id]; if (u) { const f = DK.universe.PHIL[u.ph], q = (u.co.q - 3) * .2; ad.att += f[0] + q; ad.def += f[1] + q; } return ad; }; // rakibin oyun anlayışı ve teknik direktörü
   const eff = (p, slotPos) => (p.r + fit(p, slotPos)) * (.91 + .09 * p.cond / 100) + clamp((p.morale - 65) / 15, -2, 2) + (p.day || 0) * .4 + 1.5; // +1.5: rakiplerle aynı tam kondisyon tabanı
-  function myAD(xiIds, ment, extra) {
-    const F = shape();
+  function myAD(xiIds, ment, extra, F = shape()) {
     const list = F.map(([pos], i) => { const p = P(xiIds[i]); return p ? { slot: pos, r: eff(p, pos), p } : { slot: pos, r: 45 }; });
     const ad = adFrom(list);
     // rol ve görev toplam puana eklenmez: maç motorunda oyuncunun davranışını değiştirir
@@ -312,8 +311,8 @@ const Career = (() => {
   }
   /* ---- maç motoru takımları (doksan/simulation/match-engine.js) ---- */
   // mentalite, rol, talimat, antrenman ve uyumun hücum/savunmaya kattığı puan (kadro gücü hariç)
-  function myEdge(xiIds, ment) {
-    const F = shape(), ad = adFrom(F.map(([pos], i) => { const p = P(xiIds[i]); return p ? { slot: pos, r: eff(p, pos) } : { slot: pos, r: 45 }; })), full = myAD(xiIds, ment);
+  function myEdge(xiIds, ment, F = shape()) {
+    const ad = adFrom(F.map(([pos], i) => { const p = P(xiIds[i]); return p ? { slot: pos, r: eff(p, pos) } : { slot: pos, r: 45 }; })), full = myAD(xiIds, ment, 0, F);
     return { att: full.att - ad.att, def: full.def - ad.def };
   }
   const minePlayer = (p, pos, slot, i) => ({ role: roleOf(i), duty: dutyOf(i), id: p.id, ref: p, name: p.name, pos, slot, r: p.r, at: PL.sync(p).at, cond: p.cond, day: p.day || 0, morale: p.morale, fit: fit(p, pos) * .55 });
@@ -322,7 +321,8 @@ const Career = (() => {
   function rivalTeam(id, big) {
     const c = CLUB(id) || { id, name: id, players: [] }, xi = clubXI(c), names = new Set(xi.map(p => p.name)), rows = (S.uni && S.uni.squads[id]) || [], u = S.uni && S.uni.clubs[id], f = u ? ME && DK.universe.PHIL[u.ph] : [0, 0], q = u ? (u.co.q - 3) * .2 : 0;
     const bench = rows.filter(x => !names.has(x[0])).map(x => ({ name: x[0], pos: x[1], r: x[2] })).sort((a, b) => b.r - a.r), gk = bench.find(x => x.pos === 'KL');
-    return { name: c.name, style: u ? u.ph : 'dengeli', press: .3, line: 0, A: f[0] + q, B: f[1] + q, players: xi.map(x => rivalPlayer(x, big)), bench: (gk ? [gk] : []).concat(bench.filter(x => x.pos !== 'KL').slice(0, 8)).map(x => rivalPlayer(x, big)) };
+    const ti = DK.match.plan(u ? u.ph : 'dengeli', 0);
+    return { name: c.name, style: u ? u.ph : 'dengeli', ti, press: DK.match.pressOf(ti), line: 0, A: f[0] + q, B: f[1] + q, players: xi.map(x => rivalPlayer(x, big)), bench: (gk ? [gk] : []).concat(bench.filter(x => x.pos !== 'KL').slice(0, 8)).map(x => rivalPlayer(x, big)) };
   }
   const STAND = ['KL', 'ST', 'ST', 'BK', 'BK', 'OS', 'OS', 'OS', 'KN', 'KN', 'FV'];
   const plainTeam = (name, ovr) => ({ name, style: 'dengeli', press: .3, A: 0, B: 0, players: STAND.map((pos, i) => rivalPlayer({ name: name + ' ' + i, pos, r: ovr })) }); // kadrosu bilinmeyen Avrupa kulübü
@@ -704,7 +704,9 @@ const Career = (() => {
 
   function liveMatch(onEnd, quick) {
     const fx = myFixture(S.week); if (!fx) { playBye(); return; }
-    const F = shape(), bigGame = S.week >= activeWeeks() - 4;
+    // diziliş ve görevler maça kopyalanır: maç içi değişiklik yalnız bu maçta geçerlidir
+    let F = shape().map(q => q.slice()), Fname = shapeName(); const jobs = { r: Object.assign({}, S.roles), d: Object.assign({}, S.duty) }, roleOf = i => jobs.r[i] || null, dutyOf = i => jobs.d[i] || 'des';
+    const bigGame = S.week >= activeWeeks() - 4;
     S.squad.forEach(p => { PL.sync(p); p.day = PL.day(p, { big: bigGame, rng: RND }); }); // günün performansı: yalnız bu maç
     const st = { min: 0, gm: 0, go: 0, dGm: 0, dGo: 0, ment: S.ment, style: S.style || 'dengeli', reds: [], xi: S.xi.slice(), played: new Set(S.xi.filter(Boolean)), subs: 0, red: 0, oppRed: 0, ev: [], lines: [], paused: false, speed: 1, done: false, cards: {}, injured: [], ga: {},
       boosts: [], shoutAt: -99, shoutN: 0, pressUntil: -1, ht: false, htOpen: false, htDone: false, talk: null, pre: null, momH: [], inMin: {}, outMin: {}, opCards: {}, opReds: {},
@@ -729,11 +731,12 @@ const Career = (() => {
     const tv = c => { if (m2 && !quick) m2.push(c); };
     const meName = me().name, line = (txt, cls) => { st.lines.unshift({ m: st.min, txt, cls }); if (!quick && speaker && !m2 && cls) speaker.say(st.min,txt,cls); if (!quick) { if (cls === 'goal') Crowd.roar(fx.home); else if (cls === 'conc') Crowd.roar(!fx.home); } if (!quick) { if (cls === 'goal' || cls === 'conc' || cls === 'red') renderLive(); else drawLines(); } };
     /* motor takımları: benim takımım her dakika ekrandaki kadro, taktik ve komutlardan yeniden kurulur */
-    const EP = new Map(), mineT = { name: me().name, players: [], bench: [] }, opT = rivalTeam(opp.id, bigGame), mm = m => m > 90 ? '90+' + (m - 90) : m;
+    const EP = new Map(), mineT = { name: me().name, mine: true, players: [], bench: [] }, opT = rivalTeam(opp.id, bigGame), mm = m => m > 90 ? '90+' + (m - 90) : m;
     if (!opT.players.length) opT.players = plainTeam(opp.name, 66).players;
+    const opQ = (S.uni && S.uni.clubs[opp.id] && S.uni.clubs[opp.id].co.q) || 3; opT.ti = ME.plan(opT.style, avg(oXI.map(p => p.r)) - rating()); opT.press = ME.pressOf(opT.ti);
     const syncMine = () => {
       const oldPl = mineT.players; mineT.players = st.xi.map((id, i) => { const p = P(id); if (!p) return null; let q = EP.get(id); if (!q || q.pos !== F[i][0]) { const s = q && q.s; q = minePlayer(p, F[i][0], [F[i][1], F[i][2]], i); if (s) q.s = s; EP.set(id, q); } q.cond = p.cond; q.morale = p.morale; q.slot = [F[i][1], F[i][2]]; q.role = roleOf(i); q.duty = dutyOf(i); q.yc = st.cards[id] || 0; q.off = false; return q; }).filter(Boolean);
-      const e = myEdge(st.xi, st.ment), pm = planMod(st.style, st.xi, opT.A + avg(oXI.map(p => p.r)) > rating() + 2), D = st.gm - st.go; let a = e.att + pts(pm.me), b = e.def - pts(pm.op);
+      const e = myEdge(st.xi, st.ment, F), pm = planMod(st.style, st.xi, opT.A + avg(oXI.map(p => p.r)) > rating() + 2), D = st.gm - st.go; let a = e.att + pts(pm.me), b = e.def - pts(pm.op);
       st.boosts.forEach(x => { if (st.min <= x.until) { a += pts(x.me); b -= pts(x.op); } }); if (D >= 4) a -= 7;
       mineT.A = a; mineT.B = b; mineT.style = st.style; mineT.ti = S.ti; mineT.press = st.pressUntil >= st.min ? .85 : S.ti && S.ti.press === 'yuksek' ? .7 : S.ti && S.ti.press === 'dusuk' ? .15 : st.ment === 'hucum' || st.ment === 'tumhucum' ? .45 : .3; mineT.line = st.ment === 'tumhucum' ? 5 : st.ment === 'hucum' ? 2.5 : 0;
       return oldPl;
@@ -750,12 +753,13 @@ const Career = (() => {
       if (m >= 55 && !st.oppFrozen) { const x = ME.manage(G, opT, st.go - st.gm, m, RND);
         if (x.mode === 'hucum' || x.mode === 'yuklen') line(`📋 ${mm(m)}' ${T(`${opp.name} riske giriyor: savunma çizgisi öne çıktı.`, `${opp.name} take risks and push up.`)}`); if (x.mode === 'koru' || x.mode === 'kapan') line(`📋 ${mm(m)}' ${T(`${opp.name} skoru korumak için geri çekildi.`, `${opp.name} drop back to protect the lead.`)}`);
         x.subs.forEach(([o, n]) => { const num = 30 + (st.opSubs = (st.opSubs || 0) + 1); if (m2) m2.sub(opH, o.name, n.name, null, num, n.cond); line(`🔁 ${mm(m)}' ${opp.name}: ${o.name} ⟶ ${n.name}`); }); }
-      const evs = G.minute(); G.tire(opT, .27);
+      if (!st.oppFrozen) { const x = ME.react(opT, mineT, m, opQ, RND); if (x) { const D = TI(), why = { line: T('yüksek hattına', 'your high line'), press: T('yüksek presine', 'your high press'), narrow: T('dar oyununa', 'your narrow shape'), wide: T('geniş oyununa', 'your wide play'), deep: T('derin savunmana', 'your deep block') }[x.why]; line(`🧠 ${mm(m)}' ${T(`${opp.name} ${why} karşı önlem aldı: ${D[x.key][0]} → ${D[x.key][1][x.to][0]}`, `${opp.name} react to ${why}: ${D[x.key][0]} → ${D[x.key][1][x.to][0]}`)}`); if (m2) m2.setTactic(opH, opT.ti); } }
+      const evs = G.minute(); G.tire(opT, .27 + (opT.ti.press === 'yuksek' ? .06 : opT.ti.press === 'dusuk' ? -.03 : 0));
       if (m === 90) { lastTo = 90 + G.added(); line(`⏱ 90' ${T(`En az ${lastTo - 90} dakika eklenecek.`, `At least ${lastTo - 90} added minutes.`)}`, 'ht'); }
       // baskı grafiği: o dakikadaki top sahipliği ve üretilen gol beklentisi
       { const c = [SM.poss, SO.poss, SM.xg, SO.xg], d = prevS ? c.map((v, i) => v - prevS[i]) : c; prevS = c; const t = d[0] + d[1] || 1; st.mw = (st.mw || 0) * .6 + clamp((d[0] - d[1]) / t * .45 + (d[2] - d[3]) * 2.2, -1, 1) * .55; if (m <= 90) st.momH[m - 1] = Math.round(clamp(st.mw * 1.25, -1, 1) * 100) / 100; }
       if (!quick) Crowd.level(clamp(.5 + (fx.home ? 1 : -1) * st.mw * .5 + (importantHome ? .2 : 0), 0, 1));
-      if (m2 && !quick) { m2.setPress(meH, st.ment === 'hucum' || st.ment === 'tumhucum' || S.ti.press === 'yuksek' || st.pressUntil >= m); m2.setPress(opH, opT.mode === 'hucum' || opT.mode === 'yuklen'); if (m % 3 === 0) m2.setCond(meH, Object.fromEntries(st.xi.map(id => P(id)).filter(Boolean).map(p => [p.name, p.cond]))); }
+      if (m2 && !quick) { m2.setPress(meH, st.ment === 'hucum' || st.ment === 'tumhucum' || S.ti.press === 'yuksek' || st.pressUntil >= m); m2.setPress(opH, opT.ti.press === 'yuksek' || opT.mode === 'hucum' || opT.mode === 'yuklen'); if (m % 3 === 0) m2.setCond(meH, Object.fromEntries(st.xi.map(id => P(id)).filter(Boolean).map(p => [p.name, p.cond]))); }
       let pf = null;
       for (const e of evs) {
         const mine = e.t === meH;
@@ -883,7 +887,7 @@ const Career = (() => {
       if (m2) m2.setMomentum(fx.home ? share : 100 - share);
       const dyn = ov.querySelector('.cr-dyn');
       // Düğmeler her dakika yeniden çizilmez: yalnızca durumları değişince kurulur (aksi halde dokunuşlar kaçar)
-      const sig = [st.done, st.done && !!(m2 && m2.busy()), !!m2, typeof Match3D !== 'undefined' && Match3D.pref.get(), st.paused, st.speed, st.subs, st.ment, st.style, JSON.stringify(S.ti), Crowd.on(), cool > 0, Object.keys(SH).map(k => st.boosts.some(b => b.k === k && st.min <= b.until) ? 1 : 0).join(''), typeof I18N !== 'undefined' ? I18N.lang : ''].join('|');
+      const sig = [Fname, st.done, st.done && !!(m2 && m2.busy()), !!m2, typeof Match3D !== 'undefined' && Match3D.pref.get(), st.paused, st.speed, st.subs, st.ment, st.style, JSON.stringify(S.ti), Crowd.on(), cool > 0, Object.keys(SH).map(k => st.boosts.some(b => b.k === k && st.min <= b.until) ? 1 : 0).join(''), typeof I18N !== 'undefined' ? I18N.lang : ''].join('|');
       if (sig === st.sig && dyn.firstChild) { const c = dyn.querySelector('.cr-cool'); if (c) c.textContent = cool ? `(${cool} ${T('dk sonra', 'min')})` : ''; drawLines(); return; }
       st.sig = sig;
       if (st.done) {
@@ -893,7 +897,7 @@ const Career = (() => {
         dyn.innerHTML = ICZ(`<div class="cr-feed" aria-live="polite"></div>
           <div class="cr-live-bar">${typeof Match2D !== 'undefined' ? `<button class="pill ghost ${m2 ? 'on' : ''}" data-l="tv">📺 ${m2 ? T('Saha açık', 'Pitch on') : T('Maçı izle', 'Watch match')}</button>${m2 && typeof Match3D !== 'undefined' && Match3D.supported ? `<button class="pill ghost" data-l="v3" aria-pressed="${Match3D.pref.get()}">${Match3D.pref.get() ? '🎥 3D' : '🗺 2D'}</button>` : ''}` : ''}<button class="pill ghost" data-l="pause">${st.paused ? '▶ ' + T('Devam et', 'Resume') : '⏸ ' + T('Durdur', 'Pause')}</button><button class="pill ghost" data-l="spd">⏩ ${st.speed}x</button><button class="pill ghost" data-l="sub">🔁 ${T('Oyuncu değiştir', 'Substitute')} (${5 - st.subs})</button><button class="pill ghost" data-l="skip">⏭ ${T('Sona atla', 'Skip to end')}</button><button class="pill ghost" data-l="snd" aria-pressed="${Crowd.on()}" aria-label="${T('Tribün sesi', 'Crowd sound')}">${Crowd.on() ? '🔊' : '🔇'}</button></div>
           <p class="cr-plan-lbl">📣 ${T('Kenar komutları', 'Touchline shouts')} <small class="cr-cool">${cool ? `(${cool} ${T('dk sonra', 'min')})` : ''}</small></p><div class="cr-ment cr-shouts">${Object.entries(SH).map(([k, v]) => `<button data-sh="${k}" class="${st.boosts.some(b => b.k === k && st.min <= b.until) ? 'on' : ''}" ${cool ? 'aria-disabled="true"' : ''}>${ic(v[1])}<span>${v[0]}</span></button>`).join('')}</div>
-          <p class="cr-plan-lbl">${ic('shield')} ${T('Mentalite', 'Mentality')}</p><div class="cr-ment" aria-label="${T('Mentalite', 'Mentality')}">${Object.entries(MENT()).map(([k, v]) => `<button data-m="${k}" class="${st.ment === k ? 'on' : ''}">${v[0]}</button>`).join('')}</div>
+          <button type="button" class="cr-shapebtn" data-l="shape"><span>🧩 ${T('Diziliş ve görevler', 'Shape and duties')}</span><b>${esc(Fname)}</b></button><p class="cr-plan-lbl">${ic('shield')} ${T('Mentalite', 'Mentality')}</p><div class="cr-ment" aria-label="${T('Mentalite', 'Mentality')}">${Object.entries(MENT()).map(([k, v]) => `<button data-m="${k}" class="${st.ment === k ? 'on' : ''}">${v[0]}</button>`).join('')}</div>
           <p class="cr-plan-lbl">📋 ${T('Hücum planı', 'Attacking plan')}</p><div class="cr-ment cr-plan">${Object.entries(PLANS()).map(([k, v]) => `<button data-pl="${k}" class="${st.style === k ? 'on' : ''}">${v}</button>`).join('')}</div>
           <p class="cr-plan-lbl">🧠 ${T('Talimatlar', 'Instructions')}</p>${['press', 'line', 'width', 'tempo', 'mark'].map(k => `<div class="cr-ment cr-lti" aria-label="${TI()[k][0]}"><small>${TI()[k][0]}</small>${Object.entries(TI()[k][1]).map(([v, o]) => `<button data-lti="${k}:${v}" class="${S.ti[k] === v ? 'on' : ''}">${o[0]}</button>`).join('')}</div>`).join('')}`);
       }
@@ -906,7 +910,7 @@ const Career = (() => {
       const on = (k, f) => { const b = ov.querySelector(`[data-l=${k}]`); if (b) b.onclick = f; };
       on('pause', () => { st.paused = !st.paused; if (m2) m2.pause(st.paused); Crowd.pause(st.paused); renderLive(); });
       on('spd', () => { st.speed = st.speed === 1 ? 2 : st.speed === 2 ? 4 : 1; restart(); renderLive(); });
-      on('sub', () => openSubs());
+      on('sub', () => openSubs()); on('shape', openShape);
       on('tv', () => { if (m2) { stopTV(); S.tv = false; } else { S.tv = true; startTV(); } save(); renderLive(); });
       on('v3', () => { const v = !Match3D.pref.get(); Match3D.pref.set(v); if (m2) m2.set3D(v); renderLive(); });
       on('snd', () => { Crowd.toggle(); renderLive(); });
@@ -918,6 +922,31 @@ const Career = (() => {
     function setMent(k) { st.ment = k; S.ment = k; if (m2) m2.setPress(meH, k === 'hucum' || k === 'tumhucum' || S.ti.press === 'yuksek' || st.pressUntil >= st.min); line(`📋 ${st.min}' ${T('Taktik değişti', 'Tactical change')}: ${MENT()[st.ment][0]}`); renderLive(); }
     function setPlan(k) { st.style = k; S.style = k; if (m2) m2.setStyle(meH, k); const pm = planMod(st.style, st.xi); line(`📋 ${st.min}' ${T('Hücum planı', 'Attacking plan')}: ${PLANS()[st.style]}${pm.me >= 1.06 ? T(' — kadroya çok uygun!', ' — a great fit for this squad!') : pm.me < .97 ? T(' — kadro bu plana pek uygun değil.', ' — the squad doesn’t really suit this plan.') : ''}`); renderLive(); }
     // Oyuncu değişikliği: yalnızca 9 kişilik maç günü yedek kulübesi listelenir; modal ortada açılır ve ✕ ile kapanır
+    // maç içi diziliş: sahadaki oyuncular yeni mevkilere en az uyumsuzlukla dağıtılır; eksik oyunculu takımda ileri uçtan boş kalır
+    function setLiveShape(name, slots) {
+      const old = st.xi.map((id, i) => ({ id, pos: F[i][0], r: jobs.r[i], d: jobs.d[i] })).filter(q => q.id && P(q.id)), N = slots.map(q => q.slice()), xi = Array(11).fill(null), pr = { KL: 0, ST: 1, BK: 2, OS: 3, KN: 4, FV: 5 };
+      const order = N.map((q, i) => i).sort((a, b) => pr[N[a][0]] - pr[N[b][0]] || a - b).slice(0, old.length); jobs.r = {}; jobs.d = {};
+      const cost = (q, i) => (q.pos === 'KL' ? N[i][0] === 'KL' ? -999 : 999 : 0) - eff(P(q.id), N[i][0]), put = order.map((i, k) => old[k]); // başlangıç dağıtımı, sonra ikili takaslarla en iyisi
+      for (let go = true, g = 0; go && g < 30; g++) { go = false; for (let a = 0; a < order.length; a++) for (let b = a + 1; b < order.length; b++) if (cost(put[a], order[b]) + cost(put[b], order[a]) < cost(put[a], order[a]) + cost(put[b], order[b]) - 1e-6) { const t = put[a]; put[a] = put[b]; put[b] = t; go = true; } }
+      order.forEach((i, k) => { const q = put[k]; xi[i] = q.id; if (q.pos === N[i][0]) { if (q.r) jobs.r[i] = q.r; if (q.d) jobs.d[i] = q.d; } });
+      F = N; Fname = name; st.xi = xi; showShape(); line(`📋 ${mm(st.min)}' ${T('Yeni diziliş', 'New shape')}: ${name}`);
+    }
+    const showShape = () => { if (m2) m2.reshape(meH, st.xi.map((id, i) => { const p = P(id); if (!p) return null; const [x, y] = DK.match.jobSlot(F[i][0], roleOf(i), dutyOf(i), F[i][1], F[i][2]); return { name: p.name, x, y }; }).filter(Boolean)); };
+    function openShape() {
+      st.paused = true; if (m2) m2.pause(true); const R = ROLES();
+      const md = UI.modal('', { mount: ov.parentNode, cls: 'crm-subs crm-shape', label: T('Diziliş ve görevler', 'Shape and duties'), onClose: () => { if (!st.htOpen) { st.paused = false; if (m2) m2.pause(false); } renderLive(); } });
+      const draw = () => {
+        const L = Object.entries(FORMATIONS); if (S.cf && !shapeError(S.cf.s)) L.push([T('Özel', 'Custom'), S.cf.s]); const same = q => q.every((a, i) => a[0] === F[i][0] && a[1] === F[i][1] && a[2] === F[i][2]);
+        md.set(`<h3>${T('Diziliş ve görevler', 'Shape and duties')} <small>${esc(Fname)}</small></h3><p class="crm-note">${T('Yalnız bu maç için geçerlidir.', 'Applies to this match only.')}</p>
+          <div class="cr-ment cr-lshape">${L.map(([k, q], i) => `<button type="button" data-lf="${i}" aria-pressed="${same(q)}" class="${same(q) ? 'on' : ''}">${esc(k)}</button>`).join('')}</div>
+          <div class="cr-ljobs">${st.xi.map((id, i) => { const p = P(id), pos = F[i][0], pen = p ? fit(p, pos) : 0; return !p ? '' : `<div><b><i class="pz">${PZ(pos)}</i>${esc(p.name)}${pen ? ` <em class="${pen < -4 ? 'bad' : ''}">${pen}</em>` : ''}</b><select data-lr="${i}" aria-label="${T('Rol', 'Role')}: ${esc(p.name)}"><option value="">${T('Dengeli', 'Balanced')}</option>${(R[pos] || []).map(([k, l]) => `<option value="${k}" ${roleOf(i) === k ? 'selected' : ''}>${l}</option>`).join('')}</select>${pos === 'KL' ? '' : `<span class="cr-seg" role="group" aria-label="${T('Görev', 'Duty')}: ${esc(p.name)}">${Object.entries(DUTIES()).map(([k, l]) => `<button type="button" data-ld="${i}:${k}" aria-pressed="${dutyOf(i) === k}" class="${dutyOf(i) === k ? 'on' : ''}">${l}</button>`).join('')}</span>`}</div>`; }).join('')}</div>
+          <div class="crm-row"><button type="button" class="crm-btn" data-crm-x>${T('Kapat ve devam et', 'Close and resume')}</button></div>`);
+        md.el.querySelectorAll('[data-lf]').forEach(b => b.onclick = () => { const q = L[+b.dataset.lf]; if (same(q[1])) return; setLiveShape(q[0], q[1]); draw(); });
+        md.el.querySelectorAll('[data-lr]').forEach(b => b.onchange = () => { if (b.value) jobs.r[+b.dataset.lr] = b.value; else delete jobs.r[+b.dataset.lr]; showShape(); });
+        md.el.querySelectorAll('[data-ld]').forEach(b => b.onclick = () => { const [i, k] = b.dataset.ld.split(':'); if (k === 'des') delete jobs.d[i]; else jobs.d[i] = k; showShape(); draw(); });
+      };
+      draw();
+    }
     function openSubs(forced) {
       let outId = forced || null; st.paused = true; if (m2) m2.pause(true);
       const md = UI.modal('', { mount: ov.parentNode, cls: 'crm-subs', label: T('Oyuncu değişikliği', 'Substitution'), onClose: () => { if (forced && st.xi.includes(forced)) autoSubFor(forced); if (!st.htOpen) { st.paused = false; if (m2) m2.pause(false); } renderLive(); } });
@@ -944,11 +973,11 @@ const Career = (() => {
           <p class="crm-lbl">🎤 ${T('Takım konuşması', 'Team talk')}</p><div class="cr-ht-talks">${Object.entries(TK).map(([k, v]) => `<button type="button" data-talk="${k}" class="${talk === k ? 'on' : ''}">${ic(v[1])}<b>${v[0]}</b><small>${v[2]}</small></button>`).join('')}</div>
           <p class="crm-lbl">${ic('shield')} ${T('Mentalite', 'Mentality')}</p><div class="cr-ment">${Object.entries(MENT()).map(([k, v]) => `<button type="button" data-hm="${k}" class="${st.ment === k ? 'on' : ''}">${v[0]}</button>`).join('')}</div>
           <p class="crm-lbl">📋 ${T('Hücum planı', 'Attacking plan')}</p><div class="cr-ment cr-plan">${Object.entries(PLANS()).map(([k, v]) => `<button type="button" data-hp="${k}" class="${st.style === k ? 'on' : ''}">${v}</button>`).join('')}</div>
-          <div class="crm-row"><button type="button" class="crm-btn ghost" data-hsub>🔁 ${T('Oyuncu değiştir', 'Substitute')} (${5 - st.subs})</button><button type="button" class="crm-btn" data-go>▶ ${T('İkinci yarıya başla', 'Start the second half')}</button></div>`);
+          <div class="crm-row"><button type="button" class="crm-btn ghost" data-hsub>🔁 ${T('Oyuncu değiştir', 'Substitute')} (${5 - st.subs})</button><button type="button" class="crm-btn ghost" data-hshape>🧩 ${T('Diziliş ve görev', 'Shape and duties')}</button><button type="button" class="crm-btn" data-go>▶ ${T('İkinci yarıya başla', 'Start the second half')}</button></div>`);
         hm.el.querySelectorAll('[data-talk]').forEach(x => x.onclick = () => { talk = talk === x.dataset.talk ? null : x.dataset.talk; draw(); });
         hm.el.querySelectorAll('[data-hm]').forEach(x => x.onclick = () => { setMent(x.dataset.hm); draw(); });
         hm.el.querySelectorAll('[data-hp]').forEach(x => x.onclick = () => { setPlan(x.dataset.hp); draw(); });
-        hm.el.querySelector('[data-hsub]').onclick = () => openSubs();
+        hm.el.querySelector('[data-hsub]').onclick = () => openSubs(); hm.el.querySelector('[data-hshape]').onclick = openShape;
         hm.el.querySelector('[data-go]').onclick = () => { applyTalk(talk); st.ht = false; st.htOpen = false; st.htDone = true; st.paused = false; hm.close(); if (m2) { m2.pause(false); m2.resume(); } renderLive(); };
       };
       draw(); renderLive();
@@ -959,7 +988,7 @@ const Career = (() => {
       const myXI = st.xi.map((id, i) => ({ p: P(id) || (full ? P(S.xi[i]) : null), slot: (([x, y]) => ({ x, y }))(DK.match.jobSlot(F[i][0], roleOf(i), dutyOf(i), F[i][1], F[i][2])) })).filter(x => x.p);
       const meSide = { name: meName, short: me().short, c1: mk.c1, c2: mk.c2, kit: dk(mk), logo: me().identity && typeof ClubID !== 'undefined' && ClubID.get() ? ClubID.logo(ClubID.get(), 22) : '', xi: myXI.map(x => ({ name: x.p.name, pos: x.p.pos, r: x.p.r, num: x.p.num, cond: full ? 100 : x.p.cond, traits: traitsOf(x.p) })), slots: myXI.map(x => x.slot), style: st.style, press: st.ment === 'hucum' || st.ment === 'tumhucum' || (S.ti && S.ti.press === 'yuksek') ? 'high' : '', tac: Object.assign({}, S.ti) };
       const DS = { KL: [[50, 94]], ST: [[37, 80], [63, 80]], BK: [[12, 74], [88, 74]], OS: [[28, 54], [50, 60], [72, 54]], KN: [[14, 24], [86, 24]], FV: [[50, 14]] }, used = {};
-      const opSide = { name: opp.name, short: opp.short, c1: ok2.c1, c2: ok2.c2, kit: dk(ok2), xi: oXI.map(p => ({ name: p.name, pos: p.pos, r: p.r, num: oNum.get(p) })), slots: oXI.map(p => { const k = used[p.pos] = (used[p.pos] || 0) + 1; const c = (DS[p.pos] || [[50, 50]])[k - 1] || [50, 50]; return { x: c[0], y: c[1] }; }), style: oSt };
+      const opSide = { name: opp.name, short: opp.short, c1: ok2.c1, c2: ok2.c2, kit: dk(ok2), xi: oXI.map(p => ({ name: p.name, pos: p.pos, r: p.r, num: oNum.get(p) })), slots: oXI.map(p => { const k = used[p.pos] = (used[p.pos] || 0) + 1; const c = (DS[p.pos] || [[50, 50]])[k - 1] || [50, 50]; return { x: c[0], y: c[1] }; }), style: oSt, press: opT.ti.press === 'yuksek' ? 'high' : '', tac: Object.assign({}, opT.ti) };
       return fx.home ? { home: meSide, away: opSide } : { home: opSide, away: meSide };
     }
     let bulletinIndex=0;
@@ -1018,7 +1047,7 @@ const Career = (() => {
       const side = (X, t, c, form, isH) => `<div class="cr-pre-t ${c}"><header style="--n:${Math.max(6, upTR(X.name).length)}"><b><span class="fn">${esc(upTR(X.name))}</span><span class="sn">${esc(upTR(X.name))}</span></b><small>${isH ? T('Ev sahibi', 'Home') : T('Deplasman', 'Away')}  ${form}</small></header><ol>${col(X)}</ol></div>`;
       const draw = () => { el.innerHTML = `<div class="cr-pre-in" role="dialog" aria-modal="true" aria-label="${T('Maç önü', 'Pre-match')}">
         <div class="pp-top"><p class="cr-pre-tag">DOKSAN.<span>${T('Hafta', 'Week')} ${S.week + 1}${isDerby ? '  ' + T('Derbi', 'Derby') : topClash ? '  ' + T('Zirve maçı', 'Top clash') : ''}</span></p><dl><div><dt>${T('Seyirci', 'Attendance')}</dt><dd>${att.toLocaleString(T('tr-TR', 'en-GB'))}</dd></div><div><dt>${T('Hakem', 'Referee')}</dt><dd>${esc(ref)}</dd></div><div><dt>${T('Hava', 'Weather')}</dt><dd>${rainy ? T('Yağmurlu', 'Rain') : night ? T('Gece maçı', 'Night game') : T('Açık', 'Clear')}</dd></div></dl></div>
-        <div class="cr-pre-teams">${side(H, homeT, 'h', fx.home ? shapeName() : '4-3-3', true)}<div class="pp-hero" aria-hidden="true"><span>${jersey(homeT, { size: 190, num: 10 })}</span><span>${jersey(awayT, { size: 190, num: 10, away: matchKits(homeT, awayT).away })}</span></div>${side(A, awayT, 'a', fx.home ? '4-3-3' : shapeName(), false)}</div>
+        <div class="cr-pre-teams">${side(H, homeT, 'h', fx.home ? Fname : '4-3-3', true)}<div class="pp-hero" aria-hidden="true"><span>${jersey(homeT, { size: 190, num: 10 })}</span><span>${jersey(awayT, { size: 190, num: 10, away: matchKits(homeT, awayT).away })}</span></div>${side(A, awayT, 'a', fx.home ? '4-3-3' : Fname, false)}</div>
         <div class="pp-foot"><p class="cr-pre-lbl">${T('Soyunma odasında ne söyleyeceksin?', 'What will you tell them?')}</p>
         <div class="cr-pre-talks">${Object.entries(PRE()).map(([k, v]) => `<button type="button" data-pre="${k}" aria-pressed="false"><b>${v[0]}</b><small>${v[1]}</small></button>`).join('')}</div>
         <div class="cr-pre-go"><button type="button" class="cr-pre-snd" data-snd aria-pressed="${Crowd.on()}">${Crowd.on() ? T('Tribün sesi açık', 'Crowd sound on') : T('Tribün sesi kapalı', 'Crowd sound off')}</button><button type="button" class="pill big" data-kick>${T('Sahaya çık', 'Kick off')}</button></div></div></div>`;
@@ -1508,11 +1537,12 @@ const Career = (() => {
     if (weak > 3) tips.push(T('Savunmaları zayıf: tempoyu artır, yüksek pres yap.', 'Their defence is weak: raise the tempo and press high.'));
     if (threat <= 3 && weak <= 3) tips.push(T('Dengeli maç: plan uyumunu yüksek tut, detaylar kazandırır.', 'An even game: keep your plan coherent, details will decide it.'));
     if (opAD.att + opAD.def > mAD.att + mAD.def + 6) tips.push(T('Favori onlar: kontra planı ve derin hat iyi bir seçenek.', 'They are favourites: a counter plan with a deep line is a good option.'));
+    const rp = S.uni.clubs[fx.opp.id] && xi.length ? DK.match.plan(S.uni.clubs[fx.opp.id].ph, avg(xi.map(p => p.r)) - rating()) : null, D = TI(), rpT = rp ? ['press', 'line', 'width', 'tempo'].filter(k => rp[k] !== TI_DEF[k]).map(k => `${D[k][0]}: ${D[k][1][rp[k]][0]}`).join(' · ') || T('Dengeli talimatlar', 'Balanced instructions') : '';
     const pc = v => Math.round(v * 100) + '%';
     return `<div class="cr-opp"><p class="eyebrow" style="margin:0 0 6px">🔍 ${T('Rakip analizi', 'Opposition report')}</p>
       ${bar(T('Hücum gücü', 'Attack'), mAD.att, opAD.att)}${bar(T('Savunma gücü', 'Defence'), mAD.def, opAD.def)}
       <div class="cr-sc-odds" role="img" aria-label="${T('Tahmin', 'Prediction')}: ${pc(w)} / ${pc(d)} / ${pc(l)}"><span style="flex:${w}" class="w">${T('G', 'W')} ${pc(w)}</span><span style="flex:${d}" class="d">${T('B', 'D')} ${pc(d)}</span><span style="flex:${l}" class="l">${T('M', 'L')} ${pc(l)}</span></div>
-      ${S.uni.clubs[fx.opp.id] ? (u => `<p class="cr-sc-star">🧥 ${esc(u.co.n)} · ${DK.clubCard.labels(T).ph[u.ph]} <button type="button" class="dk-clubbtn" data-club="${esc(fx.opp.id)}">${T('Kulübü incele', 'View club')}</button></p>`)(S.uni.clubs[fx.opp.id]) : ''}
+      ${rpT ? `<p class="cr-sc-star">🧠 ${T('Beklenen plan', 'Expected plan')}: ${rpT}</p>` : ''}${S.uni.clubs[fx.opp.id] ? (u => `<p class="cr-sc-star">🧥 ${esc(u.co.n)} · ${DK.clubCard.labels(T).ph[u.ph]} <button type="button" class="dk-clubbtn" data-club="${esc(fx.opp.id)}">${T('Kulübü incele', 'View club')}</button></p>`)(S.uni.clubs[fx.opp.id]) : ''}
       ${star ? `<p class="cr-sc-star">⭐ ${T('Kilit oyuncu', 'Key man')}: <b>${esc(star.name)}</b> <small>${PZ(star.pos)} · ${star.r}</small></p>` : ''}
       <ul class="cr-sc-tips">${tips.map(t => `<li>💡 ${t}</li>`).join('')}</ul></div>`;
   }

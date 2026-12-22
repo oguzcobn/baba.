@@ -224,6 +224,20 @@
     kickoff(who); return M;
   }
 
+  /* ---- rakibin takım talimatları: oyun anlayışından ve güç farkından (rakip − sen) çıkar ---- */
+  const PLAN = { dengeli: {}, kisa: { line: 'yuksek', width: 'genis', tempo: 'yavas' }, kanat: { width: 'genis' }, arapas: { press: 'yuksek', line: 'yuksek', width: 'dar' }, uzun: { tempo: 'hizli' }, kontra: { press: 'dusuk', line: 'derin', tempo: 'hizli' } };
+  const pressOf = ti => ti.press === 'yuksek' ? .7 : ti.press === 'dusuk' ? .15 : .3;
+  function plan(style, diff) {
+    const t = { press: 'orta', line: 'orta', width: 'normal', tempo: 'normal', mark: 'alan', ...PLAN[style] };
+    if (diff <= -5) { t.line = 'derin'; t.width = 'dar'; if (t.press === 'yuksek') t.press = 'orta'; } else if (diff >= 6 && t.line === 'derin') t.line = 'orta'; return t;
+  }
+  // maç içi karşı hamle: karşısındaki talimata tek bir cevap verir; iyi teknik direktör (q 1–5) daha sık görür
+  function react(t, opp, min, q, rng) {
+    if (![28, 46, 63].includes(min) || !t.ti || !opp.ti || rng() > .12 + q * .11) return null; const o = opp.ti, a = [];
+    if (o.line === 'yuksek' && t.ti.tempo !== 'hizli') a.push(['tempo', 'hizli', 'line']); if (o.press === 'yuksek' && t.ti.width !== 'genis') a.push(['width', 'genis', 'press']); if (o.width === 'dar' && t.ti.width !== 'genis') a.push(['width', 'genis', 'narrow']); if (o.width === 'genis' && t.ti.width !== 'dar') a.push(['width', 'dar', 'wide']); if (o.line === 'derin' && t.ti.line !== 'yuksek') a.push(['line', 'yuksek', 'deep']);
+    if (!a.length) return null; const c = a[Math.floor(rng() * a.length)]; t.ti = { ...t.ti, [c[0]]: c[1] }; t.S = instructions(t); t.ex = exposure(t); return { key: c[0], to: c[1], why: c[2] };
+  }
+
   /* ---- yapay zekâ teknik direktörü: skora ve dakikaya göre taktik ve oyuncu değişikliği ---- */
   function manage(M, t, diff, min, rng) {
     const base = t.base || (t.base = { A: t.A, B: t.B, style: t.style, press: t.press || .3, line: t.line || 0 }), old = t.mode || 'normal';
@@ -252,6 +266,6 @@
   }
   // 1–10 arası maç notu: tamamen maçta yapılanlardan
   function rating(p, o) { const s = p.s; let r = 6.25 + s.g * 1.05 + s.a * .65 + s.key * .13 + (s.sh - s.on) * -.03 + s.tk * .1 + (s.ps ? (s.ok / s.ps - .78) * Math.min(1, s.ps / 25) * 2.2 : 0) - s.lost * .022 - s.fo * .07 + s.sv * .22 - (o.yc ? .3 : 0) - (o.rc ? 1.5 : 0) + (o.won ? .25 : o.lost ? -.25 : 0); if (p.pos === 'KL' || p.pos === 'ST' || p.pos === 'BK') r += o.conc === 0 ? .55 : -Math.min(1.1, o.conc * .24); if (o.mins < 25) r = 6.1 + (r - 6.1) * .7; return clamp(Math.round(r * 10) / 10, 1, 10); }
-  D.match = { start, play, manage, rating, shootout, K, STYLE, xg: null, prep, tune, JOB, job, jobSlot };
+  D.match = { start, play, manage, rating, shootout, K, STYLE, xg: null, prep, tune, JOB, job, jobSlot, plan, react, pressOf };
   if (typeof module !== 'undefined') module.exports = D.match;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

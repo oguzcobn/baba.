@@ -1502,6 +1502,8 @@ const Match2D = (() => {
         card(side, name, kind) { const p = P[side].find(x => x.name === name && !x.off); if (p) { p.card = kind === 'R' ? 'R' : 'Y'; fx.cards.push({ p, red: kind === 'R', t: performance.now() }); if (v3) v3.banner(side, kind === 'R' ? 'red' : 'yellow', kind === 'R' ? T('KIRMIZI KART', 'RED CARD') : T('SARI KART', 'YELLOW CARD'), p.num + '  ' + surname(p.name)); } },
         setStyle(side, st) { (side === 'h' ? o.home : o.away).style = st; },
         setPress(side, v) { pressHigh[side] = !!v; },
+        // maç içi diziliş: oyuncular yeni yerlerine koşarak geçer
+        reshape(side, list) { list.forEach(q => { const p = P[side].find(x => x.name === q.name && !x.off); if (p) p.base = shape(q); }); },
         setTactic(side, t) { tac[side] = Object.assign({}, t); },
         setCond(side, map) { P[side].forEach(p => { if (map && map[p.name] != null) { p.stam = clamp(map[p.name], 5, 100); p.sync = true; } }); },
         shout(side, txt) { coach[side].arm = performance.now() + 2800; if (txt) coach[side].say = { txt, t: performance.now() }; },
