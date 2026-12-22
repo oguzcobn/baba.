@@ -22,6 +22,9 @@ assert.equal(exported.maxShotDistance('ST'),18,'centre-backs shoot from the box'
 assert.equal(exported.maxShotDistance('BK'),18,'full-backs shoot from the box');
 assert.equal(exported.maxShotDistance('OS'),28,'midfielders can shoot from range');
 assert.equal(exported.maxShotDistance('FV'),29,'forwards can shoot from range');
-const career=fs.readFileSync('js/career.js','utf8');
-assert.match(career,/ST: \['corner', 'cross', 'rebound'\]/,'centre-back goal types stay inside the box');
+// Kural artık kaynak metinde değil, kariyer maç motorunun davranışında denetlenir (doksan/simulation/match-engine.js)
+require('../doksan/core/configuration.js');const R=require('../doksan/core/random-engine.js'),PL=require('../doksan/simulation/player-engine.js'),ME=require('../doksan/simulation/match-engine.js');
+const side=n=>({name:n,style:'dengeli',players:['KL','ST','ST','BK','BK','OS','OS','OS','KN','KN','FV'].map((pos,i)=>Object.assign(PL.sync({id:n+i,name:n+i,pos,r:72,age:25,pot:72}),{cond:100}))});
+let backShots=0;for(let i=0;i<300;i++)for(const e of ME.play({home:side('h'),away:side('a'),rng:R.create(i)}).M.ev)if(e.k==='shot'&&e.how!=='pen'&&(e.p.pos==='ST'||e.p.pos==='BK')){backShots++;assert.ok(Math.hypot(105-e.x,e.y-34)<=19,'defenders only shoot from the box: '+e.how);}
+assert.ok(backShots>50,'defenders still score from set pieces');
 console.log('PASS: positional shooting limits and defensive goals');

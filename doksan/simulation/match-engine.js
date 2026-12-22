@@ -96,12 +96,12 @@
       const hd = pickBy(at, p => p === tk || p.pos === 'KL' ? 0 : ({ ST: 3, FV: 2.4, OS: 1, KN: .6, BK: .5 }[p.pos]) * Math.pow(1.07, v(p, 'hea') * .6 + v(p, 'jum') * .4 - 60)), dd = pickBy(df, p => p.pos === 'KL' ? 0 : Math.pow(1.05, v(p, 'hea')));
       const w = sig(-1.0 + (v(tk, 'cro') - 65) * .015 + (v(hd, 'hea') + v(hd, 'jum') - v(dd, 'hea') - v(dd, 'jum')) * .018 + (at.A - df.B) * .02);
       if (rng() < w) return shoot(hd, 95 + rng() * 5, 34 + num() * 7, .45 + rng() * .35, 'corner', tk, { head: true });
-      if (rng() < .10) { const s = pickBy(at, p => p.pos === 'OS' || p.pos === 'BK' ? Math.pow(1.06, v(p, 'lon')) : 0); return shoot(s, 82 + rng() * 4, 34 + num() * 12, .5, 'long', null, { long: true }); }
+      if (rng() < .10) { const s = pickBy(at, p => p.pos === 'OS' || p.pos === 'KN' ? Math.pow(1.06, v(p, 'lon')) : 0); return shoot(s, 82 + rng() * 4, 34 + num() * 12, .5, 'long', null, { long: true }); }
       lose(92, 34, rng() < .45 ? keeper(df) : dd);
     }
     function freeKick(x, y) {
       const at = T[who]; dead += 26; const dist = hyp(GX - x, y - GY);
-      if (dist < 30 && dist > 17 && Math.abs(y - 34) < 17 && rng() < .62) { const p = pickBy(at, q => q.pos === 'KL' ? 0 : Math.pow(1.16, v(q, 'fre') - 60)); return shoot(p, x, y, .25, 'fk', null, { fk: true, long: true }); }
+      if (dist < 30 && dist > 17 && Math.abs(y - 34) < 17 && rng() < .62) { const p = pickBy(at, q => q.pos === 'KL' || q.pos === 'ST' || q.pos === 'BK' ? 0 : Math.pow(1.16, v(q, 'fre') - 60)); return shoot(p, x, y, .25, 'fk', null, { fk: true, long: true }); }
       if (x > 70 && rng() < .55) return cross(pickBy(at, q => q.pos === 'KL' ? 0 : Math.pow(1.09, v(q, 'cro'))), x, y, true);
       hold = nearest(at, x, y); ball = [x, y]; trans = 0; prevPass = null;
     }
@@ -130,10 +130,10 @@
       if (x < 66 && nd && p.pos !== 'KL' && rng() < clamp(.022 - (at.q - df.q + edge * .4) * .0055 + ((df.press || 0) - .3) * .02, 0, .1) / (S.s > 1.2 ? 1.5 : 1)) { tick(2); nd.s.tk++; df.s.tackles++; return lose(x, y, nd); }
       if (trans > 0) trans--; chain++;
       const dist = hyp(GX - x, y - GY);
-      // şut isteği: konum kalitesi, baskı ve oyuncunun karar verme özelliği
+      // savunmacı uzaktan şut denemez. Şut isteği: konum kalitesi, baskı ve oyuncunun karar verme özelliği
       if (p.pos !== 'KL' && dist < 33) {
         const long = dist > 18.5, q = sig(chance_(x, y, pr, { long })), will = clamp((long ? .062 + (v(p, 'lon') - 60) * .0032 : .10 + q * 2.0) * K.shoot * (1 + edge * .02) * (long ? 1 - (v(p, 'dec') - 60) * .006 : 1), .008, .85);
-        if (rng() < will) { tick(1.5); const how = long ? 'long' : trans > 0 || (prevPass && prevPass.kind === 'through') ? 'through' : Math.abs(p.by - 34) > 14 && Math.abs(y - 34) > 5 ? 'cutin' : prevPass && prevPass.kind === 'long' ? 'target' : 'through'; return shoot(p, x, y, pr, how, prevPass && prevPass.from !== p ? prevPass.from : null, { long }); }
+        if (!(long && (p.pos === 'ST' || p.pos === 'BK')) && rng() < will) { tick(1.5); const how = long ? 'long' : trans > 0 || (prevPass && prevPass.kind === 'through') ? 'through' : Math.abs(p.by - 34) > 14 && Math.abs(y - 34) > 5 ? 'cutin' : prevPass && prevPass.kind === 'long' ? 'target' : 'through'; return shoot(p, x, y, pr, how, prevPass && prevPass.from !== p ? prevPass.from : null, { long }); }
       }
       if (x > 80 && Math.abs(y - 34) > 14 && p.pos !== 'KL' && rng() < .40 * S.w) return cross(p, x, y);
       // çalım
