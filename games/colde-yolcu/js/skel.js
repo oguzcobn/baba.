@@ -1,0 +1,2 @@
+// clone a skinned scene with its own skeleton
+export function SkeletonUtils(src) { const map = new Map(), c = src.clone(); const walk = (a, b) => { map.set(a, b); a.children.forEach((x, i) => walk(x, b.children[i])); }; walk(src, c); c.traverse(o => { if (!o.isSkinnedMesh) return; let s; map.forEach((v, k) => { if (v === o) s = k; }); const sk = s.skeleton.clone(); sk.bones = s.skeleton.bones.map(b => map.get(b)); o.bind(sk, s.bindMatrix); }); return c; }

@@ -243,6 +243,7 @@ const App = (() => {
     { id: 'jack-boston', name: ['JACK. — Boston\'a Giden Yol', 'JACK. — The Road to Boston'], tags: [['Hikâye', 'Story'], ['Açık dünya', 'Open world'], ['2.5D', '2.5D']], best: () => { try { const d = JSON.parse(localStorage.getItem('jack_boston_save_v1') || 'null'); return d && d.story ? T(`Bölüm ${d.story.act}`, `Chapter ${d.story.act}`) : T('Yeni', 'New'); } catch (_) { return T('Yeni', 'New'); } } },
     { id: 'frontline', name: ['FRONTLINE. — Taktik 3D Savaş', 'FRONTLINE. — Tactical 3D Warfare'], tags: [['FPS', 'FPS'], ['3D', '3D'], ['Fetih · TDM', 'Conquest · TDM']], best: () => T('4 harita · 4 mod', '4 maps · 4 modes') },
     { id: 'ay1', name: ['AY-1 — Ay Görevi Simülatörü', 'AY-1 — Moon Mission Simulator'], tags: [['Uzay', 'Space'], ['3D', '3D'], ['Apollo 11', 'Apollo 11']], best: () => T('25 bölüm · 12 kamera', '25 chapters · 12 cameras') },
+    { id: 'colde-yolcu', name: ['Çölde Yalnız Yolcu', 'Lone Traveller in the Desert'], tags: [['Hikâye', 'Story'], ['3D', '3D'], ['Asa dövüşü', 'Staff combat']], best: () => { try { const d = JSON.parse(localStorage.getItem('col_yolcu_story_v1') || 'null'); return !d ? T('Yeni', 'New') : d.done ? T('Hikâye bitti', 'Story completed') : T(`Bölüm ${d.ch + 1}/7`, `Chapter ${d.ch + 1}/7`); } catch (_) { return T('Yeni', 'New'); } } },
     { id: 'kokturk', name: ['KÖK TÜRK — Göktürk Kağanlığı', 'KÖK TÜRK — The Göktürk Khaganate'], tags: [['Tarih RPG', 'History RPG'], ['3D', '3D'], ['MS 545–630', 'AD 545–630']], best: () => T('Bozkır seferi · kuşatma', 'Steppe campaign · siege') },
     { id: 'touchline', name: ['TOUCHLINE. — İzometrik 3D Futbol', 'TOUCHLINE. — Isometric 3D Football'], tags: [['Futbol', 'Football'], ['3D', '3D'], ['5v5 – 11v11', '5v5 – 11v11']], best: () => { try { const d = JSON.parse(localStorage.getItem('touchline_progression_v1') || 'null'); const s = d && d.stats; return s && s.matchesPlayed ? T(`${s.matchesPlayed} maç · ${s.wins} galibiyet`, `${s.matchesPlayed} matches · ${s.wins} wins`) : T('10 mod · 6 stadyum', '10 modes · 6 stadiums'); } catch (_) { return T('10 mod · 6 stadyum', '10 modes · 6 stadiums'); } } },
     { id: 'falcon', name: ['FALCON — Uçuş Simülatörü', 'FALCON — Flight Simulator'], tags: [['3D', '3D'], ['Uçuş sim', 'Flight sim'], ['WebGL', 'WebGL']], best: () => { try { const p = JSON.parse(localStorage.getItem('falcon.progress.v1') || 'null'); return p && p.log && p.log.length ? T(`${p.log.length} uçuş`, `${p.log.length} flights`) : T('13 görev · uçuş okulu', '13 missions · flight school'); } catch (_) { return T('13 görev · uçuş okulu', '13 missions · flight school'); } } },
@@ -435,6 +436,7 @@ const App = (() => {
     'touchline': 'img/library/touchline-shot.jpg',
     'frontline': 'img/library/frontline-shot.jpg',
     'ay1': 'img/library/ay1-shot.jpg',
+    'colde-yolcu': 'img/library/colde-yolcu-shot.jpg',
     'kokturk': 'img/library/kokturk-shot.jpg',
     'falcon': 'img/library/falcon-shot.jpg',
     'kafa-travma': 'img/library/kafa-travma-1280.svg',
@@ -1558,6 +1560,13 @@ const App = (() => {
       tag: T('Uzay simülasyonu · 3D · Apollo 11', 'Space simulation · 3D · Apollo 11'),
       lead: T('Roketini tasarla ya da hazır araçla fırla: Dünya yörüngesi, Ay’a transfer ve yumuşak iniş, Mars ve derin uzay; NASA modelleriyle Apollo 11’in 25 bölümlük yolculuğu.', 'Design your rocket or launch a ready one: Earth orbit, lunar transfer and soft landing, Mars and deep space; Apollo 11’s 25-chapter journey with NASA models.'),
       tip: T('Menüden görev seç. Ay yüzeyinde WASD/oklarla yürü. P fotoğraf, F tam ekran, H arayüzü gizle; zaman hızını 0.25×–8× arası ayarla. Ağır NASA modelleri ilk açılışta biraz sürebilir.', 'Pick a mission from the menu. Walk the lunar surface with WASD/arrows. P photo, F fullscreen, H hide HUD; set time from 0.25× to 8×. Heavy NASA models can take a moment the first time.')
+    });
+    else if (r === 'colde-yolcu') openEmbeddedGame({
+      title: T('Çölde Yalnız Yolcu', 'Lone Traveller in the Desert'),
+      url: 'games/colde-yolcu/index.html?v=1',
+      tag: T('Hikâyeli 3D yolculuk · 7 bölüm', 'Story-driven 3D journey · 7 chapters'),
+      lead: T('Yolcu, içinde ne olduğunu bilmediği mühürlü bir emaneti kara çadırlara götürüyor. Yolda bir kurt, bir kartal, bir kervan ve yol kesenler var. Hikâyeyi bitir ya da çölde serbest dolaş.', 'A traveller carries a sealed pouch to the black tents without knowing what is inside. A wolf, an eagle, a caravan and robbers wait along the way. Finish the story or roam freely. The game is in Turkish.'),
+      tip: T('WASD yürü, J/K/L/U vur, Boşluk savun, Shift kaçın, B deveye bin. Enter konuşmayı geçer. Telefonda sol kol ve sağdaki düğmeler. “Kendi yürüsün” ile izleyebilirsin.', 'WASD walk, J/K/L/U strike, Space block, Shift dodge, B ride the camel. Enter skips dialogue. On phones use the left stick and the buttons on the right.')
     });
     else if (r === 'kokturk') openEmbeddedGame({
       title: T('KÖK TÜRK — Göktürk Kağanlığı', 'KÖK TÜRK — The Göktürk Khaganate'),
