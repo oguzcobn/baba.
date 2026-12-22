@@ -210,6 +210,7 @@ const App = (() => {
 
   /* ---------------- menü ---------------- */
   const GAMES = [
+    { id: 'runa', name: ['RUNA’NIN İZİNDE. — Viking Macerası', 'TRAIL OF RUNA. — Viking Adventure'], tags: [['Aksiyon', 'Action'], ['Hikâye', 'Story'], ['3D', '3D']], best: () => T('9 bölüm · yoldaş kurt', '9 chapters · companion wolf') },
     { id: 'trabzon-bisiklet', name: ['Bisikletle Trabzon', 'Trabzon by Bike'], tags: [['3D Bisiklet', '3D Cycling'], ['Keşif', 'Explore'], ['Trabzon', 'Trabzon']], best: () => T('29 durak · Gerçek sokaklar', '29 stops · Real streets') },
     { id: 'solaris', name: ['SOLARIS. — Güneş Sistemi','SOLARIS. — Solar System'], tags: [['Simülasyon','Simulation'], ['Uzay','Space'], ['3D','3D']], best: () => T('Gezegen keşfi · Uzay uçuşu','Planet exploration · Spaceflight') },
     { id: 'piksel-kupa-27', name: ['Piksel Kupa 27','Pixel Cup 27'], tags: [['Futbol','Football'], ['Arcade','Arcade'], ['İki kişilik','Two-player']], best: () => T('Tek maç · Turnuva','Single match · Cup') },
@@ -404,6 +405,7 @@ const App = (() => {
   // Cover artwork for the six featured games. Others retain their original SVG artwork.
   // Oyun kütüphanesi kapakları (img/library/*-1280.webp; 640 px sürümü srcset ile)
   const GAME_COVERS = Object.freeze({
+    'runa': 'img/library/runa-shot.jpg',
     'trabzon-bisiklet': 'img/library/trabzon-bisiklet-shot.jpg',
     'solaris': 'img/library/solaris-shot.jpg',
     'piksel-kupa-27': 'img/library/piksel-kupa-27-shot.jpg',
@@ -1496,6 +1498,12 @@ const App = (() => {
       tag: T('BABA. · 3D simülasyon · Araç fiziği', 'BABA. · 3D simulation · Vehicle physics'),
       lead: T('Çarpışma senaryolarını kur, araç hasarını ve fizik verilerini gerçek zamanlı incele.', 'Set up collision scenarios and inspect vehicle damage and physics telemetry in real time.'),
       tip: T('Mobilde yatay ekran önerilir. Menüden senaryoyu, aracı ve kamera görünümünü seç; çarpışmayı başlatıp analizi incele.', 'Landscape is recommended on mobile. Choose the scenario, vehicle and camera, then start the crash and review the analysis.')
+    });
+    else if (r === 'runa') openEmbeddedGame({
+      title: T('RUNA’NIN İZİNDE. — Viking Macerası', 'TRAIL OF RUNA. — Viking Adventure'), url: 'games/runa/index.html',
+      tag: T('BABA. · 3D aksiyon · Hikâye', 'BABA. · 3D action · Story'),
+      lead: T('Kızı kaçırılan Torgrim, kurdu Boz ile karlı ormandan fiyorda uzanan izi sürüyor. Dövüş, izle, kızını kurtar.', 'Torgrim follows the trail of his kidnapped daughter from snowy forest to fjord with his wolf Boz. Fight, track and bring her home.'),
+      tip: T('WASD yürü, Shift koş/kaçın, J ya da tık vur, Boşluk savun, K/L/U özel vuruşlar, G Boz’a komut. Mobilde yatay ekran önerilir.', 'WASD move, Shift run/dodge, J or click strike, Space block, K/L/U special strikes, G command Boz. Landscape recommended on mobile.')
     });
     else if (r === 'trabzon-bisiklet') openEmbeddedGame({
       title: T('Bisikletle Trabzon', 'Trabzon by Bike'), url: 'games/trabzon-bisiklet/index.html?v=1',

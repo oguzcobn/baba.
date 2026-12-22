@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Runa'nın İzinde</title>
+<meta name="claude:search" content="Interactive 3D Viking-age action adventure in Three.js. A father with a long axe follows tracks through snowy spruce forest, a frozen lake and a storm pass to a fjord harbour to find his kidnapped daughter. Third-person walking, axe combat with block and dodge against raiders, a companion wolf that leads the way and fights, chapters, northern lights, longships. Keyboard, mouse and touch controls, Turkish interface."><meta name="description" content="Viking çağında geçen üç boyutlu bir macera: kızı kaçırılan bir baba, karlı ormanlardan fiyorda uzanan izi sürüyor.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="../_lib/baba-sdk.js"></script>
+<script type="importmap">{"imports":{"three":"../_lib/three@0.180.0/build/three.module.min.js","three/addons/":"../_lib/three@0.180.0/examples/jsm/"}}</script>
+<style>
+:root{color-scheme:dark;--ink:#e9ecee;--dim:rgba(233,236,238,.68);--blood:#b8452c;--night:rgba(10,14,19,.62);--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b0f14;color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",sans-serif;overflow:hidden;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+.play{opacity:0;pointer-events:none;transition:opacity .8s}.on .play{opacity:1}
+#hud{position:fixed;left:max(24px,env(safe-area-inset-left));top:22px;width:min(44vw,250px);text-shadow:0 1px 5px #000c}
+#hud b{display:block;height:5px;margin:5px 0 12px;background:rgba(0,0,0,.45)}#hud i{display:block;height:100%;background:var(--ink);transform-origin:left;transition:transform .25s}#hud i.low{background:var(--blood)}
+#goal{font-family:var(--serif);font-size:18px;line-height:1.3}#dist{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
+#foe{position:fixed;top:24px;left:50%;transform:translateX(-50%);width:min(46vw,340px);text-align:center;opacity:0;transition:opacity .4s;pointer-events:none;text-shadow:0 1px 5px #000c;font-family:var(--serif);font-size:18px}#foe.show{opacity:1}#foe b{display:block;height:4px;margin-top:6px;background:rgba(0,0,0,.45)}#foe i{display:block;height:100%;background:var(--blood);transition:transform .2s}
+#sub{position:fixed;left:50%;bottom:13vh;transform:translateX(-50%);width:min(88vw,680px);text-align:center;font-family:var(--serif);font-size:clamp(18px,2.2vw,23px);line-height:1.4;text-shadow:0 0 12px #000,0 1px 3px #000;opacity:0;transition:opacity .7s;pointer-events:none;text-wrap:balance}#sub.show{opacity:1}
+#chap{position:fixed;left:0;right:0;top:30vh;text-align:center;opacity:0;transition:opacity 1.2s;pointer-events:none;font-family:var(--serif);text-shadow:0 0 30px #000a,0 2px 6px #0009}#chap.show{opacity:1}#chap strong{display:block;font-weight:400;font-size:clamp(38px,6.4vw,76px);line-height:1.05}#chap span{display:block;margin-top:12px;color:var(--dim);font-size:18px}
+#black{position:fixed;inset:0;background:#05070a;opacity:0;transition:opacity 1.1s;pointer-events:none;display:grid;place-content:center;text-align:center;font-family:var(--serif);font-size:24px;padding:24px}#black.show{opacity:1}
+#hit{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(120,18,8,.62))}
+#act{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:18px;display:grid;grid-template-columns:repeat(3,96px);gap:6px;user-select:none;-webkit-user-select:none;touch-action:none}.on #act{pointer-events:auto}.on #act.idle{opacity:0}
+#act button{min-height:48px;background:var(--night);border-radius:4px;padding:4px 6px;line-height:1.2}#act button:active{background:rgba(184,69,44,.75)}#act kbd{display:block;font:13px/1.2 inherit;font-family:inherit;color:var(--dim)}
+#opt{position:fixed;right:max(18px,env(safe-area-inset-right));top:14px;display:flex;gap:6px}.on #opt{pointer-events:auto}.on #opt.idle{opacity:.0}#opt button{min-height:44px;padding:0 10px;color:var(--dim);text-shadow:0 1px 4px #000}#opt button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:6px}#fps{align-self:center;color:var(--dim);font-size:13px;min-width:4em;text-shadow:0 1px 4px #000}
+#joy{display:none;position:fixed;left:max(24px,env(safe-area-inset-left));bottom:36px;width:124px;height:124px;border-radius:50%;background:rgba(10,14,19,.28);border:1.5px solid rgba(233,236,238,.4);touch-action:none}#joy i{position:absolute;left:39px;top:39px;width:46px;height:46px;border-radius:50%;background:rgba(233,236,238,.6)}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:clamp(24px,6vw,84px);background:linear-gradient(75deg,rgba(6,9,13,.86),rgba(6,9,13,.35) 52%,transparent 78%);transition:opacity 1.2s;overflow:auto}#menu.gone{opacity:0;pointer-events:none}
+#menu h1{margin:auto 0 0;font:400 clamp(52px,10vw,132px)/.92 var(--serif);letter-spacing:-.02em}#menu p{max-width:34em;margin:20px 0 0;font-size:18px;color:var(--ink);text-wrap:pretty}
+#go{margin:30px 0 0;padding:14px 34px;min-height:52px;background:var(--ink);color:#10151b;font-size:18px;border-radius:3px;font-weight:600}#go:hover{background:#fff}#go:disabled{background:rgba(233,236,238,.25);color:var(--dim);cursor:default}
+#track{width:220px;height:2px;margin-top:18px;background:rgba(233,236,238,.2)}#fill{height:100%;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .3s}#track.done{visibility:hidden}
+dl{display:grid;grid-template-columns:auto auto auto auto;gap:4px 14px;margin:22px 0 0;font-size:15px}dt{color:var(--ink)}dd{margin:0 14px 0 0;color:var(--dim)}
+@media(pointer:coarse){dl{display:none}.on #joy{display:block;pointer-events:auto}#act{bottom:30px;grid-template-columns:repeat(2,84px)}.on #act.idle{opacity:.7}.on #opt.idle{opacity:.6}#act kbd{display:none}#sub{bottom:26vh}}
+@media(max-width:640px){#sub{bottom:27vh}#foe{top:112px;width:60vw}#opt{top:8px}#fps{display:none}#opt button{padding:0 6px;font-size:14px}#hud{width:36vw}dl{grid-template-columns:auto auto}}
+@media(max-height:520px){#menu h1{font-size:44px}#menu p{font-size:15px;margin-top:10px}#go{margin-top:14px}dl{display:none}#sub{bottom:9vh;width:52vw}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:170px;background:linear-gradient(rgba(8,12,17,.62),transparent);z-index:1;pointer-events:none;opacity:0;transition:opacity .8s}body.on::before{opacity:1}#hud,#foe,#opt,#sub,#chap,#act,#joy{z-index:2}#menu,#black{z-index:3}#sub{padding:8px 20px;background:radial-gradient(closest-side,rgba(8,12,17,.55),transparent)}
+</style></head><body>
+<canvas id="c" aria-label="Karlı Viking diyarında yürüyen babanın üç boyutlu sahnesi"></canvas><div id="hit"></div>
+<div id="hud" class="play"><span>Torgrim</span><b><i id="hm"></i></b><div id="goal" aria-live="polite"></div><div id="dist"></div></div>
+<div id="foe"><span id="hn"></span><b><i id="hw"></i></b></div><div id="chap" aria-live="polite"><strong></strong><span></span></div><div id="sub" aria-live="polite"></div>
+<div id="joy" aria-hidden="true"><i></i></div>
+<div id="opt" class="play"><output id="fps"></output><button id="auto" aria-pressed="false">Kendi yürüsün</button><button id="snd" aria-pressed="true">Ses</button></div>
+<div id="act" class="play" role="group" aria-label="Dövüş"><button data-a="combo">Vur<kbd>J / tıkla</kbd></button><button data-a="over">Tepeden<kbd>K</kbd></button><button data-a="thrust">Dürt<kbd>L</kbd></button><button data-a="sweep">Süpür<kbd>U</kbd></button><button data-a="block">Savun<kbd>Boşluk</kbd></button><button data-a="dodge">Kaçın<kbd>Shift</kbd></button><button data-a="boz" style="grid-column:1/-1">Boz<kbd>G</kbd></button></div>
+<div id="black"></div>
+<div id="menu"><h1>Runa'nın<br>İzinde</h1><p id="msg">Yağmacılar şafaktan önce geldi. Torgrim avdan döndüğünde çiftliği yanıyordu ve kızı Runa yoktu. Karda taze izler var, kuzeye, fiyorda iniyor. Yanında yalnızca kurdu Boz kaldı.</p>
+<dl><dt>W A S D</dt><dd>yürü</dd><dt>Shift</dt><dd>koş, dövüşte kaçın</dd><dt>J ya da tıkla</dt><dd>vur</dd><dt>Boşluk</dt><dd>savun (basılı)</dd><dt>K L U</dt><dd>tepeden, dürt, süpür</dd><dt>G</dt><dd>Boz: yol göster, saldır</dd><dt>Fareyle sürükle</dt><dd>etrafa bak</dd></dl>
+<button id="go" disabled>Diyar hazırlanıyor</button><div id="track"><div id="fill"></div></div></div>
+<script type="module" src="js/main.js"></script></body></html>

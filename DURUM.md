@@ -1,4 +1,5 @@
 # BABA. — Durum
+- 2026-12-22: RUNA’NIN İZİNDE. (3D Viking macerası) Oyunlar'a eklendi: games/runa, rota #runa, kapak img/library/runa-shot.jpg. Three 0.180 yerel (games/_lib/three@0.180.0). BABA SDK var. Ses kaynakları ve lisansları games/runa/SESLER.md (Wesnoth GPL; silinmemeli). Ayrıntı games/runa/DURUM.md.
 - 2026-12-04 — Jack Boston: Hikâye görevi duraklatma veya başarısızlık ekranından bırakılabilir. Serbest dolaşım kaydı, kazanılan para ve ekipman korunur. Başlangıç işareti veya telefon görevi yeniden başlatır.
 - 2026-12-02: MODEL. (model-studio) kaldırıldı. Yerine ZEN. (zen/index.html) eklendi: sakin sahneler sayfası, Igloo Inc. (Awwwards SOTY 2024) tarzı koyu/sakin tasarım. 6 kod içi sahne + tam ekran mod + WebAudio ambiyans.
 - Yeni sahne/uygulama eklemek: zen/index.html içindeki `ZEN` dizisine satır ekle (`url` verilirse iframe ile açılır).
@@ -48,3 +49,4 @@
 - 2026-12-22: 3D maçta sebepsiz taç kaldırıldı: taç yalnız çizgi kenarı mücadelesinden (tackleOut), aut ileri bölgede kaçan uzun toptan çıkar; boş ataklarda daha çok pas. match2d v78, loader v40, SW baba-v291.
 - 2026-12-22: DOKSAN v0.2 (YAYINDA, SW v295; v0.3 oyuncu ve v0.4 maç motoru doksan/v0.4 dalında, yayınlanmadı): lig motoru, gerçek play-off, kayıt yöneticisi, çift yükselme düzeltmesi, yaşayan rakip kulüpler. index.html artık SW önbelleğini her açılışta silmiyor (çevrimdışı). Ayrıntı: DOKSAN_CHANGELOG.md / DOKSAN_ROADMAP.md.
 - 2026-12-22: Oyunlar'a Bisikletle Trabzon (games/trabzon-bisiklet, rota #trabzon-bisiklet; Three r160 ve Archivo yerel, BABA SDK bağlı) eklendi. Kendi durum notu: games/trabzon-bisiklet/DURUM.md. SW baba-v304. Geri dönüş: bu commit'i revert et.
+- 2026-12-22: ZEN.'e Xiphias (games/xiphias; tek dosya, Three r170 gömülü, lisansıyla, dış bağlantı yok) eklendi: 15 türlü canlı 3B okyanus, av sahneleri, mini harita. Kapat düğmesi mini haritanın altında. SW v305. Geri dönüş: bu commit'i revert et.

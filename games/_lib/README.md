@@ -40,3 +40,8 @@ Not: cdnjs'teki `simplex-noise.min.js` yerine aynı sürümün küçültülmemi�
 | `three@0.170.0/examples/jsm/shaders/OutputShader.js` | 1490 | `4944cecd49c0d4d1` |
 | `three@0.170.0/examples/jsm/shaders/PoissonDenoiseShader.js` | 6614 | `3dab419b23529f8f` |
 | `three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js` | 31768 | `c25b7930e570e9ec` |
+| `three@0.180.0/build/three.core.min.js` | 381124 | `61ba0df005b05991` |
+| `three@0.180.0/build/three.module.min.js` | 338908 | `e2b5ee6bccd38fd6` |
+| `three@0.180.0/examples/jsm/loaders/GLTFLoader.js` | 114739 | `67ac5551fdafa6e3` |
+| `three@0.180.0/examples/jsm/utils/BufferGeometryUtils.js` | 35539 | `fda7e946b8e0b5ab` |
+| `three@0.180.0/examples/jsm/utils/SkeletonUtils.js` | 11062 | `0761b1e003917b21` |

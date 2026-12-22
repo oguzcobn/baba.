@@ -1,0 +1,42 @@
+// Recorded sounds (see SESLER.md) placed in the world: distance, direction, an outdoor echo, and layered, never-identical hits. The synthesised ones stay as fallback.
+import { Sound } from './audio.js';
+const n = (k, c) => Array.from({ length: c }, (_, i) => k + (i + 1)), SETS = { snow: n('snow', 5), ice: n('ice', 3), sw: n('sw', 5), axe: n('axe', 3), steel: n('steel', 3), wood: n('wood', 2), cl: n('cl', 4), hero: n('hero', 4), man: n('man', 5), dwarf: n('dwarf', 4), orc: n('orc', 4), ogre: n('ogre', 2), die: n('die', 6), hdie: n('hdie', 3), growl: n('growl', 4), wolf: n('wolf', 4) }, ONE = ['flesh1', 'chop', 'bite', 'horn', 'belt', 'fall', 'camp', 'blaze', 'storm', 'drum', 'ogredie'];
+const R = (a, b) => a + Math.random() * (b - a);
+export class Sfx extends Sound {
+  constructor() { super(); this.raw = {}; this.b = {}; this.ear = null; this.lastI = {}; this.loops = {}; const L = [...Object.values(SETS).flat(), ...ONE]; this.loading = Promise.all(L.map(k => fetch(`snd/${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).then(a => { if (a) { this.raw[k] = a; if (this.c) this.dec(k); } }).catch(() => {}))); }
+  dec(k) { const a = this.raw[k]; if (!a || this.b[k]) return; delete this.raw[k]; this.c.decodeAudioData(a).then(q => { this.b[k] = q; }).catch(() => {}); }
+  make() { super.make(); const c = this.c, d = c.createDynamicsCompressor(); d.threshold.value = -14; d.knee.value = 10; d.ratio.value = 5; d.attack.value = .002; d.release.value = .16; this.master.disconnect(); this.master.connect(d).connect(c.destination);
+    // echo of a snowy valley: a few late reflections, then a dark, thinning tail
+    const N = c.sampleRate * 2.2 | 0, ir = c.createBuffer(2, N, c.sampleRate); for (let k = 0; k < 2; k++) { const x = ir.getChannelData(k); let p = 0; for (let i = 0; i < N; i++) { const t = i / c.sampleRate, a = .06 + .5 * Math.exp(-t * 2.2); p += ((Math.random() * 2 - 1) - p) * a; x[i] = p * Math.exp(-t * 3.4) * Math.min(1, t / .025) * .55; } for (const [t, g] of [[.043, .5], [.097, .35], [.21, .26], [.38, .18], [.61, .10]]) { const o = (t + k * .009) * c.sampleRate | 0; for (let i = 0; i < 260; i++) x[o + i] += (Math.random() * 2 - 1) * g * Math.exp(-i / 60); } } const v = c.createConvolver(); v.buffer = ir; const vg = c.createGain(); vg.gain.value = .55; this.wet = c.createGain(); this.wet.connect(v).connect(vg).connect(this.master);
+    for (const k in this.raw) this.dec(k); }
+  // where a sound sits: [gain, pan, brightness]
+  where(p) { const e = this.ear; if (!p || !e) return [1, 0, 1]; const m = e.matrixWorld.elements, x = p.x - m[12], y = (p.y || 0) * 0, z = p.z - m[14], d = Math.hypot(x, z) + .001; return [1 / (1 + (Math.max(0, d - 4) * .13) ** 1.6), Math.max(-.85, Math.min(.85, (x * m[0] + z * m[2]) / d * Math.min(1, d / 3) * .8)), Math.max(.08, 1 - d / 55)]; }
+  play(k, g = 1, o = {}) { if (!this.on) return false; if (SETS[k]) { const s = SETS[k].filter(q => this.b[q] && q !== this.lastI[k]); if (!s.length) return false; const q = s[Math.random() * s.length | 0]; this.lastI[k] = q; k = q; } const buf = this.b[k]; if (!buf) return false; const c = this.c, t = c.currentTime + (o.t || 0), [wg, pan, br] = this.where(o.p), s = c.createBufferSource(); s.buffer = buf; s.playbackRate.value = (o.r || 1) * R(.94, 1.06); let last = s; const f = Math.min(o.lp || 20000, 900 + 19000 * br * br); if (f < 15000) { const F = c.createBiquadFilter(); F.type = 'lowpass'; F.frequency.value = f; last = last.connect(F); } if (o.hp) { const F = c.createBiquadFilter(); F.type = 'highpass'; F.frequency.value = o.hp; last = last.connect(F); } const G = c.createGain(), vol = g * wg * R(.88, 1.08); G.gain.setValueAtTime(vol, t); if (o.d) G.gain.setTargetAtTime(0, t + o.d, .05); const P = c.createStereoPanner(); P.pan.value = pan; last.connect(G).connect(P).connect(this.master); const W = c.createGain(); W.gain.value = (o.w ?? .22) + (1 - br) * .35; P.connect(W).connect(this.wet); s.start(t); return true; }
+  loop(k, g, o = {}) { if (!this.on || !this.b[k]) return; let L = this.loops[k]; const c = this.c; if (!L) { const s = c.createBufferSource(), G = c.createGain(), P = c.createStereoPanner(), F = c.createBiquadFilter(); F.type = 'lowpass'; F.frequency.value = o.lp || 18000; s.buffer = this.b[k]; s.loop = true; s.loopStart = .06; s.loopEnd = s.buffer.duration - .06; G.gain.value = 0; s.connect(F).connect(G).connect(P).connect(this.master); s.start(0, R(0, 4)); L = this.loops[k] = { G, P }; } L.G.gain.setTargetAtTime(g, c.currentTime, .4); if (o.p) L.P.pan.setTargetAtTime(this.where(o.p)[1], c.currentTime, .2); }
+  // ---- walking
+  step(side, ice, v = 1, p) { const g = Math.min(1.25, .55 + v * .16); if (!this.play(ice ? 'ice' : 'snow', (ice ? .24 : .44) * g, { p, w: .05, r: v > 2.6 ? 1.08 : .96 })) return p || super.step(side); if (Math.random() < .5) this.play('cl', .07 * g, { p, w: .03 }); if (Math.random() < .22) this.play('belt', .07, { p, w: .05 }); }
+  staff() { this.play('chop', .10, { r: .7, lp: 2600, w: .1 }) || super.staff(); }
+  // ---- weapons
+  whoosh(p, at) { if (!this.play('sw', .55 * p, { p: at, r: p > 1.3 ? .80 : .92 })) return super.whoosh(p); this.play('sw', .26 * p, { p: at, r: .62, t: .02 }); }
+  hit(p, at) { if (!this.play('axe', .85, { p: at, r: p > .9 ? .86 : .97 })) return super.hit(p); this.play('flesh1', .75, { p: at, r: .72 }); this.play('chop', .32 * p, { p: at, r: .8, lp: 5200 }); if (p > .9) this.play('drum', .30, { p: at, r: 1.5, d: .10, w: .1 }); }
+  // blade or axe on a wooden shield; `par` = caught on the haft
+  clang(p = 1, at, par) { if (!this.play('wood', par ? .55 : .95, { p: at, r: par ? 1.15 : .92, d: .30 })) return super.clang(p); this.play('steel1', par ? .85 : .50, { p: at, r: par ? 1.0 : .88 }); this.play(Math.random() < .5 ? 'steel2' : 'steel3', par ? .20 : .12, { p: at, r: 1.35, hp: 900, d: .22 }); }
+  thud(p, at) { if (!this.play('flesh1', .7 * p, { p: at, r: .62 })) return super.thud(p); this.play('fall', .6 * p, { p: at, r: .8 }); }
+  fallBody(at) { this.play('fall', 1, { p: at, r: .7 }); this.play('snow', .9, { p: at, r: .6 }); this.play('cl', .5, { p: at, r: .8 }); this.play('belt', .35, { p: at, r: .8 }); }
+  cape() { this.play('cl', .45, { r: .95, w: .08 }); }
+  // ---- voices: every man keeps his own pitch
+  vox(e, set, g, o = {}) { if (!e) return this.play('hero', g, { r: .93, ...o }); const big = e.label === 'Kara Ulf', k = { 'Yağmacı kılıççı': ['man', 'die', .96], 'Yağmacı baltacı': ['dwarf', 'die', 1.0], Berserker: ['orc', 'die', .92], 'Kara Ulf': ['ogre', 'ogredie', .84] }[e.label] || ['man', 'die', 1]; return this.play(set === 'die' ? k[1] : k[0], g * (big ? 1.15 : 1), { p: e.pos, r: k[2], ...o }); }
+  grunt(p = 1, e) { if (!this.vox(e, 'hit', .42 * p, { r: e ? 1.06 : 1.02, d: .16, lp: 4200 })) super.grunt(p); }
+  pain(e, p = 1) { if (!this.vox(e, 'hit', 1.0 * Math.min(1.2, .7 + p * .3))) super.grunt(1); }
+  die(e) { if (e ? !this.vox(e, 'die', .95, { w: .45 }) : !this.play('hdie', .95, { r: .92, w: .45 })) super.shout(); }
+  shout(e) { const p = e?.pos; if (!this.play('orc', .75, { p, r: e?.label === 'Kara Ulf' ? .70 : .84, w: .55 })) return super.shout(); this.play('dwarf', .4, { p, r: .82, t: .05, w: .55 }); }
+  horn() { this.play('horn', .8, { w: .8, lp: 5200 }) || super.horn(); }
+  // ---- wolf
+  growl(at) { this.play('growl', .75, { p: at, r: .92 }) || super.growl(); } snarl(at) { this.play('growl', 1, { p: at, r: 1.18 }) || super.snarl(); } yelp(p, at) { this.play('wolf', .7 * Math.min(1.3, p), { p: at }) || super.yelp(p); } bite(at) { this.play('bite', 1, { p: at }) || super.thud(.7); }
+  // ---- surroundings
+  fire(g, p) { if (!this.b.camp) return super.fire(g); this.loop('camp', Math.min(1.1, g * 1.5), { p }); this.loop('blaze', Math.max(0, g - .35) * .55, { p, lp: 1500 }); }
+  storm(k) { this.loop('storm', k * k * .85, { lp: 5200 }); }
+  drums(heat) { // frame drums under a fight, a loose human pulse
+    if (!this.on || !this.b.drum) return; const c = this.c, now = c.currentTime; if (!this.nb || this.nb < now - .5) { this.nb = now + .1; this.ni = 0; } while (this.nb < now + .12) { const k = this.ni++ % 12, g = [1, 0, 0, .55, 0, .38, .85, 0, .30, .62, 0, .45][k] * heat; if (g > .06) this.play('drum', g * .46, { t: Math.max(0, this.nb - now) + R(0, .012), r: k % 6 ? 1.32 : .98, d: k % 6 ? .28 : .8, w: .35 }); this.nb += .205; } }
+  music(t, heat, mood) { const b = this.burst; if (this.b.drum) { this.drums(heat); this.burst = () => {}; } super.music(t, heat * .6, mood); this.burst = b; }
+}
