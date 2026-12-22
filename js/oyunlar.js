@@ -9,8 +9,10 @@ const BABALibrary = (() => {
   const IMPORTED_ARCADE = new Set(["demir-cephe","apex-gp","yorunge","solstice-swell","kar","ambermere","element","surus","living-island","gunblood","wild-ones-world","rota-conference","runaway-cheese","sis-hatti","kafa-travma"]);
   const SHOT = new Set(['colde-yolcu','runa','trabzon-bisiklet','solaris','piksel-kupa-27','gokyuzunun-son-carklari','frontline','ay1','kokturk','touchline','falcon','gezi','mahalle','akyazi','ninja-rift','pitch','trabzon-drive-3d','geko-bahcesi','lanternlight','human','demir-cephe','apex-gp','yorunge','solstice-swell','kar','ambermere','surus','living-island','runaway-cheese','sis-hatti','subterra']);
   const NO1920 = new Set(['pelagos','serpentia','yasam','dune','mudafi','mete-cubugu','kartal','astra-orbit','operasyon-hatti','simitci','yelken','subterra','impact']);
-  const COVER = (id, w) => SHOT.has(id) ? `img/library/${id}-shot.jpg` : id === 'modern-age-2026' ? `img/library/modern-age-2026-${w <= 640 ? 640 : 1280}.webp` : IMPORTED_ARCADE.has(id) ? `img/library/${id}-1280.svg` : `img/library/${id}-${w}.webp`;
-  const SRCSET = id => SHOT.has(id) ? `img/library/${id}-shot.jpg 960w` : NO1920.has(id) ? `img/library/${id}-640.webp 640w, img/library/${id}-1280.webp 1280w` : id === 'modern-age-2026' ? `${COVER(id, 640)} 640w, ${COVER(id, 1280)} 1280w` : IMPORTED_ARCADE.has(id) ? `${COVER(id, 1280)} 1280w` : `${COVER(id, 640)} 640w, ${COVER(id, 1280)} 1280w, ${COVER(id, 1920)} 1920w`;
+  // Yüksek çözünürlüklü kapaklar: img/library/<id>-hd-800|1600|2560.webp (16:9)
+  const HD = new Set(['colde-yolcu','akyazi','ambermere','apex-gp','astra-orbit','ay1','career','demir-cephe','dune','falcon','frontline','geko-bahcesi','gezi','gokyuzunun-son-carklari','gunblood','human','iki-milyarin-golgesi','impact','kar','kartal','kokturk','lanternlight','living-island','mahalle','mete-cubugu','modern-age-2026','mudafi','ninja-rift','operasyon-hatti','pelagos','piksel-kupa-27','pitch','runa','runaway-cheese','serpentia','simitci','sis-hatti','sisli-yokus','solaris','solstice-swell','subterra','surus','touchline','trabzon-bisiklet','trabzon-drive-3d','wild-ones-world','yasam','yelken','yorunge']);
+  const COVER = (id, w) => HD.has(id) ? `img/library/${id}-hd-${w <= 640 ? 800 : w <= 1280 ? 1600 : 2560}.webp` : SHOT.has(id) ? `img/library/${id}-shot.jpg` : id === 'modern-age-2026' ? `img/library/modern-age-2026-${w <= 640 ? 640 : 1280}.webp` : IMPORTED_ARCADE.has(id) ? `img/library/${id}-1280.svg` : `img/library/${id}-${w}.webp`;
+  const SRCSET = id => HD.has(id) ? [800, 1600, 2560].map(w => `img/library/${id}-hd-${w}.webp ${w}w`).join(', ') : SHOT.has(id) ? `img/library/${id}-shot.jpg 960w` : NO1920.has(id) ? `img/library/${id}-640.webp 640w, img/library/${id}-1280.webp 1280w` : id === 'modern-age-2026' ? `${COVER(id, 640)} 640w, ${COVER(id, 1280)} 1280w` : IMPORTED_ARCADE.has(id) ? `${COVER(id, 1280)} 1280w` : `${COVER(id, 640)} 640w, ${COVER(id, 1280)} 1280w, ${COVER(id, 1920)} 1920w`;
 
   // Kategori ve kısa tanıtım metinleri (kart, vitrin ve şeritler)
   const META = {
@@ -102,8 +104,6 @@ const BABALibrary = (() => {
     { id: 'str', tr: 'Strateji ve inşa', en: 'Strategy & building', ic: 'M4 21V9l4-3 4 3v12M12 21V5l4-2 4 2v16M3 21h18', ids: ['demir-cephe', 'modern-age-2026', 'kokturk', 'vadi', 'yayla-savunmasi'] },
     { id: 'biz', tr: 'Yönetim ve işletme', en: 'Management & business', ic: 'M4 8h16v12H4zM9 8V5h6v3M4 13h16', ids: ['dsan-shipyard', 'simitci', 'amsterdam-coffeeshop', 'rota-conference', 'akyazi', 'mete-cubugu'] },
     { id: 'story', tr: 'Hikâye ve gizem', en: 'Story & mystery', ic: 'M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11', ids: ['colde-yolcu', 'runa', 'sis-hatti', 'mudafi', 'iki-milyarin-golgesi', 'sisli-yokus', 'jack-boston', 'hayat-oyunu'] },
-    { id: 'life', tr: 'Yaşam ve keşif', en: 'Life & exploration', ic: 'M12 21s-7-5.6-7-11a7 7 0 0114 0c0 5.4-7 11-7 11zM12 7.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z', ids: ['gezi', 'mahalle', 'hayat-oyunu', 'koy', 'living-island', 'human', 'element', 'pelagos', 'kafa-travma'] },
-    { id: 'story', tr: 'Hikâye ve gizem', en: 'Story & mystery', ic: 'M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11', ids: ['sis-hatti', 'mudafi', 'iki-milyarin-golgesi', 'sisli-yokus', 'jack-boston', 'hayat-oyunu'] },
     { id: 'life', tr: 'Yaşam ve keşif', en: 'Life & exploration', ic: 'M12 21s-7-5.6-7-11a7 7 0 0114 0c0 5.4-7 11-7 11zM12 7.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z', ids: ['trabzon-bisiklet', 'gezi', 'mahalle', 'hayat-oyunu', 'koy', 'living-island', 'human', 'element', 'pelagos', 'kafa-travma'] },
     { id: 'nature', tr: 'Doğa ve huzur', en: 'Nature & calm', ic: 'M5 19c0-8 6-13 15-14-1 9-6 15-14 15M5 19l7-7', ids: ['akvaryum', 'geko-bahcesi', 'ambermere', 'serpentia', 'yasam', 'kartal', 'koy', 'living-island'] },
     { id: 'quick', tr: 'Arcade ve kısa molalar', en: 'Arcade & quick breaks', ic: 'M6 9h12a4 4 0 014 4v1a3 3 0 01-5.4 1.8L15 14H9l-1.6 1.8A3 3 0 012 14v-1a4 4 0 014-4zM7 11v3M5.5 12.5h3M16 12h.01M18 13.5h.01', ids: ['2048', 'sudoku', 'mines', 'blocks', 'yilan-arenasi', 'hungry-shark', 'runaway-cheese', 'gunblood'] }
@@ -120,7 +120,7 @@ const BABALibrary = (() => {
     const m = id => ({ ...(META[id] || { cat: 'arc', accent: '#c8ff3a', time: ['', ''], blurb: ['', ''] }), ...(isExternal(id) ? { cat: 'web' } : {}) });
     const name = g => P(g.name), short = g => name(g).split(' — ')[0], bl = id => T(...m(id).blurb), tags = g => g.tags.map(t => P(t));
     const catName = id => { const c = CATS.find(x => x.id === m(id).cat); return c ? T(c.tr, c.en) : ''; };
-    const coverOf = id => { const c = covers && covers[id]; return c && !(SHOT.has(id) && c.indexOf('img/library/') === 0) ? c : COVER(id, 1280); };
+    const coverOf = id => { const c = covers && covers[id]; return c && !((SHOT.has(id) || HD.has(id)) && c.indexOf('img/library/') === 0) ? c : COVER(id, 1280); };
     const custom = id => { const c = covers && covers[id]; return c && c.indexOf('img/library/') !== 0 ? c : ''; };
     const catCount = id => id === 'all' ? localGames.length : games.filter(g => m(g.id).cat === id).length;
 
