@@ -45,3 +45,4 @@
 - 2026-12-22: ZEN.'e GENESIS (games/genesis; Aşama 40, Three 0.170 + Rapier 0.14 yerel, lisanslarıyla) eklendi. Kaynak ve testler: GENESIS_40.zip (dist/ = games/genesis; tek farklar SDK satırı ve description etiketi). ZEN kartlarında closeBottom artık CSS uzunluğu (ör. '50dvh') da alır. Telefonda eğik kartların sayfayı 12px genişletmesi (sahnenin üst menüsü kesiliyordu) overflow-x:clip ile düzeltildi. SW v288. Geri dönüş: bu commit'i revert et.
 
 - 2026-12-22: ZEN.'e Derinin İçine (games/skin-zoom; tek sayfa, Three r160 yerel, lisansıyla) eklendi: deri yüzeyinden atom çekirdeğine 9 düzeyli 3B yakınlaştırma, TR/EN (baba_lang), harici model/görsel yok. SW v290. Geri dönüş: bu commit'i revert et.
+- 2026-12-22: 3D maçta sebepsiz taç kaldırıldı: taç yalnız çizgi kenarı mücadelesinden (tackleOut), aut ileri bölgede kaçan uzun toptan çıkar; boş ataklarda daha çok pas. match2d v78, loader v40, SW baba-v291.

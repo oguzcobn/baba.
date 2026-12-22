@@ -396,7 +396,7 @@ const Match2D = (() => {
     function decidePlayerAction() {
       plan.dec++;
       const a = AF(ball), z = zoneOf(a.x), mates = live(att).filter(p => p !== holder), pressed = isUnderPressure(holder);
-      if (plan.stage === 'build' && (z === 3 || plan.dec > plan.maxBuild + (v3 && plan.set !== 'counter' && a.x < 60 ? 4 : 0))) plan.stage = 'final';
+      if (plan.stage === 'build' && (z === 3 || plan.dec > plan.maxBuild + (v3 && plan.set !== 'counter' ? (plan.set === 'idle' ? 5 : a.x < 60 ? 4 : 0) : 0))) plan.stage = 'final';
       if (plan.stage === 'final') return finalPhase();
       // 1. BÖLGE — geriden oyun kurma: topla depar yok, kısa pas / bek / stoper / kaleci
       if (z === 1) {
@@ -482,7 +482,15 @@ const Match2D = (() => {
       if (set === 'idle') { // atak söner: en yakın savunmacı topu kapar (canlı modda top kaybı)
         if (LIVE && holder) { // top kaybı her zaman aynı olmaz: taç, aut, ofsayt, faul, kesilen orta
           const bA = AF(ball), r = Math.random(); let alt = null;
-          if (plan.style === 'kanat' && bA.x > 50 && r < .34) alt = idleCross();
+          // 3D: top durduk yere taca gitmez. Taç yalnız çizgi kenarındaki ikili mücadeleden, aut yalnız ileri bölgede uzun kaçan ara pastan çıkar
+          if (v3) {
+            const edge = Math.min(bA.y, 68 - bA.y) < 17, d0 = nearest(def(), ball)[0];
+            if (bA.x > 58 && r < (plan.style === 'kanat' ? .34 : .16)) alt = idleCross();
+            else if (edge && d0 && dist(d0, ball) < 9 && r < .42) alt = tackleOut(d0);
+            else if (r < .22 && bA.x > 66) alt = strayOut('GOALKICK');
+            else if (r < .26 && bA.x > 46) alt = offsideMove();
+            else if (r < .33 && bA.x > 28 && bA.x < 82 && d0 && dist(d0, ball) < 6) alt = idleFoul();
+          } else if (plan.style === 'kanat' && bA.x > 50 && r < .34) alt = idleCross();
           else if (r < .2) alt = strayOut('THROWIN');
           else if (r < .31 && bA.x > 48) alt = strayOut('GOALKICK');
           else if (r < .41 && bA.x > 42) alt = offsideMove();
@@ -725,13 +733,19 @@ const Match2D = (() => {
           .concat(mate ? [passTo(mate, null, { noCut: true, txt: T(`${tn(taker)} → ${tn(mate)}`, `${tn(taker)} finds ${tn(mate)}`) })] : [], [{ k: 'call', fn: () => handOver(c) }]); } }];
     }
     /* --------- top kaybı çeşitleri (canlı akış): taca çıkan pas, auta giden uzun top, ofsayt, faul, kesilen orta --------- */
+    // çizgi kenarında ikili mücadele: savunmacı ayak koyar, top ondan taca çıkar ve atak yapan takım kullanır
+    function tackleOut(d) {
+      const me = holder, a = AF(ball), top = a.y < 34, f = AF({ x: clamp(a.x + (Math.random() - .35) * 5, 4, 101), y: top ? -1.7 : H + 1.7 });
+      return [{ k: 'hold', d: clamp(dist(d, ball) / 7 / 2, .2, .5), hold: true, runs: [{ p: d, at: { x: a.x + 1.1, y: a.y }, sp: 8 }], txt: T(`${tn(me)} çizgide ${tn(d)} ile karşı karşıya`, `${tn(me)} takes on ${tn(d)} by the touchline`) },
+        { k: 'stray', by: d, dest: f, restart: { kind: 'THROWIN', side: att, spot: { x: f.x, y: f.y < H / 2 ? 0 : H } }, txt: T(`${tn(d)} ayak koydu, top taca çıktı`, `${tn(d)} gets a foot in — out for a throw`) }];
+    }
     function strayOut(kind) {
       const a = AF(ball), top = a.y < 34, me = holder;
       if (kind === 'THROWIN') {
         const dA = { x: clamp(a.x + 5 + rnd(12), 4, 100), y: top ? -1.7 : H + 1.7 }, f = AF(dA);
         return [{ k: 'stray', dest: f, restart: { kind, side: def(), spot: { x: f.x, y: f.y < H / 2 ? 0 : H } }, txt: T(`${tn(me)} pasında isabet yok — top taca çıktı`, `${tn(me)}'s pass is overhit — out for a throw-in`) }];
       }
-      const f = AF({ x: W + 1.9, y: top ? 12 + rnd(14) : 42 + rnd(14) });
+      const f = AF({ x: W + 1.9, y: v3 ? (top ? 20 + rnd(7) : 41 + rnd(7)) : top ? 12 + rnd(14) : 42 + rnd(14) });
       return [{ k: 'stray', lob: true, dest: f, restart: { kind, side: def() }, txt: T(`${tn(me)} uzun oynadı, top auta gitti`, `${tn(me)} overhits the long ball — goal kick`) }];
     }
     function offsideMove() {
@@ -840,7 +854,7 @@ const Match2D = (() => {
         beat.d = clamp(far / (v3 ? 7.2 : 9.6) + .3, 1, (beat.max || 4.2) * (v3 ? 1.5 : 1));
       }
       if (beat.k === 'stray') { // isabetsiz pas / uzun top oyun alanını terk eder
-        kick3(holder, beat.lob ? 'shot' : 'pass', beat.dest); holder = null; beat.d = clamp(dist(ball, beat.dest) / (beat.lob ? 23 : 25), .45, 2.3);
+        kick3(beat.by || holder, beat.lob ? 'shot' : 'pass', beat.dest); holder = null; beat.d = clamp(dist(ball, beat.dest) / (beat.lob ? 23 : 25), .45, 2.3);
         launch(beat.dest, beat.d, { air: !!beat.lob, zEnd: beat.lob ? .5 : 0 });
       }
       if (beat.k === 'offside') {
@@ -990,11 +1004,11 @@ const Match2D = (() => {
       if (b.k === 'shot') { if (b.out === 'corner') { beats = [{ k: 'hold', d: .24, txt: T('Kornere çıktı.', 'Out for a corner.') }, { k: 'call', fn: () => { setPiece('CORNER', null, plan.out); plan.stage = 'over'; return []; } }]; } else beats = [{ k: 'result', d: b.out === 'goal' ? (v3 ? 5.2 : 3.4) : v3 ? 1.5 : .8, out: b.out, header: b.header, curve: b.curve, fk: b.fk, pen: b.pen }]; plan.stage = 'over'; }
       if (b.k === 'card') setState('CARD_SHOWN');
       if (b.k === 'regroup') { let snapped = false; P.h.concat(P.a).forEach(p => { if (p.goal && !p.off && !p.leaving && Math.hypot(p.goal.x - p.x, p.goal.y - p.y) > 1.2) { p.x = p.goal.x; p.y = p.goal.y; snapped = true; } p.goal = null; }); if (snapped) seg++; }
-      if (b.k === 'stray') { pendingRestart = b.restart; lastLoser = att; plan.stage = 'over'; beats = []; if (b.restart.kind === 'THROWIN') ars[ball.y < H / 2 ? 1 : 0].flag = performance.now() + 1200; }
+      if (b.k === 'stray') { pendingRestart = b.restart; lastLoser = b.restart.side === att ? def() : att; plan.stage = 'over'; beats = []; if (b.restart.kind === 'THROWIN') ars[ball.y < H / 2 ? 1 : 0].flag = performance.now() + 1200; }
       if (b.k === 'offside') { const S = b.who; pendingRestart = { kind: 'FREEKICK', side: def(), spot: { x: clamp(S ? S.x : ball.x, 2, W - 2), y: clamp(S ? S.y : ball.y, 2, H - 2) } }; lastLoser = att; plan.stage = 'over'; beats = []; }
       if (b.k === 'tackle') { pendingRestart = { kind: 'FREEKICK', side: att, spot: { x: clamp(b.victim.x, 2, W - 2), y: clamp(b.victim.y, 2, H - 2) } }; lastLoser = def(); plan.stage = 'over'; beats = []; }
       if (b.k === 'aim') fx.aim = null;
-      if (b.k === 'lose') { holder = b.by && !b.by.off && !b.clear ? b.by : null; if (holder) stopBall(); else if (b.clear) { kick3(b.by, 'shot', { x: ball.x - dir[att] * 10, y: ball.y }); flight = null; ball.vx = -dir[att] * (11 + Math.random() * 5); ball.vy = (Math.random() - .5) * 12; ball.vz = 6.5; } plan.stage = 'over'; beats = []; if (b.by) { b.by.tx = b.by.x; b.by.ty = b.by.y; } lastLoser = att; }
+      if (b.k === 'lose') { holder = b.by && !b.by.off && !b.clear ? b.by : null; if (holder) stopBall(); else if (b.clear) { kick3(b.by, 'shot', { x: ball.x - dir[att] * 10, y: ball.y }); flight = null; ball.vx = -dir[att] * (11 + Math.random() * 5); ball.vy = v3 ? Math.sign(34 - ball.y || 1) * Math.random() * 6 : (Math.random() - .5) * 12; ball.vz = 6.5; } plan.stage = 'over'; beats = []; if (b.by) { b.by.tx = b.by.x; b.by.ty = b.by.y; } lastLoser = att; }
       if (b.k === 'result') { plan.stage = 'over'; beats = []; }
     }
     let curMin = 1, momentum = 50, lastLoser = null, ended = false, celebrate = null, goalAt = -1e9;
