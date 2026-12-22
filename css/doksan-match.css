@@ -170,3 +170,23 @@
     display:block;font-size:9px;padding-right:4px
   }
 }
+
+/* v0.6 taktik motoru: hazır taktikler, özel diziliş, bireysel görev */
+.cr-presets{display:flex;align-items:center;gap:10px;margin:10px 0;min-width:0}
+.cr-presets>div{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px;min-width:0}
+.cr-presets>div::-webkit-scrollbar{display:none}
+.cr-presets>span{white-space:nowrap}
+.cr-presets button{flex:none;min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;font-weight:700;font-size:13.5px}
+.cr-presets button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cr-pitchwrap{min-width:0}
+.cr-edit{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:13.5px}
+.cr-edit.off{justify-content:flex-end}
+#careerRoot .cr-pitch.editing .cr-slot.kit{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#careerRoot .cr-pitch.editing .cr-slot.kit.drag{cursor:grabbing;z-index:5;scale:1.12}
+#careerRoot .cr-pitch.editing .cr-slot.kit[aria-disabled]{opacity:.7;cursor:default}
+.cr-slot-meta u{text-decoration:none;font-size:10px}
+.cr-slot-meta .d-huc{color:#ffb35c}.cr-slot-meta .d-sav{color:#8fd0ff}
+.cr-duty{margin:10px 0 0;display:flex}.cr-duty button{flex:1;min-height:40px}
+.cr-job{margin:10px 0 12px;padding:0 0 0 18px;font-size:13.5px;line-height:1.5}
+@media(max-width:560px){.cr-presets{flex-direction:column;align-items:stretch;gap:6px}}
+#careerRoot .cr-body.still{animation:none}

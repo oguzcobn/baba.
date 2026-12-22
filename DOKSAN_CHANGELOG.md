@@ -1,4 +1,11 @@
 # DOKSAN — Değişiklikler
+
+## v0.6.0 — 2026-12-22 (dal `doksan/v0.6-taktik`, yayınlanmadı) · Aşama 05
+**Eklenen:** 4 yeni diziliş (4-3-1-2, 3-4-3, 3-4-2-1, 5-4-1; toplam 10). Sürükleyerek özel diziliş; mevki bölgeden belirlenir, kural dışı bırakış geri döner, ok tuşları çalışır. Oyuncu başına görev (Savun / Destekle / Hücum et). 7 hazır taktik. Alan / adam markajı (maç içinde de).
+**Değişen:** rol ve görev toplam puana eklenmiyor; maç motorunda oyuncunun yerini, şut, orta, pas ve top kesme davranışını değiştiriyor. Rol seçilmemişse "Dengeli".
+**Düzeltilen:** yüksek hat, dar oyun ve hücum tercihleri motorda bedelsiz üstünlük veriyordu; savunma tercihleri savunmayı zayıflatıyordu. 1300'er maçlık eşit takım ölçümüyle dengelendi. Kadro sekmesinde her dokunuşta ekran yeniden solarak açılmıyor.
+**Kayıt:** `cf` ve `duty` isteğe bağlı alanlar; şema 3 aynı. Eski sürüm kaydı açarsa hazır dizilişe döner.
+**Açık:** maç içinde diziliş ve görev değiştirme; rakibin talimat kullanması.
  
 ## Aşama 05 · İlk taktik güncellemesi (geliştirme dalı)
 - Canlı maçta genişlik seçimi. Pas alacak oyuncunun konumu ve kanat tercihi genişliğe, pas süresi tempoya, savunma bloğu ve ofsayt çizgisi hat talimatına göre değişir. Düşük pres orta presten ayrıldı.

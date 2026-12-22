@@ -63,3 +63,20 @@ test('savunma çizgisi: rakibin ofsayt sayısı değişir', tt => {
   const deep=off('derin'), high=off('yuksek');
   tt.diagnostic(JSON.stringify({deep,high})); assert.ok(high>deep);
 });
+// Aşama 05: bireysel rol ve görev toplam puanı değil sahadaki davranışı değiştirir
+const withJob = f => { const t = team('h', 70); t.players.forEach(p => Object.assign(p, f(p))); return t; };
+const duel = (f, n, o) => Array.from({ length: n }, (_, i) => E.play({ home: Object.assign(withJob(f), o), away: team('a', 70), rng: R.create(i * 13 + 5), neutral: true }));
+test('rol ve görev yoksa motor davranışı birebir aynı', () => { const a = duel(() => ({}), 20), b = duel(() => ({ role: undefined, duty: 'des' }), 20); a.forEach((x, i) => assert.deepEqual([x.gh, x.ga, x.M.h.s.pass], [b[i].gh, b[i].ga, b[i].M.h.s.pass])); });
+test('roller futboldaki karşılığını üretir; kazancın bedeli vardır', tt => {
+  const N = 260, base = duel(() => ({}), N), cr = l => avg(l, x => x.M.ev.filter(e => e.t === 'h' && e.how === 'cross').length), xg = l => avg(l, x => x.M.h.s.xg), xa = l => avg(l, x => x.M.a.s.xg), of = (l, pos, k) => avg(l, x => x.M.h.players.filter(p => p.pos === pos).reduce((a, p) => a + p.s[k], 0));
+  const role = (pos, r) => duel(p => p.pos === pos ? { role: r } : {}, N), duty = d => duel(p => p.pos === 'KL' ? {} : { duty: d }, N);
+  const klasik = role('KN', 'klasik'), ice = role('KN', 'ice'), capa = role('OS', 'onlibero'), kurucu = role('OS', 'kurucu'), huc = duty('huc'), sav = duty('sav');
+  tt.diagnostic(JSON.stringify({ orta: [cr(klasik), cr(base), cr(ice)], xg: [xg(huc), xg(base), xg(sav)], xga: [xa(huc), xa(base), xa(capa)] }));
+  assert.ok(cr(klasik) > cr(base) && cr(base) > cr(ice)); assert.ok(of(capa, 'OS', 'tk') > of(base, 'OS', 'tk')); assert.ok(of(capa, 'OS', 'sh') < of(base, 'OS', 'sh')); assert.ok(of(kurucu, 'OS', 'ps') > of(base, 'OS', 'ps'));
+  assert.ok(xg(huc) > xg(base) && xg(base) > xg(sav)); assert.ok(xa(huc) > xa(base), 'hücum görevi arkada alan bırakır'); assert.ok(xa(capa) < xa(base), 'ön libero savunmayı korur');
+});
+test('denge: hiçbir tek talimat eşit takıma karşı ezici üstünlük vermez', tt => {
+  const d = ti => { const l = duel(() => ({}), 500, { ti }); return avg(l, x => x.M.h.s.xg - x.M.a.s.xg); }, o = {}; for (const ti of [{ line: 'yuksek' }, { line: 'derin' }, { width: 'dar' }, { width: 'genis' }, { tempo: 'hizli' }, { tempo: 'yavas' }, { mark: 'adam' }]) o[Object.values(ti)[0]] = +d(ti).toFixed(2);
+  tt.diagnostic(JSON.stringify(o)); Object.entries(o).forEach(([k, v]) => assert.ok(Math.abs(v) < .25, k + ' ' + v));
+});
+test('sahadaki diziliş noktası motorla aynı yönde kayar', () => { const a = E.jobSlot('BK', 'hucum', 'huc', 12, 74), b = E.jobSlot('BK', 'savunma', 'sav', 12, 74), c = E.jobSlot('KN', 'ice', 'des', 86, 24); assert.ok(a[1] < 74 && b[1] > 74); assert.ok(c[0] < 86); assert.deepEqual(E.jobSlot('OS', null, 'des', 50, 60), [50, 60]); });
