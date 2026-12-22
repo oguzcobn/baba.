@@ -1,0 +1,23 @@
+name: Atomik Evren cover preview
+on:
+  push:
+    branches: [atomik-evren-cover-preview]
+permissions:
+  contents: read
+jobs:
+  screenshot:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.58.2-noble
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: node tests/atomik-evren-cover-preview.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atomik-evren-game-cover
+          path: atomik-evren.jpg
+          retention-days: 1
