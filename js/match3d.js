@@ -25,23 +25,105 @@ const Match3D = (() => {
   // uzaktaki oyuncu ve gölge için sade üçgen listesi: yakın köşeler birleşir, aynı tamponun sonuna eklenir
   function addLod(g, cell) { const P = g.attributes.position, Uv = g.attributes.uv, I = g.index.array, map = new Map(), rep = new Uint16Array(P.count); for (let i = 0; i < P.count; i++) { const k = Math.round(P.getX(i) / cell) + '|' + Math.round(P.getY(i) / cell) + '|' + Math.round(P.getZ(i) / cell) + '|' + Math.round(Uv.getX(i) * 14) + '|' + Math.round(Uv.getY(i) * 14); if (!map.has(k)) map.set(k, i); rep[i] = map.get(k); }
     const o = []; for (let i = 0; i < I.length; i += 3) { const a = rep[I[i]], b = rep[I[i + 1]], c = rep[I[i + 2]]; if (a !== b && b !== c && a !== c) o.push(a, b, c); } const n = new Uint16Array(I.length + o.length); n.set(I); n.set(o, I.length); g.setIndex(new THREE.BufferAttribute(n, 1)); g.lod = [[0, I.length], [I.length, o.length]]; g.setDrawRange(0, I.length); }
+  // MakeHuman bind pose, metres. Use the same continuous field for cloth and skin.
+  function athlete(g, hdr, build) {
+    const V = THREE.Vector3, joint = name => new V().fromArray(hdr.joints[hdr.bones.indexOf('Left' + name)]);
+    const segments = [
+      ['UpLeg', 'Leg', .119, .42, [.055, .11, .15]],
+      ['Leg', 'Foot', .084, .33, [.065, .11, .14]],
+      ['Arm', 'ForeArm', .089, .43, [.025, .08, .13]],
+      ['ForeArm', 'Hand', .067, .29, [.02, .05, .075]]
+    ].map(([a,b,r,peak,gains]) => ({line:new THREE.Line3(joint(a),joint(b)), r, peak, gain:gains[build]}));
+    const p = new V(), d = new V(), center = new V(), elbow = joint("ForeArm");
+    const source = g.attributes.position, pos = source.clone();
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      if (y < .115 || y > 1.5) continue;
+      p.set(Math.abs(x), y, z);
+      const chest = ss(1.09,1.34,y) * (1-ss(1.4,1.5,y)) * (1-ss(.18,.275,p.x));
+      const waist = ss(.93,1.065,y) * (1-ss(1.065,1.24,y)) * (1-ss(.15,.22,p.x));
+      const taper = chest * [.015,.054,.085][build] - waist * [.055,.035,.008][build];
+      let dx = p.x * taper, dy = 0, dz = z * taper;
+      for (const {line,r,peak,gain} of segments) {
+        const t = line.closestPointToPointParameter(p, true);
+        if (t <= 0 || t >= 1) continue;
+        d.subVectors(p,line.at(t,center));
+        const w = gain * ss(0,peak,t) * (1-ss(peak,1,t)) * (1-ss(r*.77,r,d.length()));
+        dx += d.x*w; dy += d.y*w; dz += d.z*w;
+      }
+      // Preserve volume beside the elbow crease during flexion.
+      d.subVectors(p,elbow);
+      const jointVolume = .105 * (1-ss(.04,.105,d.length()));
+      dx += jointVolume*d.x; dz += jointVolume*d.z;
+      pos.setXYZ(i,x+Math.sign(x)*dx,y+dy,z+dz);
+    }
+    g.setAttribute('position',pos);
+    // Transport normals through the deformation without hardening UV seams.
+    const normals = g.attributes.normal.clone(), original = g.attributes.normal;
+    const a = new V(), b = new V(), n = new V(), rot = new THREE.Quaternion();
+    const before = new THREE.BufferGeometry();
+    before.setAttribute('position',source); before.setIndex(g.index);
+    before.computeVertexNormals();
+    g.deleteAttribute('normal'); g.computeVertexNormals();
+    for (let i=0; i<pos.count; i++) {
+      a.fromBufferAttribute(before.attributes.normal,i); b.fromBufferAttribute(g.attributes.normal,i);
+      if (!a.lengthSq() || !b.lengthSq()) continue;
+      n.fromBufferAttribute(original,i).applyQuaternion(rot.setFromUnitVectors(a,b));
+      normals.setXYZ(i,n.x,n.y,n.z);
+    }
+    g.setAttribute('normal',normals);
+    return g;
+  }
+  function physique(p,h) {
+    const keeper = p.pos === 'KL', striker = p.pos === 'FV' || p.pos === 'ST';
+    let cm = Number(p.heightCm || p.height);
+    if (cm > 1 && cm < 2.2) cm *= 100;
+    if (!(cm >= 150 && cm <= 215)) cm = (keeper ? 185 : striker ? 177 : 170) + (h >>> 4) % (keeper ? 13 : 17);
+    const kg = Number(p.weightKg || p.weight), bmi = kg * 10000 / (cm*cm);
+    const build = bmi >= 16 && bmi <= 35 ? (bmi < 21.7 ? 0 : bmi < 24 ? 1 : 2) : (h >>> 12) % 3;
+    return { body:A.bodies[build], scale:cm / (100*A.hdr.height) };
+  }
+  const eyeSurface = () => canvas(64, 64, x => { x.fillStyle = '#e9e4de'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#4a2f1b'; x.beginPath(); x.arc(32, 32, 12, 0, 7); x.fill(); x.fillStyle = '#0a0706'; x.beginPath(); x.arc(32, 32, 5.5, 0, 7); x.fill(); });
+  function skinFinish(Noise) {
+    const perlin = new Noise();
+    return canvas(256,256,(ctx,w,h)=>{
+      const pixels = ctx.createImageData(w,h);
+      for(let y=0; y<h; y++) for(let x=0; x<w; x++) {
+        const v = 218 + 30*perlin.noise(x/14,y/14,.4) + 24*perlin.noise(x/1.8,y/1.8,.7);
+        pixels.data.set([v,v,v,255],4*(y*w+x));
+      }
+      ctx.putImageData(pixels,0,0);
+    });
+  }
   function preload() {
     if (!supported) return Promise.reject(new Error('WebGL2 yok'));
     probeHz();
     return loading = loading || (async () => {
       const u = f => base + 'data/match3d/' + f + '?v=1';
       const get = async f => { const r = await fetch(u(f)); if (!r.ok) throw new Error(f + ' ' + r.status); return r; };
-      const [three, hdr, bin] = await Promise.all([import(base + 'js/vendor/three.module.min.js'), get('players.json').then(r => r.json()), get('players.bin').then(r => r.arrayBuffer())]);
+      const [three, hdr, bin, noise] = await Promise.all([import(base + 'js/vendor/three.module.min.js'), get('players.json').then(r => r.json()), get('players.bin').then(r => r.arrayBuffer()), import(base + 'js/vendor/ImprovedNoise.js')]);
       THREE = three; if (document.fonts) await Promise.race([Promise.all([document.fonts.load('900 40px "Sofia XC"', 'AŞ9'), document.fonts.load('italic 900 40px "Sofia XC"', 'AŞ9')]).catch(() => {}), new Promise(z => setTimeout(z, 1500))]);
       const img = f => new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = () => rej(new Error(f)); i.src = u(f); });
       const [s0, s1, s2, hair, cn, cgk, boot, ao, aog] = await Promise.all(['skin0.jpg', 'skin1.jpg', 'skin2.jpg', 'hair.webp', 'cloth-n.jpg', 'clothgk-n.jpg', 'boot.jpg', 'cloth-ao.jpg', 'clothgk-ao.jpg'].map(img));
-      const geo = {}, view = (C, [o, n]) => new C(bin, o, n);
+      const bodies = [{},{},{}], geo = {}, view = (C, [o, n]) => new C(bin, o, n);
       for (const [k, m] of Object.entries(hdr.mesh)) {
         const mk = pos => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(view(Float32Array, pos), 3)); g.setAttribute('normal', new THREE.BufferAttribute(view(Int8Array, m.nor), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(view(Float32Array, m.uv), 2)); if (m.uv1) g.setAttribute('uv1', new THREE.BufferAttribute(view(Float32Array, m.uv1), 2)); g.setAttribute('skinIndex', new THREE.BufferAttribute(view(Uint8Array, m.si), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(view(Uint8Array, m.sw), 4, true)); g.setIndex(new THREE.BufferAttribute(view(Uint16Array, m.idx), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .9, 0), 1.6); return g; };
-        geo[k] = mk(m.pos); if (m.posA) geo[k + 'A'] = mk(m.posA); for (const q of [geo[k], geo[k + 'A']]) if (q) addLod(q, /^hair/.test(k) ? .05 : /^eye/.test(k) ? .012 : .042);
+        for (const [key, data] of [[k,m.pos],[k+'A',m.posA]]) {
+          if (!data) continue;
+          if (['skin','kit','kitgk'].includes(k)) {
+            bodies.forEach((body,i)=>{
+              body[key] = athlete(mk(data),hdr,i);
+              addLod(body[key],.042);
+            });
+            geo[key] = bodies[1][key];
+          } else {
+            geo[key] = mk(data);
+            addLod(geo[key],/^hair/.test(k) ? .05 : /^eye/.test(k) ? .012 : .042);
+          }
+        }
       }
       const clips = {}; for (const [k, c] of Object.entries(hdr.clips)) { const q = view(Int16Array, c.q), f = new Float32Array(q.length); for (let i = 0; i < q.length; i++) f[i] = q[i] / 32767; clips[k] = Object.assign({}, c, { q: f, h: view(Float32Array, c.h) }); }
-      return A = { hdr, geo, clips, img: { skin: [s0, s1, s2], hair, cn, cgk, boot, ao, aog } };
+      return A = { hdr, geo, bodies, clips, img: { finish:skinFinish(noise.ImprovedNoise), skin: [s0, s1, s2], hair, cn, cgk, boot, ao, aog } };
     })().catch(e => { loading = null; throw e; });
   }
 
@@ -116,10 +198,12 @@ const Match3D = (() => {
     const env = new THREE.Scene(), box = (c, i, x, y, z, a, b) => { const m = new THREE.Mesh(own(new THREE.BoxGeometry(a, b, .2)), own(new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i) }))); m.position.set(x, y, z); m.lookAt(0, 1, 0); env.add(m); }; env.background = new THREE.Color('#0b0f12'); box('#fff', 9, 0, 9, 3, 7, 3); box('#fff', 5, -8, 2, -2, 2, 8); box('#fff', 5, 8, 2, -2, 2, 8); const pg = new THREE.PMREMGenerator(R), rt = own(pg.fromScene(env, .02)); pg.dispose(); S.environment = rt.texture; S.environmentIntensity = .75;
     const L = (c, i, x, y, z) => { const l = new THREE.DirectionalLight(c, i); l.position.set(x, y, z); S.add(l); }; L('#fff', 2.1, 1.5, 5, 5); L('#fff', 4.2, -5, 3.5, -4); L('#fff', 4.2, 5, 3.5, -4);
     const JN = A.hdr.joints, PAR = A.hdr.parents, inv = JN.map(j => new THREE.Matrix4().makeTranslation(-j[0], -j[1], -j[2]));
-    list.forEach(p => { const q = person(p), k = kitSpec(o, p), P0 = POSE[p.pose || 'hero'], g = new THREE.Group(), bones = JN.map((j, i) => { const b = new THREE.Bone(), a = PAR[i]; if (a < 0) { b.position.set(0, P0[97], 0); g.add(b); } else b.position.set(j[0] - JN[a][0], j[1] - JN[a][1], j[2] - JN[a][2]); b.quaternion.set(P0[i * 4], P0[i * 4 + 1], P0[i * 4 + 2], P0[i * 4 + 3]); return b; }); bones.forEach((b, i) => { if (PAR[i] >= 0) bones[PAR[i]].add(b); }); g.position.set(p.x || 0, 0, p.z || 0); g.rotation.y = Math.PI + (p.turn || 0); S.add(g); g.updateMatrixWorld(true); const sk = own(new THREE.Skeleton(bones, inv));
-      const kt = own(new THREE.CanvasTexture(kitCanvas(k, 1024))); kt.colorSpace = THREE.SRGBColorSpace; kt.anisotropy = 8; const km = own(new THREE.MeshStandardMaterial({ map: kt, normalMap: tx(k.gk ? A.img.cgk : A.img.cn, false, 1), normalScale: new THREE.Vector2(2.6, 2.6), aoMap: tx(k.gk ? A.img.aog : A.img.ao, false, 1), roughness: .8, side: THREE.DoubleSide })); km.onBeforeCompile = clothAO; const [si, sc] = TONES[q.tone];
-      [[A.geo['skin' + q.sfx], own(new THREE.MeshStandardMaterial({ map: tx(A.img.skin[si], true), color: sc, roughness: .5 }))], [A.geo[k.gk ? 'kitgk' : 'kit'], km], [A.geo['hair' + q.hr + q.sfx], own(new THREE.MeshStandardMaterial({ map: tx(A.img.hair, true), color: new THREE.Color(HC[q.hc]).multiplyScalar(2.1), alphaTest: .42, side: THREE.DoubleSide, roughness: .7 }))]].forEach(([ge, m]) => { const x = new THREE.SkinnedMesh(ge, m); x.bind(sk, new THREE.Matrix4()); x.bindMode = 'detached'; x.bindMatrixInverse.identity(); x.frustumCulled = false; x.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 99); S.add(x); }); });
-    const c = new THREE.PerspectiveCamera(20, w / h, .1, 50), v = list.view || { y: 1.12, h: 1.62 }, d = v.h / 2 / Math.tan(10 * D2R); c.position.set(0, v.y + .05, d); c.lookAt(0, v.y, 0); R.render(S, c); const out = canvas(w, h, x => x.drawImage(R.domElement, 0, 0)); bin.forEach(x => x.dispose()); if (!keep) studio.off = setTimeout(() => { if (studio && !keep) { studio.R.dispose(); studio.R.forceContextLoss && studio.R.forceContextLoss(); studio = null; } }, 6000); return out;
+    const finish = tx(A.img.finish,false), eyes = own(new THREE.MeshStandardMaterial({map:tx(eyeSurface(),true),roughness:.18}));
+    let tallest = 0;
+    list.forEach(p => { const q = person(p), {body,scale} = physique(p,q.h), k = kitSpec(o, p), P0 = POSE[p.pose || 'hero'], g = new THREE.Group(), bones = JN.map((j, i) => { const b = new THREE.Bone(), a = PAR[i]; if (a < 0) { b.position.set(0, P0[97], 0); g.add(b); } else b.position.set(j[0] - JN[a][0], j[1] - JN[a][1], j[2] - JN[a][2]); b.quaternion.set(P0[i * 4], P0[i * 4 + 1], P0[i * 4 + 2], P0[i * 4 + 3]); return b; }); bones.forEach((b, i) => { if (PAR[i] >= 0) bones[PAR[i]].add(b); }); tallest = Math.max(tallest,scale); g.scale.setScalar(scale); g.position.set(p.x || 0, 0, p.z || 0); g.rotation.y = (p.portrait ? 0 : Math.PI) + (p.turn || 0); S.add(g); g.updateMatrixWorld(true); const sk = own(new THREE.Skeleton(bones, inv));
+      const kt = own(new THREE.CanvasTexture(kitCanvas(k, 1024))); kt.colorSpace = THREE.SRGBColorSpace; kt.anisotropy = 8; const km = own(new THREE.MeshStandardMaterial({ map: kt, normalMap: tx(k.gk ? A.img.cgk : A.img.cn, false, 1), normalScale: new THREE.Vector2(1.55, 1.55), aoMap: tx(k.gk ? A.img.aog : A.img.ao, false, 1), roughness: .8, side: THREE.DoubleSide })); km.onBeforeCompile = clothAO; const [si, sc] = TONES[q.tone];
+      [[A.geo["eye"+q.sfx], eyes], [body['skin' + q.sfx], own(new THREE.MeshStandardMaterial({ map: tx(A.img.skin[si], true), color: sc, roughnessMap:finish, roughness: .64 }))], [body[k.gk ? 'kitgk' : 'kit'], km], [A.geo['hair' + q.hr + q.sfx], own(new THREE.MeshStandardMaterial({ map: tx(A.img.hair, true), color: new THREE.Color(HC[q.hc]).multiplyScalar(2.1), alphaTest: .42, side: THREE.DoubleSide, roughness: .7 }))]].forEach(([ge, m]) => { const x = new THREE.SkinnedMesh(ge, m); x.bind(sk, new THREE.Matrix4()); x.bindMode = 'detached'; x.bindMatrixInverse.identity(); x.frustumCulled = false; x.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 99); S.add(x); }); });
+    const c = new THREE.PerspectiveCamera(20, w / h, .1, 50), frame = list.view || { y: 1.12, h: 1.62 }, zoom = Math.max(1,tallest), v = { y:frame.y*zoom, h:frame.h*zoom }, d = v.h / 2 / Math.tan(10 * D2R); c.position.set(0, v.y + .05, d); c.lookAt(0, v.y, 0); R.render(S, c); const out = canvas(w, h, x => x.drawImage(R.domElement, 0, 0)); bin.forEach(x => x.dispose()); if (!keep) studio.off = setTimeout(() => { if (studio && !keep) { studio.R.dispose(); studio.R.forceContextLoss && studio.R.forceContextLoss(); studio = null; } }, 6000); return out;
   }
   function clothAO(s) { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', 'vec3 nk=normal;\n#include <normal_fragment_maps>\nnormal=normalize(mix(nk,normal,vMapUv.y<.41?.35:1.));').replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat sa=vMapUv.y<.41?.12:.7;reflectedLight.directDiffuse*=mix(1.,ambientOcclusion*ambientOcclusion,sa);if(vMapUv.y<.41)reflectedLight.indirectDiffuse/=max(.35,ambientOcclusion);'); }
 
@@ -196,9 +280,10 @@ const Match3D = (() => {
 
     /* oyuncular */
     const skinT = A.img.skin.map(i => tex(i)), hairT = tex(A.img.hair), nT = tex(A.img.cn, false), nG = tex(A.img.cgk, false), aT = tex(A.img.ao, false), aG = tex(A.img.aog, false); nT.channel = nG.channel = aT.channel = aG.channel = 1; [nT, nG, aT, aG].forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; });
-    const eyeT = tex(canvas(64, 64, x => { x.fillStyle = '#e9e4de'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#4a2f1b'; x.beginPath(); x.arc(32, 32, 12, 0, 7); x.fill(); x.fillStyle = '#0a0706'; x.beginPath(); x.arc(32, 32, 5.5, 0, 7); x.fill(); }));
+    const eyeT = tex(eyeSurface());
     const eyeM = own(new THREE.MeshStandardMaterial({ map: eyeT, roughness: .12 }));
-    const skinM = TONES.map(([i, c]) => own(new THREE.MeshPhysicalMaterial({ map: skinT[i], color: c, roughness: wet ? .38 : .5, sheen: .25, sheenRoughness: .5, sheenColor: C(i === 2 ? '#6a4433' : '#b57a66') }))); const sunC = night ? '1.1' : wet ? '.7' : '2.3';
+    const finishMap = tex(A.img.finish,false);
+    const skinM = TONES.map(([i, c]) => own(new THREE.MeshPhysicalMaterial({ map: skinT[i], color: c, roughnessMap: finishMap, roughness: wet ? .44 : .64, sheen: .25, sheenRoughness: .5, sheenColor: C(i === 2 ? '#6a4433' : '#b57a66') }))); const sunC = night ? '1.1' : wet ? '.7' : '2.3';
     // ten: ışık sınırında deri altı kızarıklık, terli bölgelerde parlaklık değişimi
     skinM.forEach(m => { m.onBeforeCompile = s => { s.uniforms.nT2 = { value: noiseT }; litBy(s, `float nl=dot(normal,directionalLights[0].direction);reflectedLight.directDiffuse+=rsh*diffuseColor.rgb*vec3(.34,.085,.04)*${sunC}*smoothstep(-.45,.12,nl)*(1.-smoothstep(.0,.5,nl));`); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D nT2;\nvoid main() {').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor*=.72+.55*texture2D(nT2,vMapUv*3.1).r;'); }; });
     const KS = HI ? 1024 : 512, hairM = HC.map(c => own(new THREE.MeshStandardMaterial({ map: hairT, color: C(c).multiplyScalar(1.7), alphaTest: .42, side: THREE.DoubleSide, roughness: .62 }))); hairM.forEach(m => { m.onBeforeCompile = s => litBy(s); });
@@ -213,9 +298,10 @@ const Match3D = (() => {
       const { h, tone, sfx, hr, hc } = person(p), gk = p.pos === 'KL'; a.name = p.name; a.num = p.num;
       a.ms.forEach(m => S.remove(m)); if (a.kitTex) { a.kitTex.dispose(); a.kitMat.dispose(); }
       const t = new THREE.CanvasTexture(kitCanvas(kitSpec(o, p), KS)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; a.kitTex = t;
-      a.kitMat = new THREE.MeshStandardMaterial({ map: t, normalMap: gk ? nG : nT, normalScale: new THREE.Vector2(2.4, 2.4), aoMap: gk ? aG : aT, roughness: wet ? .55 : .88, side: THREE.DoubleSide, envMapIntensity: .6 }); a.kitMat.onBeforeCompile = s => { clothAO(s); litBy(s, 'float fz=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);reflectedLight.indirectDiffuse+=(diffuseColor.rgb*.8+.03)*fz*fz*fz*.35*(.35+.65*rsh);'); }; a.kitMat.customProgramCacheKey = () => 'kit3';
-      a.eye = a.add(A.geo['eye' + sfx], eyeM, false); a.ms = [a.add(A.geo['skin' + sfx], skinM[tone], true), a.add(A.geo[gk ? 'kitgk' : 'kit'], a.kitMat, true), a.add(A.geo['hair' + hr + sfx], hairM[hc], false), a.eye];
-      const sc = (gk ? 1.075 : p.pos === 'ST' || p.pos === 'FV' ? 1.045 : 1.0) + ((h >>> 3) % 9 - 4) * .008; a.g.scale.setScalar(sc); a.sc = sc;
+      a.kitMat = new THREE.MeshStandardMaterial({ map: t, normalMap: gk ? nG : nT, normalScale: new THREE.Vector2(1.45, 1.45), aoMap: gk ? aG : aT, roughness: wet ? .55 : .88, side: THREE.DoubleSide, envMapIntensity: .6 }); a.kitMat.onBeforeCompile = s => { clothAO(s); litBy(s, 'float fz=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);reflectedLight.indirectDiffuse+=(diffuseColor.rgb*.8+.03)*fz*fz*fz*.35*(.35+.65*rsh);'); }; a.kitMat.customProgramCacheKey = () => 'kit3';
+      const {body,scale} = physique(p,h);
+      a.eye = a.add(A.geo['eye' + sfx], eyeM, false); a.ms = [a.add(body['skin' + sfx], skinM[tone], true), a.add(body[gk ? 'kitgk' : 'kit'], a.kitMat, true), a.add(A.geo['hair' + hr + sfx], hairM[hc], false), a.eye];
+      a.g.scale.setScalar(scale); a.sc = scale;
     }
     const act = o.players.map(p => { const a = actor(); dress(a, p); return a; }), refs = [0, 1, 2].map(i => { const a = actor(); dress(a, { name: 'ref' + i * 7, ref: true, pos: 'R', side: 'h', tone: [1, 3, 0][i] }); return a; }), ALL = act.concat(refs);
     [refs[1], refs[2]].forEach(a => { const g = new THREE.Group(), st = new THREE.Mesh(own(new THREE.CylinderGeometry(.008, .008, .55, 6)), own(new THREE.MeshStandardMaterial({ color: '#222' }))); st.position.y = -.2; const f = new THREE.Mesh(own(new THREE.PlaneGeometry(.32, .26)), own(new THREE.MeshStandardMaterial({ color: '#ff4a1c', side: THREE.DoubleSide }))); f.position.set(.16, -.36, 0); g.add(st, f); g.position.set(-.02, -.08, .03); a.bones[BI.RightHand].add(g); });
@@ -340,7 +426,7 @@ const Match3D = (() => {
     function goalCard(g) { // g: {side,num,name,min,sc,team}
       const el = $('.m3d-goal'), w = T('GOL', 'GOAL'); el.style.cssText = g.side === 'h' ? '--c:var(--h);--i:var(--hi);--c2:var(--h2)' : '--c:var(--a);--i:var(--ai);--c2:var(--a2)';
       el.innerHTML = `<div class="gs"><i></i><i></i><i></i></div><div class="gw" aria-hidden="true"><span>${(w + ' ').repeat(9)}</span></div><div class="gl"><div class="gp"></div><b>${esc(g.num || '')}</b><p><strong>${esc(g.name)}</strong><small>${esc(g.team)}  ${esc(g.min)}</small></p><em>${esc(g.sc)}</em></div>`;
-      const i = o.players.findIndex(p => p.side === g.side && p.label === g.name); if (i >= 0) try { const c = still(o, Object.assign([Object.assign({}, o.players[i], { turn: .35 })], { view: { y: 1.36, h: .98 } }), 260, 260); el.querySelector('.gp').appendChild(c); } catch (e) {}
+      const i = o.players.findIndex(p => p.side === g.side && p.label === g.name); if (i >= 0) try { const c = still(o, Object.assign([Object.assign({}, o.players[i], { turn: .25, portrait:true })], { view: { y: 1.36, h: .98 } }), 260, 260); el.querySelector('.gp').appendChild(c); } catch (e) {}
       pop(el, 4700); $('.m3d-title').hidden = true; }
 
     /* ---------- sinematik son işlem: ışıma, yakın planda alan derinliği, renk tonu, kenar karartma, film greni ---------- */
@@ -411,7 +497,7 @@ const Match3D = (() => {
       if (v < 3 && Math.abs(rel) > 1.05 && v > .25) { const back = Math.abs(rel) > 2.2, c = back ? K.back : K.left; sample(K.idle, a.idle || 0, false, o1); sample(c, a.ph * c.n, !back && rel < 0, o2); blend(o1, o2, clamp(v / .8, 0, 1)); blend(o1, POSE.crouch, .35); stride = back ? lerp(.8, 1.7, v / 3) : lerp(.65, 1.5, v / 3); }
       else { let i = 0; while (i < 2 && v > LOCO[i + 1][1]) i++; const [n0, v0] = LOCO[i], [n1, v1] = LOCO[i + 1], u = clamp((v - v0) / (v1 - v0), 0, 1), c0 = K[n0], c1 = K[n1]; sample(c0, i ? a.ph * c0.n : a.idle || 0, false, o1); sample(c1, a.ph * c1.n, false, o2); blend(o1, o2, u); const s0 = i ? c0.stride : 1.2; stride = lerp(s0, c1.stride, u);
         if (v > 4.6) { const k = clamp((v - 4.6) / 4, 0, 1); stride *= 1 + k * .42; for (const b of ['LeftUpLeg', 'RightUpLeg', 'LeftArm', 'RightArm']) { const j = BI[b] * 4, w = 1 + k * .16; o1[j] *= w; qn(o1, j); } o1[0] += k * .045; qn(o1, 0); } }
-      a.ph = (a.ph + v * dt / stride) % 1; a.idle = ((a.idle || a.seed * 7) + dt * 24) % K.idle.n;
+      a.ph = (a.ph + v * dt / (stride * (a.sc || 1))) % 1; a.idle = ((a.idle || a.seed * 7) + dt * 24) % K.idle.n;
     }
     function stepActor(a, i, t, dt, isRef) {
       const get = isRef ? f => [f.r[i * 2], f.r[i * 2 + 1]] : f => [f.p[i * 2], f.p[i * 2 + 1]]; const w = isRef ? .4 : .26;
