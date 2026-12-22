@@ -1,0 +1,19 @@
+# Xiphias: proje durumu
+- `index.html`: tek dosya, three.js r170 içinde gömülü. Okunabilir kaynak, dosyanın sonundaki ikinci script bloğunda.
+- Kendi modelin: `swordfish.glb` aynı klasöre, adres `index.html?model` (Draco/meshopt sıkıştırması olmadan).
+- Tamam: balık, yüzme, 4 davranış, okyanus, sürü (masaüstü 420, telefon 320), 6 kamera, arayüz, ses, otomatik kalite.
+- Yunuslar: 3 bireylik grup (`Dolphin` sınıfı, `pod`), ölçüler `DPROF`, takip düğmesi veya T tuşu. Nefes aralığı `breath`.
+- Test edilmedi: gerçek ekran kartında ve telefonda fps, sesin kulakla kontrolü.
+- Ayar yerleri: renk/ışık `LOOKS`, kameralar `SHOTS`, kalite `TIERS`, gövde ölçüleri `PROFILE`.
+- Kaplumbağa: tek birey Caretta caretta (`turtle`), kabuk ölçüleri `tW/tH/tB`, baş `hT/hB/hW`. Takip edilmezken yavaş yüzer, ara ara karşılaşılır; takip edilirken diğerleri çevresinde döner.
+- Denizanaları: `NJ` adet (masaüstü 22, telefon 12), konumları ekran kartında hesaplanır.
+- Son geçiş `mEdge`: kenar yumuşatma ve film greni.
+- Dev ahtapot: `octo` nesnesi, kol uzunluğu `OARM`, gövde `OPROF`, kol eğrileri `arms()`, mürekkep `ink`. Ahtapot izlenirken Saldır düğmesi Mürekkep olur.
+- Akıcılık: ekran hızı açılışta ölçülür (`__hz`), kalite buna göre ayarlanır (`autoQuality`), kare süresi `pace()` ile yumuşatılır. Ahtapot kolları her düğümde yay-kütle (`arms()`). Üst satırda fps görünür.
+- Denizatları: `sea` (3 birey + yosun dalı), omurga eğrisi `horseCurve`, kalınlık `hRD/hRW`, baş `hHead`.
+- Avlanma: `hunt` (yönetmen; her tür için aşamalar), av `parts` (ikiye ayrılan uskumru), çeneler `JAWS`/`mouthGeo`, parçacıklar `bits`, denizanası avı `jp`, karides `shrimp`. Ağır çekim `hunt.ts`. Avlan düğmesi veya Boşluk; mürekkep I tuşu.
+- Kambur balina: `whale` (yunus uzayında modellenir, `WS`=5 kat), ölçüler `WPROF`, kabarcık ağı avı `whale.hunt`, şarkı `audio.whale`.
+- Açılış `stage()` ile aşamalı, gölgelendiriciler `compileAsync` ile önceden derlenir. `cull()` görünmeyen hayvanı çizmez. Fotoğraf: `photo()` (P). Bilgi metinleri: `FACTS`.
+- Beş balık: `SP` (orkinos, lambuka, mavi köpekbalığı, ay balığı, şeytan vatozu); her biri ölçü + yüzgeç + boya tarifi, `buildSpecies` ve `Swimmer`. Yeni tür için `SP`ye kayıt, `LATIN`, `FACTS`, `#sub` seçeneği yeter.
+- Fok, orka, kalamar, çekiç başlı: yine `SP` tarifleri. Hareket kipleri: 0 yanal, 1 ay balığı, 2 kanat, 3 dikey (memeli), 4 kalamar. `air:1` olanlar nefes almaya çıkar.
+- Büyük harita: `world` (bölgeler, `guests` ziyaretçiler, `slot`, `part` = kapsül çarpışması, `threats`). Mini harita `radar()`. Avda `stalk`, `dodge`, `uWound`, `uGulp`, `scrap`, anlatım `TELL`.
