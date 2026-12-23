@@ -1,6 +1,6 @@
 # DOKSAN — Değişiklikler
 
-## v0.8.0 — 2026-12-23 (dal `doksan/v0.8-hareket`, yayınlanmadı) · 3D hareket
+## v0.8.0 — 2026-12-23 (dal `doksan/v0.8-hareket`, 23 Aralık 2026 canlıda) · 3D hareket
 **Eklenen:** iki eklemli ters kinematik: yerdeki ayak kilitlenir, vuran ayak topa, kalecinin elleri topa ulaşır; top sürerken ayak topa dokunur. Vuruş koşusunda adımlar destek ayağına göre ayarlanır. İvmeye göre gövde yatışı, eylemsizlikli poz geçişi, yaylı dönüş ve kamera, oyuncularda hızlanma ataleti, gövdelerin iç içe geçmemesi.
 **Değişen:** kaleci topa yüzü dönük yan adımla yer değiştirir; kurtarışta topun gerçek noktasına uzanır, tutunca topu elinde tutar. Forma kolu kola oturur, parmaklar gevşek.
 **Yüz ve saç:** her oyuncuya adına göre sabit yüz hatları, baş ölçüsü, sakal, saç çizgisi ve kademeli yan kesim (gölgelendiricide; yeni dosya inmez). Boyun boşluğu kapandı, omuzlar inceldi, ten turuncuya kaçmıyor.
