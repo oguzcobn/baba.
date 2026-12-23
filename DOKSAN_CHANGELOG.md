@@ -1,5 +1,13 @@
 # DOKSAN — Değişiklikler
 
+## v0.9.0 — 2026-12-23 (dal `doksan/v0.9-akicilik`, yayınlanmadı) · Akıcılık
+**Hareket:** pas alan ve top süren oyuncu sabit hızla kaymıyor; kendi hızından başlayan sürekli bir eğriyle koşuyor (`glide`), hızlanma ve frenleme insan sınırında (`steer`). Hakemler de aynı kurala bağlı.
+**Takım yerleşimi:** topsuz takım arkadaşları birbirine 6 m'den fazla yaklaşınca açılıyor.
+**Oyuncu:** ada bağlı koşu tarzı (adım boyu, kol salınımı, dirsek, omuz, gövde eğimi), karşı bacakla kol salınımı, gevşek kıvrık parmaklar, her ayağın altında temas gölgesi. Boş oyuncu el kaldırıp top ister, oyun durunca elini beline koyar, çevresini kolaçan eder.
+**Kamera:** TV açısı biraz daha yakın, telefonda ayrıca yakınlaşır.
+**Ölçüm (önce → sonra):** oyuncu yolunda ivmenin %99'luk değeri 19,9 → 10 m/sn²; aynı takımdan 2,5 m içinde koşan çift 1,06 → 0,07 (kare başına).
+**Kayıt:** kariyer kaydı ve şema değişmedi.
+
 ## v0.8.0 — 2026-12-23 (dal `doksan/v0.8-hareket`, 23 Aralık 2026 canlıda) · 3D hareket
 **Eklenen:** iki eklemli ters kinematik: yerdeki ayak kilitlenir, vuran ayak topa, kalecinin elleri topa ulaşır; top sürerken ayak topa dokunur. Vuruş koşusunda adımlar destek ayağına göre ayarlanır. İvmeye göre gövde yatışı, eylemsizlikli poz geçişi, yaylı dönüş ve kamera, oyuncularda hızlanma ataleti, gövdelerin iç içe geçmemesi.
 **Değişen:** kaleci topa yüzü dönük yan adımla yer değiştirir; kurtarışta topun gerçek noktasına uzanır, tutunca topu elinde tutar. Forma kolu kola oturur, parmaklar gevşek.

@@ -1075,18 +1075,25 @@ const Match2D = (() => {
 
     /* --------- ana döngü: updateMatch() + ballPhysics() --------- */
     let last = 0;
+    // sürekli hızlı yol (kübik Hermite): oyuncu bir karede hızlanıp durmaz; o anki hızıyla girer, akış hızıyla çıkar
+    function glide(r, b, k, out) {
+      if (!b.hm) { const D = b.d, x0 = r.x, y0 = r.y, dx = b.rTo.x - x0, dy = b.rTo.y - y0, L = Math.hypot(dx, dy); let vx = r.mx || 0, vy = r.my || 0; const sp = Math.hypot(vx, vy), cap = Math.min(8, L / D * 1.6 + 1.2); if (sp > cap) { vx *= cap / sp; vy *= cap / sp; } const e = L > .8 ? Math.min(out, 6.5 * D / L) : 0; b.hm = { D, x0, y0, a: vx * D, b: vy * D, c: dx * e, d: dy * e }; }
+      const h = b.hm, k2 = k * k, k3 = k2 * k, p1 = k3 - 2 * k2 + k, p2 = 3 * k2 - 2 * k3, p3 = k3 - k2, q1 = 3 * k2 - 4 * k + 1, q2 = 6 * k - 6 * k2, q3 = 3 * k2 - 2 * k;
+      r.x = h.x0 + p1 * h.a + p2 * (b.rTo.x - h.x0) + p3 * h.c; r.y = h.y0 + p1 * h.b + p2 * (b.rTo.y - h.y0) + p3 * h.d;
+      r.mx = (q1 * h.a + q2 * (b.rTo.x - h.x0) + q3 * h.c) / h.D; r.my = (q1 * h.b + q2 * (b.rTo.y - h.y0) + q3 * h.d) / h.D;
+    }
+    // hız değişimi insan sınırında kalır (m/s²)
+    function steer(p, vx, vy, amax, dt) { const dx = vx - (p.mx || 0), dy = vy - (p.my || 0), l = Math.hypot(dx, dy), m = l > amax * dt ? amax * dt / l : 1; p.mx = (p.mx || 0) + dx * m; p.my = (p.my || 0) + dy * m; p.x += p.mx * dt; p.y += p.my * dt; }
     function ballPhysics(dt) {
       if (!beat) return;
       const k = clamp(bt / beat.d, 0, 1);
       if (beat.k === 'pass' && beat.rTo) {
-        const r = beat.to; const dx = beat.rTo.x - r.x, dy = beat.rTo.y - r.y; // alıcı topa koşar
-        const rem = Math.hypot(dx, dy), step = Math.min(rem, Math.min(11, runSp(r)) * dt);
-        if (rem > .0001) { r.x += dx / rem * step; r.y += dy / rem * step; }
+        const r = beat.to; glide(r, beat, k, .5); // alıcı topa koşar: kendi hızından başlar, topla aynı anda varır
         r.tx = beat.rTo.x; r.ty = beat.rTo.y;
         // topun konumu stepBall()'da ilk hızdan hesaplanır (sürtünme / parabol / kavis)
       } else if (beat.k === 'carry') {
         // top sürme: top ayağa yapışık değildir; oyuncu topa yetiştikçe önüne doğru kısa dokunuşlarla iter
-        const r = beat.to; r.x = r.tx = lerp(beat.rFrom.x, beat.rTo.x, k); r.y = r.ty = lerp(beat.rFrom.y, beat.rTo.y, k);
+        const r = beat.to; glide(r, beat, k, .92); r.tx = r.x; r.ty = r.y;
         const dx = beat.rTo.x - beat.rFrom.x, dy = beat.rTo.y - beat.rFrom.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
         const ahead = (ball.x - r.x) * ux + (ball.y - r.y) * uy, off = Math.hypot(ball.x - r.x, ball.y - r.y);
         if (ahead < .5 || off > 3.2) { if (off < 1.2) e3('touch', { p: pid(r), bx: ball.x, by: ball.y, z: 0 }); const v = L / beat.d * 1.8, ax = r.x + ux * 1.6 - ball.x, ay = r.y + uy * 1.6 - ball.y, al = Math.hypot(ax, ay) || 1, vv = off > 3.2 ? v * 1.5 : v; ball.vx = ax / al * vv; ball.vy = ay / al * vv; ball.z = 0; ball.vz = 0; if (diagnostics) diagnostics.touches = (diagnostics.touches || 0) + 1; }
@@ -1096,7 +1103,7 @@ const Match2D = (() => {
       leavingUpdate(dt);
       if (beat) { bt += dt; ballPhysics(dt); stepBall(dt); if (diagnostics && ball.z > diagnostics.ballMaxZ) diagnostics.ballMaxZ = ball.z; if (bt >= beat.d) { const b = beat; endBeat(b); startBeat(); } }
       // top ayakta: hafifçe ilerle (sürme hızı topsuzdan yavaş), top oyuncunun önünde
-      if (holder && beat && beat.k === 'hold' && state === 'PLAYING' && !beat.hold) { const a = AF(holder); if (!isUnderPressure(holder) && a.x < 96) { const f = AF({ x: a.x + dt * dribSp(holder) * .35, y: a.y }); holder.x = holder.tx = f.x; holder.y = holder.ty = f.y; } }
+      if (holder && beat && beat.k === 'hold' && state === 'PLAYING') { const a = AF(holder), go = !beat.hold && !isUnderPressure(holder) && a.x < 96 ? dribSp(holder) * .35 * dir[att] : 0; steer(holder, go, 0, 8, dt); holder.tx = holder.x; holder.ty = holder.y; }
       if (!beat) return;
       if (state !== 'PLAYING' && state !== 'CARD_SHOWN') { movePlayers(dt, ts); return; }
       if (beat.k === 'result' || beat.k === 'foul' || beat.k === 'card' || beat.k === 'tackle') {
@@ -1138,14 +1145,15 @@ const Match2D = (() => {
       return right ? clamp(Math.max(second, ball.x), W / 2, W) : clamp(Math.min(second, ball.x), 0, W / 2);
     }
     function updateOfficials(dt) {
-      const go = (o2, tx, ty, sp) => { const dx = tx - o2.x, dy = ty - o2.y, d = Math.hypot(dx, dy); if (d > .3) { const m = Math.min(d, sp * dt); o2.x += dx / d * m; o2.y += dy / d * m; } };
+      const go = (o2, tx, ty, sp) => { const dx = tx - o2.x, dy = ty - o2.y, d = Math.hypot(dx, dy), vm = d > .3 ? Math.min(sp, Math.sqrt(9 * d), d * 2.2) : 0; steer(o2, d ? dx / d * vm : 0, d ? dy / d * vm : 0, 6, dt); };
       go(ref, clamp(ball.x - dir[att] * 7, 8, W - 8), clamp(ball.y + (ball.y < H / 2 ? 9 : -9), 6, H - 6), state === 'PLAYING' ? 7.2 : 4);
       go(ars[0], offsideLineX(true), H + .75, 8.5); go(ars[1], offsideLineX(false), -.75, 8.5);
     }
     const locked = p => p === holder || (beat && (beat.k === 'pass' || beat.k === 'carry') && beat.to === p);
     function movePlayers(dt) {
       const nowMs = performance.now();
-      ['h', 'a'].forEach(s => live(s).forEach(p => { if (locked(p) && beat && beat.k !== 'result') return; if (p.stunUntil && nowMs < p.stunUntil) return; const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), sp = Math.min(p.sp || JOG, v3 ? 8.4 : 10) * dt * (v3 && !p.run && p.pos !== 'KL' && p !== pressing[s] && !(beat && beat.by === p) ? clamp(d / 4.5, .16, 1) : 1); if (v3 && p.pos !== 'KL') { /* atalet: oyuncu hızını anında değiştiremez, hedefe yaklaşırken yavaşlar */ const vm = d > .01 ? Math.min(sp / Math.max(dt, 1e-4), d * 4.2) : 0, k = 1 - Math.exp(-dt * 6.5); p.mx = (p.mx || 0) + ((d > .01 ? dx / d * vm : 0) - (p.mx || 0)) * k; p.my = (p.my || 0) + ((d > .01 ? dy / d * vm : 0) - (p.my || 0)) * k; p.x += p.mx * dt; p.y += p.my * dt; } else if (d > .01) { const m = Math.min(d, sp); p.x += dx / d * m; p.y += dy / d * m; } if (p.run && Math.hypot(p.run.x - p.x, p.run.y - p.y) < .4 && !(beat && beat.k === 'result')) p.run = null; }));
+      ['h', 'a'].forEach(s => live(s).forEach(p => { if (locked(p) && beat && beat.k !== 'result') return; if (p.stunUntil && nowMs < p.stunUntil) return; let gx = p.tx, gy = p.ty; if (v3 && !p.run && !p.wall && p.pos !== 'KL' && state === 'PLAYING' && p !== pressing[s]) for (const m of live(s)) { if (m === p || m.pos === 'KL') continue; const ex = p.x - m.x, ey = p.y - m.y, l = Math.hypot(ex, ey) || .1; if (l < 6) { const f = (6 - l) * .9; gx += ex / l * f * .6; gy += (ey || .1) / l * f; } } /* takım arkadaşları üst üste yığılmaz, alanı paylaşır */
+        const dx = gx - p.x, dy = gy - p.y, d = Math.hypot(dx, dy), sp = Math.min(p.sp || JOG, v3 ? 8.4 : 10) * dt * (v3 && !p.run && p.pos !== 'KL' && p !== pressing[s] && !(beat && beat.by === p) ? clamp(d / 4.5, .16, 1) : 1); if (v3) { /* atalet: hızlanma ve frenleme insan sınırında, hedefe yaklaşırken zamanında yavaşlar */ const gk = p.pos === 'KL', br = gk ? 11 : 5.2, vm = d > .02 ? Math.min(sp / Math.max(dt, 1e-4), Math.sqrt(2 * br * d), d * 5) : 0; steer(p, d > .02 ? dx / d * vm : 0, d > .02 ? dy / d * vm : 0, gk ? 15 : 7.2 + Math.hypot(p.mx || 0, p.my || 0) * .35, dt); } else if (d > .01) { const m = Math.min(d, sp); p.x += dx / d * m; p.y += dy / d * m; } if (p.run && Math.hypot(p.run.x - p.x, p.run.y - p.y) < .4 && !(beat && beat.k === 'result')) p.run = null; }));
       const all = live('h').concat(live('a'));
       for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const A = all[i], B = all[j], dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy) || .01; const MIN = v3 ? .85 : state === 'PLAYING' || state === 'CARD_SHOWN' ? 3.1 : 2.1; if (d < MIN && !(A.wall && B.wall)) { const m = (MIN - d) / 2 * .7, ux = dx / d, uy = dy / d; /* ayrışma kuvveti: daireler üst üste binmez */ if (!locked(A)) { A.x -= ux * m; A.y -= uy * m; } if (!locked(B)) { B.x += ux * m; B.y += uy * m; } } }
       P.h.concat(P.a).forEach(p => { p.x = clamp(p.x, -2, W + 2); p.y = clamp(p.y, -1.5, H + 1.5); });
