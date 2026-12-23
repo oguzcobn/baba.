@@ -66,9 +66,9 @@ test('Match3D – iki oyuncunun kumaş hareketi tekrar tamponu sarıldığında 
  const src=fs.readFileSync(path.resolve(__dirname,'../../../js/match3d.js'),'utf8');
  const code=src.slice(src.indexOf('const RN = 300'),src.indexOf('const show = (a, v)'));
  const actors=[1,-1].map(()=>({g:{visible:true,position:{x:1,y:0,z:2,set(){}}},
-   out:new Float32Array(99),yaw:.4,tilt:0,cloth:{weights:[0,0,0,0]}}));
+   out:new Float32Array(99),yaw:.4,tilt:0,cloth:{weights:[0,0,0,0],s:new Float32Array(8)}}));
  const replay=new Function('ALL',`
-   const CLOTH=4,B={x:0,y:0,z:0},NB=24,lerp=(a,b,t)=>a+(b-a)*t;
+   const CLOTH=4,SIM=8,B={x:0,y:0,z:0},NB=24,lerp=(a,b,t)=>a+(b-a)*t;
    const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=()=>{},show=()=>{},spin=()=>{},apply=()=>{};
    ${code}
    return {record,playRec};
