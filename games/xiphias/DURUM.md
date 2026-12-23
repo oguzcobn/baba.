@@ -17,3 +17,4 @@
 - Beş balık: `SP` (orkinos, lambuka, mavi köpekbalığı, ay balığı, şeytan vatozu); her biri ölçü + yüzgeç + boya tarifi, `buildSpecies` ve `Swimmer`. Yeni tür için `SP`ye kayıt, `LATIN`, `FACTS`, `#sub` seçeneği yeter.
 - Fok, orka, kalamar, çekiç başlı: yine `SP` tarifleri. Hareket kipleri: 0 yanal, 1 ay balığı, 2 kanat, 3 dikey (memeli), 4 kalamar. `air:1` olanlar nefes almaya çıkar.
 - Büyük harita: `world` (bölgeler, `guests` ziyaretçiler, `slot`, `part` = kapsül çarpışması, `threats`). Mini harita `radar()`. Avda `stalk`, `dodge`, `uWound`, `uGulp`, `scrap`, anlatım `TELL`.
+- Yaşam döngüsü: `life` (olaylar: court, birth, fight, raid; açlık, büyüme, yaşlanma; nüfus sınırı `POP`, av ilişkileri `FOOD`). Tek modelli türlerin eş ve yavruları `Echo`. Menü `#act`, durum satırı `#bio`.

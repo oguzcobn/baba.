@@ -243,6 +243,7 @@ const App = (() => {
     { id: 'jack-boston', name: ['JACK. — Boston\'a Giden Yol', 'JACK. — The Road to Boston'], tags: [['Hikâye', 'Story'], ['Açık dünya', 'Open world'], ['2.5D', '2.5D']], best: () => { try { const d = JSON.parse(localStorage.getItem('jack_boston_save_v1') || 'null'); return d && d.story ? T(`Bölüm ${d.story.act}`, `Chapter ${d.story.act}`) : T('Yeni', 'New'); } catch (_) { return T('Yeni', 'New'); } } },
     { id: 'frontline', name: ['FRONTLINE. — Taktik 3D Savaş', 'FRONTLINE. — Tactical 3D Warfare'], tags: [['FPS', 'FPS'], ['3D', '3D'], ['Fetih · TDM', 'Conquest · TDM']], best: () => T('4 harita · 4 mod', '4 maps · 4 modes') },
     { id: 'ay1', name: ['AY-1 — Ay Görevi Simülatörü', 'AY-1 — Moon Mission Simulator'], tags: [['Uzay', 'Space'], ['3D', '3D'], ['Apollo 11', 'Apollo 11']], best: () => T('25 bölüm · 12 kamera', '25 chapters · 12 cameras') },
+    { id: 'koz-ile-ayaz', name: ['Köz ile Ayaz', 'Ember and Frost'], tags: [['Kılıç düellosu', 'Sword duel'], ['3D', '3D'], ['Hikâye', 'Story']], best: () => { try { const r = JSON.parse(localStorage.getItem('koz.yol') || 'null'), d = JSON.parse(localStorage.getItem('koz.done') || '[]'); return r ? T(`Kapı ${r.st + 1}/6`, `Gate ${r.st + 1}/6`) : d.length ? T('Yol bitti', 'Road completed') : T('Yeni', 'New'); } catch (_) { return T('Yeni', 'New'); } } },
     { id: 'colde-yolcu', name: ['Çölde Yalnız Yolcu', 'Lone Traveller in the Desert'], tags: [['Hikâye', 'Story'], ['3D', '3D'], ['Asa dövüşü', 'Staff combat']], best: () => { try { const d = JSON.parse(localStorage.getItem('col_yolcu_story_v1') || 'null'); return !d ? T('Yeni', 'New') : d.done ? T('Hikâye bitti', 'Story completed') : T(`Bölüm ${d.ch + 1}/7`, `Chapter ${d.ch + 1}/7`); } catch (_) { return T('Yeni', 'New'); } } },
     { id: 'kokturk', name: ['KÖK TÜRK — Göktürk Kağanlığı', 'KÖK TÜRK — The Göktürk Khaganate'], tags: [['Tarih RPG', 'History RPG'], ['3D', '3D'], ['MS 545–630', 'AD 545–630']], best: () => T('Bozkır seferi · kuşatma', 'Steppe campaign · siege') },
     { id: 'touchline', name: ['TOUCHLINE. — İzometrik 3D Futbol', 'TOUCHLINE. — Isometric 3D Football'], tags: [['Futbol', 'Football'], ['3D', '3D'], ['5v5 – 11v11', '5v5 – 11v11']], best: () => { try { const d = JSON.parse(localStorage.getItem('touchline_progression_v1') || 'null'); const s = d && d.stats; return s && s.matchesPlayed ? T(`${s.matchesPlayed} maç · ${s.wins} galibiyet`, `${s.matchesPlayed} matches · ${s.wins} wins`) : T('10 mod · 6 stadyum', '10 modes · 6 stadiums'); } catch (_) { return T('10 mod · 6 stadyum', '10 modes · 6 stadiums'); } } },
@@ -436,6 +437,7 @@ const App = (() => {
     'touchline': 'img/library/touchline-hd-1600.webp',
     'frontline': 'img/library/frontline-hd-1600.webp',
     'ay1': 'img/library/ay1-hd-1600.webp',
+    'koz-ile-ayaz': 'img/library/koz-ile-ayaz-hd-1600.webp',
     'colde-yolcu': 'img/library/colde-yolcu-hd-1600.webp',
     'kokturk': 'img/library/kokturk-hd-1600.webp',
     'falcon': 'img/library/falcon-hd-1600.webp',
@@ -1560,6 +1562,13 @@ const App = (() => {
       tag: T('Uzay simülasyonu · 3D · Apollo 11', 'Space simulation · 3D · Apollo 11'),
       lead: T('Roketini tasarla ya da hazır araçla fırla: Dünya yörüngesi, Ay’a transfer ve yumuşak iniş, Mars ve derin uzay; NASA modelleriyle Apollo 11’in 25 bölümlük yolculuğu.', 'Design your rocket or launch a ready one: Earth orbit, lunar transfer and soft landing, Mars and deep space; Apollo 11’s 25-chapter journey with NASA models.'),
       tip: T('Menüden görev seç. Ay yüzeyinde WASD/oklarla yürü. P fotoğraf, F tam ekran, H arayüzü gizle; zaman hızını 0.25×–8× arası ayarla. Ağır NASA modelleri ilk açılışta biraz sürebilir.', 'Pick a mission from the menu. Walk the lunar surface with WASD/arrows. P photo, F fullscreen, H hide HUD; set time from 0.25× to 8×. Heavy NASA models can take a moment the first time.')
+    });
+    else if (r === 'koz-ile-ayaz') openEmbeddedGame({
+      title: T('Köz ile Ayaz', 'Ember and Frost'),
+      url: 'games/koz-ile-ayaz/index.html?v=1',
+      tag: T('3D kılıç düellosu · 6 kapı', '3D sword duels · 6 gates'),
+      lead: T('Ocak söndü, pınar sustu. Köz ya da Ayaz ol, altı muhafızın kapısını çal ve o gece ne olduğunu öğren. Her kapıdan sonra bir yetenek seçersin. Tek dövüş, talim ve izleme de var.', 'The hearth is out and the spring is silent. As Ember or Frost, face six guardians and learn what happened that night. Pick a gift after every gate. Single duels, practice and a watch mode are included. The game is in Turkish.'),
+      tip: T('WASD yürü, J seri vur, K ağır, L dürt, U dön, I sıçra, F güç, Boşluk savun, Shift kaçın. Vuruş gelirken savunursan savuşturursun; ardından K ile karşı vur. İlk kez oynuyorsan Talim iyi başlangıç.', 'WASD move, J combo, K heavy, L thrust, U spin, I leap, F power, Space block, Shift dodge. Block just as a strike lands to parry, then press K to counter. New here? Start with Talim (practice).')
     });
     else if (r === 'colde-yolcu') openEmbeddedGame({
       title: T('Çölde Yalnız Yolcu', 'Lone Traveller in the Desert'),

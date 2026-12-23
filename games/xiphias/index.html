@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Xiphias · ZEN.</title>
 <script src="../_lib/baba-sdk.js?v=1"></script>
-<meta name="description" content="Kılıç balığı, yunuslar, balina, dev ahtapot, orka ve on tür daha: serbestçe izlenen, avlanan canlı bir 3B okyanus.">
+<meta name="description" content="Kılıç balığı, yunuslar, balina, dev ahtapot, orka ve on tür daha: avlanan, çiftleşen, kavga eden, doğuran ve çoğalan canlı bir 3B okyanus.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#04141f">
 <link rel="icon" href="data:,">
@@ -28,6 +28,8 @@ html:not(.ready) #bar,html:not(.ready) #title{opacity:0;pointer-events:none}
 #title{position:fixed;left:max(22px,env(safe-area-inset-left));top:max(18px,env(safe-area-inset-top));pointer-events:none;text-shadow:0 1px 10px rgba(0,20,32,.55)}
 #title h1{margin:0;font:italic 400 21px/1.15 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
 #read{margin-top:4px;color:var(--ink);opacity:.86;font-variant-numeric:tabular-nums;white-space:pre}
+#bio{margin-top:4px;opacity:.86;white-space:pre-line;line-height:1.45}
+.pick option{color:#06202e;background:#e6f1f4}
 #bar{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:6px;border-radius:14px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);max-width:calc(100vw - 20px)}
 #title,#bar{transition:opacity .7s ease}
 .idle #title,.idle #bar{opacity:0}
@@ -58,10 +60,11 @@ button:focus-visible,.seg input:focus-visible+label,.sl input:focus-visible{outl
  .sl{flex:1 1 40%;width:auto}
  .seg{flex:1 1 100%;order:3}.pick{order:0;flex:1 1 100%}.pick select{width:100%;min-height:44px}.sl{order:1}.seg label{flex:1 1 auto;justify-content:center;min-height:44px;padding:0 6px}
  #cam{flex:1 1 auto;order:4;min-width:0}#hit,#inkb{order:5;min-height:44px}#snd,#pic,#fs{order:6}
+ .pick.ev{flex:0 1 auto;order:5}.pick.ev select{width:auto}
  #cam,#snd,#pic,#fs{min-height:44px}
  #sndName,#fsName{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
-@media (max-width:640px){#radar{width:96px;height:96px}#title{max-width:calc(100vw - 150px)}#cap{bottom:226px;font-size:17px}}
+@media (max-width:640px){#radar{width:96px;height:96px}#title{max-width:calc(100vw - 150px)}#cap{bottom:278px;font-size:17px}}
 @media (max-width:1300px) and (min-width:641px){#cap{bottom:136px}}
 @media (max-height:430px){#radar{width:84px;height:84px}#title h1{font-size:17px}#fact{display:none}}
 @media (prefers-reduced-motion:reduce){#c,#title,#bar,#load{transition:none}}
@@ -69,7 +72,7 @@ button:focus-visible,.seg input:focus-visible+label,.sl input:focus-visible{outl
 </head>
 <body>
 <canvas id="c" aria-label="Okyanusta yüzen kılıç balığı, yunuslar, deniz kaplumbağası, dev ahtapot, denizatları kambur balina ve diğer deniz canlılarının üç boyutlu simülasyonu"></canvas>
-<header id="title"><h1 id="species">Xiphias gladius</h1><div id="read"></div><p id="fact"></p></header>
+<header id="title"><h1 id="species">Xiphias gladius</h1><div id="read"></div><div id="bio"></div><p id="fact"></p></header>
 <div id="bar" role="toolbar" aria-label="Kontroller">
  <button id="cam" title="Kamera değiştir (C)"><svg viewBox="0 0 24 24"><path d="M3 8h11v9H3zM14 11l7-3v9l-7-3"/></svg><span class="sr">Kamera: </span><span id="camName">Belgesel</span></button>
  <label class="pick"><span class="sr">Takip edilen</span><select id="sub" title="Hayvan seç (T)">
@@ -81,6 +84,7 @@ button:focus-visible,.seg input:focus-visible+label,.sl input:focus-visible{outl
   <input type="radio" name="tod" id="t2" value="sunset"><label for="t2">Gün batımı</label>
   <input type="radio" name="tod" id="t3" value="moon"><label for="t3">Ay ışığı</label></fieldset>
  <button id="hit" title="Avlanmayı izle (Boşluk)">Avlan</button>
+ <label class="pick ev"><span class="sr">Yaşam olayı başlat</span><select id="act" title="Yaşam olayı başlat"><option value="" selected>Yaşam</option><option value="court">Kur ve çiftleşme</option><option value="birth">Doğum</option><option value="fight">Kavga</option><option value="raid">Büyük av</option></select></label>
  <button id="inkb" title="Mürekkep püskürt (I)" hidden>Mürekkep</button>
  <button id="snd" aria-pressed="false" title="Ses (M)"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg><span id="sndName">Ses kapalı</span></button>
  <button id="pic" title="Fotoğraf çek (P)"><svg viewBox="0 0 24 24"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg><span class="sr">Fotoğraf çek</span></button>
@@ -4800,7 +4804,7 @@ void swimDol(inout vec3 p, inout vec3 n){ float s=1.2-p.x, d=s-1.;
 `;
 class Dolphin {
   constructor(i) {
-    this.i = i; this.size = [1, .94, .78][i]; this.group = new THREE.Group(); this.group.rotation.order = 'YZX'; this.group.scale.setScalar(this.size); scene.add(this.group);
+    this.i = i; this.size = [1, .94, .78][i] ?? .92; this.group = new THREE.Group(); this.group.rotation.order = 'YZX'; this.group.scale.setScalar(this.size); scene.add(this.group);
     this.uni = { uDol: { value: new THREE.Vector4(i * 2.1, .1, 0, 0) }, uPec: { value: new V2() }, uJaw: { value: 0 }, uGulp: { value: new V2() } }; const o = { dol: 1, uni: this.uni };
     const add = (g, m, dm) => { const x = new THREE.Mesh(g, m); x.castShadow = !!dm; x.receiveShadow = true; x.frustumCulled = false; if (dm) x.customDepthMaterial = dm; this.group.add(x); };
     add(dolphinGeo, patch(new THREE.MeshPhysicalMaterial({ clearcoat: .6, clearcoatRoughness: .2, ior: 1.4, envMapIntensity: 1.05 }), { ...o, skin: dolphinSkin, jaw: 'dolphin' }), depthMat({ ...o, jaw: 'dolphin' }));
@@ -4830,6 +4834,7 @@ class Dolphin {
     const wantV = clamp(baseV + clamp(ahead * .55, -.55, 3.2) + (this.up === 1 ? 1.2 : 0), .9, 7.2);
     let wy = wantYaw, wp = wantPitch, wv = wantV, h = 0;
     if (hunt.on === 'dolphin' && hunt.who === this && hunt.tgt) { h = 1; this.up = 0; this.breath = Math.max(this.breath, 12); tmp3.copy(hunt.tgt).sub(this.pos); const d = tmp3.length() || 1; wy = Math.atan2(-tmp3.z, tmp3.x); wp = clamp(Math.asin(clamp((tmp3.y + .03) / d, -1, 1)), -.9, .9); const al = tmp3.dot(this.fwd) / d; wv = hunt.speed * clamp(.4 + .6 * al, .35, 1); if (hunt.phase !== 'stalk' && al < .85) wv *= lerp(1, .22, sstep(3, 7, hunt.t)); }
+    if (this.drv && !h) { const D = this.drv; h = 2; this.up = 0; this.breath = Math.max(this.breath, 8); tmp3.copy(D.t).sub(this.pos); const d = tmp3.length() || 1; wy = Math.atan2(-tmp3.z, tmp3.x); wp = clamp(Math.asin(clamp(tmp3.y / d, -1, 1)), -.9, .9); wv = D.v; }
     this.speed = damp(this.speed, wv, h ? 2.4 : 1.3, dt);
     this.yawRate = damp(this.yawRate, h ? clamp(wrapPi(wy - this.yaw) * 4.5, -2.8, 2.8) : clamp(wrapPi(wantYaw - this.yaw) * 1.5, -1.15, 1.15), h ? 7 : 2.4, dt); this.yaw += this.yawRate * dt;
     this.pitchRate = damp(this.pitchRate, (wp - this.pitch) * (h ? 5 : 2.4), this.up || h ? 7 : 3, dt); this.pitch += this.pitchRate * dt;
@@ -4840,7 +4845,7 @@ class Dolphin {
     const u = this.uni.uDol.value; u.x += this.freq * 6.28318 * dt / Math.sqrt(this.size); u.y = this.amp; u.z = damp(u.z, clamp(-this.pitchRate * .30, -.32, .32), 4, dt); u.w = this.bw = damp(this.bw || 0, clamp(this.yawRate / Math.max(this.speed, 1) * .8, -.34, .34), 4, dt);
     const pf = .10 * Math.sin(T * .9 + i) - .25 * clamp((this.speed - 2.6) / 3, 0, 1) - this.pitchRate * .25, rl = clamp(this.yawRate * .4, -.3, .3); this.uni.uPec.value.set(-(pf + rl), -(pf - rl));
     this.fwd.set(Math.cos(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), -Math.sin(this.yaw) * Math.cos(this.pitch)); this.vel.copy(this.fwd).multiplyScalar(this.speed); this.pos.addScaledVector(this.vel, dt); this.pos.y = Math.min(this.pos.y, .12);
-    this.group.position.copy(this.pos); const sk = h ? hunt.shake : 0; u.w += sk * .55; this.group.rotation.set(this.bank + sk * .35, this.yaw + sk, this.pitch + this.amp * .16 * Math.cos(u.x)); this.group.updateMatrixWorld(true);
+    this.group.position.copy(this.pos); const sk = h === 2 ? this.drv.sk : h ? hunt.shake : 0; u.w += sk * .55; this.group.rotation.set(this.bank + sk * .35, this.yaw + sk, this.pitch + this.amp * .16 * Math.cos(u.x)); this.group.updateMatrixWorld(true);
     // silver sheet of bubbles when the back breaks the surface; a thin exhale stream on the way up
     const M = this.group.matrixWorld; let rate = this.pos.y > -.55 ? 260 : this.up === 1 && this.pos.y > -2.6 ? 26 : 0; rate *= dt; rate = Math.floor(rate) + (Math.random() < rate % 1 ? 1 : 0);
     while (rate-- > 0) this.pos.y > -.55 ? emitBubble(.7 - Math.random() * 1.9, -.22 - Math.random() * .35, (Math.random() - .5) * .5, .22, M, tmp3.set(this.vel.x * 1.2, -2.6 * Math.random(), this.vel.z * 1.2)) : emitBubble(DOL.x0 - .345, .17, 0, .03, M, this.vel);
@@ -5235,10 +5240,10 @@ function mouthGeo(fn, my, s0, s1, { teeth = 0, tooth = .009, extra = {} } = {}) 
   g.setIndex(I); g.computeVertexNormals(); return g;
 }
 const mouthMat = o => patch(new THREE.MeshPhysicalMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .32, clearcoat: 1, clearcoatRoughness: .12 }), o);
-const mouths = {};
+const mouths = {}; let dolMouth;
 { const add = (key, to, g, o) => { const m = new THREE.Mesh(g, mouthMat(o)); m.frustumCulled = false; m.visible = false; m.receiveShadow = true; to.add(m); (mouths[key] ||= []).push(m); };
   add('sword', fish, mouthGeo(bodyPoint, mouthY, .992, 1.27), { swim: 1, jaw: 'sword', lining: 1, uni: swordUni });
-  const dm = mouthGeo(dolphinPoint, dMouth, .012, .295, { teeth: 21, tooth: .0105, extra: { aFin: [0, 0, 0], aPiv: [0, 0, 0, 0] } }); for (const d of pod) add('dolphin', d.group, dm, { dol: 1, jaw: 'dolphin', lining: 1, uni: d.uni });
+  const dm = mouthGeo(dolphinPoint, dMouth, .012, .295, { teeth: 21, tooth: .0105, extra: { aFin: [0, 0, 0], aPiv: [0, 0, 0, 0] } }); dolMouth = d => { add('dolphin', d.group, dm, { dol: 1, jaw: 'dolphin', lining: 1, uni: d.uni }); mouths.dolphin.at(-1).userData.d = d; }; pod.forEach(dolMouth);
   add('turtle', turtle.group, mouthGeo(headPoint, s => -.024 - .010 * s, .02, .29, { extra: { aFin: [1, 0, 5], aPiv: NECK } }), { tur: 1, jaw: 'turtle', lining: 1, uni: turtle.uni }); }
 
 /* ---------- the prey: an Atlantic mackerel, 42 cm ---------- */
@@ -5327,7 +5332,7 @@ const hunt = {
   on: null, phase: '', t: 0, T: 0, ts: 1, tsT: 1, k: 0, focus: new V3(), view: null, tgt: null, speed: 6, who: null, away: 0, off: new V3(), cap: null, idle: 0, jaw: 0, jawT: 0, jawWho: null, flee: new V3(1, 0, 0), n: 0, shake: 0, grab: 0, wrap: 0, nod: 0, neck: 0, near: 9, snap: 0, hold: 0, dodge: 0, scrap: new V3(), scrapT: 0, say: '', kind: '',
   start(kind) {
     const F = SP[kind]; if (F) { if (!F.hunt) return false; kind = 'dolphin'; }
-    if (this.on) return false; if (kind !== 'turtle' && kind !== 'seahorse' && kind !== 'whale' && prey0.mode !== 'school') return false;
+    life.end(); if (this.on) return false; if (kind !== 'turtle' && kind !== 'seahorse' && kind !== 'whale' && prey0.mode !== 'school') return false;
     Object.assign(this, { cap: null, near: 9, on: kind, phase: 'chase', t: 0, T: 0, idle: 0, n: 0, tsT: 1, jawT: 0, tgt: null });
     this.who = { sword: sim, dolphin: pod[0], turtle, octopus: octo, seahorse: sea, whale }[kind]; this.set = 0; this.mate = F ? F.list[0] : pod[1]; this.whole = !!F && F.hunt === 'whole'; this.psc = (F && F.prey) || 1; if (F) this.who = F.list[0]; this.jawWho = kind;
     this.kind = F ? subject : kind; this.dodge = kind !== 'octopus' && Math.random() < .75 ? 1 : 0; this.hold = 0; this.say = ''; this.scrapT = 0; if (kind === 'sword') sim.state = 'hunt';
@@ -5448,7 +5453,7 @@ const hunt = {
     if (!on) { this.grab = damp(this.grab, 0, 1.5, dt); this.wrap = damp(this.wrap, 0, 1.5, dt); sim.slashWant = 0; }
     this.jaw = damp(this.jaw, this.jawT, this.jawWho === 'whale' ? 3.2 : 13, dt); const J = (u, v) => { u.uJaw.value = v; }; J(swordUni, this.jawWho === 'sword' ? this.jaw : 0); J(turtle.uni, this.jawWho === 'turtle' ? this.jaw : 0); J(whale.uni, this.jawWho === 'whale' ? this.jaw : 0); if (on !== 'whale') whale.pouch = damp(whale.pouch, 0, .8, dt); turtle.uni.uNeck.value = this.neck; pod.forEach(d => J(d.uni, this.jawWho === 'dolphin' && (this.who === d) ? this.jaw : 0));
     for (const q of swimmers) q.uni.uJaw.value = this.jawWho === 'dolphin' && this.who === q ? this.jaw : 0;
-    for (const k in mouths) mouths[k].forEach((m, i) => { m.visible = (k === 'sword' ? swordUni : k === 'turtle' ? turtle.uni : k === 'whale' ? whale.uni : pod[i].uni).uJaw.value > .012; });
+    for (const k in mouths) mouths[k].forEach((m, i) => { m.visible = (k === 'sword' ? swordUni : k === 'turtle' ? turtle.uni : k === 'whale' ? whale.uni : m.userData.d.uni).uJaw.value > .012; });
     if (this.view && on === 'dolphin' && w && w.sp) this.view.r *= clamp(w.size / 2.8, .8, 2.1);
     parts[0].sync(dt, 22); parts[1].sync(dt, 16); bits.step(dt); const kr = this.view ? 1 : 0; this.k = damp(this.k, kr, kr ? 1.6 / Math.max(this.ts, .3) : 1.2, dt);
   },
@@ -5740,9 +5745,10 @@ class Swimmer {
       if (led) { const h = this.yaw + .5 * Math.sin(T * .083 + 1) + .3 * Math.sin(T * .051); this.gv.set(Math.cos(h), 0, -Math.sin(h)).multiplyScalar(sp.v[0] * Math.sqrt(ui.speed)); this.goal.copy(this.pos); ty = -ui.depth + .5 * Math.sin(T * .13); }
       else { world.slot(this.key, this.goal, this.gv); ty = this.goal.y; this.goal.y = 0; }
       if (0) { const H = hero(), R = sp.orbit + 2.5 * Math.sin(T * .05 + sp.orbit), a = Math.atan2(this.pos.z - H.pos.z, this.pos.x - H.pos.x), w = sp.v[0] * .55 / R * (sp.orbit % 2 > 1 ? 1 : -1), rx = Math.cos(a), rz = Math.sin(a); this.goal.set(H.pos.x + rx * R, 0, H.pos.z + rz * R); this.gv.set(H.fwd.x * H.speed - rz * w * R, 0, H.fwd.z * H.speed + rx * w * R); ty = H.pos.y + sp.dy + .8 * Math.sin(T * .09 + sp.orbit); }
-    } else { const k = Math.ceil(i / 2), sd = i % 2 ? 1 : -1, f = lead.fwd; this.gv.copy(lead.vel); this.gv.y = 0; const back = sp.gap[0] * 1.35 * k * (.9 + .25 * Math.sin(T * .17 + i * 2)), out = sp.gap[1] * 1.5 * k * sd * (1 + .3 * Math.sin(T * .13 + i * 3)); this.goal.set(lead.pos.x - f.x * back - f.z * out, 0, lead.pos.z - f.z * back + f.x * out); ty = lead.pos.y + .35 * Math.sin(T * .21 + i * 2.4) * sp.gap[1]; }
+    } else { const k = Math.ceil(i / 2), sd = i % 2 ? 1 : -1, f = lead.fwd; this.gv.copy(lead.vel); this.gv.y = 0; const back = sp.gap[0] * 1.35 * k * (.9 + .25 * Math.sin(T * .17 + i * 2)), out = sp.gap[1] * 1.5 * k * sd * (1 + .3 * Math.sin(T * .13 + i * 3)); this.goal.set(lead.pos.x - f.x * back - f.z * out, 0, lead.pos.z - f.z * back + f.x * out); ty = lead.pos.y + .35 * Math.sin(T * .21 + i * 2.4) * sp.gap[1]; const M = this.bio && this.bio.mom; if (M && this.bio.grow < .8) { const q = M.fwd, o = (.16 * M.size + .30 * this.size + .10) * sd * (sp.mode === 2 ? 2.4 : 1.5), r = .10 * M.size; this.gv.set(M.vel.x, 0, M.vel.z); this.goal.set(M.pos.x - q.x * r - q.z * o, 0, M.pos.z - q.z * r + q.x * o); ty = M.pos.y - .05 * M.size; } }
     ty = Math.min(ty, sp.mode === 1 ? -1.8 : -.55 - this.size * .22); if (sp.air) { this.br = (this.br ?? 18 + i * 5) - dt; if (hunt.who === this && hunt.on) this.br = Math.max(this.br, 8); if (this.br < 0) { ty = -.05 * this.size; if (this.pos.y > -.12 * this.size - .15) this.br = 40 + Math.random() * 30; if (this.pos.y > -1.4 && Math.random() < dt * 30) emitBubble(sp.x0 - .06 * Math.random(), .04, (Math.random() - .5) * .06, .1, this.group.matrixWorld, this.vel); } } let vx = this.gv.x + (this.goal.x - this.pos.x) * .45, vz = this.gv.z + (this.goal.z - this.pos.z) * .45, wy = Math.atan2(-vz, vx), wv = clamp(Math.hypot(vx, vz), sp.v[0] * .6, sp.v[1] * .8), wp = clamp((ty - this.pos.y) * (sp.air && this.br < 0 ? .5 : .28), -.6, .6), h = 0, sk = 0;
     if (hunt.on === 'dolphin' && hunt.who === this && hunt.tgt) { h = 1; sk = hunt.shake; tmp3.copy(hunt.tgt).sub(this.pos); const d = tmp3.length() || 1; wy = Math.atan2(-tmp3.z, tmp3.x); wp = clamp(Math.asin(clamp(tmp3.y / d, -1, 1)), -.9, .9); const al = tmp3.dot(this.fwd) / d; wv = hunt.speed * clamp(.4 + .6 * al, .35, 1); if (hunt.phase !== 'stalk' && al < .85) wv *= lerp(1, .22, sstep(3, 7, hunt.t)); }
+    if (this.drv && !h) { const D = this.drv; h = 1; sk = D.sk; this.br = Math.max(this.br || 0, 5); tmp3.copy(D.t).sub(this.pos); const d = tmp3.length() || 1; wy = Math.atan2(-tmp3.z, tmp3.x); wp = clamp(Math.asin(clamp(tmp3.y / d, -1, 1)), -.9, .9); wv = D.v; }
     const slow = sp.mode ? .6 : 1; this.speed = damp(this.speed, wv, h ? 2.4 : 1.1 * slow, dt); this.yawRate = damp(this.yawRate, h ? clamp(wrapPi(wy - this.yaw) * 4.5, -2.8, 2.8) : clamp(wrapPi(wy - this.yaw) * 1.3, -.9 * slow, .9 * slow), h ? 7 : 2 * slow, dt); this.yaw += this.yawRate * dt; this.pitchRate = damp(this.pitchRate, (wp - this.pitch) * (h ? 5 : 1.8), h ? 7 : 2.6, dt); this.pitch += this.pitchRate * dt;
     this.bank = damp(this.bank, clamp(-this.yawRate * (sp.mode === 2 ? 1.5 : .6), -.9, .9) + (sp.mode === 1 ? .16 * Math.sin(T * .19) : .05 * Math.sin(T * .3 + i)), 2, dt);
     const w = sp.wave, V = this.speed / sp.v[0], beat = sp.mode ? 1 : lerp(.45, 1, sstep(-.5, .2, Math.sin(T * .5 + i * 2.3))); this.amp = damp(this.amp, w.a * (sp.mode ? .85 + .25 * Math.sin(T * .3 + i) : clamp(beat * .85 + (V - 1.2) * .16, .35, 1.35)), 2, dt); this.freq = damp(this.freq, clamp(w.f[0] + w.f[1] * this.speed, .15, 4.2), 2.5, dt);
@@ -5775,7 +5781,7 @@ const TAU = 6.2831853, SIZE = { sword: 3.3, dolphin: 3.4, turtle: 1.1, octopus: 
 const podA = { pos: new V3(20, -7, 20), fwd: new V3(1, 0, 0), yaw: 0, speed: 1.6, vel: new V3() };
 const world = {
   om: 0, t: 0, keys: Object.keys(SIZE).filter(k => k !== 'seahorse'), guests: MOBILE ? ['dolphin', 'turtle', 'tuna'] : ['dolphin', 'whale', 'tuna', 'turtle'], lanes: [.6, -3.2, -7.5, 2.4],
-  crew(k) { return k === 'sword' ? [sim] : k === 'dolphin' ? [podA, ...pod] : k === 'turtle' ? [turtle] : k === 'octopus' ? [octo] : k === 'whale' ? [whale] : k === 'seahorse' ? [sea] : SP[k].list; },
+  crew(k) { return k === 'sword' ? [sim, ...echoes[k]] : k === 'dolphin' ? [podA, ...pod] : k === 'turtle' ? [turtle, ...echoes[k]] : k === 'octopus' ? [octo, ...echoes[k]] : k === 'whale' ? [whale, ...echoes[k]] : k === 'seahorse' ? [sea, ...echoes[k]] : SP[k].list; },
   shift(k, x, y, z) { for (const a of this.crew(k)) { a.pos.x += x; a.pos.y = Math.min(a.pos.y + y, -1); a.pos.z += z; const g = a === sim ? fish : a.group; if (g) { g.position.copy(a.pos); g.updateMatrixWorld(true); } } },
   /* where a species wants to be, and the velocity that takes it there */
   slot(k, at, v) {
@@ -5789,7 +5795,7 @@ const world = {
   hidden(p) { tmp3.copy(p).sub(camera.position); const d = tmp3.length(); return d > 52 || (d > 30 && tmp3.divideScalar(d).dot(camera.getWorldDirection(bF)) < .55); },
   /* bring a species that is still far away to the edge of sight, on its own bearing */
   fetch(k, inner) { this.slot(k, slotP, slotV); const H = hero(), a = this.crew(k)[0]; if (!inner && a.pos.distanceTo(H.pos) < 56) return; const dx = slotP.x - H.pos.x, dz = slotP.z - H.pos.z, d = Math.hypot(dx, dz) || 1, R = inner ? d + 3 : 50; this.shift(k, H.pos.x + dx / d * R - a.pos.x, slotP.y - a.pos.y, H.pos.z + dz / d * R - a.pos.z); const yaw = Math.atan2(-H.fwd.z, H.fwd.x), L = this.crew(k)[0], f = tmp3.set(Math.cos(yaw), 0, -Math.sin(yaw)); for (const [i, c] of this.crew(k).entries()) { c.yaw = yaw; if (!i) continue;      // arrive already in formation, heading the same way
-      let back, out; if (k === 'dolphin') { back = (i - 1) * 1.7; out = (i - 1) * -1.75; } else { const g = SP[k].gap, r = Math.ceil(i / 2); back = g[0] * 1.35 * r; out = g[1] * 1.5 * r * (i % 2 ? 1 : -1); }
+      let back, out; if (k === 'dolphin') { back = (i - 1) * 1.7; out = (i - 1) * -1.75; } else { const g = SP[k] ? SP[k].gap : [ORIG[k].L * .3, ORIG[k].L * .55], r = Math.ceil(i / 2); back = g[0] * 1.35 * r; out = g[1] * 1.5 * r * (i % 2 ? 1 : -1); }
       c.pos.set(L.pos.x - f.x * back - f.z * out, L.pos.y - .2 * i, L.pos.z - f.z * back + f.x * out); c.pitch = 0; c.fwd.copy(f); c.group.position.copy(c.pos); c.group.rotation.set(0, yaw, 0); c.group.updateMatrixWorld(true); } },
   invite(all) {
     const pool = this.keys.filter(k => k !== subject && !this.guests.includes(k)), n = MOBILE ? 3 : 4; this.guests = this.guests.filter(k => k !== subject);
@@ -5805,7 +5811,7 @@ const world = {
   /* capsule against capsule */
   part(dt) {
     const n = caps.length, k = 1 - Math.exp(-9 * dt), top = 8 * dt;
-    for (let i = 0; i < n; i++) { const A = caps[i], ap = A.a.pos, af = A.a.fwd; for (let j = i + 1; j < n; j++) { const B2 = caps[j]; if (B2.a === A.a) continue; const bp = B2.a.pos, dx = ap.x - bp.x, dy = ap.y - bp.y, dz = ap.z - bp.z, reach = A.l + B2.l + A.r + B2.r + .75; if (dx * dx + dy * dy + dz * dz > reach * reach) continue;
+    for (let i = 0; i < n; i++) { const A = caps[i], ap = A.a.pos, af = A.a.fwd; for (let j = i + 1; j < n; j++) { const B2 = caps[j]; if (B2.a === A.a || B2.a.pal === A.a || A.a.pal === B2.a) continue; const bp = B2.a.pos, dx = ap.x - bp.x, dy = ap.y - bp.y, dz = ap.z - bp.z, reach = A.l + B2.l + A.r + B2.r + .75; if (dx * dx + dy * dy + dz * dz > reach * reach) continue;
       const bf = B2.a.fwd, b = af.x * bf.x + af.y * bf.y + af.z * bf.z, d = af.x * dx + af.y * dy + af.z * dz, e = bf.x * dx + bf.y * dy + bf.z * dz, q = 1 - b * b; let s = q > .01 ? clamp((b * e - d) / q, -A.b, A.f) : clamp(-d, -A.b, A.f), t = clamp(b * s + e, -B2.b, B2.f); s = clamp(b * t - d, -A.b, A.f);
       let x = dx + af.x * s - bf.x * t, y = dy + af.y * s - bf.y * t, z = dz + af.z * s - bf.z * t, m = Math.hypot(x, y, z); const want = A.r + B2.r + .7; if (m >= want) continue; if (m < .02) { y = 1; m = 1; } y += (dy >= 0 ? .25 : -.25) * m; const o = Math.min((want - m) * k, top) / Math.hypot(x, y, z), wa = (A.a === heroA ? 6 : 1) * A.m, wb = (B2.a === heroA ? 6 : 1) * B2.m, ga = wb / (wa + wb) * o, gb = wa / (wa + wb) * o;
       ap.x += x * ga; ap.y += y * ga; ap.z += z * ga; bp.x -= x * gb; bp.y -= y * gb; bp.z -= z * gb; } }
@@ -5861,8 +5867,180 @@ const FACTS = {
   whale: 'Yalnız erkekler uzun şarkılar söyler. Kuyruk altındaki desen her balinada farklıdır.'
 };
 const hero = () => SP[subject] ? { obj: SP[subject].list[0].group, pos: SP[subject].list[0].pos, fwd: SP[subject].list[0].fwd, yaw: SP[subject].list[0].yaw, speed: SP[subject].list[0].speed } : subject === 'whale' ? { obj: whale.group, pos: whale.pos, fwd: whale.fwd, yaw: whale.yaw, speed: whale.speed } : subject === 'seahorse' ? { obj: sea.group, pos: sea.pos, fwd: sea.fwd, yaw: sea.yaw, speed: sea.speed } : subject === 'octopus' ? { obj: octo.group, pos: octo.pos, fwd: octo.fwd, yaw: octo.yaw, speed: octo.speed } : subject === 'turtle' ? { obj: turtle.group, pos: turtle.pos, fwd: turtle.fwd, yaw: turtle.yaw, speed: turtle.speed } : subject === 'dolphin' ? { obj: pod[0].group, pos: pod[0].pos, fwd: pod[0].fwd, yaw: pod[0].yaw, speed: pod[0].speed } : { obj: fish, pos: sim.pos, fwd: sim.fwd, yaw: sim.yaw, speed: sim.speed };
+/* =====================================================================
+   LIFE — hunger, courtship, mating, birth, growth, rivalry, predation, old age.
+   One event plays at a time; the species being watched comes first.
+   ===================================================================== */
+const ORIG = { sword: { L: 3.0, a: sim, g: fish, v: [1.5, 6.5] }, turtle: { L: 1.05, a: turtle, g: turtle.group, v: [.7, 3] }, octopus: { L: 6.5, a: octo, g: octo.group, v: [1, 5] }, whale: { L: 13.4, a: whale, g: whale.group, v: [1.5, 5.5] }, seahorse: { L: .55, a: sea, g: sea.group, v: [.15, 1.1] } };
+const echoes = { sword: [], turtle: [], octopus: [], whale: [], seahorse: [] };
+/* a second individual of a species that has a single detailed model: same body, its own course, size and life */
+class Echo {
+  constructor(key) {
+    const o = ORIG[key]; this.key = key; this.src = o; this.size = 1; this.group = new THREE.Group(); this.group.rotation.order = 'YZX'; scene.add(this.group); this.pairs = [];
+    const copy = (from, to) => { for (const c of from.children) { let n; if (c.isMesh) { n = new THREE.Mesh(c.geometry, c.material); n.castShadow = c.castShadow; n.receiveShadow = c.receiveShadow; n.customDepthMaterial = c.customDepthMaterial; n.frustumCulled = false; } else n = new THREE.Group(); n.rotation.order = c.rotation.order; to.add(n); this.pairs.push([c, n]); copy(c, n); } }; copy(o.g, this.group); this.ws = o.g.scale.x; this.group.scale.setScalar(this.ws);
+    this.pos = new V3(); this.fwd = new V3(1, 0, 0); this.vel = new V3(); this.yaw = this.pitch = this.bank = this.yawRate = 0; this.speed = o.v[0]; this.i = 1;
+  }
+  step(dt) {
+    for (const [c, n] of this.pairs) { n.position.copy(c.position); n.quaternion.copy(c.quaternion); n.scale.copy(c.scale); n.visible = c.visible; if (n.isMesh) n.geometry = c.geometry; }
+    if (this.dead) return life.sink(this, dt);
+    const o = this.src, T = U.uTime.value, D = this.drv, M = this.bio.mom && !this.bio.mom.dead ? this.bio.mom : o.a, sd = this.i % 2 ? 1 : -1, L = o.L, near = this.bio.mom ? .20 + .22 * this.size : .62; let wy, wp, wv;
+    if (D) { e5.copy(D.t).sub(this.pos); const d = e5.length() || 1; wy = Math.atan2(-e5.z, e5.x); wp = clamp(Math.asin(clamp(e5.y / d, -1, 1)), -.8, .8); wv = D.v; }
+    else { const f = M.fwd, back = L * (.12 + .10 * this.i) + .06 * L * Math.sin(T * .15 + this.i), out = L * near * sd * (1 + .15 * Math.sin(T * .11 + this.i)); const gx = M.pos.x - f.x * back - f.z * out - this.pos.x, gz = M.pos.z - f.z * back + f.x * out - this.pos.z, q = Math.max(M.speed, .1), vx = f.x * q + gx * .45, vz = f.z * q + gz * .45; wy = Math.atan2(-vz, vx); wv = clamp(Math.hypot(vx, vz), o.v[0] * .4, o.v[1] * .75); wp = clamp((M.pos.y + .06 * L * Math.sin(T * .2 + this.i * 2) - this.pos.y) * .3, -.5, .5); }
+    const s = L > 9 ? .55 : 1; this.speed = damp(this.speed, wv, D ? 2.2 : 1, dt); this.yawRate = damp(this.yawRate, clamp(wrapPi(wy - this.yaw) * (D ? 3.5 : 1.3), -2.2 * s, 2.2 * s), D ? 6 : 2, dt); this.yaw += this.yawRate * dt; this.pitch = damp(this.pitch, wp, D ? 4 : 1.8, dt); this.bank = damp(this.bank, clamp(-this.yawRate * .7, -.8, .8), 2, dt);
+    this.fwd.set(Math.cos(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), -Math.sin(this.yaw) * Math.cos(this.pitch)); this.vel.copy(this.fwd).multiplyScalar(this.speed); this.pos.addScaledVector(this.vel, dt); this.pos.y = Math.min(this.pos.y, -.5 - L * this.size * .1); life.place(this);
+  }
+}
+const e1 = new V3(), e2 = new V3(), e3 = new V3(), e4 = new V3(), e5 = new V3(), e6 = new V3();
+const NAME = { sword: 'Kılıç balığı', dolphin: 'Yunus', turtle: 'Kaplumbağa', octopus: 'Ahtapot', whale: 'Balina', seahorse: 'Denizatı', tuna: 'Orkinos', mahi: 'Lambuka', shark: 'Mavi köpekbalığı', mola: 'Ay balığı', manta: 'Şeytan vatozu', seal: 'Fok', orca: 'Orka', squid: 'Kalamar', hammer: 'Çekiç başlı' };
+const BEAR = { dolphin: 1, whale: 1, orca: 1, seal: 1, shark: 1, hammer: 1, manta: 1, seahorse: 1 };        // the rest shed eggs into the sea
+const FOOD = { orca: ['seal', 'tuna', 'mahi', 'squid'], shark: ['squid', 'mahi'], hammer: ['squid', 'mahi'], seal: ['squid'], tuna: ['squid'], dolphin: ['squid'] };
+const POP = { tuna: 7, mahi: 8, shark: 4, mola: 3, manta: 5, seal: 5, orca: 5, squid: 8, hammer: 5, dolphin: 6, sword: 4, turtle: 4, octopus: 3, whale: 3, seahorse: 3 };
+const SAY = {
+  court: { gel: 'Bir eş adayı yaklaşıyor', dans: 'Kur dansı başladı', es: 'Çiftleşiyorlar', eggs: 'Yumurtalarını suya bırakıyorlar' },
+  dolphin: { dans: 'Erkek, dişinin çevresinde dönerek kur yapıyor' }, whale: { dans: 'Erkek, şarkısıyla dişiye eşlik ediyor' }, seahorse: { dans: 'Kuyruk kuyruğa dans ediyorlar', es: 'Dişi yumurtaları erkeğin kesesine aktarıyor' }, turtle: { es: 'Erkek, dişinin kabuğuna tutundu' }, octopus: { es: 'Erkek, özel koluyla sperm paketini uzatıyor' }, shark: { dans: 'Erkek dişiyi yakından izliyor' }
+};
+const life = {
+  ev: null, idle: 6, last: '', pool: {}, dying: [],
+  list(k) { return SP[k] ? SP[k].list : k === 'dolphin' ? pod : [ORIG[k].a, ...echoes[k]]; },
+  key(a) { return a.key || (a instanceof Dolphin ? 'dolphin' : Object.keys(ORIG).find(k => ORIG[k].a === a)); },
+  len(a) { return SP[a.key] ? a.size : a instanceof Dolphin ? 2.6 * a.size : a instanceof Echo ? a.src.L * a.size : ORIG[this.key(a)].L; },
+  rad(a) { let r = .1; for (const c of caps) if (c.a === a) r = Math.max(r, c.r); return r; },
+  vmax(a) { const k = this.key(a); return SP[k] ? SP[k].v[1] : k === 'dolphin' ? 6.5 : ORIG[k].v[1]; }, cruise(a) { const k = this.key(a); return SP[k] ? SP[k].v[0] : k === 'dolphin' ? 1.6 : ORIG[k].v[0]; },
+  free(a) { return !(ORIG[this.key(a)] && ORIG[this.key(a)].a === a); },
+  born(a, o = {}) { a.bio = { sex: Math.random() < .5 ? 'f' : 'm', grow: 1, full: a.size || 1, hunger: .3 + Math.random() * .4, cool: 0, preg: 0, eggs: 0, gen: 1, age: 60 + Math.random() * 200, mom: null, hurt: 0, ...o }; return a; },
+  place(a, roll) { const g = a.group || fish; g.position.copy(a.pos); g.rotation.set(roll ?? a.bank, a.yaw, a.pitch); g.updateMatrixWorld(true); },
+  resize(a, s) { const k = s / a.size; a.size = s; a.group.scale.setScalar(s * (a.ws || 1)); for (const c of caps) if (c.a === a) for (const q of ['f', 'b', 'r', 'l', 'm']) c[q] *= k; for (const q of actors) if (q[1] === a) { q[3] *= k; } },
+  init() { for (const k in NAME) this.list(k).forEach((a, i) => this.born(a, { sex: i % 2 ? 'm' : 'f' })); },
+  max(k) { return MOBILE ? Math.max(3, Math.round(POP[k] * .6)) : POP[k]; },
+  /* bring a new individual into the world (bodies of the departed are reused) */
+  add(k, o) {
+    const L = this.list(k), i = L.length; let a = (this.pool[k] || []).pop();
+    if (a) { a.group.visible = true; scene.add(a.group); a.dead = 0; a.drv = a.lock = a.pal = null; this.resize(a, a.bio.full); }
+    else { a = SP[k] ? new Swimmer(k, SP[k], i) : k === 'dolphin' ? new Dolphin(i) : new Echo(k); if (k === 'dolphin') dolMouth(a); }
+    a.i = i; (SP[k] ? SP[k].list : k === 'dolphin' ? pod : echoes[k]).push(a); if (SP[k]) swimmers.push(a); this.born(a, { full: a.size, ...o });
+    if (!a.capD) { if (a instanceof Echo) a.capD = caps.filter(c => c.a === a.src.a).map(c => ({ ...c, a })); else { const m = caps.find(c => c.a === L[0]), z = a.size / L[0].size; a.capD = [{ a, f: m.f * z, b: m.b * z, r: m.r * z, m: m.m * z, l: m.l * z }]; }
+      const q = actors.find(x => x[1] === L[0]), z = a instanceof Echo ? 1 : a.size / L[0].size; a.act = [a.group, a, q[2], q[3] * z, q[4]]; a.act.lod = a instanceof Echo ? [] : pairs(a.group); a.act.fine = true; }
+    if (!caps.includes(a.capD[0])) caps.push(...a.capD); if (!actors.includes(a.act)) actors.push(a.act); this.resize(a, a.bio.full * a.bio.grow); return a;
+  },
+  drop(a, keep) {        // leaves the living; `keep` lets the body drift on for a while
+    const k = this.key(a), out = (arr, x) => { const i = arr.indexOf(x); if (i >= 0) arr.splice(i, 1); }, L = SP[k] ? SP[k].list : k === 'dolphin' ? pod : echoes[k], old = k === subject ? hero().obj.position.clone() : null;
+    out(L, a); L.forEach((q, i) => { q.i = echoes[k] ? i + 1 : i; }); if (old) cam.off.add(old.sub(hero().obj.position)); for (let i = caps.length; i--;) if (caps[i].a === a) { (a.capD ||= []).includes(caps[i]) || a.capD.push(caps[i]); caps.splice(i, 1); }
+    const q = actors.find(x => x[1] === a); a.act = q; for (const s of swimmers) if (s.bio.mom === a) s.bio.mom = null; for (const s of pod) if (s.bio.mom === a) s.bio.mom = null; for (const e in echoes) for (const s of echoes[e]) if (s.bio.mom === a) s.bio.mom = null;
+    if (keep) { a.dead = .001; this.dying.push(a); } else this.bury(a); if (SP[k]) out(swimmers, a);
+  },
+  bury(a) { const i = actors.indexOf(a.act); if (i >= 0) actors.splice(i, 1); scene.remove(a.group); a.dead = 0; (this.pool[this.key(a)] ||= []).push(a); },
+  sink(a, dt) { a.dead += dt; a.speed = damp(a.speed, 0, .5, dt); a.pitch = damp(a.pitch, -.35, .3, dt); a.bank = damp(a.bank, 2.5, .28, dt); a.vel.copy(a.fwd).multiplyScalar(a.speed); a.pos.addScaledVector(a.vel, dt); a.pos.y -= dt * lerp(.05, .75, sstep(0, 9, a.dead)); this.place(a); },
+  hide(p, L, d) { camera.getWorldDirection(e6); const H = hero(); p.set(-e6.z, 0, e6.x).normalize().multiplyScalar(Math.random() < .5 ? d * .5 : -d * .5).addScaledVector(e6.setY(0).normalize(), -d).add(camera.position); p.y = Math.min(H.pos.y + (Math.random() - .5) * L * .4, -1.2 - L * .15); return p; },
+  arrive(k, sex) { const a = this.add(k, { sex }), l = this.list(k)[0], L = this.len(a); if (k === subject) this.hide(a.pos, L, 5 + L * 1.3); else a.pos.copy(l.pos).addScaledVector(l.fwd, -L * 2.2).add(e1.set(0, -L * .2, L)); a.yaw = l.yaw; a.pitch = 0; a.speed = l.speed; this.place(a); return a; },
+  adults(k) { return this.list(k).filter(a => a.bio.grow > .9 && !a.dead); },
+  can: {
+    court(k) { const L = life.list(k); return L.length < life.max(k) && !L.some(a => a.bio.preg || a.bio.eggs) && life.adults(k).some(a => a.bio.cool <= 0); },
+    fight(k) { return life.adults(k).length > 1 || life.list(k).length < life.max(k); },
+    birth(k) { return life.list(k).length < life.max(k) + 1; },
+    raid(k) { return !!FOOD[k]; }
+  },
+  begin(type, k, force) {
+    if (this.ev || hunt.on || (hunt.gu && type === 'raid') || (!this.can[type](k) && !force)) return false; const L = this.adults(k), E = { type, k, phase: '', t: 0, n: 0, main: k === subject, side: Math.random() < .5 ? 1 : -1 }; let a = this.list(k)[0];
+    if (type === 'court') { let b = L.find(q => q !== a && q.bio.sex !== a.bio.sex && this.free(q)); if (!b) { if (this.list(k).length >= this.max(k) + 1) return false; b = this.arrive(k, a.bio.sex === 'f' ? 'm' : 'f'); } E.a = a; E.b = b; this.ev = E; this.go('gel'); }
+    if (type === 'fight') { let b = L.find(q => q !== a && q.bio.sex === a.bio.sex && this.free(q)) || L.find(q => q !== a && this.free(q)); if (!b) { if (this.list(k).length >= this.max(k) + 1) return false; b = this.arrive(k, a.bio.sex); } E.a = a; E.b = b; this.ev = E; this.go('gerilim'); }
+    if (type === 'birth') { const m = this.list(k).find(q => q.bio.preg || q.bio.eggs) || L.find(q => q.bio.sex === (k === 'seahorse' ? 'm' : 'f')) || a; E.a = m; E.eggs = !BEAR[k]; E.kids = []; this.ev = E; this.go(E.eggs ? 'yumurta' : 'sanci'); }
+    if (type === 'raid') {
+      const near = FOOD[k].filter(q => q !== subject && this.list(q).length > 1 && this.list(q)[0].pos.distanceTo(a.pos) < 45); let q = near[Math.floor(Math.random() * near.length)];
+      if (!q) { const o = FOOD[k].filter(x => x !== subject && this.list(x).length > 1); if (!o.length || !E.main) return false; q = o[Math.floor(Math.random() * o.length)]; world.guests = [q, ...world.guests.filter(x => x !== q)].slice(0, MOBILE ? 3 : 4); world.fetch(q, true); }
+      const V = this.list(q).slice(1).sort((x, y) => x.pos.distanceToSquared(a.pos) - y.pos.distanceToSquared(a.pos)); E.a = a; E.b = V[0]; E.q = q; this.ev = E; this.go('sezgi');
+    }
+    this.last = type; cam.t = 0; if (E.main) shade(Math.max(this.len(E.a), E.b ? this.len(E.b) : 0) * .95 + .4); return true;
+  },
+  go(p) { const E = this.ev; E.phase = p; E.t = 0; const s = { court: SAY[E.k]?.[p === 'es' && !BEAR[E.k] && !SAY[E.k]?.es ? 'eggs' : p] || SAY.court[p === 'es' && !BEAR[E.k] ? 'eggs' : p], fight: { gerilim: 'İki rakip birbirini tartıyor', ayril: E.n ? 'Yeniden saldırıya hazırlanıyor' : 'Biri geri çekilip hız alıyor', hucum: 'Hücum!', kacis: 'Kaybeden uzaklaşıyor' }[p], birth: { sanci: E.k === 'seahorse' ? 'Erkek denizatının kesesi kasılıyor' : 'Doğum başlıyor', dogum: E.k === 'seahorse' ? 'Yavrular keseden çıkıyor' : 'Yavru dünyaya geliyor', ilk: { dolphin: 1, whale: 1, orca: 1, seal: 1 }[E.k] ? 'Annesi yavruyu ilk nefesi için yüzeye götürüyor' : 'Yavru ilk kez kendi başına yüzüyor', yumurta: E.k === 'turtle' ? 'Kumsalda yumurtadan çıkan yavrular denize ulaştı' : 'Yumurtalardan çıkan yavrular gruba katılıyor' }[p], raid: { sezgi: `${NAME[E.q] || ''} sürüsünü fark etti`, kovala: 'Peşine düştü', kap: 'Yakaladı!', yut: 'Avını yutuyor', kacti: 'Avı kaçtı' }[p] }[E.type]; if (E.main) hunt.caption(s || ''); else if (E.a.pos.distanceTo(hero().pos) < 32) hunt.caption(`${NAME[E.k]}: ${(s || '').charAt(0).toLocaleLowerCase('tr')}${(s || '').slice(1)}`); },
+  end() { const E = this.ev; if (!E) return; for (const a of [E.a, E.b, ...(E.kids || [])]) if (a) { a.drv = a.lock = a.pal = null; a.jawO = 0; } this.ev = null; this.idle = 9 + Math.random() * 7; hunt.tsT = 1; shade(0); if (!hunt.on) { hunt.view = null; hunt.caption(''); } },
+  aim(a, p, v, sk) { if (!this.free(a)) return; const D = a.drv ||= { t: new V3(), v: 1, sk: 0 }; D.t.copy(p); D.t.y = Math.min(D.t.y, -.7 - this.len(a) * .12); D.v = v; D.sk = sk || 0; },
+  right(a, o) { return o.set(-a.fwd.z, 0, a.fwd.x).normalize(); },      // fish space: +Z is the right flank
+  look(E, r, az, el, k = .5) { if (!E.main) return; const f = E.b && !E.b.gone ? E.b : null; hunt.focus.copy(E.a.pos); if (f) hunt.focus.lerp(f.pos, k); hunt.view = { r, az, el, fov: 44 }; },
+  /* carry straight on while an event plays, so partners can hold on */
+  coast(E, v) { const a = E.a; if (!this.free(a)) return; E.dir ||= new V3(a.fwd.x, 0, a.fwd.z).normalize(); const w = .12 * Math.sin(U.uTime.value * .3); e1.copy(a.pos).addScaledVector(E.dir, 8); e1.x -= E.dir.z * w * 8; e1.z += E.dir.x * w * 8; e1.y = a.pos.y + clamp((E.main ? -ui.depth : a.pos.y) - a.pos.y, -1, 1); this.aim(a, e1, v); },
+  step(dt) {
+    const T = U.uTime.value; for (const k in ORIG) { const o = ORIG[k].a; if (!o.vel || k === 'seahorse') (o.vel ||= new V3()).copy(o.fwd).multiplyScalar(o.speed); o.pitch ??= 0; o.bank ??= 0; }
+    for (const k in NAME) for (const a of this.list(k)) {
+      const b = a.bio; b.age += dt; b.cool -= dt; b.hunger = Math.min(b.hunger + dt / 75, 1); if (b.hurt > 0) { b.hurt -= dt; if (Math.random() < dt * 2.2 * clamp(b.hurt / 8, 0, 1)) bits.emit(a.pos, 1, 2, .06 * this.len(a) * .3, null, .05); } if (b.preg > 0) b.preg = Math.max(b.preg - dt, .01); if (b.eggs > 0) b.eggs = Math.max(b.eggs - dt, .01);
+      if (b.grow < 1) { b.grow = Math.min(1, b.grow + dt * .72 / 170); if (this.free(a)) this.resize(a, b.full * b.grow); if (b.grow >= 1) { b.mom = null; if (k === subject && !this.ev && !hunt.on) { hunt.caption('Yavru büyüdü, artık yetişkin'); clearTimeout(this.ct); this.ct = setTimeout(() => { if (!this.ev && !hunt.on) hunt.caption(''); }, 4500); } } }
+      if (SP[k] && !SP[k].hunt) b.hunger = Math.max(.1, b.hunger - dt / 60); if (a.kick) { a.pos.addScaledVector(a.kick, dt); a.kick.multiplyScalar(Math.exp(-2.6 * dt)); if (a.kick.lengthSq() < .001) a.kick = null; }
+    }
+    for (let i = this.dying.length; i--;) { const a = this.dying[i]; if (!(a instanceof Echo)) this.sink(a, dt); else a.step(dt); if (a.dead > 26) { this.dying.splice(i, 1); this.bury(a); } }
+    if (hunt.on) this.hunted = subject; else if (this.hunted) { for (const a of this.list(this.hunted)) a.bio.hunger = Math.min(a.bio.hunger, .08); this.hunted = ''; this.idle = 8 + Math.random() * 6; }
+    if (this.ev) { this.play(this.ev, dt); return; } if (hunt.on || (this.idle -= dt) > 0) return; this.pick();
+  },
+  pick() {
+    this.idle = 3; const k = subject, L = this.list(k), G = world.guests.filter(g => this.list(g)[0].pos.distanceTo(hero().pos) < 40);
+    for (const q of [k, ...G]) if (this.list(q).some(a => (a.bio.preg && a.bio.preg < .02) || (a.bio.eggs && a.bio.eggs < .02))) { if (this.begin('birth', q)) return; for (const a of this.list(q)) a.bio.preg = a.bio.eggs = 0; }
+    if (L[0].bio.hunger > .8 && this.last !== 'hunt' && (!SP[k] || SP[k].hunt) && hunt.start(k)) { this.last = 'hunt'; return; }
+    const o = []; for (const [t, w] of [['court', 3], ['fight', 2], ['raid', 2.4]]) { if (t !== this.last && this.can[t](k)) o.push([t, k, w]); for (const g of G) if (g !== 'whale' && this.can[t](g)) o.push([t, g, w * .16]); }
+    // room for the next generation: the oldest one goes when the group is full
+    const old = this.adults(k).filter(a => this.free(a) && (a !== L[0] || SP[k] || k === 'dolphin')).sort((x, y) => y.bio.age - x.bio.age)[0]; if (old && L.length >= this.max(k) && this.adults(k).length > 2 && old.bio.age > 420) { this.drop(old, true); hunt.caption('Yaşlı bir birey ömrünü tamamladı'); clearTimeout(this.ct); this.ct = setTimeout(() => { if (!this.ev && !hunt.on) hunt.caption(''); }, 6000); this.idle = 12; return; }
+    let s = o.reduce((q, x) => q + x[2], 0) * Math.random(); for (const x of o) if ((s -= x[2]) <= 0) { this.begin(x[0], x[1]); return; } this.last = '';
+  },
+  play(E, dt) {
+    const { a, b } = E, T = U.uTime.value; E.t += dt; const La = this.len(a), Lb = b ? this.len(b) : 0, ra = this.rad(a), rb = b ? this.rad(b) : 0, v0 = this.cruise(a), mid = Math.max(La, Lb);
+    if (E.type === 'court') {
+      const f = a.bio.sex === 'f' ? a : b, d = a.pos.distanceTo(b.pos), R = (ra + rb) * 1.15 + .10 * La; E.th = (E.th ?? 0) + dt * (La > 5 ? .55 : 1.0) * E.side;
+      if (E.phase !== 'es') { this.coast(E, v0); this.right(a, e2); e3.copy(a.pos).addScaledVector(e2, Math.cos(E.th) * R).addScaledVector(a.fwd, -.04 * La); e3.y += Math.sin(E.th) * R * .85; const err = e3.distanceTo(b.pos); e3.addScaledVector(a.vel, clamp(1.1 - err * .06, .35, 1.1)).addScaledVector(a.fwd, .3 * Lb); this.aim(b, e3, clamp(a.speed + (err - .1) * 1.1 + .25, .2, this.vmax(b))); }
+      if (E.phase === 'gel') { this.look(E, 2.2 + mid * 1.25, -80, 6, clamp(1.4 - d / (mid * 4), 0, .5)); if (d < R + .55 * mid || E.t > 14) this.go('dans'); }
+      else if (E.phase === 'dans') { b.pal = a; this.look(E, 1.5 + mid * 1.05, -80 + E.t * 5 * E.side, 8); if (E.t > 11) this.go('es'); }
+      else {
+        b.pal = a; this.coast(E, v0 * .8); this.look(E, 1.1 + mid * .85, -60 * E.side, 10); const k = E.k, c = k === 'turtle' ? [-.10 * La, (ra + rb) * .31, 0, 0] : { dolphin: 1, whale: 1, orca: 1, seal: 1 }[k] ? [0, -(ra + rb) * .92, 0, Math.PI] : k === 'octopus' ? [0, 0, (ra + rb) * 1.05 * E.side, 0] : [-.02 * La, -.1 * ra, (ra + rb) * .80 * E.side, .22 * E.side];
+        b.lock = { to: a, x: c[0] + .012 * La * Math.sin(T * 5), y: c[1], z: c[2], roll: c[3], k: 1.6 + E.t }; if (!BEAR[k] && k !== 'turtle' && k !== 'octopus' && E.t > 1.6 && Math.random() < dt * 40) for (const q of [a, b]) { e1.copy(q.pos).addScaledVector(q.fwd, -.24 * La); e1.y -= this.rad(q) * .7; bits.emit(e1, 4, 3, .05 * La, null, .10); }
+        if (E.t > 8) { const m = E.k === 'seahorse' ? (f === a ? b : a) : f; if (BEAR[k]) m.bio.preg = 24; else m.bio.eggs = 24; a.bio.cool = b.bio.cool = 70; this.end(); }
+      }
+    }
+    else if (E.type === 'fight') {
+      if (E.phase === 'gerilim') { this.coast(E, v0); this.right(a, e2); e3.copy(a.pos).addScaledVector(e2, E.side * ((ra + rb) * 1.3 + .16 * La + .1 * La * Math.sin(T * 1.4))).addScaledVector(a.fwd, .06 * La); const err = e3.distanceTo(b.pos); e3.addScaledVector(a.fwd, .5 * Lb + a.speed); this.aim(b, e3, clamp(a.speed + err * .9, .2, this.vmax(b))); this.look(E, 1.8 + mid * 1.2, -85, 9); if ((err < .9 * mid && E.t > 4) || E.t > 13) { E.p = b; E.o = a; this.go('ayril'); } }
+      else if (E.phase === 'kacis') { const l = E.lose; e1.copy(l.pos).sub(E.win.pos).setY(0).normalize().multiplyScalar(10).add(l.pos); this.aim(l, e1, this.vmax(l) * .7); E.win.drv = null; if (!this.free(l)) l.kick ||= e2.copy(e1).sub(l.pos).setLength(.5).clone(); this.look(E, 2 + mid * 1.35, -70, 8, .35); if (E.t > 4.5) this.end(); }
+      else {
+        const p = E.p, o = E.o, Lp = this.len(p), ro = this.rad(o); if (o !== a || this.free(a)) { e1.copy(o.pos).addScaledVector(o.fwd, 6); this.aim(o, e1, v0 * 1.1); }
+        if (E.phase === 'ayril') { hunt.tsT = 1; this.right(o, e2); e3.copy(o.pos).addScaledVector(e2, (e2.dot(e4.copy(p.pos).sub(o.pos)) > 0 ? 1 : -1) * (1.5 * Lp + 1.2)).addScaledVector(o.fwd, .8 * Lp + v0); this.aim(p, e3, v0 * 2.3); this.look(E, 2.2 + mid * 1.35, -75, 12); if (E.t > 2.6) { this.go('hucum'); audio.whoosh(.8); } }
+        else { e3.copy(o.pos).addScaledVector(o.vel, .22); this.aim(p, e3, Math.min(this.vmax(p) * .9, 1.2 + Lp * 1.6)); p.pal = o; p.jawO = .3; e4.copy(p.pos).addScaledVector(p.fwd, .47 * Lp).sub(o.pos); const al = clamp(e4.dot(o.fwd), -.42 * this.len(o), .42 * this.len(o)), gap = e4.addScaledVector(o.fwd, -al).length(); hunt.tsT = E.main && gap < .5 * Lp + .3 ? .4 : 1; this.look(E, 1.7 + mid * 1.05, -75, 12);
+          if (gap < ro + .06 * Lp || E.t > 5) { if (gap < ro + .3 * Lp) { o.kick = e4.copy(p.vel).setY(p.vel.y * .4).normalize().multiplyScalar(.7 + 1.1 * Math.min(Lp / this.len(o), 1.4)).clone(); p.kick = o.kick.clone().multiplyScalar(-.45); o.bio.hurt = 9; e1.copy(p.pos).addScaledVector(p.fwd, .46 * Lp); bits.emit(e1, 22, 2, .04 * Lp, o.kick, .25); bits.emit(e1, 14, 0, .04 * Lp, o.kick, .6); for (let i = 0; i < 14; i++) bubbleAt(e1, 0, 0); audio.snap(1); audio.whoosh(.5); E.hits = (E.hits || 0) + 1; } p.pal = null; p.jawO = 0; E.n++; E.lastP = p; if (E.n >= 3) { E.win = p; E.lose = o; hunt.tsT = 1; this.go('kacis'); } else { if (this.free(a)) { E.p = o; E.o = p; } this.go('ayril'); } } }
+      }
+    }
+    else if (E.type === 'birth') {
+      const k = E.k, c = E.kids[0]; this.coast(E, v0 * .75);
+      const kid = s => { const q = this.add(k, { mom: a, gen: a.bio.gen + 1, grow: s, age: 0, hunger: .2 }); q.yaw = a.yaw; q.pitch = 0; q.speed = a.speed; q.pal = a; E.kids.push(q); return q; };
+      if (E.phase === 'sanci') { this.look(E, Math.min(1.2, La * .8) + La * .9, -112, 4); if (E.t > 3.2) { const q = kid({ whale: .34, orca: .38, dolphin: .42, seal: .42 }[k] || .30); q.pos.copy(a.pos).addScaledVector(a.fwd, -.2 * La); this.go('dogum'); } }
+      else if (E.phase === 'dogum') { const Lk = this.len(c), u = sstep(0, 4.5, E.t); c.lock = { to: a, x: -.20 * La - u * (.16 * La + .62 * Lk), y: -ra * (.30 + .55 * u), z: 0, roll: 0, k: 30 }; c.group.scale.setScalar(c.size * (c.ws || 1) * sstep(-.1, 1.3, E.t)); hunt.focus.copy(c.pos); if (E.main) { hunt.focus.lerp(a.pos, .3); hunt.view = { r: Math.min(1, .1 + La * .5) + La * .62, az: -112, el: 3, fov: 42 }; } if (Math.random() < dt * 14) bits.emit(c.pos, 2, 3, .08 * Lk, null, .12); if (Math.random() < dt * 5) bubbleAt(c.pos, 0, 0);
+        if (E.t > 5) { c.lock = null; this.resize(c, c.size); this.go('ilk'); } }
+      else if (E.phase === 'yumurta') { if (!E.kids.length) { const n = Math.min(MOBILE ? 1 : 2, this.max(k) + 1 - this.list(k).length); for (let i = 0; i < Math.max(n, 1); i++) { const q = kid(.24); this.right(a, e2); q.pos.copy(a.pos).addScaledVector(a.fwd, -(1.0 + .25 * i) * La).addScaledVector(e2, E.side * (.45 + .3 * i) * La); q.pos.y = Math.min(q.pos.y - .15 * La, -1); this.place(q); bits.emit(q.pos, 26, 3, .16 * La, a.vel, .15); } } if (E.t > 1.2) this.follow(E, a, La, v0); if (E.main) { hunt.focus.copy(a.pos).lerp(E.kids[0].pos, .6); hunt.view = { r: Math.min(1.1, .2 + La) + La * .95, az: -100 * E.side, el: 9, fov: 42 }; } if (E.t > 9) this.end(); }
+      else { this.follow(E, a, La, v0); if (E.main) { hunt.focus.copy(a.pos).lerp(c.pos, .55); hunt.view = { r: Math.min(1.1, .1 + La * .5) + La * .85, az: -90 * E.side, el: 5, fov: 42 }; } if (E.t > 8.5) this.end(); }
+      if (!this.ev) { a.bio.preg = a.bio.eggs = 0; a.bio.cool = 80; for (const q of E.kids) q.pal = null; }
+    }
+    else if (E.type === 'raid') {
+      const jaw = () => { a.jawO = .55; }, d = a.pos.distanceTo(b.pos), va = this.vmax(a), Lm = .42 * La;
+      if (E.phase === 'sezgi') { this.aim(a, b.pos, v0 * 1.7); this.look(E, 2 + La * .95, 152, 14, clamp((.5 + La * .2) / d, 0, .4)); if (d < La * 1.6 + 5 || E.t > 9) { audio.whoosh(1); this.go('kovala'); } }
+      else if (E.phase === 'kovala') {
+        const tired = sstep(3, 9, E.t); e2.copy(b.pos).sub(a.pos).normalize(); e2.x += .7 * Math.sin(T * 2.1); e2.z += .7 * Math.cos(T * 1.7); e2.y = e2.y * .3 + .25 * Math.sin(T * 1.3); e1.copy(b.pos).addScaledVector(e2.normalize(), 6); this.aim(b, e1, Math.min(this.vmax(b), va) * lerp(.92, .45, tired)); e3.copy(b.pos).addScaledVector(b.vel, .15); e4.copy(e3).sub(a.pos); const al = e4.dot(a.fwd) / (e4.length() || 1); this.aim(a, e3, va * clamp(.35 + .65 * al, .22, 1));
+        const m = hunt.mouth(a, e5).distanceTo(b.pos); if (m < 2) jaw(); hunt.tsT = E.main && m < 1.8 ? .4 : 1; this.look(E, 1.8 + La * .9, -70, 14); a.pal = b;
+        if (m < rb + .14 * La + .12 || (E.t > 12 && m < .5 * La)) { e6.copy(b.pos).sub(e5); E.off = e6.clone(); E.yaw = wrapPi(b.yaw - a.yaw); hunt.tsT = 1; bits.emit(e5, 60, 2, .05 + .12 * Lb, a.vel, .5); bits.emit(e5, 40, 0, .1 * Lb, a.vel, 1); for (let i = 0; i < 20; i++) bubbleAt(e5, 0, 0); audio.snap(1); this.go('kap'); } else if (E.t > 19) this.go('kacti');
+      }
+      else if (E.phase === 'kacti') { this.look(E, 2 + La * 1.1, -80, 8, 0); if (E.t > 3) this.end(); }
+      else {        // held across the jaws and shaken, then turned head first and swallowed
+        const u = E.phase === 'yut' ? clamp(E.t / 1.9, 0, 1) : 0, s = E.phase === 'kap' ? .22 * Math.sin(E.t * 9) * sstep(0, .4, E.t) * (1 - sstep(2.6, 3.2, E.t)) : 0; e1.copy(a.pos).addScaledVector(a.fwd, 9); e1.y = a.pos.y - .2; this.aim(a, e1, v0 * 1.2, s); hunt.mouth(a, e5); E.off.multiplyScalar(Math.exp(-5 * dt)); jaw(); if (u > .75) a.jawO = .55 * (1 - u) * 4;
+        const cross = E.phase === 'kap' ? Math.PI / 2 * (E.yaw < 0 ? -1 : 1) : lerp(Math.PI / 2, 0, sstep(0, .45, u)) * (E.yaw < 0 ? -1 : 1), y = a.group.rotation.y + cross; b.yaw += wrapPi(y - b.yaw) * (1 - Math.exp(-7 * dt)); b.pitch = damp(b.pitch, a.pitch, 6, dt); b.dead = .001; b.fwd.set(Math.cos(b.yaw), 0, -Math.sin(b.yaw)); b.pos.copy(e5).add(E.off).addScaledVector(a.fwd, .02 * La - sstep(.35, 1, u) * (.55 * Lb + .05 * La) + (E.phase === 'yut' ? .5 * Lb * sstep(0, .35, u) : 0)); b.group.scale.setScalar(b.size * (1 - .45 * sstep(.45, 1, u))); this.place(b, .5 * Math.sin(E.t * 5) * (1 - u));
+        if (Math.random() < dt * (E.phase === 'kap' ? 55 : 25)) bits.emit(b.pos, 4, 2, .28 * Lb, a.vel, .35); if (Math.random() < dt * 22) bits.emit(b.pos, 2, Math.random() < .5 ? 0 : 1, .1 * Lb, a.vel, .5); this.look(E, 1.0 + La * .62, -58, 8, .6);
+        if (E.phase === 'kap' && E.t > 3.3) { audio.snap(.8); this.go('yut'); } else if (E.phase === 'yut' && u >= 1) { audio.gulp(); hunt.scrap.copy(e5); hunt.scrapT = 8; a.bio.hunger = 0; b.gone = 1; b.drv = b.pal = null; this.drop(b); b.gone = 0; E.b = null; this.end(); }
+      }
+    }
+  },
+  follow(E, a, La, v0) { E.kids.forEach((c, i) => { const Lk = this.len(c); this.right(a, e2); e3.copy(a.pos).addScaledVector(e2, E.side * (this.rad(a) + this.rad(c) + .12 * La + i * Lk * .7)).addScaledVector(a.fwd, -.10 * La - i * Lk * .5); const err = e3.distanceTo(c.pos); e3.addScaledVector(a.fwd, .6 * Lk + a.speed * .6); e3.y += .1 * Lk * Math.sin(U.uTime.value * 2 + i); this.aim(c, e3, clamp(a.speed + err * .9, .1, this.vmax(c))); }); },
+  /* after everything has moved: bodies that hold on to each other, and jaws */
+  post(dt) {
+    const E = this.ev; if (!E) return; for (const a of [E.b, ...(E.kids || [])]) if (a && a.lock) {
+      const l = a.lock, o = l.to, k = 1 - Math.exp(-l.k * dt), g = o.group || fish; e1.set(-Math.sin(o.pitch) * Math.cos(o.yaw), Math.cos(o.pitch), Math.sin(o.pitch) * Math.sin(o.yaw)); this.right(o, e2); e3.copy(o.pos).addScaledVector(o.fwd, l.x).addScaledVector(e1, l.y).addScaledVector(e2, l.z); a.pos.lerp(e3, k); if (l.k < 20) a.pos.addScaledVector(o.vel, dt * (1 - k)); a.yaw += wrapPi(o.yaw - a.yaw) * k; a.pitch += (o.pitch - a.pitch) * k; a.roll = lerp(a.roll || a.bank, l.roll, 1 - Math.exp(-1.6 * dt)); a.speed = o.speed; a.fwd.copy(o.fwd); a.vel.copy(o.vel); this.place(a, a.roll); }
+    if (!hunt.on) for (const a of [E.a, E.b]) if (a && a.uni && a.uni.uJaw && (SP[a.key] || a instanceof Dolphin)) { a.jawV = damp(a.jawV || 0, a.jawO || 0, 12, dt); a.uni.uJaw.value = a.jawV; if (a.mm) a.mm.visible = a.jawV > .012; if (a instanceof Dolphin) for (const m of mouths.dolphin) if (m.userData.d === a) m.visible = a.jawV > .012; }
+    if (E.b && !E.b.lock) E.b.roll = 0;
+  },
+  text() { const L = this.list(subject), b = L[0].bio, y = L.filter(a => a.bio.grow < .9).length, g = Math.max(...L.map(a => a.bio.gen)); return `${b.sex === 'f' ? 'Dişi' : 'Erkek'}, ${b.grow < .9 ? 'yavru' : 'yetişkin'}, ${b.hunger > .75 ? 'aç' : b.hunger > .4 ? 'acıkıyor' : 'tok'}${b.preg ? ', gebe' : b.eggs ? ', yumurtladı' : ''}${b.hurt > 0 ? ', yaralı' : ''}\nGrup ${L.length}${y ? `, ${y} yavru` : ''}${g > 1 ? `, ${g}. kuşak` : ''}`; }
+};
+
 function setSubject(n) {
-  if (n === subject) return; hunt.stop(); hunt.away = 0; for (const q of parts) if (q.mode !== 'school') q.mode = 'gone';
+  if (n === subject) return; life.end(); life.idle = 9; life.last = ''; hunt.stop(); hunt.away = 0; for (const q of parts) if (q.mode !== 'school') q.mode = 'gone';
   const go = world.crew(n)[0]; if (go.pos.distanceTo(camera.position) > 24) {      // a different part of the sea: cut to it, with a shoal and some neighbours already there
     world.shift(n, 0, -ui.depth - go.pos.y, 0); subject = n; const H = hero(); for (let i = 0; i < NF; i++) { B.p[i * 3] += H.pos.x - school.c.x + H.fwd.z * 6; B.p[i * 3 + 1] = Math.min(B.p[i * 3 + 1] + H.pos.y - school.c.y, -.8); B.p[i * 3 + 2] += H.pos.z - school.c.z - H.fwd.x * 6; } world.invite(true); world.t = 0; cam.jump = 1; cam.off.set(0, 0, 0); $('dip').classList.remove('on'); void $('dip').offsetWidth; $('dip').classList.add('on');
   } else if (world.guests.includes(n)) { world.guests = world.guests.filter(k => k !== n); world.invite(false); }
@@ -5871,8 +6049,11 @@ function setSubject(n) {
   }
   if (0) { sea.pos.copy(camera.position).addScaledVector(camera.getWorldDirection(tmp3), -1.6); sea.pos.y = Math.min(sea.pos.y, -1.6); sea.yaw = cam.yaw; sea.group.position.copy(sea.pos); sea.group.updateMatrixWorld(true); }
   const a = hero().obj.position.clone(); if (subject !== n) { subject = n; cam.off.add(a.sub(hero().obj.position)); } cam.blend = 0; if (cam.mode === 'free') SHOTS.free.r = FRAMES[n].side?.r || 5; if (cam.mode === 'auto') { cam.t = 0; autoI = 0; cam.shot = AUTO[0]; }
-  $('species').textContent = LATIN[n]; $('fact').textContent = FACTS[n]; $('inkb').hidden = n !== 'octopus'; $('hit').hidden = !!SP[n] && !SP[n].hunt; $('sub').value = n;
-  const w = n === 'whale' ? 8 : n === 'octopus' ? 6.2 : n === 'seahorse' ? .62 : 2.3; sun.shadow.normalBias = n === 'seahorse' ? .004 : .03; Object.assign(sun.shadow.camera, { left: -w, right: w, top: w, bottom: -w, far: n === 'whale' ? 34 : n === 'octopus' ? 24 : 14 }); sun.shadow.camera.updateProjectionMatrix();
+  $('species').textContent = LATIN[n]; $('fact').textContent = FACTS[n]; $('inkb').hidden = n !== 'octopus'; $('hit').hidden = !!SP[n] && !SP[n].hunt; $('sub').value = n; $('act').querySelector('[value=raid]').hidden = $('act').querySelector('[value=raid]').disabled = !FOOD[n]; $('bio').textContent = life.text();
+  shade(0);
+}
+function shade(min) {
+  const n = subject, w = Math.max(min, n === 'whale' ? 8 : n === 'octopus' ? 6.2 : n === 'seahorse' ? .62 : 2.3); sun.shadow.normalBias = n === 'seahorse' ? .004 : .03; Object.assign(sun.shadow.camera, { left: -w, right: w, top: w, bottom: -w, far: n === 'whale' ? 34 : n === 'octopus' ? 24 : Math.max(14, 7 + w * 1.6) }); sun.shadow.camera.updateProjectionMatrix();
 }
 const cam = { mode: 'auto', shot: 'side', t: 0, yaw: 0, az: SHOTS.side.az * D2R, el: .05, r: 6.4, fov: 36, tx: -.12, ty: 0, tz: 0, rigid: 0, blend: 0, pos: new V3(), look: new V3(), off: new V3(), key: 0 };
 const ORDER = ['auto', 'side', 'front', 'low', 'eye', 'free'], AUTO = ['side', 'low', 'front', 'eye', 'side', 'front', 'low'];
@@ -5883,7 +6064,7 @@ function setCam(m) {
 }
 function stepCam(dt) {
   const T = U.uTime.value; cam.t += dt; cam.blend = Math.min(cam.blend + dt / 3.2, 1);
-  if (hunt.on) cam.t = 0; if (cam.mode === 'auto' && !hunt.on && hunt.idle > 48) hunt.start(subject);
+  if (hunt.on) cam.t = 0; 
   if (cam.mode === 'auto' && cam.t > (cam.shot === 'eye' ? 10 : 15)) { cam.t = 0; cam.blend = 0; autoI = (autoI + 1) % AUTO.length; cam.shot = AUTO[autoI]; }
   const F = hero(), S = { ...SHOTS[cam.shot], ...FRAMES[subject][cam.shot] }, free = cam.mode === 'free', k = hunt.view && !free ? 2.2 : free ? 7 : 1.7 * sstep(0, 1, cam.blend) + .05;
   cam.yaw += wrapPi(F.yaw - cam.yaw) * (1 - Math.exp(-(S.rigid ? 3.2 : 1.25) * dt));
@@ -5993,7 +6174,7 @@ function cull() {
   for (const [g, a, cx, r, far] of actors) {
     ball.center.copy(a.pos).addScaledVector(a.fwd, cx); ball.radius = r; const d = ball.center.distanceTo(camera.position) - r;
     g.visible = a.pos === F.pos || (d < far && frus.intersectsSphere(ball)) || ball.center.distanceTo(F.pos) - r < lit; if (g.visible) n++; }
-  for (const a of actors) { const r = a[3], d = a[1].pos.distanceTo(camera.position) - r, lim = r * LODK + .45; detail(a, (hunt.on && (hunt.who === a[1] || a[1] === hunt.mate)) || d < lim * (a.fine ? 1.12 : 1));
+  for (const a of actors) { const r = a[3], d = a[1].pos.distanceTo(camera.position) - r, lim = r * LODK + .45; detail(a, (hunt.on && (hunt.who === a[1] || a[1] === hunt.mate)) || (life.ev && life.ev.main && (life.ev.a === a[1] || life.ev.b === a[1])) || d < lim * (a.fine ? 1.12 : 1));
   }
   sucker.visible = octo.pos.distanceTo(camera.position) < 17; ball.center.copy(school.c); ball.radius = hunt.on === 'whale' ? 40 : 9; prey.visible = frus.intersectsSphere(ball); const pf = school.c.distanceTo(camera.position) < (preyFine ? 4.6 : 4); if (pf !== preyFine) { preyFine = pf; prey.geometry = pf ? preyLod.hi : preyLod.lo; } return n;
 }
@@ -6072,6 +6253,8 @@ let idle = 0; const root = document.documentElement;
 function wake() { idle = 0; root.classList.remove('idle'); }
 ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'focusin'].forEach(e => addEventListener(e, wake, { passive: true }));
 $('cam').onclick = () => setCam(ORDER[(ORDER.indexOf(cam.mode) + 1) % ORDER.length]);
+const LIFE = { court: 'court', fight: 'fight', birth: 'birth', raid: 'raid' };
+$('act').onchange = e => { const t = e.target.value; e.target.value = ''; e.target.blur(); hunt.stop(); hunt.away = 0; life.end(); if (!life.begin(t, subject, true)) { const full = life.list(subject).length >= life.max(subject) + 1; hunt.caption(t === 'raid' ? 'Yakında uygun bir av yok' : full ? 'Grup şu an kalabalık, yer açılınca yeniden dene' : 'Şu an olmuyor, biraz sonra yeniden dene'); setTimeout(() => { if (!life.ev && !hunt.on) hunt.caption(''); }, 3500); } };
 const act = () => { if (!hunt.start(subject) && !hunt.on && subject === 'sword') attack(); };
 $('inkb').onclick = () => { if (!hunt.on) octo.escape(); };
 $('hit').onclick = act;
@@ -6109,7 +6292,7 @@ canvas.addEventListener('wheel', e => { e.preventDefault(); if (cam.mode !== 'fr
 
 /* ---------- main loop + automatic quality ---------- */
 let last = 0, acc = 0, frames = 0, ceiling = TIERS.length - 1, good = 0, hud = 0;
-function step(dt) { U.uTime.value += dt; heroA = subject === 'sword' ? sim : subject === 'dolphin' ? pod[0] : world.crew(subject)[0]; world.step(dt); stepFish(dt); for (const d of pod) d.step(dt); turtle.step(dt); octo.step(dt); sea.step(dt); whale.step(dt); for (const q of swimmers) q.step(dt); hunt.step(dt); ink.step(dt); world.part(dt); world.threats(); stepSchool(dt); stepBubbles(dt); hunt.ts = damp(hunt.ts, hunt.tsT, 7, dt / hunt.ts); stepCam(dt / hunt.ts); stepLight(dt); audio.step(dt); }
+function step(dt) { U.uTime.value += dt; heroA = subject === 'sword' ? sim : subject === 'dolphin' ? pod[0] : world.crew(subject)[0]; world.step(dt); stepFish(dt); for (const d of pod) d.step(dt); turtle.step(dt); octo.step(dt); sea.step(dt); whale.step(dt); for (const q of swimmers) q.step(dt); for (const k in echoes) for (const q of echoes[k]) q.step(dt); life.step(dt); hunt.step(dt); ink.step(dt); world.part(dt); life.post(dt); world.threats(); stepSchool(dt); stepBubbles(dt); hunt.ts = damp(hunt.ts, hunt.tsT, 7, dt / hunt.ts); stepCam(dt / hunt.ts); stepLight(dt); audio.step(dt); }
 const HZ = clamp(window.__hz || 60, 50, 240), FAST = HZ > 75;                 // display rate, measured before the scene starts
 let relift = 28, fpsNow = 0;
 function autoQuality(raw) {
@@ -6130,7 +6313,7 @@ function frame(now) {
   let dt = Math.min(pace(raw), .1) * hunt.ts; if (!manual) { while (dt > 1e-5) { const h = Math.min(dt, 1 / 30); step(h); dt -= h; } render(); autoQuality(raw); }
   idle += raw; if (idle > 3.6 && !document.querySelector('#bar :focus-visible')) root.classList.add('idle');
   audio.heart(raw); if (idle < 4.5 && (radarT += raw) > .12) { radarT = 0; radar(); }
-  hud += raw; if (hud > .25) { hud = 0; $('read').textContent = `${Math.max(-hero().pos.y, 0).toFixed(1).replace('.', ',')} m   ${Math.abs(hero().speed * 3.6).toFixed(0)} km/sa${hunt.ts < .7 ? '   ağır çekim' : ''}${fpsNow ? '   ' + Math.round(fpsNow) + ' fps' : ''}`; }
+  hud += raw; if (hud > .25) { hud = 0; $('bio').textContent = life.text(); $('read').textContent = `${Math.max(-hero().pos.y, 0).toFixed(1).replace('.', ',')} m   ${Math.abs(hero().speed * 3.6).toFixed(0)} km/sa${hunt.ts < .7 ? '   ağır çekim' : ''}${fpsNow ? '   ' + Math.round(fpsNow) + ' fps' : ''}`; }
 }
 let radarT = 1; const RD = $('radar'), rc = RD.getContext('2d'), dots = [];
 /* chart of the surrounding sea, heading up */
@@ -6147,7 +6330,7 @@ let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout
 document.addEventListener('visibilitychange', () => { last = performance.now(); acc = frames = 0; if (audio.ctx) document.hidden ? audio.ctx.suspend() : audio.on && audio.ctx.resume(); });
 
 await stage(0.93, 'Işık ve su');
-resize(); stepFish(1 / 60); initSchool(new V3(2, -6.4, -4.8)); cam.yaw = sim.yaw; for (let i = 0; i < 90; i++) step(1 / 30); setCam('auto');
+life.init(); resize(); stepFish(1 / 60); initSchool(new V3(2, -6.4, -4.8)); cam.yaw = sim.yaw; for (let i = 0; i < 90; i++) step(1 / 30); setCam('auto');
 renderer.setRenderTarget(RT.scene); try { await Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 12000))]); } catch (e) { console.warn(e); }
 await stage(1, 'Hazır'); render();
 $('fact').textContent = FACTS.sword;
