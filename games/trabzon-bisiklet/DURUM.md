@@ -36,3 +36,7 @@
 - Düzeltme turu: yol uçları OSM.roads üzerinde en yakın yola bağlanıyor (merkez 16 m, diğer 6 m); inCEN = çimensiz merkez zemini; Uzun Sokak telleri binaya/direğe bağlı; havada kalan yapılar t/a2.js ile taranıp taş temel listesi landmarks.js'e yazıldı (arazi/yol değişirse yeniden tara).
 
 - araba.js: ARC gövde ölçüleri, arabaGeo/arabaDoku (kesit örgü + tuval doku), filo() tür başına InstancedMesh (o.M), iS=tekerlek dönüşü. 3B yayalar: insan/y0-11.json+webp (bake/av.py + av.html üretir), kemik matrisleri dokuda (24 kare), adamKoy() yakındakileri çizer, uzaktakiler yaya.webp (6x2 kişi, 8 yön x 8 adım). Star Konutları STK, Çoban Ev CBE (sahibinin fotoğrafı); Y1-Y5 = Yıldızlı OSM z17 pikselleri. BABA.'ya aktarılmadı.
+
+- Uzak görünüm (foto1.py, gok4k.py): yapi()=bina yoğunluğu, ormn()=orman yoğunluğu (aF özniteliği zemin gölgelendiricisine gider), ~240 bin ağaç; catiEsya()/catiKur() çatı eşyası (C.cat); sun2 gölge alanı uçuşta 1750 m'ye büyür (S2.q); harita dışı tepeler buildWorld içinde; ufuk dağları skyM içinde; son geçişte keskinleştirme ve kontrast. Görüntü: yüksek = en az 1,5 kat piksel. BABA.'ya aktarılmadı.
+
+- Yol düzeltme (yolduz.py): YEK bloğu yarım yolları birleştirir (yasak() bölgeleri hariç); ince arazi FT/FH (8,33 m) yol çevresinde, yol kotu r.y boyuna yumuşak, kavşaklarda ortak; hAt ince hücreyi kendisi seçer. Denetim: t/n1.js (dalga, bileşen), t/n3.js (açık cadde uçları).
