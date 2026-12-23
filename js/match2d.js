@@ -1002,6 +1002,7 @@ const Match2D = (() => {
           // Catch the ball at the receiver's feet, not behind them.
           const gap = dist(holder, ball);
           if (diagnostics) { const entry = diagnostics.passes[diagnostics.passes.length - 1]; if (entry) { entry.end = performance.now(); entry.receptionGap = gap; } }
+          if (gap < 1.4) e3('touch', { p: pid(holder), bx: ball.x, by: ball.y, z: ball.z });
           flight = null; ball.vx = ball.vy = 0; // ilk dokunuş: top alıcının ayağında / kafasında durur
         }
       }
