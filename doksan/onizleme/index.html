@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>DOKSAN 3D maç önizleme</title>
+<meta name="claude:search" content="DOKSAN menajerlik kariyerinin 3D maç motoru önizlemesi. Kurgusal iki takım arasında canlı bir futbol maçı oynar; maç, takım renklerinden kurulan bir maç önü posteriyle açılır. İzleyen gol, penaltı, serbest vuruş veya kurtarış pozisyonu çağırabilir, havayı ve kamera açısını değiştirebilir. 3D futbol maçı, stadyum, TV yayını görünümü.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/match2d.css"><link rel="stylesheet" href="css/match3d.css"><link rel="stylesheet" href="css/career-plus.css"><link rel="stylesheet" href="css/doksan-match.css">
+<style>:root{--bb-c-white:#fff;--bb-c-orange-500:#ff7a3d;color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;height:100%}body{background:#0b120d;color:#eef6f0;font:16px/1.4 system-ui,sans-serif;display:flex;flex-direction:column;min-height:100dvh}
+#m{position:relative;flex:1 1 auto;min-height:260px}@media(max-width:700px){#m{flex:0 0 62vh}}
+#c{margin:0;padding:10px 14px;min-height:46px;background:#0b120d}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px 14px;background:#0b120d}button{font:inherit;font-size:15px;font-weight:700}nav button{min-height:44px;padding:0 14px;border-radius:4px;border:0;font:700 20px/1 "Sofia XC","Arial Narrow",Arial,sans-serif;background:#1c2b22;color:#eef6f0;cursor:pointer}nav button.p{background:#c6ff4f;color:#0b120d}nav button:focus-visible{outline:3px solid #ffd9c6}</style></head><body>
+<div id="m"></div><p id="c" aria-live="polite">3D saha yükleniyor…</p>
+<nav><button class="p" data-e="cross,goal">Kafa golü</button><button class="p" data-e="cutin,goal">Uzaktan gol</button><button data-e="fk,goal">Serbest vuruş</button><button data-e="pen,goal">Penaltı</button><button data-e="through,save">Kurtarış</button><button data-e="corner,save">Korner</button><button data-w>Hava: gece</button><button data-s>Süre</button><button data-y class="p" hidden>Yeniden oyna</button></nav>
+<nav id="gz" hidden aria-label="Gözlem modu"><button data-g="dur">Duraklat</button><button data-g="kare">Kare ilerlet</button><button data-g="yavas">0,25×</button><button data-g="normal">1×</button><button data-g="takip">Oyuncu takip</button><button data-g="iz">Temas ve yörünge</button></nav>
+<script src="js/match3d.js"></script><script src="js/match2d.js"></script><script>{
+const F=[['KL',50,94],['BK',12,74],['ST',37,80],['ST',63,80],['BK',88,74],['OS',28,54],['OS',50,60],['OS',72,54],['KN',14,24],['FV',50,14],['KN',86,24]],NO=[1,3,4,5,2,8,6,10,11,9,7];
+const team=(name,short,c1,c2,kit,N)=>({name,short,c1,c2,kit,xi:F.map((f,i)=>({name:N[i],pos:f[0],r:80,num:NO[i]})),slots:F.map(f=>({x:f[1],y:f[2]}))});
+const H=['Kaya','Demir','Yıldız','Aksoy','Çelik','Şahin','Öztürk','Arslan','Koç','Aydın','Polat'],A=['Berg','Silva','Mensah','Rossi','Novak','Diallo','Keller','Costa','Traore','Lund','Vidal'];
+const mount=document.getElementById('m'),say=document.getElementById('c'),wb=document.querySelector('[data-w]'),sb=document.querySelector('[data-s]'),yb=document.querySelector('[data-y]'),sky=['gece','gündüz','yağmur'];const Q=new URLSearchParams(location.search),GZ=Q.has('gozlem');let w=0,api=null,side=0,tick=0,gercek=Q.get('sure')==='gercek';
+// Maç saati, devreler ve bitiş motorun kendi durum makinesindedir (o.clock); goller yalnız sahadaki şuttan gelir (o.serbest)
+function start(){if(api)api.close();clearInterval(tick);mount.textContent='';
+ api=Match2D.show({live:true,view:'3d',mount,gh:0,ga:0,lh:1,la:1,ev:[],night:w===0,weather:w===2?'rain':'clear',important:true,freeShots:true,serbest:true,gozlem:GZ,seed:Q.has('tohum')?+Q.get('tohum'):(Date.now()&0xffffff),
+  clock:{gercek,dakika:+Q.get('dakika')||6},onHalf:s=>{say.textContent=`Devre arası: ${s[0]}–${s[1]}`},onEnd:s=>{say.textContent=`Maç bitti: Yayla Spor ${s[0]}–${s[1]} Liman SK`;yb.hidden=false},
+  home:team('Yayla Spor','YAY','#7a1f3d','#5aa9d6','dikey',H),away:team('Liman SK','LİM','#f2f2f2','#1d2a44','duz',A)});
+ yb.hidden=true;let son='';tick=setInterval(()=>{const p=mount.querySelector('.m2d-com p');if(p&&p.textContent!==son&&p.textContent)say.textContent=son=p.textContent;},250);window.api=api;if(GZ)gozlem()}
+Match3D.pref.set(true);
+// örnek pozisyon düğmeleri: sonucu önceden belli kariyer olayı gönderir, serbest maçın akışından ayrıdır
+document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{if(!api||api.phase()==='BITTI')return;const [how,out]=b.dataset.e.split(',');const h=(side++%3)<2;const N=h?H:A;api.push({side:h?'h':'a',min:Math.max(1,parseInt(mount.querySelector('.m2d-min').textContent)||1),sc:N[how==='cutin'?10:9],as:how==='pen'||how==='fk'?null:N[8],how,out},()=>{});say.textContent='Pozisyon hazırlanıyor…'});
+wb.onclick=()=>{w=(w+1)%3;wb.textContent='Hava: '+sky[w];if(api)api.setWeather({night:w===0,weather:w===2?'rain':'clear'})};
+sb.textContent=gercek?'Süre: 2×45 dk':'Süre: hızlı 2×45';sb.onclick=()=>{gercek=!gercek;sb.textContent=gercek?'Süre: 2×45 dk':'Süre: hızlı 2×45';if(api)start()};
+yb.onclick=start;
+function gozlem(){const g=api.gozlem;let n=-1,im=false;document.getElementById('gz').hidden=false;const on=(k,f)=>document.querySelector(`[data-g=${k}]`).onclick=f;
+ on('dur',()=>g.duraklat());on('kare',()=>g.ilerlet(1));on('yavas',()=>g.oran(.25));on('normal',()=>g.oran(1));on('takip',()=>{n=n>=21?-1:n+1;g.izle(n)});on('iz',()=>g.isaret(im=!im))}
+// maç önü posteri: oyundakiyle aynı düzen ve stil
+const up=t=>t.toLocaleUpperCase('tr-TR'),ORD=[0,1,4,2,3,5,6,7,8,10,9];
+function poster(){const el=document.createElement('div');el.className='cr-pre';el.style.cssText='--h:#7a1f3d;--h2:#5aa9d6;--hi:#fff;--a:#f2f2f2;--a2:#1d2a44;--ai:#10160f';
+ const sd=(n,c,N,t)=>`<div class="cr-pre-t ${c}"><header style="--n:${Math.max(6,n.length)}"><b><span class="fn">${up(n)}</span></b><small>${t}  4-3-3</small></header><ol>${ORD.map(i=>`<li><i>${NO[i]}</i><b>${N[i]}</b><small>${F[i][0]}</small></li>`).join('')}</ol></div>`;
+ el.innerHTML=`<div class="cr-pre-in"><div class="pp-top"><p class="cr-pre-tag">DOKSAN.<span>Önizleme maçı</span></p><dl><div><dt>Seyirci</dt><dd>40.782</dd></div><div><dt>Hava</dt><dd>Gece maçı</dd></div></dl></div><div class="cr-pre-teams">${sd('Yayla Spor','h',H,'Ev sahibi')}<div class="pp-hero" aria-hidden="true"></div>${sd('Liman SK','a',A,'Deplasman')}</div><div class="pp-foot"><p class="cr-pre-lbl">Takımlar kurgusaldır. Kendi kariyerinde kulüplerin gerçek renkleri gelir.</p><div class="cr-pre-go" style="grid-column:1/-1;justify-content:flex-end"><button type="button" data-kick>Sahaya çık</button></div></div></div>`;
+ document.body.appendChild(el);el.querySelector('[data-kick]').onclick=()=>{el.remove();start()};
+ Match3D.preload().then(()=>{const p=(N,side,x,turn)=>({name:N[9],label:N[9],pos:'FV',num:9,side,x,turn}),l=[p(H,'h',-.37,.3),p(A,'a',.37,-.3)];l.view={y:.98,h:1.86};const c=Match3D.still({home:{short:'YAY',c1:'#7a1f3d',c2:'#5aa9d6',kit:'dikey'},away:{short:'LİM',c1:'#f2f2f2',c2:'#1d2a44',kit:'duz'},gk:{}},l,1080,1200);c.className='pp-art';el.querySelector('.pp-hero').appendChild(c)}).catch(()=>{});}
+poster();
+}</script></body></html>
