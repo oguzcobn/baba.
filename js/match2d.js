@@ -74,6 +74,8 @@ const Match2D = (() => {
   const runSp = p => { const a = getAttrs(p); return RUN * clamp(.84 + (a.pace - 60) * .009, .78, 1.24) * (has(p, 'SPEED_DRIBBLER') ? 1.08 : 1); };
   const dribSp = p => { const a = getAttrs(p); const ret = clamp(.74 + (a.dribbling - 60) * .004, .72, .93); return runSp(p) * ret; };
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  // eski olay adlarını (pass/shot/head/throw/gkthrow/tackle + pk) anlamına çevirir; kayıtlı eski olaylar da bununla okunur
+  const eylemOf = (type, d) => { const pk = d && d.pk; return type === 'head' ? 'kafa' : type === 'throw' ? 'tac' : type === 'gkthrow' ? 'elle' : type === 'tackle' ? 'mudahale' : pk === 'degaj' ? 'degaj' : pk === 'clear' ? 'uzaklastirma' : pk === 'cross' ? 'orta' : pk === 'lob' ? 'uzunpas' : pk === 'through' ? 'arapas' : type === 'shot' ? (d && d.kmh ? 'sut' : 'uzunpas') : 'pas'; };
   // Top fiziği sabitleri: yerçekimi (m/s²), çim sürtünmesi (1/s), sekme katsayısı
   const GRAV = 9.81, MU = 1.15, REST = .5;
   // Kaleci forması adayları: iki takımın saha oyuncusu renklerinden ve çimden en uzak olan seçilir
@@ -139,8 +141,14 @@ const Match2D = (() => {
     const later = f => { if (v3 && !closed) deferred.push({ t: simClock + v3.DELAY, f }); else f(); };
     const flushDeferred = all => { while (deferred.length && (all || deferred[0].t <= simClock)) deferred.shift().f(); };
     const pid = p => p ? P.h.concat(P.a).indexOf(p) : -1;
-    const e3 = (k, d) => { if (o.gozlem && obs && obs.kayit) obs.olay.push(Object.assign({ k, ts: simClock }, d)); if (v3) v3.emit(k, d); };
-    const kick3 = (p, type, dest, x) => { if (!v3 || !p) return; const dx = dest.x - ball.x, dy = dest.y - ball.y; e3('kick', { p: pid(p), type, bx: ball.x, by: ball.y, z: ball.z, tx: dest.x, ty: dest.y, dir: Math.atan2(dx, dy), left: type !== 'throw' && (p.pos === 'KN' || p.pos === 'BK') && p.base.y < 30, ...x }); };
+    const e3 = (k, d) => { if (o.gozlem && obs && obs.kayit) obs.olay.push(Object.assign({ k, ts: simClock }, d)); return v3 ? v3.emit(k, d) : null; };
+/* EYLEM SÖZLEŞMESİ — her top teması tek olaydır ve simülasyon, 3D ve istatistik aynı kaydı okur:
+       { id, k, t (temas anı, simülasyon sn), p (oyuncu), type (hareket ailesi, eski ad), eylem (anlam), pk / how (alt tür, temas yüzeyi),
+         uzuv, bx,by,z (temas noktası), tx,ty (hedef), dir, v (çıkış hızı m/s), spin }
+       eylem: pas | arapas | uzunpas | orta | sut | kafa | degaj | uzaklastirma | tac | elle | mudahale. Yalnız 'sut' ve kaleye giden 'kafa' şut sayılır. */
+    let sonVurus = null;
+    const kick3 = (p, type, dest, x) => { if (!v3 && !(o.gozlem && obs && obs.kayit) || !p) return; const dx = dest.x - ball.x, dy = dest.y - ball.y, d = { p: pid(p), type, bx: ball.x, by: ball.y, z: ball.z, tx: dest.x, ty: dest.y, dir: Math.atan2(dx, dy), left: type !== 'throw' && leftFoot(p), ...x }; if (d.lf != null) d.left = d.lf;
+      d.eylem = d.eylem || eylemOf(type, d); d.uzuv = type === 'throw' || type === 'gkthrow' ? 'el' : type === 'head' ? 'bas' : d.left ? 'solAyak' : 'sagAyak'; d.v = Math.hypot(ball.vx, ball.vy); sonVurus = e3('kick', d) || d; sonVurus.bekle = 1; };
     const com = (min, txt, cls) => later(() => com0(min, txt, cls));
     const com0 = (min, txt, cls) => { q('.m2d-cm').textContent = min + "'"; const p = q('.m2d-com p'); p.textContent = txt; p.className = cls || ''; if (LIVE && o.commentator) o.commentator.say(min,txt,cls); };
 
@@ -186,7 +194,7 @@ const Match2D = (() => {
       else if (f.skid && T > .45) { hop(T * .7, z0, 0); hop(T * .3, 0, zEnd); }
       else hop(T, z0, zEnd);
       const mu = air ? .34 : wet ? .52 : .78; flight = { x0, y0, z0, t: 0, T, c, d: { x: dest.x, y: dest.y }, mu, n: 1 - Math.exp(-mu * T), air, hops, wob: f.wob || 0, L }; ball.spn = f.spin || 0;
-      const k = 2 * mu / flight.n; ball.vx = (c.x - x0) * k; ball.vy = (c.y - y0) * k; ball.vz = hops.length ? hops[0].vz : 0;
+      const k = 2 * mu / flight.n; ball.vx = (c.x - x0) * k; ball.vy = (c.y - y0) * k; ball.vz = hops.length ? hops[0].vz : 0; if (sonVurus && sonVurus.bekle) { sonVurus.bekle = 0; sonVurus.v = Math.hypot(ball.vx, ball.vy, ball.vz); }
       if (diagnostics) diagnostics.kicks.push({ vx: ball.vx, vy: ball.vy, vz: ball.vz, air });
     }
     function netHit(k) { if (!net[k] || clk() - net[k].s > 600) e3('net', { s: k === 'R' ? 1 : -1, y: ball.y, z: ball.z, v: Math.min(1.6, .5 + Math.hypot(ball.vx, ball.vy) / 22) }), net[k] = { y: ball.y, s: clk(), t: performance.now(), v: Math.min(1.6, .5 + Math.hypot(ball.vx, ball.vy) / 22) }; }
@@ -920,7 +928,7 @@ const Match2D = (() => {
         beat.d = duration; beat.rTo = end; beat.from = { x: ball.x, y: ball.y };
         beat.dest = { x: end.x, y: end.y };
         if (beat.curve) { const mx = (beat.from.x + beat.dest.x) / 2, my = (beat.from.y + beat.dest.y) / 2; beat.ctrl = { x: mx - dir[att] * 2, y: my + (beat.dest.y > beat.from.y ? -3 : 3) }; }
-        const kk = holder || beat.kicker || null, hit = strike(kk, end, beat.throw ? 'throw' : beat.cross ? 'cross' : beat.lob ? 'lob' : beat.through ? 'through' : 'pass', beat.ctrl); beat.ctrl = hit.ctrl; kick3(kk, beat.throw ? 'throw' : beat.cross || beat.lob ? 'shot' : 'pass', end, hit.x); r.run = null; r.tx = end.x; r.ty = end.y; holder = null; carryDist = 0;
+        const kk = holder || beat.kicker || null, hit = strike(kk, end, beat.throw ? 'throw' : beat.cross ? 'cross' : beat.lob ? 'lob' : beat.through ? 'through' : 'pass', beat.ctrl); beat.ctrl = hit.ctrl; kick3(kk, beat.throw ? 'throw' : beat.cross || beat.lob ? 'shot' : 'pass', end, { ...hit.x, pk: beat.throw ? undefined : beat.cross ? 'cross' : beat.lob ? 'lob' : beat.through ? 'through' : 'pass', to: pid(r) }); r.run = null; r.tx = end.x; r.ty = end.y; holder = null; carryDist = 0;
         // topa ilk hız: yerden pas sürtünmeyle yavaşlar; uzun top / orta / taç havadan (vz > 0) gider
         launch(beat.dest, beat.d, { air: !!(beat.lob || beat.throw), ctrl: beat.ctrl, spin: hit.spin, drop: beat.lob && !beat.cross, z0: beat.throw ? 1.9 : undefined, zEnd: beat.cross ? 1.75 : beat.lob ? .3 : beat.throw ? .4 : 0 });
         if (diagnostics) diagnostics.passes.push({ loose: !!beat.loose, fromX: AF(beat.from).x, toX: AF(beat.dest).x, state, receiver: r.name, duration: beat.d, distance: dist(beat.from, beat.dest), start: performance.now(), end: null, type: beat.through ? 'through' : beat.lob ? 'lob' : 'ground', receptionGap: null });
@@ -940,7 +948,7 @@ const Match2D = (() => {
         beat.d = clamp(far / (v3 ? 7.2 : 9.6) + .3, 1, (beat.max || 4.2) * (v3 ? 1.5 : 1));
       }
       if (beat.k === 'stray') { // isabetsiz pas / uzun top oyun alanını terk eder
-        const hit = strike(beat.by || holder, beat.dest, beat.lob ? 'lob' : 'pass'); kick3(beat.by || holder, beat.lob ? 'shot' : 'pass', beat.dest, hit.x); holder = null; beat.d = clamp(dist(ball, beat.dest) / (beat.lob ? 23 : 25), .45, 2.3);
+        const hit = strike(beat.by || holder, beat.dest, beat.lob ? 'lob' : 'pass'); kick3(beat.by || holder, beat.lob ? 'shot' : 'pass', beat.dest, { ...hit.x, pk: beat.lob ? 'lob' : 'pass' }); holder = null; beat.d = clamp(dist(ball, beat.dest) / (beat.lob ? 23 : 25), .45, 2.3);
         launch(beat.dest, beat.d, { air: !!beat.lob, zEnd: beat.lob ? .5 : 0, ctrl: hit.ctrl, spin: hit.spin });
       }
       if (beat.k === 'offside') {
@@ -1098,7 +1106,7 @@ const Match2D = (() => {
       if (b.k === 'aim') fx.aim = null;
       if (diagnostics && (b.k === 'win' || (b.k === 'lose' && b.by && !b.clear))) (diagnostics.takes = diagnostics.takes || []).push(+dist(b.by, ball).toFixed(2));
       if (b.k === 'win') { holder = b.by; b.by.run = null; b.by.tx = b.by.x; b.by.ty = b.by.y; stopBall(); e3('touch', { p: pid(holder), bx: ball.x, by: ball.y, z: ball.z }); }
-      if (b.k === 'lose') { holder = b.by && !b.by.off && !b.clear ? b.by : null; if (holder) stopBall(); else if (b.clear) { kick3(b.by, 'shot', { x: ball.x - dir[att] * 10, y: ball.y }); flight = null; ball.vx = -dir[att] * (11 + RND() * 5); ball.vy = v3 ? Math.sign(34 - ball.y || 1) * RND() * 6 : (RND() - .5) * 12; ball.vz = 6.5; } plan.stage = 'over'; beats = []; if (b.by) { b.by.tx = b.by.x; b.by.ty = b.by.y; } lastLoser = att; }
+      if (b.k === 'lose') { holder = b.by && !b.by.off && !b.clear ? b.by : null; if (holder) stopBall(); else if (b.clear) { kick3(b.by, ball.z > 1.1 ? 'head' : 'shot', { x: ball.x - dir[att] * 10, y: ball.y }, { pk: 'clear', eylem: 'uzaklastirma' }); flight = null; ball.vx = -dir[att] * (11 + RND() * 5); ball.vy = v3 ? Math.sign(34 - ball.y || 1) * RND() * 6 : (RND() - .5) * 12; ball.vz = 6.5; } plan.stage = 'over'; beats = []; if (b.by) { b.by.tx = b.by.x; b.by.ty = b.by.y; } lastLoser = att; }
       if (b.k === 'result') { plan.stage = 'over'; beats = []; }
     }
     let api0 = null, minTxt = '1', curMin = 1, momentum = 50, lastLoser = null, ended = false, celebrate = null, goalAt = -1e9;
@@ -1819,5 +1827,5 @@ const Match2D = (() => {
     if (reduce) speed = 2;
     nextClip(); raf = requestAnimationFrame(tick); if (want3D) start3D();
   }
-  return { show, STYLES, foulRestart, maxShotDistance };
+  return { show, eylemOf, STYLES, foulRestart, maxShotDistance };
 })();

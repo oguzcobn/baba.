@@ -726,7 +726,7 @@ const Match3D = (() => {
       f.t = simT; s.pl.forEach((p, i) => { f.p[i * 2] = p.x; f.p[i * 2 + 1] = p.y; f.off[i] = p.off ? 1 : p.leaving ? 2 : p.wall ? 3 : 0; if (p.name !== act[i].name) { act[i].pend = { name: p.name, label: p.label || p.name, num: p.num, pos: p.pos, side: p.side, c1: p.c1, at: simT }; act[i].name = p.name; } });
       s.refs.forEach((r, i) => { f.r[i * 2] = r.x; f.r[i * 2 + 1] = r.y; }); f.b[0] = s.ball.x; f.b[1] = s.ball.y; f.b[2] = s.ball.z; f.gm = s.gk || ''; f.h = s.holder; f.jk = s.jock == null ? -1 : s.jock; f.st = s.state; f.bk = s.beat; f.ctl = s.ctl; f.flag = s.flag || 0; buf.push(f);
     }
-    function emit(k, d) { ev.push(Object.assign({ k, t: simT, id: ++seq }, d)); if (ev.length > 60) ev.shift(); }
+    function emit(k, d) { const e = Object.assign({ k, t: simT, id: ++seq }, d); if (k === 'kick' && !e.eylem) e.eylem = typeof Match2D !== 'undefined' && Match2D.eylemOf ? Match2D.eylemOf(e.type, e) : e.type; ev.push(e); if (ev.length > 60) ev.shift(); return e; }
     const fl = [0, 0], idxAt = t => { let a = 0, b = buf.length - 1; while (a < b) { const m = a + b + 1 >> 1; if (buf[m].t <= t) a = m; else b = m - 1; } return a; };
     function filt(get, t, w, out) { // ileri-geri bakan yumuşatma (gecikmesiz)
       let i0 = idxAt(t - w), i1 = Math.min(buf.length - 1, idxAt(t + w) + 1), s = 0, x = 0, y = 0; for (let i = i0; i <= i1; i++) { const u = (buf[i].t - t) / w; if (u <= -1 || u >= 1) continue; const k = (1 - u * u) ** 2 * (i ? Math.min(.05, buf[i].t - buf[i - 1].t) + 1e-4 : .016), g = get(buf[i]); x += g[0] * k; y += g[1] * k; s += k; } if (s < 1e-9) { const g = get(buf[idxAt(t)]); out[0] = g[0]; out[1] = g[1]; } else { out[0] = x / s; out[1] = y / s; } return out; }
@@ -908,10 +908,28 @@ const Match3D = (() => {
       if (m > .9 && lvl === LAD.length - 1 && hz > 30 && av > .029 && av < .037) { hz = 30; setLvl(lvl0()); return; } // düşük güç modu ekranı 30'a kilitlemiş: kaliteyi boşuna düşürme
       if (m > .22) { Q.good = 0; if (now < Q.up + 9000) Q.block = now + (Q.hold = Math.min(240000, (Q.hold || 20000) * 2)); setLvl(lvl + 1); } else if (m < .04 && ++Q.good * 45 > hz * 5 && now > Q.block && lvl > (q3 === 'akici' ? 2 : 0)) { Q.good = 0; Q.up = now; setLvl(lvl - 1); }
     }
+    // her olay görüntü saatinde yalnız bir kez ve tek yerden işlenir: falso, yakalama bırakma, iz, çim, tekrar kaydı
+    let sonra = [];
+    function olayIsle(e, t) {
+      switch (e.k) {
+        case 'kick': { B.sp = e.spin || 0; if (e.p === catchBy) { caught = Math.min(caught, e.t); catchBy = -1; }
+          const sut = e.eylem === 'sut' || (e.eylem === 'kafa' && e.kmh); if (sut || e.eylem === 'degaj' || e.eylem === 'orta') { hot = t + (sut ? 1.3 : .5); tr.length = 0; } if (sut) lastShot = e;
+          if (e.uzuv !== 'bas' && e.uzuv !== 'el' && (e.type === 'shot' || e.v > 17)) spray(B.x, B.z, e.dir, sut ? 14 : 8, 2.6); break; }
+        case 'touch': B.sp = 0; break;
+        case 'catch': B.sp = 0; catchBy = e.p; caught = e.t + 6; break;
+        case 'goal': { celebrate = { t: e.t, side: e.side, who: e.who, kn: (hash(o.players[e.who[0]].name) & 3) < 2, a0: Math.atan2(Math.sign(e.x - 52.5), act[e.who[0]].z > 0 ? 1.1 : -1.1) - .3 }; U.goal = { side: e.side, t: U.t.value }; confetti(Math.sign(e.x - 52.5) * 57, e.side === 'h' ? [o.home.c1, o.home.c2 || '#fff', '#fff'] : [o.away.c1, o.away.c2 || '#fff', '#fff']); U.flareT = U.t.value; if (speed <= 1 && !reduce && view !== 'taktik') pendR = { shot: lastShot, at: e.t + 4.6, g: Math.sign(e.x - 52.5), from: lastShot && e.t - lastShot.t < 4 ? Math.min(e.t - 1.6, lastShot.t - 1.1) : e.t - 2.0, to: e.t + .55, z: e.y - 34 };  break; }
+        case 'net': nets[e.s].hit = { t: e.t, z: e.y - 34, y: clamp(e.z, .3, 2.2), v: e.v }; break;
+        case 'slide': case 'fall': { const a = act[e.p]; if (a) spray(a.x, a.z, e.dir || a.yaw, 22, 2); break; }
+        case 'dive': { const a = act[e.p]; if (a) sonra.push({ t: e.t + e.at + e.dur, f: () => spray(a.g.position.x, a.g.position.z, a.yaw, 16, 1.6) }); break; }
+        case 'card': cardT = e.t; cardM.color.set(e.red ? '#e0102a' : '#f8d000'); break;
+        case 'cut': cut = true; break;
+      }
+    }
     function render(now, lead) { // lead: son simülasyon adımından bu yana geçen süre; ekran hızı ne olursa olsun hareket kesintisiz
       if (closed || buf.length < 2) return; const wall = last ? (now - last) / 1000 : .016, dtR = Math.min(.06, wall); if ((!o.shot || o.shot.pace) && frames > 12 && wall < 2) { crawl = Math.max(0, crawl + (wall > .1 ? 1 : -1)); if (crawl > 14 && lvl < LAD.length - 1) { setLvl(LAD.length - 1); crawl = 0; }
         if (crawl > 22) { crawl = -1e9; o.onSlow && o.onSlow(); return; } pace(wall, now); } last = now; const t = Math.max(buf[0].t + .001, simT - DELAY + (lead || 0)), dt = clamp(t - tR, 0, .12); tR = t; U.t.value += dtR;
-      for (const e of ev) { if (e.id <= seen || e.t > t) continue; seen = e.id; if (e.k === 'kick') { B.sp = e.spin || 0; if (e.p === catchBy) caught = Math.min(caught, e.t); } else if (e.k === 'touch' || e.k === 'catch') B.sp = 0; if (e.k === 'goal') { celebrate = { t: e.t, side: e.side, who: e.who, kn: (hash(o.players[e.who[0]].name) & 3) < 2, a0: Math.atan2(Math.sign(e.x - 52.5), act[e.who[0]].z > 0 ? 1.1 : -1.1) - .3 }; U.goal = { side: e.side, t: U.t.value }; confetti(Math.sign(e.x - 52.5) * 57, e.side === 'h' ? [o.home.c1, o.home.c2 || '#fff', '#fff'] : [o.away.c1, o.away.c2 || '#fff', '#fff']); U.flareT = U.t.value; if (speed <= 1 && !reduce && view !== 'taktik') pendR = { shot: lastShot, at: e.t + 4.6, g: Math.sign(e.x - 52.5), from: e.t - 2.0, to: e.t + .55, z: e.y - 34 }; } else if (e.k === 'net') nets[e.s].hit = { t: e.t, z: e.y - 34, y: clamp(e.z, .3, 2.2), v: e.v }; else if (e.k === 'catch') { catchBy = e.p; caught = e.t + 6; } else if (e.k === 'kick') { if (e.p === catchBy) { catchBy = -1; } if (e.type === 'shot' || e.type === 'head') { hot = t + (e.type === 'shot' && e.kmh ? 1.3 : .5); tr.length = 0; if (e.kmh) lastShot = e; } if (e.type === 'shot') spray(B.x, B.z, e.dir, 14, 2.6); } else if (e.k === 'slide' || e.k === 'fall') { const a = act[e.p]; if (a) spray(a.x, a.z, e.dir || a.yaw, 22, 2); } else if (e.k === 'dive') { const a = act[e.p]; if (a) setTimeout(() => !closed && spray(a.g.position.x, a.g.position.z, a.yaw, 16, 1.6), (e.at + e.dur) * 1000); } else if (e.k === 'card') { cardT = e.t; cardM.color.set(e.red ? '#e0102a' : '#f8d000'); } else if (e.k === 'cut') { cut = true; } }
+      for (const e of ev) { if (e.id <= seen || e.t > t) continue; seen = e.id; olayIsle(e, t); }
+      if (sonra.length) sonra = sonra.filter(q => t < q.t || (q.f(), false));
       act.forEach((a, i) => { if (a.pend && t >= a.pend.at) { const p = a.pend; a.pend = null; Object.assign(o.players[i], p); dress(a, p); } });
       const g = U.goal, gu = g ? U.t.value - g.t : 99, ch = gu < 9 ? 1 - ss(5, 9, gu) : 0, press = ss(20, 48, Math.abs(B.x)) * .16; U.cheerH.value += ((g && g.side === 'h' ? ch : 0) + press + .05 - U.cheerH.value) * Math.min(1, dtR * 3); U.cheerA.value += ((g && g.side === 'a' ? ch : 0) + press * .7 + .05 - U.cheerA.value) * Math.min(1, dtR * 3); ledT.offset.x = (ledT.offset.x + dtR * .012) % 1;
       if (pendR && t >= pendR.at) { pendQ = pendR.shot; replay = { g: pendR.g, z: pendR.z, t: pendR.from, from: pendR.from, to: pendR.to, cam: 0 }; pendR = null; celebrate = null; cf.visible = false; mount.classList.add('m3d-isrep'); wipe(); cut = true; const rp = $('.m3d-rep'); rp.hidden = false; rp.querySelector('p').innerHTML = pendQ ? `<span><b>${pendQ.kmh}</b> ${T('km/sa', 'km/h')}</span><span><b>${pendQ.m}</b> m</span>` : ''; $('.m3d-goal').hidden = true; }
