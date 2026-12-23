@@ -402,7 +402,7 @@ const Match3D = (() => {
         float n2(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return texture2D(nT2,(i+f+.5)/256.).r;}
         float sg(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));}
         float bx(vec2 p,vec2 b){vec2 q=abs(p)-b;return abs(length(max(q,0.))+min(max(q.x,q.y),0.));}
-        float stripe(vec2 p,float w){return smoothstep(-.07,.07,sin((p.x+52.5+w)/105.*3.14159*18.));}
+        float stripe(vec2 p,float w){return smoothstep(-.035,.035,sin((p.x+52.5+w)/105.*3.14159*18.));}
         float lineD(vec2 p){vec2 q=vec2(abs(p.x),abs(p.y));float d=bx(p,vec2(52.44,33.94));d=min(d,abs(p.x)+1e3*step(34.,q.y));d=min(d,abs(length(p)-9.15));d=min(d,max(length(p)-.12,0.));
         d=min(d,min(sg(q,vec2(36.06,0.),vec2(36.06,20.1)),sg(q,vec2(36.06,20.1),vec2(52.5,20.1))));d=min(d,min(sg(q,vec2(47.06,0.),vec2(47.06,9.1)),sg(q,vec2(47.06,9.1),vec2(52.5,9.1))));
         d=min(d,max(length(q-vec2(41.5,0.))-.12,0.));d=min(d,abs(length(q-vec2(41.5,0.))-9.15)+1e3*step(36.,q.x));return min(d,abs(length(q-vec2(52.44,33.94))-1.)+1e3*step(52.5,q.x)+1e3*step(34.,q.y));}
@@ -421,15 +421,17 @@ const Match3D = (() => {
         varying vec3 wP;uniform sampler2D gT;float gH;vec2 gU;${RS}
         ${TURF}`)
         .replace('#include <color_fragment>', `#include <color_fragment>
-        vec2 p=wP.xz;float fw=fwidth(p.x)+fwidth(p.y),dc=length(cameraPosition-wP);vec3 vd=(cameraPosition-wP)/dc,m;float wear;vec3 g=turf(p,vd,m,wear);
-        // yaprak dokusu: şeridin yattığı yöne göre döner, ikinci katman döşeme tekrarını gizler
-        float sg0=stripe(p,0.)*2.-1.;gU=vec2(p.x,p.y*sg0)*.77;vec3 t1=texture2D(gT,gU).rgb,t2=texture2D(gT,mat2(.866,.5,-.5,.866)*p*.43+.21).rgb;gH=mix(t1.r,t2.r,.36);
-        float nearK=1.-smoothstep(9.,48.,dc);float lum=gH/.40;g*=mix(mix(1.,lum,.55),lum*lum*.62+lum*.42,nearK);
-        g=mix(g,g*vec3(1.75,1.28,.95),smoothstep(.35,.75,t1.g)*.75*nearK);g=mix(g,vec3(.020,.022,.009),(1.-smoothstep(.07,.20,gH))*.6*nearK); // kuru uçlar, dipte gölge
-        // yayın mesafesinde lifli doku: piksel boyu büyüdükçe söner
-        vec2 fb=vec2(p.x*9.,p.y*2.6);g*=1.+(n2(fb)-.5)*.34*(1.-smoothstep(.35,1.1,fw*9.))+(n2(p*2.7+3.)-.5)*.20*(1.-smoothstep(.4,1.2,fw*2.7));
+        vec2 p=wP.xz;float fw=fwidth(p.x)+fwidth(p.y),dc=length(cameraPosition-wP);vec3 vd=(cameraPosition-wP)/dc,m;float wear;
+        // yaprak dokusu: şeridin yattığı yöne göre döner. Ölçek piksel boyuna göre iki kademe arasında kayar; her uzaklıkta keskin kalır
+        float sg0=stripe(p,0.)*2.-1.;gU=vec2(p.x,p.y*sg0)*.77;vec2 pX=dFdx(p)*.77,pY=dFdy(p)*.77;float mn=min(length(pX),length(pY))*1024.,lv=clamp(log2(max(mn,1e-3)/3.4),0.,3.),l0=floor(lv),lf=lv-l0,s0=exp2(-l0),s1=s0*.5;
+        vec3 t1=mix(textureGrad(gT,gU*s0+l0*.37,pX*s0*.55,pY*s0*.55).rgb,textureGrad(gT,gU*s1+(l0+1.)*.37,pX*s1*.55,pY*s1*.55).rgb,smoothstep(.0,1.,lf));
+        mat2 R2=mat2(.866,.5,-.5,.866);vec3 t2=textureGrad(gT,R2*p*.531*s0+.21,R2*pX*.69*s0*.55,R2*pY*.69*s0*.55).rgb;gH=mix(t1.r,t2.r,.30);
+        vec3 g=turf(p+vec2((gH-.4)*.55,0.),vd,m,wear);
+        float nearK=1.-smoothstep(9.,48.,dc),lum=gH/.40,dk=1.-.34*smoothstep(0.,3.5,lv);g*=mix(1.,lum*lum*.62+lum*.42,dk);
+        g=mix(g,g*vec3(1.75,1.28,.95),smoothstep(.35,.75,t1.g)*.75*dk);g=mix(g,vec3(.020,.022,.009),(1.-smoothstep(.07,.20,gH))*.6*dk); // kuru uçlar, dipte gölge
+        g*=1.+(n2(p*2.7+3.)-.5)*.10*(1.-smoothstep(.4,1.2,fw*2.7));
         g=mix(g,mix(vec3(.105,.082,.043),vec3(.17,.142,.078),m.r)*(.45+1.1*gH/.5*.6),wear*(.80-.35*smoothstep(.3,.6,gH)));
-        float d=lineD(p)+(gH-.4)*.035*nearK;float ln=(1.-smoothstep(.055-fw*.35,.055+fw*.6+.006,d))*mix(.90,.55+.95*gH,nearK)*(.80+.28*m.r);g=mix(g,vec3(.72,.755,.70)*mix(1.,.55+.95*gH,nearK),clamp(ln,0.,1.)*.93);
+        float d=lineD(p)+(gH-.4)*.035*dk;float ln=(1.-smoothstep(.055-fw*.35,.055+fw*.6+.006,d))*mix(.90,.55+.95*gH,dk*.7)*(.80+.28*m.r);g=mix(g,vec3(.72,.755,.70)*mix(1.,.55+.95*gH,dk*.7),clamp(ln,0.,1.)*.93);
         diffuseColor.rgb=g*${wet ? '.74' : '1.'};`)
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         {float rsh=roofSh(wP);reflectedLight.directDiffuse*=rsh;reflectedLight.directSpecular*=rsh*${wet ? '.32' : '.45'};reflectedLight.indirectSpecular*=${wet ? '.38' : '.5'};vec3 V2=normalize(cameraPosition-wP);reflectedLight.directDiffuse+=rsh*diffuseColor.rgb*vec3(1.05,1.08,.40)*pow(clamp(dot(-V2,vec3(-.6,.0,.44)),0.,1.),3.)*(1.-V2.y)*${day ? '1.' : '0.'};}`)
