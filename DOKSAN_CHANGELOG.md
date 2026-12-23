@@ -1,5 +1,8 @@
 # DOKSAN — Değişiklikler
 
+## v0.10.0 — 2026-12-23 (dal `doksan/v0.10-mac-motoru`, yayınlanmadı) · Maç motoru
+On aşamalı geliştirme komutu uygulandı. Dosya dosya değişiklik: `doksan/onizleme/DEGISIKLIKLER.md`. Ölçümler ve eksikler: `doksan/onizleme/TEST_RAPORU.md`. Kariyer kaydı ve şema değişmedi.
+
 ## v0.9.0 — 2026-12-23 (dal `doksan/v0.9-akicilik`, yayınlanmadı) · Akıcılık
 **Hareket:** pas alan ve top süren oyuncu sabit hızla kaymıyor; kendi hızından başlayan sürekli bir eğriyle koşuyor (`glide`), hızlanma ve frenleme insan sınırında (`steer`). Hakemler de aynı kurala bağlı.
 **Takım yerleşimi:** topsuz takım arkadaşları birbirine 6 m'den fazla yaklaşınca açılıyor.
