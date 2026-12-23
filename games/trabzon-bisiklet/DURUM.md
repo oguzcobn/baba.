@@ -18,3 +18,21 @@
 - Tevfik Serdar A.L.: tsL/tsW çerçeve, TSP sınır, TSY düz platform, kind 'mozaik'; cephe okul sitesi fotoğrafına bakılarak, kat sayısı tahmin.
 - Yıldızlı TOKİ: TOKI/TKC/PLT (YL lise, RST restoran, CO1-CO2 çay ocağı), YTR iç yollar, tokiKur() [world.js]; ayrıntılar landmarks.js "Yıldızlı Anadolu Lisesi, TOKİ" bölümü; park araçları parkKur(), gece ışığı ICM [app.js]. Yerler OSM; cephe, kat, renk, çay ocağı yeri temsilî.
 - Sera Gölü: sera.js (vadi yükseltisi, Terrain Tiles z14), world.js 'Sera Gölü' bölümü (GOL kıyı çokgeni, GRY yollar, ince ızgara SF 6,25 m, golD göle uzaklık, ISK iskele, GYP yapılar), gol.js (orman, evler, su+yansıma, tesisler, tekneler, kazlar; golTik). LY=93,2 m. Kıyı yolu çizgisi, adacıklar, evler, binalar temsilî.
+
+- Deniz (deniz.js): Gerstner dalga + FFT ayrıntı dokusu, akıntı, kıyı kırılması, dere bulanıklığı; 6 seyreden + 5 demirli yük gemisi, römorkör, gırgırlar (ağ çeviren), takalar, sandallar, bağlı tekneler, martılar. isik.js gokL (mip) eklendi. BABA.'ya henüz aktarılmadı.
+
+- Yaya/trafik: doğuş çevredeki yolların tümüne uzunluk×ağırlıkla dağıtılıyor (havuz/agr/spawn), en az 9 m yaya / 17 m araç aralığı; kavşakta yol değiştirme, takip mesafesi, kavşakta yol verme. Sayılar 180/104/24 (telefon 95/52/14). BABA.'ya aktarılmadı.
+
+- Erdoğdu kavşağı (KP/K, world.js): OSM z19'dan yeniden çizilen yollar; IPO=İsmetpaşa İlkokulu, LSE=Erdoğdu Lisesi, ANO=1911 mektep, UG/ugY=üst geçit katı (yalnız y verilince), okulB/giris/cit/saha ortak okul yapıcıları (landmarks.js). Kat/cephe temsilî. BABA.'ya aktarılmadı.
+
+- Yol temizliği: KUT (world.js) = yolun çevresinden dolaştığı sabit yapılar; okul çitleri yol+kaldırım dışına itilir; bahçe duvarı, tezgâh, liman eşyası roadGap ile denetlenir; park etmiş dolmuşlar kaldırıldı. Denetim betikleri: t/aud.js (çarpışma kutuları), t/aud2.js (görünen geometri).
+
+- Meydan (MP/ZQ/DP/LPX pikselleri, yolKes): merkez sokakları OSM z19'dan yeniden çizildi, Uzun Sokak doğru yönde. OZ = özel binaların son yeri (PHOTO 6. alan); yuz()/vitrin()/sinema() cephe yapıcıları. KAL=Kanuni Anadolu Lisesi, HSA=halı saha, inMey=meydan taş döşemesi. İşletme adları düz yazı, logo yok. BABA.'ya aktarılmadı.
+
+- Moloz Kadınlar Pazarı: MZ/MK pikselleri, KPZ düz zemin (içinde sürülür), KPW(z) yarı genişlik, PSUR sur duvarı. İç mekân THREE.LOD ile uzakta gizlenir; satıcılar yayalar() resimleri (iY.z=3 duruş). BABA.'ya aktarılmadı.
+
+- Hanife Hatun Camii: HNP (yk=yükseltilmiş zemin, arazi kazılmaz), HNR merdiven rampaları hnY() ile sürülür; avluya girilir, harim kapısı kapalı çarpışma. ISI() = gece aydınlanan köşe renkli malzeme. BABA.'ya aktarılmadı.
+
+- Düzeltme turu: yol uçları OSM.roads üzerinde en yakın yola bağlanıyor (merkez 16 m, diğer 6 m); inCEN = çimensiz merkez zemini; Uzun Sokak telleri binaya/direğe bağlı; havada kalan yapılar t/a2.js ile taranıp taş temel listesi landmarks.js'e yazıldı (arazi/yol değişirse yeniden tara).
+
+- araba.js: ARC gövde ölçüleri, arabaGeo/arabaDoku (kesit örgü + tuval doku), filo() tür başına InstancedMesh (o.M), iS=tekerlek dönüşü. 3B yayalar: insan/y0-11.json+webp (bake/av.py + av.html üretir), kemik matrisleri dokuda (24 kare), adamKoy() yakındakileri çizer, uzaktakiler yaya.webp (6x2 kişi, 8 yön x 8 adım). Star Konutları STK, Çoban Ev CBE (sahibinin fotoğrafı); Y1-Y5 = Yıldızlı OSM z17 pikselleri. BABA.'ya aktarılmadı.

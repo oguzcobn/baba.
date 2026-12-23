@@ -3,7 +3,7 @@
 const TEL=matchMedia('(pointer:coarse)').matches;
 const W1=new THREE.DataTexture(new Uint8Array([188,188,188,255]),1,1);W1.needsUpdate=true;W1.colorSpace=THREE.SRGBColorSpace;
 const tload=(f,srgb=1,rep=1)=>{const t=new THREE.TextureLoader().load('foto/'+f,()=>{t.ok=1});t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=TEL?4:8;return t};
-const TX={cim:tload('cim.jpg'),orman:tload('orman.jpg'),beton:tload('beton.jpg'),asfalt:tload('asfalt.jpg'),siva:tload('siva.jpg'),kiremit:tload('kiremit.jpg'),kiremitN:tload('kiremit_n.jpg',0),parke:tload('parke.jpg'),parkeN:tload('parke_n.jpg',0),tas:tload('tas.jpg'),kaya:tload('kaya.jpg'),yaya:tload('yaya.webp',1,0),agac:tload('agac.webp',1,0),ot:tload('ot.webp',1,0)};
+const TX={cim:tload('cim.jpg'),orman:tload('orman.jpg'),beton:tload('beton.jpg'),asfalt:tload('asfalt.jpg'),siva:tload('siva.jpg'),kiremit:tload('kiremit.jpg'),kiremitN:tload('kiremit_n.jpg',0),parke:tload('parke.jpg'),parkeN:tload('parke_n.jpg',0),tas:tload('tas.jpg'),kaya:tload('kaya.jpg'),yaya:tload('yaya.webp?v=2',1,0),agac:tload('agac.webp',1,0),ot:tload('ot.webp',1,0)};
 TX.agac.anisotropy=TX.ot.anisotropy=2;
 // bütün malzemelerin ortak kullandığı değerler
 const G_={sun:{value:new THREE.Vector3(0,1,0)},wet:{value:0},gece:{value:0},t:{value:0},cim:{value:TX.cim},orman:{value:TX.orman},beton:{value:TX.beton},asf:{value:TX.asfalt},siva:{value:TX.siva},tas:{value:TX.tas},kaya:{value:TX.kaya}};
@@ -149,8 +149,8 @@ const yayaVS=`attribute vec3 iY;varying vec2 vTa,vTb;varying float vMx;`,yayaB=`
  cm=vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]);
  #endif
  vec2 cd=normalize(cm.xz+vec2(1e-4));vec3 rt=vec3(cd.y,0.,-cd.x);vec3 bk=vec3(cd.x,0.,cd.y);float vw=(atan(cd.x,cd.y)-iY.y)/6.2832*8.+32.,v0=floor(vw);vMx=smoothstep(.40,.60,vw-v0);
- vec2 o_=vec2(mod(iY.x,3.)*8.,floor(iY.x/3.)*8.+floor(mod(iY.z,8.)));vec2 t0=vec2(clamp(position.x+.5,.01,.99),clamp(position.y,.004,.996));
- vTa=vec2((o_.x+mod(v0,8.)+t0.x)/24.,1.-(o_.y+1.-t0.y)/16.);vTb=vec2((o_.x+mod(v0+1.,8.)+t0.x)/24.,1.-(o_.y+1.-t0.y)/16.);`;
+ vec2 o_=vec2(mod(iY.x,6.)*8.,floor(iY.x/6.)*8.+floor(mod(iY.z,8.)));vec2 t0=vec2(clamp(position.x+.5,.01,.99),clamp(position.y,.004,.996));
+ vTa=vec2((o_.x+mod(v0,8.)+t0.x)/48.,1.-(o_.y+1.-t0.y)/16.);vTb=vec2((o_.x+mod(v0+1.,8.)+t0.x)/48.,1.-(o_.y+1.-t0.y)/16.);`;
 const yayaMat=new THREE.MeshStandardMaterial({roughness:.88,map:TX.yaya,alphaTest:.5,alphaToCoverage:true});
 yayaMat.onBeforeCompile=h=>{h.uniforms.sunW=G_.sun;h.vertexShader=h.vertexShader.replace('#include <common>','#include <common>\nuniform vec3 sunW;'+yayaVS).replace('#include <beginnormal_vertex>',yayaB+'vec3 objectNormal=vec3(0.,0.,1.);').replace('#include <begin_vertex>','vec3 transformed=rt*position.x*.95+vec3(0.,position.y*1.9-.03,0.);')
   .replace('#include <normal_vertex>','{vec3 n_=normalize(bk*.75+rt*position.x*3.2+vec3(0.,.15,0.));vNormal=normalize((viewMatrix*vec4(n_,0.)).xyz);}').replace('#include <worldpos_vertex>','vec4 worldPosition=vec4((instanceMatrix*vec4(transformed*vec3(.5,1.,.5),1.)).xyz+sunW*.55,1.);');
@@ -175,7 +175,8 @@ otMat.onBeforeCompile=h=>{h.uniforms.tt=G_.t;h.vertexShader=h.vertexShader.repla
 
 /* ---- gökyüzü ---- */
 const SKG=`uniform sampler2D sk;uniform vec3 sd;uniform float sU,sE,skK;uniform vec3 skT;
-vec3 gok(vec3 v){float az=atan(v.x,-v.z)-atan(sd.x,-sd.z),el=asin(clamp(v.y,-1.,1.));vec2 q=vec2(sU+az/6.28318,1.-clamp((1.5708-el)/3.14159*1024./560.,.002,.985));vec3 e=pow(texture2D(sk,q).rgb,vec3(2.2));return e/(1.-min(e,vec3(.93)))*skK*skT;}
+vec3 gokL(vec3 v,float lo){float az=atan(v.x,-v.z)-atan(sd.x,-sd.z),el=asin(clamp(v.y,-1.,1.));vec2 q=vec2(sU+az/6.28318,1.-clamp((1.5708-el)/3.14159*1024./560.,.002,.985));vec3 e=pow(textureLod(sk,q,lo).rgb,vec3(2.2));return e/(1.-min(e,vec3(.93)))*skK*skT;}
+vec3 gok(vec3 v){return gokL(v,0.);}
 `;
 
 /* ---- son işlem: HDR hedef, ortam örtülmesi, ışık taşması, film eğrisi ---- */
