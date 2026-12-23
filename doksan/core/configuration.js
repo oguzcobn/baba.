@@ -23,6 +23,6 @@
     if (rank <= L.europe.length) return 'europe';
     return L.relegate && rank > n - L.relegate ? 'relegation' : '';
   }
-  D.config = { VERSION: '0.10.2', SCHEMA: 3, LEAGUES, league, system, zone };
+  D.config = { VERSION: '0.11.0', SCHEMA: 3, LEAGUES, league, system, zone };
   if (typeof module !== 'undefined') module.exports = D.config;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

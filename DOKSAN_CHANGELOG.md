@@ -1,5 +1,13 @@
 # DOKSAN — Değişiklikler
 
+## v0.11.0 — 2026-12-23 (yayınlanmadı) · Koşu, çalım, kaleci, tribün, model
+- Koşu: topu süren kaleye ve boş alana yönelir, ilk dokunuş yarım dönüşle açılır; topsuz oyuncu boş ve pas alabileceği yere gider (`bosYer`).
+- Çalım: vücut, makas, iç-dış, Marsilya, topu çekme, dur-kalk; simülasyon ve 3D hareket birlikte.
+- Kaleci: balistik uçuş, düşüş, kayma, düştüğü yerde doğrulma; havada durma ve ani iniş yok.
+- Tribün: 16 kişi × 4 duruş, alkış, ritimli zıplama, takım renginde meşale ve duman, oyun durunca tribün planı.
+- Model: kas hacmi ve hatları, oturan kol, manşet, dokuma, file panel, dikiş, arma, çorap ribi, ter.
+- Kafa ve ayak vuruşunda oyuncunun yeri vuruşa kadar her karede yenilenir (koşarken 48 cm'ye varan kayma giderildi).
+
 ## v0.10.2 — 2026-12-23 (yayınlanmadı) · Baraj ve forma
 Baraj omuz omuza durur, eller önde kavuşuk, vuruşta yerinde birlikte zıplar, sonra dağılır (`match2d.js`, `match3d.js`). Koşarken forma eteği gövdeye yakın kalır.
 
