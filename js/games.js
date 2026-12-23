@@ -1565,7 +1565,7 @@ const App = (() => {
     });
     else if (r === 'koz-ile-ayaz') openEmbeddedGame({
       title: T('Köz ile Ayaz', 'Ember and Frost'),
-      url: 'games/koz-ile-ayaz/index.html?v=1',
+      url: 'games/koz-ile-ayaz/index.html?v=2',
       tag: T('3D kılıç düellosu · 6 kapı', '3D sword duels · 6 gates'),
       lead: T('Ocak söndü, pınar sustu. Köz ya da Ayaz ol, altı muhafızın kapısını çal ve o gece ne olduğunu öğren. Her kapıdan sonra bir yetenek seçersin. Tek dövüş, talim ve izleme de var.', 'The hearth is out and the spring is silent. As Ember or Frost, face six guardians and learn what happened that night. Pick a gift after every gate. Single duels, practice and a watch mode are included. The game is in Turkish.'),
       tip: T('WASD yürü, J seri vur, K ağır, L dürt, U dön, I sıçra, F güç, Boşluk savun, Shift kaçın. Vuruş gelirken savunursan savuşturursun; ardından K ile karşı vur. İlk kez oynuyorsan Talim iyi başlangıç.', 'WASD move, J combo, K heavy, L thrust, U spin, I leap, F power, Space block, Shift dodge. Block just as a strike lands to parry, then press K to counter. New here? Start with Talim (practice).')

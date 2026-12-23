@@ -17,7 +17,7 @@ void blades(vec3 p,vec3 n,vec3 v,float rg,inout vec3 df,inout vec3 sp){ lineL(p,
 export function patch(m, o = {}) {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, o.uniforms || {});
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\n' + (o.vPars || '')).replace('#include <beginnormal_vertex>', o.vNormal || '#include <beginnormal_vertex>').replace('#include <begin_vertex>', o.vBegin || '#include <begin_vertex>')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; uniform float uTime;\n' + (o.vPars || '')).replace('#include <beginnormal_vertex>', o.vNormal || '#include <beginnormal_vertex>').replace('#include <begin_vertex>', o.vBegin || '#include <begin_vertex>')
       .replace('#include <project_vertex>', `#include <project_vertex>\n { vec4 w_=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n w_=instanceMatrix*w_;\n#endif\n vWP=(modelMatrix*w_).xyz; }`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\n' + lightGLSL + (o.fPars || '')).replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nfloat roughnessFactor_=-1.; vec3 emit_=vec3(0.);\n' + (o.fTop || ''))
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + (o.fColor || '')).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n if(roughnessFactor_>=0.) roughnessFactor=roughnessFactor_;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (o.fNormal || ''))
