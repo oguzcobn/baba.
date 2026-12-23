@@ -11,6 +11,7 @@
 **Gerçek hareket kayıtları:** elle yazılmış pozların büyük kısmı gerçek insan kaydıyla değişti (`data/match3d/moves.bin`, 187 KB, CMU mocap; araç: `tools/match3d/moves.py`): 5 ve 7 m/sn koşu, savunma kayması, üç ayrı duruş, beş ayrı futbolcunun top vuruşu, kaleci el atışı, fren, iki gol sevinci, eller belde. Bilek ve parmaklar kolun devamı gibi durur.
 **Pas:** pas öncesi gövde açılır, en çok ±49° döner; arkaya dönerek pas yok. Rakibin önce varacağı pas atılmaz. Kısa, sert, dış ayak, havadan pas ve degaj ayrı. Golcü ceza sahasına girmeden top geri çıkarılmaz (`yetisince`).
 **Kaleci:** topu göğsünde tutar, elle atar ya da degaj yapar; hazır duruşu ve kale vuruşu gerilmesi yenilendi.
+**Topa temas:** top artık yalnız ayak değince yön ve hız değiştirir. Senaryolu bölümlerde topu oyuncuya yapıştıran takip ve ekrandaki top yumuşatması kaldırıldı; oyuncu topa gider, gövde ve ayak dokunuşa uzanır. Ayak topa 0,30 m'den uzakken olan dokunuş: %46 → %4-5 (150 sn'lik kayıtlar).
 **İkili mücadele:** omuz omuza yaslanma, hava topunda rakip de sıçrar, ilk kontrol hareketi.
 **Yakın çekim:** oyuncunun çevresindeki renk halesi giderildi (alan derinliği öndeki rengi arkaya taşımıyor).
 **Animasyon:** karşılama, ayakta müdahale, sendeleme, top saklama, göğüsle kontrol.

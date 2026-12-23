@@ -198,11 +198,16 @@ const Match2D = (() => {
       }
       if (holder && !(beat && (beat.k === 'carry' || beat.k === 'flow'))) { // top ayakta: oyuncunun bir adım önünde, yumuşak takip
         const d = dir[holder.side] || 1, k = Math.min(1, dt * 15), hz = beat && beat.overhead ? 1.9 : 0;
-        if (v3 && !hz) { // top gövdenin baktığı yönde, ayağın önünde; rakip yakınsa araya beden girer
-          const p = holder, sp = Math.hypot(p.mx || 0, p.my || 0), tx = sp > .7 ? p.mx / sp : d, ty = sp > .7 ? p.my / sp : 0, q = 1 - Math.exp(-7 * dt); let fx = p.fx == null ? tx : p.fx, fy = p.fy || 0; fx += (tx - fx) * q; fy += (ty - fy) * q; p.fx = fx; p.fy = fy;
-          for (const e of live(p.side === 'h' ? 'a' : 'h')) { const ex = p.x - e.x, ey = p.y - e.y, l = Math.hypot(ex, ey) || .1; if (l < 2) { const g = (2 - l) * 1.1; fx += ex / l * g; fy += ey / l * g; } }
-          const l = Math.hypot(fx, fy) || 1, gx = p.x + fx / l * .6 - ball.x, gy = p.y + fy / l * .6 - ball.y, g = Math.hypot(gx, gy), m = g > .001 ? Math.min(g * Math.min(1, dt * 11), (6.5 + sp) * dt) / g : 0; // top ayağa ışınlanmaz, gerçek hızla gelir
-          ball.x += gx * m; ball.y += gy * m; ball.z += -ball.z * Math.min(1, dt * 9); ball.vx = ball.vy = ball.vz = 0; return;
+        if (v3 && !hz) { // top yalnız dokunuşla hareket eder: yürürken kısa dokunuşlar, dururken top ayağın dibinde bekler
+          const p = holder, sp = Math.hypot(p.mx || 0, p.my || 0), tx = sp > .7 ? p.mx / sp : d, ty = sp > .7 ? p.my / sp : 0; let fx = tx, fy = ty, yak = 9;
+          for (const e of live(p.side === 'h' ? 'a' : 'h')) { const ex = p.x - e.x, ey = p.y - e.y, l = Math.hypot(ex, ey) || .1; yak = Math.min(yak, l); if (l < 2) { const g = (2 - l) * 1.1; fx += ex / l * g; fy += ey / l * g; } }
+          const l = Math.hypot(fx, fy) || 1; fx /= l; fy /= l; const bx = ball.x - p.x, by = ball.y - p.y, r = Math.hypot(bx, by) || .01, ahead = bx * tx + by * ty;
+          if (ball.z > 0 || ball.vz) { ball.vz -= GRAV * dt; ball.z += ball.vz * dt; if (ball.z <= 0) { ball.z = 0; ball.vz = ball.vz < -1.6 ? -ball.vz * .3 : 0; } }
+          const f = Math.exp(-(sp < .7 && r < .8 ? 5 : 2.2) * dt); ball.vx *= f; ball.vy *= f; if (Math.hypot(ball.vx, ball.vy) < .12) ball.vx = ball.vy = 0; ball.x += ball.vx * dt; ball.y += ball.vy * dt; ball.tc = (ball.tc || 0) - dt;
+          if (r > .66) { const g = Math.min(3.2, (r - .6) * 7) * dt; p.x += bx / r * g; p.y += by / r * g; } // top uzaktaysa oyuncu topa gider, top oyuncuya gelmez
+          const gerek = sp > .7 ? ahead < .4 : yak < 1.6 && bx * fx + by * fy < 0; // yürüyüş dokunuşu / bedeni araya koymak için ayak altıyla çekme
+          if (gerek && ball.tc <= 0 && !(beat && beat.d - bt < .28 && beat.d > .4) /* vuruştan hemen önce topa dokunmaz */ && r < .74 && ball.z < .4) { const uz = sp > .7 ? .62 + sp * .1 : .5, ax = p.x + fx * uz - ball.x, ay = p.y + fy * uz - ball.y, al = Math.hypot(ax, ay) || 1, vv = sp > .7 ? sp * 1.2 + .5 + Math.min(1.2, al) : 2.2; ball.vx = ax / al * vv; ball.vy = ay / al * vv; ball.tc = .3; e3('touch', { p: pid(p), bx: ball.x, by: ball.y, z: ball.z }); }
+          return;
         }
         ball.x += (holder.x + (hz ? 0 : d * .9) - ball.x) * k; ball.y += (holder.y - ball.y) * k; ball.z += (hz - ball.z) * Math.min(1, dt * 9); ball.vx = ball.vy = ball.vz = 0;
         return;
@@ -1076,7 +1081,7 @@ const Match2D = (() => {
           const gap = dist(holder, ball);
           if (diagnostics) { const entry = diagnostics.passes[diagnostics.passes.length - 1]; if (entry) { entry.end = performance.now(); entry.receptionGap = gap; } }
           if (gap < 1.4) e3('touch', { p: pid(holder), bx: ball.x, by: ball.y, z: ball.z });
-          flight = null; ball.vx = ball.vy = 0; // ilk dokunuş: top alıcının ayağında / kafasında durur
+          flight = null; ball.vx = v3 ? (holder.mx || 0) * 1.05 : 0; ball.vy = v3 ? (holder.my || 0) * 1.05 : 0; ball.tc = .25; // ilk dokunuş: top alıcının ayağında / kafasında durur
         }
       }
       if (b.k === 'foul') { const red = b.card === 'R'; if (b.card) beats.unshift({ k: 'card', p: b.fouler, red, dogso: b.dogso, d: 1.5 }); beats.splice(b.card ? 1 : 0, 0, { k: 'call', fn: () => { if (red && b.fouler) startLeaving(b.fouler); const spot = b.foulSpot || AF(b.victim); setPiece(foulRestart(spot), spot, plan.out); plan.stage = 'over'; return []; } }); }
@@ -1186,7 +1191,7 @@ const Match2D = (() => {
       const chased = nd < 2.4 && nf && ((nf.x - h.x) * D.x + (nf.y - h.y) * D.y) < 0, g0 = S.prep ? 2.8 : chased ? top : front ? 4.2 : a.x < 35 && nd > 9 ? 3.8 : S.since > 1 ? top * .92 : 4.8; if (S.pace == null || chased || S.prep || S.t - (S.pt || 0) > 1.5) { if (S.pace == null || Math.abs(g0 - S.pace) > .5) { S.pace = g0; S.pt = S.t; } } S.sp += clamp(S.pace - S.sp, -4.2 * dt, 3.1 * dt);
       // topa dokunuş: top ayağın yanındayken yeni yöne itilir; hızlı koşuda uzun, baskıda kısa dokunuş
       const bx = ball.x - h.x, by = ball.y - h.y, r = Math.hypot(bx, by), ahead = bx * D.x + by * D.y, bv = ball.vx * D.x + ball.vy * D.y; S.tc = (S.tc || 0) - dt;
-      if (r < .95 && S.tc <= 0 && ball.z < .5 && (ahead < .5 || bv < S.sp * .8)) { const push = nd < 2.6 ? 1.28 : S.sp > 6 ? 1.62 : 1.45, sv = S.sp * push + .5; let ux = D.x, uy = D.y; if (nf && nd < 1.9) { const kx = (h.x - nf.x) / nd, ky = (h.y - nf.y) / nd, g = (1.9 - nd) * .55; ux += kx * g; uy += ky * g; const l = Math.hypot(ux, uy) || 1; ux /= l; uy /= l; } ball.vx = ux * sv; ball.vy = uy * sv; ball.vz = 0; ball.z = 0; S.tc = nd < 2.6 ? .22 : .3; e3('touch', { p: pid(h), bx: ball.x, by: ball.y, z: 0 }); }
+      if (r < .7 && S.tc <= 0 && ball.z < .5 && (ahead < .5 || bv < S.sp * .8)) { const push = nd < 2.6 ? 1.28 : S.sp > 6 ? 1.62 : 1.45, sv = S.sp * push + .5; let ux = D.x, uy = D.y; if (nf && nd < 1.9) { const kx = (h.x - nf.x) / nd, ky = (h.y - nf.y) / nd, g = (1.9 - nd) * .55; ux += kx * g; uy += ky * g; const l = Math.hypot(ux, uy) || 1; ux /= l; uy /= l; } ball.vx = ux * sv; ball.vy = uy * sv; ball.vz = 0; ball.z = 0; S.tc = nd < 2.6 ? .22 : .3; e3('touch', { p: pid(h), bx: ball.x, by: ball.y, z: 0 }); }
       const gx = ball.x + ball.vx * .12 - D.x * .35 - h.x, gy = ball.y + ball.vy * .12 - D.y * .35 - h.y, g = Math.hypot(gx, gy) || 1, v = S.sp * clamp(1 + (g - .25) * .22, .9, 1.22) * (g < .25 ? g * 4 : 1); steer(h, gx / g * v, gy / g * v, Math.min(7.5, A0.a), dt); { const sv = Math.hypot(h.mx, h.my); turnTo(h, sv > 1.2 ? Math.atan2(h.my, h.mx) : Math.atan2(D.y, D.x), sv > 4 ? 6 : 4.5, dt); } h.tx = h.x; h.ty = h.y; h.x = clamp(h.x, .3, W - .3); h.y = clamp(h.y, .3, H - .3);
       if (r > 3.2) { holder = null; S.rcv = h; S.kicker = null; } // topu açtı: artık sahipsiz
     }
@@ -1272,10 +1277,10 @@ const Match2D = (() => {
         // topun konumu stepBall()'da ilk hızdan hesaplanır (sürtünme / parabol / kavis)
       } else if (beat.k === 'carry') {
         // top sürme: top ayağa yapışık değildir; oyuncu topa yetiştikçe önüne doğru kısa dokunuşlarla iter
-        const r = beat.to; glide(r, beat, k, .92); r.tx = r.x; r.ty = r.y;
+        const r = beat.to; glide(r, beat, k, .92); if (v3) { const o1 = beat.ox || (beat.ox = [0, 0]), qx = ball.x - r.x - o1[0], qy = ball.y - r.y - o1[1], q = Math.hypot(qx, qy), sx = r.mx || 0, sy = r.my || 0, sl = Math.hypot(sx, sy) || 1, yan = Math.abs(qx * sy - qy * sx) / sl, geri = qx * sx + qy * sy < 0; const gh = q > .5 && (yan > .3 || geri) ? Math.min((geri ? sl : 2.5) + 2, (q - .35) * 9) : 0; beat.og = (beat.og || 0) + (gh - (beat.og || 0)) * (1 - Math.exp(-14 * dt)); if (q > .01) { const g = Math.min(q, beat.og * dt) / q; o1[0] += qx * g; o1[1] += qy * g; } r.x += o1[0]; r.y += o1[1]; } r.tx = r.x; r.ty = r.y;
         const dx = beat.rTo.x - beat.rFrom.x, dy = beat.rTo.y - beat.rFrom.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
         const ahead = (ball.x - r.x) * ux + (ball.y - r.y) * uy, off = Math.hypot(ball.x - r.x, ball.y - r.y);
-        if (ahead < .5 || off > 3.2) { if (off < 1.7) e3('touch', { p: pid(r), bx: ball.x, by: ball.y, z: 0 }); const v = L / beat.d * 1.8, ax = r.x + ux * 1.6 - ball.x, ay = r.y + uy * 1.6 - ball.y, al = Math.hypot(ax, ay) || 1, vv = off > 3.2 ? v * 1.5 : v; ball.vx = ax / al * vv; ball.vy = ay / al * vv; ball.z = 0; ball.vz = 0; if (diagnostics) diagnostics.touches = (diagnostics.touches || 0) + 1; }
+        if (v3 ? (ahead < .5 && off < .74 && (beat.tc = beat.tc || 0) <= bt && beat.d - bt > .2) || off > 3.2 : ahead < .5 || off > 3.2) { beat.tc = bt + .22; if (off < 1.7) e3('touch', { p: pid(r), bx: ball.x, by: ball.y, z: 0 }); const v = L / beat.d * 1.8, ax = r.x + ux * 1.6 - ball.x, ay = r.y + uy * 1.6 - ball.y, al = Math.hypot(ax, ay) || 1, vv = off > 3.2 ? v * 1.5 : v; ball.vx = ax / al * vv; ball.vy = ay / al * vv; ball.z = 0; ball.vz = 0; if (diagnostics) diagnostics.touches = (diagnostics.touches || 0) + 1; }
       }
     }
     // ikili mücadele: savunmacı topa gerçekten yetişmeden top el değiştirmez. Önce ayağını uzatıp topu dürter, top boşa çıkar, sonra ona koşup alır
@@ -1368,7 +1373,7 @@ const Match2D = (() => {
       updateOfficials(dt);
     }
     function feed3(dt) {
-      const ctl = !!holder && !flight && ball.z < .3, bk = beat && beat.k;
+      const ctl = false, bk = beat && beat.k;
       v3.push(dt, { pl: P.h.concat(P.a), ball, holder: pid(bk === 'carry' ? beat.to : holder), gk: holder && holder.pos === 'KL' && bk === 'flow' && FL ? (FL.gkMode || 'hold') : '', jock: bk === 'flow' && holder ? pid(pressing[def()]) : -1, refs: [ref, ars[0], ars[1]], state, beat: bk, ctl });
     }
     // 3D sahneyi hazırla: yüklenene kadar 2D saha oynar, hazır olunca yayına geçilir
