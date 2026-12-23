@@ -136,7 +136,7 @@ const Match2D = (() => {
     const flushDeferred = all => { while (deferred.length && (all || deferred[0].t <= simClock)) deferred.shift().f(); };
     const pid = p => p ? P.h.concat(P.a).indexOf(p) : -1;
     const e3 = (k, d) => { if (v3) v3.emit(k, d); };
-    const kick3 = (p, type, dest, x) => { if (!v3 || !p) return; const dx = dest.x - ball.x, dy = dest.y - ball.y; e3('kick', { p: pid(p), type, bx: ball.x, by: ball.y, dir: Math.atan2(dx, dy), left: type !== 'throw' && (p.pos === 'KN' || p.pos === 'BK') && p.base.y < 30, ...x }); };
+    const kick3 = (p, type, dest, x) => { if (!v3 || !p) return; const dx = dest.x - ball.x, dy = dest.y - ball.y; e3('kick', { p: pid(p), type, bx: ball.x, by: ball.y, z: ball.z, dir: Math.atan2(dx, dy), left: type !== 'throw' && (p.pos === 'KN' || p.pos === 'BK') && p.base.y < 30, ...x }); };
     const com = (min, txt, cls) => later(() => com0(min, txt, cls));
     const com0 = (min, txt, cls) => { q('.m2d-cm').textContent = min + "'"; const p = q('.m2d-com p'); p.textContent = txt; p.className = cls || ''; if (LIVE && o.commentator) o.commentator.say(min,txt,cls); };
 
@@ -952,7 +952,7 @@ const Match2D = (() => {
       if (kp && (out === 'save' || out === 'goal' || out === 'post')) { // kaleci topun köşesine doğru uzanır (dive)
         const wrong = out === 'goal' && Math.random() < .28, ty = out === 'save' ? b.dest.y : wrong ? kp.y - (gy - kp.y) * .6 : kp.y + (gy - kp.y) * (out === 'goal' ? .62 : .8);
         kp.dive = { t: performance.now(), dur: clamp(b.d * 1000, 320, 900), a: Math.atan2(clamp(ty, GY0 - 1.5, GY1 + 1.5) - kp.y, (out === 'save' ? b.dest.x : kp.x) - kp.x) };
-        const zAt = out === 'save' || out === 'goal' ? Math.max(.3, zEnd) : 1, lat = clamp(ty, GY0 - 1.5, GY1 + 1.5) - kp.y; if (v3 && Math.abs(lat) > .9) { const face = Math.atan2(b.from.x - kp.x, b.from.y - kp.y), dur = clamp(b.d * .8, .3, .55); e3('dive', { p: pid(kp), at: Math.max(.02, b.d - dur), dur, z: zAt, face, s: Math.sign(lat * -Math.sin(face)) || 1 }); }
+        const zAt = out === 'save' || out === 'goal' ? Math.max(.3, zEnd) : 1, lat = clamp(ty, GY0 - 1.5, GY1 + 1.5) - kp.y; if (v3 && Math.abs(lat) > .9) { const face = Math.atan2(b.from.x - kp.x, b.from.y - kp.y), dur = clamp(b.d * .8, .3, .55); e3('dive', { p: pid(kp), at: Math.max(.02, b.d - dur), dur, z: zAt, sx: out === 'save' ? b.dest.x : null, sy: out === 'save' ? b.dest.y : null, face, s: Math.sign(lat * -Math.sin(face)) || 1 }); }
         if (out !== 'save') { kp.tx = kp.x; kp.ty = clamp(ty, GY0 - 1, GY1 + 1); kp.sp = 9; }
       }
       fx.aim = null;
@@ -1057,7 +1057,7 @@ const Match2D = (() => {
         const r = beat.to; r.x = r.tx = lerp(beat.rFrom.x, beat.rTo.x, k); r.y = r.ty = lerp(beat.rFrom.y, beat.rTo.y, k);
         const dx = beat.rTo.x - beat.rFrom.x, dy = beat.rTo.y - beat.rFrom.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
         const ahead = (ball.x - r.x) * ux + (ball.y - r.y) * uy, off = Math.hypot(ball.x - r.x, ball.y - r.y);
-        if (ahead < .5 || off > 3.2) { const v = L / beat.d * 1.8, ax = r.x + ux * 1.6 - ball.x, ay = r.y + uy * 1.6 - ball.y, al = Math.hypot(ax, ay) || 1, vv = off > 3.2 ? v * 1.5 : v; ball.vx = ax / al * vv; ball.vy = ay / al * vv; ball.z = 0; ball.vz = 0; if (diagnostics) diagnostics.touches = (diagnostics.touches || 0) + 1; }
+        if (ahead < .5 || off > 3.2) { if (off < 1.2) e3('touch', { p: pid(r), bx: ball.x, by: ball.y, z: 0 }); const v = L / beat.d * 1.8, ax = r.x + ux * 1.6 - ball.x, ay = r.y + uy * 1.6 - ball.y, al = Math.hypot(ax, ay) || 1, vv = off > 3.2 ? v * 1.5 : v; ball.vx = ax / al * vv; ball.vy = ay / al * vv; ball.z = 0; ball.vz = 0; if (diagnostics) diagnostics.touches = (diagnostics.touches || 0) + 1; }
       }
     }
     function updateMatch(ts, dt) {
@@ -1113,7 +1113,7 @@ const Match2D = (() => {
     const locked = p => p === holder || (beat && (beat.k === 'pass' || beat.k === 'carry') && beat.to === p);
     function movePlayers(dt) {
       const nowMs = performance.now();
-      ['h', 'a'].forEach(s => live(s).forEach(p => { if (locked(p) && beat && beat.k !== 'result') return; if (p.stunUntil && nowMs < p.stunUntil) return; const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), sp = Math.min(p.sp || JOG, v3 ? 8.4 : 10) * dt * (v3 && !p.run && p.pos !== 'KL' && p !== pressing[s] && !(beat && beat.by === p) ? clamp(d / 4.5, .16, 1) : 1); if (d > .01) { const m = Math.min(d, sp); p.x += dx / d * m; p.y += dy / d * m; } if (p.run && Math.hypot(p.run.x - p.x, p.run.y - p.y) < .4 && !(beat && beat.k === 'result')) p.run = null; }));
+      ['h', 'a'].forEach(s => live(s).forEach(p => { if (locked(p) && beat && beat.k !== 'result') return; if (p.stunUntil && nowMs < p.stunUntil) return; const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), sp = Math.min(p.sp || JOG, v3 ? 8.4 : 10) * dt * (v3 && !p.run && p.pos !== 'KL' && p !== pressing[s] && !(beat && beat.by === p) ? clamp(d / 4.5, .16, 1) : 1); if (v3 && p.pos !== 'KL') { /* atalet: oyuncu hızını anında değiştiremez, hedefe yaklaşırken yavaşlar */ const vm = d > .01 ? Math.min(sp / Math.max(dt, 1e-4), d * 4.2) : 0, k = 1 - Math.exp(-dt * 6.5); p.mx = (p.mx || 0) + ((d > .01 ? dx / d * vm : 0) - (p.mx || 0)) * k; p.my = (p.my || 0) + ((d > .01 ? dy / d * vm : 0) - (p.my || 0)) * k; p.x += p.mx * dt; p.y += p.my * dt; } else if (d > .01) { const m = Math.min(d, sp); p.x += dx / d * m; p.y += dy / d * m; } if (p.run && Math.hypot(p.run.x - p.x, p.run.y - p.y) < .4 && !(beat && beat.k === 'result')) p.run = null; }));
       const all = live('h').concat(live('a'));
       for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const A = all[i], B = all[j], dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy) || .01; const MIN = v3 ? .85 : state === 'PLAYING' || state === 'CARD_SHOWN' ? 3.1 : 2.1; if (d < MIN && !(A.wall && B.wall)) { const m = (MIN - d) / 2 * .7, ux = dx / d, uy = dy / d; /* ayrışma kuvveti: daireler üst üste binmez */ if (!locked(A)) { A.x -= ux * m; A.y -= uy * m; } if (!locked(B)) { B.x += ux * m; B.y += uy * m; } } }
       P.h.concat(P.a).forEach(p => { p.x = clamp(p.x, -2, W + 2); p.y = clamp(p.y, -1.5, H + 1.5); });

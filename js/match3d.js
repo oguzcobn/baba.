@@ -105,6 +105,11 @@ const Match3D = (() => {
       const x=p.getX(i), y=p.getY(i), z=p.getZ(i), ax=Math.abs(x), v=uv.getY(i);
       if (v<.158 || y<.57 || y>1.42) continue; // gloves, boots, socks and collar
       const shirt=v>.405;
+      if (shirt && ax>.17 && y>1.12) { // kol: kumaş omuzdan dirseğe kola oturur, balon gibi şişmez
+        const t=((ax-.18818)*.16711-(y-1.3996)*.19161-(z-.02142)*.00219)/.06464, cx=.18818+t*.16711, cy=1.3996-t*.19161, cz=.02142-t*.00219;
+        const qx=ax-cx, qy=y-cy, qz=z-cz, d=Math.hypot(qx,qy,qz), w=ss(-.35,.12,t)*(1-ss(.118,.142,d))*(keeper?1-ss(.5,.72,t):1), lim=keeper?.07:.067;
+        if (w>0 && d>lim) { const f=lerp(1,(lim+(d-lim)*.3)/d,w); p.setXYZ(i,Math.sign(x)*(cx+qx*f),cy+qy*f,cz+qz*f); }
+      }
       let dx=x, dz=z-.028, room, phase;
       if (shirt) {
         // Pin the shoulder seam and sleeve, open the lower hem over the waistband.
@@ -253,6 +258,21 @@ const Match3D = (() => {
       wall: mk({ Neck: [6], '*Arm': [-22, 26, -30], '*ForeArm': [-42, 26, 0], '*Leg': [6], '*UpLeg': [-4] }), sit: mk({ '*UpLeg': [-84, 6, 0], '*Leg': [82], '*Arm': [-20, 0, -32], '*ForeArm': [-52, 18, 0], Spine: [8] }, .5),
     };
   }
+  /* ---------- iskelet çözücü: ileri kinematik + iki eklemli ters kinematik ----------
+     Ayak yere değdiği noktada kalır, vuran ayak topa, kalecinin elleri topa ulaşır. Hesap oyuncunun kendi (ölçeksiz) uzayında. */
+  const FP = new Float32Array(NB * 3), FQ = new Float32Array(NB * 4), T4 = new Float32Array(4), Q1 = new Float32Array(4), Q2 = new Float32Array(4), Qa = new Float32Array(4), Qb = new Float32Array(4), V1 = [0, 0, 0], V2 = [0, 0, 0], V3_ = [0, 0, 0], V4 = [0, 0, 0];
+  const mulQ = (o, i, a, j, b, k) => { const x = a[j], y = a[j + 1], z = a[j + 2], w = a[j + 3], X = b[k], Y = b[k + 1], Z = b[k + 2], W1 = b[k + 3]; o[i] = w * X + x * W1 + y * Z - z * Y; o[i + 1] = w * Y - x * Z + y * W1 + z * X; o[i + 2] = w * Z + x * Y - y * X + z * W1; o[i + 3] = w * W1 - x * X - y * Y - z * Z; };
+  const invMul = (o, i, a, j, b, k) => { T4[0] = -a[j]; T4[1] = -a[j + 1]; T4[2] = -a[j + 2]; T4[3] = a[j + 3]; mulQ(o, i, T4, 0, b, k); };
+  const rotV = (o, q, i, x, y, z) => { const a = q[i], b = q[i + 1], c = q[i + 2], w = q[i + 3], tx = 2 * (b * z - c * y), ty = 2 * (c * x - a * z), tz = 2 * (a * y - b * x); o[0] = x + w * tx + b * tz - c * ty; o[1] = y + w * ty + c * tx - a * tz; o[2] = z + w * tz + a * ty - b * tx; return o; };
+  const fromTo = (o, a, b) => { const la = Math.hypot(...a) || 1, lb = Math.hypot(...b) || 1; let x = (a[1] * b[2] - a[2] * b[1]) / la / lb, y = (a[2] * b[0] - a[0] * b[2]) / la / lb, z = (a[0] * b[1] - a[1] * b[0]) / la / lb, w = 1 + (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / la / lb; if (w < 1e-4) { x = 1; y = z = 0; w = 0; } const l = 1 / Math.hypot(x, y, z, w); o[0] = x * l; o[1] = y * l; o[2] = z * l; o[3] = w * l; };
+  function fk(o) { const J = A.hdr.joints, P = A.hdr.parents; for (let i = 0; i < NB; i++) { const p = P[i]; if (p < 0) { for (let k = 0; k < 4; k++) FQ[k] = o[k]; FP[0] = o[96]; FP[1] = o[97]; FP[2] = o[98]; } else { rotV(V1, FQ, p * 4, J[i][0] - J[p][0], J[i][1] - J[p][1], J[i][2] - J[p][2]); FP[i * 3] = FP[p * 3] + V1[0]; FP[i * 3 + 1] = FP[p * 3 + 1] + V1[1]; FP[i * 3 + 2] = FP[p * 3 + 2] + V1[2]; mulQ(FQ, i * 4, FQ, p * 4, o, i * 4); } } }
+  function reach(o, ia, tx, ty, tz) { // zincir: ia → ia+1 → ia+2; uç (tx,ty,tz) noktasına gider, ucun dünya yönü korunur
+    const ib = ia + 1, ic = ia + 2, par = A.hdr.parents[ia], H = ia * 3, K = ib * 3, E = ic * 3, hx = FP[H], hy = FP[H + 1], hz_ = FP[H + 2], k1 = [FP[K] - hx, FP[K + 1] - hy, FP[K + 2] - hz_], e1 = [FP[E] - FP[K], FP[E + 1] - FP[K + 1], FP[E + 2] - FP[K + 2]], a = Math.hypot(...k1), b = Math.hypot(...e1), u = [tx - hx, ty - hy, tz - hz_], L = Math.hypot(...u) || 1e-4, d = clamp(L, Math.abs(a - b) + .02, (a + b) * .996); u[0] /= L; u[1] /= L; u[2] /= L;
+    const old = [k1[0] + e1[0], k1[1] + e1[1], k1[2] + e1[2]]; fromTo(Q1, old, u); rotV(V2, Q1, 0, ...k1); let m = V2[0] * u[0] + V2[1] * u[1] + V2[2] * u[2]; V2[0] -= u[0] * m; V2[1] -= u[1] * m; V2[2] -= u[2] * m; let pl = Math.hypot(...V2); if (pl < .012) { V2[0] = -u[0] * u[2]; V2[1] = -u[1] * u[2]; V2[2] = 1 - u[2] * u[2]; pl = Math.hypot(...V2) || 1; }
+    const ca = clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1), sa = Math.sqrt(1 - ca * ca), k2 = [0, 1, 2].map(i => u[i] * a * ca + V2[i] / pl * a * sa), e2 = [0, 1, 2].map(i => u[i] * d - k2[i]);
+    fromTo(Q1, k1, k2); mulQ(Qa, 0, Q1, 0, FQ, ia * 4); rotV(V3_, Q1, 0, ...e1); fromTo(Q2, V3_, e2); mulQ(Qb, 0, Q1, 0, FQ, ib * 4); mulQ(Q1, 0, Q2, 0, Qb, 0); // Q1: alt kemiğin yeni yönü
+    invMul(o, ia * 4, FQ, par * 4, Qa, 0); qn(o, ia * 4); invMul(o, ib * 4, Qa, 0, Q1, 0); qn(o, ib * 4); invMul(o, ic * 4, Q1, 0, FQ, ic * 4); qn(o, ic * 4);
+  }
   const UP = new Float32Array(NB), LEGOFF = new Float32Array(NB), KICKRUN = new Float32Array(NB);
 
   const canvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
@@ -384,7 +404,7 @@ const Match3D = (() => {
       const g = new THREE.Group(), bones = JN.map((j, i) => { const b = new THREE.Bone(), p = PAR[i]; if (p < 0) { b.position.set(...j); g.add(b); } else b.position.set(j[0] - JN[p][0], j[1] - JN[p][1], j[2] - JN[p][2]); return b; });
       bones.forEach((b, i) => { if (PAR[i] >= 0) bones[PAR[i]].add(b); }); g.updateMatrixWorld(true); const sk = own(new THREE.Skeleton(bones)), id = new THREE.Matrix4();
       const add = (geo, mat, sh) => { const m = new THREE.SkinnedMesh(geo, mat); m.bind(sk, id); m.bindMode = 'detached'; m.bindMatrixInverse.identity(); m.frustumCulled = false; m.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 200); m.castShadow = sh; m.receiveShadow = true; m.matrixAutoUpdate = false; S.add(m); if (geo.lod) { const set = i => geo.setDrawRange(geo.lod[i][0], geo.lod[i][1]); m.onBeforeRender = () => set(m.far ? 1 : 0); m.onAfterRender = () => set(0); m.onBeforeShadow = () => set(1); m.onAfterShadow = () => set(0); } return m; };
-      S.add(g); return { g, bones, add, out: new Float32Array(99), tmp: new Float32Array(99), ms: [], x: 0, z: 0, yaw: 0, ph: Math.random(), v: 0, lift: 0, tilt: 0, acts: [], seed: Math.random() * 9 };
+      S.add(g); return { g, bones, add, out: new Float32Array(99), tmp: new Float32Array(99), ms: [], x: 0, z: 0, yaw: 0, ph: Math.random(), v: 0, lift: 0, tilt: 0, acts: [], seed: Math.random() * 9, w: 0, lx: 0, lz: 0, key: '', it: 9, inr: new Float32Array(99), last: new Float32Array(99), ft: [{ x: 0, z: 0, ox: 0, oz: 0, on: false }, { x: 0, z: 0, ox: 0, oz: 0, on: false }], hw: 0, stride: 2 };
     }
     function dress(a, p) {
       const { h, tone, sfx, hr, hc } = person(p), gk = p.pos === 'KL'; a.name = p.name; a.num = p.num;
@@ -587,29 +607,37 @@ const Match3D = (() => {
     const LOCO = [['idle', 0], ['walk', 1.45], ['jog', 3.2], ['run', 4.6]];
     function locomotion(a, v, rel, dt) { // rel: hız yönü − gövde yönü
       const K = A.clips, o1 = a.out, o2 = a.tmp; let stride = 1.5;
-      if (v < 3 && Math.abs(rel) > 1.05 && v > .25) { const back = Math.abs(rel) > 2.2, c = back ? K.back : K.left; sample(K.idle, a.idle || 0, false, o1); sample(c, a.ph * c.n, !back && rel < 0, o2); blend(o1, o2, clamp(v / .8, 0, 1)); blend(o1, POSE.crouch, .35); stride = back ? lerp(.8, 1.7, v / 3) : lerp(.65, 1.5, v / 3); }
-      else { let i = 0; while (i < 2 && v > LOCO[i + 1][1]) i++; const [n0, v0] = LOCO[i], [n1, v1] = LOCO[i + 1], u = clamp((v - v0) / (v1 - v0), 0, 1), c0 = K[n0], c1 = K[n1]; sample(c0, i ? a.ph * c0.n : a.idle || 0, false, o1); sample(c1, a.ph * c1.n, false, o2); blend(o1, o2, u); const s0 = i ? c0.stride : 1.2; stride = lerp(s0, c1.stride, u);
+      if (v < (a.gk ? 6.5 : 3) && Math.abs(rel) > (a.mode ? .9 : 1.15) && v > .25) { a.mode = Math.abs(rel) > (a.mode === 2 ? 2.05 : 2.35) ? 2 : rel < 0 ? -1 : 1; const back = a.mode === 2, c = back ? K.back : K.left; sample(K.idle, a.idle || 0, false, o1); sample(c, a.ph * c.n, !back && rel < 0, o2); blend(o1, o2, clamp(v / .8, 0, 1)); blend(o1, POSE.crouch, .35); stride = back ? lerp(.8, 1.9, Math.min(1.2, v / 3)) : lerp(.65, 1.6, Math.min(1.3, v / 3)); }
+      else { a.mode = 0; let i = 0; while (i < 2 && v > LOCO[i + 1][1]) i++; const [n0, v0] = LOCO[i], [n1, v1] = LOCO[i + 1], u = clamp((v - v0) / (v1 - v0), 0, 1), c0 = K[n0], c1 = K[n1]; sample(c0, i ? a.ph * c0.n : a.idle || 0, false, o1); sample(c1, a.ph * c1.n, false, o2); blend(o1, o2, u); const s0 = i ? c0.stride : 1.2; stride = lerp(s0, c1.stride, u);
         if (v > 4.6) { const k = clamp((v - 4.6) / 4, 0, 1); stride *= 1 + k * .42; for (const b of ['LeftUpLeg', 'RightUpLeg', 'LeftArm', 'RightArm']) { const j = BI[b] * 4, w = 1 + k * .16; o1[j] *= w; qn(o1, j); } o1[0] += k * .045; qn(o1, 0); } }
-      a.ph = (a.ph + v * dt / (stride * (a.sc || 1))) % 1; a.idle = ((a.idle || a.seed * 7) + dt * 24) % K.idle.n;
+      a.stride = stride * (a.sc || 1); let adv = v * dt / a.stride; if (a.fix > 0) { const q = Math.min(1, dt / a.fix); adv = Math.max(adv * .35, adv + a.cor * q); a.cor -= a.cor * q; a.fix -= dt; } a.ph = (a.ph + adv) % 1; a.idle = ((a.idle || a.seed * 7) + dt * 24) % K.idle.n;
     }
     function stepActor(a, i, t, dt, isRef) {
-      const get = isRef ? f => [f.r[i * 2], f.r[i * 2 + 1]] : f => [f.p[i * 2], f.p[i * 2 + 1]]; const w = isRef ? .4 : .26;
+      const get = isRef ? f => [f.r[i * 2], f.r[i * 2 + 1]] : f => [f.p[i * 2], f.p[i * 2 + 1]]; const w = isRef ? .4 : .3;
       filt(get, t, w, tmpA); const x = tmpA[0] - W / 2, z = tmpA[1] - H / 2; filt(get, t + .05, w, tmpB); const x2 = tmpB[0] - W / 2, z2 = tmpB[1] - H / 2; filt(get, t - .05, w, tmpB); let vx = (x2 - tmpB[0] + W / 2) / .1, vz = (z2 - tmpB[1] + H / 2) / .1, v = Math.hypot(vx, vz); if (v > 13) v = 8;
-      a.v += (v - a.v) * Math.min(1, dt * 12); v = a.v; const f = buf[idxAt(t)], fb = Math.atan2(B.x - x, B.z - z), mv = Math.atan2(vx, vz); let want = v > 3 || (f.h === i && v > .7) ? mv : fb; const relb = Math.atan2(Math.sin(mv - fb), Math.cos(mv - fb)); if (v > .9 && v <= 3 && Math.abs(relb) < 1.0) want = mv; if (!isRef && f.off[i] === 2) want = mv;
+      a.v += (v - a.v) * (1 - Math.exp(-14 * dt)); if (cut0) a.v = v; v = a.v; a.gk = !isRef && o.players[i].pos === 'KL';
+      // ivme (m/s²): gövde hızlanırken öne, frenlerken geriye, dönerken içe yatar
+      { const h = .11; filt(get, t + h, w, tmpA); const ax0 = tmpA[0], az0 = tmpA[1]; filt(get, t - h, w, tmpA); let lx = (ax0 + tmpA[0] - 2 * (x + W / 2)) / (h * h) / 9.81, lz = (az0 + tmpA[1] - 2 * (z + H / 2)) / (h * h) / 9.81; const l = Math.hypot(lx, lz), m = l > .42 ? .42 / l : 1, k = 1 - Math.exp(-9 * dt); a.lx += (lx * m - a.lx) * k; a.lz += (lz * m - a.lz) * k; if (cut0) a.lx = a.lz = 0; } const f = buf[idxAt(t)], fb = Math.atan2(B.x - x, B.z - z), mv = Math.atan2(vx, vz); let want = v > 3 || (f.h === i && v > .7) ? mv : fb; const relb = Math.atan2(Math.sin(mv - fb), Math.cos(mv - fb)); if (v > .9 && v <= 3 && Math.abs(relb) < 1.0) want = mv; if (!isRef && f.off[i] === 2) want = mv; if (a.gk && v < 6.5 && Math.hypot(B.x - x, B.z - z) < 32 && f.h !== i) want = fb;
       // olaylar (gelecekteki vuruşlar dâhil)
-      let A0 = null; const E = isRef ? [] : ev; for (const e of E) { if (e.p !== i) continue; const u = t - e.t; if (e.k === 'kick' && u > -.42 && u < .75) A0 = e; else if (e.k === 'dive' && u > e.at - .12 && u < e.at + e.dur + 1.5) A0 = e; else if (e.k === 'slide' && u > -.25 && u < 1.6) A0 = e; else if (e.k === 'fall' && u > .05 && u < 2.3) A0 = e; }
+      let A0 = null, TO = null; const E = isRef ? [] : ev; for (const e of E) { if (e.p !== i) continue; const u = t - e.t; if (e.k === 'kick' && u > -.42 && u < .75) A0 = e; else if (e.k === 'dive' && u > e.at - .12 && u < e.at + e.dur + 1.5) A0 = e; else if (e.k === 'slide' && u > -.25 && u < 1.6) A0 = e; else if (e.k === 'fall' && u > .05 && u < 2.3) A0 = e; else if (e.k === 'touch' && u > -.16 && u < .16) TO = e; }
       if (A0 && A0.k === 'kick' && A0.dir != null && t - A0.t < .18) want = A0.dir; if (A0 && A0.k === 'dive') want = A0.face; if (A0 && A0.k === 'slide' && A0.dir != null) want = A0.dir;
-      let d = Math.atan2(Math.sin(want - a.yaw), Math.cos(want - a.yaw)); a.yaw += d * Math.min(1, dt * (A0 ? 13 : v > 3 ? 9 : 5.5)); if (cut0) a.yaw = want;
+      let d = Math.atan2(Math.sin(want - a.yaw), Math.cos(want - a.yaw)); { const om = A0 ? 15 : v > 3 ? 11 : 7.5, x0 = -d, m = (a.w + om * x0) * dt, ex = Math.exp(-om * dt); a.w = clamp((a.w - om * m) * ex, -11, 11); a.yaw += (x0 + m) * ex - x0; } if (cut0) { a.yaw = want; a.w = 0; }
+      // vuruş koşusu: adım döngüsü, destek ayağı tam vuruş anında yerde olacak biçimde ayarlanır
+      if (A0 && A0.k === 'kick' && A0.type !== 'throw' && A0.type !== 'head' && a.kid !== A0.id) { a.kid = A0.id; const u = A0.t - t; if (u > .1 && v > 1.2) { const c = (A0.left ? .66 : .17) - (a.ph + v * u / a.stride); a.cor = c - Math.round(c); a.fix = u - .04; } }
       const rel = Math.atan2(Math.sin(mv - a.yaw), Math.cos(mv - a.yaw)); locomotion(a, v, rel, dt); const o1 = a.out, o2 = a.tmp; o1[96] *= .6; o1[98] = 0;
       let lift = 0, tilt = 0, sx = 0, head = 1, ox = 0, oz = 0; const gk = !isRef && o.players[i].pos === 'KL', near = Math.hypot(B.x - x, B.z - z);
-      if (gk && v < 2.6 && near < 45) blend(o1, POSE.ready, ss(48, 22, near) * (1 - ss(1, 2.6, v)) * .92); else if (!isRef && v < 2 && near < 16 && f.h !== i && f.st === 'PLAYING') blend(o1, POSE.crouch, .5 * (1 - ss(.8, 2, v)));
+      if (gk && near < 45 && (v < 2.6 || a.mode)) blend(o1, POSE.ready, ss(48, 22, near) * lerp(.92, a.mode ? .5 : 0, ss(1, 2.6, v))); else if (!isRef && v < 2 && near < 16 && f.h !== i && f.st === 'PLAYING') blend(o1, POSE.crouch, .5 * (1 - ss(.8, 2, v)));
       if (!isRef && f.off[i] === 3) blend(o1, POSE.wall, .95);
       if (A0) { const u = t - A0.t;
         if (A0.k === 'kick') {
           if (A0.type === 'head') { const c = A.clips.jump; sample(c, (c.key + u * 1.25) * c.fps, false, o2); const g = Math.max(0, o2[97] - .98); const e = ss(-.42, -.26, u) * (1 - ss(.38, .6, u)); o2[97] = Math.min(o2[97], .99); blend(o1, o2, e * .9); lift = Math.min(.55, g) * e; const n = ss(-.12, .02, u) * (1 - ss(.02, .22, u)); eadd(o1, 'Spine1', .35 * n - .22 * ss(-.35, -.1, u) * (1 - n)); eadd(o1, 'Neck', .4 * n); head = 0; }
           else if (A0.type === 'throw') { const e = ss(-.42, -.25, u) * (1 - ss(.35, .7, u)); blend(o1, POSE.over, e); blend(o1, POSE.release, ss(-.1, .06, u) * (1 - ss(.25, .6, u))); head = .3; }
-          else { const c = A0.type === 'shot' ? A.clips.shot : A.clips.pass, m = A0.left; sample(c, (c.key + u * (A0.type === 'shot' ? 1.05 : 1.25)) * c.fps, m, o2); const e = ss(-.42, -.24, u) * (1 - ss(.32, .62, u)); let M = null; if (v > 2.6) { M = m ? KRL : KICKRUN; } blend(o1, o2, e, M); head = .4; }
-        } else if (A0.k === 'dive') { const q = clamp((u - A0.at) / A0.dur, 0, 1), e = ss(-.12, .12, u - A0.at), dn = 1 - ss(.75, 1.5, u - A0.at - A0.dur), k = Math.sin(q * Math.PI / 2) * dn; blend(o1, POSE.dive, e * dn); const hi = clamp(A0.z, .15, 2.1); lift = Math.sin(q * Math.PI) * .25 + (q < 1 ? k * hi * .55 : lerp(hi * .55, .02, ss(0, .22, u - A0.at - A0.dur)) * dn); tilt = -A0.s * k * lerp(78, 88, q) * D2R; sx = -A0.s * k * .95; head = 0; o1[97] = lerp(o1[97], .93, e * dn); if (dn < 1 && dn > 0) blend(o1, POSE.kneel, Math.sin(dn * Math.PI) * .7); }
+          else { const c = A0.type === 'shot' ? A.clips.shot : A.clips.pass, m = A0.left; sample(c, (c.key + .035 + u * (A0.type === 'shot' ? 1.05 : 1.25)) * c.fps, m, o2); const e = ss(-.42, -.24, u) * (1 - ss(.32, .62, u)); let M = null; if (v > 2.6) { M = m ? KRL : KICKRUN; } blend(o1, o2, e, M); head = .4; }
+        } else if (A0.k === 'dive') { const q = clamp((u - A0.at) / A0.dur, 0, 1), e = ss(-.12, .12, u - A0.at), dn = 1 - ss(.75, 1.5, u - A0.at - A0.dur), k = Math.sin(q * Math.PI / 2) * dn; blend(o1, POSE.dive, e * dn); const hi = clamp(A0.z, .15, 2.1); lift = Math.sin(q * Math.PI) * .25 + (q < 1 ? k * hi * .55 : lerp(hi * .55, .02, ss(0, .22, u - A0.at - A0.dur)) * dn); tilt = -A0.s * k * lerp(78, 88, q) * D2R; sx = -A0.s * k * .95; head = 0;
+          if (A0.sx != null) { // kurtarış: topun kale çizgisindeki gerçek noktasına uzanır; açı ve yükselme ona göre seçilir
+            const cy = Math.cos(A0.face), sy = Math.sin(A0.face), X = (A0.sx - W / 2 - x) * cy - (A0.sy - H / 2 - z) * sy, sd = Math.sign(X) || 1, Y = clamp(A0.z + .1, .25, 2.5), fi = clamp(Math.atan2(Math.abs(X) * 1.5 + .25, Math.max(.12, Y - .45)), .5, 1.5), R = 1.98 * (a.sc || 1), dw = ss(0, .3, u - A0.at - A0.dur), push = Math.sin(q * Math.PI / 2), ph = lerp(fi, 1.5, dw);
+            tilt = -sd * ph * push * dn; sx = clamp(X - sd * R * Math.sin(fi), -1.5, 1.5) * push * dn; lift = lerp(clamp(Y - R * Math.cos(fi), 0, 1.35) * push, .04, dw) * dn; }
+          o1[97] = lerp(o1[97], .93, e * dn); if (dn < 1 && dn > 0) blend(o1, POSE.kneel, Math.sin(dn * Math.PI) * .7); }
         else if (A0.k === 'slide') { const e = ss(-.2, .08, u) * (1 - ss(.85, 1.35, u)); blend(o1, POSE.slide, e); if (u > .8) blend(o1, POSE.kneel, Math.sin(ss(.8, 1.5, u) * Math.PI) * .7); head = 0; }
         else if (A0.k === 'fall') { const e = ss(.05, .42, u) * (1 - ss(1.5, 2.1, u)); lift = Math.sin(ss(.05, .42, u) * Math.PI) * .22; blend(o1, POSE.fall, e); if (u > 1.4) blend(o1, POSE.kneel, Math.sin(ss(1.4, 2.3, u) * Math.PI) * .8); head = 0; } }
       if (!celebrate) a.kn = 0; if (celebrate && !isRef && t > celebrate.t && t < celebrate.t + 5) { const u = t - celebrate.t, me = celebrate.who.indexOf(i); if (me >= 0) { const e = ss(.2, .6, u); const kn = me === 0 && celebrate.kn && v < 2.6; blend(o1, me % 2 ? POSE.arms : u < 2.2 ? POSE.wings : celebrate.kn ? POSE.arms : POSE.point, e * .92, UP); if (kn) { a.kn = Math.min(1, (a.kn || 0) + dt * 3.2); blend(o1, POSE.knees, ss(0, 1, a.kn) * (1 - ss(4.2, 4.9, u))); } else if (v < 1) lift = Math.abs(Math.sin(t * 6.5 + a.seed)) * .24 * e; } else if (o.players[i].side !== celebrate.side && v < 2) { eadd(o1, 'Neck', .35); eadd(o1, 'Head', .25); head = 0; } }
@@ -617,13 +645,36 @@ const Match3D = (() => {
       if (isRef && i > 0 && f.flag === i) blend(o1, POSE.flag, 1, UP); if (isRef && i === 0) { const u = t - cardT, e = ss(0, .3, u) * (1 - ss(1.5, 1.9, u)); card.visible = e > .3; if (e > 0) blend(o1, POSE.card, e, UP); }
       if (head > 0) { let h = Math.atan2(Math.sin(fb - a.yaw), Math.cos(fb - a.yaw)); h = clamp(h, -1.15, 1.15) * head; a.hy = (a.hy || 0) + (h - (a.hy || 0)) * Math.min(1, dt * 7); yadd(o1, 'Spine1', a.hy * .18); yadd(o1, 'Neck', a.hy * .32); yadd(o1, 'Head', a.hy * .38); if (near < 7) eadd(o1, 'Neck', .18 * (1 - near / 7)); }
       if (A0 && A0.k === 'kick' && A0.dir != null && A0.type !== 'throw' && A0.type !== 'head') { // destek ayağı: vuruş anında top tam ayağın ucunda olsun
-        if (!A0.o) { filt(get, A0.t, w, tmpB); const q = A0.left ? 1 : -1, dx = A0.bx - tmpB[0] - Math.sin(A0.dir) * .62 - q * Math.cos(A0.dir) * .16, dz = A0.by - tmpB[1] - Math.cos(A0.dir) * .62 + q * Math.sin(A0.dir) * .16, L = Math.max(1, Math.hypot(dx, dz) / 1.7); A0.o = [dx / L, dz / L]; }
+        if (!A0.o) { filt(get, A0.t, w, tmpB); const q = A0.left ? 1 : -1, dx = A0.bx - tmpB[0] - Math.sin(A0.dir) * .44 - q * Math.cos(A0.dir) * .26, dz = A0.by - tmpB[1] - Math.cos(A0.dir) * .44 + q * Math.sin(A0.dir) * .26, L = Math.max(1, Math.hypot(dx, dz) / 1.7); A0.o = [dx / L, dz / L]; }
         const u = t - A0.t, e = ss(-.45, -.04, u) * (1 - ss(.08, .75, u)); ox = A0.o[0] * e; oz = A0.o[1] * e; }
-      a.tilt = tilt; const cs = Math.cos(a.yaw), sn = Math.sin(a.yaw); a.g.position.set(x + sx * cs + ox, lift, z - sx * sn + oz); a.x = x; a.z = z; const vis = isRef || f.off[i] !== 1; show(a, vis);
+      // eller rahat: parmaklar hafif kıvrık; gövde dönüşe önden girer
+      if (!(a.gk && A0 && A0.k === 'dive')) { yadd(o1, 'LeftHandFinger1', -.5); yadd(o1, 'RightHandFinger1', .5); eadd(o1, 'LeftHandFinger1', .35); eadd(o1, 'RightHandFinger1', .35); } yadd(o1, 'Spine', clamp(a.w * .035, -.22, .22));
+      const flat = !A0 || A0.k === 'kick'; if (flat) { const cs = Math.cos(a.yaw), sn = Math.sin(a.yaw), lx = a.lx * cs - a.lz * sn, lz = a.lx * sn + a.lz * cs, l = Math.hypot(lx, lz); if (l > .004) { const an = l * .62, S0 = Math.sin(an / 2) / l; Q1[0] = lz * S0; Q1[1] = 0; Q1[2] = -lx * S0; Q1[3] = Math.cos(an / 2); mulQ(Q2, 0, Q1, 0, o1, 0); for (let k = 0; k < 4; k++) o1[k] = Q2[k]; rotV(V4, Q1, 0, o1[96], o1[97], o1[98]); o1[96] = V4[0]; o1[97] = V4[1]; o1[98] = V4[2]; } }
+      // eylemsizlikli geçiş: hareket türü değişince eski poz farkı yumuşakça söner, sıçrama olmaz
+      { const key = (A0 ? A0.k + A0.id : '') + '|' + a.mode + '|' + (isRef ? 0 : f.off[i]) + (celebrate && !isRef && t > celebrate.t ? 'c' : '') + (i === catchBy && t < caught ? 'k' : ''); if (cut0) { a.it = 9; a.key = key; } else if (key !== a.key) { a.key = key; a.it = 0; for (let b = 0; b < 96; b += 4) { const j = b; T4[0] = -o1[j]; T4[1] = -o1[j + 1]; T4[2] = -o1[j + 2]; T4[3] = o1[j + 3]; Q2.set(T4); mulQ(a.inr, j, a.last, j, Q2, 0); if (a.inr[j + 3] < 0) for (let k = 0; k < 4; k++) a.inr[j + k] *= -1; } for (let k = 96; k < 99; k++) a.inr[k] = a.last[k] - o1[k]; }
+        a.it += dt; const T0 = .3; if (a.it < T0) { const e = 1 - ss(0, T0, a.it); for (let b = 0; b < 96; b += 4) { Q1[0] = a.inr[b] * e; Q1[1] = a.inr[b + 1] * e; Q1[2] = a.inr[b + 2] * e; Q1[3] = 1 + (a.inr[b + 3] - 1) * e; qn(Q1, 0); mulQ(Q2, 0, Q1, 0, o1, b); for (let k = 0; k < 4; k++) o1[b + k] = Q2[k]; } for (let k = 96; k < 99; k++) o1[k] += a.inr[k] * e; } a.last.set(o1); }
+      a.tilt = tilt; const cs = Math.cos(a.yaw), sn = Math.sin(a.yaw), vis = isRef || f.off[i] !== 1, P0 = a.sep || (a.sep = [0, 0]); let qx = 0, qz = 0; // gövdeler iç içe geçmez: yakın iki oyuncu omuz mesafesine yumuşakça ayrılır
+      if (vis && flat) for (const q of ALL) { if (q === a || !q.g.visible) continue; const dx = x - q.x, dz = z - q.z, d2 = dx * dx + dz * dz; if (d2 < .81 && d2 > 1e-6 && Math.abs(q.tilt) < .1) { const l = Math.sqrt(d2), m = (.9 - l) * .5 / l; qx += dx * m; qz += dz * m; } }
+      { const k = 1 - Math.exp(-10 * dt), h = A0 && A0.k === 'kick' ? .35 : 1; P0[0] += (clamp(qx, -.4, .4) * h - P0[0]) * k; P0[1] += (clamp(qz, -.4, .4) * h - P0[1]) * k; }
+      const gx = x + sx * cs + ox + P0[0], gz = z - sx * sn + oz + P0[1]; a.g.position.set(gx, lift, gz); a.x = x; a.z = z; show(a, vis);
       if (vis) {
+        const sc = a.sc || 1; fk(o1);
+        // ayak kilidi: parmak ucu yere değdiği sürece dünyada aynı noktada kalır
+        const kickLeg = A0 && A0.k === 'kick' && A0.type !== 'throw' && A0.type !== 'head' ? (A0.left ? 0 : 1) : -1, ku = A0 ? t - A0.t : 0, kw = kickLeg < 0 ? 0 : ss(-.1, -.008, ku) * (1 - ss(.025, .13, ku));
+        let tl = -1, tw = 0; if (TO && kickLeg < 0) { if (a.tid !== TO.id) { a.tid = TO.id; a.tl = FP[13 * 3 + 2] > FP[22 * 3 + 2] ? 0 : 1; } const u = t - TO.t; tl = a.tl; tw = ss(-.15, -.01, u) * (1 - ss(.02, .15, u)); }
+        for (let s = 0; s < 2; s++) { const an = s ? 22 : 13, to = s ? 23 : 14, F = a.ft[s], px = FP[to * 3] * sc, py = FP[to * 3 + 1] * sc + lift, pz = FP[to * 3 + 2] * sc, wx = gx + px * cs + pz * sn, wz = gz - px * sn + pz * cs, w = s === kickLeg ? kw : s === tl ? tw : 0;
+          const hit = !cut0 && Math.abs(tilt) < .05 && lift < .02 && flat && py < (F.on ? .072 : .058) && w < .02 && !(s === kickLeg && ku > -.34 && ku < .45);
+          if (cut0) { F.on = false; F.ox = F.oz = 0; } else if (hit) { if (!F.on) { F.on = true; F.x = wx + F.ox; F.z = wz + F.oz; } let ex = F.x - wx, ez = F.z - wz; const L = Math.hypot(ex, ez), M = v > 4 ? .56 : .26; if (L > M) { F.on = false; } else { F.ox = ex; F.oz = ez; } } else F.on = false;
+          if (!F.on) { const k = Math.exp(-13 * dt); F.ox *= k; F.oz *= k; }
+          let dx = F.ox, dz = F.oz, dy = py < .016 && flat ? .016 - py : 0; let ax1 = FP[an * 3] + (dx * cs - dz * sn) / sc, ay1 = FP[an * 3 + 1] + dy / sc, az1 = FP[an * 3 + 2] + (dx * sn + dz * cs) / sc;
+          if (w > 0) { const E = s === kickLeg ? A0 : TO, D0 = s === kickLeg ? A0.dir : a.yaw, bx = E.bx - W / 2 - Math.sin(D0) * .19 - gx, bz = E.by - H / 2 - Math.cos(D0) * .19 - gz, lx = (bx * cs - bz * sn) / sc, lz = (bx * sn + bz * cs) / sc, R = Math.hypot(lx - ax1, lz - az1), g = w * (1 - ss(.55, .95, R)); ax1 = lerp(ax1, lx, g); az1 = lerp(az1, lz, g); ay1 = lerp(ay1, (E.z > .25 ? Math.min(E.z, .9) : .13) / sc, g); }
+          if (Math.abs(ax1 - FP[an * 3]) + Math.abs(az1 - FP[an * 3 + 2]) + Math.abs(ay1 - FP[an * 3 + 1]) > .0015) reach(o1, an - 2, ax1, ay1, az1); }
+        // eller topa: uzanışta, topu tutarken ve taç atışında
+        { const hold = !isRef && i === catchBy && t < caught, tr0 = A0 && A0.k === 'kick' && A0.type === 'throw' && ku < .03, dv = A0 && A0.k === 'dive' && ku > A0.at - .05; let g = 0; if (hold || tr0 || dv) { const d = Math.hypot(B.x - gx, B.y - lift - (dv ? .6 : 1.2), B.z - gz); g = hold ? 1 : 1 - ss(1.1, 1.9, d); if (dv && ku > A0.at + A0.dur + .5 && !hold) g = 0; } a.hw += (g - a.hw) * (1 - Math.exp(-(dv ? 22 : 12) * dt)); if (cut0) a.hw = g;
+          if (a.hw > .01) { ax.set(B.x - gx, B.y - lift, B.z - gz); const ct = Math.cos(tilt), st = Math.sin(tilt), X = ax.x * cs - ax.z * sn, Z = (ax.x * sn + ax.z * cs) / sc, lx = (X * ct + ax.y * st) / sc, ly = (-X * st + ax.y * ct) / sc; for (const [sh, q] of [[7, 1], [16, -1]]) { const tx = lx + q * .1, dx = tx - FP[sh * 3], dy = ly - FP[sh * 3 + 1], dz = Z - FP[sh * 3 + 2], L = Math.hypot(dx, dy, dz) || 1, m = Math.max(.1, L - .13) / L, e = (sh + 2) * 3; reach(o1, sh, lerp(FP[e], FP[sh * 3] + dx * m, a.hw), lerp(FP[e + 1], FP[sh * 3 + 1] + dy * m, a.hw), lerp(FP[e + 2], FP[sh * 3 + 2] + dz * m, a.hw)); } } }
         if (!reduce) clothStep(a.cloth,dt,v*Math.sin(mv),v*Math.cos(mv),a.yaw,a.ph,lift,wet,cut0);
         apply(a);
-      } else a.cloth.ready=false;
+      } else { a.cloth.ready=false; a.ft[0].on = a.ft[1].on = false; }
     }
     const KRL = new Float32Array(NB); A.hdr.mirror.forEach((m, i) => { KRL[i] = KICKRUN[m]; });
     const eadd = (q, b, r) => { const j = BI[b] * 4, s = Math.sin(r / 2), c = Math.cos(r / 2), x = q[j], y = q[j + 1], z = q[j + 2], w = q[j + 3]; q[j] = s * w + c * x; q[j + 1] = c * y - s * z; q[j + 2] = c * z + s * y; q[j + 3] = c * w - s * x; };
@@ -633,6 +684,8 @@ const Match3D = (() => {
     /* ---------- kamera ---------- */
     let asp = 1.6, vw = 1, vh = 1;
     const fovFor = w => clamp(2 * Math.atan(Math.tan(w * D2R / 2) / asp) / D2R, 8, 62); // yatay açıdan dikey açı
+    // kritik sönümlü yay: kamera hızlanıp yavaşlarken de kesintisiz
+    const cpV = V(0, 0, 0), lkV = V(0, 0, 0); let fvV = 0; const spring = (p, vel, to, om, dt) => { const ex = Math.exp(-om * dt); for (const c of ['x', 'y', 'z']) { const d0 = p[c] - to[c], m = (vel[c] + om * d0) * dt; vel[c] = (vel[c] - om * m) * ex; p[c] = to[c] + (d0 + m) * ex; } };
     function camera(t, dt) {
       const f = buf[idxAt(t)], now = t; let pos = null, tgt = null, fov = 24, k = 3.2, hard = cut; const sm = asp < 1.15 ? .8 : 1;
       const dirX = B.x >= 0 ? 1 : -1;
@@ -646,7 +699,7 @@ const Match3D = (() => {
       if (replay) mode = 'rep';
       if (celebrate && celebrate.on && t >= celebrate.t + 5.2) { celebrate = null; hard = true; }
       if (view !== lastV) { hard = true; lastV = view; }
-      const e = hard ? 1 : 1 - Math.exp(-k * dt); cp.lerp(pos, hard ? 1 : e * .8); look.lerp(tgt, e); cam.fov = hard ? fov : lerp(cam.fov, fov, 1 - Math.exp(-2.2 * dt)); const wob = reduce ? 0 : .012; cam.position.set(cp.x + Math.sin(U.t.value * .7) * wob * 3, cp.y + Math.sin(U.t.value * .9 + 1) * wob * 2, cp.z); cam.lookAt(look.x + Math.sin(U.t.value * 1.1) * wob * 4, look.y + Math.cos(U.t.value * 1.3) * wob * 3, look.z); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cut = false;
+      if (hard) { cp.copy(pos); look.copy(tgt); cpV.set(0, 0, 0); lkV.set(0, 0, 0); fvV = 0; cam.fov = fov; } else { spring(cp, cpV, pos, k * 1.7, dt); spring(look, lkV, tgt, k * 2, dt); const om = 4.4, d0 = cam.fov - fov, m = (fvV + om * d0) * dt, ex = Math.exp(-om * dt); fvV = (fvV - om * m) * ex; cam.fov = fov + (d0 + m) * ex; } const wob = reduce ? 0 : .012; cam.position.set(cp.x + Math.sin(U.t.value * .7) * wob * 3, cp.y + Math.sin(U.t.value * .9 + 1) * wob * 2, cp.z); cam.lookAt(look.x + Math.sin(U.t.value * 1.1) * wob * 4, look.y + Math.cos(U.t.value * 1.3) * wob * 3, look.z); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cut = false;
       const cx = clamp(look.x, -40, 40), cz = clamp(look.z, -26, 26), cr = mode === 'tv' && view === 'tv' || view === 'taktik' ? 34 : 24, sc = sun.shadow.camera, tq = cr * 2 / sun.shadow.mapSize.x; sun.target.position.set(Math.round(cx / tq) * tq, 0, Math.round(cz / tq) * tq); sun.position.copy(sun.target.position).addScaledVector(sunD, 80); if (sc.right !== cr) { sc.left = -cr; sc.right = cr; sc.top = cr; sc.bottom = -cr; sc.near = 20; sc.far = 140; sc.updateProjectionMatrix(); }
       if (blades) { blades.visible = cp.y < 4.5; if (blades.visible) { const d = V(look.x - cp.x, 0, look.z - cp.z).normalize(); blades.material.uniforms.c.value.set(cp.x + d.x * 7, 0, cp.z + d.z * 7); } } if (rain) rain.material.uniforms.c.value.copy(cp).addScaledVector(V(look.x - cp.x, 0, look.z - cp.z).normalize(), 18);
     }
@@ -678,7 +731,7 @@ const Match3D = (() => {
       if (!replay) {
         const f = buf[idxAt(t)], r = raw(0, t); let bx = r[0] - W / 2, bz = r[1] - H / 2, by = r[2] + .112;
         if (f.ctl) { filt(q => [q.b[0], q.b[1]], t, .09, tmpA); B.off[0] = tmpA[0] - W / 2 - bx; B.off[1] = tmpA[1] - H / 2 - bz; } else { B.off[0] *= Math.exp(-dt * 22); B.off[1] *= Math.exp(-dt * 22); } bx += B.off[0]; bz += B.off[1];
-        if (catchBy >= 0 && t < caught && act[catchBy]) { const a = act[catchBy]; bx = a.g.position.x + Math.sin(a.yaw) * .36; bz = a.g.position.z + Math.cos(a.yaw) * .36; by = 1.18; }
+        if (catchBy >= 0 && t < caught && act[catchBy]) { const a = act[catchBy]; const g0 = a.g.position, up = 1.2 * (a.sc || 1), cy = Math.cos(a.yaw), sy = Math.sin(a.yaw), X = -Math.sin(a.tilt) * up, hk = ss(0, .24, t - caught + 6); bx = lerp(bx, g0.x + X * cy + sy * .34, hk); bz = lerp(bz, g0.z - X * sy + cy * .34, hk); by = lerp(by, Math.max(.12, g0.y + Math.cos(a.tilt) * up), hk); }
         spin(bx, by, bz); ALL.forEach((a, i) => i < nP ? stepActor(a, i, t, dt, false) : stepActor(a, i - nP, t, dt, true)); cut0 = false;
         // oyuncu / hakem çakışması ve odak: biraz ilerideki top konumu
         filt(q => [q.b[0], q.b[1]], Math.min(simT - .12, t + .3), .3, tmpA); focus.set(tmpA[0] - W / 2, 0, tmpA[1] - H / 2); if (dt > 0) record(t);

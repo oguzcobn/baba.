@@ -1,5 +1,10 @@
 # DOKSAN — Değişiklikler
 
+## v0.8.0 — 2026-12-23 (dal `doksan/v0.8-hareket`, yayınlanmadı) · 3D hareket
+**Eklenen:** iki eklemli ters kinematik: yerdeki ayak kilitlenir, vuran ayak topa, kalecinin elleri topa ulaşır; top sürerken ayak topa dokunur. Vuruş koşusunda adımlar destek ayağına göre ayarlanır. İvmeye göre gövde yatışı, eylemsizlikli poz geçişi, yaylı dönüş ve kamera, oyuncularda hızlanma ataleti, gövdelerin iç içe geçmemesi.
+**Değişen:** kaleci topa yüzü dönük yan adımla yer değiştirir; kurtarışta topun gerçek noktasına uzanır, tutunca topu elinde tutar. Forma kolu kola oturur, parmaklar gevşek.
+**Ölçüm (önce → sonra):** koşuda yerdeki ayağın kayması 1,5 → 0 m/sn (ortanca); en sert poz sıçraması yarıdan az; vuruşta ayak-top uzaklığı 0,50 → 0,15 m; kurtarışta el-top 0,26–0,71 → 0,09–0,27 m.
+
 ## v0.7.0 — 2026-12-22 (YAYINDA) · Aşama 07 (ilk bölüm)
 **Eklenen:** `finance-engine.js`: bilet, kombine, VIP loca, mağaza, forma, sponsor, yayın, Avrupa, lig ödülü; maaş, prim, teknik ekip, tesis, stadyum, seyahat, altyapı, menajer komisyonu (%5), vergi (%20). Taksitli transfer (yarısı şimdi, +%6), kredi çekme/ödeme, borç sınırında transfer yasağı, başkan desteği. Finans kartı: gelir tablosu, beklenen sezon sonucu, geçmiş sezonlar.
 **Değişen:** gelirler lige göre ölçeklenir; popülarite yükseldikçe daha yavaş artar. Kasa eksiye düşmez, yerine kredi açılır.
