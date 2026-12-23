@@ -136,7 +136,7 @@ const Match2D = (() => {
     const flushDeferred = all => { while (deferred.length && (all || deferred[0].t <= simClock)) deferred.shift().f(); };
     const pid = p => p ? P.h.concat(P.a).indexOf(p) : -1;
     const e3 = (k, d) => { if (v3) v3.emit(k, d); };
-    const kick3 = (p, type, dest, x) => { if (!v3 || !p) return; const dx = dest.x - ball.x, dy = dest.y - ball.y; e3('kick', { p: pid(p), type, bx: ball.x, by: ball.y, z: ball.z, dir: Math.atan2(dx, dy), left: type !== 'throw' && (p.pos === 'KN' || p.pos === 'BK') && p.base.y < 30, ...x }); };
+    const kick3 = (p, type, dest, x) => { if (!v3 || !p) return; const dx = dest.x - ball.x, dy = dest.y - ball.y; e3('kick', { p: pid(p), type, bx: ball.x, by: ball.y, z: ball.z, tx: dest.x, ty: dest.y, dir: Math.atan2(dx, dy), left: type !== 'throw' && (p.pos === 'KN' || p.pos === 'BK') && p.base.y < 30, ...x }); };
     const com = (min, txt, cls) => later(() => com0(min, txt, cls));
     const com0 = (min, txt, cls) => { q('.m2d-cm').textContent = min + "'"; const p = q('.m2d-com p'); p.textContent = txt; p.className = cls || ''; if (LIVE && o.commentator) o.commentator.say(min,txt,cls); };
 
@@ -301,7 +301,7 @@ const Match2D = (() => {
       if (pendingRestart) { const r = pendingRestart; pendingRestart = null; carryDist = 0; beat = null; bt = 0; flash = ''; q('.m2d-flash').hidden = true; q('.m2d-min').textContent = c.min + "'"; return restart(c, r); }
       if (!(holder && holder.side === att && !holder.leaving)) holder = null;
       beats = [];
-      if (!holder) { const nh = live(att).filter(p => p.pos !== 'KL' || dist(p, ball) < 8).sort((a, b) => dist(a, ball) - dist(b, ball))[0]; beats.push(passTo(nh, AF(nh), { txt: c.min + "' " + T(`${tn(nh)} topu kazandı`, `${tn(nh)} wins the ball`) })); }
+      if (!holder) { const nh = live(att).filter(p => p.pos !== 'KL' || dist(p, ball) < 8).sort((a, b) => dist(a, ball) - dist(b, ball))[0]; beats.push(passTo(nh, AF(nh), { loose: true, txt: c.min + "' " + T(`${tn(nh)} topu kazandı`, `${tn(nh)} wins the ball`) })); }
       else beats.push({ k: 'hold', d: .18, txt: c.min + "' " + T(`${tn(holder)} topla`, `${tn(holder)} on the ball`) });
       if (plan.set === 'counter') bubble(T('KONTRA!', 'COUNTER!'), ball, '#ff4d00');
       carryDist = 0; beat = null; bt = 0; flash = ''; q('.m2d-flash').hidden = true; q('.m2d-min').textContent = c.min + "'";
@@ -431,7 +431,7 @@ const Match2D = (() => {
         return [passTo(deepRunner, leadSpot, { through: true, txt: T(`🧠 ${tn(holder)} savunma arkasına koşan ${tn(deepRunner)}'in önüne bıraktı!`, `🧠 ${tn(holder)} threads a through ball for ${tn(deepRunner)}!`) })];
       }
       const crowd = live(def()).filter(d => dist(d, holder) < 9).length;
-      const near = mates.filter(p => p.pos !== 'KL' && dist(p, holder) < 16 && laneOpen(holder, p)).sort((x, y) => dist(x, holder) - dist(y, holder))[0];
+      const near = mates.filter(p => p.pos !== 'KL' && (a.x < 55 || AF(p).x > a.x - 5) && dist(p, holder) < 16 && laneOpen(holder, p)).sort((x, y) => dist(x, holder) - dist(y, holder))[0];
       // hücum planı: kanatlardan orta → oyunu çizgiye aç; uzun top → pivota şişir, kenarlar ikinci topa koşsun
       if (plan.style === 'kanat' && Math.random() < .6) {
         const wide = mates.filter(p => (p.pos === 'KN' || p.pos === 'BK') && AF(p).x > a.x - 4 && laneOpen(holder, p)).sort((x, y) => AF(y).x - AF(x).x)[0];
@@ -451,11 +451,15 @@ const Match2D = (() => {
       }
       const central = a.y > 22 && a.y < 46, centerClosed = live(def()).filter(d => { const b = AF(d); return b.x > a.x && b.x < a.x + 18 && b.y > 22 && b.y < 46; }).length >= 3;
       if (central && centerClosed) {
-        const far = mates.filter(p => (p.pos === 'BK' || p.pos === 'KN') && Math.abs(AF(p).y - a.y) > 18).sort((x, y) => AF(y).x - AF(x).x)[0];
+        const far = mates.filter(p => (p.pos === 'BK' || p.pos === 'KN') && Math.abs(AF(p).y - a.y) > 18 && (a.x < 55 || AF(p).x > a.x - 10)).sort((x, y) => AF(y).x - AF(x).x)[0];
         if (far) return [passTo(far, { x: clamp(AF(far).x + 5, 45, 80), y: AF(far).y < 34 ? 7 : 61 }, { lob: true, txt: T(`Merkez kapalı: ${tn(holder)} oyunu ${tn(far)}'a çevirdi`, `Centre blocked: ${tn(holder)} switches play to ${tn(far)}`) })];
       }
       if (!pressed && carryDist < 8 && Math.random() < .35) return [{ k: 'carry', to: holder, at: towards(holder, { x: a.x + 8, y: a.y }, 7), txt: T(`${tn(holder)} topu taşıyor`, `${tn(holder)} drives forward`) }];
       const fwd = mates.filter(p => p.pos !== 'KL' && AF(p).x > a.x - 2 && laneOpen(holder, p));
+      if (!fwd.length && a.x > 55) { // önü kapalı: geri dönmek yerine topu ileri taşır ya da yakın destek bekler
+        if (!pressed) return [{ k: 'carry', to: holder, at: { x: clamp(a.x + 8, 4, 92), y: clamp(a.y + (34 - a.y) * .15, 6, 62) }, txt: T(`${tn(holder)} ileri sürüyor`, `${tn(holder)} drives forward`) }];
+        const sup = choosePass(holder, mates.filter(p => p.pos !== 'KL' && AF(p).x > a.x - 7)); return sup ? [passTo(sup, AF(sup), { txt: T(`${tn(holder)} → ${tn(sup)}`, `${tn(holder)} finds ${tn(sup)}`) })] : [{ k: 'hold', d: .4 }];
+      }
       const t = choosePass(holder, fwd.length ? fwd : mates.filter(p => p.pos !== 'KL'));
       return t ? [passTo(t, AF(t), { txt: T(`${tn(holder)} → ${tn(t)}`, `${tn(holder)} finds ${tn(t)}`) })] : [{ k: 'hold', d: .4 }];
     }
@@ -477,8 +481,28 @@ const Match2D = (() => {
       }
       return steps;
     }
+    /* İleri bölgeye taşınmış atak geriye dönmez. Hücum planı sabit noktalar yerine topun gerçek yerinden bitirilir:
+       top golcüdeyse kaleye gider; başkasındaysa golcü ceza sahasına koşar, top ona ara pas, orta ya da çizgiden çıkarma olarak gelir. */
+    const holdFor = (p, at) => clamp(Math.ceil(dist(p, toField(att, at)) / 8.6), 1, 5);
+    function directFinish(set, shot) {
+      const S = plan.shooter, h = holder, a = AF(ball), L = [], wide = Math.abs(a.y - 34) > 13, up = a.y < 34 ? 1 : -1;
+      if (h === S) {
+        const at = { x: clamp(Math.max(a.x + 5, wide ? 88 : 90), 84, 94), y: clamp(a.y + (34 - a.y) * (wide ? .55 : .5), 22, 46) };
+        if (a.x < 91 || wide) L.push(...moveIntoPosition(S, at, T(`${tn(S)} kaleye gidiyor!`, `${tn(S)} heads for goal!`)));
+        L.push(shot(wide ? { curve: true, far: true, txt: T(`${tn(S)} dar açıdan vuruyor!`, `${tn(S)} shoots from an angle!`) } : { oneOnOne: true })); return L;
+      }
+      const cross = wide && (set === 'cross' || (has(S, 'AERIAL_THREAT') && set !== 'through')), bx = clamp(a.x + 8, 88, 97);
+      const spot = wide ? { x: clamp(bx - (cross ? 3 : 5), 86, 92), y: cross ? 34 + up * 5 : 34 - up * 3 } : { x: clamp(a.x + 7, 86, 94), y: clamp(a.y + (AF(S).y < a.y ? -8 : 8), 24, 44) };
+      const pre = wide ? spot : { x: clamp(Math.min(spot.x - 4, Math.max(a.x, onsideX(att) - .8)), 70, 92), y: spot.y }, n = holdFor(S, pre), mate = live(att).filter(p => p !== h && p !== S && (p.pos === 'KN' || p.pos === 'OS')).sort((x, y) => AF(y).x - AF(x).x)[0];
+      const runs = [{ p: S, at: pre, sp: runSp(S) }].concat(mate ? [{ p: mate, at: { x: clamp(a.x - 3, 76, 88), y: clamp(34 + up * 9, 20, 48) }, sp: runSp(mate) }] : []);
+      if (wide && a.x < 91) L.push(...moveIntoPosition(h, { x: bx, y: clamp(a.y, 6, 62) }, T(`${tn(h)} çizgiye iniyor`, `${tn(h)} gets to the byline`)).map((b, i) => i ? b : Object.assign(b, { runs })));
+      for (let i = L.length; i < n; i++) L.push({ k: 'hold', d: 1.1, hold: true, runs, txt: i ? '' : T(`${tn(S)} ceza sahasına koşuyor`, `${tn(S)} makes a run into the box`) });
+      if (!L.length) L.push({ k: 'hold', d: .3, runs });
+      L.push({ k: 'call', fn: () => [cross ? passTo(S, null, { lob: true, cross: true, follow: true, txt: T(`${tn(h)} ortaladı…`, `${tn(h)} crosses…`) }) : wide ? passTo(S, null, { follow: true, txt: T(`${tn(h)} çizgiden içeri çıkardı!`, `${tn(h)} pulls it back!`) }) : passTo(S, spot, { through: true, txt: T(`${tn(h)} ${tn(S)}'i kaleciyle karşı karşıya bıraktı!`, `${tn(h)} plays ${tn(S)} in on goal!`) }), shot(cross ? { header: true } : wide ? { power: true } : { oneOnOne: true })] }); return L;
+    }
     function getTo(p, at, txt) {
       if (!p || p.off || p.leaving) return [];
+      if (AF(ball).x > 62) at = { x: clamp(Math.max(at.x, Math.min(AF(p).x, 94)), 3, 96), y: at.y }; // ileri bölgede geriye top sürülmez
       const first = p !== holder ? [passTo(p, AF(p), { txt })] : [];
       return first.concat(moveIntoPosition(p, at, p === holder ? txt : ''));
     }
@@ -509,6 +533,8 @@ const Match2D = (() => {
       const shot = (o2) => Object.assign({ k: 'shot', out, gy, txt: T(`${tn(S)} vuruyor…`, `${tn(S)} shoots…`) }, o2 || {});
       const L = [];
       if (out === 'offside') { const off = offsideMove(); if (off) return off; out = plan.out = 'block'; if (plan.c) plan.c.actualOut = 'block'; } // ofsayt kurulamadıysa metin de 'blok' yazar
+      const bx0 = AF(ball).x, behind = p => !p || (p !== holder && AF(p).x < bx0 - 6);
+      if (holder && holder.pos !== 'KL' && set !== 'red' && set !== 'fk' && set !== 'pen' && set !== 'corner' && (bx0 > 76 || (bx0 > 60 && (set === 'overlap' || set === 'cross' ? behind(wideMan()) : behind(S) && holder !== plan.assister)))) return directFinish(set, shot);
       if (set === 'overlap' || set === 'cross') {
         const Wm = wideMan() || plan.assister || S, flank = AF(Wm).y < 34 ? 6 : 62, fb = live(att).find(p => p.pos === 'BK' && Math.abs(AF(p).y - flank) < 26 && p !== Wm);
         L.push(...getTo(Wm, { x: 76 + rnd(6), y: flank }, T(`Top kanatta ${trs(tn(Wm), 'loc')}`, `It's out wide to ${tn(Wm)}`)));
@@ -519,14 +545,18 @@ const Match2D = (() => {
         if (v3) live(att).filter(p => p.pos === 'OS' && p !== Wm && p !== S).slice(0, 2).forEach((m, i) => runs.push({ p: m, at: i ? { x: 78, y: flank < 34 ? 26 : 42 } : { x: 87, y: flank < 34 ? 31 : 37 }, sp: runSp(m) }));
         L.push({ k: 'hold', d: 3.4, runs, txt: fb ? T(`${tn(fb)} bindirmeye çıkıyor!`, `${tn(fb)} overlaps!`) : '' });
         let crosser = Wm;
-        if (fb && !has(Wm, 'SPEED_DRIBBLER') && Math.random() < .6) { L.push(passTo(fb, { x: 95, y: flank < 34 ? 3 : 65 }, { through: true, txt: T(`${tn(Wm)} bindiren ${tn(fb)}'i gördü`, `${tn(Wm)} releases the overlapping ${tn(fb)}`) })); crosser = fb; }
+        if (fb && !has(Wm, 'SPEED_DRIBBLER') && Math.random() < .6) { L.push({ k: 'call', fn: () => { // bek henüz topun önüne geçmediyse beklemek yerine kanat kendisi çizgiye iner
+          if (AF(fb).x > AF(ball).x - 3) { crosser = fb; return [passTo(fb, { x: 95, y: flank < 34 ? 3 : 65 }, { through: true, txt: T(`${tn(Wm)} bindiren ${tn(fb)}'i gördü`, `${tn(Wm)} releases the overlapping ${tn(fb)}`) })]; }
+          return [{ k: 'carry', to: Wm, at: { x: 96, y: flank < 34 ? 4 : 64 }, txt: T(`${tn(Wm)} çizgiye iniyor`, `${tn(Wm)} gets to the byline`) }]; } }); }
         else L.push({ k: 'carry', to: Wm, at: { x: 96, y: flank < 34 ? 4 : 64 }, txt: T(`${tn(Wm)} çizgiye iniyor`, `${tn(Wm)} gets to the byline`) });
         if (set === 'cross' || has(S, 'AERIAL_THREAT')) { L.push({ k: 'call', fn: () => [passTo(S, null, { lob: true, cross: true, follow: true, txt: T(`${tn(crosser)} arka direğe ortaladı…`, `${tn(crosser)} crosses to the back post…`) }), shot({ header: true, txt: T(`${tn(S)} kafayı vurdu!`, `${tn(S)} rises for the header!`) })] }); }
         else L.push({ k: 'call', fn: () => [passTo(S, null, { follow: true, txt: T(`${tn(crosser)} geri çıkardı (cutback)!`, `${tn(crosser)} pulls it back!`) }), shot({ power: true })] });
         return L;
       }
       if (set === 'through' || set === 'counter') {
-        const pm = (plan.assister && plan.assister.pos === 'OS' ? plan.assister : null) || live(att).filter(p => p.pos === 'OS' && p !== S).sort((a, b) => (has(b, 'PLAYMAKER') - has(a, 'PLAYMAKER')) || b.r - a.r)[0] || plan.assister;
+        let pm = (plan.assister && plan.assister.pos === 'OS' ? plan.assister : null) || live(att).filter(p => p.pos === 'OS' && p !== S).sort((a, b) => (has(b, 'PLAYMAKER') - has(a, 'PLAYMAKER')) || b.r - a.r)[0] || plan.assister;
+        if (holder && holder !== S && holder.pos !== 'KL' && bx0 > 58 && behind(pm)) pm = holder;
+        if (holder === S && bx0 > 60 && behind(pm)) return directFinish(set, shot);
         if (pm && pm !== S) L.push(...getTo(pm, { x: set === 'counter' ? 58 : 66 + rnd(6), y: 30 + rnd(10) }, T(`${tn(pm)} topu ayağına aldı, kafasını kaldırdı`, `${tn(pm)} takes it, head up`)));
         const lineX = (() => { const ds = live(def()).filter(p => p.pos === 'ST' || p.pos === 'BK').map(p => AF(p).x); return ds.length ? Math.max(...ds) : 88; })();
         const spot = { x: clamp(Math.max(lineX + 6, 86), 84, 93), y: 30 + rnd(8) };
@@ -553,16 +583,16 @@ const Match2D = (() => {
         return L;
       }
       if (set === 'corner') {
-        const sh = wpick(live(att).filter(p => p.pos === 'FV' || p.pos === 'KN' || p.pos === 'OS'), p => SCW[p.pos] || 1);
+        const sh = holder && holder.pos !== 'KL' && bx0 > 68 ? holder : wpick(live(att).filter(p => p.pos === 'FV' || p.pos === 'KN' || p.pos === 'OS'), p => SCW[p.pos] || 1);
         L.push(...getTo(sh, { x: 84, y: 30 + rnd(8) }, T(`${tn(sh)} ceza sahası önünde`, `${tn(sh)} on the edge of the box`)));
         L.push({ k: 'shot', shooter: sh, out: 'corner', gy: Math.random() < .5 ? GY0 + 1 : GY1 - 1, txt: T(`${trs(tn(sh), 'gen')} şutu savunmadan sekti…`, `${tn(sh)}'s shot is deflected…`) });
         return L;
       }
       if (set === 'fk' || set === 'pen' || set === 'red') {
-        const victim = set === 'red' ? S : (live(att).filter(p => p.pos === 'KN' || p.pos === 'FV' || p.pos === 'OS').sort((a, b) => has(b, 'SPEED_DRIBBLER') - has(a, 'SPEED_DRIBBLER'))[0] || S);
+        const victim = set === 'red' ? S : holder && holder.pos !== 'KL' && bx0 > 66 ? holder : (live(att).filter(p => p.pos === 'KN' || p.pos === 'FV' || p.pos === 'OS').sort((a, b) => has(b, 'SPEED_DRIBBLER') - has(a, 'SPEED_DRIBBLER'))[0] || S);
         const inBox = set === 'pen' || (set === 'red' && Math.random() < .35);
         const at = inBox ? { x: 91 + rnd(3), y: 28 + rnd(12) } : { x: 79 + rnd(4), y: 24 + rnd(20) };
-        if (set === 'red') { const pm = live(att).find(p => p.pos === 'OS'); if (pm) L.push(...getTo(pm, { x: 62, y: 34 })); L.push(passTo(victim, towards(victim, at, 30), { through: true, txt: T(`${tn(victim)} savunma arkasına sarktı, kaleye gidiyor!`, `${tn(victim)} breaks clear and heads for goal!`) })); }
+        if (set === 'red') { const pm = live(att).find(p => p.pos === 'OS'); if (pm && !(bx0 > 60 && behind(pm))) L.push(...getTo(pm, { x: 62, y: 34 })); L.push(passTo(victim, towards(victim, at, 30), { through: true, txt: T(`${tn(victim)} savunma arkasına sarktı, kaleye gidiyor!`, `${tn(victim)} breaks clear and heads for goal!`) })); }
         else {
           L.push(...getTo(victim, { x: at.x - 9, y: at.y }, T(`${tn(victim)} topla ceza sahasına yaklaşıyor`, `${tn(victim)} approaches the box`)));
           // A scripted box challenge must actually get into the box before the whistle.
@@ -773,9 +803,10 @@ const Match2D = (() => {
         } }; }
     }
     function idleCross() {
-      const Wm = wpick(live(att).filter(p => p.pos === 'KN' || p.pos === 'BK'), p => p.pos === 'KN' ? 2 : 1), S = live(att).find(p => p.pos === 'FV');
+      const bx = AF(ball).x, on = holder && holder.pos !== 'KL', wides = live(att).filter(p => (p.pos === 'KN' || p.pos === 'BK') && (p === holder || bx < 58 || AF(p).x > bx - 6));
+      const Wm = on && bx > 76 ? holder : wpick(wides, p => p.pos === 'KN' ? 2 : 1) || (on ? holder : null), S = live(att).find(p => p.pos === 'FV' && p !== Wm) || live(att).find(p => p.pos === 'KN' && p !== Wm);
       if (!Wm || !S || Wm === S) return null;
-      const flank = AF(Wm).y < 34 ? 5 : 63, far = live(att).find(p => p.pos === 'KN' && p !== Wm), cb = live(def()).find(p => p.pos === 'ST') || nearest(def(), ball)[0];
+      const flank = AF(Wm).y < 34 ? 5 : 63, far = live(att).find(p => p.pos === 'KN' && p !== Wm && p !== S), cb = live(def()).find(p => p.pos === 'ST') || nearest(def(), ball)[0];
       const L = getTo(Wm, { x: 78 + rnd(6), y: flank }, T(`Top kanatta ${trs(tn(Wm), 'loc')}`, `It's out wide to ${tn(Wm)}`));
       const runs = [{ p: S, at: { x: 93, y: flank < 34 ? 38 : 30 }, sp: runSp(S) }]; if (far) runs.push({ p: far, at: { x: 94, y: flank < 34 ? 45 : 23 }, sp: runSp(far) });
       L.push({ k: 'carry', to: Wm, at: { x: 96, y: flank < 34 ? 4 : 64 }, runs, txt: T(`${tn(Wm)} çizgiye iniyor, ceza sahası doluyor`, `${tn(Wm)} gets to the byline as the box fills up`) });
@@ -842,7 +873,7 @@ const Match2D = (() => {
         kick3(holder, beat.throw ? 'throw' : beat.cross || beat.lob ? 'shot' : 'pass', end); r.run = null; r.tx = end.x; r.ty = end.y; holder = null; carryDist = 0;
         // topa ilk hız: yerden pas sürtünmeyle yavaşlar; uzun top / orta / taç havadan (vz > 0) gider
         launch(beat.dest, beat.d, { air: !!(beat.lob || beat.throw), ctrl: beat.ctrl, z0: beat.throw ? 1.9 : undefined, zEnd: beat.cross ? 1.75 : beat.lob ? .3 : beat.throw ? .4 : 0 });
-        if (diagnostics) diagnostics.passes.push({ receiver: r.name, duration: beat.d, distance: dist(beat.from, beat.dest), start: performance.now(), end: null, type: beat.through ? 'through' : beat.lob ? 'lob' : 'ground', receptionGap: null });
+        if (diagnostics) diagnostics.passes.push({ loose: !!beat.loose, fromX: AF(beat.from).x, toX: AF(beat.dest).x, state, receiver: r.name, duration: beat.d, distance: dist(beat.from, beat.dest), start: performance.now(), end: null, type: beat.through ? 'through' : beat.lob ? 'lob' : 'ground', receptionGap: null });
       }
       if (beat.k === 'carry') {
         const r = beat.to, f = AF(beat.at), L = dist(r, f), m = Math.min(L, 12); // kesintisiz top sürme en çok 12 m (solo koşu yok)

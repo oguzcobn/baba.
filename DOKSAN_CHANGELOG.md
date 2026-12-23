@@ -5,6 +5,7 @@
 **Değişen:** kaleci topa yüzü dönük yan adımla yer değiştirir; kurtarışta topun gerçek noktasına uzanır, tutunca topu elinde tutar. Forma kolu kola oturur, parmaklar gevşek.
 **Yüz ve saç:** her oyuncuya adına göre sabit yüz hatları, baş ölçüsü, sakal, saç çizgisi ve kademeli yan kesim (gölgelendiricide; yeni dosya inmez). Boyun boşluğu kapandı, omuzlar inceldi, ten turuncuya kaçmıyor.
 **Düşme, kayma, kafa vuruşu:** aşamalı hareket dizileri; gövde çime oturur, eller yere dayanır, kafa vuruşunda sıçrama topun yüksekliğine göre. Pas alırken ayak topa uzanır.
+**Atak akışı:** ileri bölgeye taşınan top artık orta sahaya geri verilmiyor. Bitiriş topun gerçek yerinden kurulur: golcü kaleye gider, çizgiye inen ortalar ya da içeri çıkarır, ortadaki ara pas verir. 120 pozisyonda, 62. metreden sonra 5 metreden uzun geri pas: 155 → 7 (kalanı en çok 6 m). Yeni otomatik test: `attack-flow.spec.cjs`.
 **Ölçüm (önce → sonra):** koşuda yerdeki ayağın kayması 1,5 → 0 m/sn (ortanca); en sert poz sıçraması yarıdan az; vuruşta ayak-top uzaklığı 0,50 → 0,15 m; kurtarışta el-top 0,26–0,71 → 0,09–0,27 m.
 
 ## v0.7.0 — 2026-12-22 (YAYINDA) · Aşama 07 (ilk bölüm)
