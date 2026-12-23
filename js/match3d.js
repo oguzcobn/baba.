@@ -768,6 +768,35 @@ const Match3D = (() => {
     }
     // temas noktası: top önde ise ayak ucu, yanda ise iç/dış yüz, arkada ise taban topa değer → bileğin gitmesi gereken yer (dünya, gövdeye göre)
     const TM = [0, 0]; function TEMAS(dx, dz, yaw) { const c = Math.cos(yaw), n = Math.sin(yaw), D = Math.hypot(dx, dz) || 1, sx = (dx * c - dz * n) / D, fz = (dx * n + dz * c) / D, ox = sx * .125, oz = fz > 0 ? .06 + .15 * fz : .06 + .12 * fz; TM[0] = dx - ox * c - oz * n; TM[1] = dz + ox * n - oz * c; return TM; }
+    /* Baş ve bakış: baş gövdeyle birlikte savrulmaz. Bakış hedefi dünyada seçilir (top, koşu yönü, omuz kontrolü), yay ile döner,
+       boyun sınırlarında durur; gövdenin öne eğilmesi ve koşu sallantısı boyunda karşılanır. */
+    const QC = new Float32Array(4), QH = new Float32Array(4), QR = new Float32Array(4), QB = new Float32Array(4), FW = new Float32Array(3), sar = r => Math.atan2(Math.sin(r), Math.cos(r));
+    const kisalt = (o, q, k) => { const n = q[3] < 0 ? -1 : 1, an = 2 * Math.acos(Math.min(1, Math.abs(q[3]))), s = Math.sin(an / 2), g = s > 1e-4 ? Math.sin(an * k / 2) / s : k; o[0] = q[0] * n * g; o[1] = q[1] * n * g; o[2] = q[2] * n * g; o[3] = Math.cos(an * k / 2); };
+    function bakis(a, i, t, dt, isRef, c, o1) {
+      const { A0, TO, TR, bak, v, mv, near, x, z, f, gk } = c, sahip = !isRef && f.h === i, sc = a.sc || 1;
+      Q1[0] = Q1[2] = 0; Q1[1] = Math.sin(a.yaw / 2); Q1[3] = Math.cos(a.yaw / 2); mulQ(QC, 0, Q1, 0, o1, 0); for (const b of ['LowerBack', 'Spine', 'Spine1']) { mulQ(Q2, 0, QC, 0, o1, BI[b] * 4); QC.set(Q2); }
+      rotV(FW, QC, 0, 0, 0, 1); const cy = Math.atan2(FW[0], FW[2]), cp = Math.asin(clamp(FW[1], -1, 1)), top = Math.atan2(B.x - x, B.z - z), topP = Math.atan2(B.y - 1.6 * sc, Math.max(.45, near));
+      let hy = top, hp = topP * .72, hiz = 8; const ileri = v > 1.2 ? mv : a.yaw, tr = sar(top - a.yaw), vur = A0 && A0.k === 'kick', ku = A0 ? t - A0.t : 9;
+      const pn = t / 1.7 + a.seed * 3, n = Math.floor(pn), u = (pn - n) * 1.7, h = hash('b' + n + i);
+      if (vur && ku < .1) { hiz = 11; hp = Math.max(topP * .8, -.72); } // vuruşta gözler topta, sonra top izlenir
+      else if (sahip && !gk && !(TR && Math.abs(t - TR.t) < .3)) { // top sürerken: çoğunlukla ileri bakar, dokunuşta kısaca topa iner
+        const asagi = h % 100 < 55 && u < .5; hy = a.yaw + clamp(sar((asagi ? top : ileri) - a.yaw), -.8, .8); hp = asagi ? -.5 : -.13; if (!asagi && h % 100 > 62) hy = ileri + (h >> 7 & 1 ? 1 : -1) * .5; }
+      else {
+        // arkada kalan topa boyun zorlanarak bakılmaz: ileri bakar, arada omuz üstünden kontrol eder
+        a.gr = Math.abs(tr) > (a.gr ? 1.35 : 1.65); if (a.gr) { const om = h % 100 < 45 && u > .2 && u < .85; hy = om ? a.yaw + Math.sign(tr) * 1.2 : ileri; hp = om ? -.06 : -.08; if (!om && v < 1.2) hy = a.yaw + Math.sign(tr) * .7; }
+        else if (bak && v < 7) { hy = a.yaw + bak * 1.15; hp = -.04; hiz = 10; }
+        else if (!isRef && !gk && !A0 && near > 11 && f.st === 'PLAYING' && h % 100 < 34 && u > .3 && u < .85) { hy = top + (h >> 7 & 1 ? 1 : -1) * .85; hp = -.05; } }
+      hy += Math.sin(t * .9 + a.seed * 7) * .025; hp = clamp(hp + Math.sin(t * .7 + a.seed * 5) * .015, -.75, .6);
+      const w1 = c.sevinc && c.head === 0 ? 0 : vur && A0.type !== 'head' && A0.type !== 'throw' && A0.type !== 'gkthrow' && A0.type !== 'tackle' ? 1 : c.head >= .3 ? 1 : c.head > 0 ? .6 : 0; if (a.gW == null || cut0) { a.gW = w1; a.gY = a.yaw + clamp(sar(hy - a.yaw), -1.1, 1.1); a.gP = hp; a.gyv = a.gpv = 0; } a.gW += (w1 - a.gW) * (1 - Math.exp(-9 * dt));
+      // hedef boyun sınırına alınır, yay dünyada çalışır
+      const LY = v > 5 ? .95 : 1.15; hy = a.yaw + clamp(sar(hy - a.yaw), -LY, LY);
+      { let e = -sar(hy - a.gY), m = (a.gyv + hiz * e) * dt, ex = Math.exp(-hiz * dt), yv = clamp((a.gyv - hiz * m) * ex, -6, 6), y1 = clamp((e + m) * ex - e, -6 * dt, 6 * dt); a.gyv = yv; a.gY = sar(a.gY + y1); e = a.gP - hp; m = (a.gpv + hiz * e) * dt; a.gpv = clamp((a.gpv - hiz * m) * ex, -4, 4); a.gP = hp + (e + m) * ex; }
+      { const r = sar(a.gY - cy); if (Math.abs(r) > 1.3) { a.gY = sar(cy + Math.sign(r) * 1.3); a.gyv *= .8; } }
+      if (a.gW < .01) return;
+      const p = -clamp(a.gP + cp * .1, cp - .6, cp + .95), y = a.gY, sy = Math.sin(y / 2), ky = Math.cos(y / 2), sp = Math.sin(p / 2), kp = Math.cos(p / 2); QH[0] = ky * sp; QH[1] = sy * kp; QH[2] = -sy * sp; QH[3] = ky * kp;
+      { rotV(FW, QC, 0, 1, 0, 0); const r = Math.asin(clamp(FW[1], -1, 1)) * .16 / 2; Q1[0] = Q1[1] = 0; Q1[2] = Math.sin(r); Q1[3] = Math.cos(r); mulQ(Q2, 0, QH, 0, Q1, 0); QH.set(Q2); } // gövde yatınca baş çok az yatar
+      Q1[0] = -QC[0]; Q1[1] = -QC[1]; Q1[2] = -QC[2]; Q1[3] = QC[3]; mulQ(QR, 0, Q1, 0, QH, 0); kisalt(QB, QR, .45); Q1[0] = -QB[0]; Q1[1] = -QB[1]; Q1[2] = -QB[2]; Q1[3] = QB[3]; mulQ(Q2, 0, Q1, 0, QR, 0); mix(o1, BI.Neck * 4, QB, 0, a.gW); mix(o1, BI.Head * 4, Q2, 0, a.gW);
+    }
     function stepActor(a, i, t, dt, isRef) {
       const get = isRef ? f => [f.r[i * 2], f.r[i * 2 + 1]] : f => [f.p[i * 2], f.p[i * 2 + 1]]; const w = isRef ? .4 : .3;
       filt(get, t, w, tmpA); const x = tmpA[0] - W / 2, z = tmpA[1] - H / 2; filt(get, t + .05, w, tmpB); const x2 = tmpB[0] - W / 2, z2 = tmpB[1] - H / 2; filt(get, t - .05, w, tmpB); let vx = (x2 - tmpB[0] + W / 2) / .1, vz = (z2 - tmpB[1] + H / 2) / .1, v = Math.hypot(vx, vz); if (v > 13) v = 8;
@@ -813,7 +842,7 @@ const Match3D = (() => {
             if (dis) { yadd(o1, kl, sg * .5 * hit); yadd(o1, kf, sg * .4 * hit); } if (a.kq) yadd(o1, kl, clamp(a.kq, -.7, .7) * hit); // yana pas kalçadan verilir
             if (hava) { eadd(o1, 'LowerBack', -.16 * hit); eadd(o1, 'Spine', -.2 * hit); } else if (pk === 'sut' || sert) { eadd(o1, 'Spine', .16 * hit); } yadd(o1, 'Spine', sg * (.24 * back - .3 * hit) * amp * nat); yadd(o1, 'Spine1', sg * (.18 * back - .24 * hit) * amp * nat); // gövde burulup açılır
             const ba = m ? 'RightArm' : 'LeftArm', bs = m ? -1 : 1; if (!guc) { zadd(o1, ba, bs * (.55 * back + .4 * hit) * .5); eadd(o1, ba, (.45 * back - .5 * hit) * .5); } // karşı kol dengeler
-            head = u < -.12 ? .75 : .25; if (u > -.16 && u < .1) { eadd(o1, 'Neck', .16); eadd(o1, 'Head', .12); } }
+            }
         } else if (A0.k === 'dive') { const q = clamp((u - A0.at) / A0.dur, 0, 1), e = ss(-.12, .12, u - A0.at), dn = 1 - ss(.75, 1.5, u - A0.at - A0.dur), k = Math.sin(q * Math.PI / 2) * dn; blend(o1, POSE.dive, e * dn); const hi = clamp(A0.z, .15, 2.1); lift = Math.sin(q * Math.PI) * .25 + (q < 1 ? k * hi * .55 : lerp(hi * .55, .02, ss(0, .22, u - A0.at - A0.dur)) * dn); tilt = -A0.s * k * lerp(78, 88, q) * D2R; sx = -A0.s * k * .95; head = 0;
           if (A0.sx != null) { // kurtarış: topun kale çizgisindeki gerçek noktasına uzanır; açı ve yükselme ona göre seçilir
             const cy = Math.cos(A0.face), sy = Math.sin(A0.face), X = (A0.sx - W / 2 - x) * cy - (A0.sy - H / 2 - z) * sy, sd = Math.sign(X) || 1, Y = clamp(A0.z + .1, .25, 2.5), fi = clamp(Math.atan2(Math.abs(X) * 1.5 + .25, Math.max(.12, Y - .45)), .5, 1.5), R = 1.98 * (a.sc || 1), dw = ss(0, .3, u - A0.at - A0.dur), push = Math.sin(q * Math.PI / 2), ph = lerp(fi, 1.5, dw);
@@ -829,14 +858,12 @@ const Match3D = (() => {
         else if (A0.k === 'fall') { poseSeq(o1, o2, FALLK, u); lift = Math.sin(ss(.16, .5, u) * Math.PI) * .16; head = 0; } }
       if (!celebrate) a.kn = 0; if (celebrate && !isRef && t > celebrate.t && t < celebrate.t + 5) { const u = t - celebrate.t, me = celebrate.who.indexOf(i); if (me >= 0) { const e = ss(.2, .6, u); const kn = me === 0 && celebrate.kn && v < 2.6; const J0 = A.clips[me % 2 ? 'joy2' : 'joy1']; head = 0; const jl = (me % 2 ? J0.n - 2 : 96) / J0.fps, jt = (u * .96 + (me >> 1) * .55) % (2 * jl); sample(J0, (jt > jl ? 2 * jl - jt : jt) * J0.fps, me % 4 > 1, o2); o2[96] = o2[98] = 0; eadd(o2, 'Neck', -.2); a.fist = t + .1; blend(o1, o2, e * (1 - ss(1, 2.2, v))); blend(o1, o2, e * ss(1, 2.2, v), UP); if (kn) { a.kn = Math.min(1, (a.kn || 0) + dt * 3.2); blend(o1, POSE.knees, ss(0, 1, a.kn) * (1 - ss(4.2, 4.9, u))); } } else if (o.players[i].side !== celebrate.side && v < 2) { eadd(o1, 'Neck', .35); eadd(o1, 'Head', .25); head = 0; } }
       // topsuz oyuncu: boştayken el kaldırıp top ister, oyun durunca elini beline koyar, çevresini kolaçan eder
-      let scan = 0; if (!isRef && !celebrate) { const pl = o.players, hs = f.h >= 0 && pl[f.h] && pl[f.h].side === pl[i].side && f.h !== i, w3 = Math.floor(t / 2.6 + a.seed), hh = hash(w3 + '|' + i), can = hs && !A0 && !gk && f.st === 'PLAYING' && near > 7 && near < 30 && hh % 100 < 9 && v < 4.5, rest = !A0 && !gk && f.st !== 'PLAYING' && f.off[i] !== 3 && v < .5 && hh % 10 < 6;
+      if (!isRef && !celebrate) { const pl = o.players, hs = f.h >= 0 && pl[f.h] && pl[f.h].side === pl[i].side && f.h !== i, w3 = Math.floor(t / 2.6 + a.seed), hh = hash(w3 + '|' + i), can = hs && !A0 && !gk && f.st === 'PLAYING' && near > 7 && near < 30 && hh % 100 < 9 && v < 4.5, rest = !A0 && !gk && f.st !== 'PLAYING' && f.off[i] !== 3 && v < .5 && hh % 10 < 6;
         a.cl = (a.cl || 0) + ((can ? 1 : 0) - (a.cl || 0)) * (1 - Math.exp(-7 * dt)); a.rs = (a.rs || 0) + ((rest ? 1 : 0) - (a.rs || 0)) * (1 - Math.exp(-3.2 * dt)); if (cut0) a.cl = a.rs = 0;
         if (can && a.cl < .3) a.cs = hh >> 8 & 1; if (a.cl > .01) blend(o1, POSE.call, a.cl * .9, a.cs ? LARM : RARM); if (a.rs > .01) { const c = A.clips.hips; sample(c, t * c.fps + a.seed * 5, false, o2); blend(o1, o2, a.rs * .95, UP); }
-        if (near > 11 && !A0 && f.h !== i) { const c = t / 1.9 + a.seed * 3, n = Math.floor(c), z = hash('b' + n + i); if (z % 100 < 38) scan = (z >> 7 & 1 ? 1 : -1) * Math.sin(Math.PI * clamp((c - n) * 1.9 / .85, 0, 1)) * 1.1; } }
+      }
       if (i === catchBy && !isRef && t < caught) blend(o1, POSE.catch, .95, UP);
       if (isRef && i > 0 && f.flag === i) blend(o1, POSE.flag, 1, UP); if (isRef && i === 0) { const u = t - cardT, e = ss(0, .3, u) * (1 - ss(1.5, 1.9, u)); card.visible = e > .3; if (e > 0) blend(o1, POSE.card, e, UP); }
-      if (bak && f.h !== i && v < 7) scan = bak * 1.15; // pas gelmeden omuz üstünden bakar
-      if (head > 0) { let h = Math.atan2(Math.sin(fb - a.yaw), Math.cos(fb - a.yaw)); h = clamp(h + scan, -1.25, 1.25) * head; a.hy = (a.hy || 0) + (h - (a.hy || 0)) * Math.min(1, dt * 7); yadd(o1, 'Spine1', a.hy * .18); yadd(o1, 'Neck', a.hy * .32); yadd(o1, 'Head', a.hy * .38); if (near < 7) eadd(o1, 'Neck', .18 * (1 - near / 7)); }
       if (A0 && A0.k === 'kick' && A0.dir != null && A0.type !== 'throw' && A0.type !== 'gkthrow' && A0.type !== 'head') { // destek ayağı: vuruş anında top tam ayağın ucunda olsun
         if (!A0.o) { filt(get, A0.t, w, tmpB); const q = A0.left ? 1 : -1, dx = A0.bx - tmpB[0] - Math.sin(A0.dir) * .44 - q * Math.cos(A0.dir) * .26, dz = A0.by - tmpB[1] - Math.cos(A0.dir) * .44 + q * Math.sin(A0.dir) * .26, L = Math.max(1, Math.hypot(dx, dz) / 1.7); A0.o = [dx / L, dz / L]; }
         const u = t - A0.t, e = ss(-.45, -.04, u) * (1 - ss(.08, .75, u)); ox = A0.o[0] * e; oz = A0.o[1] * e; }
@@ -847,6 +874,7 @@ const Match3D = (() => {
       // eylemsizlikli geçiş: hareket türü değişince eski poz farkı yumuşakça söner, sıçrama olmaz
       { const key = (A0 ? A0.k + A0.id : '') + '|' + a.mode + '|' + (isRef ? 0 : f.off[i]) + (celebrate && !isRef && t > celebrate.t ? 'c' : '') + (i === catchBy && t < caught ? 'k' : ''); if (cut0) { a.it = 9; a.key = key; } else if (key !== a.key) { a.key = key; a.it = 0; for (let b = 0; b < 96; b += 4) { const j = b; T4[0] = -o1[j]; T4[1] = -o1[j + 1]; T4[2] = -o1[j + 2]; T4[3] = o1[j + 3]; Q2.set(T4); mulQ(a.inr, j, a.last, j, Q2, 0); if (a.inr[j + 3] < 0) for (let k = 0; k < 4; k++) a.inr[j + k] *= -1; } for (let k = 96; k < 99; k++) a.inr[k] = a.last[k] - o1[k]; }
         a.it += dt; const T0 = .3; if (a.it < T0) { const e = 1 - ss(0, T0, a.it); for (let b = 0; b < 96; b += 4) { Q1[0] = a.inr[b] * e; Q1[1] = a.inr[b + 1] * e; Q1[2] = a.inr[b + 2] * e; Q1[3] = 1 + (a.inr[b + 3] - 1) * e; qn(Q1, 0); mulQ(Q2, 0, Q1, 0, o1, b); for (let k = 0; k < 4; k++) o1[b + k] = Q2[k]; } for (let k = 96; k < 99; k++) o1[k] += a.inr[k] * e; } a.last.set(o1); }
+      bakis(a, i, t, dt, isRef, { A0, TO, TR, bak, head, v, mv, near, x, z, f, gk, sevinc: celebrate && t > celebrate.t }, o1);
       if (A0 && A0.k === 'kick' && A0.type === 'head') { // alın topun gerçek yerine gelir: son pozdaki baş konumundan geriye hesaplanır
         fk(o1); const sc = a.sc || 1, h = BI.Head * 3, c = Math.cos(a.yaw), n = Math.sin(a.yaw), hx = (FP[h] * c + FP[h + 2] * n) * sc, hz = (-FP[h] * n + FP[h + 2] * c) * sc; if (!A0.p0) { filt(get, A0.t, w, tmpB); A0.p0 = [A0.bx - tmpB[0], A0.by - tmpB[1]]; } const dx = A0.p0[0] - hx - n * .15, dz = A0.p0[1] - hz - c * .15, L = Math.max(1, Math.hypot(dx, dz) / 1.1), u = t - A0.t, e = ss(-.48, -.03, u) * (1 - ss(.1, .75, u)); ox = dx / L * e; oz = dz / L * e; }
       // yere temas: en alçak gövde noktası çime oturur; ne gömülür ne havada asılı kalır

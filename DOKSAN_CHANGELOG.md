@@ -1,6 +1,9 @@
 # DOKSAN — Değişiklikler
 
-## v0.10.0 — 2026-12-23 (dal `doksan/v0.10-mac-motoru`, yayınlanmadı) · Maç motoru
+## v0.10.1 — 2026-12-23 · Baş ve bakış
+Baş artık gövdeyle savrulmuyor: bakış hedefi (top, koşu yönü, omuz kontrolü) dünyada seçilir, yay ile döner, boyun sınırlarında durur. Kod: `js/match3d.js` › `bakis`.
+
+## v0.10.0 — 2026-12-23 · Maç motoru
 On aşamalı geliştirme komutu uygulandı. Dosya dosya değişiklik: `doksan/onizleme/DEGISIKLIKLER.md`. Ölçümler ve eksikler: `doksan/onizleme/TEST_RAPORU.md`. Kariyer kaydı ve şema değişmedi.
 
 ## v0.9.0 — 2026-12-23 (dal `doksan/v0.9-akicilik`, yayınlanmadı) · Akıcılık
