@@ -27,8 +27,9 @@
 | Göğüsle kontrol, kafayla uzaklaştırma | Eklendi |
 | Destek açısı, savunma arkasına koşu | Eklendi |
 | Çalım hareketleri (vücut aldatması, makas, topuk) | Yok, sıradaki iş |
-| Hava topunda ikili itişme | Yok, sıradaki iş |
-| Kalecinin elle oyun kurma ve yumruklama animasyonu | Yok, sıradaki iş |
+| Hava topunda ikili sıçrama | Eklendi |
+| Kalecinin elle oyun kurması ve degajı | Eklendi |
+| Kaleci yumruklaması | Yok, sıradaki iş |
 | Gelişine vuruş, vole, plase için ayrı animasyon | Yok, sıradaki iş |
 
 Kaynak: ea.com, FC 26 Pitch Notes Gameplay Deep Dive; FC 24 Pitch Notes Gameplay Deep Dive.

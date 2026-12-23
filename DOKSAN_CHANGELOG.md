@@ -8,6 +8,11 @@
 **Forma fiziği:** etek ve sırt yaylı kumaş gibi davranır (rüzgârda arkada şişer, frende öne savrulur, dönüşte açılır, adımda zıplar); şort bacağa göre savrulur. Kıvrımlar gövde burulması ve adımla yer değiştirir; yağmurda kumaş ağırlaşır. Tekrar görüntülerinde de kaydedilir (`clothLive`, `clothStep`).
 **Işık:** gündüz sıcak güneş ve gökyüzü/çim yansıması; gece dört projektör, arkadan kenar ışığı; ince kumaştan ışık geçişi; köşe kararması azaldı.
 **Açık oyun motoru:** 3D'de gol pozisyonları arasındaki oyun artık gerçek zamanlı (`flowStep`): top sürme, pas kararı, pas arası, pres, müdahale, sahipsiz top, topsuz koşu. Süreyle el değiştirme yok. Ayrıntı ve ölçüm: `DOKSAN_MAC_RAPORU.md`. Kalıcı test: `open-play.spec.cjs`.
+**Gerçek hareket kayıtları:** elle yazılmış pozların büyük kısmı gerçek insan kaydıyla değişti (`data/match3d/moves.bin`, 187 KB, CMU mocap; araç: `tools/match3d/moves.py`): 5 ve 7 m/sn koşu, savunma kayması, üç ayrı duruş, beş ayrı futbolcunun top vuruşu, kaleci el atışı, fren, iki gol sevinci, eller belde. Bilek ve parmaklar kolun devamı gibi durur.
+**Pas:** pas öncesi gövde açılır, en çok ±49° döner; arkaya dönerek pas yok. Rakibin önce varacağı pas atılmaz. Kısa, sert, dış ayak, havadan pas ve degaj ayrı. Golcü ceza sahasına girmeden top geri çıkarılmaz (`yetisince`).
+**Kaleci:** topu göğsünde tutar, elle atar ya da degaj yapar; hazır duruşu ve kale vuruşu gerilmesi yenilendi.
+**İkili mücadele:** omuz omuza yaslanma, hava topunda rakip de sıçrar, ilk kontrol hareketi.
+**Yakın çekim:** oyuncunun çevresindeki renk halesi giderildi (alan derinliği öndeki rengi arkaya taşımıyor).
 **Animasyon:** karşılama, ayakta müdahale, sendeleme, top saklama, göğüsle kontrol.
 **Yüz ve saç:** gözenekli ten, doğal göz, göz altı ve burun gölgesi, başa oturan saç, oyuncuların yaklaşık üçte birinde kısa tıraş.
 **Top fiziği:** yol vuran ayağa, ayağın yüzüne (iç/dış/üst) ve koşu yönüne göre hesaplanır (`strike`, `launch`): falso, hava ve çim direnci, sekme, sert yerden pasta kayma, uzak şutta hafif yalpalama, sekme sonrası kalan falso. Top ayaktayken gövdenin baktığı yönde durur, yakın rakibe karşı beden araya girer.
