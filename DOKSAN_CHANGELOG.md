@@ -1,5 +1,8 @@
 # DOKSAN — Değişiklikler
 
+## v0.10.2 — 2026-12-23 (yayınlanmadı) · Baraj ve forma
+Baraj omuz omuza durur, eller önde kavuşuk, vuruşta yerinde birlikte zıplar, sonra dağılır (`match2d.js`, `match3d.js`). Koşarken forma eteği gövdeye yakın kalır.
+
 ## v0.10.1 — 2026-12-23 · Baş ve bakış
 Baş artık gövdeyle savrulmuyor: bakış hedefi (top, koşu yönü, omuz kontrolü) dünyada seçilir, yay ile döner, boyun sınırlarında durur. Kod: `js/match3d.js` › `bakis`.
 
