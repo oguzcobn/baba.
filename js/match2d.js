@@ -189,14 +189,14 @@ const Match2D = (() => {
     function stepBall(dt) {
       if (ball.trail.length) { ball.trail.push({ x: ball.x, y: ball.y }); if (ball.trail.length > 34) ball.trail.shift(); if (!flight && Math.hypot(ball.vx, ball.vy) < 5) ball.trail = []; }
       if (flight) {
-        const f = flight, t = f.t = Math.min(f.T, f.t + dt), u = (1 - Math.exp(-f.mu * t)) / f.n, v = 1 - u, px = ball.x, py = ball.y, w = f.wob ? f.wob * Math.sin(u * 10.5) * Math.sin(Math.PI * u) : 0;
+        const f = flight, over = Math.max(0, f.t + dt - f.T), t = f.t = Math.min(f.T, f.t + dt), u = (1 - Math.exp(-f.mu * t)) / f.n, v = 1 - u, px = ball.x, py = ball.y, w = f.wob ? f.wob * Math.sin(u * 10.5) * Math.sin(Math.PI * u) : 0;
         ball.x = v * v * f.x0 + 2 * v * u * f.c.x + u * u * f.d.x - (f.d.y - f.y0) / (f.L || 1) * w; ball.y = v * v * f.y0 + 2 * v * u * f.c.y + u * u * f.d.y + (f.d.x - f.x0) / (f.L || 1) * w;
         if (dt > 1e-5 && t < f.T) { ball.vx = (ball.x - px) / dt; ball.vy = (ball.y - py) / dt; }
         const h = f.hops.find(q => t <= q.t1 + 1e-6); if (h) { const q = t - h.t0; ball.z = Math.max(0, h.a + h.vz * q - .5 * GRAV * q * q); ball.vz = h.vz - GRAV * q; } else { ball.z = 0; ball.vz = 0; }
-        if (t >= f.T) flight = null;
+        if (t >= f.T) { flight = null; const e = 2 * f.mu * Math.exp(-f.mu * f.T) / f.n; ball.vx = (f.d.x - f.c.x) * e; ball.vy = (f.d.y - f.c.y) * e; ball.x += ball.vx * over; ball.y += ball.vy * over; }
         return;
       }
-      if (holder && !(beat && beat.k === 'carry')) { // top ayakta: oyuncunun bir adım önünde, yumuşak takip
+      if (holder && !(beat && (beat.k === 'carry' || beat.k === 'flow'))) { // top ayakta: oyuncunun bir adım önünde, yumuşak takip
         const d = dir[holder.side] || 1, k = Math.min(1, dt * 15), hz = beat && beat.overhead ? 1.9 : 0;
         if (v3 && !hz) { // top gövdenin baktığı yönde, ayağın önünde; rakip yakınsa araya beden girer
           const p = holder, sp = Math.hypot(p.mx || 0, p.my || 0), tx = sp > .7 ? p.mx / sp : d, ty = sp > .7 ? p.my / sp : 0, q = 1 - Math.exp(-7 * dt); let fx = p.fx == null ? tx : p.fx, fy = p.fy || 0; fx += (tx - fx) * q; fy += (ty - fy) * q; p.fx = fx; p.fy = fy;
@@ -211,7 +211,7 @@ const Match2D = (() => {
         ball.vz -= GRAV * dt; ball.z += ball.vz * dt; { const k = Math.exp(-.2 * dt); ball.vx *= k; ball.vy *= k; }
         if (ball.z <= 0) { ball.z = 0; if (ball.vz < -1.4) { ball.vz = -ball.vz * REST; ball.vx *= .8; ball.vy *= .8; } else ball.vz = 0; }
       } else { // yerde: çim sürtünmesi (top sürerken kısa dokunuşlar daha çabuk durur; ıslak zeminde top kayar)
-        const k = Math.exp(-(beat && beat.k === 'carry' ? 2.2 : wet ? MU * .72 : MU) * dt); ball.vx *= k; ball.vy *= k;
+        const k = Math.exp(-(beat && (beat.k === 'carry' || (beat.k === 'flow' && holder)) ? 2.2 : wet ? MU * .72 : MU) * dt); ball.vx *= k; ball.vy *= k;
         if (Math.hypot(ball.vx, ball.vy) < .2) ball.vx = ball.vy = 0;
       }
       if (ball.spn) { const a = ball.spn * .5 * dt, c = Math.cos(a), n = Math.sin(a), x = ball.vx; ball.vx = x * c - ball.vy * n; ball.vy = x * n + ball.vy * c; ball.spn *= Math.exp(-(ball.z > 0 ? .6 : 2.2) * dt); } // kalan falso
@@ -328,7 +328,8 @@ const Match2D = (() => {
       if (pendingRestart) { const r = pendingRestart; pendingRestart = null; carryDist = 0; beat = null; bt = 0; flash = ''; q('.m2d-flash').hidden = true; q('.m2d-min').textContent = c.min + "'"; return restart(c, r); }
       const foe = v3 && holder && holder.side !== att && !holder.leaving && !holder.off && holder.pos !== 'KL' ? holder : null; if (!(holder && holder.side === att && !holder.leaving)) holder = null;
       beats = [];
-      if (!holder && v3) {
+      if (v3 && c.kind === 'idle') { if (foe) holder = foe; if (holder) att = holder.side; FL = null; beats.push({ k: 'flow', d: 1e9 }); }
+      else if (!holder && v3) {
         const won = p => c.min + "' " + T(`${tn(p)} topu kazandı`, `${tn(p)} wins the ball`), near = live(att).filter(p => p.pos !== 'KL' || dist(p, ball) < 8).sort((a, b) => dist(a, ball) - dist(b, ball)), nh = near[0];
         if (foe && dist(nh, ball) > 5) { // en yakın rakip uzakta: topu taşıyan hatalı pas verir, rakip araya girip alır
           holder = foe; const fw = dir[foe.side], to = near.slice(0, 5).sort((a, b) => (dist(a, ball) - (a.x - ball.x) * fw * .5) - (dist(b, ball) - (b.x - ball.x) * fw * .5))[0]; beats.push(Object.assign(passTo(to, AF(to), { noCut: true, loose: true, txt: won(to) }))); }
@@ -373,7 +374,7 @@ const Match2D = (() => {
       pressing[d] = presser || null;
       const rest = ord.filter(p => p !== presser), cover = rest[0];
       if (state === 'PLAYING') {
-        if (presser) { presser.tx = ball.x + goalSide * (v3 ? 1.5 : 2.3); presser.ty = ball.y; presser.sp = 7.4; }
+        if (presser) { const go = beat && beat.by === presser && (beat.k === 'lose' || beat.k === 'win'); presser.tx = ball.x + (go ? 0 : goalSide * (v3 ? 1.5 : 2.3)); presser.ty = ball.y; presser.sp = go ? 8.2 : 7.4; }
         if (cover) {
           if (high && dist(cover, ball) < 16) { cover.tx = ball.x + goalSide * 3.6; cover.ty = ball.y + (cover.y < ball.y ? -3.8 : 3.8); cover.sp = 7.1; } // yüksek pres: 2. oyuncu destek baskısı yapar
           else { cover.tx = lerp(ball.x + goalSide * 8, cover.tx, .4); cover.ty = lerp(ball.y, 34, .35); cover.sp = 6.8; } // kademe
@@ -434,6 +435,7 @@ const Match2D = (() => {
       plan.dec++;
       const a = AF(ball), z = zoneOf(a.x), mates = live(att).filter(p => p !== holder), pressed = isUnderPressure(holder);
       if (plan.stage === 'build' && (z === 3 || plan.dec > plan.maxBuild + (v3 && plan.set !== 'counter' ? (plan.set === 'idle' ? 5 : a.x < 60 ? 4 : 0) : 0))) plan.stage = 'final';
+      if (v3 && LIVE && plan.set === 'idle' && state === 'PLAYING') { plan.stage = 'build'; FL = null; return [{ k: 'flow', d: 1e9 }]; }
       if (plan.stage === 'final') return finalPhase();
       // 1. BÖLGE — geriden oyun kurma: topla depar yok, kısa pas / bek / stoper / kaleci
       if (z === 1) {
@@ -747,7 +749,9 @@ const Match2D = (() => {
     function handOver(c) {
       setState('PLAYING'); P.h.concat(P.a).forEach(p => { p.wall = false; p.goal = null; });
       if (cutIdle && c.kind === 'idle') { cutIdle = false; plan.stage = 'over'; return []; } // sırada gerçek bir pozisyon var: dolgu akışı kısa kesilir
+      if (v3 && c.kind === 'idle') { plan.stage = 'build'; FL = null; return [{ k: 'flow', d: 1e9 }]; }
       if (att === c.side) return [];
+      if (v3 && holder) { const foe = holder; att = c.side; const n = nearest(att, ball)[0]; if (n) { if (dist(n, ball) > 5) { holder = foe; return [passTo(n, null, { noCut: true, loose: true, txt: T(`${tn(n)} araya girdi`, `${tn(n)} steps in`) })]; } return [{ k: 'win', by: n, d: .1, txt: T(`${tn(n)} mücadeleyi kazandı`, `${tn(n)} wins the duel`) }]; } }
       att = c.side; holder = null;
       const nh = live(att).filter(p => p.pos !== 'KL').sort((a, b) => dist(a, ball) - dist(b, ball))[0];
       return nh ? [passTo(nh, null, { noCut: true, txt: T(`${tn(nh)} araya girdi, top ${trs(teamName(att), 'loc')}`, `${tn(nh)} steps in — ${teamName(att)} have it`) })] : [];
@@ -1109,6 +1113,119 @@ const Match2D = (() => {
     function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); ci = clips.length; fullTime(); } }
     if (!EMBED) document.addEventListener('keydown', onKey);
 
+    /* ================= AÇIK OYUN MOTORU (3D) =================
+       Gol pozisyonları arasındaki bütün oyun gerçek zamanlı ajanlarla oynanır; hiçbir şey süre dolunca olmaz.
+       Taşıyıcı topu dokunuşlarla sürer, her an boşluk arar, pas verir ya da beden koyar. Top yalnız fiziksel temasla el değiştirir:
+       pas arası, ayakta müdahale, kayarak müdahale, kontrol hatası ya da sahipsiz topa ilk varan. */
+    let FL = null;
+    const flowNew = () => ({ t: 0, rcv: null, kicker: null, kt: 9, think: .3, since: 0, dir: null, sp: 4, aim: 0, cd: new Map(), tried: new Map(), lunge: 1, lungeOn: 0, sup: 0, last: null, gk: 0, foulT: 20, slide: null, calm: 0 });
+    const accOf = p => p.acc || (p.acc = (() => { const a = getAttrs(p), k = (a.pace || 70) + ((p.num * 7) % 9) - 4; return k > 80 ? { a: 9.2, v: 1 } : p.pos === 'ST' || (p.num * 5) % 7 < 2 ? { a: 6.4, v: 1.05 } : { a: 7.8, v: 1 }; })()); // patlayıcı / uzun adımlı / dengeli hızlanma
+    function flightPos(t) { // topun t sn sonraki yeri
+      let x = ball.x, y = ball.y, z = ball.z, vx = ball.vx, vy = ball.vy;
+      if (flight) { const f = flight, q = Math.min(f.T, f.t + t), u = (1 - Math.exp(-f.mu * q)) / f.n, v = 1 - u; x = v * v * f.x0 + 2 * v * u * f.c.x + u * u * f.d.x; y = v * v * f.y0 + 2 * v * u * f.c.y + u * u * f.d.y; const h = f.hops.find(k => q <= k.t1 + 1e-6); if (h) { const r = q - h.t0; z = Math.max(0, h.a + h.vz * r - .5 * GRAV * r * r); } else z = 0;
+        t = f.t + t - f.T; if (t <= 0) return { x, y, z }; const e = f.mu * Math.exp(-f.mu * f.T) / f.n; vx = 2 * (f.d.x - f.c.x) * e; vy = 2 * (f.d.y - f.c.y) * e; }
+      const m = (1 - Math.exp(-MU * t)) / MU; return { x: x + vx * m, y: y + vy * m, z: flight ? 0 : Math.max(0, z + ball.vz * t - .5 * GRAV * t * t) };
+    }
+    function meet(p, sp) { // oyuncunun topla buluşabileceği en erken nokta
+      const r = p.pos === 'KL' ? 1.1 : .6, react = Math.hypot(p.mx || 0, p.my || 0) > 3 ? .05 : .22; let b = null; for (let t = .05; t < 3.6; t += .12) { b = flightPos(t); if (b.z < 1.15 && Math.hypot(b.x - p.x, b.y - p.y) <= sp * Math.max(0, t - react) + r) return { x: b.x, y: b.y, t }; } return { x: b.x, y: b.y, t: 4 };
+    }
+    function takeBall(p, why) { // ilk dokunuş: topun hızı söner, top koşu yönüne açılır
+      const sw = p.side !== att, S = FL; holder = p; flight = null; if (sw) { att = p.side; P.h.concat(P.a).forEach(q => { q.run = null; }); S.sup = 0; S.lunge = 1.1 + Math.random() * .7; }
+      const v = Math.hypot(ball.vx, ball.vy), sp = Math.hypot(p.mx || 0, p.my || 0), loose = clamp((v - 13) * .05 + (75 - (getAttrs(p).dribbling || 70)) * .008, 0, .8) * Math.random();
+      const ux = sp > .8 ? p.mx / sp : dir[att], uy = sp > .8 ? p.my / sp : 0; ball.vx = ux * (sp * 1.12 + .8 + loose * 3) + (Math.random() - .5) * loose * 3; ball.vy = uy * (sp * 1.12 + .8 + loose * 3) + (Math.random() - .5) * loose * 3; ball.vz = 0; ball.spn = 0; if (ball.z > .3) ball.vz = -1;
+      e3('touch', { p: pid(p), bx: ball.x, by: ball.y, z: ball.z, first: 1 }); S.rcv = null; S.since = 0; S.dir = sp > .8 ? { x: ux, y: uy } : null; S.aim = 0; S.last = p.side; S.tried.clear(); S.gk = 0; p.run = null;
+      const near = nearest(def(), p)[0]; S.think = p.pos === 'KL' ? 1.3 : near && dist(near, p) < 3 ? .16 + Math.random() * .2 : .75 + Math.random() * .8;
+      if (sw && why) com(curMin, why);
+    }
+    function flowKick(p, at, kind, to) { // vuruş: hedef, yetenek ve baskıya göre sapar
+      const L = dist(ball, at), at0 = getAttrs(p), near = nearest(p.side === 'h' ? 'a' : 'h', p)[0], pr = near ? clamp(1 - dist(near, p) / 3, 0, 1) : 0, err = L * (.012 + (88 - Math.min(88, at0.passing || 72)) * .0011 + pr * .035) * (kind === 'lob' || kind === 'cross' ? 1.5 : 1), q = Math.random() * 6.28, e = err * Math.sqrt(-Math.log(1 - Math.random() * .98)) * .8, d = { x: at.x + Math.cos(q) * e, y: at.y + Math.sin(q) * e };
+      const lob = kind === 'lob' || kind === 'cross' || kind === 'clear', v = lob ? 15.5 + L * .09 : clamp(9.5 + L * .42, 11, 19), TT = clamp(L / v, .22, 3), hit = strike(p, d, kind === 'clear' ? 'lob' : kind); kick3(p, lob ? 'shot' : 'pass', d, hit.x);
+      holder = null; launch(d, TT, { air: lob, ctrl: hit.ctrl, spin: hit.spin, drop: kind === 'lob' || kind === 'clear', zEnd: kind === 'cross' ? 1.6 : lob ? .3 : 0 });
+      const S = FL; S.rcv = to || null; S.kicker = p; S.kt = 0; S.last = p.side; S.tried.clear(); if (to) to.run = null; S.off = to && AF(to).x > onsideX(att) + .25 ? to : null; if (S.off) plan.offX = AF({ x: onsideX(att), y: 0 }).x; p.run = null;
+      if (to && Math.random() < .5) com(curMin, T(`${tn(p)} → ${tn(to)}`, `${tn(p)} finds ${tn(to)}`));
+    }
+    function laneMargin(a, b, v, foes) { let m = 9; const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1; for (const d of foes) { const u = clamp(((d.x - a.x) * dx + (d.y - a.y) * dy) / (L * L), .04, 1), q = Math.hypot(a.x + dx * u - d.x, a.y + dy * u - d.y) - .8 - 3.1 * Math.max(0, L * u / v - .2); if (q < m) m = q; } return m; }
+    function flowThink(h) {
+      const S = FL, a = AF(h), foes = live(def()).filter(p => p.pos !== 'KL'), nd = foes.length ? Math.min(...foes.map(d => dist(d, h))) : 9, front = foes.some(d => { const q = AF(d); return q.x > a.x - .5 && q.x < a.x + 8 && Math.abs(q.y - a.y) < 4.5; }), st = styleOf(att), pass = getAttrs(h).passing || 72; let best = null;
+      for (const m of live(att)) { if (m === h || (m.pos === 'KL' && (a.x > 32 || nd > 4))) continue; const L0 = dist(h, m); if (L0 < 4.5 || L0 > 52) continue;
+        const lead = clamp(L0 / 15, .2, 1.3), t = { x: clamp(m.x + (m.mx || 0) * lead * .75, 1.5, W - 1.5), y: clamp(m.y + (m.my || 0) * lead * .75, 1.5, H - 1.5) }, q = AF(t), off = AF(m).x > onsideX(att) + .2; if (off && Math.random() < .93) continue;
+        const L = dist(h, t), mg = laneMargin(h, t, 15, foes), sp = Math.min(...foes.map(d => dist(d, t))), gain = (q.x - a.x) / 26, far = L > 25, lob = far || (mg < -.6 && L > 17);
+        let v = .85 * gain + .06 * Math.min(sp, 8) + (lob ? -.35 : .34 * clamp(mg, -2, 1.6)) - Math.abs(L - 13) / 60 + Math.random() * .28; if (a.x > 60 && q.x < a.x - 5) v -= .9; if (st === 'kisa' && L < 17) v += .15; if (st === 'uzun' && far) v += .3; if (st === 'kanat' && Math.abs(q.y - 34) > 20) v += .15; if (far && pass < 70) v -= .2; if (m.pos === 'KL') v -= .6; if (S.kicker === m && S.since < 2) v -= .25;
+        if (!best || v > best.v) best = { v, m, t, lob, L }; }
+      const hold = .66 + (front ? -.12 : .5) - clamp((3.2 - nd) * .28, 0, .8) - S.since * .085 + (has(h, 'SPEED_DRIBBLER') ? .18 : 0);
+      if (a.x < 20 && nd < 2.6 && (!best || best.v < .25)) { const t = AF({ x: a.x + 38, y: a.y < 34 ? 10 : 58 }), to = nearest(att, t, [h])[0]; com(curMin, T(`${tn(h)} tehlikeyi uzaklaştırdı`, `${tn(h)} clears the danger`)); flowKick(h, t, 'clear', to); return; }
+      if (a.x > 80 && Math.abs(a.y - 34) > 14) { const box = live(att).filter(m => m !== h && AF(m).x > 82 && Math.abs(AF(m).y - 34) < 13 && AF(m).x <= onsideX(att) + .3); if (box.length && (a.x > 88 || Math.random() < .35)) { const m = pick(box), q = AF(m); com(curMin, T(`${tn(h)} ortayı açtı…`, `${tn(h)} swings the cross in…`)); flowKick(h, AF({ x: clamp(q.x + 2, 84, 98), y: q.y }), 'cross', m); return; } }
+      if (o.freeShots && a.x > 77 && Math.abs(a.y - 34) < 17 && nd > 1 && (a.x > 86 || Math.random() < .3)) { flowShot(h); return; }
+      if (best && best.v > hold) { const thr = !best.lob && AF(best.t).x > onsideX(att) - 2 && (best.m.pos === 'FV' || best.m.pos === 'KN'), t = thr ? AF({ x: clamp(AF(best.t).x + 5, 0, 99), y: AF(best.t).y }) : best.t; flowKick(h, t, best.lob ? 'lob' : thr ? 'through' : 'pass', best.m); }
+    }
+    function flowShot(h) { // yalnız önizleme / serbest maç: skor motoru dışındaki denemeler gol olmaz
+      const out = ['miss', 'save', 'save', 'block'][rnd(4)]; plan.shooter = h; plan.out = out; FL = null; beats = [{ k: 'shot', out, shooter: h, gy: out === 'miss' ? (Math.random() < .5 ? GY0 - 1.6 : GY1 + 1.6) : GY0 + 1 + Math.random() * 5, power: Math.random() < .4, txt: T(`${tn(h)} kaleyi yokladı!`, `${tn(h)} has a go!`) }]; beat = null; startBeat();
+    }
+    function dribble(h, dt) {
+      const S = FL, a = AF(h), foes = live(def()).filter(p => p.pos !== 'KL'); let nd = 99, nf = null; foes.forEach(d => { const q = dist(d, h); if (q < nd) { nd = q; nf = d; } });
+      if ((S.aim -= dt) <= 0) { S.aim = nd < 4 ? .16 : .3; let bs = -99, bd = S.dir; const cx = S.dir ? S.dir.x : dir[att], cy = S.dir ? S.dir.y : 0;
+        for (let i = 0; i < 20; i++) { const th = i * .31416, ux = Math.cos(th), uy = Math.sin(th), fx = ux * dir[att], px = a.x + fx * 7, py = h.y + uy * 7; let s = fx * (a.x > 90 ? .1 : .95) + .55 * (ux * cx + uy * cy);
+          if (a.x > 78) s += .5 * uy * Math.sign(34 - h.y) * (Math.abs(34 - h.y) > 8 ? .6 : 0); if (py < 3 || py > H - 3) s -= 1.6; if (px > 100 || px < 4) s -= 1.6;
+          for (const d of foes) { const rx = d.x + (d.mx || 0) * .25 - h.x, ry = d.y + (d.my || 0) * .25 - h.y, t = rx * ux + ry * uy; if (t < -.6 || t > 11) continue; const pp = Math.abs(rx * uy - ry * ux); s -= 2.3 * Math.exp(-pp * pp / 3.4) * (1 - Math.max(0, t) / 12); }
+          if (s > bs) { bs = s; bd = { x: ux, y: uy, s }; } } S.dir = bd; S.open = bs; }
+      const A0 = accOf(h), D = S.dir || { x: dir[att], y: 0 }, top = Math.min(8.3, dribSp(h) * .98 * A0.v), front = foes.some(d => { const rx = d.x - h.x, ry = d.y - h.y, t = rx * D.x + ry * D.y; return t > 0 && t < 7.5 && Math.abs(rx * D.y - ry * D.x) < 2.6; });
+      let want = h.pos === 'KL' ? 1.4 : front ? 4.4 : nd < 2.2 && nf && ((nf.x - h.x) * D.x + (nf.y - h.y) * D.y) < 0 ? top : a.x < 35 && nd > 9 ? 4.2 : top * (.74 + .2 * Math.min(1, S.since / 1.5)); S.sp += clamp(want - S.sp, -7 * dt, 5 * dt);
+      // topa dokunuş: top ayağın yanındayken yeni yöne itilir; hızlı koşuda uzun, baskıda kısa dokunuş
+      const bx = ball.x - h.x, by = ball.y - h.y, r = Math.hypot(bx, by), ahead = bx * D.x + by * D.y, bv = ball.vx * D.x + ball.vy * D.y; S.tc = (S.tc || 0) - dt;
+      if (r < .95 && S.tc <= 0 && ball.z < .5 && (ahead < .5 || bv < S.sp * .8)) { const push = nd < 2.6 ? 1.28 : S.sp > 6 ? 1.62 : 1.45, sv = S.sp * push + .5; let ux = D.x, uy = D.y; if (nf && nd < 1.9) { const kx = (h.x - nf.x) / nd, ky = (h.y - nf.y) / nd, g = (1.9 - nd) * .55; ux += kx * g; uy += ky * g; const l = Math.hypot(ux, uy) || 1; ux /= l; uy /= l; } ball.vx = ux * sv; ball.vy = uy * sv; ball.vz = 0; ball.z = 0; S.tc = nd < 2.6 ? .22 : .3; e3('touch', { p: pid(h), bx: ball.x, by: ball.y, z: 0 }); }
+      const gx = ball.x + ball.vx * .12 - D.x * .35 - h.x, gy = ball.y + ball.vy * .12 - D.y * .35 - h.y, g = Math.hypot(gx, gy) || 1, v = r > 1.5 ? Math.min(top * 1.1, S.sp + 2.2) : Math.min(S.sp * 1.04 + .3, g * 6 + .4); steer(h, gx / g * v, gy / g * v, A0.a + 1.5, dt); h.tx = h.x; h.ty = h.y; h.x = clamp(h.x, .3, W - .3); h.y = clamp(h.y, .3, H - .3);
+      if (r > 3.2) { holder = null; S.rcv = h; S.kicker = null; } // topu açtı: artık sahipsiz
+    }
+    function flowTackle(dt) { // en yakın savunmacı karşılar, uygun anda ayağını uzatır ya da kayar
+      const S = FL, h = holder, d = pressing[def()]; if (!h || !d || h.pos === 'KL') return; const now = S.t, bd = dist(d, ball), hd = dist(d, h), att1 = getAttrs(h), def1 = getAttrs(d), hs = Math.hypot(h.mx || 0, h.my || 0);
+      if (S.slide) { const s = S.slide; if (now >= s.t) { S.slide = null; if (dist(s.d, ball) < 1.9 && holder === s.h) { if (Math.random() < s.p) knock(s.d, s.h, 1); else if (S.foulT <= 0 && Math.random() < .4) return flowFoul(s.h, s.d); } } return; }
+      if ((S.lunge -= dt) <= 0) { S.lungeOn = .55; S.lunge = 1.0 + Math.random() * 1.1; } S.lungeOn -= dt; const cd = S.cd.get(d) || 0; if (now < cd || (d.stunUntil && performance.now() < d.stunUntil)) return;
+      const ds = Math.hypot(d.mx || 0, d.my || 0), skill = ((def1.defending || 70) - (att1.dribbling || 70)) * .007, mom = (def() === 'h' ? 1 : -1) * (momentum - 50) * .002, behind = ((d.x - h.x) * (h.mx || 0) + (d.y - h.y) * (h.my || 0)) < 0 ? -.13 : 0;
+      if (hs > 5 && ds > 4.5 && bd > 1.4 && bd < 2.6 && Math.random() < dt * .55) { S.slide = { t: now + .3, d, h, p: clamp(.46 + skill + mom + behind, .15, .8) }; S.cd.set(d, now + 3); e3('slide', { p: pid(d), dir: Math.atan2(ball.x + (h.mx || 0) * .3 - d.x, ball.y + (h.my || 0) * .3 - d.y) }); d.stunUntil = performance.now() + 1350 / speed; return; }
+      if (bd < 1.15 && S.lungeOn > 0) { S.cd.set(d, now + .9); const p = clamp(.36 + skill + mom + behind + (dist(h, ball) > .95 ? .2 : 0), .1, .85); if (Math.random() < p) knock(d, h, 0); else { kick3(d, 'tackle', ball, { left: false, dir: Math.atan2(ball.x - d.x, ball.y - d.y), miss: 1 }); if (S.foulT <= 0 && Math.random() < .16) return flowFoul(h, d); d.stunUntil = performance.now() + 620 / speed; S.dir = null; S.aim = 0; if (Math.random() < .3) com(curMin, T(`${tn(h)}, ${tn(d)}'i geçti`, `${tn(h)} goes past ${tn(d)}`)); } }
+    }
+    function knock(d, h, slide) { // müdahale: top boşa çıkar, iki takım da peşine düşer
+      const S = FL, ax = ball.x - d.x, ay = ball.y - d.y, l = Math.hypot(ax, ay) || 1, q = Math.atan2(ay, ax) + (Math.random() - .5) * 1.5, v = slide ? 6.5 + Math.random() * 3.5 : 3.6 + Math.random() * 2.6; if (!slide) kick3(d, 'tackle', { x: ball.x + Math.cos(q) * 3, y: ball.y + Math.sin(q) * 3 }, { left: false, dir: Math.atan2(ax / l, ay / l) });
+      holder = null; flight = null; ball.vx = Math.cos(q) * v; ball.vy = Math.sin(q) * v; ball.vz = slide ? 1.6 : 0; S.rcv = null; S.kicker = h; S.kt = 0; S.last = d.side; S.tried.clear(); h.stunUntil = performance.now() + (slide ? 1500 : 520) / speed; e3(slide ? 'fall' : 'stumble', { p: pid(h) }); if (diagnostics) diagnostics.pokes = (diagnostics.pokes || 0) + 1;
+      com(curMin, slide ? T(`${tn(d)} kayarak müdahale etti, top boşta!`, `${tn(d)} slides in — loose ball!`) : T(`${tn(d)} ayak koydu, top boşta`, `${tn(d)} gets a foot in`));
+    }
+    function flowFoul(v, f) { FL = null; beats = [{ k: 'tackle', victim: v, fouler: f, d: 1.1 }]; beat = null; holder = v; startBeat(); return true; }
+    function flowEnd(r) { if (r) pendingRestart = r; FL = null; beats = []; beat = null; if (plan) plan.stage = 'over'; nextClip(); }
+    function flowStep(dt) {
+      const S = FL; S.t += dt; S.since += dt; S.kt += dt; S.foulT -= dt; if (cutIdle || ended) { cutIdle = false; return flowEnd(); }
+      if (holder && (holder.off || holder.leaving)) holder = null; if (holder && holder.side !== att) att = holder.side;
+      if (holder) {
+        dribble(holder, dt); if (FL !== S) return;
+        if (holder) { flowTackle(dt); if (FL !== S) return; }
+        if (holder && (S.think -= dt) <= 0 && dist(holder, ball) < 1.15 && S.since > .12) { S.think = .28 + Math.random() * .3; flowThink(holder); if (FL !== S) return; }
+      }
+      stepBall(dt);
+      if (!holder) { // sahipsiz ya da havada: her takımın en erken varanı topa gider
+        const X = P.h.concat(P.a).filter(p => !p.off && !p.leaving && !(p.stunUntil && performance.now() < p.stunUntil) && !(p === S.kicker && S.kt < .5)), M = { h: null, a: null };
+        for (const p of X) { if (p.pos === 'KL' && (AFs(p.side, ball).x > 17 || Math.abs(ball.y - 34) > 21)) continue; if (dist(p, ball) > 34 && p !== S.rcv) continue; const m = meet(p, runSp(p)); m.p = p; if (p === S.rcv) m.t -= .35; if (!M[p.side] || m.t < M[p.side].t) M[p.side] = m; } S.M = M;
+        for (const p of X) { const near = dist(p, ball), R = p.pos === 'KL' ? 1.25 : .82; if (near > R || ball.z > (p.pos === 'KL' ? 2.2 : 1.95) || S.t - (S.tried.has(p) ? S.tried.get(p) : -9) < .6) continue; const mate = p.side === S.last, v = Math.hypot(ball.vx, ball.vy);
+          if (S.off === p) { S.off = null; plan.stage = 'final'; FL = null; holder = null; beats = [{ k: 'offside', who: p, d: 1.5 }]; beat = null; startBeat(); return; }
+          if (p.pos === 'KL') { stopBall(); holder = p; takeBall(p, T(`${tn(p)} topu aldı`, `${tn(p)} gathers`)); e3('catch', { p: pid(p) }); break; }
+          if (ball.z > 1.1) { S.tried.set(p, S.t); const clear = p.side !== S.last || AFs(p.side, p).x < 30; e3('kick', { p: pid(p), type: 'head', bx: ball.x, by: ball.y, z: ball.z, tx: ball.x, ty: ball.y, dir: 0 }); const fw = dir[p.side]; flight = null; ball.vx = fw * (clear ? 9 + Math.random() * 4 : 3 + Math.random() * 3); ball.vy = (Math.random() - .5) * 9; ball.vz = clear ? 4.5 : 1.5; S.last = p.side; S.kicker = p; S.kt = 0; S.rcv = null; if (clear) com(curMin, T(`${tn(p)} kafayla uzaklaştırdı`, `${tn(p)} heads it clear`)); break; }
+          if (mate || !S.kicker || S.kt > 2.5 || v < 5) { takeBall(p, p.side !== att ? T(`${tn(p)} boştaki topu aldı`, `${tn(p)} picks up the loose ball`) : ''); break; }
+          S.tried.set(p, S.t); if (Math.random() < clamp(1.12 - v / 24, .3, .96)) { takeBall(p, T(`${tn(p)} araya girdi`, `${tn(p)} reads it and wins it`)); break; }
+          { const c = (Math.random() - .5) * 1.1, k = .45, x = ball.vx; flight = null; ball.vx = (x * Math.cos(c) - ball.vy * Math.sin(c)) * k; ball.vy = (x * Math.sin(c) + ball.vy * Math.cos(c)) * k; S.last = p.side; S.kicker = p; S.kt = .2; S.rcv = null; e3('touch', { p: pid(p), bx: ball.x, by: ball.y, z: ball.z }); } }
+      }
+      // oyun alanı dışı
+      if (ball.x < -.15 || ball.x > W + .15 || ball.y < -.15 || ball.y > H + .15) { const lt = S.last || att, op = lt === 'h' ? 'a' : 'h'; holder = null; lastLoser = lt; if (ball.y < -.15 || ball.y > H + .15) { com(curMin, T('Top taca çıktı', 'Out for a throw-in')); return flowEnd({ kind: 'THROWIN', side: op, spot: { x: clamp(ball.x, 1, W - 1), y: ball.y < 0 ? 0 : H } }); } return flowEnd({ kind: 'GOALKICK', side: (ball.x < 0) === (dir.h > 0) ? 'h' : 'a' }); }
+    }
+    const AFs = (s, p) => toField(s, p);
+    // topsuz oyun: destek açıları, savunma arkasına koşu, kademeli savunma ve karşılama
+    function flowRuns(dt) {
+      const S = FL; if (holder && (S.sup -= dt) <= 0) { S.sup = 1.5 + Math.random() * .9; const h = AF(holder), foes = live(def()), mates = live(att).filter(p => p !== holder && p.pos !== 'KL'); mates.forEach(p => { p.run = null; });
+        mates.slice().sort((a, b) => dist(a, holder) - dist(b, holder)).slice(0, 3).forEach((m, i) => { const sd = AF(m).y < h.y ? -1 : 1, c = [{ x: h.x + 8, y: h.y + sd * 10 }, { x: h.x + 2, y: h.y + sd * 14 }, { x: h.x - 7, y: h.y + sd * 9 }, { x: h.x + 14, y: h.y + sd * 5 }].map(q => ({ x: clamp(Math.min(q.x, onsideX(att) - .6), 4, 98), y: clamp(q.y, 4, 64) })).map(q => ({ q, s: Math.min(8, ...foes.map(d => dist(AF(d), q))) - dist(AF(m), q) * .22 })).sort((a, b) => b.s - a.s)[0]; const f = toField(att, c.q); m.run = { x: f.x, y: f.y, sp: JOG + (i === 0 ? 1.2 : 0) }; });
+        const fr = mates.filter(p => (p.pos === 'FV' || p.pos === 'KN') && !p.run); if (fr.length && h.x > 30) { const r = pick(fr), q = AF(r), f = toField(att, { x: clamp(onsideX(att) - .4, 20, 99), y: clamp(q.y + (34 - q.y) * .35 + (Math.random() - .5) * 8, 6, 62) }); r.run = { x: f.x, y: f.y, sp: runSp(r) }; }
+      }
+      const M = !holder && S.M; if (M) for (const s of ['h', 'a']) if (M[s]) { const m = M[s], p = m.p; p.run = null; p.tx = m.x; p.ty = m.y; const D = dist(p, m); p.sp = m.t < 3.5 && p === S.rcv ? clamp(D / Math.max(.15, m.t + .2) * 1.15, 3, runSp(p)) : runSp(p); p.chase = simClock; }
+      const d = pressing[def()]; if (holder && d) { const gs = dir[att], k = S.lungeOn > 0 ? .1 : holder.pos === 'KL' ? 9 : 1.7, hx = holder.mx || 0, hy = holder.my || 0; d.run = null; d.tx = ball.x + hx * .3 + gs * k * .85; d.ty = ball.y + hy * .3 + (34 - ball.y) / 34 * k * .5; const far = dist(d, ball); d.sp = far > 4 ? 7.9 : S.lungeOn > 0 ? 7.6 : Math.max(4.4, Math.hypot(hx, hy) * 1.02 + .5); }
+    }
+    /* ================= açık oyun motoru sonu ================= */
+
     /* --------- ana döngü: updateMatch() + ballPhysics() --------- */
     let last = 0;
     // sürekli hızlı yol (kübik Hermite): oyuncu bir karede hızlanıp durmaz; o anki hızıyla girer, akış hızıyla çıkar
@@ -1152,9 +1269,10 @@ const Match2D = (() => {
     }
     function updateMatch(ts, dt) {
       leavingUpdate(dt);
-      if (beat) { bt += dt; ballPhysics(dt); stepBall(dt); if (diagnostics && ball.z > diagnostics.ballMaxZ) diagnostics.ballMaxZ = ball.z; if (bt >= beat.d && !contest(beat, dt)) { const b = beat; endBeat(b); startBeat(); } }
+      if (beat && beat.k === 'flow') { bt += dt; if (!FL) FL = flowNew(); flowStep(dt); if (!beat || beat.k !== 'flow' || !FL) return; }
+      if (beat && beat.k !== 'flow') { bt += dt; ballPhysics(dt); stepBall(dt); if (diagnostics && ball.z > diagnostics.ballMaxZ) diagnostics.ballMaxZ = ball.z; if (bt >= beat.d && !contest(beat, dt)) { const b = beat; endBeat(b); startBeat(); } }
       // top ayakta: hafifçe ilerle (sürme hızı topsuzdan yavaş), top oyuncunun önünde
-      if (holder && beat && beat.k !== 'carry' && !(beat.k === 'pass' && beat.to === holder) && state === 'PLAYING') { const a = AF(holder), go = beat.k === 'hold' && !beat.hold && !isUnderPressure(holder) && a.x < 96 ? dribSp(holder) * .35 * dir[att] : 0; steer(holder, go, 0, 8, dt); holder.tx = holder.x; holder.ty = holder.y; }
+      if (holder && beat && beat.k !== 'carry' && beat.k !== 'flow' && !(beat.k === 'pass' && beat.to === holder) && state === 'PLAYING') { const a = AF(holder), go = (beat.k === 'hold' && !beat.hold && !isUnderPressure(holder) && a.x < 96 ? dribSp(holder) * .5 : v3 && (beat.k === 'lose' || beat.k === 'win') ? 3.4 : 0) * dir[holder.side]; steer(holder, go, 0, 8, dt); holder.tx = holder.x; holder.ty = holder.y; }
       if (!beat) return;
       if (state !== 'PLAYING' && state !== 'CARD_SHOWN') { movePlayers(dt, ts); return; }
       if (beat.k === 'result' || beat.k === 'foul' || beat.k === 'card' || beat.k === 'tackle') {
@@ -1167,9 +1285,10 @@ const Match2D = (() => {
         if (p.run) { p.tx = p.run.x; p.ty = p.run.y; p.sp = p.run.sp; return; }
         if (s !== att && p.pos === 'KL') { if (!(beat.k === 'shot' && (beat.out === 'save' || beat.out === 'goal' || beat.out === 'post'))) keeperAI(p, s); return; }
         if (beat.k === 'shot' && Math.hypot(p.tx - beat.dest.x, p.ty - beat.dest.y) < .2) return;
-        const f = toField(s, shapeFor(p, s, bA.x, bA.y)); p.tx = f.x + Math.sin(ts / 900 + p.num) * .5; p.ty = f.y + Math.cos(ts / 1100 + p.num) * .5; p.sp = JOG;
+        const f = toField(s, shapeFor(p, s, bA.x, bA.y)); p.tx = f.x + Math.sin(ts / 900 + p.num) * .5 + (v3 && p.pos !== 'KL' ? Math.sin(ts / 2300 + p.num * 2.1) * 2 : 0); p.ty = f.y + Math.cos(ts / 1100 + p.num) * .5 + (v3 && p.pos !== 'KL' ? Math.cos(ts / 2700 + p.num * 1.7) * 2.2 : 0); p.sp = JOG;
       }));
       if (beat.k !== 'shot') defenseUpdate();
+      if (beat.k === 'flow' && FL) flowRuns(dt);
       // pivot topu saklarken en yakın stoper sırtına yapışır
       if (beat.hold && holder) { const m = nearest(def(), holder)[0]; if (m) { m.tx = holder.x + dir[att] * 1.3; m.ty = holder.y + .4; } }
       movePlayers(dt, ts);
@@ -1202,9 +1321,10 @@ const Match2D = (() => {
     }
     const locked = p => p === holder || (beat && (beat.k === 'pass' || beat.k === 'carry') && beat.to === p);
     function movePlayers(dt) {
+      if (diagnostics && beat) diagnostics.lastBeat = beat.k;
       const nowMs = performance.now();
-      ['h', 'a'].forEach(s => live(s).forEach(p => { if (locked(p) && beat && beat.k !== 'result') return; if (p.stunUntil && nowMs < p.stunUntil) { if (v3) steer(p, 0, 0, 5.5, dt); return; } /* sendeleyen oyuncu bir iki adımda yavaşlar */ let gx = p.tx, gy = p.ty; if (v3 && !p.run && !p.wall && p.pos !== 'KL' && state === 'PLAYING' && p !== pressing[s]) for (const m of live(s)) { if (m === p || m.pos === 'KL') continue; const ex = p.x - m.x, ey = p.y - m.y, l = Math.hypot(ex, ey) || .1; if (l < 6) { const f = (6 - l) * .9; gx += ex / l * f * .6; gy += (ey || .1) / l * f; } } /* takım arkadaşları üst üste yığılmaz, alanı paylaşır */
-        const dx = gx - p.x, dy = gy - p.y, d = Math.hypot(dx, dy), sp = Math.min(p.sp || JOG, v3 ? 8.4 : 10) * dt * (v3 && !p.run && p.pos !== 'KL' && p !== pressing[s] && !(beat && beat.by === p) ? clamp(d / 4.5, .16, 1) : 1); if (v3) { /* atalet: hızlanma ve frenleme insan sınırında, hedefe yaklaşırken zamanında yavaşlar */ const gk = p.pos === 'KL', br = gk ? 11 : 5.2, vm = d > .02 ? Math.min(sp / Math.max(dt, 1e-4), Math.sqrt(2 * br * d), d * 5) : 0; steer(p, d > .02 ? dx / d * vm : 0, d > .02 ? dy / d * vm : 0, gk ? 15 : 7.2 + Math.hypot(p.mx || 0, p.my || 0) * .35, dt); } else if (d > .01) { const m = Math.min(d, sp); p.x += dx / d * m; p.y += dy / d * m; } if (p.run && Math.hypot(p.run.x - p.x, p.run.y - p.y) < .4 && !(beat && beat.k === 'result')) p.run = null; }));
+      ['h', 'a'].forEach(s => live(s).forEach(p => { if (locked(p) && beat && beat.k !== 'result') return; if (p.stunUntil && nowMs < p.stunUntil) { if (v3) steer(p, 0, 0, 5.5, dt); return; } /* sendeleyen oyuncu bir iki adımda yavaşlar */ let gx = p.tx, gy = p.ty; if (v3 && !p.run && !p.wall && p.pos !== 'KL' && state === 'PLAYING' && p !== pressing[s] && p.chase !== simClock) for (const m of live(s)) { if (m === p || m.pos === 'KL') continue; const ex = p.x - m.x, ey = p.y - m.y, l = Math.hypot(ex, ey) || .1; if (l < 6) { const f = (6 - l) * .9; gx += ex / l * f * .6; gy += (ey || .1) / l * f; } } /* takım arkadaşları üst üste yığılmaz, alanı paylaşır */
+        const dx = gx - p.x, dy = gy - p.y, d = Math.hypot(dx, dy), sp = Math.min(p.sp || JOG, v3 ? 8.4 : 10) * dt * (v3 && !p.run && p.pos !== 'KL' && p !== pressing[s] && p.chase !== simClock && !(beat && beat.by === p) ? clamp(d / 4.5, .16, 1) : 1); if (v3) { /* atalet: hızlanma ve frenleme insan sınırında, hedefe yaklaşırken zamanında yavaşlar */ const gk = p.pos === 'KL', br = gk ? 11 : 5.2, vm = d > .02 ? Math.min(sp / Math.max(dt, 1e-4), Math.sqrt(2 * br * d), d * 5) : 0; steer(p, d > .02 ? dx / d * vm : 0, d > .02 ? dy / d * vm : 0, gk ? 15 : 7.2 + Math.hypot(p.mx || 0, p.my || 0) * .35, dt); } else if (d > .01) { const m = Math.min(d, sp); p.x += dx / d * m; p.y += dy / d * m; } if (p.run && Math.hypot(p.run.x - p.x, p.run.y - p.y) < .4 && !(beat && beat.k === 'result')) p.run = null; }));
       const all = live('h').concat(live('a'));
       for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const A = all[i], B = all[j], dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy) || .01; const MIN = v3 ? ((A === holder || B === holder) && A.side !== B.side && !(beat && (beat.k === 'lose' || beat.k === 'win')) ? 1.25 : .85) : state === 'PLAYING' || state === 'CARD_SHOWN' ? 3.1 : 2.1; if (d < MIN && !(A.wall && B.wall)) { const m = (MIN - d) / 2 * .7, ux = dx / d, uy = dy / d; /* ayrışma kuvveti: daireler üst üste binmez */ if (!locked(A)) { A.x -= ux * m; A.y -= uy * m; } if (!locked(B)) { B.x += ux * m; B.y += uy * m; } } }
       P.h.concat(P.a).forEach(p => { p.x = clamp(p.x, -2, W + 2); p.y = clamp(p.y, -1.5, H + 1.5); });
@@ -1212,7 +1332,7 @@ const Match2D = (() => {
     }
     function feed3(dt) {
       const ctl = !!holder && !flight && ball.z < .3, bk = beat && beat.k;
-      v3.push(dt, { pl: P.h.concat(P.a), ball, holder: pid(bk === 'carry' ? beat.to : holder), refs: [ref, ars[0], ars[1]], state, beat: bk, ctl });
+      v3.push(dt, { pl: P.h.concat(P.a), ball, holder: pid(bk === 'carry' ? beat.to : holder), jock: bk === 'flow' && holder ? pid(pressing[def()]) : -1, refs: [ref, ars[0], ars[1]], state, beat: bk, ctl });
     }
     // 3D sahneyi hazırla: yüklenene kadar 2D saha oynar, hazır olunca yayına geçilir
     function start3D() {
