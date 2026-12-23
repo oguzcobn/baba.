@@ -420,10 +420,13 @@ const Match2D = (() => {
     // hücum eden takımın gözünden ofsayt çizgisi: sondan ikinci rakip, top ve orta sahadan en ileri olanı
     let onT = -1, onX = 80;
     function onsideX(side) { if (onT !== simClock) { onT = simClock; const xs = live(side === 'h' ? 'a' : 'h').map(q => toField(side, q).x).sort((a, b) => b - a); onX = Math.max(52.5, toField(side, ball).x, xs[1] == null ? 80 : xs[1]); } return onX; }
+    // skor ve dakika: geride olan son bölümde öne çıkar, önde olan geriye yaslanır; yorgun takımın hatları açılır
+    function niyet(side) { const f = side === 'h' ? score[0] - score[1] : score[1] - score[0], g = clamp((curMin - 65) / 20, 0, 1); return f < 0 ? 6 * g * Math.min(2, -f) / 1.5 : f > 0 ? -4 * g : 0; }
+    const yorgun = side => { const P0 = live(side); return P0.length ? clamp((70 - P0.reduce((a, p) => a + p.stam, 0) / P0.length) / 40, 0, 1) : 0; };
     function shapeFor(p, side, bx, by) {
       const s = p.base;
       if (side === att) {
-        const st = styleOf(side); let push = clamp((bx - (v3 ? 24 : 30)) * (v3 ? .64 : .6), 0, v3 ? 37 : 34) * (p.pos === 'KL' ? .3 : 1), x = s.x, y = s.y;
+        const st = styleOf(side); let push = clamp((bx - (v3 ? 24 : 30)) * (v3 ? .64 : .6), 0, v3 ? 37 : 34) * (p.pos === 'KL' ? .3 : 1) + (v3 || o.serbest ? niyet(side) * (p.pos === 'KL' ? .2 : 1) : 0), x = s.x, y = s.y;
         if (st === 'kanat' && p.pos === 'BK') { push += 9; y = s.y < 34 ? Math.min(s.y, 5) : Math.max(s.y, 63); } // bekler çizgiye bindirir (overlap)
         if (st === 'kanat' && p.pos === 'KN') y = s.y < 34 ? Math.min(s.y, 9) : Math.max(s.y, 59);
         if (st === 'uzun' && p.pos === 'KN') push += 5; // kenarlar ikinci topa yakın durur
@@ -435,16 +438,16 @@ const Match2D = (() => {
         if (v3 && p.pos === 'OS') y += (by - y) * .2; // orta saha topun olduğu tarafa kayar
         return { x: clamp(x, 2, 100), y: clamp(y, 3, 65) };
       }
-      const tc = tac[side] || {}, lsh = tc.line === 'yuksek' ? 7 : tc.line === 'derin' ? -6 : 0, wsq = tc.width === 'dar' ? .4 : tc.width === 'genis' ? .12 : .25;
+      const tc = tac[side] || {}, lsh = (tc.line === 'yuksek' ? 7 : tc.line === 'derin' ? -6 : 0) + (v3 || o.serbest ? niyet(side) : 0), acil = v3 || o.serbest ? 1 + yorgun(side) * .18 : 1, wsq = tc.width === 'dar' ? .4 : tc.width === 'genis' ? .12 : .25;
       const own = W - bx, oy = H - by, line = clamp(own - 18 + lsh, 5, 46); // savunma çizgisi: topun 18 m gerisi
       const off = { KL: 0, ST: 0, BK: 1, OS: p.base.x < 26 ? 9 : 16, KN: v3 ? (own < 66 ? 14 : 20) : 24, FV: v3 ? (own < 66 ? 29 : 33) : 33 }[p.pos] || 14, pull = { ST: .28, BK: .28, OS: .38, KN: .22, FV: .2 }[p.pos] || .25;
       if (p.pos === 'KL') return { x: s.x, y: s.y };
-      return { x: clamp(line + off, 4, 74), y: clamp(lerp(lerp(s.y, 34, wsq), oy, pull), 3, 65) };
+      return { x: clamp(line + off * acil, 4, 74), y: clamp(lerp(lerp(s.y, 34, wsq), oy, pull), 3, 65) };
     }
     // Pres ve kademe: yalnızca en yakın 1 savunmacı baskı yapar, ikinci adam kademede durur
     function defenseUpdate() {
       const d = def(), outfield = live(d).filter(p => p.pos !== 'KL'), ord = outfield.slice().sort((a, b) => dist(a, ball) - dist(b, ball));
-      const goalSide = dir[att], high = !!pressHigh[d];
+      const goalSide = dir[att], high = !!pressHigh[d] || !!(FL && FL.kayip != null && FL.t - FL.kayip < 3.2 && AF(ball).x < 45); // top kaybından sonra kısa süreli karşı pres
       // baskıcı değişimi histerezisli: yeni aday belirgin biçimde yakın değilse mevcut baskıcı devam eder (üşüşme ve titreme olmaz)
       let presser = ord[0]; const cur = pressing[d];
       if (cur && cur !== presser && !cur.off && !cur.leaving && presser && dist(cur, ball) < dist(presser, ball) + 3.5) presser = cur;
@@ -1237,7 +1240,7 @@ const Match2D = (() => {
       const r = p.pos === 'KL' ? 1.1 : .6, react = Math.hypot(p.mx || 0, p.my || 0) > 3 ? .05 : .22; let b = null; for (let t = .05; t < 3.6; t += .12) { b = flightPos(t); if (b.z < 1.15 && Math.hypot(b.x - p.x, b.y - p.y) <= sp * Math.max(0, t - react) + r) return { x: b.x, y: b.y, t }; } return { x: b.x, y: b.y, t: 4 };
     }
     function takeBall(p, why, why2) { // ilk dokunuş: topun hızı söner, top koşu yönüne açılır
-      const sw = p.side !== att, S = FL; holder = p; flight = null; if (sw) { att = p.side; P.h.concat(P.a).forEach(q => { q.run = null; }); S.sup = 0; S.lunge = 1.1 + RND() * .7; }
+      const sw = p.side !== att, S = FL; holder = p; flight = null; if (sw) { S.kayip = S.t; att = p.side; P.h.concat(P.a).forEach(q => { q.run = null; q.gecKos = null; }); S.sup = 0; S.lunge = 1.1 + RND() * .7; }
       const v = Math.hypot(ball.vx, ball.vy), sp = Math.hypot(p.mx || 0, p.my || 0), tek = getAttrs(p).dribbling || 70, yk = ball.z, bas = nearest(p.side === 'h' ? 'a' : 'h', p)[0], bd = bas ? dist(bas, p) : 9, bagil = Math.hypot(ball.vx - (p.mx || 0), ball.vy - (p.my || 0)), loose = clamp((v - 13) * .05 + (75 - tek) * .008, 0, .8) * RND();
       // kontrol türü: geliş yüksekliği, bağıl hız, baskı ve teknik belirler; kötü kontrol gerçek ikinci top olur
       const tur = yk > .95 ? 'gogus' : yk > .42 ? 'uyluk' : bd < 2.6 && bas ? 'disa' : 'yumusat', kac = p.pos === 'KL' ? 0 : clamp((bagil - 11) * .022 + (74 - tek) * .006 + (bd < 1.8 ? .07 : 0) + (yk > .42 ? .06 : 0) + (wet ? .03 : 0), .008, .34);
@@ -1445,7 +1448,9 @@ const Match2D = (() => {
     // topsuz oyun: destek açıları, savunma arkasına koşu, kademeli savunma ve karşılama
     function flowRuns(dt) {
       const S = FL; if (holder && (S.sup -= dt) <= 0) { S.sup = 2.6 + RND() * 1.6; const h = AF(holder), foes = live(def()), mates = live(att).filter(p => p !== holder && p.pos !== 'KL'); const old = new Map(mates.map(p => [p, p.run])); mates.forEach(p => { p.run = null; });
-        mates.slice().sort((a, b) => dist(a, holder) - dist(b, holder)).slice(0, 3).forEach((m, i) => { const sd = AF(m).y < h.y ? -1 : 1, c = [{ x: h.x + 8, y: h.y + sd * 10 }, { x: h.x + 2, y: h.y + sd * 14 }, { x: h.x - 7, y: h.y + sd * 9 }, { x: h.x + 14, y: h.y + sd * 5 }].map(q => ({ x: clamp(Math.min(q.x, onsideX(att) - .6), 4, 98), y: clamp(q.y, 4, 64) })).map(q => ({ q, s: Math.min(8, ...foes.map(d => dist(AF(d), q))) - dist(AF(m), q) * .22 })).sort((a, b) => b.s - a.s)[0]; const f = toField(att, c.q); const w = old.get(m); m.run = w && Math.hypot(w.x - f.x, w.y - f.y) < 5 ? w : { x: f.x, y: f.y, sp: JOG }; });
+        mates.slice().sort((a, b) => dist(a, holder) - dist(b, holder)).slice(0, 3).forEach((m, i) => { const sd = AF(m).y < h.y ? -1 : 1, c = [{ x: h.x + 8, y: h.y + sd * 10 }, { x: h.x + 2, y: h.y + sd * 14 }, { x: h.x - 7, y: h.y + sd * 9 }, { x: h.x + 14, y: h.y + sd * 5 }].map(q => ({ x: clamp(Math.min(q.x, onsideX(att) - .6), 4, 98), y: clamp(q.y, 4, 64) })).map(q => ({ q, s: Math.min(8, ...foes.map(d => dist(AF(d), q))) - dist(AF(m), q) * .22 })).sort((a, b) => b.s - a.s)[0]; const f = toField(att, c.q); const w = old.get(m); if (w && Math.hypot(w.x - f.x, w.y - f.y) < 5) m.run = w; else m.gecKos = { t: S.t + i * .22 + RND() * .3, r: { x: f.x, y: f.y, sp: JOG } }; });
+        // bindirme: top kanatta iken aynı taraftaki bek dışarıdan geçer
+        if (h.x > 48 && Math.abs(h.y - 34) > 16 && holder.pos !== 'BK') { const b = mates.find(p => p.pos === 'BK' && Math.sign(AF(p).y - 34) === Math.sign(h.y - 34)); if (b && h.x - AF(b).x < 24 && RND() < .6) { const f = toField(att, { x: Math.min(97, h.x + 9), y: h.y < 34 ? 3.5 : 64.5 }); b.run = null; b.gecKos = { t: S.t + .2, r: { x: f.x, y: f.y, sp: runSp(b) } }; } }
         // hücum bölgesinde ceza sahası dolar: ön direk, arka direk, yay; koşular aynı anda başlamaz
         if (h.x > 64) { const kos = (p, x, y, sp, gec) => { if (!p || p === holder) return; const f = toField(att, { x: clamp(Math.min(x, onsideX(att) - .3), 60, 100), y }); p.gecKos = { t: S.t + gec, r: { x: f.x, y: f.y, sp } }; }, k = h.y < 34 ? 1 : -1, fv = mates.filter(p => p.pos === 'FV'), kn = mates.filter(p => p.pos === 'KN').sort((a, b) => Math.abs(AF(b).y - h.y) - Math.abs(AF(a).y - h.y)), os = mates.filter(p => p.pos === 'OS').sort((a, b) => AF(b).x - AF(a).x); kos(fv[0], Math.max(h.x + 6, 94), 34 - k * (RND() < .5 ? 2.5 : -1.5), runSp(fv[0] || holder), .1 + RND() * .5); kos(kn[0], Math.max(h.x + 3, 93), 34 + k * 6, runSp(kn[0] || holder), .3 + RND() * .8); if (h.x > 72) { kos(os[0], 86, 34 + k * 2, JOG + 1, .5 + RND() * .9); kos(os[1], 80, 34 - k * 9, JOG, .8 + RND()); } }
         const fr = mates.filter(p => (p.pos === 'FV' || p.pos === 'KN') && !p.run && !p.gecKos); if (fr.length && h.x > 30) { const r = pick(fr), q = AF(r), f = toField(att, { x: clamp(onsideX(att) - .4, 20, 99), y: clamp(q.y + (34 - q.y) * .35 + (RND() - .5) * 8, 6, 62) }); r.run = { x: f.x, y: f.y, sp: runSp(r) }; }
