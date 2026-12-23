@@ -7,6 +7,10 @@
 **Çim:** yeni zemin: yaprak yaprak çizilmiş doku, öbek ve kuruluk farkları, kenarı düzensiz biçme şeritleri, ceza noktası/kale önü yıpranması, çime işlemiş çizgi boyası. Yakın kameralarda 3B yapraklar zeminle aynı renk işlevini, ışığı ve gölgeyi kullanır (telefonda 45 bin, kalite düşünce azalır). Doku ölçeği piksel boyuna göre kademe değiştirir, her kamera uzaklığında keskin kalır. Yeni dosya inmez; dokular cihazda üretilir.
 **Forma fiziği:** etek ve sırt yaylı kumaş gibi davranır (rüzgârda arkada şişer, frende öne savrulur, dönüşte açılır, adımda zıplar); şort bacağa göre savrulur. Kıvrımlar gövde burulması ve adımla yer değiştirir; yağmurda kumaş ağırlaşır. Tekrar görüntülerinde de kaydedilir (`clothLive`, `clothStep`).
 **Işık:** gündüz sıcak güneş ve gökyüzü/çim yansıması; gece dört projektör, arkadan kenar ışığı; ince kumaştan ışık geçişi; köşe kararması azaldı.
+**Top fiziği:** yol vuran ayağa, ayağın yüzüne (iç/dış/üst) ve koşu yönüne göre hesaplanır (`strike`, `launch`): falso, hava ve çim direnci, sekme, sert yerden pasta kayma, uzak şutta hafif yalpalama, sekme sonrası kalan falso. Top ayaktayken gövdenin baktığı yönde durur, yakın rakibe karşı beden araya girer.
+**Top kapma:** rakip yetişmeden top el değiştirmez (`contest`): ayak uzatır, top boşa çıkar, koşup alır.
+**Yağmur:** sahayı boydan boya kesen beyaz çizgi hatası giderildi (damlanın iki ucu ayrı sarılıyordu); ince, uçları sönen damlalar. Yağmurlu gündüz ışığı daha kontrastlı, formalar ıslak parlar.
+**Panolar:** 16 sponsor, BABA. oyunları kendi renkleriyle. Damen için görselli yuva hazır (`SPONSOR_IMG`), logo dosyası bekleniyor.
 **Kamera:** TV açısı biraz daha yakın, telefonda ayrıca yakınlaşır.
 **Ölçüm (önce → sonra):** oyuncu yolunda ivmenin %99'luk değeri 19,9 → 10 m/sn²; aynı takımdan 2,5 m içinde koşan çift 1,06 → 0,07 (kare başına).
 **Kayıt:** kariyer kaydı ve şema değişmedi.
