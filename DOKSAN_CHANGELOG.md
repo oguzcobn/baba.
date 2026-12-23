@@ -9,6 +9,8 @@
 **Işık:** gündüz sıcak güneş ve gökyüzü/çim yansıması; gece dört projektör, arkadan kenar ışığı; ince kumaştan ışık geçişi; köşe kararması azaldı.
 **Top fiziği:** yol vuran ayağa, ayağın yüzüne (iç/dış/üst) ve koşu yönüne göre hesaplanır (`strike`, `launch`): falso, hava ve çim direnci, sekme, sert yerden pasta kayma, uzak şutta hafif yalpalama, sekme sonrası kalan falso. Top ayaktayken gövdenin baktığı yönde durur, yakın rakibe karşı beden araya girer.
 **Top kapma:** rakip yetişmeden top el değiştirmez (`contest`): ayak uzatır, top boşa çıkar, koşup alır.
+**El değiştirme (kök neden):** yeni pozisyon rakibe geçince top vuruşsuz ona gidiyordu (`continueClip`). Artık hatalı pas, ikili mücadele ya da sahipsiz topa koşu ile olur; 13 el değiştirmenin hepsi 1,05 m içinde temasla. Köşe vuruşunda vuran oyuncu görünür.
+**Ani duruş:** pasa koşanın hızı korunur, top önüne atılır; çalım yiyen ve top kaptıran donmaz, sendeleyerek yavaşlar. 0,17 sn'de 3,2 m/sn'den büyük hız değişimi (3 dk 50 sn, 22 oyuncu): 36 → 17.
 **Yağmur:** sahayı boydan boya kesen beyaz çizgi hatası giderildi (damlanın iki ucu ayrı sarılıyordu); ince, uçları sönen damlalar. Yağmurlu gündüz ışığı daha kontrastlı, formalar ıslak parlar.
 **Panolar:** 16 sponsor, BABA. oyunları kendi renkleriyle. Damen için görselli yuva hazır (`SPONSOR_IMG`), logo dosyası bekleniyor.
 **Kamera:** TV açısı biraz daha yakın, telefonda ayrıca yakınlaşır.
