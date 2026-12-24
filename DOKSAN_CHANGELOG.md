@@ -1,5 +1,11 @@
 # DOKSAN — Değişiklikler
 
+## v0.12.1 — 2026-12-24 (yayınlanmadı) · Topu yakalama ve sürme
+- Topun yanındaki oyuncu aynı hızda koşup beklemez: topun hızına kapanma hızı ekleyerek yetişir, yavaş ve alçak topu hemen alır.
+- İlk dokunuş yumuşatıldı; sürüşte top oyuncunun gerçek hızına göre itilir, hızlıyken bir dokunuşta dönülebilecek açı sınırlı.
+- Oyuncu pas veya şuttan hemen önce topa ikinci kez dokunmaz; kaleci yuvarlarken top elini izler.
+- Ölçüm (2 maç, tohum 5 ve 77): sürüşte oyuncu–top p50 0,88 → 0,42 m, p90 2,0–2,4 → 0,77 m. Topun en uzun sahipsiz süresi 5,0–5,6 → 4,3–4,9 sn (sınırlı iyileşme).
+
 ## v0.12.0 — 2026-12-24 (yayınlanmadı) · Adım ve yer fiziği
 - Adım sistemi yeniden kuruldu (`match3d.js` › `basis`, `GWx`, `SIKLIK`, ADIM SİSTEMİ): basış anları kayıttan çıkarılır, basan ayak dünyada sabitlenir, kalça gerekince alçalır, yerinde dururken küçük adım atılır. Adım sıklığı/uzunluğu/temas süresi ölçülmüş yürüyüş ve futbolcu sprint değerlerine ayarlıdır.
 - Geri ve yan adımda adım boyu açılır; top sürerken dokunuşu öne salınan ayak yapar.
