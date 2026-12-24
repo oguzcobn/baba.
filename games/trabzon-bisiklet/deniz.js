@@ -35,7 +35,7 @@ function denizYap(scene){
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g.setIndex(I);
  const m=new THREE.ShaderMaterial({uniforms:U,side:THREE.DoubleSide,vertexShader:`uniform float t;varying vec3 w;varying vec2 q0;${DLG}
  void main(){vec4 p=modelMatrix*vec4(position,1.);q0=p.xz;vec2 s;float J;float D=distance(p.xyz,cameraPosition);vec4 K=kiy(p.xz);p.xyz+=dalga(p.xz,D,gz_(K),5.,13.,s,J);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
- fragmentShader:SKG+GL_+`varying vec3 w;varying vec2 q0;uniform vec3 deep,fc,dc;uniform float t,fd,si;uniform sampler2D dtx;${DLG}
+ fragmentShader:SKG+GL_+`varying vec3 w;varying vec2 q0;uniform vec3 deep,fc,dc;uniform float ssa,t,fd,si;uniform sampler2D dtx;${DLG}
  float y_(vec2 v){return texture2D(dtx,mat2(.5,.87,-.87,.5)*v*.083+.37).z;}
  vec2 dn(vec2 a){return mat2(.8,.6,-.6,.8)*a;}
  void main(){vec3 e=cameraPosition-w;float D=length(e);e/=D;vec2 p=q0,ak=vec2(.42,.05)*t;vec4 K=kiy(p);float dep=K.x,ko=1.-.86*K.y,m=gz_(K);
@@ -68,7 +68,7 @@ function denizYap(scene){
   float ki=smoothstep(46.,10.,di)*smoothstep(0.,.035,fr)*exp(-fr*mix(11.,5.5,smoothstep(40.,8.,di)))*smoothstep(.25,.55,n_(p*.03+floor(ph)*7.)+.25);kp+=ki*smoothstep(.30,.66,dn_+ki*.30)*1.05*en;
   float su=smoothstep(.85,.05,dep-.28*sin(t*.97+y_(p*.02)*9.));kp+=su*smoothstep(.28,.6,dn_+su*.12)*.8*(.35+.65*en);
   kp=clamp(kp,0.,1.);c=mix(c,vec3(.80,.84,.85)*L*.95,kp*.9);
-  vec3 X=1.-exp(-fd*D*vec3(.80,1.,1.24));float fs=max(dot(-e,sd),0.);gl_FragColor=vec4(mix(c,fc+dc*si*(.085*pow(fs,6.)+.02*fs),X),1.);
+  vec3 X=1.-exp(-fd*D*vec3(.80,1.,1.24));float fs=max(dot(-e,sd),0.);gl_FragColor=vec4(mix(c,fc+dc*si*(.085*pow(fs,6.)+.02*fs),X),1.-.55*ssa);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`});const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.renderOrder=1;o.position.y=SY0;scene.add(o);return o}
