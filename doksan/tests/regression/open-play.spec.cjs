@@ -12,7 +12,7 @@ test('açık oyunda topla bekleme ve temassız el değiştirme yok', async ({ pa
     for (let i = 0; i < 200 && !V; i++) { step(); await new Promise(f => setTimeout(f, 20)); } if (!V) return { hata: '3D açılmadı' };
     const pu = V.push; let own = -1, still = 0, maxStill = 0, prev = null, n = 0, kicks = 0, flow = 0; const far = []; const em = V.emit; V.emit = (k, d) => { em(k, d); if (k === 'kick') kicks++; };
     V.push = (dt, s) => { const h = s.holder, P = s.state === 'PLAYING'; if (!P) own = -1; if (s.beat === 'flow') flow++; if (h >= 0 && P) { const p = s.pl[h]; if (prev && prev.h === h) { const v = Math.hypot(p.x - prev.x, p.y - prev.y) * 60; still = v < 1 ? still + 1 : 0; maxStill = Math.max(maxStill, still); } else still = 0; if (own >= 0 && (h / 11 | 0) !== (own / 11 | 0)) far.push(+Math.hypot(p.x - s.ball.x, p.y - s.ball.y).toFixed(1)); prev = { h, x: p.x, y: p.y }; own = h; } pu(dt, s); };
-    for (; n < 7200; n++) { step(); if (n % 60 === 0) await new Promise(f => setTimeout(f, 0)); }
+    for (; n < 14400; n++) { step(); if (n % 60 === 0) await new Promise(f => setTimeout(f, 0)); }
     return { maxStill: maxStill / 60, far, kicks, flow };
   });
   expect(r.hata).toBeUndefined(); expect(r.flow).toBeGreaterThan(4000); expect(r.kicks).toBeGreaterThan(20); expect(r.maxStill).toBeLessThan(1.2); expect(r.far.length).toBeGreaterThan(2); expect(r.far.filter(d => d > 1.7)).toEqual([]);

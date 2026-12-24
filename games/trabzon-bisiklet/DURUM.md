@@ -36,3 +36,16 @@
 - Düzeltme turu: yol uçları OSM.roads üzerinde en yakın yola bağlanıyor (merkez 16 m, diğer 6 m); inCEN = çimensiz merkez zemini; Uzun Sokak telleri binaya/direğe bağlı; havada kalan yapılar t/a2.js ile taranıp taş temel listesi landmarks.js'e yazıldı (arazi/yol değişirse yeniden tara).
 
 - araba.js: ARC gövde ölçüleri, arabaGeo/arabaDoku (kesit örgü + tuval doku), filo() tür başına InstancedMesh (o.M), iS=tekerlek dönüşü. 3B yayalar: insan/y0-11.json+webp (bake/av.py + av.html üretir), kemik matrisleri dokuda (24 kare), adamKoy() yakındakileri çizer, uzaktakiler yaya.webp (6x2 kişi, 8 yön x 8 adım). Star Konutları STK, Çoban Ev CBE (sahibinin fotoğrafı); Y1-Y5 = Yıldızlı OSM z17 pikselleri. BABA.'ya aktarılmadı.
+
+- Uzak görünüm (foto1.py, gok4k.py): yapi()=bina yoğunluğu, ormn()=orman yoğunluğu (aF özniteliği zemin gölgelendiricisine gider), ~240 bin ağaç; catiEsya()/catiKur() çatı eşyası (C.cat); sun2 gölge alanı uçuşta 1750 m'ye büyür (S2.q); harita dışı tepeler buildWorld içinde; ufuk dağları skyM içinde; son geçişte keskinleştirme ve kontrast. Görüntü: yüksek = en az 1,5 kat piksel. BABA.'ya aktarılmadı.
+
+- Yol düzeltme (yolduz.py): YEK bloğu yarım yolları birleştirir (yasak() bölgeleri hariç); ince arazi FT/FH (8,33 m) yol çevresinde, yol kotu r.y boyuna yumuşak, kavşaklarda ortak; hAt ince hücreyi kendisi seçer. Denetim: t/n1.js (dalga, bileşen), t/n3.js (açık cadde uçları).
+
+- Ses (snd/yumusak.py): tüm kayıtlar kaynaktan yeniden, tizi kısılmış; muzik.mp3 48 sn açılış ezgisi; AudioContext latencyHint playback; SES_K çevre düzeyleri; dosyalar ?v=2.
+
+- 2026 turu (yer26.py, isik2.py, duz26.py, acilis.py): Yat Limanı (YDK/YRH/YDS çokgenleri, inYat, YATY; SD yeniden tanımlı), Trabzonspor tesisleri (TES), Çömlekçi (CM1, CM2), Uzun Sokak 2026 döşemesi ('uzun' dokusu) ve sarı yapı. Binalar yoldan kaldırım+0,6 m geride; adacık binaları yok. Araçlar yol ucunda eğriyle döner (ucPay/donus/egriGit), denetim t/tr.js.
+- Işık: SKY[4] Alacakaranlık açılış ışığı (foto/gok_alaca.jpg, bake/alaca.py). Yansıma: Son.mR/mS ekran uzayı, malzeme alfasında 1-yansıtma (G_.ssa, G_.parl); kalite k<2 iken açık.
+- Açılış: video/hero.mp4 (hero/cek.py, pre.js, plan.json) #hv; kemençe ezgisi snd/kemence.py; sesler ?v=3.
+
+- Yol birleşimleri (yol24.py, b, c): YO yüzey kotları; yoy()/kavG() yaya yolunu taşıt yolunda alta indirir, köşe yuvarlar; dolgu() taş zemin (merk() içinde yol kenarı, dışarıda kavşak köşesi, MAT.swd); kaldırım uçları rampalı; Meydan parkı döşemesi MPK çokgeni.
+- 24 Aralık ikinci tur (yol24d.py): Kunduracılar tek yol (KNE), dolgu kenarı yola eşit uzaklıkta kesilir, KUT ve cami/TOKİ kaydırmalarıyla yola taşan yapı kalmadı (t/k2.js ile denetlenir).

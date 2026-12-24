@@ -1,6 +1,6 @@
 # DOKSAN — Değişiklikler
 
-## v0.12.1 — 2026-12-24 (yayınlanmadı) · Topu yakalama ve sürme
+## v0.12.1 — 2026-12-24 (canlıda) · Topu yakalama ve sürme
 - Topun yanındaki oyuncu aynı hızda koşup beklemez: topun hızına kapanma hızı ekleyerek yetişir, yavaş ve alçak topu hemen alır.
 - İlk dokunuş yumuşatıldı; sürüşte top oyuncunun gerçek hızına göre itilir, hızlıyken bir dokunuşta dönülebilecek açı sınırlı.
 - Oyuncu pas veya şuttan hemen önce topa ikinci kez dokunmaz; kaleci yuvarlarken top elini izler.
