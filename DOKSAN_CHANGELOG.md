@@ -1,5 +1,11 @@
 # DOKSAN — Değişiklikler
 
+## v0.12.0 — 2026-12-24 (yayınlanmadı) · Adım ve yer fiziği
+- Adım sistemi yeniden kuruldu (`match3d.js` › `basis`, `GWx`, `SIKLIK`, ADIM SİSTEMİ): basış anları kayıttan çıkarılır, basan ayak dünyada sabitlenir, kalça gerekince alçalır, yerinde dururken küçük adım atılır. Adım sıklığı/uzunluğu/temas süresi ölçülmüş yürüyüş ve futbolcu sprint değerlerine ayarlıdır.
+- Geri ve yan adımda adım boyu açılır; top sürerken dokunuşu öne salınan ayak yapar.
+- Top: yuvarlanma direnci çim top-yuvarlanma testine göre (1 m rampa ≈ 6,7 m kuru, 8,5 m ıslak), hava direnci yerde de var; sürüşte de aynı fizik; pas hızları düşürüldü.
+- Düzeltme: ilk kez 1–1,5 m'lik hedefe giden oyuncunun hızı tanımsız kalıp maçı kilitleyebiliyordu.
+
 ## v0.11.0 — 2026-12-23 (yayınlanmadı) · Koşu, çalım, kaleci, tribün, model
 - Koşu: topu süren kaleye ve boş alana yönelir, ilk dokunuş yarım dönüşle açılır; topsuz oyuncu boş ve pas alabileceği yere gider (`bosYer`).
 - Çalım: vücut, makas, iç-dış, Marsilya, topu çekme, dur-kalk; simülasyon ve 3D hareket birlikte.
