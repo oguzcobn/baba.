@@ -23,6 +23,7 @@ function mix(){const r=S.mode==='ride',x=r?S.x:cam.position.x,z=r?S.z:cam.positi
  const D=dens(x,z),main=1-sm(12,130,nearRoad(x,z,3,s=>RD[s[2]].t!=='main').d),sea=1-sm(12,240,inland(x,z)),near=(id,a,b)=>1-sm(a,b,Math.hypot(L[id].p[0]-x,L[id].p[1]-z));
  const nr=nearRoad(x,z,2),R0=nr.o&&nr.d<14?RD[nr.o[2]]:null,walk=R0&&WALK.test(R0.n)?1:0,[u,w]=sL(x,z),e=Math.hypot(Math.max(0,Math.abs(u)-55),Math.max(0,Math.abs(w)-40)),bowl=1-sm(45,260,e);
  const crowd=Math.max(walk,near('meydan',45,150),near('bedesten',25,110),near('kpz',45,110),near('boztepe',25,90)*.8,near('ganita',25,100)*.8,near('zagnos',20,90)*.5),vad=near('vadi',35,130),gd=golD(x,z),gol=inSr(x,z)?1:0,akar=gol?Math.max(...L_DERE.map(D=>1-sm(6,55,Math.min(...D.map(q=>Math.hypot(q[0]-x,q[1]-z)))))):0,park=Math.max(isGreen(x,z)?1:0,vad,gol);
+ if(z>2e4)return{r,R0,wet,m:{sehir:0,kalabalik:.10*(1-night),kus:(1-night)*(wet?.25:1)*.75,gece:night*.6,dalga:0,liman:0,dere:.34,stat:0,yagmur:wet*.85,ruzgar:.32}};
  return{r,R0,wet,m:{
   sehir:(.1+.36*D+.5*main)*(1-.4*vad)*(night?.55:1)*(.35+.65*far)*(1-.6*bowl),
   kalabalik:crowd*(night?.35:.62)*(wet?.5:1)*far,
