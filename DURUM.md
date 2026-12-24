@@ -60,3 +60,4 @@
 - 2026-12-23: Bisikletle Trabzon v3: fotogerçekçi uzak görünüm (orman, çatı eşyası, geniş gölge, yeni gökyüzü), kopuk ve dalgalı yollar düzeltildi, çıkmaz sokaklara dönüş cebi. SW baba-v317. Geri dönüş: bu commit'i revert et.
 - 2026-12-24: Bisikletle Trabzon v4: kemençe ezgisi ve açılış filmi (video/hero.mp4), Alacakaranlık ışığı ve yansımalar, Yat Limanı, Trabzonspor tesisleri, Çömlekçi, Uzun Sokak 2026, yumuşak sesler, yol ve kaldırım birleşimleri; 47 durak. SW baba-v318. Geri dönüş: bu commit'i revert et.
 - 2026-12-24: Bisikletle Trabzon v5: Sümela Manastırı (ayrı bölge), Ayasofya, Kızlar Manastırı, KTÜ ve Trabzon Üniversitesi kampüsleri, Erdoğdu Tahtalı Camii; 50 durak. SW baba-v319. Geri dönüş: bu commit'i revert et.
+- 2026-12-24: Bisikletle Trabzon v6: yol düzeltmeleri (Çömlekçi kavşağı, köprü girişleri, liman Devlet yolu, kendine dönen yollar, asfalttan çıkan çimen). SW baba-v321. Geri dönüş: bu commit'i revert et.
