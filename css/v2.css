@@ -322,7 +322,7 @@ body.guest .owner-only{display:none!important}
 .bb-gate-note{margin:0;font-size:12px;line-height:1.45;color:var(--bb-mute);text-align:center}
 
 @media(max-width:960px){
-  .bb-gate{grid-template-columns:1fr;min-height:auto;padding-top:10px;gap:20px}
+  .bb-gate{grid-template-columns:minmax(0,1fr);min-height:auto;padding-top:10px;gap:20px}
   .bb-gate-stage{gap:10px}
   .bb-gate-title{font-size:clamp(54px,15vw,84px)}
   .bb-gate-worlds{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 8px;scrollbar-width:none;transform:none}

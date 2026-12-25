@@ -1,0 +1,47 @@
+/* BABA. uygulama kipi: yalnız ana ekrandan açılınca (html.app). Tarayıcı görünümüne dokunmaz. */
+@view-transition{navigation:auto}
+html.app,html.app body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+html.app body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.app :is(input,textarea,[contenteditable=true],pre,code){-webkit-user-select:text;user-select:text}
+html.app :is(a,button,[role=button]){-webkit-touch-callout:none}
+html.app :is(input,textarea,select){font-size:max(16px,1em)}
+html.app *{scrollbar-width:none}html.app ::-webkit-scrollbar{display:none}
+html.app :is(.hub-tile,.bb-gw,.pill,.bb-btn,.uy-izg a,#uyTab button,#uyGeri,#uyAra){transition:transform .16s cubic-bezier(.2,.8,.2,1)}
+html.app :is(.bb-gw,.pill,.bb-btn,.uy-izg a,#uyTab button,#uyGeri,#uyAra):active{transform:scale(.95)}
+/* üst çubuk: site menüsü yerine logo, geri ve ara */
+html.app header.nav{min-height:46px;padding:calc(4px + env(safe-area-inset-top)) 14px 4px;background:transparent;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;transition:background .2s,border-color .2s;gap:10px;justify-content:flex-start}
+html.app.app-kay header.nav{background:color-mix(in srgb,var(--paper,#fff) 82%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(20px);backdrop-filter:saturate(1.6) blur(20px)}
+html.app.app-kay body.lib-mode header.nav{background:rgba(8,10,16,.72)}
+html.app header.nav :is(.nav-links,.nav-r){display:none!important}
+html.app header.nav .logo{margin-right:auto;transition:opacity .2s}
+html.app.app-ic:not(.app-kay) header.nav .logo{opacity:0}
+#uyGeri,#uyAra{width:38px;height:38px;border:0;border-radius:50%;display:grid;place-items:center;padding:0;color:inherit;background:color-mix(in srgb,currentColor 9%,transparent);flex:none;cursor:pointer}
+#uyGeri[hidden],html.app:not(.app-ic) :is(#uyGeri,#uyAra){display:none}
+#uyGeri svg,#uyAra svg,#uyTab svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* alt sekmeler */
+html.app #bbMobileNav,html.app #babaSharedActions{display:none!important}
+#uyTab{display:none}
+html.app.app-ic body:not(.locked):not(.baba-play-route) #uyTab{display:flex;position:fixed;z-index:9000;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom) - 8px));transform:translateX(-50%);width:min(94vw,430px);padding:5px;border-radius:30px;background:rgba(250,250,252,.80);color:#17181c;-webkit-backdrop-filter:saturate(1.8) blur(24px);backdrop-filter:saturate(1.8) blur(24px);box-shadow:0 10px 34px #0000002e,inset 0 0 0 .5px #00000018}
+html.app body:is(.lib-mode,.dark-mode,.cbn-dark) #uyTab{background:rgba(26,28,36,.78)!important;color:#fff!important;box-shadow:0 10px 34px #0007,inset 0 0 0 .5px #ffffff2b!important}
+html.app.app-ic body.cbn-mode #uyTab{display:none!important}
+#uyTab button{flex:1;min-width:0;border:0;background:none;color:inherit;opacity:.62;display:grid;justify-items:center;gap:2px;padding:7px 0 6px;border-radius:25px;font:inherit;cursor:pointer}
+#uyTab small{font:600 10.5px/1.2 system-ui}
+#uyTab [aria-current]{opacity:1;color:var(--acc,#ff4d00);background:color-mix(in srgb,currentColor 11%,transparent)}
+html.app body:not(.locked):not(.cbn-mode):not(.baba-play-route) #view{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+/* "Daha" sayfası */
+.uy-kap{position:fixed;inset:0;z-index:9400;display:flex;align-items:flex-end;background:#0000;transition:background .3s}.uy-kap.ac{background:#0006}
+.uy-say{width:100%;max-width:560px;margin:auto auto 0;max-height:86dvh;overflow:auto;overscroll-behavior:contain;padding:8px 16px calc(20px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:#f4f4f6;color:#17181c;transform:translateY(102%);transition:transform .34s cubic-bezier(.2,.9,.25,1)}.uy-kap.ac .uy-say{transform:none}
+.uy-tut{display:block;width:38px;height:5px;border-radius:3px;background:#0003;margin:2px auto 16px}
+.uy-izg{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.uy-izg a{display:grid;place-items:center;min-height:66px;padding:8px;border-radius:18px;background:#fff;color:inherit;text-decoration:none;font:650 15px/1.2 system-ui;text-align:center}
+.uy-ayar{margin-top:14px;border-radius:18px;background:#fff;overflow:hidden}.uy-ayar button{display:flex;justify-content:space-between;width:100%;min-height:50px;align-items:center;padding:0 16px;border:0;background:none;color:inherit;font:500 16px system-ui;cursor:pointer}.uy-ayar button+button{border-top:.5px solid #0000001c}.uy-ayar b{font-weight:500;opacity:.5}.uy-ayar button:active{background:#0000000d}
+/* sayfa geçişleri */
+@keyframes uyIleri{from{opacity:.2;transform:translate3d(34px,0,0)}}@keyframes uyGeriA{from{opacity:.2;transform:translate3d(-26px,0,0)}}@keyframes uySek{from{opacity:0}}
+html.app #view.uy-ileri{animation:uyIleri .32s cubic-bezier(.2,.85,.25,1)}html.app #view.uy-geri{animation:uyGeriA .3s cubic-bezier(.2,.85,.25,1)}html.app #view.uy-sek{animation:uySek .2s ease-out}
+/* oyun ekranı: araç çubuğu yerine ince başlık */
+html.app .baba-play-bar{min-height:38px;padding:max(2px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 2px max(8px,env(safe-area-inset-left));background:#000;border:0;gap:6px}
+html.app .baba-play-bar :is(a,button,summary){border:0;background:none;min-height:36px;opacity:.86}
+html.app .baba-play-bar .baba-play-back{font-size:0;width:40px;padding:0}html.app .baba-play-bar .baba-play-back::before{content:'';width:11px;height:11px;border-left:2.2px solid #fff;border-bottom:2.2px solid #fff;transform:rotate(45deg);margin-left:5px}
+html.app .baba-play-bar a[target=_blank]{display:none}html.app .baba-play-title{font-weight:600;opacity:.9}
+html.app body.baba-play-embedded{background:#000}
+/* geri düğmesi zaten üstte: sayfa içindeki tekrarlar gizlenir */
+html.app :is(.game-page .gp-head a[href="#oyunlar"],a.back[href="#"]){display:none}
