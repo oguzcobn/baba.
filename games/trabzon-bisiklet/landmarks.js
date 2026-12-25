@@ -1,5 +1,5 @@
 // Yer işaretleri: hepsi kodla çizilir, dış model kullanılmaz.
-class Build{constructor(x,y,z,rot=0){this.m=new THREE.Matrix4().makeRotationY(-rot).setPosition(x,y,z);this.o=[x,y,z];this.c=Math.cos(rot);this.s=Math.sin(rot);this.P=[];this.N=[];this.C=[]}
+class Build{constructor(x,y,z,rot=0){this.m=new THREE.Matrix4().makeRotationY(-rot).setPosition(x,y,z);this.o=[x,y,z];this.c=Math.cos(rot);this.s=Math.sin(rot);this.P=new Dz();this.N=new Dz();this.C=new Dz()}
  add(g,col,x=0,y=0,z=0,ry=0){g=g.index?g.toNonIndexed():g;if(ry)g.rotateY(ry);g.translate(x,y,z);g.applyMatrix4(this.m);const q=rgb(col),n=g.attributes.position.count;for(const v of g.attributes.position.array)this.P.push(v);for(const v of g.attributes.normal.array)this.N.push(v);for(let i=0;i<n;i+=3){const s=.94+h2(i/6|0,n)*.1;for(let k=0;k<3;k++)this.C.push(q[0]*s,q[1]*s,q[2]*s)}return this}
  box(w,h,d,c,x=0,y=0,z=0,ry=0){return this.add(new THREE.BoxGeometry(w,h,d),c,x,y+h/2,z,ry)}
  cyl(r0,r1,h,c,x=0,y=0,z=0,n=16,ry=0){return this.add(new THREE.CylinderGeometry(r1,r0,h,n).toNonIndexed(),c,x,y+h/2,z,ry)}
@@ -8,7 +8,7 @@ class Build{constructor(x,y,z,rot=0){this.m=new THREE.Matrix4().makeRotationY(-r
  arch(w,h,t,c,x,y,z,ry=0){const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(w/2,h-w/2);s.absarc(0,h-w/2,w/2,0,Math.PI);s.closePath();return this.add(new THREE.ExtrudeGeometry(s,{depth:t,bevelEnabled:false,curveSegments:6}).translate(0,0,-t/2),c,x,y,z,ry)}
  blk(hx,hz,x=0,z=0,top=60,bot=-1e9){block(this.o[0]+x*this.c-z*this.s,this.o[2]+x*this.s+z*this.c,hx,hz,this.c,this.s,this.o[1]+top,this.o[1]+bot);return this}
  minaret(x,z,h=30,c='#ded6c4'){this.box(3.6,7,3.6,c,x,0,z);this.cyl(1.35,1.15,h-7,c,x,7,z,12);this.cyl(1.3,2.1,1,c,x,h*.68,z,12);this.cyl(2.1,2.1,.9,'#cfc6b2',x,h*.68+1,z,12);this.cyl(1.4,.05,6.5,'#59666c',x,h,z,12);this.cyl(.08,.08,1.5,'#d9b04a',x,h+6.4,z,5);return this.blk(1.8,1.8,x,z,h)}
- done(scene){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.C,3));const o=new THREE.Mesh(g,MAT.lm);o.castShadow=o.receiveShadow=true;scene.add(o);return o}}
+ done(scene){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(this.P.al(),3));g.setAttribute('normal',new THREE.BufferAttribute(this.N.al(),3));g.setAttribute('color',new THREE.BufferAttribute(this.C.al(),3));if(this.C.length>2700)HFF.sik(g);if(TEL)this.P=this.N=this.C=new Dz();const o=new THREE.Mesh(g,MAT.lm);o.castShadow=o.receiveShadow=true;scene.add(o);return o}}
 const at=(id,rot=0,dx=0,dz=0)=>{const p=L[id].p;return new Build(p[0]+dx,hAt(p[0]+dx,p[1]+dz),p[1]+dz,rot)};
 const STONE='#c9b891',ST2='#b5a37d',LEAD='#6f7f86',TILE='#a8523a',DARK='#3a3f44',CR='#efe9dc';
 const FLAGS=[],FLOOD=[],DET=[],PRK=[],ICM=[],MSND=[];

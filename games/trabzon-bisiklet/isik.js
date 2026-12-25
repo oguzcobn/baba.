@@ -2,7 +2,7 @@
 /* ---- Işık motoru: HDR gökyüzünden ortam ışığı, iki kademeli gölge, foto dokulu fiziksel malzemeler, son işlem ---- */
 const TEL=matchMedia('(pointer:coarse)').matches;
 const W1=new THREE.DataTexture(new Uint8Array([188,188,188,255]),1,1);W1.needsUpdate=true;W1.colorSpace=THREE.SRGBColorSpace;
-const tload=(f,srgb=1,rep=1)=>{const t=new THREE.TextureLoader().load('foto/'+f,()=>{t.ok=1});t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=TEL?4:16;return t};
+const tload=(f,srgb=1,rep=1)=>{const t=new THREE.TextureLoader().load('foto/'+f,()=>{t.ok=1;if(TEL&&t.image.width>1600)t.image=HFF.kucult(t.image,.5);HFF.sal(t)});t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=TEL?4:16;return t};
 const TX={cim:tload('cim.jpg'),orman:tload('orman.jpg'),beton:tload('beton.jpg'),asfalt:tload('asfalt.jpg'),siva:tload('siva.jpg'),kiremit:tload('kiremit.jpg'),kiremitN:tload('kiremit_n.jpg',0),parke:tload('parke.jpg'),parkeN:tload('parke_n.jpg',0),tas:tload('tas.jpg'),kaya:tload('kaya.jpg'),yaya:tload('yaya.webp',1,0),agac:tload('agac.webp',1,0),ot:tload('ot.webp',1,0)};
 TX.agac.anisotropy=TX.ot.anisotropy=2;
 // bütün malzemelerin ortak kullandığı değerler
@@ -140,7 +140,7 @@ function cepheTex(){const mk=()=>{const c=document.createElement('canvas');c.wid
    for(const z of[wx-7,wx+ww+4])for(let n=0;n<4;n++){const l=14+R()*26,a=.05+R()*.1;s=c.createLinearGradient(0,wy+wh+5,0,wy+wh+5+l);s.addColorStop(0,`rgba(64,54,42,${a})`);s.addColorStop(1,'rgba(64,54,42,0)');c.fillStyle=s;c.fillRect(z+n*1.2,wy+wh+5,1.4,l)}
    if((j*7+i)%5===0){const ax=X+36,ay=wy+wh+9;c.fillStyle='rgba(0,0,0,.35)';c.fillRect(ax+3,ay+4,34,20);r(ax,ay,34,20,'#e4e3dc',250,NW);c.fillStyle='#2f3234';c.beginPath();c.arc(ax+12,ay+10,8,0,7);c.fill();c.strokeStyle='#a9aaa6';c.lineWidth=.8;for(let n=1;n<5;n++){c.beginPath();c.arc(ax+12,ay+10,n*1.8,0,7);c.stroke()}}}
   if(i%8===3){r(X+121,Y,4,128,'#d8d5cc',225,NW);c.fillStyle='rgba(0,0,0,.22)';c.fillRect(X+125,Y,2,128)}}
- const tx=(C,s)=>{const t=new THREE.CanvasTexture(C);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=TEL?4:8;t.colorSpace=s?THREE.SRGBColorSpace:THREE.NoColorSpace;return t};
+ const tx=(C,s)=>{const t=HFF.sal(new THREE.CanvasTexture(C));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=TEL?4:8;t.colorSpace=s?THREE.SRGBColorSpace:THREE.NoColorSpace;return t};
  // yükseklik -> normal
  const D=h.getImageData(0,0,FZ,FZ),d=D.data,H_=new Uint8Array(FZ*FZ);for(let i=0;i<H_.length;i++)H_[i]=d[i*4];const M=FZ-1,sc=TEL?.030:.022;for(let y=0;y<FZ;y++)for(let x=0;x<FZ;x++){const p=y*FZ+x,a=(H_[y*FZ+((x-1)&M)]-H_[y*FZ+((x+1)&M)])*sc,b=(H_[((y+1)&M)*FZ+x]-H_[((y-1)&M)*FZ+x])*sc,l=1/Math.sqrt(a*a+b*b+1);d[p*4]=127.5+127.5*a*l;d[p*4+1]=127.5+127.5*b*l;d[p*4+2]=127.5+127.5*l}h.putImageData(D,0,0);
  return{map:tx(cC,1),emissiveMap:tx(cN,1),orm:tx(cO),normalMap:tx(cH)}}

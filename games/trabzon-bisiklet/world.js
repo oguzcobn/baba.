@@ -434,7 +434,7 @@ function block(x,z,hx,hz,c,s,top,bot=-1e9){const o={x,z,hx,hz,c,s,top,bot},R=Mat
 function hit(x,z,r,y=0,hr){for(const o of BX.get(Math.floor(x/BC)*4096+Math.floor(z/BC))||[]){if(y>o.top||y<o.bot||hr&&hr.bk===o)continue;const dx=x-o.x,dz=z-o.z,u=dx*o.c+dz*o.s,v=-dx*o.s+dz*o.c,pu=o.hx+r-Math.abs(u),pv=o.hz+r-Math.abs(v);if(pu>0&&pv>0){if(pu<pv){const k=pu*Math.sign(u);return[k*o.c,k*o.s]}const k=pv*Math.sign(v);return[-k*o.s,k*o.c]}}return null}
 
 /* ---- dokular ---- */
-const cvs=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
+const cvs=(w,h,f)=>{let c=TEL&&HFF.cvs(w,h,f);if(!c){c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h)}const t=HFF.sal(new THREE.CanvasTexture(c));t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
 const lit=[];for(let i=0;i<64;i++)lit.push(rng()<.42);
 // yatay bant pencereli iş hanı cephesi
 const office=night=>cvs(512,512,(g,w)=>{g.fillStyle=night?'#000':'#fff';g.fillRect(0,0,w,w);for(let r=0;r<4;r++)for(let c=0;c<8;c++){const x=c*64,y=r*128;if(night){if(h2(r*3+1,c*5+2)<.45){g.fillStyle=['#ffdf9e','#eef3ff','#ffc871'][(r+c)%3];g.fillRect(x+4,y+34,56,58)}continue}
@@ -524,7 +524,7 @@ const CS=500,CH=new Map();
 const chunk=(x,z)=>{const i=Math.floor((x-GX)/CS),j=Math.floor((z-GZ)/CS),k=i*100+j;let c=CH.get(k);if(!c){c={x:GX+(i+.5)*CS,z:GZ+(j+.5)*CS,g:new THREE.Group(),w:mb(),w2:mb(),r:mb(),rt:mb(),s:mb(),t1:[],t2:[],near:[]};CH.set(k,c)}return c};
 const mb=()=>({p:[],n:[],c:[],u:[],i:[]});
 function quad(m,a,b,c,d,n,col,uv,dk=1){const k=m.p.length/3;m.p.push(...a,...b,...c,...d);for(let q=0;q<4;q++)m.n.push(...n);m.c.push(col[0]*dk,col[1]*dk,col[2]*dk,col[0]*dk,col[1]*dk,col[2]*dk,...col,...col);m.u.push(...uv);m.i.push(k,k+1,k+2,k,k+2,k+3)}
-function mesh(m,mat){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(m.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(m.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(m.c,3));if(m.u.length)g.setAttribute('uv',new THREE.Float32BufferAttribute(m.u,2));if(m.i.length)g.setIndex(m.i);const o=new THREE.Mesh(g,mat);o.receiveShadow=true;return o}
+function mesh(m,mat){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(m.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(m.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(m.c,3));if(m.u.length)g.setAttribute('uv',new THREE.Float32BufferAttribute(m.u,2));if(m.i.length)g.setIndex(m.i);HFF.sik(g);const o=new THREE.Mesh(g,mat);o.receiveShadow=true;return o}
 const rgb=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]};
 const WALL=['#d3ccbd','#d9d3c6','#c6b494','#b8986f','#a87a5c','#cdbf95','#a9adaa','#929ca1','#dcd9d1','#b7a48f','#a3a48f','#b08672','#cbc8c0','#bdb1a0'].map(rgb),ROOF=['#84432f','#94503a','#743a2a','#9c5c45','#86472f','#642d2b','#71372f','#8e4f38','#585049','#6f7072'].map(rgb),FLATR=['#7d7972','#6c6963','#8b867d'].map(rgb),WHITE=[1,1,1];
 /* çatı eşyası: güneş enerjili su ısıtıcı, baca, su deposu, çanak: [x,y,z,dönüş,boy] */

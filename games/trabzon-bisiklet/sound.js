@@ -15,7 +15,9 @@ function audio(){if(AC)return;try{
  for(const n in BLOOP){const g=AC.createGain();g.gain.value=0;g.connect(OUT);const o=bk[n]={g:g.gain};load(n,b=>{const s=AC.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.15;s.loopEnd=.15+BLOOP[n];s.connect(g);s.start(0,.2);o.r=s.playbackRate})}
  for(const n of['b_fren','b_zil','a_asfalt','a_tas','a_ahsap','a_cimen','a_toprak'])load(n,b=>{shot[n]=b});
 }catch(e){AC=null}}
-let kuy=Promise.resolve();const load=(n,f)=>{kuy=kuy.then(()=>fetch('ses/'+n+'.mp3?v=3')).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((o,e)=>AC.decodeAudioData(b,o,e))).then(f).catch(()=>{})};
+/* telefonda sesler 24 kHz tek kanala açılır: 140 MB yerine 35 MB */
+const sesCoz=b=>new Promise((o,e)=>{let D=AC;if(TEL)try{D=new(window.OfflineAudioContext||webkitOfflineAudioContext)(1,1,24000)}catch(x){D=AC}D.decodeAudioData(b,o,e)}).then(b=>{if(!TEL||b.numberOfChannels<2)return b;const m=AC.createBuffer(1,b.length,b.sampleRate),d=m.getChannelData(0),x=b.getChannelData(0),y=b.getChannelData(1);for(let i=0;i<d.length;i++)d[i]=(x[i]+y[i])*.5;return m});
+let kuy=Promise.resolve();const load=(n,f)=>{kuy=kuy.then(()=>fetch('ses/'+n+'.mp3?v=3')).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>sesCoz(b)).then(f).catch(()=>{})};
 function play(n,v,r=1){if(!AC||!shot[n])return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=shot[n];s.playbackRate.value=r;g.gain.value=v;s.connect(g).connect(OUT);s.start()}
 /* ---- ayak sesi: gerçek kayıtlar (Kenney, CC0). Zemin başına 4 örnek; aynı örnek üst üste gelmez, tonu hafif değişir ---- */
 let aySon=-1;const AYS={say:0,son:''};

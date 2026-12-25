@@ -75,7 +75,7 @@ function denizYap(scene){
 
 /* ---- tekneler ---- */
 class Tek extends Build{constructor(){super(0,0,0);this.I=[]}
- add(g,col,x=0,y=0,z=0,ry=0){const a=this.C.length;super.add(g,col,x,y,z,ry);const q=rgb(col);for(let i=a;i<this.C.length;i+=3){this.C[i]=q[0];this.C[i+1]=q[1];this.C[i+2]=q[2]}return this}
+ add(g,col,x=0,y=0,z=0,ry=0){const a=this.C.length;super.add(g,col,x,y,z,ry);const q=rgb(col);for(let i=a;i<this.C.length;i+=3){this.C.d[i]=q[0];this.C.d[i+1]=q[1];this.C.d[i+2]=q[2]}return this}
  cub(p,q,t,c){const d=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],h=Math.hypot(d[0],d[2]),l=Math.hypot(h,d[1]);return this.add(new THREE.BoxGeometry(l,t,t).rotateZ(Math.atan2(d[1],h)).rotateY(-Math.atan2(d[2],d[0])),c,(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2)}
  /* gövde: boy, en, fribord, su çekimi, baş/kıç yükselmesi, baş eğimi; bantlar [oran,renk] */
  govde(o){const{L,B,F,T,bs=0,ks=0,eg=.05,dol=2.4,kic=.8,bant,gv='#8a5a34',par=0}=o,n=26,st=[];

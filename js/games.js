@@ -367,7 +367,7 @@ const App = (() => {
       {id:'roman',href:'roman/kitaplik.html',t:T('ROMAN.','NOVELS.'),d:T('Sinematik roman kitaplığı','Cinematic novel library'),cls:'c-roman'},
       {id:'hayat',t:'HAYAT.<i>'+T('Seyahat · Fotoğraf','Travel · Photography')+'</i>',d:T('Yolculuklar, fotoğraflar ve anılar','Journeys, photos and memories'),cls:'c-hayat'},
       {id:'sosyal',t:'SOSYAL.<i>Messenger · Dost</i>',d:T('Mesajlaşma ve iyi hissetme','Chat and wellbeing'),cls:'c-msn'},
-      ...(isOwner()?[{id:'ismerkez',href:'https://oguzcobn.github.io/baba./#is',t:T('İŞ.','WORK.')+'<i>CBN Work</i>',d:T('DSAn ve CBN iş araçları','DSAn and CBN work tools'),cls:'c-is'}]:[]),
+      ...(isOwner()?[{id:'ismerkez',href:'#is',t:T('İŞ.','WORK.')+'<i>CBN Work</i>',d:T('DSAn ve CBN iş araçları','DSAn and CBN work tools'),cls:'c-is'}]:[]),
       {id:'oyunlar',t:T('OYUN.','GAMES.'),d:T('Mini oyunlar ve futbol','Mini games and football'),cls:'c-oyun'},
       ...(isOwner()?[{id:'ts',t:'TRABZONSPOR.',d:T('Maçlar, kadro ve haberler','Matches, squad and news'),cls:'c-ts'}]:[])
     ];
@@ -1512,7 +1512,7 @@ const App = (() => {
       tip: T('WASD yürü, Shift koş/kaçın, J ya da tık vur, Boşluk savun, K/L/U özel vuruşlar, G Boz’a komut. Mobilde yatay ekran önerilir.', 'WASD move, Shift run/dodge, J or click strike, Space block, K/L/U special strikes, G command Boz. Landscape recommended on mobile.')
     });
     else if (r === 'trabzon-bisiklet') openEmbeddedGame({
-      title: T('Bisikletle Trabzon', 'Trabzon by Bike'), url: 'games/trabzon-bisiklet/index.html?v=8',
+      title: T('Bisikletle Trabzon', 'Trabzon by Bike'), url: 'games/trabzon-bisiklet/index.html?v=9',
       tag: T('BABA. · 3D bisiklet gezisi', 'BABA. · 3D bike ride'),
       lead: T('Gerçek harita verisiyle kurulmuş Trabzon sokaklarında pedalla: Meydan, Boztepe, Ayasofya, Yıldızlı, Sera Gölü ve daha fazlası.', 'Ride through Trabzon streets built from real map data: Meydan, Boztepe, Hagia Sophia, Yıldızlı, Sera Lake and more.'),
       tip: T('W/↑ pedal, S/↓ fren, A/D ya da ← → yön. Mobilde ekrandaki düğmeleri kullan. Haritadan bir durağa geçebilirsin. Ağır gelirse görüntüyü “hafif” yap.', 'W/↑ pedal, S/↓ brake, A/D or ← → steer. Use the on-screen buttons on mobile. Jump to any stop from the map. If it runs slowly, set graphics to “hafif”.')
