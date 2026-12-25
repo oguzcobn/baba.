@@ -1,0 +1,10 @@
+'use strict';
+/* ==== Oyun saati: kesintisiz ilerleyen gün. 1 oyun saati = 3 dakika. Gökyüzü saate göre kendi değişir;
+   gökyüzü düğmesiyle bir an seçilirse saat o ana kurulur. Yağmur saatten bağımsız havadır. ==== */
+const SAAT={t:19.2,oto:1,HIZ:1/180,SA:[10.5,17.6,21.4,null,19.2],yag:0,
+ gok(t){return t>=6.9&&t<16.8?0:t>=16.8&&t<18.5||t>=6.1&&t<6.9?1:t>=18.5&&t<20.3||t>=5.1&&t<6.1?4:2},
+ sec(i){/* düğme ya da test: gökyüzü elle seçildi */if(i===3){SAAT.yag=1;return}SAAT.yag=0;if(SAAT.gok(SAAT.t)!==i||SAAT.elle)SAAT.t=SAAT.SA[i];SAAT.elle=0},
+ kur(t){SAAT.t=(t+24)%24;SAAT.yag=0;SAAT.uy(1)},
+ uy(z){if(SAAT.yag)return;const i=SAAT.gok(SAAT.t),sab=SAAT.t<12&&i!==2;const k=SKY[i];if(cam.position.z>15e3)return;if(k&&(i===1||i===4)){k.dx??=Math.abs(k.d[0]);const x=sab?k.dx:-k.dx;if(Math.sign(k.d[0])!==Math.sign(x)){k.d[0]=x;k.d0=x;if(i===skyI)z=1}}if(i!==skyI||z){SAAT.ic=1;setSky(i);SAAT.ic=0}},
+ tik(dt){if(S.mode==='intro'||S.mode==='dive')return;SAAT.t=(SAAT.t+dt*SAAT.HIZ)%24;if((SAAT.k=(SAAT.k||0)+dt)>2){SAAT.k=0;if(SAAT.oto&&!DLG_.acik)SAAT.uy()}},
+ yaz(){const s=SAAT.t,h=s|0,d=(s%1*60)|0;return(h<10?'0':'')+h+':'+(d<10?'0':'')+d}};

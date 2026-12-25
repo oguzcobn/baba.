@@ -61,7 +61,7 @@ function cevYukle(){CEV.d=1;const res=(u,W,H)=>new Promise((ok,no)=>{const im=ne
   const a=CEV.adam.b[0];a.x=9.6;a.z=9.6;a.a=.7;a.is=0;a.t=0;a.yol=null;const k=CEV.kadin.b[0];k.x=4.46;k.y=6.63;k.z=7.665;k.a=.856;k.bak=0;const c=CEV.kedi.b[0];c.x=1.9;c.y=6.63;c.z=7.9;c.a=1.5;c.is=0;c.t=0;CEV.kv=[9.9,0,9.7];CEV.d=2}).catch(()=>{CEV.d=3})}
 /* adamın işleri: sırayla ve durmadan döner */
 const CEVI=[['git',9.2,10.0,1],['don',.75],['yem',4],['birak'],['bekle',1.2],['git',11.75,6.15,0],['don',-.38],['tirmik',7],['bekle',.8],['git',8.05,5.05,0],['don',Math.PI],['cin'],['ot',5],['cout'],['don',-1.05],['bekle',4.2,1],['git',9.35,9.35,0],['don',.75],['al']];
-function cevAdam(dt){const C=CEV.adam,a=C.b[0],I=CEVI[a.is],ileri=()=>{a.is=(a.is+1)%CEVI.length;a.t=0;a.bas=0;a.nr=0},ilk=!a.bas;a.bas=1;a.t+=dt;
+function cevAdam(dt){const C=CEV.adam,a=C.b[0],I=CEV.kon?['dinle',1e9]:CEVI[a.is],ileri=()=>{a.is=(a.is+1)%CEVI.length;a.t=0;a.bas=0;a.nr=0},ilk=!a.bas;a.bas=1;a.t+=dt;
  switch(I[0]){
   case'git':{const D=Math.hypot(I[1]-a.x,I[2]-a.z);C.oyna(a,I[3]&&CEV.el?'yuruk':'yuru',.4,.01);a.u+=cevYol(a,I[1],I[2],.95*clamp(D*1.4,.35,1),dt)/1.32;if(D<.14)ileri();break}
   case'don':C.oyna(a,CEV.el?'yuruk':'yuru',.3,.01);a.u+=dt*.42;if(cevBak(a,I[1],dt,1.8)<.04)ileri();break;
@@ -72,6 +72,7 @@ function cevAdam(dt){const C=CEV.adam,a=C.b[0],I=CEVI[a.is],ileri=()=>{a.is=(a.i
   case'cin':C.oyna(a,'cin',.4);a.u=clamp(a.t/3.4,0,1);if(a.t>3.4)ileri();break;
   case'cout':C.oyna(a,'cout',.4);a.u=clamp(a.t/3.4,0,1);if(a.t>3.4)ileri();break;
   case'ot':C.oyna(a,'ot',.4);a.u+=dt/3;if(a.u>=I[1])ileri();break;
+  case'dinle':{C.oyna(a,CEV.el?'yuruk':'dur',.6,.01);if(!CEV.el)a.u+=dt/11.7;const X=S.x-CBE.o[0],Z=S.z-CBE.o[1],r=CBE.r+Math.PI,c=Math.cos(r),s_=Math.sin(r);cevBak(a,[X*c+Z*s_,-X*s_+Z*c],dt,1.8);break}
   default:C.oyna(a,'dur',.6);a.u+=dt/11.7;if(I[2]&&ilk)CEV.sal=1;if(a.t>I[1])ileri()}
  if(I[0]!=='tirmik')CEV.tk=Math.max(0,(CEV.tk||0)-dt/.8);
  C.poz(a,dt);C.bit();

@@ -211,7 +211,7 @@ const App = (() => {
   /* ---------------- menü ---------------- */
   const GAMES = [
     { id: 'runa', name: ['RUNA’NIN İZİNDE. — Viking Macerası', 'TRAIL OF RUNA. — Viking Adventure'], tags: [['Aksiyon', 'Action'], ['Hikâye', 'Story'], ['3D', '3D']], best: () => T('9 bölüm · yoldaş kurt', '9 chapters · companion wolf') },
-    { id: 'trabzon-bisiklet', name: ['Bisikletle Trabzon', 'Trabzon by Bike'], tags: [['3D Bisiklet', '3D Cycling'], ['Keşif', 'Explore'], ['Trabzon', 'Trabzon']], best: () => T('50 durak · Gerçek sokaklar', '50 stops · Real streets') },
+    { id: 'trabzon-bisiklet', name: ['Bisikletle Trabzon', 'Trabzon by Bike'], tags: [['3D Bisiklet', '3D Cycling'], ['Keşif', 'Explore'], ['Trabzon', 'Trabzon']], best: () => T('71 durak · Bisiklet, araba, tekne', '71 stops · Bike, car, boat') },
     { id: 'solaris', name: ['SOLARIS. — Güneş Sistemi','SOLARIS. — Solar System'], tags: [['Simülasyon','Simulation'], ['Uzay','Space'], ['3D','3D']], best: () => T('Gezegen keşfi · Uzay uçuşu','Planet exploration · Spaceflight') },
     { id: 'piksel-kupa-27', name: ['Piksel Kupa 27','Pixel Cup 27'], tags: [['Futbol','Football'], ['Arcade','Arcade'], ['İki kişilik','Two-player']], best: () => T('Tek maç · Turnuva','Single match · Cup') },
     { id: 'gokyuzunun-son-carklari', name: ['Gökyüzünün Son Çarkları', 'The Last Gears of the Sky'], tags: [['Aksiyon','Action'], ['İnşa','Building'], ['3D','3D']], best: () => T('Savaş makinesi · 3D','War machine · 3D') },
@@ -409,7 +409,7 @@ const App = (() => {
   // Oyun kütüphanesi kapakları (img/library/*-1280.webp; 640 px sürümü srcset ile)
   const GAME_COVERS = Object.freeze({
     'runa': 'img/library/runa-hd-1600.webp',
-    'trabzon-bisiklet': 'img/library/trabzon-bisiklet-hd-1600.webp',
+    'trabzon-bisiklet': 'img/library/trabzon-bisiklet2-hd-2560.webp',
     'solaris': 'img/library/solaris-hd-1600.webp',
     'piksel-kupa-27': 'img/library/piksel-kupa-27-hd-1600.webp',
     'gokyuzunun-son-carklari': 'img/library/gokyuzunun-son-carklari-hd-1600.webp',
@@ -1512,7 +1512,7 @@ const App = (() => {
       tip: T('WASD yürü, Shift koş/kaçın, J ya da tık vur, Boşluk savun, K/L/U özel vuruşlar, G Boz’a komut. Mobilde yatay ekran önerilir.', 'WASD move, Shift run/dodge, J or click strike, Space block, K/L/U special strikes, G command Boz. Landscape recommended on mobile.')
     });
     else if (r === 'trabzon-bisiklet') openEmbeddedGame({
-      title: T('Bisikletle Trabzon', 'Trabzon by Bike'), url: 'games/trabzon-bisiklet/index.html?v=7',
+      title: T('Bisikletle Trabzon', 'Trabzon by Bike'), url: 'games/trabzon-bisiklet/index.html?v=8',
       tag: T('BABA. · 3D bisiklet gezisi', 'BABA. · 3D bike ride'),
       lead: T('Gerçek harita verisiyle kurulmuş Trabzon sokaklarında pedalla: Meydan, Boztepe, Ayasofya, Yıldızlı, Sera Gölü ve daha fazlası.', 'Ride through Trabzon streets built from real map data: Meydan, Boztepe, Hagia Sophia, Yıldızlı, Sera Lake and more.'),
       tip: T('W/↑ pedal, S/↓ fren, A/D ya da ← → yön. Mobilde ekrandaki düğmeleri kullan. Haritadan bir durağa geçebilirsin. Ağır gelirse görüntüyü “hafif” yap.', 'W/↑ pedal, S/↓ brake, A/D or ← → steer. Use the on-screen buttons on mobile. Jump to any stop from the map. If it runs slowly, set graphics to “hafif”.')
