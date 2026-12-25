@@ -62,3 +62,4 @@
 - 2026-12-24: Bisikletle Trabzon v5: Sümela Manastırı (ayrı bölge), Ayasofya, Kızlar Manastırı, KTÜ ve Trabzon Üniversitesi kampüsleri, Erdoğdu Tahtalı Camii; 50 durak. SW baba-v319. Geri dönüş: bu commit'i revert et.
 - 2026-12-24: Bisikletle Trabzon v6: yol düzeltmeleri (Çömlekçi kavşağı, köprü girişleri, liman Devlet yolu, kendine dönen yollar, asfalttan çıkan çimen). SW baba-v321. Geri dönüş: bu commit'i revert et.
 - 2026-12-24: Bisikletle Trabzon v7: Çoban Ev bahçesi (tavukları besleyen adam, balkonda eşi ve turuncu kedi, kümes, tarh). SW baba-v322. Geri dönüş: bu commit'i revert et.
+- 2026-12-25: KADİM YARIK: ÇOKLU EVREN Oyunlar'a eklendi (games/kadim-yarik, rota #kadim-yarik; tek HTML + yerel görsel ve yazı tipi, BABA SDK bağlı). Kayıt kadim_yarik_save_v1. Notu games/kadim-yarik/DURUM.md. SW baba-v323. Geri dönüş: bu commit'i revert et.

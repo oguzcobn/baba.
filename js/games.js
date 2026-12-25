@@ -243,6 +243,7 @@ const App = (() => {
     { id: 'jack-boston', name: ['JACK. — Boston\'a Giden Yol', 'JACK. — The Road to Boston'], tags: [['Hikâye', 'Story'], ['Açık dünya', 'Open world'], ['2.5D', '2.5D']], best: () => { try { const d = JSON.parse(localStorage.getItem('jack_boston_save_v1') || 'null'); return d && d.story ? T(`Bölüm ${d.story.act}`, `Chapter ${d.story.act}`) : T('Yeni', 'New'); } catch (_) { return T('Yeni', 'New'); } } },
     { id: 'frontline', name: ['FRONTLINE. — Taktik 3D Savaş', 'FRONTLINE. — Tactical 3D Warfare'], tags: [['FPS', 'FPS'], ['3D', '3D'], ['Fetih · TDM', 'Conquest · TDM']], best: () => T('4 harita · 4 mod', '4 maps · 4 modes') },
     { id: 'ay1', name: ['AY-1 — Ay Görevi Simülatörü', 'AY-1 — Moon Mission Simulator'], tags: [['Uzay', 'Space'], ['3D', '3D'], ['Apollo 11', 'Apollo 11']], best: () => T('25 bölüm · 12 kamera', '25 chapters · 12 cameras') },
+    { id: 'kadim-yarik', name: ['Kadim Yarık: Çoklu Evren', 'Ancient Rift: Multiverse'], tags: [['Aksiyon-platform', 'Action platformer'], ['Boss savaşı', 'Boss fights'], ['17 kahraman', '17 heroes']], best: () => { try { const n = (JSON.parse(localStorage.getItem('kadim_yarik_save_v1') || '{}').clearedStages || []).length; return n ? T(`Bölüm ${n}/4`, `Chapter ${n}/4`) : T('Yeni', 'New'); } catch (_) { return T('Yeni', 'New'); } } },
     { id: 'koz-ile-ayaz', name: ['Köz ile Ayaz', 'Ember and Frost'], tags: [['Kılıç düellosu', 'Sword duel'], ['3D', '3D'], ['Hikâye', 'Story']], best: () => { try { const r = JSON.parse(localStorage.getItem('koz.yol') || 'null'), d = JSON.parse(localStorage.getItem('koz.done') || '[]'); return r ? T(`Kapı ${r.st + 1}/6`, `Gate ${r.st + 1}/6`) : d.length ? T('Yol bitti', 'Road completed') : T('Yeni', 'New'); } catch (_) { return T('Yeni', 'New'); } } },
     { id: 'colde-yolcu', name: ['Çölde Yalnız Yolcu', 'Lone Traveller in the Desert'], tags: [['Hikâye', 'Story'], ['3D', '3D'], ['Asa dövüşü', 'Staff combat']], best: () => { try { const d = JSON.parse(localStorage.getItem('col_yolcu_story_v1') || 'null'); return !d ? T('Yeni', 'New') : d.done ? T('Hikâye bitti', 'Story completed') : T(`Bölüm ${d.ch + 1}/7`, `Chapter ${d.ch + 1}/7`); } catch (_) { return T('Yeni', 'New'); } } },
     { id: 'kokturk', name: ['KÖK TÜRK — Göktürk Kağanlığı', 'KÖK TÜRK — The Göktürk Khaganate'], tags: [['Tarih RPG', 'History RPG'], ['3D', '3D'], ['MS 545–630', 'AD 545–630']], best: () => T('Bozkır seferi · kuşatma', 'Steppe campaign · siege') },
@@ -437,6 +438,7 @@ const App = (() => {
     'touchline': 'img/library/touchline-hd-1600.webp',
     'frontline': 'img/library/frontline-hd-1600.webp',
     'ay1': 'img/library/ay1-hd-1600.webp',
+    'kadim-yarik': 'img/library/kadim-yarik-hd-1600.webp',
     'koz-ile-ayaz': 'img/library/koz-ile-ayaz-hd-1600.webp',
     'colde-yolcu': 'img/library/colde-yolcu-hd-1600.webp',
     'kokturk': 'img/library/kokturk-hd-1600.webp',
@@ -1562,6 +1564,13 @@ const App = (() => {
       tag: T('Uzay simülasyonu · 3D · Apollo 11', 'Space simulation · 3D · Apollo 11'),
       lead: T('Roketini tasarla ya da hazır araçla fırla: Dünya yörüngesi, Ay’a transfer ve yumuşak iniş, Mars ve derin uzay; NASA modelleriyle Apollo 11’in 25 bölümlük yolculuğu.', 'Design your rocket or launch a ready one: Earth orbit, lunar transfer and soft landing, Mars and deep space; Apollo 11’s 25-chapter journey with NASA models.'),
       tip: T('Menüden görev seç. Ay yüzeyinde WASD/oklarla yürü. P fotoğraf, F tam ekran, H arayüzü gizle; zaman hızını 0.25×–8× arası ayarla. Ağır NASA modelleri ilk açılışta biraz sürebilir.', 'Pick a mission from the menu. Walk the lunar surface with WASD/arrows. P photo, F fullscreen, H hide HUD; set time from 0.25× to 8×. Heavy NASA models can take a moment the first time.')
+    });
+    else if (r === 'kadim-yarik') openEmbeddedGame({
+      title: T('Kadim Yarık: Çoklu Evren', 'Ancient Rift: Multiverse'),
+      url: 'games/kadim-yarik/index.html?v=1',
+      tag: T('Aksiyon-platform · 17 kahraman · 4 bölüm', 'Action platformer · 17 heroes · 4 chapters'),
+      lead: T('Kahramanını seç; Gotik Kale, Zehirli Orman, Buzul Zirve ve Çoklu Evren boyunca ilerle, her bölümün efendisini yen. Sonsuz Arena, Boss Rush, Düello ve Antrenman da var.', 'Pick a hero, cross the Gothic Castle, Toxic Forest, Glacial Peak and Multiverse, and beat the master of each. Endless Arena, Boss Rush, Duel and Training are included. The game is in Turkish.'),
+      tip: T('A/D yürü, Boşluk zıpla, J kombo, K menzilli, L parry, Shift atıl, E fenerden fırla, Q/F/R özel yetenekler. Telefonda yatay tut; düğmeler ekranda.', 'A/D move, Space jump, J combo, K ranged, L parry, Shift dash, E lantern launch, Q/F/R skills. On phones play in landscape with the on-screen buttons.')
     });
     else if (r === 'koz-ile-ayaz') openEmbeddedGame({
       title: T('Köz ile Ayaz', 'Ember and Frost'),
