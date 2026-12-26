@@ -68,3 +68,4 @@
 - 2026-12-26: Bisikletle Trabzon v9: iPhone bellek hafifletmesi (hafif.js), kapanma koruması; İŞ bağlantıları göreli (#is), uygulama içinde kalır; SW v326.
 - 2026-12-26: Trabzon v9 ayrıca AŞAMA 04 birinci bölüm: para, dolmuş ve taksi işi, balıkçı, "İlk Sefer".
 - 2026-12-26: Trabzon v10: araç titremesi, 12 gerçek dolmuş hattı, yolcu muhabbetleri, yumruk dövüşü; SW v327.
+- 2026-12-26: Kadim Yarık v2 (games/kadim-yarik): 14 kahraman, 4 iskeletli boss, senaryo, mobil analog, sinematik giriş ekranı; eski 17 kahramanlı sürüm ve görselleri kaldırıldı; kayıt anahtarı aynı. SW v330. Geri dönüş: bu commit'i revert et.

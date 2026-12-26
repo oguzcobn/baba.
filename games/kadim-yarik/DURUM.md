@@ -1,17 +1,14 @@
 # Kadim Yarık: proje durumu
-Oyunun tamamı `public/kadim-yarik.html` içinde; `src/App.tsx` yalnızca onu iframe ile açar.
+Tek dosya: `index.html` (yazı tipleri ve görseller içinde gömülü; tek dış satır `../_lib/baba-sdk.js`). Kayıt: `kadim_yarik_save_v1`.
+Dosya derleme çıktısıdır; elle düzenleme yapma, kaynak parçalar (engine.js, build.py, giris.js…) Claude çalışma klasöründedir.
 
-## Yapıldı (25.12.2026)
-- Adil başlangıç: 2,5 sn dokunulmazlık; hikâyede düşmanlar oyuncu kıpırdayana dek saldırmaz (`enemiesAwake`), ilk iki düşman ileri alındı
-- Uçuruma düşen düşman silinir (hasar almışsa puanı sayılır); yürüyen düşman kenarda durur
-- Pencere/sekme değişince otomatik duraklatma
-- Dik telefonda "yan çevir" uyarısı (oyun bekler); yatay telefon için küçük HUD ve seçim ekranı
-- Seçim ekranı: "Yetenekler" ve "Kostüm, Silah ve Zırh" sekmeleri
+## Yapıldı (26.12.2026, yayın v2)
+- 14 kahraman, gerçek iskeletli animasyonlar; telif sorunlu eski kahramanlar ve görselleri kaldırıldı
+- 4 boss iskeletli (Malakor, Morvath, Skald, Nexus Omega); 10 yeni düşman
+- Senaryolu hikâye modu; Gotik Kale'nin yeni sanat yönetimi
+- Telefon: analog, yuvarlak düğmeler, tam ekran
+- Sinematik giriş ekranı (canlı çizim, video değil) ve hareketli mod kartları
 
 ## Sırada
-1. Zehirli Orman'a özgü harita (`buildLevel`, `bType === 1`): mantar ve rüzgârla dikey tırmanış
-2. Bölüme özel düşmanlar
-3. Oynayarak öğretme, zorluk seçeneği, kalıcı yetenekler
-4. Dosyayı parçalara bölme; kullanılmayan `src/assets/images` ve `.aistudio` temizliği
-
-Not: Bölüm düğmeleri `.stage-tab[data-stage]` ile seçilir; başka sekmelerde `data-stage` kullanma.
+1. Dört hikâye bölümüne dört farklı harita (`buildLevel`)
+2. Kale sanat dilini diğer üç diyara taşımak
