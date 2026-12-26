@@ -97,3 +97,5 @@ Yedek: /home/claude/yedek_asama01. Belgeler: CHANGELOG, BUG_TRACKER, TEST_REPORT
 - 26 Aralık: 12 gerçek dolmuş hattı, muhabbet.js (yolcu konuşmaları), kavga.js + hareket4.json (CMU boks kaydı; araç: araclar/box), araç titremesi giderildi.
 - 26 Aralık: gerçek arazi (araclar/dem), yollar.js (YOL merdiven/kaplama), kat.js, su.js (SIC), hareket bulanıklığı + göz uyumu (isik.js Son). Sırada: otobüs, market, fotoğrafı gelen sokakların birebir modellenmesi.
 - 26 Aralık: radyo.js (RAD canlı radyo, MZK görev müziği), kaza.js hacimli ragdoll.
+
+- Babanın Odunları (odun.js, ODN): kesim kütüğü ODN.kt, istif ODN.is (CEV.W yerel); GRV.f.odn = konan bağ (0-4), 4 olunca baca tüter. NPC 'amca' = Baban, 'yenge' = Annen.
