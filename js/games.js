@@ -1567,7 +1567,7 @@ const App = (() => {
     });
     else if (r === 'kadim-yarik') openEmbeddedGame({
       title: T('Kadim Yarık: Çoklu Evren', 'Ancient Rift: Multiverse'),
-      url: 'games/kadim-yarik/index.html?v=2',
+      url: 'games/kadim-yarik/index.html?v=3',
       tag: T('Aksiyon-platform · 14 kahraman · 4 bölüm', 'Action platformer · 14 heroes · 4 chapters'),
       lead: T('Son kandil söndü. Kahramanını seç, küçük bir ışığın peşinden Gotik Kale, Zehirli Orman, Buzul Zirve ve Çoklu Evren’i aş; her diyarın efendisiyle yüzleş. Sonsuz Arena, Boss Rush, Düello ve Antrenman da var.', 'The last lantern is out. Pick a hero and follow a small light through the Gothic Castle, Toxic Forest, Glacial Peak and Multiverse to face the master of each. Endless Arena, Boss Rush, Duel and Training are included. The game is in Turkish.'),
       tip: T('A/D yürü, Boşluk zıpla, J kombo, K menzilli, L parry, Shift atıl, E fenerden fırla, Q/F/R özel yetenekler. Telefonda yatay tut; solda analog, sağda düğmeler var.', 'A/D move, Space jump, J combo, K ranged, L parry, Shift dash, E lantern launch, Q/F/R skills. On phones play in landscape with the analog stick on the left and buttons on the right.')

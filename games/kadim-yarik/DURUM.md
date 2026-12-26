@@ -9,6 +9,7 @@ Dosya derleme çıktısıdır; elle düzenleme yapma, kaynak parçalar (engine.j
 - Telefon: analog, yuvarlak düğmeler, tam ekran
 - Sinematik giriş ekranı (canlı çizim, video değil) ve hareketli mod kartları
 
+- v3: dört bölüme dört ayrı harita (kale yatay, orman tırmanış, buzul iniş, evren geçitli adalar)
+
 ## Sırada
-1. Dört hikâye bölümüne dört farklı harita (`buildLevel`)
-2. Kale sanat dilini diğer üç diyara taşımak
+1. Kale sanat dilini diğer üç diyara taşımak

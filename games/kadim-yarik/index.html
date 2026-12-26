@@ -15922,6 +15922,99 @@ body.touch-active #screen-game .ori-minimap-wrap{right:calc(max(12px,env(safe-ar
     }
   };
 
+  /* ===== BÖLÜM HARİTALARI (Aşama 26): kale yatay kalır; orman tırmanılır, buzul inilir, evren geçitlerle dolaşılır ===== */
+  const Harita = {
+    kur(L, st) {
+      const G = GROUND_Y, bi = L.biome, R = (L.rota = []), id = () => Math.random().toString(36).slice(2), sc = 1 + st * 0.22;
+      const S = (x, y, w, h, o) => { const q = Object.assign({ x, y, w, h: h || 260, solid: true }, o || {}); L.platforms.push(q); R.push(q); return q; }, P = (x, y, w, o) => { const q = Object.assign({ x, y, w, h: 20, oneWay: true, lush: true }, o || {}); L.platforms.push(q); R.push(q); return q; };
+      const MV = (x, y, w, dx, dy, per, ph) => { const q = P(x, y, w, { mov: { x, y, dx, dy, per, ph: ph || 0 } }); return q; }, C = (x, y, w) => { const q = { x, y, w: w || 118, h: 20, state: 'idle', timer: 0, shakePhase: 0 }; L.crumblePlats.push(q); R.push(q); return q; };
+      const F = (x, y, c) => L.bashLanterns.push({ id: id(), x, y, color: c || bi.accent, cooldown: 0, pulse: Math.random() * 6, recoil: 0 }), M = (x, y, p) => L.bouncyShrooms.push({ x, y: y - 22, w: 56, h: 24, power: p || 860, squash: 0, cooldown: 0, glow: 1 }), W = (x, y, w, h, f) => L.windZones.push({ x, y, w, h, force: f || 2550, phase: 1 });
+      const K = (n, x, y, l) => L.spiritWells.push({ id: n, x, y, label: l, activated: n === 'start', pulse: 0, bloom: 0 }), O = (n, x, y) => L.spiritOrbs.push({ id: n, x, y, collected: false, bob: 1 }), U = (x, y, k) => L.powerups.push({ x, y: y - 33, kind: k, bob: x % 6 }), V = (x, w, k) => L.deathPits.push({ x, y: G + 115, w, h: 170, kind: k });
+      const T = { kargi: 'melee', golge: 'melee', orak: 'melee', zincir: 'melee', kasap: 'heavy', balta: 'heavy', kule: 'heavy', saman: 'ranged', bomba: 'ranged', hortlak: 'flyer' }, D = (t, x, y) => L.enemies.push(turVer(createEnemyBase(T[t] || t, x, y, st, sc), t)), E = (k, x, y) => L.props.push({ id: id(), x, y, w: 32, h: k === 'brazier' || k === 'totem' ? 44 : 34, kind: k, hp: 2, broken: false, hitFlash: 0 }), B = (x, y) => L.barrels.push({ x, y: y - 38, w: 30, h: 38, hp: 1, exploded: false, flash: 0 }), Z = (x, y, len, t) => L.lasers.push({ x, y, len, timer: t || 0.4, period: 3.3, activeDur: 1.1, color: bi.accent });
+      const arena = (x0) => { V(x0 - 100, 100, 'abyss'); S(x0, G, 1260); L.arena = [x0, x0 + 1180, x0 + 840]; L.bossTriggerX = x0 + 20; L.worldWidth = x0 + 1220; L.arenaMaxX = L.worldWidth; const n = R.length; L.rotaSon = n; if (st === 1) { P(x0 + 150, 430, 230); P(x0 + 860, 430, 230); P(x0 + 480, 300, 260); M(x0 + 90, G, 870); M(x0 + 1080, G, 870); } else if (st === 2) { P(x0 + 90, 400, 170, { buz: 1 }); P(x0 + 960, 400, 170, { buz: 1 }); F(x0 + 380, 330); F(x0 + 780, 330); } else { MV(x0 + 180, 430, 160, 0, -110, 5); MV(x0 + 860, 320, 160, 0, 110, 5); P(x0 + 500, 330, 200); F(x0 + 600, 200); } R.length = n; };
+      L.fallDeathY = G + 250; L.start = { x: 155, y: G };
+      if (st === 1) { // ---- ZEHİRLİ ORMAN: yanmış ana ağaç Ilgın'a tırmanış, tepe örtüsü, içi boş gövdeden iniş
+        L.worldTopY = -1720; S(-120, G, 1560); K('start', 155, G, 'KÖK BAŞI'); V(1440, 2260, 'acid');
+        P(300, 435, 210); P(560, 315, 200); P(830, 195, 210); P(1080, 75, 200); P(810, -45, 190); P(330, -160, 440); K('mid1', 420, -160, 'KANDİL DALI'); P(80, -285, 200); M(130, -285, 980);
+        P(230, -560, 270); C(545, -670); P(720, -780, 230); W(1000, -1290, 116, 560); P(1130, -1230, 560); K('mid2', 1330, -1230, 'TEPE ÖRTÜSÜ'); P(1800, -1290, 230); MV(2110, -1290, 140, 250, 0, 5); P(2560, -1330, 270); C(2900, -1290); C(3080, -1240); P(3260, -1200, 540); K('mid3', 3420, -1200, 'YUVA');
+        P(3800, -1000, 170); P(4000, -780, 170); P(3800, -540, 170); P(4000, -300, 170); P(3800, -60, 170); P(4000, 180, 170); S(3700, G, 620); K('bossGate', 4215, G, 'ÇÜRÜK KALBİN EŞİĞİ'); arena(4420);
+        P(1290, -160, 150); F(1210, -30); O('orb1', 1365, -205); P(1500, -1400, 170); O('orb2', 1580, -1446); P(2220, -1480, 170); F(2080, -1420); O('orb3', 2305, -1526); U(2270, -1480, 'power'); U(1395, -160, 'heal'); U(3700, -1200, 'life'); U(1180, 75, 'speed'); U(3880, -60, 'heal');
+        for (const q of [['orak', 780, G], ['bomba', 1180, G], ['orak', 930, 195], ['hortlak', 700, 20], ['bomba', 620, -160], ['hortlak', 420, -640], ['orak', 850, -780], ['saman', 1500, -1230], ['orak', 1620, -1230], ['hortlak', 2300, -1400], ['bomba', 2700, -1330], ['zincir', 3600, -1200], ['orak', 3720, -1200], ['hortlak', 3950, -700], ['hortlak', 3900, -200], ['kasap', 4000, G]]) D(...q);
+        [[260, G, 'totem'], [980, G, 'sporePod'], [1330, G, 'sporePod'], [700, -160, 'totem'], [1180, -1230, 'sporePod'], [3300, -1200, 'totem'], [3760, G, 'sporePod'], [4100, G, 'crate']].forEach((q) => E(q[2], q[0], q[1])); B(1060, G); B(1480, -1230); B(3880, G); Z(2690, -1520, 185, 0.6); Z(3560, -1390, 185, 1.7);
+        L.waterPools.push({ x: 820, y: G - 3, w: 330, depth: 28, kind: 'crystal', ripples: [] }); L.waterfalls.push({ x: 1470, y: -1200, w: 80, h: 1900, kind: 'spirit' }, { x: 2420, y: -1280, w: 64, h: 1980, kind: 'spirit' }); L.vistaZones.push({ x1: 1700, x2: 3000, zoom: 0.88, label: 'Ilgın’ın Tepe Örtüsü' });
+        L.hk = { yol1: [330, 770, -190, -100], yol2: [3260, 3800, -1230, -1150], relik: [1790, 3200, -1500, -1000] };
+      } else if (st === 2) { // ---- BUZUL ZİRVE: rüzgârlı sırt, sarkıt mağarası, yüzen bloklar, donmuş göl
+        L.worldTopY = -1560; const b = { buz: 1 }; L.start = { x: 155, y: -1160 }; L.sarkit = [];
+        S(-120, -1160, 900, 150, b); K('start', 155, -1160, 'ZİRVE SIĞINAĞI'); S(950, -1160, 600, 150, b); S(1730, -1160, 710, 150, b); L.platforms.push({ x: 2790, y: -1420, w: 40, h: 980, solid: true, climbWall: true });
+        S(1900, -600, 860, 150, b); K('mid1', 2650, -600, 'SARKIT MAĞARASI'); S(1180, -600, 540, 150, b); S(260, -600, 740, 150, b); S(-120, -40, 760, 150, b); K('mid2', 130, -40, 'DONMUŞ BASAMAK'); MV(720, -40, 150, 170, 0, 4.4); MV(1210, -130, 150, 0, 130, 4); S(1500, -40, 880, 150, b);
+        P(2470, 110, 180, b); P(2680, 260, 180, b); P(2470, 405, 180, b); S(2400, G, 620, 260, b); K('mid3', 2520, G, 'GÖL KIYISI'); V(-60, 2460, 'frost'); V(3020, 1280, 'frost'); MV(3090, G - 6, 170, 0, 16, 3); MV(3340, G - 20, 160, 180, 0, 5); C(3745, G - 60, 125); MV(3940, G - 20, 160, 130, 0, 4.4); S(4300, G, 500, 260, b); K('bossGate', 4690, G, 'KIŞ MÜHRÜNÜN EŞİĞİ'); arena(4900);
+        for (const x of [2380, 2180, 1960, 1560, 1330, 860, 640, 430]) L.sarkit.push({ x, y: -1010, y0: -1010, yer: -600, hal: 0, t: 0 }); for (const x of [420, 1700, 1940, 2180]) L.sarkit.push({ x, y: -450, y0: -450, yer: -40, hal: 0, t: 0 });
+        P(560, -1290, 180, b); P(820, -1410, 180, b); O('orb1', 910, -1456); F(1650, -1290); P(1240, -770, 170); O('orb2', 1325, -816); P(3560, 330, 170, b); F(3470, 420); O('orb3', 3645, 284); U(880, -1410, 'speed'); U(2010, -1160, 'heal'); U(330, -600, 'power'); U(2300, -40, 'life'); U(4400, G, 'heal'); W(2300, -1560, 90, 390, 2300);
+        for (const q of [['balta', 620, -1160], ['saman', 1200, -1160], ['kargi', 1420, -1160], ['hortlak', 1640, -1260], ['balta', 2050, -1160], ['kargi', 2320, -600], ['kule', 2060, -600], ['kargi', 1480, -600], ['saman', 1260, -600], ['zincir', 640, -600], ['kargi', 470, -40], ['hortlak', 1080, -200], ['kule', 1720, -40], ['balta', 2080, -40], ['saman', 2880, G], ['hortlak', 3600, 380], ['kule', 4480, G]]) D(...q);
+        [[330, -1160, 'brazier'], [1040, -1160, 'crystal'], [1820, -1160, 'urn'], [2560, -600, 'brazier'], [1620, -600, 'crystal'], [560, -600, 'crystal'], [240, -40, 'brazier'], [2020, -40, 'urn'], [2640, G, 'brazier'], [4360, G, 'crystal']].forEach((q) => E(q[2], q[0], q[1])); B(1350, -1160); B(2180, -600); B(1900, -40); B(2790, G); Z(1980, -780, 175, 0.5); Z(880, -780, 175, 1.9);
+        L.waterPools.push({ x: 2700, y: G - 2, w: 260, depth: 20, kind: 'ice', ripples: [] }); L.waterfalls.push({ x: 2620, y: -1150, w: 90, h: 545, kind: 'frozen' }, { x: 60, y: -590, w: 70, h: 545, kind: 'frozen' }); L.vistaZones.push({ x1: 700, x2: 2300, zoom: 0.92, label: 'Rüzgârlı Sırt' }, { x1: 3020, x2: 4250, zoom: 0.9, label: 'Donmuş Göl' });
+        L.hk = { yol1: [260, 960, -630, -560], yol2: [1520, 2380, -70, 0], relik: [0, 640, -70, 0] };
+      } else { // ---- ÇOKLU EVREN: kopuk parçalar, hareketli taşlar, geçitler
+        L.worldTopY = -1560; L.gecit = []; const GC = (x, y, tx, ty, yon, c) => L.gecit.push({ x, y, tx, ty, yon, c });
+        S(-120, G, 820, 200); K('start', 155, G, 'KIRIK EŞİK'); V(700, 2940, 'abyss'); MV(760, 520, 150, 190, 0, 4.6); MV(1130, 160, 150, 0, 270, 5); S(1350, 130, 340, 90); GC(1610, 130, 3440, -700, -1, '#F0B429');
+        const u1 = S(3130, -700, 420, 110, { parca: 'castle' }); K('mid1', 3330, -700, 'KALE PARÇASI'); C(2965, -745); S(2560, -700, 330, 110, { parca: 'castle' }); W(2424, -1210, 112, 560); S(2070, -1130, 340, 100, { parca: 'castle' }); GC(2140, -1130, 330, -700, 1, '#4ADE80');
+        S(240, -700, 460, 110, { parca: 'forest' }); K('mid2', 440, -700, 'ORMAN PARÇASI'); P(770, -820, 200); P(1050, -930, 200); MV(1330, -930, 140, 0, 130, 4.2); S(1560, -800, 330, 100, { parca: 'forest' }); GC(1810, -800, 330, -330, 1, '#7DD3FC');
+        S(240, -330, 460, 100, { buz: 1, parca: 'glacier' }); MV(760, -330, 140, 220, 0, 4.4); S(1190, -330, 520, 100, { buz: 1, parca: 'glacier' }); K('mid3', 1290, -330, 'BUZUL PARÇASI'); GC(1640, -330, 3740, G, 1, '#C084FC'); S(3640, G, 760); K('bossGate', 4200, G, 'YARIĞIN KALBİ'); arena(4500); R.kop = 1;
+        F(1000, 330); F(1560, -20); P(1760, -60, 170); O('orb1', 1845, -106); F(2900, -860); P(2700, -900, 170); O('orb2', 2785, -946); F(980, -1090); P(1180, -1130, 170); O('orb3', 1265, -1176); U(1800, -60, 'speed'); U(2740, -900, 'power'); U(1220, -1130, 'life'); U(2220, -1130, 'heal'); U(3900, G, 'heal'); M(660, -700, 860); M(4310, G, 860);
+        for (const q of [['golge', 540, G], ['hortlak', 1000, 260], ['saman', 1480, 130], ['zincir', 3200, -700], ['kasap', 2720, -700], ['hortlak', 2480, -900], ['kargi', 2300, -1130], ['orak', 620, -700], ['bomba', 860, -820], ['hortlak', 1300, -1060], ['orak', 1690, -800], ['balta', 560, -330], ['kule', 1480, -330], ['hortlak', 960, -450], ['golge', 3950, G], ['golge', 4060, G], ['kasap', 4300, G]]) D(...q);
+        [[300, G, 'crystal'], [600, G, 'totem'], [1400, 130, 'crystal'], [3500, -700, 'brazier'], [2600, -700, 'brazier'], [2360, -1130, 'brazier'], [560, -700, 'totem'], [1600, -800, 'totem'], [640, -330, 'crystal'], [1400, -330, 'crystal'], [3820, G, 'crystal'], [4100, G, 'totem']].forEach((q) => E(q[2], q[0], q[1])); B(450, G); B(2820, -700); B(1220, -330); Z(2620, -880, 175, 0.7); Z(1520, -510, 175, 1.6); Z(3980, 380, 175, 1.1);
+        L.vistaZones.push({ x1: 2100, x2: 3500, zoom: 0.9, label: 'Koparılmış Dünyalar' }); L.hk = { yol1: [3130, 3550, -730, -660], yol2: [1190, 1710, -360, -300], relik: [240, 700, -730, -660] };
+      }
+      return L;
+    },
+    icinde(q, p) { return !!q && p.x > q[0] && p.x < q[1] && p.y > q[2] && p.y < q[3]; },
+    // Oyuncudan önce: hareketli taşlar üstündekini taşır
+    adim(G, dt) {
+      const L = G.level, p = G.player; if (!L.rota) return; L.t = (L.t || 0) + dt;
+      for (const q of L.platforms) { const m = q.mov; if (!m) continue; const u = 0.5 - 0.5 * Math.cos((L.t + m.ph) / m.per * Math.PI * 2), x = m.x + m.dx * u, y = m.y + m.dy * u, dx = x - q.x, dy = y - q.y; if (p && p.onGround && !p.respawning && p.x + 14 > q.x && p.x - 14 < q.x + q.w && Math.abs(p.y - q.y) < 5) { p.x += dx; p.y += dy; } q.x = x; q.y = y; }
+      if (!p || p.respawning) return; p.ustBuz = false; if (p.onGround) for (const q of L.platforms) if (q.buz && Math.abs(p.y - q.y) < 3 && p.x > q.x - 14 && p.x < q.x + q.w + 14) p.ustBuz = true;
+      for (const s of L.sarkit || []) {
+        if (s.hal === 0) { if (Math.abs(p.x - s.x) < 74 && p.y > s.y0 + 60 && p.y < s.yer + 30) { s.hal = 1; s.t = 0.42; } }
+        else if (s.hal === 1) { s.t -= dt; if (s.t <= 0) { s.hal = 2; s.v = 60; } }
+        else if (s.hal === 2) { s.v += 1900 * dt; s.y += s.v * dt; if (Math.abs(p.x - s.x) < 26 && p.y > s.y + 20 && p.y - 50 < s.y + 78) { G.hurtPlayer(13, s.x); s.y = s.yer; } for (const e of L.enemies) if (!e.isBoss && Math.abs(e.x - s.x) < 30 && Math.abs(e.y - s.y - 50) < 46) G.hitEnemy(e, 40, 0, -180, false); if (s.y > s.yer - 78) { s.hal = 3; s.t = 3.4; G.spawnBurst(s.x, s.yer - 8, '#D7F3FF', 18, 300, 520, 'rock'); G.addShake(3, 0.1); } }
+        else if ((s.t -= dt) <= 0) { s.hal = 0; s.y = s.y0; }
+      }
+      if (p.gecCd > 0) p.gecCd -= dt; else for (const g of L.gecit || []) if (Math.abs(p.x - g.x) < 26 && Math.abs(p.y - g.y) < 70) { G.spawnBurst(p.x, p.y - 34, g.c, 30, 420, 40, 'spark'); p.x = g.tx; p.y = g.ty - 2; p.vx = g.yon * 120; p.vy = 0; p.facing = g.yon; p.gecCd = 1.2; p.invulnTimer = Math.max(p.invulnTimer || 0, 1.3); G.camX = clamp(p.x - G.vw * 0.44, 0, Math.max(0, L.worldWidth - G.vw)); G.camY = clamp(p.y - G.vh * 0.62, L.worldTopY, Math.max(0, GROUND_Y + 145 - G.vh)); G.triggerFlash(g.c, 0.4, 0.35); G.spawnBurst(p.x, p.y - 34, g.c, 30, 420, 40, 'spark'); AudioEngine.sfxPowerup(); if (p.cloth) p.cloth = createClothChain(p.x, p.y - 40, 6); break; }
+    },
+    hedef(L, p) { return L.hk ? { y1: this.icinde(L.hk.yol1, p), y2: this.icinde(L.hk.yol2, p), r: this.icinde(L.hk.relik, p) } : { y1: p.x > 900 && p.x < 2600, y2: p.x > 3400 && p.x < 4900, r: p.x >= 2680 }; },
+    // ---- Haritaya özgü arka mimari (dünya uzayında, zeminlerden önce)
+    doku(ad, w, h, ciz) { const k = this._d || (this._d = {}); if (!k[ad]) { const c = document.createElement('canvas'); c.width = w; c.height = h; ciz(c.getContext('2d'), w, h); k[ad] = c; } return k[ad]; },
+    // dokular: 4 piksellik ızgarada, ışık sol üstten
+    kabuk() { return this.doku('kabuk', 512, 768, (g, w, h) => { g.fillStyle = '#0B1714'; g.fillRect(0, 0, w, h); let x = 0, i = 0; while (x < w) { const W = 12 + Math.floor(platHash(i * 7) * 8) * 4; let y = -Math.floor(platHash(i) * 40) * 4; while (y < h) { const H = 60 + Math.floor(platHash(i * 13 + y) * 40) * 4, t = platHash(i + y * 0.3); g.fillStyle = t < 0.3 ? '#122722' : t < 0.6 ? '#16302A' : t < 0.85 ? '#0F211D' : '#1C3B32'; g.fillRect(x + 4, y, W - 4, H - 8); g.fillStyle = '#29554A'; g.fillRect(x + 4, y, 4, H - 16); g.fillStyle = '#23483E'; g.fillRect(x + 8, y, W - 16, 4); for (let k = 0; k < 4; k++) { g.fillStyle = k & 1 ? '#0A1613' : '#1E4036'; g.fillRect(x + 8 + Math.floor(platHash(i + k * 5 + y) * (W - 12) / 4) * 4, y + Math.floor(platHash(i * 3 + k + y) * H / 4) * 4, 4, 12 + Math.floor(platHash(k + y) * 7) * 4); } g.fillStyle = '#060D0B'; g.fillRect(x + 4, y + H - 8, W - 4, 8); y += H; } x += W; i++; } for (i = 0; i < 9; i++) { let a = Math.floor(platHash(i + 33) * 120) * 4, b = Math.floor(platHash(i + 71) * 150) * 4; for (let k = 0; k < 26; k++) { g.fillStyle = 'rgba(70,200,110,.16)'; g.fillRect(a - 4, b - 4, 12, 12); g.fillStyle = k % 5 ? '#3FA765' : '#B9FFC4'; g.fillRect(a, b, 4, 4); a += [0, 4, 0, -4][Math.floor(platHash(i * 9 + k) * 4)]; b += 4; } } }); },
+    kaya(ad, R) { return this.doku('kaya' + ad, 512, 384, (g, w, h) => { g.fillStyle = R[0]; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { const x = Math.floor(platHash(i * 3.1) * 128) * 4, y = Math.floor(platHash(i * 5.7 + 9) * 96) * 4, W = 28 + Math.floor(platHash(i + 9) * 20) * 4, H = 20 + Math.floor(platHash(i + 19) * 13) * 4, c = R[1 + (i % 3)]; for (const ox of [0, -w]) for (const oy of [0, -h]) { const X = x + ox, Y = y + oy; for (let r = 0; r < H; r += 4) { const k = Math.floor(Math.abs(r / H - 0.4) * W * 0.36 / 4) * 4; g.fillStyle = c; g.fillRect(X + k, Y + r, W - k * 2, 4); g.fillStyle = R[4]; if (r < H * 0.45) g.fillRect(X + k, Y + r, 4, 4); g.fillStyle = R[0]; g.fillRect(X + W - k - 4, Y + r, 4, 4); } g.fillStyle = R[4]; g.fillRect(X + Math.floor(W * 0.16 / 4) * 4, Y, Math.floor(W * 0.6 / 4) * 4, 4); } } for (let i = 0; i < 40; i++) { g.fillStyle = i % 5 ? R[4] : R[5]; g.fillRect(Math.floor(platHash(i + 5) * 128) * 4, Math.floor(platHash(i + 77) * 96) * 4, 4, 4); } }); },
+    buzDuvar() { return this.kaya('mag', ['#0A182A', '#0E2136', '#0C1C30', '#11283F', '#1A3C58', '#5FB4DC']); },
+    PAL: { castle: ['#0D1424', '#1B2740', '#16203A', '#22304E', '#3C5078', '#E8B86D'], forest: ['#08201D', '#103A33', '#0C2E29', '#154A3E', '#2C7A5E', '#8CF0A0'], glacier: ['#0E2A42', '#1C4C6E', '#17405F', '#235C82', '#5AA9D0', '#E0F7FF'], evren: ['#0A0B1E', '#1A1D42', '#141634', '#232754', '#454C94', '#48D9C5'] },
+    // yaprak kümesi: gölgeden ışığa üç kat, kenarı yaprak piksellerinden
+    yaprak(R, n) { return this.doku('yap' + R[2] + n, 300, 180, (g, w, h) => { for (let k = 0; k < 4; k++) for (let i = 0; i < 230 - k * 34; i++) { const a = platHash(i * 1.7 + k * 40 + n) * 6.283, r = Math.sqrt(platHash(i * 2.9 + k * 17 + n)) * (1 - k * 0.16), x = w / 2 - k * 9 + Math.cos(a) * r * w * 0.45, y = h / 2 - k * 11 + Math.sin(a) * r * h * 0.4, s = 8 + Math.floor(platHash(i + k) * 3) * 4; g.fillStyle = R[k]; g.fillRect(Math.floor(x / 4) * 4, Math.floor(y / 4) * 4, s + 4, s); if (platHash(i + 3) > 0.6) { g.fillStyle = R[Math.min(4, k + 1)]; g.fillRect(Math.floor(x / 4) * 4, Math.floor(y / 4) * 4, 4, 4); } } }); },
+    dose(g, c, x0, y0, x1, y1, G, z) { const vx0 = G.camX - 420, vx1 = G.camX + G.vw + 420, vy0 = G.camY - 420, vy1 = G.camY + G.vh + 420; for (let y = Math.max(y0, y0 + Math.floor((vy0 - y0) / c.height) * c.height); y < Math.min(y1, vy1); y += c.height) for (let x = Math.max(x0, x0 + Math.floor((vx0 - x0) / c.width) * c.width); x < Math.min(x1, vx1); x += c.width) { const w = Math.min(c.width, x1 - x), h = Math.min(c.height, y1 - y); g.drawImage(c, 0, 0, w, h, x, y, w, h); } },
+    arka(g, G, T) {
+      const L = G.level; if (!L.rota) return; const st = L.stageIdx % 4, gor = (x, w, y, h) => x < G.camX + G.vw + 400 && x + w > G.camX - 400 && (y === undefined || (y < G.camY + G.vh + 400 && y + h > G.camY - 400)); g.save();
+      if (st === 1) {
+        const k = this.kabuk(); g.fillStyle = '#0C1A17'; g.strokeStyle = '#0C1A17'; g.lineCap = 'round'; for (const q of L.platforms) { if (!q.oneWay || q.mov || q.x > 1700 || q.y < -1300 || !gor(q.x, q.w, q.y, 200)) continue; const cx = q.x + q.w / 2, sol = cx < 640; g.beginPath(); g.moveTo(640, q.y + 210); g.quadraticCurveTo(lerp(640, cx, 0.5), q.y + 120, sol ? q.x + 16 : q.x + q.w - 16, q.y + 10); g.lineTo(sol ? q.x + 30 : q.x + q.w - 30, q.y + 20); g.quadraticCurveTo(lerp(640, cx, 0.5), q.y + 190, 640, q.y + 310); g.fill(); }
+        if (gor(330, 620)) { g.save(); g.beginPath(); g.moveTo(170, GROUND_Y); g.quadraticCurveTo(440, GROUND_Y - 120, 470, GROUND_Y - 560); g.lineTo(520, -1240); g.lineTo(800, -1240); g.lineTo(830, GROUND_Y - 560); g.quadraticCurveTo(870, GROUND_Y - 110, 1120, GROUND_Y); g.clip(); this.dose(g, k, 170, -1240, 1130, GROUND_Y, G); const gr = g.createLinearGradient(440, 0, 870, 0); gr.addColorStop(0, 'rgba(120,220,170,.16)'); gr.addColorStop(0.3, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(2,6,8,.7)'); g.fillStyle = gr; g.fillRect(170, -1240, 960, 1800); g.restore(); for (const y of [360, -260, -900]) { this.isi(g, 640, y, 120, 'rgba(255,170,80,.28)'); g.fillStyle = '#030807'; g.beginPath(); g.ellipse(640, y, 34, 58, 0, 0, 6.283); g.fill(); g.fillStyle = `rgba(255,${150 + 40 * Math.sin(T * 2 + y)},70,.8)`; for (let i = 0; i < 6; i++) g.fillRect(616 + i * 9, y + 38 - Math.abs(Math.sin(T * 3 + i)) * 22, 4, 4); } }
+        if (gor(3700, 560)) { g.fillStyle = '#050B0A'; g.fillRect(3770, -1180, 430, 1740); this.dose(g, k, 3690, -1200, 3790, GROUND_Y, G); this.dose(g, k, 4180, -1200, 4290, GROUND_Y, G); g.fillStyle = 'rgba(140,240,160,.5)'; for (let i = 0; i < 26; i++) { const u = (T * 0.05 + i * 0.137) % 1; g.fillRect(3810 + platHash(i) * 350, lerp(GROUND_Y, -1150, u), 4, 4); } }
+        for (let i = 0; i < 16; i++) { const x = 1040 + i * 178; if (!gor(x - 170, 340, -1360, 320)) continue; const s = Math.sin(T * 0.8 + i) * 6; const Y = this.yaprak(['#071A16', '#0E2F26', '#174A37', '#2A7350', '#7BD98C'], i % 3); g.drawImage(Y, x - 210 + s, -1230, 420, 250); g.drawImage(Y, x - 130 - s, -1120, 380, 230); }
+      } else if (st === 2) {
+        const k = this.buzDuvar(); if (gor(-200, 2700)) { g.save(); g.beginPath(); g.moveTo(-200, -1130); g.lineTo(2430, -1130); g.lineTo(2740, -760); g.lineTo(2760, -450); g.lineTo(2440, -330); g.lineTo(2400, 110); g.lineTo(1500, 240); g.lineTo(640, 130); g.lineTo(-200, 260); g.clip(); this.dose(g, k, -200, -1130, 2760, 280, G); for (const [y0, y1] of [[-1010, -600], [-450, -40], [110, 280]]) { const mg = g.createLinearGradient(0, y0, 0, y1); mg.addColorStop(0, 'rgba(2,6,14,.72)'); mg.addColorStop(0.5, 'rgba(2,6,14,.12)'); mg.addColorStop(1, 'rgba(70,170,220,.12)'); g.fillStyle = mg; g.fillRect(-200, y0, 2960, y1 - y0); } g.restore(); for (let i = 0; i < 17; i++) { const x = i * 160 + 40, h = 60 + platHash(i) * 90; if (!gor(x, 60)) continue; for (const y of [-600, -40]) { if (y === -40 && x > 640 && x < 1500) continue; g.fillStyle = i % 2 ? '#2B6E94' : '#1E557A'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 14, y - h); g.lineTo(x + 26, y - h * 0.8); g.lineTo(x + 40, y); g.fill(); g.fillStyle = 'rgba(200,240,255,.5)'; g.fillRect(x + 13, y - h + 8, 4, h * 0.6); this.isi(g, x + 18, y - h * 0.5, 70, 'rgba(90,200,255,.13)'); } } }
+        g.fillStyle = '#D9F1FF'; for (let i = 0; i < 9; i++) { const x = 1000 + i * 190 - ((T * 60) % 190); if (gor(x, 200, -1500, 400)) { g.globalAlpha = 0.16; g.fillRect(x, -1210 - platHash(i) * 190, 120, 3); } } g.globalAlpha = 1;
+      } else {
+        for (const q of L.platforms) { if (!q.solid || q.w > 900 || !gor(q.x, q.w, q.y, 400)) continue; const n = 7, h = 80 + q.w * 0.28; const pl = this.PAL[q.parca || 'evren'], ky = this.kaya(q.parca || 'evren', pl); g.fillStyle = pl[1]; g.save(); g.beginPath(); g.moveTo(q.x + 4, q.y + q.h - 6); for (let i = 0; i <= n; i++) { const u = i / n; g.lineTo(q.x + u * q.w, q.y + q.h + Math.sin(u * 3.14) * h * (0.6 + 0.55 * platHash(q.x + i * 7))); } g.lineTo(q.x + q.w - 4, q.y + q.h - 6); g.clip(); this.dose(g, ky, q.x, q.y + q.h - 8, q.x + q.w, q.y + q.h + h * 1.3, G); const kg = g.createLinearGradient(q.x, 0, q.x + q.w, 0); kg.addColorStop(0, 'rgba(255,240,220,.1)'); kg.addColorStop(0.4, 'rgba(0,0,0,0)'); kg.addColorStop(1, 'rgba(3,4,14,.6)'); g.fillStyle = kg; g.fillRect(q.x, q.y + q.h - 8, q.w, h * 1.3); g.restore(); g.fillStyle = pl[3]; for (let i = 0; i < 6; i++) { const u = platHash(q.x + i), v = platHash(q.x + i * 3 + 1); g.fillRect(q.x + u * q.w + Math.sin(T * 0.7 + i) * 6, q.y + q.h + h * (0.7 + v * 0.6) + Math.cos(T * 0.6 + i * 2) * 8, 8 + v * 14, 6 + u * 10); }
+          if (q.parca === 'castle') { g.fillStyle = '#16213A'; for (const u of [0.12, 0.8]) { const x = q.x + q.w * u; g.fillRect(x, q.y - 150, 26, 150); g.fillRect(x - 6, q.y - 160, 38, 14); g.fillStyle = '#FFB35C'; g.fillRect(x + 9, q.y - 110, 8, 18); g.fillStyle = '#16213A'; } g.beginPath(); g.arc(q.x + q.w * 0.48, q.y - 60, q.w * 0.27, 3.14, 6.283); g.lineWidth = 18; g.strokeStyle = '#16213A'; g.stroke(); }
+          else if (q.parca === 'forest') { for (const u of [0.16, 0.84]) { const x = q.x + q.w * u; g.fillStyle = '#0C2622'; g.fillRect(x - 9, q.y - 130, 18, 130); g.fillStyle = '#1C4A3C'; g.fillRect(x - 9, q.y - 130, 4, 130); g.drawImage(this.yaprak(['#071A16', '#0E3A2C', '#1B5C42', '#349063', '#A5F0A0'], u > 0.5 ? 1 : 2), x - 105 + Math.sin(T + u) * 3, q.y - 232, 210, 126); } }
+          else if (q.parca === 'glacier') { for (let j = 0; j < 5; j++) { const x = q.x + q.w * (0.08 + j * 0.21), H = 70 + platHash(x) * 100; g.fillStyle = j & 1 ? '#2B6E94' : '#1E557A'; g.beginPath(); g.moveTo(x, q.y); g.lineTo(x + 16, q.y - H); g.lineTo(x + 40, q.y); g.fill(); } } }
+      }
+      for (const s of L.sarkit || []) { if (s.hal === 3 || !gor(s.x, 40, s.y, 90)) continue; const j = s.hal === 1 ? Math.sin(T * 70) * 3 : 0; g.fillStyle = '#3A86AE'; g.beginPath(); g.moveTo(s.x - 18 + j, s.y - 4); g.lineTo(s.x + 18 + j, s.y - 4); g.lineTo(s.x + 3 + j, s.y + 78); g.fill(); g.fillStyle = '#CDEFFF'; g.beginPath(); g.moveTo(s.x - 12 + j, s.y - 4); g.lineTo(s.x - 2 + j, s.y - 4); g.lineTo(s.x + 1 + j, s.y + 66); g.fill(); if (s.hal === 1) { g.fillStyle = 'rgba(205,239,255,.35)'; g.fillRect(s.x - 24, s.yer - 3, 48, 4); } }
+      for (const q of L.gecit || []) { if (!gor(q.x - 80, 160, q.y - 200, 220)) continue; const z = Giris.oz; Giris.oz = 0.8; Giris.yarik(g, q.x, q.y - 72, 150, 24, 1, T, true); Giris.oz = z; this.isi(g, q.x, q.y - 70, 130, q.c + '55'); g.fillStyle = q.c; for (let i = 0; i < 7; i++) { const u = (T * 0.5 + i / 7) % 1; g.globalAlpha = 1 - u; g.fillRect(q.x + Math.cos(i * 2.4 + T) * 46 * (1 - u), q.y - 72 + Math.sin(i * 2.4 + T) * 76 * (1 - u), 4, 4); } g.globalAlpha = 1; }
+      g.restore();
+      for (const q of L.platforms) if (q.mov && gor(q.x, q.w, q.y, 40)) { const c = ['', '#8CF0A0', '#BFEAFF', '#C79BFF'][st]; this.isi(g, q.x + q.w / 2, q.y + 26, q.w * 0.6, c + '44'); g.fillStyle = c; for (let i = 0; i < 4; i++) { const u = (T * 1.2 + i / 4) % 1; g.globalAlpha = (1 - u) * 0.8; g.fillRect(q.x + q.w * (0.15 + i * 0.23), q.y + 26 + u * 34, 4, 4); } g.globalAlpha = 1; }
+    },
+    isi(g, x, y, r, c) { g.save(); g.globalCompositeOperation = 'lighter'; const G = g.createRadialGradient(x, y, 0, x, y, r); G.addColorStop(0, c); G.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = G; g.fillRect(x - r, y - r, 2 * r, 2 * r); g.restore(); }
+  };
   /* ===== GİRİŞ SAHNESİ (Aşama 25): oyunun kendi bedenleri ve diyarlarıyla canlı çizilen sinematik; video dosyası değildir ===== */
   const Giris = {
     T: 0, shot: 0, t: 0, el: {}, yer: 0, olc: 0, pr: [], sars: 0, flas: 0, kart: 0, oz: 1, az: window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false },
@@ -16324,6 +16417,7 @@ g.imageSmoothingEnabled = false; g.drawImage(this.sprite(T), -34, -34, 68, 68); 
           ? ['crystal', 'totem', 'brazier']
           : ['crystal', 'brazier', 'urn'];
 
+    if (mode === 'story' && stageIdx % 4) return Harita.kur({ biome, stageIdx, worldWidth, worldTopY, fallDeathY, bossTriggerX, bossSpawned: false, arenaMinX: 0, arenaMaxX: worldWidth, platforms, crackFloors, jumpPads, hazards, lasers, barrels, props, powerups, enemies, deathPits, spiritWells, bashLanterns, bouncyShrooms, crumblePlats, windZones, spiritOrbs, spiritGates, secretVeils, waterPools, waterfalls, vistaZones }, stageIdx % 4);
     if (mode === 'story') {
       worldWidth = 6360;
       worldTopY = -420;
@@ -26115,8 +26209,8 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
 
       this.player = {
         hero,
-        x: this.mode === 'story' ? 140 : 320,
-        y: GROUND_Y,
+        x: this.level.start ? this.level.start.x - 15 : this.mode === 'story' ? 140 : 320,
+        y: this.level.start ? this.level.start.y : GROUND_Y,
         vx: 0,
         vy: 0,
         w: 30,
@@ -26199,7 +26293,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
         maxLives: 3,
         respawning: false,
         respawnTimer: 0,
-        checkpoint: { x: this.mode === 'story' ? 155 : 320, y: GROUND_Y, wellId: 'start' },
+        checkpoint: { x: this.mode === 'story' ? 155 : 320, y: this.level.start ? this.level.start.y : GROUND_Y, wellId: 'start' },
         wallSlideDir: 0,
         wallCoyoteTimer: 0,
         wallKickLock: 0,
@@ -29576,6 +29670,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
       }
 
       this.runTime += dt;
+      if (this.level) Harita.adim(this, simDt);
       this.updatePlayer(simDt, dt);
       this.updateSkillEvents(simDt);
       this.updateClone(simDt);
@@ -29656,29 +29751,30 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
       else AudioEngine.intensity = 0;
 
       // Story Mid-Stage Relic Checkpoint Draft
-      if (this.mode === 'story' && !this.storyRelicClaimed && this.player.x >= 2680) {
+      if (this.mode === 'story' && !this.storyRelicClaimed && Harita.hedef(this.level, this.player).r) {
         this.storyRelicClaimed = true;
         this.openRelicDraft('Bölüm Ortası Kadim Rün', 'Boss savaşı öncesi kahramanını güçlendirecek bir rün seç!');
       }
 
       // Yol üstündeki hikâye sahneleri
       if (this.mode === 'story' && this.hkGor && !this.player.respawning && this.player.hp > 0) {
-        const HB = HIKAYE['b' + (this.storyStage % 4)], X = this.player.x, yer = this.player.onGround, n = !this.hkGor.yol1 && yer && X > 900 && X < 2600 ? 'yol1' : !this.hkGor.yol2 && yer && X > 3400 && X < 4900 ? 'yol2' : !this.hkGor.kapi && X > this.level.bossTriggerX - 150 ? 'kapi' : null;
+        const HB = HIKAYE['b' + (this.storyStage % 4)], X = this.player.x, yer = this.player.onGround, hd = Harita.hedef(this.level, this.player), n = !this.hkGor.yol1 && yer && hd.y1 ? 'yol1' : !this.hkGor.yol2 && yer && hd.y2 ? 'yol2' : !this.hkGor.kapi && X > this.level.bossTriggerX - 150 ? 'kapi' : null;
         if (n) { this.hkGor[n] = 1; this.player.vx = 0; this.player.invulnTimer = Math.max(this.player.invulnTimer || 0, 1.6); this.projectiles = this.projectiles.filter((q) => q.owner !== 'enemy'); if (n === 'kapi') Hikaye.ac(HB.kapi, this.player.hero, null, HB.ad); else Hikaye.yolda(this, HB[n], this.player.hero); }
       }
 
       // Story Boss Arena Trigger
       if (this.mode === 'story' && this.hkGor.kapi && !this.level.bossSpawned && this.player.x >= this.level.bossTriggerX) {
         this.level.bossSpawned = true;
-        this.level.arenaMinX = 5140;
-        this.level.arenaMaxX = 6320;
-        const boss = createBoss(this.storyStage, 5980, GROUND_Y);
+        const AR = this.level.arena || [5140, 6320, 5980];
+        this.level.arenaMinX = AR[0];
+        this.level.arenaMaxX = AR[1];
+        const boss = createBoss(this.storyStage, AR[2], GROUND_Y);
         this.level.enemies.push(boss);
         AudioEngine.sfxBossRoar();
         AudioEngine.intensity = 2;
         this.showBossIntro(boss);
         this.addShake(10, 0.35);
-        this.spawnFloatText(5920, GROUND_Y - 120, `${boss.name} UYANDI!`, '#EF4444', true);
+        this.spawnFloatText(AR[2] - 60, GROUND_Y - 120, `${boss.name} UYANDI!`, '#EF4444', true);
       }
 
       // Endless Arena next wave check (with Relic Draft every 2 cleared waves!)
@@ -30225,7 +30321,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
         const targetVx = p.blocking
           ? moveDir * hero.moveSpeed * 0.25
           : (p.attackTimer > 0 ? (moveDir !== 0 ? moveDir * hero.moveSpeed * 0.52 : p.vx * 0.86) : moveDir * hero.moveSpeed * spdMult * (p.chargeT > 0 ? 0.12 : p.crouch ? 0.36 : kyWalk ? 0.28 : 1));
-        p.vx = lerp(p.vx, targetVx, clamp(dt * (p.onGround ? 19 : 11), 0, 1));
+        p.vx = lerp(p.vx, targetVx, clamp(dt * (p.onGround ? (p.ustBuz ? (moveDir !== 0 ? 6 : 2.6) : 19) : 11), 0, 1));
       }
 
       // Coyote time & Double Jump + Wall Jump + Drop-through one-way platform
@@ -31900,6 +31996,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
 
       // Sculpted Living Mythology Organic Platforms with Player-Reactive Swaying Flora
       if (kale && GFX.layers() >= 8) Kale.arka(ctx, this, this.time);
+      Harita.arka(ctx, this, this.time);
       for (const plat of this.level.platforms) {
         drawPlatformRich(ctx, plat, biome, this.time, this.player);
       }
