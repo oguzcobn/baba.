@@ -99,6 +99,7 @@ class Kisi{
  elde(o,dt){const c=this.ck,B=this.brd,s=(a,b)=>sm(a,b,this.t);if(this.tok){const q=this.tok;q.t+=dt;const w=sm(0,.45,q.t)*(1-sm(1.7,2.2,q.t));ANI.el(o,'R_',this.yerel(q.p()),w,_v(.4,-1,.1));if(q.t>2.2)this.tok=null;return}
   if(this.tas){const Y=ANI.YON.bardak,H=_v(.13,1.06+Math.sin(this.sn*5)*.004,-.38);ANI.el(o,'R_',ANI.bilek(H,Y),1,null,Y);this.tas.p=this.dunya(H);return}
   if(this.koy){const q=this.koy;q.t+=dt;const m=this.yerel(q.p),w=1-sm(1.1,1.6,q.t),k=sm(0,.7,q.t),Y=ANI.YON.bardak,G=_v(.13,1.06,-.38).lerp(m,k),A=ANI.bilek(G,Y);ANI.don(o,['Spine','Spine1','Spine2','Neck'],rx(-.30*k*w));ANI.el(o,'R_',A,w,null,Y);if(q.b&&k<1)q.b.p=this.dunya(G);else if(q.b){q.b.p=q.p;q.b.tb=1;q.son&&q.son();q.b=null}if(q.t>1.7)this.koy=null;return}
+  if(this.isl){this.isl(o,dt);return}
   if(this.git)return;
   if(c==='yudum'&&this.yer?.masa){const b=ANI.yudum(o,Math.min(1,this.t/4.6),this.yerel(this.yer.masa));if(!B){this.brd=mkBardak({p:this.yer.masa,tb:0});mkBardak({p:this.yer.masa,tb:2})}const q=this.brd;q.p=b.el?this.dunya(b.p):this.yer.masa;q.eg=b.eg*(b.el?1:0);q.h=this.h;return}
   if(B&&(B.eg||B.p!==this.yer?.masa)&&this.yer?.masa){B.p=this.yer.masa;B.eg=0}
@@ -113,7 +114,7 @@ function npcListe(){const T=CAY.T,Wp=(x,z,dx,dz,e={})=>{const q=T.w(x,z);return{
  const di=(x,z,h)=>({x,z,h,y:ground(x,z)}),m=L.meydan.p,ME=[[-6,9],[-4.9,9.5],[15,3],[-20,-4]].map(q=>mkBos(m[0]+q[0],m[1]+q[1],{r:.4,yol:.8,ar:.7})),ark=(()=>{const q=T.w(-6.2,1.2);return mkBos(q[0],q[1],{r:.35,ar:.6})})(),BS=(()=>{const q=CBH.W(-21,1.35);return mkBos(q[0],q[1],{r:.35,ad:.03,ar:.6})})(),yz=(a,b)=>Math.atan2(b[0]-a[0],-(b[1]-a[1]));
  const hep=[0,24];
  return[
- UMT.kisi(),
+ UMT.kisi(),...DLM.kisi(),
  {id:'ismail',ad:'İsmail',yas:58,mes:'Emekli balıkçı',kis:'ağırbaşlı',tip:3,ev:'Faroz Mahallesi',isy:'—',gorev:'mahalle',rutin:[{s:hep,gor:()=>GRV.acik('mahalle'),y:sa(1,0),is:'cayO',ic:1},{s:[8,20.8],y:sa(1,0),is:'cayO',ic:1}]},
  {id:'hasan',ad:'Hasan',yas:41,mes:'Çaycı',kis:'neşeli',tip:10,ev:'Erdoğdu',isy:'Arkadaş Çay Evi',rutin:[{s:[7,24],y:()=>Wp(1.6,-9.62,0,1),is:'ocak',ic:1}]},
  {id:'yusuf',ad:'Yusuf Amca',yas:67,mes:'Emekli kamyon şoförü',kis:'aksi',tip:12,ev:'Erdoğdu',isy:'—',rutin:[{s:[10,23],y:sa(3,0),is:'tavla',ic:1}]},

@@ -93,3 +93,4 @@ Yedek: /home/claude/yedek_asama01. Belgeler: CHANGELOG, BUG_TRACKER, TEST_REPORT
 - Açılış filmi v2: hero2/film5.js + film5.py (1920×1080, 24 kare/sn, alan derinliği ve hareket bulanıklığı); sahneler ayrı dosyada, sonra birleştirilir. Bellek: aynı anda en çok iki çekim.
 - silah.js (SLH): poz/eller/hedefPoz silah tutuşu, kisi() vurulan ve çatışan kişinin karesi (Kisi.tik'ten çağrılır), bez()/bezTik() kaza.js çözücüsünü başka gövdeye ödünç alır (ile()). arayuz.css'i bake/arayuz.py üretir; index.html'deki eski kurallardan sonra yüklenir.
 - 26 Aralık: telefon belleği hafifletildi (hafif.js; TEL kipi, k=0/1/2, ?hafif=2 ile denenir). Ölçüm: /tmp/bel.py benzeri tarayıcı bellek testi.
+- 26 Aralık: AŞAMA 04 birinci bölüm: dolmus.js (CZD para, DLM dolmuş/taksi, BLK balıkçı), "İlk Sefer" görevi. Sırada: otobüs (İ-02), market.

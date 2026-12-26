@@ -66,3 +66,4 @@
 - 2026-12-25: Bisikletle Trabzon v8: AŞAMA 03 (araba, motosiklet, tekne, yeni sürüş fiziği, yürüyen karakter, konuşan kişiler, görevler, silah ve vurulma, bisiklet kazası, sade arayüz, 1080p açılış filmi, yeni kapak). SW baba-v324. Geri dönüş: bu commit'i revert et.
 - 2026-12-26: Uygulama kipi (css/uygulama.css, js/uygulama.js): ana ekrandan açılınca html.app; alt sekmeler, geri düğmesi, "Daha" sayfası, geçişler, ince oyun başlığı. Tarayıcı görünümü aynı (deneme: ?app=1). sw.js: ana sayfa ve sürümlü js/css önce önbellekten (hızlı açılış). Dosya değişince ?v= artırılmalı. Giriş kartı taşması düzeltildi. SW baba-v325. Geri dönüş: bu commit'i revert et.
 - 2026-12-26: Bisikletle Trabzon v9: iPhone bellek hafifletmesi (hafif.js), kapanma koruması; İŞ bağlantıları göreli (#is), uygulama içinde kalır; SW v326.
+- 2026-12-26: Trabzon v9 ayrıca AŞAMA 04 birinci bölüm: para, dolmuş ve taksi işi, balıkçı, "İlk Sefer".
