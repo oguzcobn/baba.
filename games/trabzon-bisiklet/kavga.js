@@ -27,7 +27,7 @@ const KVG={ok:0,a:0,F:[],h:null,w:0,st:null,sv:0,svT:0,kom:0,komT:0,sy:null,bek:
  /* çevredekiler durup bakar */
  seyir(x,z){for(const c of per.a){if(KVG.iz.length>=(TEL?3:5))break;if(!c.r||c.npc)continue;const d=Math.hypot(c.x+c.jx-x,c.z+c.jz-z);if(d<5||d>17)continue;const n=SLH.kisiYap(c);n.taks=1;n.izl=1;n.v=0;n.is='sohbet';n.yer={x:n.x,z:n.z,h:Math.atan2(x-n.x,-(z-n.z))};KVG.iz.push(n);if(KVG.iz.length<3)setTimeout(()=>n.izl&&n.der(['Ayırın şunları!','Yapmayın gençler!','Polisi arayın!','Oha, girdiler birbirine!'][n.no%4],3),900+KVG.iz.length*1400)}},
  dagit(){for(const n of KVG.iz){n.izl=0;n.taks=0;if(!n.kork&&!n.sl&&NPC.A.includes(n))SLH.birak(n)}KVG.iz=[]},
- bit(s){KVG.a=0;KVG.h=null;KVG.sv=0;KVG.st=null;$('hud').classList.remove('kavga');for(const n of KVG.F.slice())if(n.kv?.hd==='o')KVG.birak(n);if(!KVG.F.length)setTimeout(()=>{if(!KVG.F.length)KVG.dagit()},s?1500:3500)},
+ bit(s){KVG.a=0;KVG.sars=0;KVG.sy=null;KVG.sira=undefined;KVG.v.x=KVG.v.z=0;KVG.h=null;KVG.sv=0;KVG.st=null;$('hud').classList.remove('kavga');for(const n of KVG.F.slice())if(n.kv?.hd==='o')KVG.birak(n);if(!KVG.F.length)setTimeout(()=>{if(!KVG.F.length)KVG.dagit()},s?1500:3500)},
  birak(n){n.kv=null;KVG.F=KVG.F.filter(q=>q!==n);n.gecis?.(.4);if(n.gec)SLH.birak(n);else{n.rt=null}},
  yer:t=>t==='o'?{x:S.x,z:S.z,y:S.y}:t,
  /* ---- oyuncunun vuruşu ---- */
@@ -86,7 +86,7 @@ const KVG={ok:0,a:0,F:[],h:null,w:0,st:null,sv:0,svT:0,kom:0,komT:0,sy:null,bek:
  /* aynı anda tek kişi vursun */
  sira_(n){return!KVG.F.some(m=>m!==n&&m.kv?.d==='vur'&&m.kv.hd==='o')&&!(KVG.sars>0&&Math.random()<.8)},
  /* ---- her kare ---- */
- tik(dt){for(const n of KVG.iz)if(n.yer&&KVG.F[0])n.yer.h=Math.atan2(KVG.F[0].x-n.x,-(KVG.F[0].z-n.z));
+ tik(dt){/* kavga bitse de sönümlenmeli: yoksa kamera titrer kalır */KVG.cam=(KVG.cam||0)*Math.exp(-dt*9);if(KVG.cam<.0005)KVG.cam=0;for(const n of KVG.iz)if(n.yer&&KVG.F[0])n.yer.h=Math.atan2(KVG.F[0].x-n.x,-(KVG.F[0].z-n.z));
   for(const n of KVG.F.slice()){if(!NPC.A.includes(n)||n.sl||n.D>70)KVG.F=KVG.F.filter(q=>q!==n)}
   KVG.ortam(dt);if(!KVG.F.length&&KVG.iz.length&&!KVG.a&&(KVG.izT=(KVG.izT||0)+dt)>5){KVG.izT=0;KVG.dagit()}
   if(!SLH.var){SLH.canT+=dt;if(SLH.canT>6&&SLH.can<100&&!SLH.olu){SLH.can=Math.min(100,SLH.can+dt*9);SLH.hud(1)}SLH.vg=Math.max(0,(SLH.vg||0)-dt*1.6);if(!SLH.olu)$('vurg').style.opacity=clamp(SLH.vg*.8+(SLH.can<35?.3:0),0,1)}
@@ -95,7 +95,7 @@ const KVG={ok:0,a:0,F:[],h:null,w:0,st:null,sv:0,svT:0,kom:0,komT:0,sy:null,bek:
   KVG.F.filter(n=>n.kv.hd==='o').forEach(n=>{const d=Math.hypot(n.x-S.x,n.z-S.z);if(!KVG.h||!KVG.h.kv||d<Math.hypot(KVG.h.x-S.x,KVG.h.z-S.z)-.7&&!KVG.st)KVG.h=n});const n=KVG.h;if(!n||!n.kv){KVG.bit();return}
   E.hidden=false;E.firstChild.style.width=clamp(n.kv.hp,0,100)+'%';
   const dx=n.x-S.x,dz=n.z-S.z,D=Math.hypot(dx,dz)||.01;if(D>13){KVG.kac+=dt;if(KVG.kac>1.5){toast('Uzaklaştın','Peşini bıraktılar.');KVG.bit(1);return}}else KVG.kac=0;
-  KVG.komT-=dt;KVG.sars=Math.max(0,(KVG.sars||0)-dt);KVG.cam=(KVG.cam||0)*Math.exp(-dt*9);KVG.v.x*=Math.exp(-dt*5.5);KVG.v.z*=Math.exp(-dt*5.5);if(Math.hypot(KVG.v.x,KVG.v.z)>.03)KVG.it(KVG.v.x*dt,KVG.v.z*dt,'o');
+  KVG.komT-=dt;KVG.sars=Math.max(0,(KVG.sars||0)-dt);KVG.v.x*=Math.exp(-dt*5.5);KVG.v.z*=Math.exp(-dt*5.5);if(Math.hypot(KVG.v.x,KVG.v.z)>.03)KVG.it(KVG.v.x*dt,KVG.v.z*dt,'o');
   if(KVG.sy){const y=KVG.sy;y.t+=dt;const v=2.1*(1-sm(.15,.6,y.t));KVG.it(y.x*v*dt,y.z*v*dt,'o');if(y.t>.85){KVG.sy=null;KVG.gc(.15)}}
   const s=KVG.st;if(s){const k=ANI.k[s.ad],o0=s.u;s.u+=dt*(KVG.HIZ[s.ad]||1)*1.12/k.T;if(o0<k.vur&&D<2.7){const l=clamp(D-KVG.mes(s.ad),-.45,.95),z=(k.vur-o0)*k.T,w=Math.min(1,dt/Math.max(z,dt));KVG.it(dx/D*l*w,dz/D*l*w,'o')}KVG.vurus(s,k,'o',n);if(KVG.st===s){if(KVG.sira!==undefined&&s.u>k.vur+.16)KVG.sirada(KVG.sira);else if(s.u>=1){KVG.st=null;KVG.komT=.55;KVG.gc(.16)}}}},
  /* kamera sarsıntısı */
