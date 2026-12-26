@@ -96,3 +96,4 @@ Yedek: /home/claude/yedek_asama01. Belgeler: CHANGELOG, BUG_TRACKER, TEST_REPORT
 - 26 Aralık: AŞAMA 04 birinci bölüm: dolmus.js (CZD para, DLM dolmuş/taksi, BLK balıkçı), "İlk Sefer" görevi. Sırada: otobüs (İ-02), market.
 - 26 Aralık: 12 gerçek dolmuş hattı, muhabbet.js (yolcu konuşmaları), kavga.js + hareket4.json (CMU boks kaydı; araç: araclar/box), araç titremesi giderildi.
 - 26 Aralık: gerçek arazi (araclar/dem), yollar.js (YOL merdiven/kaplama), kat.js, su.js (SIC), hareket bulanıklığı + göz uyumu (isik.js Son). Sırada: otobüs, market, fotoğrafı gelen sokakların birebir modellenmesi.
+- 26 Aralık: radyo.js (RAD canlı radyo, MZK görev müziği), kaza.js hacimli ragdoll.

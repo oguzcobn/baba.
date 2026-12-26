@@ -1512,7 +1512,7 @@ const App = (() => {
       tip: T('WASD yürü, Shift koş/kaçın, J ya da tık vur, Boşluk savun, K/L/U özel vuruşlar, G Boz’a komut. Mobilde yatay ekran önerilir.', 'WASD move, Shift run/dodge, J or click strike, Space block, K/L/U special strikes, G command Boz. Landscape recommended on mobile.')
     });
     else if (r === 'trabzon-bisiklet') openEmbeddedGame({
-      title: T('Bisikletle Trabzon', 'Trabzon by Bike'), url: 'games/trabzon-bisiklet/index.html?v=11',
+      title: T('Bisikletle Trabzon', 'Trabzon by Bike'), url: 'games/trabzon-bisiklet/index.html?v=12',
       tag: T('BABA. · 3D bisiklet gezisi', 'BABA. · 3D bike ride'),
       lead: T('Gerçek harita verisiyle kurulmuş Trabzon sokaklarında pedalla: Meydan, Boztepe, Ayasofya, Yıldızlı, Sera Gölü ve daha fazlası.', 'Ride through Trabzon streets built from real map data: Meydan, Boztepe, Hagia Sophia, Yıldızlı, Sera Lake and more.'),
       tip: T('W/↑ pedal, S/↓ fren, A/D ya da ← → yön. Mobilde ekrandaki düğmeleri kullan. Haritadan bir durağa geçebilirsin. Ağır gelirse görüntüyü “hafif” yap.', 'W/↑ pedal, S/↓ brake, A/D or ← → steer. Use the on-screen buttons on mobile. Jump to any stop from the map. If it runs slowly, set graphics to “hafif”.')

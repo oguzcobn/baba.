@@ -46,9 +46,9 @@ function mix(){const r=S.mode==='ride',x=r?S.x:cam.position.x,z=r?S.z:cam.positi
   ruzgar:clamp((r?Math.pow((VHC.ak?VHC.ak.hiz()*.7:S.v)/14,1.6)*.6:.18)+sm(90,340,r?S.y:cam.position.y)*.25+sea*.06,0,.75)}}}
 let SM=null;const SES_K={kus:.55,gece:.5,dere:.65,yagmur:.7,liman:.6,kalabalik:.7,sehir:.7,stat:.85,dalga:.8,ruzgar:.75};
 function sound(dt){if(!AC||!OUT)return;const t=AC.currentTime;
- // ezgi: açılışta önde, sürüş başlayınca yavaşça geri çekilir
- mz=S.mode==='ride'?mz+dt:S.mode==='fly'?Math.min(mz,22):0;const gir=S.mode==='intro'?.12:S.mode==='dive'?.3:S.mode==='ride'?.35+.65*sm(0,14,mz):1;MUZ.setTargetAtTime(S.mode==='fly'?.42:lerp(.85,.16,sm(6,34,mz)),t,1.4);
- if((sut+=dt)>.2){sut=0;SM=mix();ses3Tik(t);const kp=MKZ.some(m=>m.ic&&m.d(cam.position.x,cam.position.z)>0)?.28:VHC.ak&&!VHC.ak.iki&&!VHC.ak.tekne&&VKM.i===2?.45:1;for(const n in amb)amb[n].g.setTargetAtTime(SM.m[n]*gir*kp*(SES_K[n]||.8),t,kp<1||SM.kp<1?.5:1.3);SM.kp=kp;cob=!!(SM.R0&&(SM.R0.tex==='cobble'||SM.R0.t==='walk'))}
+ // ezgi yalnız görev başında ve sonunda (MZK)
+ mz=S.mode==='ride'?mz+dt:S.mode==='fly'?Math.min(mz,22):0;const gir=S.mode==='intro'?.12:S.mode==='dive'?.3:S.mode==='ride'?.35+.65*sm(0,14,mz):1;MUZ.setTargetAtTime(MZK.hedef(dt),t,1.1);
+ if((sut+=dt)>.2){sut=0;SM=mix();ses3Tik(t);const kp=MKZ.some(m=>m.ic&&m.d(cam.position.x,cam.position.z)>0)?.28:VHC.ak&&!VHC.ak.iki&&!VHC.ak.tekne&&VKM.i===2?.45:1;for(const n in amb)if(amb[n].g)amb[n].g.setTargetAtTime(SM.m[n]*gir*kp*(SES_K[n]||.8),t,kp<1||SM.kp<1?.5:1.3);SM.kp=kp;cob=!!(SM.R0&&(SM.R0.tex==='cobble'||SM.R0.t==='walk'))}
  if((but+=dt)<.06)return;but=0;
  const v=SM.r&&!VHC.ak?S.v:0,on=sm(.3,2.5,v),k=v/7,set=(n,g,r)=>{const o=bk[n];o.g.setTargetAtTime(g,t,.13);if(o.r)o.r.setTargetAtTime(r,t,.15)};
  pedal+=((S.gas&&v>.4?1:0)-pedal)*Math.min(1,dt*12+.25);
