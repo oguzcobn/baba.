@@ -91,7 +91,7 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
    else{hx=dx/D;hz=dz/D;hdf=clamp(D*3,.30,q.ser&&ara===false?1.1:1.6)}}
   else if(g>.08){const c=Math.cos(o.ky),s=Math.sin(o.ky);hx=ix*c+iy*s;hz=ix*s-iy*c;const l=Math.hypot(hx,hz)||1;hx/=l;hz/=l;const kos=(key.sh||o.kos)&&g>.5;o.kosT=kos?o.kosT+dt:0;hdf=TASI.n?1.25:kos?(o.kosT>1.4?H.depar:H.kos):H.yuru*(ETK.cb.on?clamp(g*1.25,.45,1):1)}
   else{o.kosT=0;o.kos=ETK.dok?o.kos&&ETK.cb.on:0}
-  if(!yk)hdf=SLH.hizSin(hdf);
+  if(!yk)hdf=KVG.hizSin(SLH.hizSin(hdf));
   // eğim: yokuş yavaşlatır, çok dik yamaç durdurur
   const hav=o.d==='ZIPLA'||o.d==='DUS',gx=(x,z)=>o.zem(x,z,S.y);
   if(!hav){const e=.45,ux=hdf?hx:Math.sin(S.h),uz=hdf?hz:-Math.cos(S.h),eg=(gx(S.x+ux*e,S.z+uz*e)-gx(S.x-ux*e,S.z-uz*e))/(2*e);o.eg+=(clamp(eg,-1.5,1.5)-o.eg)*Math.min(1,dt*10);{const m=clamp(o.eg,-1,1);hdf*=m>0?clamp(1/(1+1.15*m+1.6*m*m),.32,1):clamp(1-Math.max(0,-m-.18)*.62-.0,.45,1)*(m>-.18?1+(-m)*.12:1.02)}}
@@ -106,7 +106,7 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
    const dn=(a,b)=>o.gecer(a,b)&&(gx(a,b)-S.y<=o.BAS+.02||hav&&gx(a,b)-S.y<=.12)&&!hit(a,b,yk&&o.hd.ser?.08:o.R*.6,yy);
    if(dn(x,z)){S.x=x;S.z=z}else if(dn(x,S.z))S.x=x;else if(dn(S.x,z))S.z=z;else break}
   {let a=(S.x-x0)/(dt||1),b=(S.z-z0)/(dt||1);const h0=Math.hypot(o.vx,o.vz)+.05,h1=Math.hypot(a,b);if(h1>h0){a*=h0/h1;b*=h0/h1}const k=Math.min(1,dt*18);if(!yk){o.vx+=(a-o.vx)*k;o.vz+=(b-o.vz)*k}}o.v=Math.min(Math.hypot(S.x-x0,S.z-z0)/(dt||1e9),Math.hypot(o.vx,o.vz)+.3);o.vg=(o.vg||0)+(o.v-(o.vg||0))*Math.min(1,dt*12);
-  if(!yk&&!hav&&SLH.don(o,dt,hx,hz,hdf)){}else if(o.v>.15&&hdf&&!yk||yk&&hdf>.6){const a=Math.atan2(o.vx,-o.vz)-S.h,e=Math.atan2(Math.sin(a),Math.cos(a));S.h+=e*Math.min(1,dt*(hav?3:lerp(9,6.5,clamp(o.v/6,0,1))));o.don=e}else if(hdf&&!hav&&!yk){const a=Math.atan2(hx,-hz)-S.h,e=Math.atan2(Math.sin(a),Math.cos(a));S.h+=clamp(e*7,-5.2,5.2)*dt;o.don=e}
+  if(!yk&&!hav&&(KVG.don(o,dt)||SLH.don(o,dt,hx,hz,hdf))){}else if(o.v>.15&&hdf&&!yk||yk&&hdf>.6){const a=Math.atan2(o.vx,-o.vz)-S.h,e=Math.atan2(Math.sin(a),Math.cos(a));S.h+=e*Math.min(1,dt*(hav?3:lerp(9,6.5,clamp(o.v/6,0,1))));o.don=e}else if(hdf&&!hav&&!yk){const a=Math.atan2(hx,-hz)-S.h,e=Math.atan2(Math.sin(a),Math.cos(a));S.h+=clamp(e*7,-5.2,5.2)*dt;o.don=e}
   // yerçekimi, zıplama, basamak
   const gy=gx(S.x,S.z);o.zip=Math.max(0,o.zip-dt);o.son=hav?(o.son||0)+dt:0;
   if(!(S.y>gy-1.2)){S.y=gy;o.vy=0}
@@ -117,7 +117,7 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
   {const h=o.d==='KONMA'?o.cokH*Math.sin(clamp(o.t/.34,0,1)*Math.PI):0;o.cok+=(h-o.cok)*Math.min(1,dt*22)}
   if(o.d==='KONMA'&&o.t>.30||['BEKLE','YURU','KOS','DEPAR'].includes(o.d))o.gec(o.v<.25?'BEKLE':o.v<2.4?'YURU':o.v<4.6?'KOS':'DEPAR');
   // kamera yavaşça yürüyüş yönüne döner (yalnız klavyeyle de oynanabilsin)
-  if(g>.08&&!drag&&!yk&&S.cam!==1&&SLH.el<0){const a=Math.atan2(Math.sin(S.h-o.ky),Math.cos(S.h-o.ky));if(Math.abs(a)<2.3)o.ky+=a*Math.min(1,dt*.85)}
+  if(g>.08&&!drag&&!yk&&S.cam!==1&&SLH.el<0&&!KVG.a){const a=Math.atan2(Math.sin(S.h-o.ky),Math.cos(S.h-o.ky));if(Math.abs(a)<2.3)o.ky+=a*Math.min(1,dt*.85)}
   },
  /* boşluk + önünde alçak engel: ellerini koyup üstüne çık */
  /* B-101: engelin yüksekliğine ve derinliğine göre karar: geniş üst → çık; ince üst → ellerini koyup üstünden aş; ince baba → tepesinde iki ayakla dur */
@@ -151,7 +151,7 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
   o.ustbin(dt);
   // dönüşe ve hızlanmaya göre hafif yatma
   o.yt=(o.yt||0)+((clamp(-(o.don||0)*v*.05,-.16,.16))-(o.yt||0))*Math.min(1,dt*6);o.don=(o.don||0)*Math.exp(-dt*8);
-  ANI.hava(o.poz,o.hv,o.vy,v);SLH.poz(o,dt);
+  ANI.hava(o.poz,o.hv,o.vy,v);SLH.poz(o,dt);KVG.poz(o,dt);
   // ayak altı: yüz kotu gerçek zeminden
   const P=ANI.zincir(o.poz),c=Math.cos(S.h),s=Math.sin(S.h),zm=p=>o.hv>.5?0:clamp(o.zem(S.x+p.x*c-p.z*s,S.z+p.x*s+p.z*c,S.y+.02)-S.y,-.42,.42),k=Math.min(1,dt*13);o.sol+=(zm(P.L_Foot)-o.sol)*k;o.sag+=(zm(P.R_Foot)-o.sag)*k;// yere basan ayak dünyada kilitlenir: kalkana kadar kaymaz. Aynı an ayak sesinin de anıdır
   const kay=o.kay??={L_:[0,0],R_:[0,0]};for(const[k,sf]of[['L_',-1],['R_',1]]){const A=P[k+'Foot'],T=P[k+'Toe0'],alt=Math.min(A.y-.10,T.y-.02),K=o.ky2[k]??={},W=[S.x+T.x*c-T.z*s,S.z+T.x*s+T.z*c],bas=!hava&&o.hv<.3&&alt<(K.b?.055:.028);

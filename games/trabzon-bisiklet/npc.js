@@ -23,7 +23,7 @@ const NPC={L:{},A:[],yk:[],ok:false,I:null,H:{},KAP:10,sure:0,GIZ:70,
  saatYaz(){const s=NPC.saat(),h=s|0,d=(s%1*60)|0;return(h<10?'0':'')+h+':'+(d<10?'0':'')+d},
  dolu(x,z,r){for(const n of NPC.yk)if(n.gor&&Math.hypot(n.x-x,n.z-z)<r+(n.otr?.32:0))return true;return false},
  /* etkileşime açık kişiler: yakın NPC'ler, bahçedekiler ve sokaktaki yayalar */
- etk(){const L_=[];for(const n of NPC.yk)if(n.gor&&n.e&&!n.sl&&!n.kork)L_.push(n.e);for(const c of per.a)if(c.r&&!c.npc&&Math.abs(c.x+c.jx-S.x)<2.4&&Math.abs(c.z+c.jz-S.z)<2.4){c.et??={id:'yaya'+c.j,tur:'npc',ad:'Yaya',p:()=>[c.x+c.jx,S.y+1.3,c.z+c.jz],yo:1.3,m:2.1,on:-.1,pay:.4,ey:[{ad:'Selam ver',yap:()=>NPC.yayaKonus(c)}]};L_.push(c.et)}return L_},
+ etk(){const L_=[];for(const n of NPC.yk)if(n.gor&&n.e&&!n.sl&&!n.kork&&!n.kv)L_.push(n.e);for(const c of per.a)if(c.r&&!c.npc&&Math.abs(c.x+c.jx-S.x)<2.4&&Math.abs(c.z+c.jz-S.z)<2.4){c.et??={id:'yaya'+c.j,tur:'npc',ad:'Yaya',p:()=>[c.x+c.jx,S.y+1.3,c.z+c.jz],yo:1.3,m:2.1,on:-.1,pay:.4,ey:[{ad:'Selam ver',yap:()=>NPC.yayaKonus(c)},{ad:'Kavga çıkar',kosul:()=>KVG.yayaS(c)&&SLH.el<0,yap:()=>KVG.sataC(c)}]};L_.push(c.et)}return L_},
  /* sokaktaki yaya durup konuşur, sonra yoluna döner */
  yayaKonus(c){const kad=NPC.I[c.tip].kad,n=new Kisi({id:'y'+c.j,ad:kad?'Bir hanım':'Bir bey',yas:0,mes:'Yoldan geçen',kis:['neşeli','sakin','meraklı','ağırbaşlı'][c.j%4],tip:c.tip,gec:c});n.x=c.x+c.jx;n.z=c.z+c.jz;n.y=ground(n.x,n.z);n.h=c.hh;n.gor=1;c.npc=n;NPC.A.push(n);NPC.yk.push(n);OYN.eylem('selam',{T:1.9});DLG_.ac(n)},
  birak(n){const c=n.gec;c.npc=null;c.jx=n.x-c.x;c.jz=n.z-c.z;NPC.A.splice(NPC.A.indexOf(n),1);const i=NPC.yk.indexOf(n);if(i>=0)NPC.yk.splice(i,1);n.sil()},
@@ -38,7 +38,7 @@ const NPC={L:{},A:[],yk:[],ok:false,I:null,H:{},KAP:10,sure:0,GIZ:70,
  tik(dt){if(!NPC.ok||!ANI.ok2)return;const t0=performance.now();NPC.kare=(NPC.kare||0)+1;const px=S.mode==='fly'?cam.position.x:S.x,pz=S.mode==='fly'?cam.position.z:S.z;
   // seyrek işler: kim yakında, kimin saati geldi (saniyede iki kez, sırayla)
   if((NPC.st=(NPC.st||0)-dt)<=0){NPC.st=.5;cobanKisi();NPC.yk=[];for(const n of NPC.A){n.D=Math.hypot(n.x-px,n.z-pz);n.plan(n.D>NPC.GIZ);n.D=Math.hypot(n.x-px,n.z-pz);if(n.D<NPC.GIZ+(n.D0?6:0)){n.D0=1;NPC.yk.push(n)}else{n.D0=0;n.birakSatir()}}}
-  for(const n of NPC.yk){n.D=Math.hypot(n.x-px,n.z-pz);const s=n.D<28||n.kon||n.sl?1:n.D<45?3:6;n.bd=(n.bd||0)+dt;if((NPC.kare+n.no)%s)continue;n.tik(Math.min(.25,n.bd),s>1);n.bd=0}
+  for(const n of NPC.yk){n.D=Math.hypot(n.x-px,n.z-pz);const s=n.D<28||n.kon||n.sl||n.kv?1:n.D<45?3:6;n.bd=(n.bd||0)+dt;if((NPC.kare+n.no)%s)continue;n.tik(Math.min(.25,n.bd),s>1);n.bd=0}
   for(const q in NPC.H){const H=NPC.H[q];H.o.count=NPC.KAP;H.o.instanceMatrix.needsUpdate=true;H.t.needsUpdate=true;H.o.visible=H.sa.some(Boolean)}
   NPC.balonlar(dt);NPC.sure+=(performance.now()-t0-NPC.sure)*.05},
  kaydet(){try{const o={};for(const n of NPC.A)if(!n.gec)o[n.id]=n.s;localStorage.setItem('trabzon-npc',JSON.stringify(o))}catch(e){}},
@@ -57,7 +57,7 @@ class Kisi{
  birakSatir(){if(this.H){this.H.sa[this.sr]=null;this.H.o.setMatrixAt(this.sr,_s0);this.H=null}}
  sil(){this.birakSatir()}
  /* saate, havaya ve göreve göre nerede ne yapmalı */
- plan(uzak){if(this.gec||this.dis||this.kon||this.taks||this.arac||this.sl||this.kork||this.hst>clock)return;const s=NPC.saat(),yag=skyI===3;let r=null;for(const q of this.rutin){if(q.gor&&!q.gor())continue;if(q.yag!==undefined&&q.yag!==yag)continue;if(s>=q.s[0]&&s<q.s[1]){r=q;break}}const y=r?.y?.();if(!y){// evde: yakındaysak yürüyüp uzaklaşır
+ plan(uzak){if(this.kv||this.gec||this.dis||this.kon||this.taks||this.arac||this.sl||this.kork||this.hst>clock)return;const s=NPC.saat(),yag=skyI===3;let r=null;for(const q of this.rutin){if(q.gor&&!q.gor())continue;if(q.yag!==undefined&&q.yag!==yag)continue;if(s>=q.s[0]&&s<q.s[1]){r=q;break}}const y=r?.y?.();if(!y){// evde: yakındaysak yürüyüp uzaklaşır
    if(uzak||!this.gor||this.D>40){this.gor=0;this.rt=null;this.birakSatir()}else if(this.rt){this.rt=null;this.otr=0;const a=Math.atan2(this.x-S.x,this.z-S.z);this.git={yol:[[this.x+Math.sin(a)*45,this.z+Math.cos(a)*45]],i:0,son:()=>{this.gor=0;this.birakSatir()}}}return}
   if(this.rt===r)return;this.rt=r;if(uzak||!this.gor){this.yerles(y,r)}else this.gitYer(y,r)}
  yerles(y,r){this.yer=y;this.is=r.is;this.git=null;this.otr=y.otur?1:0;const f=[Math.sin(y.h),-Math.cos(y.h)],o=this.otr?OYN.OTZ:0;this.x=y.x+f[0]*o;this.z=y.z+f[1]*o;this.y=y.y??ground(this.x,this.z);this.h=y.h;this.gor=1;this.kr=1;this.t=Math.random()*8;this.ck=null}
@@ -73,7 +73,7 @@ class Kisi{
  sec(){const K={otur:['otur','otur','oturdus','telbakO'],sohbetO:['otur','oturdus','konO','konO','dinO'],cayO:['otur','oturdus','yudum','yudum','konO'],tavla:['zar','zar','oturdus','konO','yudum'],mac:['otur','oturdus','konO','yudum','sevin'],ayak:['dur','bekle','bakin'],sohbet:['konus1','konus3','dinle1','dinle2','konus2','gul'],bekle:['dur','bekle','bakin','telbak'],tel:['telkon'],esnaf:['dur','bakin','bekle','selamU'],ocak:['ocak','ocak','dur','bakin'],ag:['ag','ag','bakin','dur'],olta:['olta'],manzara:['otur','oturdus','otur','konO']}[this.is]||['dur'];// yanındaki aynı işi yapıyorsa sırayla: biri konuşurken öbürü dinler, zarı aynı anda atmazlar
   const es=NPC.yk.find(n=>n!==this&&n.gor&&n.is===this.is&&Math.hypot(n.x-this.x,n.z-this.z)<3),kn=/^konus|^konO|^zar|^gul/,ye=es&&kn.test(es.ck||'')&&es.t<(es.ct||0)-.8;const U=ye?K.filter(a=>!kn.test(a)):K,V=U.length?U:K;let a,g=0;do{a=V[Math.random()*V.length|0]}while((a===this.ck||es&&a===es.ck&&Math.abs(es.t)<1.5)&&V.length>1&&g++<6);if((a==='yudum'||a==='zar')&&!this.yer?.masa)a='otur';this.gecis(.6);this.ck=a;this.t=0;this.ct=a==='yudum'?4.8:a==='zar'?3.4+Math.random()*.7:a==='sevin'?2.6:4+Math.random()*6;if(a==='konO'||/^konus/.test(a)){const s=DLG_.fis(this);if(s&&this.D<11&&Math.random()<.6)this.der(s,3.4)}}
  tik(dt,ucuz){if(!this.gor)return;const H=NPC.govde(this.tip);if(!H)return;if(!this.H){let i=H.sa.indexOf(null);if(i<0){const u=H.sa.reduce((a,n)=>n.D>a.D?n:a);if(u.D<=this.D+2)return;i=u.sr;u.birakSatir()}H.sa[i]=this;this.H=H;this.sr=i;this.P??=ANI.yeni();this.kr=1}
-  if(this.sl){SLH.kisi(this,dt,H);return}const R=H.R;ANI.R=R;this.sn+=dt;this.t+=dt;this.kz=Math.max(0,this.kz-dt);this.bakT=Math.max(0,this.bakT-dt);this.dv=0;const o=this.P,kad=R.kad;
+  if(this.sl){SLH.kisi(this,dt,H);return}if(this.kv){KVG.kisi(this,dt,H);return}const R=H.R;ANI.R=R;this.sn+=dt;this.t+=dt;this.kz=Math.max(0,this.kz-dt);this.bakT=Math.max(0,this.bakT-dt);this.dv=0;const o=this.P,kad=R.kad;
   if(this.git&&!this.kon)this.yuru(dt);else this.v*=Math.exp(-dt*8);
   const oy=Math.hypot(S.x-this.x,S.z-this.z),hO=Math.atan2(S.x-this.x,-(S.z-this.z));
   // konuşurken ayaktaysa oyuncuya döner, sonra eski yönüne

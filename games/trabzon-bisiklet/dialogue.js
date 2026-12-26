@@ -65,7 +65,7 @@ const DLG_={acik:false,n:null,konusan:null,son:[],kS:0,
   if(MEK.ENV.simit)L_.push(K('Simit ikram et',()=>{MEK.ENV.simit--;DLG_.ben('al',1.6);n.ilis(8);n.ani('simit');DLG_.soyle(DLG_.sec(n,S_.simit,'si'))}));
   if(!n.gec&&!n.gorev)L_.push(K('Görev iste',()=>{DLG_.ben();const g=GRV.oneri(n);DLG_.soyle(g||DLG_.sec(n,S_.yok,'yk'))}));
   L_.push(K('Tartış',()=>{DLG_.ben('kizgin',2.2);n.ilis(-12);n.ruh=Math.max(-1,n.ruh-.4);n.ani('tartis');n.s.konu.tartis=(n.s.konu.tartis||0)+1;DLG_.soyle(DLG_.sec(n,S_.tartis,'tr'),1);if(n.s.ark<-24){const s=$('dsoz').textContent;setTimeout(()=>DLG_.n===n&&DLG_.kapat(s),1700)}}));
-  L_.push({ad:'Konuşmayı bitir',yap:()=>DLG_.bitir()});DLG_.sun(L_)},
+  if(!n.dis&&!n.otr&&n.id!=='umut'&&!KVG.kad(n)&&!KVG.yas(n)&&(n.gec||n.s.ark<0))L_.push({ad:'Kavga çıkar',yap:()=>{DLG_.kapat();if(!KVG.sinir())KVG.basla(n)}});L_.push({ad:'Konuşmayı bitir',yap:()=>DLG_.bitir()});DLG_.sun(L_)},
  /* el sıkışma: iki sağ el ortada buluşur */
  tokalas(n){const D=Math.hypot(n.x-S.x,n.z-S.z);if(D>2.6||D<.4||!OYN.yerde()){OYN.eylem('selam',{T:1.9});n.yap('selam',2);return}const ux=(S.x-n.x)/D,uz=(S.z-n.z)/D,git=()=>{const t0=clock,p=()=>{const s=Math.sin((clock-t0-.5)*11)*.025*(clock-t0>.5&&clock-t0<1.5?1:0);return[(S.x+n.x)/2,S.y+1.06+s,(S.z+n.z)/2]};n.tok={t:0,p};OYN.eylem('dinle1',{tam:1,T:2.2,h:Math.atan2(n.x-S.x,-(n.z-S.z)),el:p})};
   // rahat uzaklık: .92 m

@@ -148,16 +148,21 @@ const VHC={A:[],B:new Map,ak:null,k:0,yk:[],hak:0,
   if(!q){toast('Burada inilmez',v.iki?'İki yanın da kapalı.':'İki kapının önü de kapalı. Biraz ileri al.');return}if(k!==s0&&!v.iki)toast('Öbür kapıdan iniyorsun',(s0<0?'Sol':'Sağ')+' tarafın önü kapalı.');
   v.p.u=v.p.w=v.p.r=0;v.motor=v.T.iki?0:v.motor;q.dy=q.y-v.p.y;o.hd=q;o.yan=k;if(v.iki)VHC.motoSele(v);v.gec('EXITING')||(v.durum='EXITING');o.gec('INARAC')},
  kes(){const v=VHC.ak;if(!v)return;if(v.iz)v.iz.visible=false;const o=OYN;if(TRF.tx)TRF.taksiSon(TRF.tx);v.p.u=v.p.w=v.p.r=0;v.kh[0]=v.kh[1]=v.kapi[0]=v.kapi[1]=0;v.inIs=0;if(v.tekne){v.x=v.ev[0];v.z=v.ev[1];v.h=v.ev[2];v.gem&&(v.gem.sur=0)}VHC.bitir(v);o.d='BEKLE';o.g.rotation.order='XYZ';o.g.rotation.set(0,-S.h,0)},
- bitir(v){const o=OYN;VKM.birak();v.motor=0;v.far=v.far&&0;v.sin=0;v.p.dir=0;v.surucu=null;v.dok=1;v.p.gaz=v.p.fren=v.p.ef=0;VHC.ak=null;VHC.oto=null;v.durum=v.hasar>=100?'DAMAGED':'PARKED';v.kutu(1);if(v.i!==undefined)VHC.yaz_(v);VHC.etk(v);VHC.kaydet();VSES.sus()},
+ bitir(v){VHC.geri(v);const o=OYN;VKM.birak();v.motor=0;v.far=v.far&&0;v.sin=0;v.p.dir=0;v.surucu=null;v.dok=1;v.p.gaz=v.p.fren=v.p.ef=0;VHC.ak=null;VHC.oto=null;v.durum=v.hasar>=100?'DAMAGED':'PARKED';v.kutu(1);if(v.i!==undefined)VHC.yaz_(v);VHC.etk(v);VHC.kaydet();VSES.sus()},
  /* ---- her kare: oyuncunun aracı ve yakındaki tekiller ---- */
  guncelle(dt){const o=OYN,v=VHC.ak;if(!v){o.d='BEKLE';return}
   if(o.d==='BINARAC')v.tekne?VHC.tekneGec(v,dt,1):v.iki?VHC.motoGec(v,dt,1):VHC.otoGec(v,dt,1);
   else if(o.d==='INARAC')v.tekne?VHC.tekneGec(v,dt,0):v.iki?VHC.motoGec(v,dt,0):VHC.otoGec(v,dt,0);
   if(VHC.ak&&o.d==='ARACTA')VHC.sur(v,dt)},
  /* girdi → fizik; sabit 1/60 adım, artan zaman birikir (kare hızından bağımsız) */
- sur(v,dt){v.bir=(v.bir||0)+dt;if(v.tekne||!v.kol||VHC.oto){let g=VHC.oto?VHC.otoGir(v,dt):VHC.girdi(v);if(v.inIs)g={gaz:0,geri:0,fren:1,el:0,dir:VHC.oto?0:g.dir,ters:0};let k=0;while(v.bir>=VPH.DT-1e-9&&k++<8){v.bir-=VPH.DT;VHC.adim(v,g)}if(k>8)v.bir=0;v.gir=g}else{v.bir=0;v.gir={gaz:0,fren:0,dir:0,el:0}}
+ /* ara değer: fizik saniyede 60 adım atar, ekran 60, 90, 120 Hz ya da düzensiz olabilir. Çizilen duruş son iki adım arasından seçilir; gerçek durum saklanır, dışarıdan yapılan itme gerçek duruma eklenir */
+ oku(v){const p=v.p,s=p.sus;return[v.x,v.z,v.h,p.y,p.pit,p.rol,p.yat||0,s?.[0]||0,s?.[1]||0,s?.[2]||0,s?.[3]||0,p.donOn||0,p.donAr||0,p.dir||0]},
+ koyD(v,a){const p=v.p;v.x=a[0];v.z=a[1];v.h=a[2];p.y=a[3];p.pit=a[4];p.rol=a[5];if(p.yat!==undefined)p.yat=a[6];if(p.sus)for(let i=0;i<4;i++)p.sus[i]=a[7+i];p.donOn=a[11];p.donAr=a[12];p.dir=a[13]},
+ geri(v){const g=v.gos;if(!g||g.p!==v.p)return void(v.gos=null);const n=VHC.oku(v);v.gos=null;if(Math.hypot(n[0]-g.s[0],n[1]-g.s[1])>3)return;VHC.koyD(v,g.g.map((x,i)=>x+n[i]-g.s[i]));v.onc=g.o},
+ goster(v){const g=VHC.oku(v),o=v.onc;if(!o||o.p_!==v.p||Math.hypot(o[0]-g[0],o[1]-g[1])>3)return;const k=clamp(v.bir/VPH.DT,0,1),s=g.map((x,i)=>o[i]+(x-o[i])*k);VHC.koyD(v,s);v.gos={p:v.p,g,s,o}},
+ sur(v,dt){VHC.geri(v);v.bir=(v.bir||0)+dt;if(v.tekne||!v.kol||VHC.oto){let g=VHC.oto?VHC.otoGir(v,dt):VHC.girdi(v);if(v.inIs)g={gaz:0,geri:0,fren:1,el:0,dir:VHC.oto?0:g.dir,ters:0};let k=0;while(v.bir>=VPH.DT-1e-9&&k++<8){v.bir-=VPH.DT;v.onc=VHC.oku(v);v.onc.p_=v.p;VHC.adim(v,g)}if(k>8)v.bir=0;v.gir=g}else{v.bir=0;v.gir={gaz:0,fren:0,dir:0,el:0}}
   const h=v.hiz();if(!v.tekne){if(v.inIs&&h<.25){VHC.inBasla(v)}const d=v.hasar>=100?'DAMAGED':h<.3?'OCCUPIED':v.p.fren>.15?'BRAKING':'DRIVING';if(v.durum!==d&&!v.gec(d))v.gec('OCCUPIED')&&v.gec(d)}
-  v.km+=h*dt/1000;VHC.yer_(v,dt)},
+  v.km+=h*dt/1000;if(!v.tekne)VHC.goster(v);VHC.yer_(v,dt)},
  girdi(v){const u=v.p.u,{dir,up,dn,el,an}=SRS.girdi(v);if(v.tekne)return{gaz:up,geri:dn,dir,el:0};if((up||dn)&&!v.motor)VHC.calistir(v);if(u<-.4||v.p.vites<0&&u<.4)return up?u<-.4?{gaz:0,fren:up,dir,el,an,ters:1}:{gaz:up,fren:0,dir,el,an,ters:0}:{gaz:dn*.7,fren:0,dir,el,an,ters:1};if(dn&&u<.5&&!v.iki)return{gaz:dn*.6,fren:0,dir,el,an,ters:1};if(dn&&v.iki&&u<.4){v.p.u=Math.max(v.p.u-.05,-.9);return{gaz:0,fren:0,dir,el:0,ters:0}}return{gaz:up,fren:dn,dir,el,an,ters:0}},
  calistir(v){if(v.motor)return true;if(v.hasar>=100||!v.yakit){if((v.uy_||0)<clock){v.uy_=clock+4;toast(v.yakit?'Motor çalışmıyor':'Depo boş',v.yakit?'Hasar ağır. İnip telefondan usta çağır.':'İnip telefondan yakıt iste.')}return false}v.motor=1;v.stop=0;VSES.mars(v);if(G_.gece.value>.3||skyI===3)v.far=1;return true},
  adim(v,g){const dt=VPH.DT,T=v.T;if(v.tekne){const[a,b]=VPH.tekne(v,g,dt);VHC.suda(v,a,b);return}

@@ -1,7 +1,9 @@
 'use strict';
 /* ==== AŞAMA 04: cüzdan, dolmuş ve taksi işi, balıkçı tezgâhı ====
    CZD: para ve poşet. DLM: sefer (yolcu alma, ücret, para üstü, inme isteği, puan). BLK: tartıp poşete koyan balıkçı.
-   Güzergâhlar NAV ile gerçek sokaklardan hesaplanır; durak yerleri, ücret ve kişiler kurgudur. */
+   Hat adları, uzunlukları ve ücretler: Trabzon Büyükşehir Belediye Meclisi'nin 19 Ekim 2026'da yürürlüğe giren dolmuş tarifesi (yerel basından).
+   Doğu/batı ayrımı ve Pazarkapı kalkışı: 9 Şubat 2026 UKOME düzeni. Hattın geçtiği semtler (via) tarifedeki sıradadır;
+   aradaki sokaklar NAV ile bulunur, durakların tam yeri ve bazı son noktalar (tah:1) tahmindir. */
 const CZD={tl:300,bal:{},
  kur(){try{const k=JSON.parse(localStorage.getItem('trabzon-para')||'null');if(k){CZD.tl=k.tl;CZD.bal=k.bal||{};DLM.K=k.is||DLM.K}}catch(e){}},
  kaydet(){try{localStorage.setItem('trabzon-para',JSON.stringify({tl:CZD.tl,bal:CZD.bal,is:DLM.K}))}catch(e){}},
@@ -10,8 +12,23 @@ const CZD={tl:300,bal:{},
  harca(n){if(CZD.tl<n)return false;CZD.ekle(-n);return true},
  poset(){const L_=Object.entries(CZD.bal).filter(q=>q[1]>0).map(([a,k])=>k+' kg '+BLK.T[a].ad.toLowerCase());return L_.length?'Poşette: '+L_.join(', '):''}};
 
-const DLM={K:{sefer:0,taksi:0,top:0},a:null,v:null,UC:25,
- HAT:{erdogdu:{ad:'Meydan – Erdoğdu',id:'erdogdu'},boztepe:{ad:'Meydan – Boztepe',id:'boztepe'},ktu:{ad:'Meydan – Fakülte (KTÜ)',id:'ktu'}},
+const DLM={K:{sefer:0,taksi:0,top:0},a:null,v:null,
+ PZ:[-744,-470],
+ /* b: 0 doğu (Meydan), 1 batı (Meydan – Pazarkapı). via: [semt, x, z] */
+ HAT:{
+  yenicuma:{ad:'Yenicuma',tab:'YENİCUMA',b:0,km:1.5,u:[40,29],via:[['Yenicuma',-1100,980]]},
+  boztepe:{ad:'Boztepe – Kemik Hastanesi',tab:'BOZTEPE',b:0,km:4.9,u:[40,29],via:[['Boztepe',183,799],['Yavuz Selim Kemik Hastanesi',-408,1108]]},
+  ktu:{ad:'KTÜ',tab:'KTÜ',b:0,km:5,u:[40,29],via:[['Değirmendere',1400,760],['KTÜ',3256,822]]},
+  tip:{ad:'Kalkınma – Tıp Fakültesi',tab:'TIP FAKÜLTESİ',b:0,km:5.5,u:[40,29],tah:1,via:[['Değirmendere',1400,760],['Kalkınma',2900,1080],['Tıp Fakültesi',3480,1330]]},
+  cukur:{ad:'Çukurçayır',tab:'ÇUKURÇAYIR',b:0,km:6,u:[45,33],via:[['Çukurçayır',-67,1860]]},
+  tesis:{ad:'Trabzonspor Tesisleri',tab:'TS TESİSLERİ',b:0,u:[45,33],via:[['KTÜ',3256,822],['Trabzonspor Tesisleri',4295,587]]},
+  erdogdu:{ad:'Erdoğdu Cami Yanı',tab:'ERDOĞDU',b:1,km:3.2,u:[40,29],via:[['Erdoğdu Cami Yanı',-1866,994]]},
+  bahcecik:{ad:'Bahçecik',tab:'BAHÇECİK',b:1,km:3.8,u:[40,29],tah:1,via:[['Bahçecik',-1242,1791]]},
+  ayasofya:{ad:'Fatih – Ayasofya – Kuran Kursu',tab:'AYASOFYA',b:1,km:4.6,u:[40,29],tah:1,via:[['Ayasofya',-2890,211],['Fatih',-3040,565]]},
+  camlik:{ad:'Camiyanı – Çatak – Çamlık',tab:'ÇAMLIK',b:1,km:4.3,u:[40,29],tah:1,via:[['Camiyanı',-1866,994],['Çamlık',-2560,2400]]},
+  yesiltepe:{ad:'Aydınlıkevler – Yeşiltepe',tab:'YEŞİLTEPE',b:1,km:5,u:[40,29],tah:1,via:[['Aydınlıkevler',-2660,1100],['Yeşiltepe',-3250,1350]]},
+  besirli:{ad:'Site – Karşıyaka – Beşirli',tab:'BEŞİRLİ',b:1,km:6,u:[45,33],tah:1,via:[['Karşıyaka',-3900,1050],['Beşirli',-4400,880]]}},
+ uc(k){return DLM.HAT[k].u},
  /* minibüsteki koltuklar: [x, z] araç ekseninde; ön, tekli, iki üçlü sıra */
  KOL:[[-.55,1.67],[.55,1.67],[-.55,.66],[0,1.67],[.42,-1.16],[-.55,-.16],[0,.66],[.55,.66]],
  kur(){CZD.kur();const m=L.meydan.p,b=VHC.yerBul(m[0]+34,m[1]-14,{W:1.02,L:5.95},170)||[m[0]+30,m[1],0];const v=DLM.v=new Arac({id:'dolmus',tip:'minibus',hep:1,x:b[0],z:b[1],h:b[2],renk:'#f4f4f2',ad:'Dursun Usta’nın dolmuşu',sahip:'dursun',erisim:'yok',surK:0,surH:0});v.ev0=[b[0],b[1],b[2]];VHC.ekle(v);
@@ -33,25 +50,32 @@ const DLM={K:{sefer:0,taksi:0,top:0},a:null,v:null,UC:25,
 
  /* ---------------- güzergâh ve duraklar ---------------- */
  yol(a,b){const Y=TRF.rota(a[0],a[1],b[0],b[1]);if(!Y||Y.length<12)return null;const s=[0];for(let i=1;i<Y.length;i++)s.push(s[i-1]+Math.hypot(Y[i][0]-Y[i-1][0],Y[i][1]-Y[i-1][1]));Y.s=s;Y.boy=s.at(-1);return Y},
+ boya(Y){const s=[0];for(let i=1;i<Y.length;i++)s.push(s[i-1]+Math.hypot(Y[i][0]-Y[i-1][0],Y[i][1]-Y[i-1][1]));Y.s=s;Y.boy=s.at(-1);return Y},
+ /* durak adı: semt noktası, yakındaki bilinen yer ya da sokak */
+ adla(Y,D,son){const al=new Set([son]);D.forEach((d,k)=>{if(d.son){d.ad=son;return}let ad=null;for(const[n,i]of Y.W)if(!al.has(n)&&Math.abs(Y.s[i]-d.s)<150)ad=n;if(!ad){const l=LM.filter(l=>!['uzun','simit','barikat','lara','royal'].includes(l.id)).map(l=>[Math.hypot(l.p[0]-d.x,l.p[1]-d.z)-(l.r||0)*.3,l]).sort((a,b)=>a[0]-b[0])[0];if(l&&l[0]<120){const n=l[1].n.replace(/ \(.*/,'').replace(/ ve .*/,'');if(!al.has(n))ad=n}}if(!ad){for(let q=0;q<14&&!ad;q++)for(const e of[1,-1]){const n=Y[clamp(d.i+q*e*3,0,Y.length-1)][3].n;if(n&&!/^(Ara sokak|Cadde|Devlet yolu)$|ara sokağı/.test(n)&&!al.has(n)){ad=n;break}}}if(!ad){const l=LM.filter(l=>!al.has(l.n+' yakını')).map(l=>[Math.hypot(l.p[0]-d.x,l.p[1]-d.z),l]).sort((a,b)=>a[0]-b[0])[0];if(l&&l[0]<330){const n=l[1].n.replace(/ \(.*/,'').replace(/ ve .*/,'')+' yakını';if(!al.has(n))ad=n}}d.ad=ad||(k+1)+'. durak';al.add(d.ad)})},
+ /* ön cam üstündeki hat levhası */
+ levha(s){const v=DLM.v;v.lev=s;const M=v.M;if(!M)return;if(!M.lev){const c=document.createElement('canvas');c.width=512;c.height=96;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const mk=(x,y,z,ry,w,h)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,emissiveMap:t,emissive:'#fff',emissiveIntensity:.35,roughness:.5}));o.position.set(x,y,z);o.rotation.y=ry;M.g.add(o);return o};mk(0,1.33,-2.36,Math.PI,.92,.17).rotation.x=-.62;mk(1.012,1.16,-.60,Math.PI/2,.80,.15);M.lev={c,t}}const g=M.lev.c.getContext('2d');g.fillStyle='#10233f';g.fillRect(0,0,512,96);g.fillStyle='#ffd34a';g.textAlign='center';g.textBaseline='middle';g.font='800 62px Arial';g.fillText(s,256,51,490);M.lev.t.needsUpdate=true;M.lev.s=s},
  nerede(Y,s){let a=0,b=Y.length-1;while(a<b){const m=a+b>>1;Y.s[m]<s?a=m+1:b=m}return a},
  /* yolun sağındaki ilk boş kaldırım noktası */
  kaldirim(Y,i){for(const d of[0,2,-2,4,-4,7,-7,10,-10,14,-14]){const k=clamp(i+d,1,Y.length-2),a=Y[k-1],b=Y[k+1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,nz=(b[0]-a[0])/l,y0=ground(Y[k][0],Y[k][1]);for(let o=1;o<9;o+=.25){const x=Y[k][0]+nx*o,z=Y[k][1]+nz*o,g=roadGap(x,z).d;if(g<.6)continue;if(g>2.6||hit(x,z,.35,y0+.8)||!OYN.gecer(x,z)||Math.abs(ground(x,z)-y0)>.7)break;return{i:k,x,z,h:Math.atan2(-nx,nz),t:[(b[0]-a[0])/l,(b[1]-a[1])/l]}}}return null},
  tabela(D){const b=new Build(0,0,0),G=new THREE.Group();for(const d of D){const y=ground(d.x,d.z),x=d.x-d.t[0]*1.3,z=d.z-d.t[1]*1.3,yy=ground(x,z);if(hit(x,z,.15,y+.8)||roadGap(x,z).d<.35)continue;b.cyl(.035,.035,2.5,'#8d9499',x,yy,z,8);const o=new THREE.Mesh(new THREE.BoxGeometry(.52,.52,.03),DLM.tm??=[0,0,0,0,1,1].map(k=>SM_(k?{map:cvs(128,128,g=>{g.fillStyle='#1d4f9c';g.fillRect(0,0,128,128);g.strokeStyle='#fff';g.lineWidth=6;g.strokeRect(7,7,114,114);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='800 62px Arial';g.fillText('D',64,54);g.font='700 19px Arial';g.fillText('DOLMUŞ',64,102)}),roughness:.5}:{color:'#8d9499'})));o.position.set(x,yy+2.35,z);o.rotation.y=-Math.atan2(d.t[0],-d.t[1]);o.castShadow=true;G.add(o)}const m=b.done(G);m.material=SM_({vertexColors:true,roughness:.5});scene.add(G);return G},
 
  /* ---------------- dolmuş seferi ---------------- */
- hatSec(n){DLG_.sun([...Object.entries(DLM.HAT).map(([k,h])=>({ad:h.ad,yap:()=>{DLG_.kapat('Yolun açık olsun, acele etme!');VHC.ver(DLM.v);DLM.basla(k,0)}})),{ad:'Vazgeçtim',yap:()=>DLG_.ana()}])},
- basla(hat,ters){if(DLM.a)DLM.bitir(0);const v=DLM.v,H=DLM.HAT[hat],M=L.meydan.p,U=L[H.id].p,Y=ters?DLM.yol([v.x,v.z],M):DLM.yol([v.x,v.z],U);if(!Y){toast('Hat açılamadı','Buradan güzergâh bulunamadı. Dolmuşu Meydan’a götür.');return false}
-  const ar=Math.max(260,Y.boy/7),D=[];for(let s=45;s<Y.boy-150;s+=ar){const d=DLM.kaldirim(Y,DLM.nerede(Y,s));if(d&&(!D.length||Y.s[d.i]-D.at(-1).s>140)){d.s=Y.s[d.i];D.push(d)}}{const d=DLM.kaldirim(Y,Y.length-4)||{i:Y.length-3,x:Y.at(-3)[0],z:Y.at(-3)[1],h:0,t:[0,1]};d.s=Y.s[d.i];d.son=1;D.push(d)}
-  DLM.a={is:'dolmus',hat,ters,v,Y,D,k:0,s:0,i:0,Yc:[],Q:[],has:0,say:0,puan:100,kz:0,h0:v.hasar,G:DLM.tabela(D)};toast(ters?H.ad.split(' – ').reverse().join(' – '):H.ad,`${D.length} durak, ${(Y.boy/1000).toFixed(1).replace('.',',')} km. Dolmuşun direksiyonuna geç.`);GRV.ciz(1);return true},
- bekleyen(d,k,A){d.B=[];const bos=8-A.Yc.length,n=d.son?0:Math.min(k?1+(h2(k*7+DLM.K.sefer*3,A.D.length)*3|0):3,Math.max(0,bos));for(let i=0;i<n;i++){let x=d.x+d.t[0]*i*.95,z=d.z+d.t[1]*i*.95;if(hit(x,z,.25,ground(x,z)+.6)||roadGap(x,z).d<.3){x=d.x-d.t[0]*(i+.6)*.6;z=d.z-d.t[1]*(i+.6)*.6}d.B.push(DLM.yolcu(x,z,d.h+(i-1)*.25,k*3+i))}},
- der(s,T=3){const A=DLM.a,v=A.v;NPC.balon(s,()=>{const w=v.w(.2,-.3);return[w[0],v.p.y+2.6,w[2]]},T);if(VKM.i===2)toast('Yolcu',s)},
+ hatSec(n){DLG_.sun([['Doğu hatları (Meydan’dan)',0],['Batı hatları (Pazarkapı’dan)',1]].map(([ad,b])=>({ad,yap:()=>{DLG_.soyle(b?'Batı dolmuşları Pazarkapı’da toplanır. Meydan’dan çıkar, Pazarkapı’ya uğrarsın.':'Doğu dolmuşları Meydan’dan kalkar.');DLM.hatSec2(b)}})).concat({ad:'Vazgeçtim',yap:()=>DLG_.ana()}))},
+ hatSec2(b){DLG_.sun([...Object.entries(DLM.HAT).filter(q=>q[1].b===b).map(([k,h])=>({ad:`${h.ad} · ${h.u[0]} TL`,yap:()=>{DLG_.kapat('Yolun açık olsun, acele etme!');VHC.ver(DLM.v);DLM.basla(k,0)}})),{ad:'Vazgeçtim',yap:()=>DLG_.ana()}])},
+ basla(hat,ters){if(DLM.a)DLM.bitir(0);const v=DLM.v,H=DLM.HAT[hat],M=['Meydan',...L.meydan.p],Z=['Pazarkapı',...DLM.PZ],V=[...(H.b?[Z]:[]),...H.via],W=ters?[...V.slice(0,-1).reverse(),M]:V;let Y=[];{let a=[v.x,v.z];for(const w of W){const p=DLM.yol(a,[w[1],w[2]]);if(!p){Y=null;break}Y=Y.concat(Y.length?p.slice(2):p);w.i=Y.length-1;a=[w[1],w[2]]}if(Y){DLM.boya(Y);Y.W=W.map(w=>[w[0],w.i])}}if(!Y){toast('Hat açılamadı','Buradan güzergâh bulunamadı. Dolmuşu Meydan’a götür.');return false}
+  const ar=Math.max(290,Y.boy/9),D=[];for(let s=45;s<Y.boy-150;s+=ar){const d=DLM.kaldirim(Y,DLM.nerede(Y,s));if(d&&(!D.length||Y.s[d.i]-D.at(-1).s>140)){d.s=Y.s[d.i];D.push(d)}}{const d=DLM.kaldirim(Y,Y.length-4)||{i:Y.length-3,x:Y.at(-3)[0],z:Y.at(-3)[1],h:0,t:[0,1]};d.s=Y.s[d.i];d.son=1;D.push(d)}while(D.length>1&&D.at(-1).s-D.at(-2).s<130)D.splice(-2,1);DLM.adla(Y,D,ters?'Meydan':H.via.at(-1)[0]);
+  DLM.levha(ters?'MEYDAN':H.tab);DLM.a={is:'dolmus',H,U:H.u,hat,ters,v,Y,D,k:0,s:0,i:0,Yc:[],Q:[],has:0,say:0,puan:100,kz:0,h0:v.hasar,G:DLM.tabela(D)};toast(ters?`${H.ad.split(' – ').at(-1)} – Meydan`:`Meydan – ${H.ad}`,`${D.length} durak, ${(Y.boy/1000).toFixed(1).replace('.',',')} km. Tam ${H.u[0]}, öğrenci ${H.u[1]} TL. Dolmuşun direksiyonuna geç.`);GRV.ciz(1);return true},
+ bekleyen(d,k,A){d.B=[];const bos=8-A.Yc.length,sa=SAAT.t,yg=sa>=7&&sa<9.5||sa>=16.5&&sa<19.5?1.5:sa<6||sa>22?.5:1,n=d.son||k>=A.D.length-1?0:Math.min(Math.round((k?1+(h2(k*7+DLM.K.sefer*3,A.D.length)*2.4|0):3)*yg),4,Math.max(0,bos));for(let i=0;i<n;i++){let x=d.x+d.t[0]*i*.95,z=d.z+d.t[1]*i*.95;if(hit(x,z,.25,ground(x,z)+.6)||roadGap(x,z).d<.3){x=d.x-d.t[0]*(i+.6)*.6;z=d.z-d.t[1]*(i+.6)*.6}d.B.push(DLM.yolcu(x,z,d.h+(i-1)*.25,k*3+i))}},
+ der(s,T=3){MHB.yaz(s,T,0)},
  kir(n,s){const A=DLM.a;if(A.kz>clock)return;A.kz=clock+5;A.puan=Math.max(0,A.puan-n);if(A.Yc.length)DLM.der(s)},
  /* ücret kuyruğu: üç seçenekten doğru para üstü */
- odeme(n){const A=DLM.a,U=DLM.UC,b=[U,50,100,50,200,U][(n.no*3+A.say)%6];A.say++;A.has+=U;if(b===U){VSES.kapi&&0;DLM.der('Bir kişi, tam para.',2.2);return}const d=b-U,S_=new Set([d]);for(const k of[25,-25,50,-10,10,75])if(S_.size<3&&d+k>0&&d+k<b)S_.add(d+k);A.Q.push({b,d,S:[...S_].sort((p,q)=>h2(p,n.no)-h2(q,n.no)),t:0})},
+ odeme(n){const A=DLM.a,og=n.tip===2||n.tip===11||h2(n.no,5)<.22,ki=!og&&h2(n.no,6)<.14?2:1,U=A.U[og?1:0]*ki,ne=ki>1?'İki kişi':og?'Bir öğrenci':'Bir tam',P=[50,100,200].filter(b=>b>U),b=h2(n.no,A.say)<.3?U:P[h2(n.no,8)*P.length|0];A.say+=ki;A.has+=U;if(b===U){DLM.der(`${ne}, tam para.`,2.2);return}const d=b-U,S_=new Set([d]);for(const k of og?[-11,10,5,-5,1]:[10,-10,5,-5,20])if(S_.size<3&&d+k>0&&d+k<b)S_.add(d+k);A.Q.push({b,d,ne,U,S:[...S_].sort((p,q)=>h2(p,n.no)-h2(q,n.no)),t:0});DLM.der(`${ne} uzatır mısın?`,2.4)},
  ustu(k){const A=DLM.a,q=A.Q.shift();if(!q)return;if(k===q.d){DLM.der(['Sağ ol kaptan.','Eyvallah.','Tamamdır.'][A.say%3],1.8);A.puan=Math.min(100,A.puan+1)}else if(k<q.d){DLM.kir(6,'Kaptan, para üstü eksik!');A.has-=0}else{A.has-=k-q.d;DLM.der('Fazla vermişsin kaptan, neyse hayrını gör.',2.4)}},
  /* direksiyondayken E, Q, R */
  simdi(v){const A=DLM.a;if(!A||A.v!==v||v.kol)return null;const dur=v.hiz()<.5;
   if(A.Q[0]&&A.is==='dolmus')return A.Q[0].S.map(k=>({ad:`${k} TL ver`,yap:()=>DLM.ustu(k)}));
+  if(A.is==='dolmus'&&!A.bit){const m=MHB.simdi();if(m)return m}
   if(A.is==='dolmus'){if(A.bit)return[{ad:'Dönüş seferine çık',yap:()=>{const h=A.hat,t=A.ters;DLM.temiz();DLM.basla(h,t?0:1)}}];if(!dur)return null;if(v.surH)return DLM.hazir()?[{ad:'Kapıyı kapat',yap:()=>DLM.kapi(0)}]:null;const d=DLM.durak();if(d||A.Yc.some(n=>n.istek))return[{ad:'Kapıyı aç',yap:()=>DLM.ac_(d)}];return null}
   if(A.is==='taksi'){if(A.d===0&&dur&&Math.hypot(A.n.x-v.x,A.n.z-v.z)<11)return[{ad:'Müşteriyi al',yap:()=>{A.d=1;v.kh[1]=1;VSES.kapi(v);DLM.bindir(v,A.n,[v.W+.45,.15],[v.M.ic.sx,v.M.ic.hz],()=>{v.kh[1]=0;A.d=2;DLM.taksiYol()})}}];if(A.d===2&&dur&&Math.hypot(A.b[0]-v.x,A.b[1]-v.z)<26)return[{ad:'Ücreti al, indir',yap:()=>DLM.taksiSon()}]}return null},
  durak(){const A=DLM.a,v=A.v,d=A.D[A.k];return d&&Math.hypot(d.x-v.x,d.z-v.z)<11&&(Math.sin(v.h)*d.t[0]-Math.cos(v.h)*d.t[1])>.4?d:null},
@@ -62,28 +86,31 @@ const DLM={K:{sefer:0,taksi:0,top:0},a:null,v:null,UC:25,
   A.Yc.forEach(n=>{n.cik=d&&(d.son||n.in===A.k)||n.istek?1:0});A.inT=.7;A.durd=d;A.bin=0;
   if(d&&d.B)for(const n of d.B){if(!NPC.A.includes(n)||n.sl||n.kork)continue;A.bin++}
   A.binL=d&&d.B?d.B.filter(n=>NPC.A.includes(n)&&!n.sl&&!n.kork):[];A.K_=K;if(d){d.B=null;d.ok=1}},
- tik(dt){const v=DLM.v;if(v){const k=v.surK;v.surK+=clamp((v.surH||0)-v.surK,-dt*1.5,dt*1.5);if(v.M?.sur&&(k!==v.surK||!v.scz)){const a=sm(0,1,v.surK);v.M.sur.position.set(.09*Math.min(1,v.surK*5),0,a*1.0);v.scz=1}}
+ tik(dt){const v=DLM.v;if(v){const k=v.surK;v.surK+=clamp((v.surH||0)-v.surK,-dt*1.5,dt*1.5);if(v.M&&v.lev&&v.M.lev?.s!==v.lev)DLM.levha(v.lev);if(v.M?.sur&&(k!==v.surK||!v.scz)){const a=sm(0,1,v.surK);v.M.sur.position.set(.09*Math.min(1,v.surK*5),0,a*1.0);v.scz=1}}
   for(let i=DLM.gid.length-1;i>=0;i--){const n=DLM.gid[i];if(clock>n.sonT&&(Math.hypot(n.x-cam.position.x,n.z-cam.position.z)>22||clock>n.sonT+20)){DLM.gid.splice(i,1);DLM.sil(n)}}
-  BLK.tik(dt);const A=DLM.a;if(!A)return;const w=A.v;for(const n of A.Yc)DLM.otur(w,n,dt);
+  BLK.tik(dt);MHB.tik(dt);const A=DLM.a;if(!A)return;const w=A.v;for(const n of A.Yc)DLM.otur(w,n,dt);
   // araçtan uzaklaşınca iş düşer
   if(VHC.ak!==w){if(A.bit)return DLM.bitir();A.uz=(A.uz||0)+dt;const D=Math.hypot(w.x-S.x,w.z-S.z);if(D>120&&A.bas||A.uz>(A.bas?90:600)){DLM.bitir(0);toast('İş yarım kaldı','Aracı bıraktığın için sefer kapandı.')}}else{A.uz=0;if(!A.bas){A.bas=1;if(A.is==='dolmus')toast('İlk durak','Sarı oku izle, durakta dur, E ile kapıyı aç.')}}
   if(!A.bas||A.bit)return;
   // güzergâh üzerindeki yer
-  {const Y=A.Y;if(Y){let m=1e9,b=A.i;for(let n=Math.max(0,A.i-3);n<Math.min(Y.length,A.i+40);n++){const d=Math.hypot(Y[n][0]-w.x,Y[n][1]-w.z);if(d<m){m=d;b=n}}if(m<26){A.i=b;A.s=Y.s[b];A.dis=0}else if((A.dis=(A.dis||0)+dt)>5&&m>70){A.dis=-20;if(A.is==='dolmus'){const Yn=DLM.yol([w.x,w.z],[A.D[A.k].x,A.D[A.k].z]);if(Yn){A.sap=Yn;toast('Güzergâhtan çıktın','Ok seni sıradaki durağa götürüyor.')}}else DLM.taksiYol(1)}if(m<20&&A.sap)A.sap=null}}
+  {const Y=A.Y;if(Y){let m=1e9,b=A.i;for(let n=Math.max(0,A.i-3);n<Math.min(Y.length,A.i+40);n++){const d=Math.hypot(Y[n][0]-w.x,Y[n][1]-w.z);if(d<m){m=d;b=n}}if(m>=26&&(A.gt=(A.gt||0)-dt)<0){/* sapıp ileriden dönünce güzergâhı yeniden yakala */A.gt=.6;for(let n=A.i;n<Y.length;n++){const d=Math.hypot(Y[n][0]-w.x,Y[n][1]-w.z);if(d<m&&d<20){m=d;b=n}}}if(m<26){A.i=b;A.s=Y.s[b];A.dis=0}else if((A.dis=(A.dis||0)+dt)>5&&m>45){A.dis=-20;if(A.is==='dolmus'){const Yn=DLM.yol([w.x,w.z],[A.D[A.k].x,A.D[A.k].z]);if(Yn){A.sap=Yn;toast('Güzergâhtan çıktın','Ok seni sıradaki durağa götürüyor.')}}else DLM.taksiYol(1)}if(m<20&&A.sap)A.sap=null}}
   // sürüş rahatlığı
   if(A.Yc.length){const g=Math.abs(w.p.ax||0),y=Math.abs(w.p.ay||0);A.sr=g>5.2||y>5.6?(A.sr||0)+dt:0;if(A.sr>.25){A.sr=0;DLM.kir(3,g>5.2?'Yavaş kaptan, ayaktayız!':'Virajı yavaş al be kaptan!')}}
+  if(w.hiz()>18.5&&A.Yc.length){A.hv=(A.hv||0)+dt;if(A.hv>3){A.hv=0;DLM.kir(3,'Yavaş git kaptan, yetişecek yerimiz yok!')}}
+  // kırmızı ışık: dur çizgisini kırmızıda geçerse
+  if((A.ik=(A.ik||0)-dt)<0){A.ik=.12;for(const J of TRF.I){const d=Math.hypot(J.x-w.x,J.z-w.z);if(d>34){if(J.gd)J.gd=0;continue}if(J.gd||w.hiz()<3)continue;for(const k of J.kol){const r=RD[k.ri],T=r.tan[clamp(Math.round(k.s/r.st),0,r.tan.length-1)],e=T[0]*Math.sin(w.h)-T[1]*Math.cos(w.h);if(Math.abs(e)<.75)continue;const f=(J.x-w.x)*Math.sin(w.h)-(J.z-w.z)*Math.cos(w.h);if(f>k.R-.5&&f<k.R+2&&d<k.R+7){J.gd=1;if(TRF.isik(J,k.g)===2&&TRF.isik(J,k.g,clock-1.3)===2){A.kz=0;A.kir=(A.kir||0)+1;A.Yc.length?DLM.kir(7,'Kırmızıda geçtin kaptan!'):(A.puan=Math.max(0,A.puan-4),toast('Kırmızı ışık','Kırmızıda geçtin.'))}break}}}}
   if(w.hasar>A.h0+.4){A.h0=w.hasar;A.kz=0;DLM.kir(9,'Aman dikkat! Çarptık!')}
   if(A.is==='taksi')return DLM.taksiTik(dt);
   // sıradaki durağın yolcuları yaklaşınca belirir
   const d=A.D[A.k];if(d&&!d.ok&&d.B===undefined&&Math.hypot(d.x-w.x,d.z-w.z)<(TEL?75:110))DLM.bekleyen(d,A.k,A);
-  for(const n of A.Yc){if(n.istek||n.soy)continue;const h=n.inS??A.D[n.in]?.s;if(h!==undefined&&A.s>h-105){n.soy=1;if(n.inS!==undefined){n.istek=1;A.istS=A.s;DLM.der('Müsait bir yerde inecek var!',3.4)}else if(!A.D[n.in].son)DLM.der('Durakta inecek var kaptan.',3)}}
+  for(const n of A.Yc){if(n.istek||n.soy)continue;const h=n.inS??A.D[n.in]?.s;if(h!==undefined&&A.s>h-105){n.soy=1;if(n.inS!==undefined){n.istek=1;A.istS=A.s;DLM.der('Müsait bir yerde inecek var!',3.4)}else if(!A.D[n.in].son)DLM.der(`${A.D[n.in].ad}, inecek var kaptan.`,3)}}
   if(A.Yc.some(n=>n.istek)&&A.s-(A.istS??A.s)>190){A.istS=A.s;DLM.kir(5,'Kaptan, inecek vardı!')}
   // durak kaçtı
   if(d&&!d.son&&!w.surH&&A.s>d.s+45){let y=0;for(const n of d.B||[]){y++;DLM.gid.push(n);n.sonT=clock+30}for(const n of A.Yc)if(n.in===A.k){n.istek=1;A.istS=A.s;y++}if(y){A.kz=0;DLM.kir(6,'Durağı geçtin kaptan!')}A.k++}
   // kapı açıkken: indir, bindir
   if(w.surH){if(w.hiz()>1.4){DLM.kapi(0);A.binL=[];A.bin=0;for(const n of A.Yc)n.cik=0;return}A.ack+=dt;if((A.inT-=dt)<0){const n=A.Yc.find(n=>n.cik);if(n){A.Yc.splice(A.Yc.indexOf(n),1);n.cik=0;n.birakSatir();DLM.indir(w,n,A.K_);A.inT=1.05}else if(A.binL?.length){const b=A.binL.shift(),dolu=A.Yc.concat(A.yolda||[]).map(n=>n.kn),kn=DLM.KOL.findIndex((_,i)=>!dolu.includes(i));if(kn<0){A.bin--;DLM.gid.push(b);b.sonT=clock+30}else{b.kn=kn;(A.yolda??=[]).push(b);b.bS=clock;DLM.bindir(w,b,A.K_,DLM.KOL[kn],()=>DLM.bindi(b));A.inT=1.1}}}
    for(const b of[...(A.yolda||[])])if(clock-b.bS>14&&b.git){b.git.son();}
-   if(A.durd&&DLM.hazir()&&A.ack>1.2){const q=A.durd;A.durd=null;A.k++;if(q.son)DLM.son();else setTimeout(()=>DLM.a===A&&A.v.surH&&DLM.kapi(0),900)}else if(!A.durd&&DLM.hazir()&&A.ack>2.4)DLM.kapi(0)}},
+   if(A.durd&&DLM.hazir()&&A.ack>1.2){const q=A.durd;A.durd=null;A.k++;if(q.son)DLM.son();else setTimeout(()=>{if(DLM.a===A&&A.v.surH)DLM.kapi(0);if(DLM.a===A&&A.D[A.k])toast('Sıradaki: '+A.D[A.k].ad,`${A.Yc.length} yolcu var.`)},900)}else if(!A.durd&&DLM.hazir()&&A.ack>2.4)DLM.kapi(0)}},
  bindi(n){const A=DLM.a;A.yolda=(A.yolda||[]).filter(q=>q!==n);if(!A)return;A.bin=Math.max(0,A.bin-1);A.Yc.push(n);const S_=A.D.length-1,k=Math.min(S_,A.k+(A.durd?1:0)+1+(h2(n.no,A.k)*(S_-A.k)|0));n.in=k;if(k<S_&&h2(n.no,9)<.35)n.inS=(A.D[k].s+A.D[k-1].s)/2;if(n.inS!==undefined&&n.inS<A.s+160)n.inS=undefined;DLM.odeme(n)},
  son(){const A=DLM.a;A.bit=1;while(A.Q.length)A.Q.pop();DLM.kapi(0);const pay=Math.round(A.has*(.35+.2*A.puan/100)/5)*5,bah=A.puan>=95?50:0;DLM.K.sefer++;DLM.K.top+=pay+bah;CZD.ekle(pay+bah);GRV.f.sfr=1;NPC.L.dursun?.ilis(A.puan>70?8:2);NPC.L.dursun?.ani('sefer');GRV.kaydet();bell();toast('Sefer bitti',`${A.say} yolcu, hasılat ${CZD.yaz(A.has)}. Memnuniyet %${A.puan}. Payına ${CZD.yaz(pay)}${bah?' ve '+bah+' TL bahşiş':''} düştü.`)},
  temiz(){const A=DLM.a;if(!A)return;for(const n of[...A.Yc,...(A.yolda||[])]){n.birakSatir();DLM.sil(n)}for(const d of A.D||[])for(const n of d.B||[])DLM.sil(n);if(A.n&&!A.Yc.includes(A.n)&&!DLM.gid.includes(A.n))DLM.sil(A.n);if(A.G){scene.remove(A.G);A.G.traverse(o=>o.geometry?.dispose())}if(A.v)A.v.surH=0;DLM.a=null},
@@ -100,9 +127,11 @@ const DLM={K:{sefer:0,taksi:0,top:0},a:null,v:null,UC:25,
 
  /* ---------------- ok ve yazı ---------------- */
  hedef(){const A=DLM.a;if(!A)return null;const v=A.v;if(VHC.ak!==v)return[v.x,v.p.y+1.6,v.z];if(A.bit||A.d===3||A.d===1)return null;const d=A.is==='dolmus'?A.D[A.k]:A.d===0?A.n:{x:A.b[0],z:A.b[1]};if(!d)return null;if(Math.hypot(d.x-v.x,d.z-v.z)<48)return[d.x,ground(d.x,d.z)+2.1,d.z];const Y=A.sap||A.Y;if(!Y)return[d.x,ground(d.x,d.z)+2,d.z];let i=A.i;if(A.sap){let m=1e9;Y.forEach((q,k)=>{const e=Math.hypot(q[0]-v.x,q[1]-v.z);if(e<m){m=e;i=k}})}const q=Y[Math.min(Y.length-1,DLM.nerede(Y,Y.s[i]+46))];return[q[0],ground(q[0],q[1])+.4,q[1]]},
- yazi(){const A=DLM.a;if(!A)return null;const v=A.v,u=m=>m<950?Math.max(0,Math.round(m/10)*10)+' m':(m/1000).toFixed(1).replace('.',',')+' km';if(VHC.ak!==v)return[A.is==='taksi'?'Taksi işi':'Dolmuş seferi','Direksiyona geç',u(Math.hypot(v.x-S.x,v.z-S.z))];if(A.is==='taksi')return['Taksi işi',A.d===0?'Müşteriye git':A.d===2?A.l.n.replace(/ \(.*/,'')+' · '+CZD.yaz(DLM.ucret()):'',A.Y&&A.d!==3?u(A.Y.boy-Y_(A)):''];if(A.bit)return['Dolmuş seferi','Son durak','%'+A.puan];if(A.Q[0])return[`${A.Q[0].b} TL uzattılar`,`Ücret ${DLM.UC} TL, üstünü ver`,A.Q.length>1?`+${A.Q.length-1}`:''];const d=A.D[A.k];return[`${A.Yc.length}/8 yolcu · ${CZD.yaz(A.has)} · %${A.puan}`,A.Yc.some(n=>n.istek)?'Sağa yanaş, yolcu inecek':d?.son?'Son durağa git':`${A.k+1}. durak (${A.D.length})`,d?u(d.s-A.s):'']},
+ yazi(){const A=DLM.a;if(!A)return null;const v=A.v,u=m=>m<950?Math.max(0,Math.round(m/10)*10)+' m':(m/1000).toFixed(1).replace('.',',')+' km';if(VHC.ak!==v)return[A.is==='taksi'?'Taksi işi':'Dolmuş seferi','Direksiyona geç',u(Math.hypot(v.x-S.x,v.z-S.z))];if(A.is==='taksi')return['Taksi işi',A.d===0?'Müşteriye git':A.d===2?A.l.n.replace(/ \(.*/,'')+' · '+CZD.yaz(DLM.ucret()):'',A.Y&&A.d!==3?u(A.Y.boy-Y_(A)):''];if(A.bit)return['Dolmuş seferi','Son durak','%'+A.puan];if(A.Q[0])return[`${A.Q[0].b} TL uzattılar`,`${A.Q[0].ne}: ${A.Q[0].U} TL, üstünü ver`,A.Q.length>1?`+${A.Q.length-1}`:''];const d=A.D[A.k];return[`${A.Yc.length}/8 yolcu · ${CZD.yaz(A.has)} · %${A.puan}`,A.Yc.some(n=>n.istek)?'Sağa yanaş, yolcu inecek':d?.son?'Son durak: '+d.ad:`${d?.ad} (${A.k+1}/${A.D.length})`,d?u(d.s-A.s):'']},
+/* haritada hattın çizgisi ve durakları; f: dünya → tuval */
+ ciz(g,f,w,r){const A=DLM.a;if(!A||!A.Y||VHC.ak!==A.v&&!A.bas)return;g.strokeStyle='#ffffff';g.lineJoin='round';for(const[c,l]of[['#10233f',w+3],['#ffd34a',w]]){g.strokeStyle=c;g.lineWidth=l;g.beginPath();for(let i=Math.max(0,A.i-6);i<A.Y.length;i+=2){const[x,y]=f(A.Y[i][0],A.Y[i][1]);i>Math.max(1,A.i-5)?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}if(A.D)A.D.forEach((d,k)=>{if(k<A.k)return;const[x,y]=f(d.x,d.z);g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=k===A.k?'#ff5a2a':'#1d4f9c';g.fill();g.lineWidth=2;g.strokeStyle='#fff';g.stroke()})},
  menu(ger){const L_=[];if(DLM.a)L_.push({ad:'Seferi bırak',yap:()=>{DLM.bitir();ger('Sefer bırakıldı.')}});return L_},
- secenek(n,K){const L_=[];if(n.id==='dursun'&&!DLM.a&&GRV.f.dur)L_.push({ad:'Dolmuş hattında çalış',yap:()=>{DLG_.soyle(`Hangi hat? Ücret ${DLM.UC} lira, hasılattan payını alırsın. Yolcuyu sarsma, para üstünü eksik verme.`);DLM.hatSec(n)}});
+ secenek(n,K){const L_=[];if(n.id==='dursun'&&!DLM.a&&GRV.f.dur)L_.push({ad:'Dolmuş hattında çalış',yap:()=>{DLG_.soyle(`Hangi hatta çıkarsın? Tarife belediyenin: tam 40, öğrenci 29 lira; uzak hatlar 45. Yolcuyu sarsma, para üstünü eksik verme.`);DLM.hatSec(n)}});
   if(n.id==='murat'&&!DLM.a)L_.push(K('Taksinde çalışayım',()=>{DLG_.ben();if(n.s.ark<15)return DLG_.soyle('Ekmek teknem bu. Biraz tanışalım, sonra konuşuruz.');DLG_.kapat('Al anahtarı, akşama hesaplaşırız.');DLM.taksiBasla()}));
   if(n.id==='hamdi'){L_.push({ad:'Balık al',yap:()=>BLK.sec()});if(MEK.ENV.balik)L_.push(K(`Tuttuğun balığı sat (${MEK.ENV.balik})`,()=>{const k=MEK.ENV.balik,p=k*45;MEK.ENV.balik=0;CZD.ekle(p);DLG_.ben('al',1.6);n.yap('dinle1',1.5);n.ilis(3);DLG_.soyle(`Taze bunlar, belli. ${k} balık, al sana ${p} lira.`)}))}
   const b=Object.keys(CZD.bal).find(k=>CZD.bal[k]>0);if(b&&['nurten','fatma','ismail','umut','hasan','kemal'].includes(n.id))L_.push(K(`1 kg ${BLK.T[b].ad.toLowerCase()} ver`,()=>{CZD.bal[b]--;CZD.kaydet();DLG_.ben('al',1.6);n.ilis(12);n.ani('balik');DLG_.soyle('Zahmet etmişsin! Akşama tavaya atarız, ellerine sağlık.')}));return L_}};
