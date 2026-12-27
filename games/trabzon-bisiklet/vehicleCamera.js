@@ -1,6 +1,6 @@
 'use strict';
 /* ==== Araç kamerası: yakın, uzak, sürücü gözü, kaput, sinematik. Hıza, frene ve dönüşe yumuşak tepki verir, duvarın önünde durur ==== */
-const VKM={i:0,AD:['Yüksek takip','Uzak','Sürücü gözü','Kaput','Sinematik'],h:0,fv:60,ox:0,sr:0,pz:null,
+const VKM={i:0,AD:['Takip','Uzak','Sürücü gözü','Kaput','Sinematik'],h:0,fv:60,ox:0,sr:0,pz:null,
  deg(){VKM.i=(VKM.i+1)%5;if(VHC.ak&&VHC.ak.tekne&&VKM.i===2)VKM.i=3;S.ly=S.lp=0;VKM.pz=null;toast('Kamera',VKM.AD[VKM.i])},
  fov(f,dt){VKM.fv+=(f-VKM.fv)*(1-Math.exp(-dt*3));const t=VKM.fv+(innerWidth<innerHeight?12:0);if(Math.abs(cam.fov-t)>.05){cam.fov=t;cam.updateProjectionMatrix()}},
  /* sürücünün başı: virajda dışa, frende öne gider */
@@ -16,7 +16,7 @@ const VKM={i:0,AD:['Yüksek takip','Uzak','Sürücü gözü','Kaput','Sinematik'
    VKM.pt=(VKM.pt||0)+dt;const D=VKM.pz?Math.hypot(v.x-VKM.pz[0],v.z-VKM.pz[2]):1e9;if(!VKM.pz||VKM.pt>8.5||D>Math.max(24,hz*2.6)){VKM.pt=0;let b=null;for(let q=0;q<18;q++){const il=lerp(7,Math.max(9,hz*1.6),q%5/4),yn=(q&1?1:-1)*(3.2+(q%4)*1.2),X=v.x+Math.sin(v.h)*il+Math.cos(v.h)*yn,Z=v.z-Math.cos(v.h)*il+Math.sin(v.h)*yn,Y=(v.tekne?SY0+1.2:ground(X,Z))+[.65,1.5,2.6][q%3];if(hit(X,Z,.5,Y))continue;let k=0;for(let i=1;i<8&&!k;i++)if(hit(lerp(X,v.x,i/8),lerp(Z,v.z,i/8),.1,Math.max(Y,v.p.y+1)))k=1;if(!k){b=[X,Y,Z];break}}VKM.pz=b||[v.x-Math.sin(v.h)*7,v.p.y+2.4,v.z+Math.cos(v.h)*7]}
    cam.position.set(...VKM.pz);cp.copy(cam.position);o.bo=null;cam.lookAt(v.x,v.p.y+.9,v.z);VKM.fov(clamp(74-Math.hypot(v.x-VKM.pz[0],v.z-VKM.pz[2])*1.5,26,62),dt);return}
   // omuz arkası: hızlanınca geri kalır, frende yaklaşır
-  VKM.ox+=(clamp(p.ax||0,-8,6)*.075-VKM.ox)*(1-Math.exp(-dt*3));const uz=(m===1?8.6:v.tekne?7.8:v.iki?4.8:5.7)*o.zm*(v.tip==='ticari'?1.08:1)+VKM.ox+Math.min(1.1,hz*.035),up0=(m===1?3.5:v.tekne?4.0:v.iki?3.7:4.65)-S.lp*uz*.8,sh=Math.sin(h),ch=Math.cos(h);
+  VKM.ox+=(clamp(p.ax||0,-8,6)*.075-VKM.ox)*(1-Math.exp(-dt*3));const uz=(m===1?8.6:v.tekne?7.8:v.iki?4.8:5.7)*o.zm*(v.tip==='ticari'?1.08:1)+VKM.ox+Math.min(1.1,hz*.035),up0=(m===1?3.5:v.tekne?4.0:v.iki?2.65:3.35)-S.lp*uz*.8,sh=Math.sin(h),ch=Math.cos(h);
   const D=v.tekne?uz:VKM.mesafe(v,uz,sh,ch,up0,dt),up=lerp(1.75,up0,clamp(D/uz,0,1)),tx=v.x-sh*D,tz=v.z+ch*D,ty=Math.max((v.tekne?SY0+1:ground(tx,tz,v.p.y+2)+.45),(v.tekne?SY0+(p.y-SY0)*.5:v.p.y)+up),k=1-Math.exp(-dt*(gec?5.5:12));/* aracın ilerleyişi olduğu gibi eklenir; yumuşatma yalnız açı ve uzaklık farkına uygulanır */if(!gec&&VKM.ax!==undefined&&VKM.av===v&&Math.hypot(v.x-VKM.ax,v.z-VKM.az)<4){cp.x+=v.x-VKM.ax;cp.z+=v.z-VKM.az;cp.y+=v.p.y-VKM.ay}VKM.av=v;VKM.ax=v.x;VKM.az=v.z;VKM.ay=v.p.y;cp.x+=(tx-cp.x)*k;cp.z+=(tz-cp.z)*k;cp.y+=(ty-cp.y)*(1-Math.exp(-dt*7));
   VKM.sr=clamp(p.kay*.5+(hz>22?(hz-22)*.02:0),0,.5)*(m?0:1);const sa=VKM.sr*.022;cam.position.set(cp.x+Math.sin(clock*37)*sa,cp.y+Math.sin(clock*43)*sa,cp.z);const aim=m||v.tekne?1.4:.87;o.bak(v.x+Math.sin(VKM.h)*aim,(v.tekne?SY0+1.6:v.p.y+(v.iki?1.05:m?1.1:.94)),v.z-Math.cos(VKM.h)*aim,dt,18);VKM.fov(60+clamp(hz-6,0,24)*.55,dt)},
  mesafe(v,D,sh,ch,up,dt){let T=1.9;for(let d=1.9;d<=D+.01;d+=.25){const x=v.x-sh*d,z=v.z+ch*d,y=v.p.y+lerp(1.5,up,d/D);if(hit(x,z,.25,y,v)||hit(x+ch*.25,z+sh*.25,.08,y)||hit(x-ch*.25,z-sh*.25,.08,y))break;T=d}const o=OYN;o.uz=o.uz||T;o.uz+=(T-o.uz)*(1-Math.exp(-dt*(T<o.uz?20:3)));return Math.min(o.uz,T+.35)}};

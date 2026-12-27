@@ -128,7 +128,7 @@ const KENT={
  }
 };
 const REHBER={
- yerler:[],levha:[],havuz:[],
+ yerler:[],levha:[],havuz:[],hucre:new Map(),
  bolge(x,z){
   if(z>20000)return 'Sümela';
   if(rhIn(x,z))return 'Rahmanlı';
@@ -146,7 +146,9 @@ const REHBER={
     const dir=(this.levha.length%2?1:-1),w=r.w/2+.72,x=X-b*w*dir,z=Z+a*w*dir,y=ground(x,z);
     if(r.t!=='main'&&r.t!=='bridge'&&r.n!=='Uzun Sokak'&&i%6===2&&dir===((i-2)%12===0?1:-1))continue;
     if(!Number.isFinite(y)||hit(x,z,.55,y+1.3)||nearRoad(x,z,1,s=>RD[s[2]]===r).d<1||this.levha.some(q=>Math.hypot(q.x-x,q.z-z)<48))continue;
-    this.levha.push({x,y,z,a:a*dir,b:b*dir,ad:r.n,bolge:this.bolge(x,z)})
+    const q={x,y,z,a:a*dir,b:b*dir,ad:r.n,bolge:this.bolge(x,z)};
+    this.levha.push(q);const key=Math.floor(x/140)*65536+Math.floor(z/140);
+    if(!this.hucre.has(key))this.hucre.set(key,[]);this.hucre.get(key).push(q)
    }
   }
  },
@@ -165,7 +167,11 @@ const REHBER={
   $('st').textContent=(n.o&&n.d<14&&RD[n.o[2]].n)||ad||'Trabzon';$('st').style.opacity=1;
   if(this.son&&Math.hypot(S.x-this.son.x,S.z-this.son.z)<6)return;
   this.son={x:S.x,z:S.z};
-  const a=[];for(const q of this.levha){q.d=Math.hypot(q.x-S.x,q.z-S.z);if(q.d<140)a.push(q)}
+  const a=[],ix=Math.floor(S.x/140),iz=Math.floor(S.z/140);
+  for(let i=ix-1;i<=ix+1;i++)for(let j=iz-1;j<=iz+1;j++){
+   const part=this.hucre.get(i*65536+j);if(!part)continue;
+   for(const q of part){q.d=(q.x-S.x)**2+(q.z-S.z)**2;if(q.d<19600)a.push(q)}
+  }
   a.sort((p,q)=>p.d-q.d);
   for(let i=0;i<12;i++){
    const q=a[i];if(!q){if(this.havuz[i])this.havuz[i].group.visible=false;continue}

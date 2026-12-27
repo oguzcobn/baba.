@@ -2,13 +2,15 @@
 const $=i=>document.getElementById(i),V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const touch=matchMedia('(pointer:coarse)').matches;
 const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});
-let pr=Math.min(devicePixelRatio,touch?[1.35,1.1,.9][HFF.k]:2);R.setPixelRatio(pr);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+let kal=touch?Math.min(3,1+HFF.k):0,GQ='oto',pr=1;
+const oran17=()=>AKICI.oran(innerWidth,innerHeight,devicePixelRatio,touch,HFF.k,kal,GQ);
+pr=oran17();R.setPixelRatio(pr);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(62,1,.3,14000);scene.fog=new THREE.FogExp2(0xffffff,.0001);
-const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?72:60;cam.updateProjectionMatrix()};addEventListener('resize',size);size();
+const size=()=>{const w=innerWidth,h=innerHeight;const q=oran17();if(q!==pr){pr=q;R.setPixelRatio(pr)}R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?72:60;cam.updateProjectionMatrix()};addEventListener('resize',size);size();
 const son=new Son(R);if(touch)son.ms=HFF.k?0:2;const ciz=()=>son.ciz(scene,cam);if(touch&&HFF.k)son.bk=0;
 /* güneş: yakın (95 m) ve uzak (620 m) iki gölge kademesi; uzak kademe yalnız yer değişince yenilenir */
 const golge=(n,q,far)=>{const l=new THREE.DirectionalLight(0xffffff,3);l.castShadow=true;l.shadow.mapSize.set(n,n);Object.assign(l.shadow.camera,{left:-q,right:q,top:q,bottom:-q,near:10,far});return l};
-const sun=golge(touch?HFF.k?1024:1536:2048,95,700),sun2=golge(touch?1024:4096,620,5200);sun.shadow.bias=-.0004;sun.shadow.normalBias=.06;sun.shadow.radius=1.6;sun2.intensity=0;sun2.shadow.bias=-.0009;sun2.shadow.normalBias=1.6;sun2.shadow.autoUpdate=false;scene.add(sun,sun.target,sun2,sun2.target);
+const sun=golge(touch?HFF.k?768:1024:1536,95,700),sun2=golge(touch?1024:2048,620,5200);sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=true;sun.shadow.bias=-.0004;sun.shadow.normalBias=.06;sun.shadow.radius=1.6;sun2.intensity=0;sun2.shadow.bias=-.0009;sun2.shadow.normalBias=1.6;sun2.shadow.autoUpdate=false;scene.add(sun,sun.target,sun2,sun2.target);
 
 /* ---- gökyüzü ve deniz: Poly Haven HDR panoramaları (CC0) ---- */
 const U={hk:{value:.88},ssa:G_.ssa,t:G_.t,sd:G_.sun,sk:{value:W1},sU:{value:.6},sE:{value:0},skK:{value:.3},skT:{value:V3(1,1,1)},gr:{value:V3(.2,.2,.2)},env:{value:0},di:{value:0},dc:{value:V3(1,.9,.8)},deep:{value:V3()},fc:{value:V3()},fd:{value:.0001},si:{value:5}};
@@ -150,8 +152,22 @@ function camera(dt,t){
  if(S.mode==='fly'){S.h+=((key.rt?1:0)-(key.lt?1:0))*dt*.9;const sp=((key.up?1:0)-(key.dn?1:0))*85;S.fv=(S.fv||0)+(sp-(S.fv||0))*Math.min(1,dt*2);const h=S.h+S.ly,p=S.lp-.18;S.fx+=Math.sin(h)*Math.cos(p)*S.fv*dt;S.fz-=Math.cos(h)*Math.cos(p)*S.fv*dt;S.fy+=Math.sin(p)*S.fv*dt;if(S.z>2e4){S.fx=clamp(S.fx,-1300,1300);S.fz=clamp(S.fz,SUZ-1300,SUZ+1300)}else if(rhIn(S.x,S.z)){S.fx=clamp(S.fx,RH0[0]-900,RH0[0]+900);S.fz=clamp(S.fz,RH0[1]-900,RH0[1]+900)}else{S.fx=clamp(S.fx,GX+300,GX+NX*G-300);S.fz=clamp(S.fz,-3500,GZ+NZ*G-300)}S.fy=clamp(S.fy,Math.max(3,hAt(S.fx,S.fz)+4),1100);cam.position.set(S.fx,S.fy,S.fz);cam.lookAt(S.fx+Math.sin(h)*Math.cos(p),S.fy+Math.sin(p),S.fz-Math.cos(h)*Math.cos(p));return}
  if(!drag&&S.v>1){S.ly*=1-Math.min(1,dt*1.6);S.lp*=1-Math.min(1,dt*1.6)}
  const h=S.h+S.ly;if(S.cam===1){const p=S.pitch*.7+S.lp;cam.position.set(S.x-Math.sin(S.h)*.34,S.y+1.72,S.z+Math.cos(S.h)*.34);cam.up.set(0,1,0);cam.lookAt(cam.position.x+Math.sin(h)*Math.cos(p-.3),cam.position.y+Math.sin(p-.3),cam.position.z-Math.cos(h)*Math.cos(p-.3));cam.rotateZ(-S.st*Math.min(.12,S.v*.012));return}
- let D=(S.cam===2?11:4.55)*OYN.zm,up=(S.cam===2?5:3.95)-S.lp*D*.8;const sh=Math.sin(h),ch=Math.cos(h);D=Math.max(1.6,OYN.mesafe(D,sh,ch,up,dt));
- const tx=S.x-sh*D,tz=S.z+ch*D,ty=Math.max(ground(tx,tz,S.y+2)+.6,S.y+up),k=1-Math.exp(-dt*7);cp.x+=(tx-cp.x)*k;cp.z+=(tz-cp.z)*k;cp.y+=(ty-cp.y)*k;cam.position.copy(cp);cam.up.set(0,1,0);const ileri=S.cam===0?.83:1.5;OYN.bak(S.x+Math.sin(S.h)*ileri,S.y+(S.cam===0?1.17:1.35)+S.pitch,S.z-Math.cos(S.h)*ileri,dt,18)}
+ const yakin=S.cam===0, hiz=clamp(Math.abs(S.v)/15,0,1);
+ let D=(yakin?3.73+hiz*.24:11)*OYN.zm;
+ const up=(yakin?2.31+hiz*.10:5)-S.lp*D*.8,sh=Math.sin(h),ch=Math.cos(h);
+ D=Math.max(1.35,OYN.mesafe(D,sh,ch,up,dt));
+ // Bisikletle birlikte ötele, sadece dönüş ve eğimi yumuşat.
+ const takip=AKICI.bisiklet;
+ if(yakin&&takip&&clock-takip.t<.12&&Math.hypot(S.x-takip.x,S.z-takip.z)<2.5){
+  cp.x+=S.x-takip.x;cp.z+=S.z-takip.z
+ }
+ const kayit=AKICI.bisiklet??={};kayit.x=S.x;kayit.z=S.z;kayit.t=yakin?clock:-1;
+ const tx=S.x-sh*D,tz=S.z+ch*D,ty=Math.max(ground(tx,tz,S.y+2)+.6,S.y+up);
+ const k=1-Math.exp(-dt*(yakin?10:7));
+ cp.x+=(tx-cp.x)*k;cp.z+=(tz-cp.z)*k;cp.y+=(ty-cp.y)*(1-Math.exp(-dt*8));
+ cam.position.copy(cp);cam.up.set(0,1,0);
+ const ileri=yakin?1.17:1.5;
+ OYN.bak(S.x+Math.sin(S.h)*ileri,S.y+(yakin?1.1:1.35)+S.pitch*(yakin?.65:1),S.z-Math.cos(S.h)*ileri,dt,18) }
 
 /* ---- arayüz ---- */
 let toT;function toast(b,s){const t=$('toast');t.innerHTML='<b></b><span></span>';t.children[0].textContent=b;t.children[1].textContent=s;t.classList.remove('off');clearTimeout(toT);toT=setTimeout(()=>t.classList.add('off'),5200)}
@@ -199,19 +215,21 @@ function balkon(c){const L_=[[],[]];for(const[x0,z0,x1,z1,yg,fl,nx,nz,uo,U_,col,
    const yd=dk?Math.max(hAt(x0,z0),hAt(x1,z1))+4.1:-99;for(let f=1;f<fl;f++)if(yg+3*f>yd)L_[ty].push([x,yg+3*f+.22,z,w*cw-.22,nx,nz,col])}}
  c.g=new THREE.Group();const M=new THREE.Matrix4,X=V3(),Z=V3(),Y=V3(0,1,0),K=new THREE.Color;L_.forEach((a,i)=>{if(!a.length)return;const o=new THREE.InstancedMesh(bG[i],MAT.col,a.length);a.forEach(([x,y,z,w,nx,nz,k],q)=>{X.set(nz,0,-nx);Z.set(nx,0,nz);M.makeBasis(X.multiplyScalar(w),Y,Z).setPosition(x,y,z);o.setMatrixAt(q,M);o.setColorAt(q,K.setRGB(...k).lerp(new THREE.Color(.8,.78,.74),h2(x|0,z|0)<.35?.75:.1))});o.castShadow=!i;o.receiveShadow=true;c.g.add(o)});scene.add(c.g)}
 /* sürücünün çevresindeki yeşil zeminde gerçek ot tutamları */
-const OT={R:touch?17:25,n:touch?[2100,1500,1000][HFF.k]:9500,o:null,p:null,k:0};function otlar(){if(!OT.o){const o=OT.o=new THREE.InstancedMesh(otGeo,otMat,OT.n);o.frustumCulled=false;o.receiveShadow=true;OT.p=new Float32Array(OT.n*2).fill(1e9);const K=new THREE.Color;for(let i=0;i<OT.n;i++){o.setMatrixAt(i,mm.makeScale(0,0,0));o.setColorAt(i,K.setRGB(.46+h2(i,3)*.26,.56+h2(i,4)*.22,.40+h2(i,5)*.16))}scene.add(o)}
- const yk=S.mode==='ride'||cam.position.y-hAt(cam.position.x,cam.position.z)<25;OT.o.visible=yk;if(!yk)return;const cx=cam.position.x-Math.sin(S.h)*-OT.R*.55,cz=cam.position.z-Math.cos(S.h)*OT.R*.55,D=OT.R*2,st=OT.f?OT.n:OT.n>>3;OT.f=0;let ch=0;for(let q=0;q<st;q++){const i=OT.k=(OT.k+1)%OT.n,a=h2(i,11)*D,b=h2(i,12)*D,x=a+Math.round((cx-a)/D)*D,z=b+Math.round((cz-b)/D)*D;if(OT.p[i*2]===x&&OT.p[i*2+1]===z)continue;OT.p[i*2]=x;OT.p[i*2+1]=z;ch=1;
+const OT={R:touch?17:25,n:touch?[2100,1500,1000][HFF.k]:9500,o:null,p:null,k:0};function otlar(){if(!OT.o){const o=OT.o=new THREE.InstancedMesh(otGeo,otMat,OT.n);o.frustumCulled=false;o.receiveShadow=true;OT.p=new Float64Array(OT.n*2).fill(1e9);const K=new THREE.Color;for(let i=0;i<OT.n;i++){o.setMatrixAt(i,mm.makeScale(0,0,0));o.setColorAt(i,K.setRGB(.46+h2(i,3)*.26,.56+h2(i,4)*.22,.40+h2(i,5)*.16))}scene.add(o);o.count=otSayisi()}
+ const yk=S.mode==='ride'||cam.position.y-hAt(cam.position.x,cam.position.z)<25;OT.o.visible=yk&&OT.o.count>0;if(!OT.o.visible)return;const cx=cam.position.x-Math.sin(S.h)*-OT.R*.55,cz=cam.position.z-Math.cos(S.h)*OT.R*.55,D=OT.R*2,st=Math.min(OT.o.count,OT.f?1500:Math.ceil(OT.o.count/12));OT.f=0;let ch=0;for(let q=0;q<st;q++){const i=OT.k=(OT.k+1)%OT.o.count,a=h2(i,11)*D,b=h2(i,12)*D,x=a+Math.round((cx-a)/D)*D,z=b+Math.round((cz-b)/D)*D;if(OT.p[i*2]===x&&OT.p[i*2+1]===z)continue;OT.p[i*2]=x;OT.p[i*2+1]=z;ch=1;
   const g=GRN[Math.round((z-GZ)/G)*NX+Math.round((x-GX)/G)]||0,y=hAt(x,z);let s=g>.35&&h2(i,13)<g?.15+h2(i,14)**2.4*.52:0;if(s&&(z>2e4&&(suYol(x,z-SUZ)[0]<3.4||suAvlu(x,z-SUZ)>-1)||Math.hypot(x-L.manastir.p[0],z-L.manastir.p[1])<27||shCim(x,z)||KMZ.some(P=>Math.abs(P[0][0]-x)<260&&Math.abs(P[0][1]-z)<330&&kmD(P,x,z)>-.4)||bzTas(x,z)||golD(x,z)>-1.2||inYat(x,z,1)||inTsG(x,z,-.5)||inOk(x,z,.3)||inTs(x,z,.3)||inPl(x,z,.3)||inMey(x,z)||YOL.icinde(x,z,.5)||roadGap(x,z).d<2.3||hit(x,z,.25,y+.5)))s=0;OT.o.setMatrixAt(i,s?mm.compose(vv.set(x,y-.03,z),qq.setFromAxisAngle(U1,h2(i,15)*6.28),sc2.set(s*1.25,s*(.7+h2(i,16)*.7),s*1.25)):mm.makeScale(0,0,0))}if(ch)OT.o.instanceMatrix.needsUpdate=true}
 const U1=V3(0,1,0),sc2=V3();
 const HAL={o:[],k:new Map(),M0:new THREE.Matrix4().makeScale(0,0,0),tik(a){if(!HAL.o.length)return;const ac=hav.visible,L=ac?a.slice(0,HAL.o.length).map(q=>q[1]):[];for(const[p,o]of HAL.k)if(!L.includes(p)){p.ha[0].setMatrixAt(p.ha[1],p.hm);p.ha[0].instanceMatrix.needsUpdate=true;o.visible=false;HAL.k.delete(p)}
  let nb=3;for(const p of L){if(HAL.k.has(p)||!p.ha||nb--<=0)continue;const o=HAL.o.find(o=>!o.visible);if(!o)break;const q=o.geometry.attributes.position;for(let i=0;i<q.count;i++){const x=p[0]+(i%11-5)*1.9,z=p[2]+((i/11|0)-5)*1.9;q.setXYZ(i,x,ground(x,z,p[1]+3)+.03,z)}q.needsUpdate=true;p.hm??=(()=>{const m=new THREE.Matrix4();p.ha[0].getMatrixAt(p.ha[1],m);return m})();p.ha[0].setMatrixAt(p.ha[1],HAL.M0);p.ha[0].instanceMatrix.needsUpdate=true;o.visible=true;HAL.k.set(p,o)}}};
-let vt=0;function vis(f){{const uz=cam.position.z>15e3;SUG.visible=uz;if(uz!==!!S.guz){S.guz=uz;for(const k of SKY){k.d0??=k.d[0];k.d[0]=uz?Math.abs(k.d0):k.d0}if(uz&&skyI===4){S.esk=1;setSky(0)}else if(!uz&&S.esk){S.esk=0;setSky(skyI?skyI:4)}else setSky(skyI)}}if(f)OT.f=1;otlar();if(!f&&(vt=(vt+1)%12))return;{let nb=f?9:1;for(const c of BC_.values()){const d=Math.hypot(c.x-cam.position.x,c.z-cam.position.z);if(!c.g&&d<BR_&&nb-->0)balkon(c);if(c.g)c.g.visible=d<BR_+25}if(!hav.visible&&HAL.k.size)HAL.tik([]);if(hav.visible){for(const c of hav.children)c.visible=Math.hypot(c.cx-cam.position.x,c.cz-cam.position.z)<1200;const a=[];for(const p of LP){const d=Math.hypot(p[0]-S.x,p[2]-S.z);if(d<60)a.push([d,p])}a.sort((x,y)=>x[0]-y[0]);/* lamba sık dizilen sokakta ışık üst üste binip zemini patlatmasın */const sk_=1/Math.max(1,Math.pow(a.filter(q=>q[0]<26).length/2,.85));KF3.lam=a.slice(0,3);HAL.tik(a);PL.forEach((l,i)=>{const p=a[i];l.intensity=p?(SKY[skyI].nt>.8?46:30)*sk_:0;if(p)l.position.set(p[1][0],p[1][1]+5.6,p[1][2])})}}{const q=[];for(const c of CH.values()){const d=Math.hypot(c.x-cam.position.x,c.z-cam.position.z);if(c.sg&&d<850)q.push([d,c]);if(c.side)c.side.visible=d<950}q.sort((a,b)=>a[0]-b[0]);for(const[o,x,z,r]of DET)o.visible=Math.hypot(x-cam.position.x,z-cam.position.z)<r;for(let i=0;i<Math.min(q.length,f?7:1);i++)buildSide(q[i][1])}const x=cam.position.x,z=cam.position.z,F=skyI===3?1700:S.mode==='ride'?3000:4600;for(const c of CH.values()){const d=Math.hypot(c.x-x,c.z-z);c.g.visible=d<F;if(c.shop)c.shop.visible=d<900;if(c.lamp)c.lamp.visible=d<1000;const n=d<(S.mode==='ride'?1000:S2.q*1.75);if(c.cat)c.cat.visible=d<(touch?600:1500);if(c.sh!==n){c.sh=n;for(const o of c.near)o.castShadow=n}if(c.t1.length+c.t2.length)for(const o of c.near)if(o.isInstancedMesh)o.visible=d<F*.7}}
+let vt=0;function vis(f){UZAK17.tik(f);{const uz=cam.position.z>15e3;SUG.visible=uz;if(uz!==!!S.guz){S.guz=uz;for(const k of SKY){k.d0??=k.d[0];k.d[0]=uz?Math.abs(k.d0):k.d0}if(uz&&skyI===4){S.esk=1;setSky(0)}else if(!uz&&S.esk){S.esk=0;setSky(skyI?skyI:4)}else setSky(skyI)}}if(f)OT.f=1;otlar();if(!f&&vis.mode===S.mode&&(vt=(vt+1)%10))return;
+ if(!f&&vis.sky===skyI&&vis.mode===S.mode&&vis.kal===kal&&Math.hypot(cam.position.x-vis.x,cam.position.z-vis.z)<2&&clock-vis.t<1)return;
+ vis.x=cam.position.x;vis.z=cam.position.z;vis.sky=skyI;vis.mode=S.mode;vis.kal=kal;vis.t=clock;{let nb=f?9:1;for(const c of BC_.values()){const d=Math.hypot(c.x-cam.position.x,c.z-cam.position.z);if(!c.g&&d<BR_&&nb-->0)balkon(c);if(c.g)c.g.visible=d<BR_+25}if(!hav.visible&&HAL.k.size)HAL.tik([]);if(hav.visible){for(const c of hav.children)c.visible=Math.hypot(c.cx-cam.position.x,c.cz-cam.position.z)<1200;const a=[];for(const p of LP){const dx=p[0]-S.x,dz=p[2]-S.z,d=dx*dx+dz*dz;if(d<3600)a.push([Math.sqrt(d),p])}a.sort((x,y)=>x[0]-y[0]);/* lamba sık dizilen sokakta ışık üst üste binip zemini patlatmasın */const sk_=1/Math.max(1,Math.pow(a.filter(q=>q[0]<26).length/2,.85));KF3.lam=a.slice(0,3);HAL.tik(a);PL.forEach((l,i)=>{const p=a[i];l.intensity=p?(SKY[skyI].nt>.8?46:30)*sk_:0;if(p)l.position.set(p[1][0],p[1][1]+5.6,p[1][2])})}}{const q=[];for(const c of CH.values()){const d=Math.hypot(c.x-cam.position.x,c.z-cam.position.z);if(c.sg&&d<850)q.push([d,c]);if(c.side)c.side.visible=d<950}q.sort((a,b)=>a[0]-b[0]);for(const[o,x,z,r]of DET)o.visible=Math.hypot(x-cam.position.x,z-cam.position.z)<r;for(let i=0;i<Math.min(q.length,f?7:1);i++)buildSide(q[i][1])}const x=cam.position.x,z=cam.position.z,F=S.mode==='ride'?Math.min(skyI===3?1700:3000,(touch?[2400,2150,1850,1550,1300]:[3000,2800,2450,2100,1650])[kal]):4600;for(const c of CH.values()){const d=Math.hypot(c.x-x,c.z-z);c.g.visible=d<F;if(c.shop)c.shop.visible=d<900;if(c.lamp)c.lamp.visible=d<1000;const n=d<(S.mode==='ride'?(touch?470:780):S2.q*1.75);if(c.cat)c.cat.visible=d<(touch?600:1500);if(c.sh!==n){c.sh=n;for(const o of c.near)o.castShadow=n}if(c.t1.length+c.t2.length)for(const o of c.near)if(o.isInstancedMesh)o.visible=d<F*.7}}
 
 /* ---- kurulum ---- */
 let clock=0,last=0,fr=0,slow=0,ut=0,plane;
 /* kare zamanlaması: tarayıcının saat dalgalanması ekranın gerçek yenileme aralığına oturtulur, hareket eşit adımlarla akar */
 let kP=0,kB=0,kL=[];function akis(ham){if(ham<.002||ham>.045)return ham;kL.push(ham);if(kL.length>40)kL.shift();if(kL.length>=20&&(kL.length<40||fr%20===0)){const q=[...kL].sort((a,b)=>a-b);kP=q[q.length>>1]}if(!kP)return ham;const n=Math.max(1,Math.round((ham+kB)/kP)),d=n*kP;kB=clamp(kB+ham-d,-.02,.02);const e=kB*.08;kB-=e;return Math.min(.05,d+e)}
-function frame(dt){son.dt=dt;dt=SLH.zaman(dt);SLH.tik(dt);clock+=dt;{const n=S.mode==='ride'?.3:1.5;if(cam.near!==n){cam.near=n;cam.updateProjectionMatrix()}}U.t.value=clock;golTik(clock);NMR.tik(dt);if(S.mode==='ride'){OYN.guncelle(dt);NMR.uygula()}camera(dt,clock);denizTik(clock);sky.position.copy(cam.position);const cx=S.mode==='ride'?S.x:cam.position.x,cz=S.mode==='ride'?S.z:cam.position.z,sy=S.mode==='ride'?S.y:hAt(cx,cz);gunes(cx,sy,cz);
+function frame(dt){son.dt=dt;dt=SLH.zaman(dt);SLH.tik(dt);clock+=dt;{const n=S.mode==='ride'?.3:1.5;if(cam.near!==n){cam.near=n;cam.updateProjectionMatrix()}}U.t.value=clock;golTik(clock);NMR.tik(dt);if(S.mode==='ride'){OYN.guncelle(dt);NMR.uygula()}camera(dt,clock);denizTik(clock);sky.position.copy(cam.position);const cx=S.mode==='ride'?S.x:cam.position.x,cz=S.mode==='ride'?S.z:cam.position.z,sy=S.mode==='ride'?S.y:hAt(cx,cz);gunes(cx,sy,cz);if(AKICI.golge(clock,kal,touch,cx,cz))sun.shadow.needsUpdate=true;
  {const fp=!!VHC.ak&&OYN.d==='ARACTA'&&VKM.i===2&&!VHC.ak.tekne;MAN.g.visible=!(S.mode==='ride'&&!VHC.ak&&(S.cam===1||OYN.man&&OYN.otr));if(MAN.m&&MAN.fp!==fp){MAN.fp=fp;MAN.m.material[1].visible=MAN.m.material[2].visible=!fp}sacLod();SACF.tik(dt)}bike.visible=S.mode!=='fly'||!!OYN.bis;SAAT.tik(dt);if(S.mode!=='intro'){VHC.tik(dt);PRKD.tik();TRF.isikCiz();TRF.taksiTik(dt);DLM.tik(dt);KVG.tik(dt);YUZ.tik(dt);traffic(dt,clock);cevTik(dt);mekanTik(dt);NPC.tik(dt);KENT.tik(dt);GRV.tik(dt);SEMT.tik(dt);YASAM.tik(dt)}MYD.tik();GSP.tik(dt);NHD.tik(dt);AG3.tik(dt);EVM.tik(dt);vis();
  for(const f of FLAGS){const p=f.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(clock*4-p.getX(i)*.9)*p.getX(i)*.07);p.needsUpdate=true}
  if(rain.visible){rain.position.copy(cam.position);const p=rain.geometry.attributes.position.array,q=rain._k??=cam.position.clone(),ux=cam.position.x-q.x,uz=cam.position.z-q.z,uy=cam.position.y-q.y,sc=Math.hypot(ux,uz)>4,ax=sc?0:ux,az=sc?0:uz,sd=dt>0?.025/dt:0;q.copy(cam.position);/* damla dünyada düşey iner; ilerledikçe kameraya eğik gelir */const sar=(v)=>v>13?v-26:v<-13?v+26:v;for(let i=1;i<p.length;i+=6){let y=p[i]-dt*22-(sc?0:uy);if(y<-9)y+=20;else if(y>11)y-=20;const x=sar(p[i-1]-ax),z=sar(p[i+1]-az);p[i-1]=x;p[i]=y;p[i+1]=z;p[i+2]=x+.02+ax*sd;p[i+3]=y+.55;p[i+4]=z+az*sd}rain.geometry.attributes.position.needsUpdate=true}
@@ -220,13 +238,29 @@ function frame(dt){son.dt=dt;dt=SLH.zaman(dt);SLH.tik(dt);clock+=dt;{const n=S.m
  if((ut+=dt)>.12&&S.mode!=='intro'){ut=0;labels();mini();ETK.ara();ETK.yenile();if(S.mode==='ride'){const n=nearRoad(S.x,S.z,2);const sk_=S.z>2e4?'Sümela Manastırı':MKZ.find(m=>m.ad&&m.d(S.x,S.z)>0)?.ad||(n.o&&n.d<14?RD[n.o[2]].n:'Ara sokak'),e_=$('st');REHBER.goster(n,sk_);const V_=VHC.ak;$('sp').textContent=V_?Math.round(V_.hiz()*(V_.tekne?1.944:3.6))+(V_.tekne?' knot':' km/sa')+(V_.iki||V_.tekne?'':' · '+(V_.p.vites<0?'geri':V_.p.vites+'. vites'))+' · yakıt %'+Math.round(V_.yakit/V_.T.depo*100)+(V_.hasar>1?' · hasar %'+Math.round(V_.hasar):''):Math.round((OYN.yaya()?OYN.vg||0:S.v)*3.6)+' km/sa · rakım '+Math.max(0,Math.round(S.y+(S.z>2e4?SUB:0)))+' m';for(const l of LM)if(!seen.includes(l.id)&&Math.hypot(l.p[0]-S.x,l.p[1]-S.z)<Math.max(75,l.r+85,l.id==='liman'?300:0,l.id==='havalimani'?300:0,l.id==='ktu'?150:0)){seen.push(l.id);try{localStorage.setItem('trabzon-damga',JSON.stringify(seen))}catch(e){}if(l.id!=='meydan'){toast(l.n,l.s);bell()}break}}else if(S.mode==='fly'){$('st').textContent='Trabzon üstünde';$('sp').textContent=Math.round(S.fy)+' m · bakmak için sürükle'}}
  ciz()}
 /* görüntü kalitesi: otomatikte cihaz zorlanırsa kademe kademe iner */
-let kal=0,GQ='oto';const ta=()=>scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true});
-function kalite(k){kal=k;pr=(GQ==='yuksek'?touch?Math.min(devicePixelRatio,1.6):clamp(devicePixelRatio,1.5,2):Math.min(devicePixelRatio,touch?[1.35,1.1,.9][HFF.k]:2))*[1,1,.82,.68,.62][k];R.setPixelRatio(pr);size();son.ao=k<2;son.ya=k<2;son.sis=k<3?1:0;{const b=k<2&&!(touch&&HFF.k)?1:0;if(b!==son.bk){son.bk=b;son.w=0}}son.off=k>3;const g=k<3,e=k<4;if(sun2.castShadow!==g||R.shadowMap.enabled!==e){sun2.castShadow=g;R.shadowMap.enabled=e;S2.x=1e9;ta()}if(OT.o)OT.o.count=k<2?OT.n:k<4?OT.n>>1:0;son.ms=k<2?(touch?HFF.k?0:2:4):0}
-const dusur=()=>{if(kal<4)kalite(kal+1)};
-$('tGfx').onclick=()=>{GQ=GQ==='oto'?'yuksek':GQ==='yuksek'?'hafif':'oto';kalite(GQ==='hafif'?3:0);fr=slow=0;$('tGfx').textContent={oto:'Görüntü: oto',yuksek:'Görüntü: yüksek',hafif:'Görüntü: hafif'}[GQ]};
+function otSayisi(){return Math.round(OT.n*[1,.88,.64,.43,.23][kal])}
+function kalite(k){
+ kal=k;size();const yuk=GQ==='yuksek';son.off=GQ==='hafif';
+ son.ao=k<2;son.ya=k<2;son.sis=k<3?1:0;
+ const blur=k<2&&!(touch&&HFF.k)?1:0;if(blur!==son.bk){son.bk=blur;son.w=0}
+ son.ms=k<1?(yuk?(touch?2:4):touch?0:2):0;
+ if(OT.o)OT.o.count=otSayisi();
+ sun.shadow.needsUpdate=true
+}
+$('tGfx').onclick=()=>{
+ GQ=GQ==='oto'?'yuksek':GQ==='yuksek'?'hafif':'oto';
+ AKICI.sifirla();kalite(GQ==='hafif'?4:GQ==='yuksek'?0:touch?1+HFF.k:0);
+ $('tGfx').textContent={oto:'Görüntü: oto',yuksek:'Görüntü: yüksek',hafif:'Görüntü: hafif'}[GQ]
+};
 /* açılış filmi: oynarken üç boyutlu sahne beklemede kalır */
 const hv=$('hv');let hk=0;{const az=matchMedia('(prefers-reduced-motion:reduce)').matches;hv.classList.add('on');if(!az&&!HFF.k){hv.muted=true;hv.src=innerWidth*devicePixelRatio<1300&&innerWidth<900||navigator.connection?.saveData?'video/hero_720.mp4':hv.dataset.src;hv.play()?.catch(()=>{})}hv.onerror=()=>{if(!hv.poster)hv.classList.remove('on')}}
-function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||.016);if(document.hidden||!$('map').classList.contains('off')||S.mode==='intro'&&hv.classList.contains('on')&&++hk>4){last=t;return}if(t-last>26)slow++;last=t;if(++fr===75){if(slow>42&&GQ==='oto')dusur();fr=slow=0}frame(akis(dt))}
+function loop(t){
+ requestAnimationFrame(loop);
+ const ms=t-last;last=t;
+ if(document.hidden||!$('map').classList.contains('off')||S.mode==='intro'&&hv.classList.contains('on')&&++hk>4){AKICI.bisiklet=null;return}
+ if(S.mode==='ride'&&GQ==='oto'){const k=AKICI.olc(ms,kal,touch);if(k!==kal)kalite(k)}
+ fr=(fr+1)%120;frame(akis(Math.min(.05,ms/1000||.016)))
+}
 function boot(){
 const bo=HFF.bosalt;buildWorld(scene);bo();landmarks(scene);bo();kampusKur(scene);tahtaliKur(scene);boztepeKur(scene);sehirKur(scene);YOL.kur(scene);bo();seraKur(scene);denizKur(scene);mekanKur(scene);TRF.kur(scene);ekAgac(scene);REHBER.kur();balkonHazir();drawBase();
  // sokak lambaları
@@ -251,6 +285,6 @@ const bo=HFF.bosalt;buildWorld(scene);bo();landmarks(scene);bo();kampusKur(scene
   HAL.m=m.clone();HAL.m.color=m.color;HAL.m.polygonOffsetFactor=HAL.m.polygonOffsetUnits=-2;HAL.o=Array.from({length:TEL?8:16},()=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(19,19,10,10).rotateX(-Math.PI/2),HAL.m);o.frustumCulled=false;o.visible=false;scene.add(o);return o})}
  MYD.dukkan(scene);AG3.yukle();KYF.kur();SPK.kur();EVM.kur(scene);YASAM.kur();OYN.ustKur();VHC.kur();PRKD.kur(scene);ETK.kur();RAD.kur();SRS.kur();SLH.kur();KVG.kur();DLM.kur();DLG_.kur();NPC.kur();GRV.kur();YUZ.yukle();setSky(4);VIRA.kur();S.y=ground(S.x,S.z);bike.position.set(S.x,S.y,S.z);place(...L.meydan.p,START);ride(0);
  HFF.bitir(scene,[bike,...(VHC.yk||[]).map(v=>v.g||v.M?.g).filter(Boolean)]);
- $('go').disabled=false;$('go').textContent='Bisiklete bin';$('go').onclick=()=>{audio();HFF.oyunda();S.mode='dive';S.k=0;S.k0=cam.position.clone();$('start').classList.add('off');$('start').inert=true;setTimeout(()=>{hv.pause();hv.removeAttribute('src');hv.load();hv.remove()},900);$('hud').classList.remove('off')};
+ UZAK17.kur();kalite(kal);$('go').disabled=false;$('go').textContent='Bisiklete bin';$('go').onclick=()=>{audio();HFF.oyunda();S.mode='dive';S.k=0;S.k0=cam.position.clone();$('start').classList.add('off');$('start').inert=true;setTimeout(()=>{hv.pause();hv.removeAttribute('src');hv.load();hv.remove()},900);$('hud').classList.remove('off')};
  if(!window.TEST)requestAnimationFrame(loop)}
 setTimeout(()=>Promise.race([zemAc(),new Promise(o=>setTimeout(o,4000))]).then(()=>{try{boot()}catch(e){console.error(e);$('go').textContent='Açılamadı: tarayıcı 3B desteklemiyor olabilir'}}),60);

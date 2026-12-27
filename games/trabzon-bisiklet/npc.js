@@ -42,7 +42,7 @@ const NPC={L:{},A:[],yk:[],ok:false,I:null,H:{},KAP:10,sure:0,GIZ:70,
   // seyrek işler: kim yakında, kimin saati geldi (saniyede iki kez, sırayla)
   if((NPC.st=(NPC.st||0)-dt)<=0){NPC.st=.5;cobanKisi();NPC.yk=[];for(const n of NPC.A){n.D=Math.hypot(n.x-px,n.z-pz);n.plan(n.D>NPC.GIZ);n.D=Math.hypot(n.x-px,n.z-pz);if(n.D<NPC.GIZ+(n.D0?6:0)){n.D0=1;NPC.yk.push(n)}else{n.D0=0;n.birakSatir()}}}
   for(const n of NPC.yk){n.D=Math.hypot(n.x-px,n.z-pz);const s=n.D<28||n.kon||n.sl||n.kv?1:n.D<45?3:6;n.bd=(n.bd||0)+dt;if((NPC.kare+n.no)%s)continue;n.tik(Math.min(.25,n.bd),s>1);n.bd=0}
-  for(const q in NPC.H){const H=NPC.H[q];H.o.count=NPC.KAP;H.o.instanceMatrix.needsUpdate=true;H.t.needsUpdate=true;H.o.visible=H.sa.some(Boolean)}
+  for(const q in NPC.H){const H=NPC.H[q];let top=H.sa.length;while(top&&!H.sa[top-1])top--;H.o.count=top;H.o.visible=top>0;if(top){H.o.instanceMatrix.needsUpdate=true;H.t.needsUpdate=true}}
   NPC.balonlar(dt);NPC.sure+=(performance.now()-t0-NPC.sure)*.05},
  kaydet(){try{const o={};for(const n of NPC.A)if(!n.gec)o[n.id]=n.s;localStorage.setItem('trabzon-npc',JSON.stringify(o))}catch(e){}},
  kur(){let K={};try{K=JSON.parse(localStorage.getItem('trabzon-npc')||'{}')}catch(e){}NPC.yukle();npcListe().forEach(d=>{const n=new Kisi(d);if(K[d.id])Object.assign(n.s,K[d.id]);NPC.A.push(n);NPC.L[d.id]=n;n.plan(true)})}};
