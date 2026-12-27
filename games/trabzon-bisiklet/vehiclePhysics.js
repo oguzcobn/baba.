@@ -15,7 +15,7 @@ const VPH={G:9.81,RO:1.204,DT:1/60,ALT:4,
  scooter:{ad:'Scooter',iki:1,m:128,P:9,T:[[1600,7],[3500,9.6],[5500,11.2],[7000,11],[8600,8.4]],vt:[2.6],son:7.6,geri:0,cvt:1,cek:'arka',hcg:.62,on:.42,mu:.92,cda:.52,crr:.018,fr:7.4,dir:.62,depo:6,tuk:2.4,sar:1.9,rol:1650,kes:8600,W:.32,L:1.86,wf:-.62,wr:.62,r:.275},
  taka:{ad:'Taka',tekne:1,m:4200,P:30,it:5200,geriIt:2300,depo:90,rol:650,kes:2200}},
  /* aracın yeni fizik durumu */
- yeni(tip,x,z,h){const T=VPH.TIP[tip],A=ARC[tip],o={u:0,w:0,r:0,vites:1,vg:0,dev:0,gaz:0,fren:0,dir:0,ef:0,wOn:0,wAr:0,donOn:0,donAr:0,ax:0,ay:0,y:0,vy:0,pit:0,rol:0,vp:0,vr:0,sus:[0,0,0,0],kay:0,yat:0,hava:0,uy:0,pat:[0,0,0,0]};
+ yeni(tip,x,z,h){const T=VPH.TIP[tip],A=ARC[tip],o={u:0,w:0,r:0,vites:1,vg:0,dev:0,gaz:0,fren:0,dir:0,ef:0,wOn:0,wAr:0,donOn:0,donAr:0,ax:0,ay:0,y:T.tekne?0:ground(x,z),vy:0,pit:0,rol:0,vp:0,vr:0,sus:[0,0,0,0],kay:0,yat:0,hava:0,uy:0,pat:[0,0,0,0]};
   o.a=T.tekne?0:Math.abs(A?.wf??T.wf);o.b=T.tekne?0:(A?.wr??T.wr);o.dn=o.a+o.b;o.R=A?.r??T.r;o.iz=A?A.W-.115:0;o.Iz=T.m*(o.dn*o.dn)*.26||1;return o},
  tork(T,d){const E=T.T;if(d<=E[0][0])return E[0][1];for(let i=1;i<E.length;i++)if(d<=E[i][0])return lerp(E[i-1][1],E[i][1],(d-E[i-1][0])/(E[i][0]-E[i-1][0]));return Math.max(0,E.at(-1)[1]*(1-(d-E.at(-1)[0])/260))},
  tutus(T,p,yag){return T.mu*(yag?.64:1)},

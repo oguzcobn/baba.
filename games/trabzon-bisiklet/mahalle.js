@@ -79,6 +79,7 @@ const SEMT={
   if(f.t>28)this.bitir('ayril')
  },
  poz(o,n){
+  KENT.poz(o,n);
   const f=this.kavga;if(!f||(n&&n!==f.n))return;
   const kalan=f.sonraki-f.t;
   const t=n?.id?(f.uzat ? .98-f.uzat*2:clamp(.5-kalan/.95,0,.5)):clamp(1-f.vur/.67,0,1);
@@ -103,29 +104,8 @@ const SEMT={
    if(Math.abs(y-S.y)<1.5&&!hit(x,z,.55,y+.7)&&OYN.gecer(x,z)&&!NPC.dolu(x,z,1)&&viraRota(x,z,S.x,S.z))return{x,y,z,h:h+Math.PI}
   }
  },
- polis(dt){
-  const n=NPC.L.memur;
-  if(!this.devriye){
-   if(KVG.a||EVM.ic||!OYN.yaya()||!OYN.yerde()||!ADM[n.tip])return;
-   this.deneme=(this.deneme||0)-dt;if(this.deneme>0)return;
-   this.deneme=3;const p=this.nokta(10);if(!p)return;
-   this.devriye={p,t:0};n.rt=null;n.plan(true);NPC.st=0
-  }
-  const d=this.uzak(n),q=this.devriye;
-  if(d>65){this.silPolis();return}
-  q.dur=(q.dur||0)+dt;
-  if(d>2.4&&q.dur>16&&OYN.yerde()){this.silPolis();this.deneme=.5;return}
-  if(!OYN.yaya()||!n.gor)return;
-  if(d<2.4&&Math.abs(n.y-S.y)<1.4&&ETK.gorus([n.x,n.y+1.2,n.z])){
-   n.git=null;n.yer.h=Math.atan2(S.x-n.x,n.z-S.z);
-   if(this.kavga)this.bitir('polis');
-   q.dur=0;if(!q.yakin)n.der('Polis! İfadenizi alalım.');q.yakin=true
-  }else{
-   q.yakin=false;q.t-=dt;
-   if(q.t<=0){q.t=1.25;const yol=viraRota(n.x,n.z,S.x,S.z);if(yol)n.git={i:0,yol,kos:true}}
-  }
- },
- silPolis(){const n=NPC.L.memur;n.git=null;n.gor=0;n.rt=null;n.birakSatir();this.devriye=null;NPC.st=0},
+ polis(dt){KENT.polis(dt)},
+ silPolis(){const n=NPC.L.memur;n.git=null;this.devriye=null;NPC.st=0;if(n.gor)n.plan(false)},
  ifade(){
   if(!this.devriye?.yakin||!VIRA.aranma)return;
   const ceza=Math.min(VIRA.para,VIRA.aranma*20);VIRA.para-=ceza;VIRA.aranma=0;
@@ -163,7 +143,7 @@ const SEMT={
   const hedef=this.devriye?NPC.L.memur:this.etiket||this.olay;
   let s='';
   if(this.kavga){const k=this.kavga;s='Sen '+k.hak+'/3   •   Bora '+k.rakip+'/3   •   '+(k.sonraki-k.t<.72?'Gard al!':'Savunma '+(k.sav||0)+'/2')}
-  else if(VIRA.aranma)s='Aranma '+VIRA.aranma+'/3  ·  '+(this.devriye?.yakin?'İfade ver':OYN.yaya()?'Devriye yolda':'Dur ve araçtan in');
+  else if(VIRA.aranma)s='Aranma '+VIRA.aranma+'/3  ·  '+(this.devriye?.yakin?'Yakalama %'+Math.floor(this.devriye.tut*100/1.5)+' · E ifade':OYN.yaya()?(this.devriye?.kayip>2?'Polis seni arıyor':'Devriye yolda'):'Dur ve araçtan in');
   if(hedef&&!this.kavga&&!this.devriye?.yakin){
    const h=Math.atan2(hedef.x-S.x,S.z-hedef.z)-(OYN.yaya()?OYN.ky:S.h+S.ly);
    s+=(s?'  ·  ':'')+(hedef.ad||'Cüzdan')+'  '+Math.round(this.uzak(hedef))+' m '+['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(h*4/Math.PI)%8+8)%8]

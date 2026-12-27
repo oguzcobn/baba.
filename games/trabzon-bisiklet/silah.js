@@ -150,7 +150,7 @@ const SLH={var:0,el:-1,son:0,gecT:0,gec_:null,nis:0,an:0,ates:0,bek:0,tep:0,tepV
   else if(s.d==='SAV')SLH.savas(n,dt,R,o,X);
   else{n.sl=null;return}
   if(n.kr<1&&s.d!=='BEZ'){n.kr=Math.min(1,n.kr+dt/(n.krs||.45));ANI.kar(o,n.E,1-sm(0,1,n.kr))}void ek;
-  ANI.zincir(o);NPC.yaz(H,n.sr,o);H.o.setMatrixAt(n.sr,_am.makeRotationY(Math.atan2(Math.sin(n.h),-Math.cos(n.h))).setPosition(n.x,n.y,n.z));ANI.R=MAN},
+  ANI.zincir(o);NPC.yaz(H,n.sr,o);H.o.setMatrixAt(n.sr,_am.makeRotationY(Math.atan2(Math.sin(n.h),-Math.cos(n.h))).setPosition(n.x,n.y,n.z));if(n.id==='memur')KENT.giy(n,Math.atan2(Math.sin(n.h),-Math.cos(n.h)),ANI.P);ANI.R=MAN},
  /* dizleri kır: leğen iner, ayaklar yerinde kalır */
  cok_(o,c,y){const P=ANI.zincir(o),A={L_:P.L_Foot.clone(),R_:P.R_Foot.clone()};o.pel.y-=c;if(y)o.pel.x+=(y==='L'?-1:1)*c*.35;ANI.zincir(o);for(const k of['L_','R_']){const f=o.q[k+'Foot'].clone();ANI.ik(o,k+'Thigh',k+'Calf',k+'Foot',A[k],_v(k==='L_'?-.15:.15,.1,-1));o.q[k+'Foot'].copy(f)}},
  yaraTut(n,o,w){if(w<=0||n.sil_)return;const s=n.sl,P=ANI.zincir(o);let H,k=s.yan==='R'?'L_':'R_',Y=ANI.YON.dayan;if(s.par==='bacak'){k=s.yan+'_';H=P[s.yan+'_Thigh'].clone().lerp(P[s.yan+'_Calf'],.38).add(_v(s.yan==='L'?-.03:.03,.03,-.10))}else if(s.par==='kol')H=P[s.yan+'_UpperArm'].clone().lerp(P[s.yan+'_Forearm'],.45).add(_v(s.yan==='L'?.02:-.02,0,-.06));else H=P.Spine1.clone().add(_v(s.yan==='L'?-.05:.05,.02,-.15));ANI.el(o,k,H,w,_v(k==='L_'?-.8:.8,-.5,.2),{0:[.75,-.05,-.55],1:[-.35,-.1,.9],2:[.3,.5,.6]})},

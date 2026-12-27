@@ -400,9 +400,9 @@ function landmarks(scene){
  // Havalimanı
  {const a=RW[0],e=RW[1],r=Math.atan2(e[1]-a[1],e[0]-a[0]);b=new Build((a[0]+e[0])/2,26.2,(a[1]+e[1])/2,r);b.box(2640,.3,45,'#50545a').box(2600,.05,.9,'#fff',0,.3,0);for(const s of[-1,1]){b.box(2640,.05,.8,'#fff',0,.3,s*21);for(let i=-4;i<4;i++)b.box(40,.05,2,'#fff',s*1270,.32,i*4.6+2.3)}b.cyl(3,2.6,26,CR,30,0,150,12).cyl(3.6,5,4.4,'#39566b',30,26,150,10).cyl(5.2,5.2,.8,CR,30,30.4,150,10);b.done(scene)}
  // Köprüler
- for(const r of BR)if(r.r.be){const q=new Build(r.x,0,r.z,Math.atan2(r.s,r.c)),K='#a7a9a4',n=5;for(let i=0;i<12;i++){const u=(i+.5)/12,y=lerp(r.ya,r.yb,u);q.box(r.L/12+.1,1.3,r.w,K,(u-.5)*r.L,y-1.35,0).box(r.L/12+.1,.06,r.w-1.2,'#55585b',(u-.5)*r.L,y-.04,0);for(const k of[-1,1])q.box(r.L/12+.1,.9,.18,'#c6c9cb',(u-.5)*r.L,y,k*(r.w/2-.1))}for(let i=0;i<n;i++){const u=(i+.5)/n,x=(u-.5)*r.L,wx=r.x+x*r.c,wz=r.z+x*r.s,g=hAt(wx,wz),y=lerp(r.ya,r.yb,u);if(y-g>4){for(const k of[-1,1])q.cyl(.9,.8,y-g+1,K,x,g-2,k*r.w*.28,12);q.box(2.2,1.2,r.w*.85,K,x,y-2.6,0)}}q.done(scene);for(const k of[-1,1])block(r.x-r.s*k*(r.w/2+.2),r.z+r.c*k*(r.w/2+.2),r.L/2,.3,r.c,r.s,999,Math.min(r.ya,r.yb)-2.5)}
- for(const r of BR.filter(r=>!r.r.be)){const y=Math.min(r.ya,r.yb),q=new Build(r.x,0,r.z,Math.atan2(r.s,r.c)),s=new THREE.Shape(),D=27;s.moveTo(-r.L/2-3,y-D);s.lineTo(r.L/2+3,y-D);s.lineTo(r.L/2+3,r.yb-.05);s.lineTo(-r.L/2-3,r.ya-.05);s.closePath();const n=3,w=r.L/n;for(let i=0;i<n;i++){const x=(i-1)*w,k=new THREE.Path(),R=w*.38,yt=y-4-R-(i===1?0:3);k.moveTo(x-R,y-D+.1);k.lineTo(x-R,yt);k.absarc(x,yt,R,Math.PI,0,true);k.lineTo(x+R,y-D+.1);k.closePath();s.holes.push(k)}
-  q.add(new THREE.ExtrudeGeometry(s,{depth:r.w,bevelEnabled:false}).translate(0,0,-r.w/2),ST2);for(const k of[-1,1])for(let i=0;i<24;i++){const u=(i+.5)/24;q.box(r.L/24+.05,1.1,.45,STONE,(u-.5)*r.L,lerp(r.ya,r.yb,u)-.1,k*r.w/2)}for(let i=0;i<4;i++)for(const k of[-1,1])q.box(3,D-3,2,ST2,(i-1.5)*w,y-D,k*(r.w/2+.8));q.done(scene);
+ for(const r of BR)if(r.r.be){const q=new Build(r.x,0,r.z,Math.atan2(r.s,r.c)),K='#a7a9a4',n=5;tabliye(q,r,true);for(let i=0;i<n;i++){const u=(i+.5)/n,x=(u-.5)*r.L,wx=r.x+x*r.c,wz=r.z+x*r.s,g=hAt(wx,wz),y=lerp(r.ya,r.yb,u);if(y-g>4){for(const k of[-1,1])q.cyl(.9,.8,y-g+1,K,x,g-2,k*r.w*.28,12);q.box(2.2,1.2,r.w*.85,K,x,y-2.6,0)}}q.done(scene);for(const k of[-1,1])block(r.x-r.s*k*(r.w/2+.2),r.z+r.c*k*(r.w/2+.2),r.L/2,.3,r.c,r.s,999,Math.min(r.ya,r.yb)-2.5)}
+ for(const r of BR.filter(r=>!r.r.be)){const y=Math.min(r.ya,r.yb),q=new Build(r.x,0,r.z,Math.atan2(r.s,r.c)),s=new THREE.Shape(),D=27;s.moveTo(-r.L/2-3,y-D);s.lineTo(r.L/2+3,y-D);s.lineTo(r.L/2+3,r.yb-.66);s.lineTo(-r.L/2-3,r.ya-.66);s.closePath();const n=3,w=r.L/n;for(let i=0;i<n;i++){const x=(i-1)*w,k=new THREE.Path(),R=w*.38,yt=y-4-R-(i===1?0:3);k.moveTo(x-R,y-D+.1);k.lineTo(x-R,yt);k.absarc(x,yt,R,Math.PI,0,true);k.lineTo(x+R,y-D+.1);k.closePath();s.holes.push(k)}
+  q.add(new THREE.ExtrudeGeometry(s,{depth:r.w,bevelEnabled:false}).translate(0,0,-r.w/2),ST2);tabliye(q,r,false);for(let i=0;i<4;i++)for(const k of[-1,1])q.box(3,D-3,2,ST2,(i-1.5)*w,y-D,k*(r.w/2+.8));q.done(scene);
   for(const k of[-1,1])block(r.x-r.s*k*(r.w/2+.2),r.z+r.c*k*(r.w/2+.2),r.L/2,.3,r.c,r.s,999,Math.min(r.ya,r.yb)-2.5)}
  // Surlar
  {const q=new Build(0,0,0);const wall=(pts,h)=>{for(let i=1;i<pts.length;i++){const a=pts[i-1],e=pts[i],l=Math.hypot(e[0]-a[0],e[1]-a[1]),n=Math.ceil(l/7),r=Math.atan2(e[1]-a[1],e[0]-a[0]);for(let k=0;k<n;k++){const u=(k+.5)/n,x=lerp(a[0],e[0],u),z=lerp(a[1],e[1],u);if(nearRoad(x,z).d<5||BR.some(b=>Math.hypot(b.x-x,b.z-z)<b.L/2+4)||hit(x,z,2))continue;const y=hAt(x,z),T=k%8===0;
@@ -1072,4 +1072,24 @@ function landmarks(scene){
  for(const[p,r]of MOSQ)mosque(new Build(p[0],hAt(...p),p[1],(p[0]*.01)%.6),r,8,{c:'#e4dccb',m:26+r%3*3}).done(scene);
  // Değirmendere
  {const m=mb();for(let i=0;i<120;i++){const t=i/119*(DEG.length-1.3),k=Math.min(DEG.length-2,t|0),f=t-k,x=lerp(DEG[k][0],DEG[k+1][0],f),z=lerp(DEG[k][1],DEG[k+1][1],f);for(const s of[-1,1]){m.p.push(x+s*9,hAt(x,z)+.55,z);m.n.push(0,1,0);m.c.push(.18,.36,.36);m.u.push(0,0)}if(i)m.i.push(i*2-2,i*2,i*2-1,i*2-1,i*2,i*2+1)}scene.add(mesh(m,MAT.lm))}
+}
+
+function tabliye(q,r,beton){
+ const l=r.L,w=r.w,k=(r.yb-r.ya)/l,m=(r.ya+r.yb)/2;
+ function ser(x,z,uz,en,alt,h,renk){
+  const g=new THREE.BoxGeometry(uz,h,en);
+  g.translate(x,alt+h/2,z);
+  g.applyMatrix4(new THREE.Matrix4().set(1,0,0,0,k,1,0,m,0,0,1,0,0,0,0,1));
+  q.add(g,renk)
+ }
+ ser(0,0,l,w,beton?-1.35:-.72,beton?1.27:.64,beton?'#a7a9a4':ST2);
+ ser(0,0,l,w,-.08,.08,beton?'#464b52':'#676262');
+ for(const d of [-1,1]){
+  const edge=d*(w/2-.18);
+  ser(0,edge,l,.36,0,.89,beton?'#b3b7bb':STONE);
+  ser(0,edge,l,.45,.89,.09,beton?'#858e99':ST2);
+  ser(0,d*(w/2-.68),l,.66,0,.055,'#aaa69c');
+  if(beton)ser(0,d*(w/2-1.19),l,.11,0,.009,'#ede9d1')
+ }
+ if(beton)for(let x=-l/2+3;x<l/2-2;x+=6)ser(x,0,2.8,.13,0,.009,'#eee9d5')
 }

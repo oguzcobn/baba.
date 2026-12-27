@@ -1,7 +1,7 @@
 'use strict';
 /* ==== Yakındaki yayalar: 14 metreye giren modele 2 kat net doku ve yüzey kabartması yüklenir (araclar/yaya_hd.py; Rocketbox, MIT).
    Aynı anda en çok 6 model; uzaklaşınca bellek geri verilir. Ten, kumaş ve saç ayrı ışıklanır. ==== */
-const NHD={H:new Map(),t:0,duz:null,EN:TEL?0:6,
+const NHD={H:new Map(),t:0,duz:null,EN:TEL?(HFF.k?0:2):8,
  duzT(){if(!NHD.duz){NHD.duz=new THREE.DataTexture(new Uint8Array([128,128,255,255]),1,1);NHD.duz.needsUpdate=true}return NHD.duz},
  mat(m,ad){const es=m.onBeforeCompile;if(!m.normalMap&&!TEL)m.normalMap=NHD.duzT();m.onBeforeCompile=(h,r)=>{es&&es.call(m,h,r);Object.assign(h.uniforms,GVD.u);
   h.fragmentShader=GVD.bas+h.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat QA_=diffuseColor.a;').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
@@ -21,5 +21,5 @@ const NHD={H:new Map(),t:0,duz:null,EN:TEL?0:6,
  birak(q){const e=NHD.H.get(q);if(!e)return;NHD.H.delete(q);e.ip=1;for(const m of[ADM[q]?.material,NPC.H[q]?.o.material])if(m&&m.userData.a0&&m.map===e.a){m.map=m.userData.a0;m.normalMap=m.userData.n0}e.a?.dispose();e.n?.dispose()},
  yukle(q){const e={t:clock,ok:0};NHD.H.set(q,e);const L=new THREE.TextureLoader(),y=(f,c)=>new Promise((o,h)=>L.load(f,t=>{if(c)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;o(t)},undefined,h));
   Promise.all([y('insan/y'+q+'h.webp',1),y('insan/y'+q+'hn.webp')]).then(([a,n])=>{if(e.ip){a.dispose();n.dispose();return}/* yükleme takılması iki kareye bölünür */R.initTexture(a);requestAnimationFrame(()=>{if(e.ip){a.dispose();n.dispose();return}R.initTexture(n);e.a=a;e.n=n;e.ok=1;NHD.kur(q)})}).catch(()=>{e.hata=1})},
- tik(dt){if(!NHD.EN||(NHD.t-=dt)>0)return;NHD.t=.4;const M=new Map(),ek=(q,x,z)=>{if(!(q>=0&&q<14))return;const d=Math.hypot(x-cam.position.x,z-cam.position.z);if(d<18&&d<(M.get(q)??1e9))M.set(q,d)};for(const n of SLH.kisiler())ek(n.c?n.c.tip:n.R?.q??n.q??n.tip,n.x,n.z);
-  const s=[...M].sort((a,b)=>a[1]-b[1]).slice(0,NHD.EN);for(const[q]of s){const e=NHD.H.get(q);if(e){e.t=clock;NHD.kur(q)}}for(const[q,d]of s)if(d<14&&!NHD.H.has(q)){if(NHD.H.size>=NHD.EN){let k=-1,m=clock-4;for(const[a,e]of NHD.H)if(e.t<m){m=e.t;k=a}if(k<0)break;NHD.birak(k)}NHD.yukle(q);break}}};
+ tik(dt){if(!NHD.EN||(NHD.t-=dt)>0)return;NHD.t=.4;const M=new Map(),ek=(q,x,z)=>{if(!(q>=0&&q<14))return;const d=Math.hypot(x-cam.position.x,z-cam.position.z);if(d<(TEL?13:25)&&d<(M.get(q)??1e9))M.set(q,d)};for(const n of SLH.kisiler())ek(n.c?n.c.tip:n.R?.q??n.q??n.tip,n.x,n.z);
+  const s=[...M].sort((a,b)=>a[1]-b[1]).slice(0,NHD.EN);for(const[q]of s){const e=NHD.H.get(q);if(e){e.t=clock;NHD.kur(q)}}for(const[q,d]of s)if(d<(TEL?10:20)&&!NHD.H.has(q)){if(NHD.H.size>=NHD.EN){let k=-1,m=clock-4;for(const[a,e]of NHD.H)if(e.t<m){m=e.t;k=a}if(k<0)break;NHD.birak(k)}NHD.yukle(q);break}}};
