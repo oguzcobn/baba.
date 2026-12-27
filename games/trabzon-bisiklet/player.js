@@ -58,8 +58,8 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
  gecisle(s=.28){if(OYN.poz){ANI.kopya(OYN.esk,OYN.poz);OYN.kr=0;OYN.krs=s}},
  /* ---- her kare ---- */
  guncelle(dt){const o=OYN;o.t+=dt;
-  if(o.d==='BISIKLET'){const v=S.v,X=S.x,Z=S.z,h=S.h;ride(dt);KZA.yokla(dt,v,X,Z,h);return}
-  if(o.d==='FREN'){const u=key.up,a=key.dn;key.up=0;key.dn=S.v>.35?1:0;ride(dt);key.up=u;key.dn=a;if(S.v<=.35||o.t>4)o.inBasla();return}
+  if(o.d==='BISIKLET'){const v=S.v,X=S.x,Z=S.z,h=S.h;ride(dt);TRF.bisCarp();if(o.d==='BISIKLET')KZA.yokla(dt,v,X,Z,h);return}
+  if(o.d==='FREN'){const u=key.up,a=key.dn;key.up=0;key.dn=S.v>.35?1:0;ride(dt);TRF.bisCarp();key.up=u;key.dn=a;if(S.v<=.35||o.t>4)o.inBasla();return}
   S.v=0;o.sn+=dt;S.tm=(S.tm||0)+dt;if(SLH.olu){SLH.oluTik(dt);o.park();return}if(o.d==='KAZA'||o.d==='KALKIS'){KZA.tik(dt);KZA.bis(dt);o.park();return}KZA.bis(dt);if(o.tas)o.yerles();if(o.d==='BINARAC'||o.d==='ARACTA'||o.d==='INARAC'){VHC.guncelle(dt);o.park();return}o.cevre();
   if(o.d==='INIS'||o.d==='BINIS')o.gecis(dt);else if(o.d==='OTURMA'||o.d==='OTURUR'||o.d==='KALKMA')o.oturus(dt);else if(o.d==='EYLEM'||o.d==='TIRMAN')o.ozel(dt);else o.yuru(dt);o.park()},
  /* çevredeki hareketli engeller: arabalar kutu, insanlar daire */
@@ -89,7 +89,7 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
    else if(!ara&&D<.07){const k=Math.min(1,dt*9);S.x+=dx*k;S.z+=dz*k;S.h+=a*Math.min(1,dt*8);o.vx=o.vz=0;o.don=Math.abs(a)>.12?Math.sign(a)*.5:0;o.ht=Math.min(o.ht,.5);if(Math.abs(a)<.05){S.h+=a*.0;q.bit();return}}
    else if(o.ht>1.3||g>.5&&o.t>.4){const v=g>.5;o.gec('BEKLE');if(!v)toast('Yol kapalı','Oraya yürüyemedim; başka yandan dene.');return}
    else{hx=dx/D;hz=dz/D;hdf=clamp(D*3,.30,q.ser&&ara===false?1.1:1.6)}}
-  else if(g>.08){const c=Math.cos(o.ky),s=Math.sin(o.ky);hx=ix*c+iy*s;hz=ix*s-iy*c;const l=Math.hypot(hx,hz)||1;hx/=l;hz/=l;const kos=(key.sh||o.kos)&&g>.5;o.kosT=kos?o.kosT+dt:0;hdf=TASI.n?1.25:kos?(o.kosT>1.4?H.depar:H.kos):H.yuru*(ETK.cb.on?clamp(g*1.25,.45,1):1)}
+  else if(g>.08){const c=Math.cos(o.ky),s=Math.sin(o.ky);hx=ix*c+iy*s;hz=ix*s-iy*c;const l=Math.hypot(hx,hz)||1;hx/=l;hz/=l;const kos=(key.sh||o.kos)&&g>.5;o.kosT=kos?o.kosT+dt:0;hdf=TASI.n?1.25:kos?(o.kosT>1.4?H.depar:H.kos):(HRK.hizK()||H.yuru)*(ETK.cb.on?clamp(g*1.25,.45,1):1)}
   else{o.kosT=0;o.kos=ETK.dok?o.kos&&ETK.cb.on:0}
   if(!yk)hdf=KVG.hizSin(SLH.hizSin(hdf));
   // eğim: yokuş yavaşlatır, çok dik yamaç durdurur
@@ -144,8 +144,8 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
  bitir(dt){const o=OYN;ANI.R=MAN;if(o.kr<1){o.kr=Math.min(1,o.kr+dt/(o.krs||.28));const k=1-sm(0,1,o.kr);ANI.kar(o.poz,o.esk,k)}if(SLH.var)SLH.asi(o);ANI.uygula(o.poz);o.g.position.set(S.x,S.y,S.z);o.g.rotation.set(0,-S.h,0)},
  canlandir(dt){const o=OYN;if(!ANI.ok)return;ANI.R=MAN;
   // yerinde dönerken de adım at: dönüş hızı küçük bir yürüyüş hızı sayılır
-  const dh=Math.atan2(Math.sin(S.h-(o.h0??S.h)),Math.cos(S.h-(o.h0??S.h)));o.h0=S.h;o.dv=(o.dv||0)+((dt?Math.min(1.1,Math.abs(dh)/dt*.22):0)-(o.dv||0))*Math.min(1,dt*9);const v=Math.max(o.vg||0,o.dv>.12?o.dv:0),hava=o.d==='ZIPLA'||o.d==='DUS';if(!hava)o.faz=(o.faz+SLH.yon*v*dt/ANI.adimBoyu(v)+4)%1;ANI.yuruyus(o.poz,v,o.faz,o.sn);
-  if(v<.05&&ANI.ok2&&!o.kl){const e=o.d==='BEKLE'?o.t%19:0,w=sm(9,9.6,e)*(1-sm(12.4,13,e));if(w>0)ANI.kar(o.poz,ANI.ornek(ANI._u??=ANI.yeni(),'bakin',(e-9)/3.7),w)}
+  const dh=Math.atan2(Math.sin(S.h-(o.h0??S.h)),Math.cos(S.h-(o.h0??S.h)));o.h0=S.h;o.dv=(o.dv||0)+((dt?Math.min(1.1,Math.abs(dh)/dt*.22):0)-(o.dv||0))*Math.min(1,dt*9);const v=Math.max(o.vg||0,o.dv>.12?o.dv:0),hava=o.d==='ZIPLA'||o.d==='DUS';if(!hava)o.faz=(o.faz+SLH.yon*v*dt/HRK.boy(v,ANI.adimBoyu(v))+4)%1;ANI.yuruyus(o.poz,v,o.faz,o.sn);HRK.yuru(o.poz,v,o.faz);
+  if(v<.05&&ANI.ok2)HRK.bos(o);else{HRK.oto=null;HRK.otoT=o.t+5}
   // hızlanırken öne, yavaşlarken geriye yatar
   {const iv=dt?((o.vg||0)-(o.v0||0))/dt:0;o.v0=o.vg||0;o.on=(o.on||0)+(clamp(iv*.022,-.10,.13)-(o.on||0))*Math.min(1,dt*7);const e=o.on*(1-o.hv);if(Math.abs(e)>.004){ANI.don(o.poz,['Pelvis','Spine','Spine1','Spine2','Neck','L_Clavicle','R_Clavicle',...(o.kol_??=[...ANI.kolAd('L_'),...ANI.kolAd('R_')])],rx(-e));o.poz.pel.z-=e*.18}}
   o.ustbin(dt);
@@ -154,7 +154,7 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
   ANI.hava(o.poz,o.hv,o.vy,v);SLH.poz(o,dt);KVG.poz(o,dt);
   // ayak altı: yüz kotu gerçek zeminden
   const P=ANI.zincir(o.poz),c=Math.cos(S.h),s=Math.sin(S.h),zm=p=>o.hv>.5?0:clamp(o.zem(S.x+p.x*c-p.z*s,S.z+p.x*s+p.z*c,S.y+.02)-S.y,-.42,.42),k=Math.min(1,dt*13);o.sol+=(zm(P.L_Foot)-o.sol)*k;o.sag+=(zm(P.R_Foot)-o.sag)*k;// yere basan ayak dünyada kilitlenir: kalkana kadar kaymaz. Aynı an ayak sesinin de anıdır
-  const kay=o.kay??={L_:[0,0],R_:[0,0]};for(const[k,sf]of[['L_',-1],['R_',1]]){const A=P[k+'Foot'],T=P[k+'Toe0'],alt=Math.min(A.y-.10,T.y-.02),K=o.ky2[k]??={},W=[S.x+T.x*c-T.z*s,S.z+T.x*s+T.z*c],bas=!hava&&o.hv<.3&&alt<(K.b?.055:.028);
+  const kay=o.kay??={L_:[0,0],R_:[0,0]};for(const[k,sf]of[['L_',-1],['R_',1]]){const A=P[k+'Foot'],T=P[k+'Toe0'],alt=Math.min(A.y-.10,T.y-.02),K=o.ky2[k]??={},W=[S.x+T.x*c-T.z*s,S.z+T.x*s+T.z*c],bas=!hava&&o.hv<.3&&alt<(K.b?.055:.028)&&!(DLK.w>.02&&DLK.w<1);
    if(bas&&!K.b){K.b=1;K.x=W[0];K.z=W[1];if(v>.3||K.h)o.basti(k,W,v)}else if(!bas&&K.b)K.b=0;K.h=hava;
    let ex=0,ez=0;if(K.b){ex=K.x-W[0];ez=K.z-W[1];const l=Math.hypot(ex,ez),m=.16;if(l>m){ex*=m/l;ez*=m/l;K.x=W[0]+ex;K.z=W[1]+ez}}const q=K.b&&!OYN.kilitsiz?1:K.b?0:Math.min(1,dt*12),hx=ex*c+ez*s,hz=-ex*s+ez*c;kay[k][0]+=(hx-kay[k][0])*q;kay[k][1]+=(hz-kay[k][1])*q}
   TASI.poz(o.poz);ANI.zemin(o.poz,o.sol*(1-o.hv),o.sag*(1-o.hv),o.cok,o.eg*(1-o.hv),kay);o.bitir(dt);o.g.rotation.z=o.yt},
@@ -170,5 +170,7 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
   if(o.kam){const k=1-Math.exp(-dt*4.5),q=o.kam;cp.x+=(q[0]-cp.x)*k;cp.y+=(q[1]-cp.y)*k;cp.z+=(q[2]-cp.z)*k;cam.position.copy(cp);o.bak(q[3],q[4],q[5],dt,5);return}
   if(o.man&&ot){const p=clamp(S.lp-.02,-.6,.7),a=h+(drag?0:Math.sin(o.sn*.11)*.34),f=[Math.sin(S.h),-Math.cos(S.h)],k=1-Math.exp(-dt*2.6),tx=S.x-f[0]*(o.OTZ-.16),tz=S.z-f[1]*(o.OTZ-.16),ty=S.y+1.27;cp.x+=(tx-cp.x)*k;cp.y+=(ty-cp.y)*k;cp.z+=(tz-cp.z)*k;cam.position.copy(cp);o.bak(tx+Math.sin(a)*Math.cos(p)*4,ty+Math.sin(p)*4,tz-Math.cos(a)*Math.cos(p)*4,dt,3);return}
   if(S.cam===1){const p=S.lp-.06,yh=S.y+(ot?1.24:bas+.05)-o.cok*.8,ge=ot?o.OTZ-.12:-.10;cam.position.set(S.x-Math.sin(S.h)*ge,yh,S.z+Math.cos(S.h)*ge);cp.copy(cam.position);o.bo=null;cam.lookAt(cam.position.x+Math.sin(h)*Math.cos(p),yh+Math.sin(p),cam.position.z-Math.cos(h)*Math.cos(p));return}
+  // ayna: gardırop ve dükkânda karakteri boydan gösteren, çevresini yavaşça döndüren kamera
+  if(EVM.ayna){const q=EVM.ayna,X=S.x+Math.sin(q.a)*q.d,Z=S.z-Math.cos(q.a)*q.d,yn=innerWidth>innerHeight?q.d*.30:0,alt=yn?0:q.d*.17,c=Math.cos(q.a),s=Math.sin(q.a);q.t+=dt;const u=q.t%13,d=u<3?0:u<5?sm(3,5,u)*Math.PI:u<8?Math.PI:u<10?Math.PI*(1+sm(8,10,u)):0;S.h=o.ky=q.a+d;cam.up.set(0,1,0);cam.position.set(X,S.y+q.y+.12,Z);cp.copy(cam.position);cam.lookAt(S.x+c*yn,S.y+q.y-alt,S.z+s*yn);o.bo=null;return}
   const ic=MKZ.some(m=>m.ic&&m.d(S.x,S.z)>0);let D=(S.cam===2?8.5:ot?3.0:3.3+Math.min(1.1,o.vg*.16||0))*o.zm*(ic?.82:1),up=(S.cam===2?3.6:ot?1.75:1.95)-S.lp*D*.8;const a=ot?h+.42:h,sh=Math.sin(a),ch=Math.cos(a),T=D;if(ic)up=Math.min(up,2.75);D=o.mesafe(D,sh,ch,up,dt);up=lerp(1.72,up,D/T);
   const tx=S.x-sh*D,tz=S.z+ch*D,ty=Math.max(ground(tx,tz,S.y+2)+.35,S.y+up),k=1-Math.exp(-dt*11);cp.x+=(tx-cp.x)*k;cp.z+=(tz-cp.z)*k;cp.y+=(ty-cp.y)*(1-Math.exp(-dt*8));cam.position.copy(cp);const e=ot?-.3:.9;o.bak(S.x+Math.sin(h)*e,S.y+(ot?1.05:1.42),S.z-Math.cos(h)*e,dt)}};

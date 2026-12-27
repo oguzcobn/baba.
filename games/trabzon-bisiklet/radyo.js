@@ -1,7 +1,7 @@
 /* Araba radyosu: Trabzon'dan dinlenen istasyonların kendi canlı yayını. Ses istasyonun sunucusundan doğrudan dinleyene gelir; kaydedilmez, aktarılmaz.
    Yalnız otomobil ve dolmuşta, oyuncu açınca çalar; araçtan inince, ses kapanınca ya da sayfa arkaya geçince bağlantı kesilir. */
 const RAD={L:[{ad:'TRT Trabzon Radyosu',u:'https://radio-trttrabzon.medya.trt.com.tr/master.m3u8',hls:1},{ad:'Radyo Karadeniz 90.6',u:'https://radyomar.80.yayin.com.tr/;'}],i:0,a:null,cal:0,v:0,hata:0,
- arac(){const v=VHC.ak;return!!v&&!v.iki&&!v.tekne&&OYN.d==='ARACTA'&&S.mode==='ride'},
+ arac(){if(EVM.ic?.rad)return true;const v=VHC.ak;return!!v&&!v.iki&&!v.tekne&&OYN.d==='ARACTA'&&S.mode==='ride'},
  uygun:q=>!q.hls||!!document.createElement('audio').canPlayType('application/vnd.apple.mpegurl'),
  kur(){try{RAD.i=+localStorage.getItem('trabzon-radyo')||0}catch(e){}const b=RAD.b=document.createElement('button');b.id='rad';b.textContent='Radyo';b.setAttribute('aria-label','Radyo');b.onclick=()=>RAD.cevir();document.querySelector('#padR .ark').appendChild(b);
   addEventListener('keydown',e=>{if(!e.repeat&&e.code==='KeyN'&&RAD.arac()&&!DLG_.acik)RAD.cevir()})},
