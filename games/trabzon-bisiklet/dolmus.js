@@ -6,7 +6,7 @@
    aradaki sokaklar NAV ile bulunur, durakların tam yeri ve bazı son noktalar (tah:1) tahmindir. */
 const CZD={tl:300,bal:{},
  kur(){try{const k=JSON.parse(localStorage.getItem('trabzon-para')||'null');if(k){CZD.tl=k.tl;CZD.bal=k.bal||{};DLM.K=k.is||DLM.K}}catch(e){}},
- kaydet(){try{localStorage.setItem('trabzon-para',JSON.stringify({tl:CZD.tl,bal:CZD.bal,is:DLM.K}))}catch(e){}},
+ kaydet(){try{localStorage.setItem('trabzon-para',JSON.stringify({tl:CZD.tl,bal:CZD.bal,is:DLM.K,vira:VIRA,saat:SAAT.t,yag:SAAT.yag}))}catch(e){}},
  yaz:n=>Math.round(n).toLocaleString('tr-TR')+' TL',
  ekle(n){CZD.tl=Math.round(CZD.tl+n);CZD.kaydet()},
  harca(n){if(CZD.tl<n)return false;CZD.ekle(-n);return true},

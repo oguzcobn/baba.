@@ -89,7 +89,7 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
    else if(!ara&&D<.07){const k=Math.min(1,dt*9);S.x+=dx*k;S.z+=dz*k;S.h+=a*Math.min(1,dt*8);o.vx=o.vz=0;o.don=Math.abs(a)>.12?Math.sign(a)*.5:0;o.ht=Math.min(o.ht,.5);if(Math.abs(a)<.05){S.h+=a*.0;q.bit();return}}
    else if(o.ht>1.3||g>.5&&o.t>.4){const v=g>.5;o.gec('BEKLE');if(!v)toast('Yol kapalı','Oraya yürüyemedim; başka yandan dene.');return}
    else{hx=dx/D;hz=dz/D;hdf=clamp(D*3,.30,q.ser&&ara===false?1.1:1.6)}}
-  else if(g>.08){const c=Math.cos(o.ky),s=Math.sin(o.ky);hx=ix*c+iy*s;hz=ix*s-iy*c;const l=Math.hypot(hx,hz)||1;hx/=l;hz/=l;const kos=(key.sh||o.kos)&&g>.5;o.kosT=kos?o.kosT+dt:0;hdf=TASI.n?1.25:kos?(o.kosT>1.4?H.depar:H.kos):(HRK.hizK()||H.yuru)*(ETK.cb.on?clamp(g*1.25,.45,1):1)}
+  else if(g>.08){const c=Math.cos(o.ky),s=Math.sin(o.ky);hx=ix*c+iy*s;hz=ix*s-iy*c;const l=Math.hypot(hx,hz)||1;hx/=l;hz/=l;const kos=(key.sh||o.kos)&&g>.5;o.kosT=kos?o.kosT+dt:0;hdf=TASI.n?1.25:kos?(o.kosT>1.4&&VIRA.enerji>=15&&VIRA.tokluk>0?H.depar:H.kos):(HRK.hizK()||H.yuru)*(ETK.cb.on?clamp(g*1.25,.45,1):1)}
   else{o.kosT=0;o.kos=ETK.dok?o.kos&&ETK.cb.on:0}
   if(!yk)hdf=KVG.hizSin(SLH.hizSin(hdf));
   // eğim: yokuş yavaşlatır, çok dik yamaç durdurur
@@ -141,7 +141,7 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
  /* gövde üstü eylem (selam, konuşma, telefon) alttaki yürüyüş ya da oturuşa biner */
  ustbin(dt){const o=OYN,u=o.us;if(!u)return;u.t+=dt;const k=ANI.k[u.ad],T=u.d?1e9:u.T,g=sm(0,.35,u.t)*(1-sm(T-.4,T,u.t))*(1-(u.cik=u.bitir?Math.min(1,(u.cik||0)+dt*3):0));if(u.t>=T||u.bitir&&u.cik>=1){o.us=null;return}const Q=ANI._u??=ANI.yeni();ANI.ornek(Q,u.ad,u.t/k.T);ANI.kar(o.poz,Q,g*u.w,u.suz)},
  /* karışım + iskelete yaz */
- bitir(dt){const o=OYN;ANI.R=MAN;if(o.kr<1){o.kr=Math.min(1,o.kr+dt/(o.krs||.28));const k=1-sm(0,1,o.kr);ANI.kar(o.poz,o.esk,k)}if(SLH.var)SLH.asi(o);ANI.uygula(o.poz);o.g.position.set(S.x,S.y,S.z);o.g.rotation.set(0,-S.h,0)},
+ bitir(dt){const o=OYN;ANI.R=MAN;if(o.kr<1){o.kr=Math.min(1,o.kr+dt/(o.krs||.28));const k=1-sm(0,1,o.kr);ANI.kar(o.poz,o.esk,k)}if(SLH.var)SLH.asi(o);YASAM.poz(o.poz,dt);SEMT.poz(o.poz);ANI.uygula(o.poz);o.g.position.set(S.x,S.y,S.z);o.g.rotation.set(0,-S.h,0)},
  canlandir(dt){const o=OYN;if(!ANI.ok)return;ANI.R=MAN;
   // yerinde dönerken de adım at: dönüş hızı küçük bir yürüyüş hızı sayılır
   const dh=Math.atan2(Math.sin(S.h-(o.h0??S.h)),Math.cos(S.h-(o.h0??S.h)));o.h0=S.h;o.dv=(o.dv||0)+((dt?Math.min(1.1,Math.abs(dh)/dt*.22):0)-(o.dv||0))*Math.min(1,dt*9);const v=Math.max(o.vg||0,o.dv>.12?o.dv:0),hava=o.d==='ZIPLA'||o.d==='DUS';if(!hava)o.faz=(o.faz+SLH.yon*v*dt/HRK.boy(v,ANI.adimBoyu(v))+4)%1;ANI.yuruyus(o.poz,v,o.faz,o.sn);HRK.yuru(o.poz,v,o.faz);

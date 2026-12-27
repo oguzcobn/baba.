@@ -120,7 +120,7 @@ function farozKur(sc){const Y=FRY,b=new Build(0,0,0),k=new Build(0,0,0),N=Math.P
  MEK.bkf=[[-2231,-468],[-2229,-508],[-2227,-548]];ses3('liman',[-2200,2,-500],.7,14,null,150);ses3('dalga',[-2205,1,-470],.5,9,null,110)}
 /* oltayı el/sehpa noktasına koy; misina kavisle suya iner */
 function oltaKoy(k,p,h,eg,uz=5.2){const d=V3(Math.sin(h)*Math.sin(eg),Math.cos(eg),-Math.cos(h)*Math.sin(eg));k.o.position.set(...p);k.o.quaternion.setFromUnitVectors(U1,d);const u=V3(...p).addScaledVector(d,2.9),e=[u.x+Math.sin(h)*uz,SY0+.02,u.z-Math.cos(h)*uz],a=k.m.geometry.attributes.position;for(let i=0;i<9;i++){const t=i/8;a.setXYZ(i,lerp(u.x,e[0],t),lerp(u.y,e[1],t*t*.35+t*.65),lerp(u.z,e[2],t))}a.needsUpdate=true;k.uc=e}
-function oltaAt(){const o=FRZ.o1,Y=FRY;if(MEK.ol)return;OYN.yakla({x:o.x-.15,z:o.z,y:Y+.0,h:o.h,yol:[],bit:()=>{OYN.vx=OYN.vz=0;const e=()=>{const f=[Math.sin(S.h),-Math.cos(S.h)],r=[Math.cos(S.h),Math.sin(S.h)];return[S.x+f[0]*.42+r[0]*.16,S.y+1.12,S.z+f[1]*.42+r[1]*.16]};MEK.ol={t:0,e};OYN.gecisle();OYN.gec('BEKLE');OYN.eylem('bekle',{tam:1,T:8.5,h:o.h,el:e,an:.9,yap:()=>{const q=Math.random();if(q<.42){toast('İstavrit!','Oltaya bir istavrit takıldı. Kovaya attın.');MEK.ENV.balik++}else if(q<.62){toast('Mezgit!','Küçük bir mezgit geldi. Kovaya attın.');MEK.ENV.balik++}else toast('Boş çıktı','Yemi yemişler. Bir daha dene.')},bit:()=>{MEK.ol=null;oltaKoy(MEK.k1,[o.x+.1,Y+.55,o.z],o.h,.62)}})}})}
+function oltaAt(){const o=FRZ.o1,Y=FRY;if(MEK.ol)return;OYN.yakla({x:o.x-.15,z:o.z,y:Y+.0,h:o.h,yol:[],bit:()=>{OYN.vx=OYN.vz=0;const e=()=>{const f=[Math.sin(S.h),-Math.cos(S.h)],r=[Math.cos(S.h),Math.sin(S.h)];return[S.x+f[0]*.42+r[0]*.16,S.y+1.12,S.z+f[1]*.42+r[1]*.16]};MEK.ol={t:0,e};OYN.gecisle();OYN.gec('BEKLE');OYN.eylem('bekle',{tam:1,T:8.5,h:o.h,el:e,an:.9,yap:()=>{VIRA.tut()},bit:()=>{MEK.ol=null;oltaKoy(MEK.k1,[o.x+.1,Y+.55,o.z],o.h,.62)}})}})}
 
 /* ---------------- banklar, motosikletler ---------------- */
 function bankKur(sc){const b=new Build(0,0,0),Y=[];
@@ -140,7 +140,8 @@ function bankKur(sc){const b=new Build(0,0,0),Y=[];
  MEK.mot=L_;masaKur();
  // simit ve büfe
  const D=(id,ad,p,f)=>ETK.ekle({id,tur:'dukkan',ad,p:[p[0],ground(...p)+1,p[1]],yo:1,yf:2.5,m:7,uz:1,on:-.6,ey:f});
- D('simitci','Simit Sarayı',LM.find(l=>l.id==='simit').p,[{ad:'Simit al',yap:()=>{OYN.eylem('al',{tam:1,T:1.8,u1:.5,yap:()=>{MEK.ENV.simit++;toast('Simit',`Sıcacık. Cebinde ${MEK.ENV.simit} simit var; telefondan (T) yiyebilirsin.`)}})}}]);
+ D('simitci','Simit Sarayı',LM.find(l=>l.id==='simit').p,[{ad:'Simit • 15 TL',yap:()=>{toast('Simit Sarayı',YASAM.al('simit'));OYN.eylem('al',{T:1.4})}}]);
+
  D('tsv','TS Club Meydan',LM.find(l=>l.id==='tsclub').p,[{ad:'Forma ve ceket dene',yap:()=>EVM.gardrop(null,0,k=>k.ts,'TS Club')},{ad:'Bere ve şapka dene',yap:()=>EVM.gardrop(null,1,null,'TS Club')},{ad:'Vitrine bak',yap:()=>{OYN.eylem('bakin',{tam:1,T:3});toast('TS Club','Vitrinde bordo mavi atkılar, formalar.')}}]);
  // masalarda oturulan çay bahçesi sesi
  ses3('kalabalik',[CBH.W(0,-20)[0],BZ.t3+1.5,CBH.W(0,-20)[1]],.5,7,null,90);ses3('dalga',[372,3,-405],.6,14,null,140)}

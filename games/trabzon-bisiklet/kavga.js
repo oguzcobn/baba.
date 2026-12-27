@@ -16,7 +16,7 @@ const KVG={ok:0,a:0,F:[],h:null,w:0,st:null,sv:0,svT:0,kom:0,komT:0,sy:null,bek:
  sataC(c){if(KVG.sinir())return;KVG.basla(SLH.kisiYap(c))},
  /* en yakın uygun kişi: önündeki 2,3 m */
  ara(){let b=null,m=2.4;const bak=(o,x,z,c)=>{const dx=x-S.x,dz=z-S.z,d=Math.hypot(dx,dz);if(d>m)return;const a=Math.atan2(dx,-dz)-S.h;if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))>1.2)return;m=d;b=[o,c]};for(const n of NPC.yk)if(n.gor&&!n.dis&&!n.arac&&!n.sl&&!n.otr)bak(n,n.x,n.z,0);for(const c of per.a)if(c.r&&!c.npc)bak(c,c.x+c.jx,c.z+c.jz,1);return b},
- basla(n){if(!OYN.yaya()||VHC.ak||TASI.n||SLH.olu)return;KVG.yukle();if(n.id==='umut'){n.der('Bana el mi kaldıracaksın? Gel otur, konuşalım.');return}if(KVG.kad(n)||KVG.yas(n)){n.der(KVG.kad(n)?'Çekil git, polisi ararım!':'Ayıp ediyorsun evladım.');n.ilis?.(-10);if(n.gec&&!n.kork)SLH.kac(n,S.x,S.z);return}
+ basla(n){if(SEMT.kavga||!OYN.yaya()||VHC.ak||TASI.n||SLH.olu)return;KVG.yukle();if(n.id==='umut'){n.der('Bana el mi kaldıracaksın? Gel otur, konuşalım.');return}if(KVG.kad(n)||KVG.yas(n)){n.der(KVG.kad(n)?'Çekil git, polisi ararım!':'Ayıp ediyorsun evladım.');n.ilis?.(-10);if(n.gec&&!n.kork)SLH.kac(n,S.x,S.z);return}
   if(SLH.el>=0||SLH.gec_){/* silah hemen kalkar: animasyonu beklerse kavga iptal olur, silah havada kalır */SLH.el=-1;SLH.gec_=null;SLH.nis=SLH.ates=0;SLH.dld=null;for(const g of SLH.G||[])g.visible=false;SLH.hud()}KVG.hedefle(n,'o');KVG.a=1;KVG.h=n;KVG.kac=0;$('hud').classList.add('kavga');if(!KVG.say){KVG.say=1;toast('Kavga',touch?'Yumruk, Sağlam ve Savun düğmeleri. Uzaklaşırsan kavga biter.':'Sol tık ya da G yumruk, H sağlam yumruk, sağ tık ya da B savun, boşluk geri sıyrıl.')}n.der(DLG_.sec(n,['Sen kime dalaşıyorsun!','Gel lan buraya!','Belanı mı arıyorsun?','Yürü git, elimden bir kaza çıkacak!'],'kvb'));
   // ürkek olan kaçar; cesur olanın arkadaşı da karışabilir
   if(n.gec&&h2(n.no,3)<.18){SLH.kac(n,S.x,S.z);n.kv=null;KVG.F=KVG.F.filter(q=>q!==n);n.der('Tamam abi, sakin ol!');KVG.bit(1);return}
@@ -31,7 +31,7 @@ const KVG={ok:0,a:0,F:[],h:null,w:0,st:null,sv:0,svT:0,kom:0,komT:0,sy:null,bek:
  birak(n){n.kv=null;KVG.F=KVG.F.filter(q=>q!==n);n.gecis?.(.4);if(n.gec)SLH.birak(n);else{n.rt=null}},
  yer:t=>t==='o'?{x:S.x,z:S.z,y:S.y}:t,
  /* ---- oyuncunun vuruşu ---- */
- vur(g){if(!OYN.yerde()||VHC.ak||SLH.olu||S.mode!=='ride'||DLG_.acik||!KVG.hz&&(KVG.yukle(),1))return;if(!KVG.a){const b=KVG.ara();if(!b)return;if(KVG.sinir())return;KVG.basla(b[1]?SLH.kisiYap(b[0]):b[0]);if(!KVG.a)return}
+ vur(g){if(SEMT.kavga||!OYN.yerde()||VHC.ak||SLH.olu||S.mode!=='ride'||DLG_.acik||!KVG.hz&&(KVG.yukle(),1))return;if(!KVG.a){const b=KVG.ara();if(!b)return;if(KVG.sinir())return;KVG.basla(b[1]?SLH.kisiYap(b[0]):b[0]);if(!KVG.a)return}
   const s=KVG.st;if(s){const k=ANI.k[s.ad];if(s.u>k.vur+.10)KVG.sira=g;else if(s.u>k.vur-.1)KVG.sira=g;return}if(KVG.sars>.0)return;KVG.sirada(g)},
  sirada(g){let ad;if(g){ad=KVG.komT>0?['serig','ikikr','seri3'][KVG.kom%3]:'savur'}else{ad=KVG.HAFIF[KVG.komT>0?KVG.kom%4:0]}KVG.kom=KVG.komT>0?KVG.kom+1:1;KVG.komT=.9;KVG.st={ad,u:KVG.kom>1?.10:0,b:0};KVG.sira=undefined;KVG.sv=0;KVG.gc(.10)},
  gc(s){if(KVG.B){ANI.kopya(KVG.E??=ANI.yeni(),KVG.B);KVG.kr=0;KVG.krs=s}},

@@ -20,7 +20,7 @@ const NPC={L:{},A:[],yk:[],ok:false,I:null,H:{},KAP:10,sure:0,GIZ:70,
  /* ---- oyun saati: gökyüzü seçimi günün dilimini verir, dilim içinde dakika dakika ilerler ---- */
  SA:[10.5,17.6,21.4,14,19.2],
  saat(){return SAAT.t},
- saatYaz(){const s=NPC.saat(),h=s|0,d=(s%1*60)|0;return(h<10?'0':'')+h+':'+(d<10?'0':'')+d},
+ saatYaz(){const s=NPC.saat(),h=s|0,d=Math.floor(s*60+1e-8)%60;return(h<10?'0':'')+h+':'+(d<10?'0':'')+d},
  dolu(x,z,r){for(const n of NPC.yk)if(n.gor&&Math.hypot(n.x-x,n.z-z)<r+(n.otr?.32:0))return true;return false},
  /* etkileşime açık kişiler: yakın NPC'ler, bahçedekiler ve sokaktaki yayalar */
  etk(){const L_=[];for(const n of NPC.yk)if(n.gor&&n.e&&!n.sl&&!n.kork&&!n.kv)L_.push(n.e);for(const c of per.a)if(c.r&&!c.npc&&Math.abs(c.x+c.jx-S.x)<2.4&&Math.abs(c.z+c.jz-S.z)<2.4){c.et??={id:'yaya'+c.j,tur:'npc',ad:'Yaya',p:()=>[c.x+c.jx,S.y+1.3,c.z+c.jz],yo:1.3,m:2.1,on:-.1,pay:.4,ey:[{ad:'Selam ver',yap:()=>NPC.yayaKonus(c)},{ad:'Kavga çıkar',kosul:()=>KVG.yayaS(c)&&SLH.el<0,yap:()=>KVG.sataC(c)}]};L_.push(c.et)}return L_},
@@ -59,9 +59,14 @@ class Kisi{
  /* saate, havaya ve göreve göre nerede ne yapmalı */
  plan(uzak){if(this.kv||this.gec||this.dis||this.kon||this.taks||this.arac||this.sl||this.kork||this.hst>clock)return;const s=NPC.saat(),yag=skyI===3;let r=null;for(const q of this.rutin){if(q.gor&&!q.gor())continue;if(q.yag!==undefined&&q.yag!==yag)continue;if(s>=q.s[0]&&s<q.s[1]){r=q;break}}const y=r?.y?.();if(!y){// evde: yakındaysak yürüyüp uzaklaşır
    if(uzak||!this.gor||this.D>40){this.gor=0;this.rt=null;this.birakSatir()}else if(this.rt){this.rt=null;this.otr=0;const a=Math.atan2(this.x-S.x,this.z-S.z);this.git={yol:[[this.x+Math.sin(a)*45,this.z+Math.cos(a)*45]],i:0,son:()=>{this.gor=0;this.birakSatir()}}}return}
-  if(this.rt===r)return;this.rt=r;if(uzak||!this.gor){this.yerles(y,r)}else this.gitYer(y,r)}
+  if(this.rt===r){if(uzak&&this.git&&!this.git.ser)this.yerles(y,r);return}this.rt=r;if(uzak||!this.gor){this.yerles(y,r)}else this.gitYer(y,r)}
  yerles(y,r){this.yer=y;this.is=r.is;this.git=null;this.otr=y.otur?1:0;const f=[Math.sin(y.h),-Math.cos(y.h)],o=this.otr?OYN.OTZ:0;this.x=y.x+f[0]*o;this.z=y.z+f[1]*o;this.y=y.y??ground(this.x,this.z);this.h=y.h;this.gor=1;this.kr=1;this.t=Math.random()*8;this.ck=null}
- gitYer(y,r){const kos=skyI===3&&!r.ic;const L_=[...(this.otr?[]:[]),...(y.yol||[]),[y.x+(y.otur?Math.sin(y.h)*OYN.OTZ:0),y.z-(y.otur?Math.cos(y.h)*OYN.OTZ:0)]];if(this.otr)this.gecis();this.otr=0;this.git={yol:L_,i:0,kos,son:()=>{this.gecis();this.yerles(y,r);this.kr=0}}}
+ gitYer(y,r){const kos=skyI===3&&!r.ic;const L_=[...(this.otr?[]:[]),...(y.yol||[]),[y.x+(y.otur?Math.sin(y.h)*OYN.OTZ:0),y.z-(y.otur?Math.cos(y.h)*OYN.OTZ:0)]];if(!r.ic&&!y.otur&&!y.yol){
+   const rota=NAV.yaya(this.x,this.z,y.x,y.z,this.y,this)||viraRota(this.x,this.z,y.x,y.z);
+   if(rota)L_.splice(0,L_.length,...rota)
+  }
+  if(this.otr)this.gecis();this.otr=0;this.git={yol:L_,nv:!r.ic&&!y.otur&&!y.yol,i:0,kos,son:()=>{this.gecis();this.yerles(y,r);this.kr=0}}}
+
  gecis(s=.45){if(this.P){ANI.kopya(this.E??=ANI.yeni(),this.P);this.kr=0;this.krs=s}}
  don(h,dt,k=4.5){const a=Math.atan2(Math.sin(h-this.h),Math.cos(h-this.h));this.h+=clamp(a*k,-3.6,3.6)*dt;this.dv=Math.abs(a)>.25?.7:0;return Math.abs(a)}
  /* yürü: noktadan noktaya, kutulara çarpınca kay */
@@ -91,7 +96,7 @@ class Kisi{
   // baş oyuncuya: konuşurken hep, yoksa yakından geçince kısa süre
   {const ac=Math.atan2(Math.sin(hO-this.h),Math.cos(hO-this.h)),is=(this.kon||this.bakT>0||oy<3.4&&this.ilgi(dt))&&Math.abs(ac)<1.9&&oy<16,ds=is?clamp(ac,-1.15,1.15):0;this.bak+=(ds-this.bak)*Math.min(1,dt*(this.kon?5:3));if(Math.abs(this.bak)>.01){const q=a=>_q().setFromAxisAngle(_v(0,1,0),-a);ANI.don(o,['Spine2','L_Clavicle','R_Clavicle'],q(this.bak*.14));ANI.don(o,['Neck'],q(this.bak*.42));ANI.don(o,['Head'],q(this.bak*.86))}}
   if(this.kr<1){this.kr=Math.min(1,this.kr+dt/(this.krs||.45));ANI.kar(o,this.E,1-sm(0,1,this.kr))}
-  if(this.D<24)YUZ.kisi(this,dt);ANI.zincir(o);NPC.yaz(H,this.sr,o);if(this.bd_)this.bd_();const an=Math.atan2(Math.sin(this.h),-Math.cos(this.h));H.o.setMatrixAt(this.sr,_am.makeRotationY(an).setPosition(this.x,this.y,this.z));ANI.R=MAN}
+  if(this.D<24)YUZ.kisi(this,dt);SEMT.poz(o,this);ANI.zincir(o);NPC.yaz(H,this.sr,o);if(this.bd_)this.bd_();const an=Math.atan2(Math.sin(this.h),-Math.cos(this.h));H.o.setMatrixAt(this.sr,_am.makeRotationY(an).setPosition(this.x,this.y,this.z));ANI.R=MAN}
  ilgi(dt){this.il=(this.il??Math.random()*9)-dt;if(this.il<-3.2)this.il=5+Math.random()*9;return this.il<0}
  yerel(p){const c=Math.cos(this.h),n=Math.sin(this.h),dx=p[0]-this.x,dz=p[2]-this.z;return _v(dx*c+dz*n,p[1]-this.y,-dx*n+dz*c)}
  dunya(v){const c=Math.cos(this.h),n=Math.sin(this.h);return[this.x+v.x*c-v.z*n,this.y+v.y,this.z+v.x*n+v.z*c]}
@@ -112,24 +117,35 @@ class Kisi{
 /* ---------------- kişiler ---------------- */
 function npcListe(){const T=CAY.T,Wp=(x,z,dx,dz,e={})=>{const q=T.w(x,z);return{x:q[0],z:q[1],y:T.y+.05,h:mkH(T,dx,dz),...e}},sa=(m,i)=>()=>{const e=MEK.sand.find(q=>q.id===`say${m}${i}`);return{...e,otur:1}},bn=(k,i)=>()=>{const b=MEK.BN[k];const e=MEK.sand.find(q=>q.id===b.bank+i);return{...e,otur:1}};
  const di=(x,z,h)=>({x,z,h,y:ground(x,z)}),m=L.meydan.p,ME=[[-6,9],[-4.9,9.5],[15,3],[-20,-4]].map(q=>mkBos(m[0]+q[0],m[1]+q[1],{r:.4,yol:.8,ar:.7})),ark=(()=>{const q=T.w(-6.2,1.2);return mkBos(q[0],q[1],{r:.35,ar:.6})})(),BS=(()=>{const q=CBH.W(-21,1.35);return mkBos(q[0],q[1],{r:.35,ad:.03,ar:.6})})(),yz=(a,b)=>Math.atan2(b[0]-a[0],-(b[1]-a[1]));
- const hep=[0,24];
+ const buf=YASAM.buf,hep=[0,24],sok=mkBos(m[0]+5,m[1]+6,{r:1.3,ar:1.8});
  return[
+ {id:'ayla61',ad:'Ayla',yas:38,mes:'Büfeci',kis:'neşeli',tip:2,ev:'Ortahisar',isy:'Meydan Büfesi',rutin:[
+  {s:[6,17],y:()=>di(buf.x-.62,buf.z-1,Math.PI),is:'esnaf'}]},
+ {id:'salih61',ad:'Salih',yas:42,mes:'Büfeci',kis:'sakin',tip:12,ev:'Ortahisar',isy:'Meydan Büfesi',rutin:[
+  {s:[0,6],y:()=>di(buf.x+.62,buf.z-1,Math.PI),is:'esnaf'},{s:[17,24],y:()=>di(buf.x+.62,buf.z-1,Math.PI),is:'esnaf'}]},
+ {id:'bora',ad:'Bora',yas:29,mes:'Pazar esnafı',kis:'aksi',tip:10,ev:'Ortahisar',isy:'Meydan',rutin:[{s:hep,y:()=>di(sok[0],sok[1],yz(sok,m)),is:'bekle'}]},
+ {id:'memur',ad:'Polis • Eren',yas:36,mes:'Sivil polis',kis:'sakin',tip:5,ev:'Ortahisar',isy:'Meydan',rutin:[{s:hep,gor:()=>!!SEMT.devriye,y:()=>SEMT.devriye.p,is:'ayak'}]},
+ {id:'deniz',ad:'Deniz',yas:27,mes:'Fotoğrafçı',kis:'meraklı',tip:1,ev:'Ortahisar',isy:'Meydan',rutin:[
+  {s:hep,yag:true,y:()=>di(...ME[3].slice(0,2),yz(ME[3],m)),is:'tel'},
+  ...Array.from({length:4},(_,i)=>({s:[8,21],gor:()=>Math.floor(clock/38)%4===i,
+    y:()=>{const p=[ME[3],ME[2],ME[1],ME[3]][i];return di(p[0]+1.6,p[1]+1.5,yz(p,m))},is:['ayak','bekle','sohbet','tel'][i]}))]},
+
  UMT.kisi(),...DLM.kisi(),
  {id:'ismail',ad:'İsmail',yas:58,mes:'Emekli balıkçı',kis:'ağırbaşlı',tip:3,ev:'Faroz Mahallesi',isy:'—',gorev:'mahalle',rutin:[{s:hep,gor:()=>GRV.acik('mahalle'),y:sa(1,0),is:'cayO',ic:1},{s:[8,20.8],y:sa(1,0),is:'cayO',ic:1}]},
  {id:'hasan',ad:'Hasan',yas:41,mes:'Çaycı',kis:'neşeli',tip:10,ev:'Erdoğdu',isy:'Arkadaş Çay Evi',rutin:[{s:[7,24],y:()=>Wp(1.6,-9.62,0,1),is:'ocak',ic:1}]},
  {id:'yusuf',ad:'Yusuf Amca',yas:67,mes:'Emekli kamyon şoförü',kis:'aksi',tip:12,ev:'Erdoğdu',isy:'—',rutin:[{s:[10,23],y:sa(3,0),is:'tavla',ic:1}]},
  {id:'kemal',ad:'Kemal Usta',yas:61,mes:'Marangoz',kis:'sakin',tip:13,ev:'Bahçecik',isy:'Erdoğdu’da atölye',rutin:[{s:[10,23],y:sa(3,2),is:'tavla',ic:1}]},
  {id:'cemil',ad:'Cemil',yas:34,mes:'Kargo dağıtıcısı',kis:'neşeli',tip:11,ev:'Yenicuma',isy:'Bütün şehir',taraf:1,rutin:[{s:[17,23.5],y:sa(2,3),is:'mac',ic:1},{s:[10,17],yag:true,y:sa(2,3),is:'mac',ic:1},{s:[10,17],y:()=>di(ark[0],ark[1],Math.atan2(S.x-ark[0],-(S.z-ark[1]))*0+Math.atan2(Math.sin(T.r)*-1,-Math.cos(T.r))),is:'tel'}]},
- {id:'mustafa',ad:'Mustafa Kaptan',yas:52,mes:'Balıkçı',kis:'ağırbaşlı',tip:4,ev:'Faroz Mahallesi',isy:'Faroz Limanı',rutin:[{s:hep,gor:()=>GRV.a==='faroz',y:()=>di(-2225.4,-502.6,1.57),is:'ag'},{s:[5,18.5],yag:false,y:()=>di(-2225.4,-502.6,1.57),is:'ag'},{s:[18.5,20.5],y:bn('f1',0),is:'manzara'}]},
- {id:'emre',ad:'Emre',yas:24,mes:'Tayfa',kis:'meraklı',tip:11,ev:'Faroz Mahallesi',isy:'Mustafa Kaptan’ın takası',taraf:1,rutin:[{s:hep,gor:()=>GRV.a==='faroz',y:()=>di(FRZ.o2.x,FRZ.o2.z,FRZ.o2.h),is:'olta'},{s:[6,22.5],yag:false,y:()=>di(FRZ.o2.x,FRZ.o2.z,FRZ.o2.h),is:'olta'}]},
+ {id:'mustafa',ad:'Mustafa Kaptan',yas:52,mes:'Balıkçı',kis:'ağırbaşlı',tip:4,ev:'Faroz Mahallesi',isy:'Faroz Limanı',rutin:[{s:hep,gor:()=>GRV.a==='av'||VIRA.adet()>0||GRV.a==='faroz',y:()=>di(-2225.4,-502.6,1.57),is:'ag'},{s:[5,18.5],yag:false,y:()=>di(-2225.4,-502.6,1.57),is:'ag'},{s:[18.5,20.5],y:bn('f1',0),is:'manzara'}]},
+ {id:'emre',ad:'Emre',yas:24,mes:'Tayfa',kis:'meraklı',tip:11,ev:'Faroz Mahallesi',isy:'Mustafa Kaptan’ın takası',taraf:1,rutin:[{s:hep,gor:()=>GRV.a==='av'||VIRA.siparis===3||GRV.a==='faroz',y:()=>di(FRZ.o2.x,FRZ.o2.z,FRZ.o2.h),is:'olta'},{s:[6,22.5],yag:false,y:()=>di(FRZ.o2.x,FRZ.o2.z,FRZ.o2.h),is:'olta'}]},
  {id:'zeynep',ad:'Zeynep',yas:29,mes:'Öğretmen',kis:'sakin',tip:6,ev:'Ortahisar',isy:'Kanuni İlköğretim Okulu',rutin:[{s:[9,20.5],yag:false,y:bn('g0',0),is:'sohbetO'}]},
  {id:'elif',ad:'Elif',yas:31,mes:'Hemşire',kis:'neşeli',tip:7,ev:'Ortahisar',isy:'Numune Kampüsü',rutin:[{s:[9,20.5],yag:false,y:bn('g0',1),is:'sohbetO'}]},
  {id:'orhan',ad:'Orhan Hoca',yas:66,mes:'Emekli tarih öğretmeni',kis:'ağırbaşlı',tip:12,ev:'Boztepe',isy:'—',rutin:[{s:[9,21],yag:false,y:bn('b1',0),is:'manzara'}]},
  {id:'fatma',ad:'Fatma Abla',yas:47,mes:'Çay bahçesi çalışanı',kis:'neşeli',tip:8,ev:'Boztepe',isy:'Boztepe Çay Bahçesi',rutin:[{s:[9,23.5],y:()=>di(BS[0],BS[1],Math.atan2(CBH.W(0,-20)[0]-CBH.W(0,0)[0],-(CBH.W(0,-20)[1]-CBH.W(0,0)[1]))),is:'esnaf'}]},
- {id:'murat',ad:'Murat',yas:38,mes:'Taksi şoförü',kis:'meraklı',tip:5,ev:'Çömlekçi',isy:'Meydan',taraf:1,rutin:[{s:[7,23],y:()=>di(ME[0][0],ME[0][1],yz(ME[0],ME[1])),is:'sohbet'}]},
+ {id:'murat',ad:'Murat',yas:38,mes:'Taksi şoförü',kis:'meraklı',tip:5,ev:'Çömlekçi',isy:'Meydan',taraf:1,rutin:[{s:hep,gor:()=>VIRA.siparis===1,y:()=>di(ME[0][0],ME[0][1],yz(ME[0],ME[1])),is:'sohbet'},{s:[7,23],y:()=>di(ME[0][0],ME[0][1],yz(ME[0],ME[1])),is:'sohbet'}]},
  {id:'halil',ad:'Halil',yas:44,mes:'Simitçi',kis:'neşeli',tip:4,ev:'Tabakhane',isy:'Meydan',rutin:[{s:[7,23],y:()=>di(ME[1][0],ME[1][1],yz(ME[1],ME[0])),is:'sohbet'}]},
  {id:'selin',ad:'Selin',yas:21,mes:'Öğrenci (KTÜ)',kis:'meraklı',tip:2,ev:'Kalkınma Mahallesi',isy:'KTÜ',rutin:[{s:[9,22],yag:false,y:bn('m0',0),is:'otur'}]},
- {id:'nurten',ad:'Nurten Hanım',yas:55,mes:'Çiçekçi',kis:'ağırbaşlı',tip:0,ev:'Gülbaharhatun',isy:'Meydan',rutin:[{s:[8,19.6],y:()=>di(ME[2][0],ME[2][1],yz(ME[2],m)),is:'esnaf'}]}]}
+ {id:'nurten',ad:'Nurten Hanım',yas:55,mes:'Çiçekçi',kis:'ağırbaşlı',tip:0,ev:'Gülbaharhatun',isy:'Meydan',rutin:[{s:hep,gor:()=>VIRA.siparis===2,y:()=>di(ME[2][0],ME[2][1],yz(ME[2],m)),is:'esnaf'},{s:[8,19.6],y:()=>di(ME[2][0],ME[2][1],yz(ME[2],m)),is:'esnaf'}]}]}
 /* Çoban Ev'in bahçesindekiler: gövdeleri cobanev.js'te; konuşma, bellek ve ilişki burada */
 function cobanKisi(){if(NPC.L.amca||CEV.d!==2)return;const ek=(id,ad,yas,mes,kis,al,m,yo)=>{const n=new Kisi({id,ad,yas,mes,kis,dis:1,rutin:[],gorev:id==='amca'?'mahalle':null,tip:0});let K={};try{K=JSON.parse(localStorage.getItem('trabzon-npc')||'{}')[id]||{}}catch(e){}Object.assign(n.s,K);n.s.tan=1;const p=()=>{const q=al(),w=CEV.W(q.x,q.z);return[w[0],CBE.y+(q.y||0),w[1]]};Object.defineProperty(n,'x',{get:()=>p()[0],set(){}});Object.defineProperty(n,'z',{get:()=>p()[2],set(){}});Object.defineProperty(n,'y',{get:()=>p()[1],set(){}});n.otr=0;NPC.L[id]=n;NPC.A.push(n);n.tik=()=>{};n.plan=()=>{};n.gor=1;ETK.G;n.e={id:'npc-'+id,tur:'npc',ad,p:()=>{const q=p();return[q[0],q[1]+1.3,q[2]]},yo,m,yf:yo>2?3:1.2,on:.1,uz:yo>2?1:0,pay:.6,ey:[{ad:(id==='amca'?'Babanla':'Annenle')+' konuş',yap:()=>DLG_.ac(n)}]}};
  ek('amca','Baban',59,'Bahçesiyle uğraşıyor','neşeli',()=>CEV.adam.b[0],2.6,1.3);ek('yenge','Annen',55,'Balkondan izliyor','sakin',()=>CEV.kadin.b[0],8,7.6);
