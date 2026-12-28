@@ -211,7 +211,7 @@ const REHBER={
   b.done(group);scene.add(group);return {group,c,tex}
  },
  goster(){
-  $('hud').classList.toggle('suruste',!!VHC.ak||OYN.d==='BISIKLET');const h=VHC.ak?.h??S.h,yon=['Kuzey','Kuzeydoğu','Doğu','Güneydoğu','Güney','Güneybatı','Batı','Kuzeybatı'][(Math.round(h*4/Math.PI)%8+8)%8];
+  $('hud').classList.toggle('hizli',!!VHC.ak&&VHC.ak.hiz()>3&&!DLM.a);$('hud').classList.toggle('suruste',!!VHC.ak||OYN.d==='BISIKLET');const h=VHC.ak?.h??S.h,yon=['Kuzey','Kuzeydoğu','Doğu','Güneydoğu','Güney','Güneybatı','Batı','Kuzeybatı'][(Math.round(h*4/Math.PI)%8+8)%8];
   const e=OYN.d==='BISIKLET'?Math.round(Math.tan(S.pitch||0)*100):0;
   $('yon').textContent=yon+(e?'  •  '+(e>0?'Çıkış':'İniş')+' %'+Math.abs(e):'');
   $('st').textContent=this.konum(S.x,S.z,h)||(S.z>20000?'Sümela':'—');$('st').style.opacity=1;

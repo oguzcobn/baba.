@@ -7,6 +7,7 @@ const ViraTarih={
   ['Şehir',-208,-110,18,14],
   ['Çarşı',-587,-280,18,16]
  ],
+ yer(){const A={Kostaki:['kostaki','Kostaki Konağı','Trabzon Müzesi olan konak.'],Ayvasıl:['ayvasil','Küçük Ayvasıl Kilisesi','Ortahisar’daki eski taş kilise.'],'Şehir':['sehirmuze','Şehir Müzesi','Uzun Sokak çevresindeki müze binası.'],'Çarşı':['carsicami','Çarşı Camii','Kemeraltı çarşısının camisi.']};for(const[n,x,z,w,d]of this.sites){const[id,ad,s]=A[n];if(LM.some(l=>l.id===id))continue;const p=mkBos(x+w/2+2,z+d/2+2,{r:.5,yol:.4,ar:.7});LM.push({id,n:ad,s,p:[p[0],p[1]],r:0})}},
  overlaps(x,z,c,s,w,d){
   if(x<-900||x>100||z<-520||z>220)return false;
   for(const [,a,b,W,D] of this.sites){

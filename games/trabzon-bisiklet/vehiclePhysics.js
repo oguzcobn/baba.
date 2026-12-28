@@ -75,8 +75,8 @@ const VPH={G:9.81,RO:1.204,DT:1/60,ALT:4,
   for(let i=0;i<4;i++){if(Math.abs(y[i]-p.gy[i])>.55&&!p.hava)y[i]=p.gy[i]+clamp(y[i]-p.gy[i],-.55,.18);p.gy[i]=y[i]}
   const on=(y[0]+y[1])/2,ar=(y[2]+y[3])/2,sl=(y[0]+y[2])/2,sg=(y[1]+y[3])/2,hY=(on*p.b+ar*p.a)/p.dn,hP=Math.atan2(on-ar,p.dn),hR=T.iki?0:Math.atan2(sg-sl,iz*2);p.egim=hP;p.eI=Math.sin(hP);p.eY=T.iki?0:-Math.sin(hR)*-1;
   // ağırlık transferi gövdeyi başa/kıça ve dışa yatırır
-  const w=T.sar*6.2832,z_=.42,yumP=T.iki?.030:.0062*T.hcg/.55,yumR=.0105*T.hcg/.55;p.vy+=(-VPH.G+(p.y<=hY+.10?(hY+VPH.G/(w*w)-p.y)*w*w-2*z_*w*(p.vy-(p.hy===undefined?0:clamp((hY-p.hy)/dt,-6,6))):0))*dt;p.hy=hY;p.y+=p.vy*dt;if(p.y<hY-.09){p.y=hY-.09;if(p.vy<0){if(p.vy<-3.2)v.olay&&v.olay('dip',-p.vy);p.vy*=-.12}}p.hava=p.y>hY+.10?1:0;
-  const kP=w*w*1.25,cP=2*.38*w*1.12;p.vp+=((hP+clamp(p.ax,-9,9)*yumP-p.pit)*(p.hava?0:kP)-(p.vp)*(p.hava?.4:cP))*dt;p.pit+=p.vp*dt;p.vr+=((hR+clamp(p.ay,-9,9)*-yumR*-1-p.rol)*(p.hava?0:kP)-p.vr*(p.hava?.4:cP))*dt;p.rol+=p.vr*dt;
+  const w=T.sar*6.2832,z_=.42,yumP=T.iki?.030:.0098*T.hcg/.55,yumR=.0150*T.hcg/.55;p.vy+=(-VPH.G+(p.y<=hY+.10?(hY+VPH.G/(w*w)-p.y)*w*w-2*z_*w*(p.vy-(p.hy===undefined?0:clamp((hY-p.hy)/dt,-6,6))):0))*dt;p.hy=hY;p.y+=p.vy*dt;if(p.y<hY-.09){p.y=hY-.09;if(p.vy<0){if(p.vy<-3.2)v.olay&&v.olay('dip',-p.vy);p.vy*=-.12}}p.hava=p.y>hY+.10?1:0;
+  /* gövde ağır ağır yaylanır: fren ve virajda bir kez salınıp oturur */const kP=w*w*(T.iki?1.25:.86),cP=2*(T.iki?.38:.31)*w*1.0;p.vp+=((hP+clamp(p.ax,-9,9)*yumP-p.pit)*(p.hava?0:kP)-(p.vp)*(p.hava?.4:cP))*dt;p.pit+=p.vp*dt;p.vr+=((hR+clamp(p.ay,-9,9)*-yumR*-1-p.rol)*(p.hava?0:kP)-p.vr*(p.hava?.4:cP))*dt;p.rol+=p.vr*dt;
   // tekerlerin gövdeye göre yeri
   const KS=[[-1,-1],[1,-1],[-1,1],[1,1]];for(let i=0;i<4;i++){const X=KS[i][0]*iz,Z=KS[i][1]<0?-p.a:p.b,g=p.y+X*Math.sin(p.rol)-Z*Math.sin(p.pit);p.sus[i]=clamp(y[i]-g,-.13,.11)}},
  /* ---- gövde çarpması: temas noktası, yüzey normali (araçtan dışa itme yönü), karşı kütle (Infinity = duvar). Döner: şiddet (m/sn) ---- */

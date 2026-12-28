@@ -45,7 +45,7 @@ const YASAM={
   $('dad').textContent='Çantam';$('dmes').textContent=VIRA.para+' TL';
   const urunler=Object.keys(this.urun).filter(k=>VIRA[k]);
   $('dsoz').textContent=[this.ozet(),mesaj||(!urunler.length?'Çantan boş. Meydan’daki büfeye uğra.':'Bir ürün seçip tüketebilirsin.'),n?'Teslimat • '+n.ad+'  /  '+n.isy:''].filter(Boolean).join('\n');
-  for(const id of urunler)liste.push({ad:this.urun[id][0]+' × '+VIRA[id],yap:()=>this.tuket(id)});
+  for(const id of urunler)liste.push({ad:this.urun[id][0]+' × '+VIRA[id],yap:()=>this.pis?.has(id)?this.menu(this.urun[id][0]+' evdeki ocakta pişer.'):this.tuket(id)});
   if(VIRA.adet())liste.push({ad:'Kovam • '+VIRA.fiyat()+' TL',yap:()=>{const n=NPC.L.mustafa;n.plan(true);this.git(n)}});
   if(this.ev()||OYN.oturuyor())liste.push({ad:this.ev()?'Sabaha kadar uyu':'Biraz dinlen',yap:()=>{const m=this.uyku(this.ev());if(m)this.menu(m)}});
   if(VIRA.istek&&VIRA.yardim!==VIRA.gun){
@@ -89,7 +89,7 @@ const YASAM={
   $('dlg').classList.add('bufede');$('dad').textContent='Meydan Büfesi';$('dmes').textContent=NPC.saatYaz()+'  •  '+VIRA.para+' TL';
   const t=this.teklif(),n=this.alici();
   $('dsoz').textContent=[s||'Aldıklarını telefonundaki Çantam menüsünden tüketebilirsin.',n?'Paket bekliyor • '+n.ad:'Kurye aranıyor • '+t.n.ad+' / '+t.n.isy+' • '+t.ucret+' TL'].join('\n');
-  const l=Object.entries(this.urun).map(([id,u])=>({ad:u[0]+' • '+u[1]+' TL',yap:()=>this.dukkan(this.al(id))}));
+  const l=Object.entries(this.urun).filter(([id])=>!this.bufe||this.bufe.includes(id)).map(([id,u])=>({ad:u[0]+' • '+u[1]+' TL',yap:()=>this.dukkan(this.al(id))}));
   l.push(n?{ad:'Alıcıyı bul',yap:()=>this.git(n)}:{ad:'Teslimatı üstlen',yap:()=>this.kabul(t.i)},{ad:'Ayrıl',yap:()=>DLG_.kapat()});DLG_.sun(l)
  },
  tik(dt){

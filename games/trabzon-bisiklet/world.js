@@ -652,6 +652,7 @@ function fillCity(){
      const lon=cx/MX+LON0,t=UZT.find(u=>lon>=u[0]&&lon<u[1])||UZT[lon<UZT[4][0]?4:0],V=t[2][cz<pz?'N':'S'],v=V[h2(Math.round(cx*2),Math.round(cz*2))*V.length|0];
      if(building(cx,cz,c,sn,w,UZD,v[0],-k,!!v[3],{uz:1,col:v[1],of:!!v[2],hip:!!v[3],yg:hAt(px,pz)+.3}))nU++;i+=n}}}
   window.UZN=nU}
+ DLG2.kur();
  YOL.hazir();
  // ağaçlar
  const tree=(x,z,pine,k)=>{const C=chunk(x,z);(pine?C.t1:C.t2).push([x,hAt(x,z),z,k,rng()])};
@@ -689,7 +690,7 @@ function buildWorld(scene){
    m.p.push(x,y-yolAlt(x,z),z);m.n.push(hx/l,1/l,hz/l);m.u.push(x/9,z/9);
    const d=inland(x,z),a=noise(x*.02,z*.02),b=noise(x*.005,z*.005);let c=gA.map((v,q)=>lerp(lerp(v,gB[q],b),gC[q],a*.5));
    const rd=nearRoad(x,z,1).d,er=inEr(x,z)||inYz(x)?ERD(x,z)*(inYz(x)?.8:1):0,u=er||(inYz(x)?.12:1)*(1-sm(20,75,rd))*(1-.6*sm(800,2000,d))*(isGreen(x,z)||inSC(x,z)||(x>-1400&&x<-850&&z>-120&&z<620&&nearRoad(x,z,2,s=>RD[s[2]].tex!=='park').d<52)?0.12:1);if(FREE(x,z,0))c=c.map((v,q)=>lerp(v,er?ur[q]*.86:ur[q],er?u*.95:u*.8));
-   {const yb=yapi(x,z)*(isGreen(x,z)?.25:1)*(rd<60?1:.55);if(yb>.02&&FREE(x,z,0)&&!er)c=c.map((v,q)=>lerp(v,ur[q]*.62,Math.min(.97,yb*1.15)))}m.f.push(FREE(x,z,0)?ormn(x,z,y,Math.hypot(hx,hz))*sm(3,16,rd):0);if(inCEN(x,z)&&rd<34&&d>30)c=ur.map((v,q)=>v*(.76+.1*a)*[.98,1.02,1.1][q]);if(d<34)c=ro.map((v,q)=>lerp(sea[q],v,sm(-40,5,d)));const R=sm(.45,.85,Math.hypot(hx,hz));c=c.map((v,q)=>lerp(v,ro[q],R*.7));GRN[k]=clamp((c[1]-.5*(c[0]+c[2])-.02)*18,0,1);m.c.push(...c)}
+   {const yb=yapi(x,z)*(isGreen(x,z)?.25:1)*(rd<60?1:.55);if(yb>.02&&FREE(x,z,0)&&!er)c=c.map((v,q)=>lerp(v,ur[q]*.62,Math.min(.97,yb*1.15)))}m.f.push(FREE(x,z,0)?ormn(x,z,y,Math.hypot(hx,hz))*sm(3,16,rd):0);{/* yapılı mahallede sokak kenarı çimen değil, beton ve taş */const yk=isGreen(x,z)||!FREE(x,z,0)?0:sm(.10,.26,yapi(x,z))*(1-sm(26,46,rd));if(yk>0&&d>16)c=c.map((v,q)=>lerp(v,ur[q]*(.70+.12*a)*[.99,1,1.03][q],yk*.96));if(yk>.05)m.f[m.f.length-1]=-yk}if(inCEN(x,z)&&rd<34&&d>30)c=ur.map((v,q)=>v*(.76+.1*a)*[.98,1.02,1.1][q]);if(d<34)c=ro.map((v,q)=>lerp(sea[q],v,sm(-40,5,d)));const R=sm(.45,.85,Math.hypot(hx,hz));c=c.map((v,q)=>lerp(v,ro[q],R*.7));GRN[k]=clamp((c[1]-.5*(c[0]+c[2])-.02)*18,0,1);m.c.push(...c)}
   if(mx<-9)continue;const W=iN+1;for(let j=0;j<jN;j++)for(let i=0;i<iN;i++){if(inSr(GX+(ci*n+i+.5)*G,GZ+(cj*n+j+.5)*G))continue;const a=j*W+i;const I0=ci*n+i,J0=cj*n+j;if(!FT[J0*NX+I0]){m.i.push(a,a+W,a+1,a+1,a+W,a+W+1);continue}
    const id=[],A4=[a,a+1,a+W,a+W+1];for(let q=0;q<=FN;q++)for(let p=0;p<=FN;p++){const f=p/FN,g=q/FN,I=I0*FN+p,J=J0*FN+q,key=J*FX+I;if((f===0||f===1)&&(g===0||g===1)){id.push(A4[(g?2:0)+(f?1:0)]);continue}let v=(m.fm??=new Map()).get(key);if(v===undefined){v=m.p.length/3;m.fm.set(key,v);const x=GX+I*G/FN,z=GZ+J*G/FN,B=[(1-f)*(1-g),f*(1-g),(1-f)*g,f*g],mx_=(A,s,o)=>A4.reduce((t,k,c)=>t+A[k*s+o]*B[c],0),e=G/FN,hx=(hAt(x-e,z)-hAt(x+e,z))/(2*e),hz=(hAt(x,z-e)-hAt(x,z+e))/(2*e),l=Math.hypot(hx,1,hz);m.p.push(x,FH[key]-yolAlt(x,z),z);m.n.push(hx/l,1/l,hz/l);m.c.push(mx_(m.c,3,0),mx_(m.c,3,1),mx_(m.c,3,2));m.u.push(x/9,z/9);m.f.push(mx_(m.f,1,0))}id.push(v)}
    for(let q=0;q<FN;q++)for(let p=0;p<FN;p++){const o=q*(FN+1)+p,b=id[o],c=id[o+1],d=id[o+FN+1],e=id[o+FN+2];m.i.push(b,d,c,c,d,e)}}

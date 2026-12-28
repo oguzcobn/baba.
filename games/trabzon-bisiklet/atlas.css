@@ -25,4 +25,4 @@
 #map details{background:#101b26;align-self:end;position:relative;max-height:65vh;overflow:auto}#map summary{font-size:12px}
 @media(max-width:680px) and (orientation:portrait){#map .in{grid-template-columns:100%;grid-template-rows:54px 1fr 31% 34px}#mh{display:none}#map aside{padding:8px}}
 @media(max-height:480px){#map .in{grid-template-rows:46px 1fr 32px;grid-template-columns:1fr 220px}#mh{display:none}#map button{padding:6px 10px;min-height:35px}#where{max-width:32vw}}
-#hud.suruste #etk{bottom:calc(16px + env(safe-area-inset-bottom))}#hud.suruste #etk2{bottom:calc(69px + env(safe-area-inset-bottom))}#hud.suruste #etk3{bottom:calc(120px + env(safe-area-inset-bottom))}
+@media(min-width:521px),(hover:hover){#hud.suruste #etk{bottom:calc(16px + env(safe-area-inset-bottom))}#hud.suruste #etk2{bottom:calc(69px + env(safe-area-inset-bottom))}#hud.suruste #etk3{bottom:calc(120px + env(safe-area-inset-bottom))}}

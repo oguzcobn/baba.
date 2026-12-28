@@ -8,7 +8,7 @@ const VIRA={
  yukle(k={}){
   for(const a of ['istavrit','mezgit','bos'])this[a]=Number.isSafeInteger(k[a])&&k[a]>0?k[a]:0;
   this.gun=Number.isSafeInteger(k.gun)&&k.gun>0?k.gun:1;
-  for(const a of ['istek','yardim','simit','ayran','tost','findik','ikram','teslim','siparis'])this[a]=Number.isSafeInteger(k[a])&&k[a]>0?k[a]:0;
+  for(const a of [...Object.keys(YASAM.urun),'istek','yardim','simit','ayran','tost','findik','ikram','teslim','siparis'])this[a]=Number.isSafeInteger(k[a])&&k[a]>0?k[a]:0;
   if(this.istek>3)this.istek=0;
   if(this.siparis>3)this.siparis=0;
   for(const a of ['enerji','tokluk'])this[a]=Number.isFinite(k[a])?clamp(k[a],0,100):a==='enerji'?100:85;
