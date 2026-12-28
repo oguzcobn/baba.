@@ -47,7 +47,7 @@ const NPC={L:{},A:[],yk:[],ok:false,I:null,H:{},KAP:10,sure:0,GIZ:70,
  kaydet(){try{const o={};for(const n of NPC.A)if(!n.gec)o[n.id]=n.s;localStorage.setItem('trabzon-npc',JSON.stringify(o))}catch(e){}},
  kur(){let K={};try{K=JSON.parse(localStorage.getItem('trabzon-npc')||'{}')}catch(e){}NPC.yukle();npcListe().forEach(d=>{const n=new Kisi(d);if(K[d.id])Object.assign(n.s,K[d.id]);NPC.A.push(n);NPC.L[d.id]=n;n.plan(true)})}};
 
-const _s0=new THREE.Matrix4().makeScale(0,0,0);let npNo=0;
+const _s1=new THREE.Vector3,_s0=new THREE.Matrix4().makeScale(0,0,0);let npNo=0;
 class Kisi{
  constructor(d){Object.assign(this,d);this.no=npNo++;this.x=0;this.y=0;this.z=0;this.h=0;this.v=0;this.faz=0;this.sn=Math.random()*20;this.ruh=.3;this.gor=0;this.kz=0;this.bak=0;this.bakT=0;this.t=0;this.hiz=.9+(this.no%5)*.06;
   // kalıcı bellek: ilişki, tanışma, konuşulanlar, oyuncunun yaptıkları
@@ -99,7 +99,7 @@ class Kisi{
   // baş oyuncuya: konuşurken hep, yoksa yakından geçince kısa süre
   {const ac=Math.atan2(Math.sin(hO-this.h),Math.cos(hO-this.h)),is=(this.kon||this.bakT>0||oy<3.4&&this.ilgi(dt))&&Math.abs(ac)<1.9&&oy<16,ds=is?clamp(ac,-1.15,1.15):0;this.bak+=(ds-this.bak)*Math.min(1,dt*(this.kon?5:3));if(Math.abs(this.bak)>.01){const q=a=>_q().setFromAxisAngle(_v(0,1,0),-a);ANI.don(o,['Spine2','L_Clavicle','R_Clavicle'],q(this.bak*.14));ANI.don(o,['Neck'],q(this.bak*.42));ANI.don(o,['Head'],q(this.bak*.86))}}
   if(this.kr<1){this.kr=Math.min(1,this.kr+dt/(this.krs||.45));ANI.kar(o,this.E,1-sm(0,1,this.kr))}
-  if(this.D<24)YUZ.kisi(this,dt);SEMT.poz(o,this);ANI.zincir(o);NPC.yaz(H,this.sr,o);if(this.bd_)this.bd_();const an=Math.atan2(Math.sin(this.h),-Math.cos(this.h));H.o.setMatrixAt(this.sr,_am.makeRotationY(an).setPosition(this.x,this.y,this.z));if(this.id==='memur')KENT.giy(this,an,ANI.P);ANI.R=MAN}
+  if(this.D<24)YUZ.kisi(this,dt);SEMT.poz(o,this);ANI.zincir(o);NPC.yaz(H,this.sr,o);if(this.bd_)this.bd_();const an=Math.atan2(Math.sin(this.h),-Math.cos(this.h));H.o.setMatrixAt(this.sr,(this.olc?_am.makeRotationY(an).scale(_s1.setScalar(this.olc)):_am.makeRotationY(an)).setPosition(this.x,this.y,this.z));if(this.id==='memur')KENT.giy(this,an,ANI.P);ANI.R=MAN}
  ilgi(dt){this.il=(this.il??Math.random()*9)-dt;if(this.il<-3.2)this.il=5+Math.random()*9;return this.il<0}
  yerel(p){const c=Math.cos(this.h),n=Math.sin(this.h),dx=p[0]-this.x,dz=p[2]-this.z;return _v(dx*c+dz*n,p[1]-this.y,-dx*n+dz*c)}
  dunya(v){const c=Math.cos(this.h),n=Math.sin(this.h);return[this.x+v.x*c-v.z*n,this.y+v.y,this.z+v.x*n+v.z*c]}

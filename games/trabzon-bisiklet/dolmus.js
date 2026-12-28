@@ -34,7 +34,7 @@ const DLM={K:{sefer:0,taksi:0,top:0},a:null,v:null,
  kur(){CZD.kur();const m=L.meydan.p,b=VHC.yerBul(m[0]+34,m[1]-14,{W:1.02,L:5.95},170)||[m[0]+30,m[1],0];const v=DLM.v=new Arac({id:'dolmus',tip:'minibus',hep:1,x:b[0],z:b[1],h:b[2],renk:'#f4f4f2',ad:'Dursun Usta’nın dolmuşu',sahip:'dursun',erisim:'yok',surK:0,surH:0});v.ev0=[b[0],b[1],b[2]];VHC.ekle(v);
   {const q=v.ev0,c=Math.cos(q[2]),s=Math.sin(q[2]);let y=null;for(const[X,Z]of[[-2.1,-1.2],[2.1,-1.2],[-2.6,.6],[2.6,.6],[0,-4.4],[0,4.4]]){const x=q[0]+X*c-Z*s,z=q[1]+X*s+Z*c;if(!hit(x,z,.4,ground(x,z)+.6)&&OYN.gecer(x,z)&&roadGap(x,z).d>.2){y=[x,z];break}}DLM.dy=y||mkBos(q[0]+3,q[1]+3,{r:.4,yol:.5,ar:.7})}
   OTB.kur();BLK.kur();PZR.kur()},
- kisi(){const[x,z]=DLM.dy,v=DLM.v,B=BLK.y;return[...OTB.kisi(),...MRK.kisi(),
+ kisi(){const[x,z]=DLM.dy,v=DLM.v,B=BLK.y;return[...OTB.kisi(),...MRK.kisi(),...AIL.kisi(),
   {id:'dursun',ad:'Dursun Usta',yas:57,mes:'Dolmuşçu',kis:'neşeli',tip:4,ev:'Erdoğdu',isy:'Meydan dolmuş durağı',gorev:'sefer',taraf:1,rutin:[{s:[0,24],y:()=>({x,z,y:ground(x,z),h:Math.atan2(v.ev0[0]-x,-(v.ev0[1]-z))+2.2}),is:'sohbet'}]},
   {id:'hamdi',ad:'Hamdi Usta',yas:49,mes:'Balıkçı esnafı',kis:'sakin',tip:5,ev:'Faroz Mahallesi',isy:'Moloz’daki balık tezgâhı',taraf:1,rutin:[{s:[6,21.5],y:()=>({x:B[0],z:B[1],y:ground(B[0],B[1]),h:BLK.h}),is:'esnaf'}]}]},
 
