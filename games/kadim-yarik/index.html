@@ -4228,6 +4228,45 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
 .rebind-btn.listening{border-color:#FACC15;color:#FEF08A;background:rgba(234,179,8,0.2);}
 .v7-section-head{grid-column:1 / -1;font:800 11px/1.2 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7CE8F5;padding-top:8px;border-top:1px solid rgba(148,163,184,0.2);margin-top:4px;}
 .device-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;background:rgba(15,23,42,0.86);border:1px solid rgba(72,217,197,0.45);color:#7CE8F5;font:700 11px/1.2 Inter,sans-serif;}
+</style><style>#screen-select:has(#kyCast){padding:0;overflow:hidden;background:#090f19}
+#screen-select:has(#kyCast)>:not(#kyCast){display:none!important}
+#kyCast{width:100%;height:100%;min-height:0;flex:1;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;font:600 15px Arial,sans-serif;color:#f4f7fa}
+#kyCast button{color:inherit;background:#ffffff09;border:1px solid #ffffff24;border-radius:9px;cursor:pointer;font:700 14px Arial,sans-serif;padding:10px 14px;white-space:nowrap}
+#kyCast button:hover,#kyCast button.active,#kyCast button[aria-pressed=true]{background:#ffffff16;border-color:var(--hero)}
+#kyCast .kyTop,#kyCast .kyTools,#kyCast footer{display:flex;align-items:center;gap:10px;padding:10px 2.7vw;overflow:auto}
+#kyCast .kyTop{padding-top:18px}#kyCast .kyTop b{white-space:nowrap;font-size:18px}
+#kyCast #story-stage-selector,#kyCast #select-diff-selector{margin-left:auto;flex-shrink:0}
+#kyCast .kyTools{padding-bottom:16px;background:linear-gradient(transparent,#162335)}
+#kyCast .kyStage{position:relative;background:center 32%/cover;overflow:hidden;border-block:1px solid #ffffff20}
+#kyCast video,#kyCast canvas{position:absolute;width:100%;height:100%;inset:0;object-fit:cover}
+#kyCast canvas{object-fit:contain;width:50%;left:50%;background:#08101be0}
+#kyCast [hidden]{display:none!important}
+#kyCast .kyStage:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#070c15f5,rgba(6,12,22,.66) 40%,#07122444 80%),linear-gradient(transparent 45%,#060b15e6);pointer-events:none}
+#kyCast .kyInfo{position:relative;z-index:1;width:min(580px,55%);height:100%;padding:2.9vh 0 0 3vw;overflow:auto;color:#cdd6e1;scrollbar-width:thin}
+#kyCast h2{font:700 clamp(23px,3.45vw,48px)/1 Georgia,serif;color:white;margin:15px 0 10px}
+#kyCast h2:after{display:block;content:'';width:70px;height:4px;background:var(--hero);margin-top:9px}
+#kyCast .kyCount{white-space:pre-wrap;font-size:14px}
+#kyCast .kyStats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;border-block:1px solid #ffffff23;padding:14px 0;margin:18px 0 10px;font-size:13px}
+#kyCast .kyStats b{float:right;color:white}#kyCast .kyStats i{display:block;height:4px;margin-top:8px;background:linear-gradient(to right,var(--ink) var(--val),#ffffff25 var(--val))}
+#kyCast .select-tabs{position:static;background:none;display:block;padding:0}
+#kyCast .select-tabs .stage-selector{background:none;border:0;padding:0;overflow:auto}
+#kyCast .select-tabs button{background:none;border:0;border-radius:0;color:#abb7c6;padding:10px 6px}
+#kyCast .select-tabs button.active{color:white;border-bottom:2px solid var(--hero)}
+#kyCast #panel-dossier,#kyCast #panel-arsenal{display:block;max-height:none;background:none;border:0;padding:6px 0 22px;overflow:visible}
+#kyCast .dossier-col{padding:8px 0;display:grid;gap:7px;border:0}
+#kyCast .dossier-text{font:500 15px/1.45 Arial;color:#dae1ec}
+#kyCast .dossier-label{color:white;font:bold 14px Arial}
+#kyCast footer{padding-block:14px;background:#060a10}
+#kyCast footer>button{height:64px;font-size:22px}
+#kyCast .kyList{position:relative;display:flex;gap:8px;overflow:auto;scrollbar-width:none;flex:1}
+#kyCast .kyList button{height:74px;flex:0 0 110px;position:relative;overflow:hidden;padding:0;border-radius:3px}
+#kyCast .kyList img{width:100%;height:100%;object-fit:cover;object-position:center 23%}
+#kyCast .kyList span{position:absolute;inset:auto 0 0;padding:15px 5px 5px;background:linear-gradient(transparent,#070c16);overflow:hidden;text-overflow:ellipsis;font-size:12px}
+#kyCast .kyList button[aria-pressed=true]{border:3px solid var(--hero)}
+#kyCast #btn-char-video{font-size:16px;padding-inline:24px}
+#kyCast #btn-start-battle{background:linear-gradient(115deg,#f09800,#ffd329);color:#16130e;font:900 18px Arial;text-transform:uppercase;padding-inline:3vw}
+@media(max-height:560px),(max-width:800px){#kyCast .kyTop,#kyCast .kyTools,#kyCast footer{padding:4px 8px;gap:5px}#kyCast .kyTop b{display:none}#kyCast button{font-size:12px;padding:7px}#kyCast .kyInfo{width:65%;padding:9px 12px}#kyCast .kyStats{margin:7px 0;padding:6px 0;gap:5px;font-size:11px}#kyCast h2{margin:5px 0}#kyCast footer>button,#kyCast .kyList button{height:48px}#kyCast .kyList button{flex-basis:76px}#kyCast #btn-char-video,#kyCast #btn-start-battle{font-size:12px;padding:7px}#kyCast .kyList span{font-size:10px}}
+@media(max-width:560px){#kyCast .kyInfo{width:100%;padding-top:19vh}#kyCast footer{flex-wrap:wrap}#kyCast .kyList{min-width:70%}#kyCast #btn-start-battle,#kyCast #btn-char-video{flex:1}#kyCast canvas{width:100%;left:0}#kyCast .kyStage:after{background:linear-gradient(#07101b33,#07101be6 33%)}}
 </style></head>
 <body class="crt-off">
 <svg id="v7-cb-filters" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;">
@@ -47016,6 +47055,45 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
   Game.init();
   AnimStudio.init();
   CharVideoTheater.init();
+
+// Cinematic roster, backed by existing V7 selection state.
+(()=>{
+ const el=id=>document.getElementById(id), root=el('screen-select'), box=document.createElement('div');
+ box.id='kyCast';
+ box.innerHTML=`<div class="kyTop"><b>Kahraman Seçimi</b></div>
+ <div class="kyTools"><button id="kySound">♩ Video Sesi</button><button id="kyModel">2D Model</button></div>
+ <div class="kyStage"><video playsinline muted loop disablepictureinpicture></video><canvas width="390" height="440" hidden></canvas>
+ <div class="kyInfo"><div class="kyCount"></div><h2></h2><strong></strong><div class="kyStats"></div><div class="kyData"></div></div></div>
+ <footer><button aria-label="Önceki kahraman">‹</button><div class="kyList"></div><button aria-label="Sonraki kahraman">›</button></footer>`;
+ const find=q=>box.querySelector(q), top=find('.kyTop'), foot=find('footer'), data=find('.kyData'), list=find('.kyList'), video=find('video'), canvas=find('canvas'),stage=find('.kyStage');
+ root.append(box);top.prepend(el('btn-select-back'));top.append(el('story-stage-selector'));find('.kyTools').append(el('select-diff-selector'));
+ const tabs=root.querySelector('.select-tabs');data.append(tabs,el('panel-dossier'),el('panel-arsenal'));
+ foot.firstElementChild.onclick=()=>Carousel.step(-1);foot.lastElementChild.onclick=()=>Carousel.step(1);
+ const full=el('btn-char-video');full.lastElementChild.textContent='▷  Tam Video';foot.append(full,el('btn-start-battle'));
+ const pics=CHARACTERS.map((hero,i)=>{let b=document.createElement('button'),im=new Image(),name=document.createElement('span');im.alt='';im.src=HERO_HD_PORTRAITS[hero.id]||'';name.textContent=hero.name;b.append(im,name);b.title=hero.name;b.onclick=()=>Carousel.select(i);list.append(b);return b});
+ let model=false, sound=false, current=-1, raf=0;
+ const active=()=>root.classList.contains('active')&&!document.hidden&&!CharVideoTheater.openState;
+ function frame(t){if(!model||!active())return;drawHeroPortrait(canvas,CHARACTERS[Carousel.index],t/1000);raf=requestAnimationFrame(frame)}
+ function play(){cancelAnimationFrame(raf);if(!active()||model)video.pause();if(!active())return;
+ video.hidden=model;canvas.hidden=!model;
+ if(model)raf=requestAnimationFrame(frame);else{video.muted=!sound;video.play().catch(()=>{if(video.error)video.hidden=true})}}
+ function paint(){if(!root.classList.contains('active'))return;
+ let i=Carousel.index,h=CHARACTERS[i];if(!h)return;
+ box.style.setProperty('--hero',h.accent);find('.kyCount').textContent=String(i+1).padStart(2,'0')+' / '+CHARACTERS.length+'   ·   '+h.universe;
+ find('h2').textContent=h.name;find('.kyInfo strong').textContent=h.role;
+ find('.kyStats').innerHTML=[['CAN',h.stats.hp,100,'#f35256'],['HIZ',h.stats.speed,100,'#48c7ff'],['GÜÇ',h.stats.power,100,'var(--hero)'],['HASAR',h.baseDamage,26,'#ffd139']].map(([n,v,m,c])=>'<div>'+n+'<b>'+v+'</b><i style="--val:'+v/m*100+'%;--ink:'+c+'"></i></div>').join('');
+ pics.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+ let b=pics[i];list.scrollLeft=b.offsetLeft-(list.clientWidth-b.offsetWidth)/2;
+ if(i!==current){current=i;stage.style.backgroundImage='url("'+HERO_HD_PORTRAITS[h.id]+'")';video.src=CharVideoTheater.manifest[h.id].videoUrl;data.scrollTop=0;el('panel-dossier').scrollTop=0}
+ play()}
+ el('kySound').onclick=()=>{sound=!sound;el('kySound').textContent=sound?'♫ Ses Açık':'♩ Video Sesi';if(model)el('kyModel').click();else play()};
+ el('kyModel').onclick=()=>{model=!model;el('kyModel').textContent=model?'Video':'2D Model';play()};
+ const orig=Carousel.select.bind(Carousel);Carousel.select=(...args)=>{orig(...args);paint()};
+ const sync=()=>{if(active())paint();else play()};new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(sync).observe(el('modal-char-video'),{attributes:true,attributeFilter:['class','aria-hidden','style']});
+ document.addEventListener('visibilitychange',sync);window.addEventListener('resize',sync);sync()
+})();
+
   window.KadimAnim = { ozel: Ozel, engine: KYAnim, studio: AnimStudio, game: Game, input: Input, videos: CharVideoTheater };
 })();
 </script>
