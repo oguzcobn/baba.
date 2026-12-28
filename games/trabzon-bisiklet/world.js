@@ -556,10 +556,13 @@ let CEG=null;function catiKur(C,scene){if(!C.ce)return;if(!CEG){const g=[new Bui
   const m=SM_({vertexColors:true,roughness:.5,metalness:.15});CEG=[g.map(b=>{const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(b.P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(b.N,3));G.setAttribute('color',new THREE.Float32BufferAttribute(b.C,3));return G}),m]}
  C.cat=new THREE.Group();const M=new THREE.Matrix4,q=new THREE.Quaternion,Y=new THREE.Vector3(0,1,0),v=new THREE.Vector3,k=new THREE.Vector3;C.ce.forEach((a,t)=>{if(!a.length)return;const o=new THREE.InstancedMesh(CEG[0][t],CEG[1],a.length);a.forEach((e,i)=>o.setMatrixAt(i,M.compose(v.set(e[0],e[1],e[2]),q.setFromAxisAngle(Y,e[3]),k.set(e[4],e[4],e[4]))));o.receiveShadow=o.castShadow=true;C.cat.add(o)});C.g.add(C.cat);delete C.ce}
 let NB=0;const BREC=[];
+const VIRA_BLOCKS=[];
 function building(x,z,c,s,w,d,fl,front,old,o={}){
+ if(ViraTarih.overlaps(x,z,c,s,w,d))return 0;
  // yerel x: yola paralel (c,s). ön yüz: front=±1 (yerel -z*front)
  const q=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([a,b])=>[x+a*c-b*s,z+a*s+b*c]);
  const hs=q.map(p=>hAt(...p)),lo=Math.min(...hs),hi=Math.max(...hs);if(hi-lo>22||lo<1.5)return 0;
+ VIRA_BLOCKS.push(new Float32Array(q.flat()));
  const yg=o.yg??hAt(x,z)+.3,top=yg+fl*3+.8,base=lo-1.5,C=chunk(x,z),m=o.of?C.w2:C.w,col=o.col?rgb(o.col):WALL[rng()*WALL.length|0],uo=(rng()*8|0)/8;
  for(let k=0;k<4;k++){const A=q[k],B=q[(k+1)%4],l=k%2?d:w,nx=(B[1]-A[1])/l,nz=-(B[0]-A[0])/l,U=Math.max(1,Math.round(l/3.2))/8;
   /* pencere dizisi bu duvarın önündeki en yüksek zeminden sonra başlar; altı düz su basmanıdır: yokuşta pencere toprağa gömülmez */const ky=top-.8,gm=Math.max(hs[k],hs[(k+1)%4],hAt((A[0]+B[0])/2,(A[1]+B[1])/2)),ys=clamp(yg+3*Math.ceil((gm-yg-.75)/3),base+.1,ky-.1);quad(m,[B[0],base,B[1]],[A[0],base,A[1]],[A[0],ys,A[1]],[B[0],ys,B[1]],[nx,0,nz],col.map(v=>v*.86),[uo,.992,uo+U,.992,uo+U,.997,uo,.997],.62);quad(m,[B[0],ys,B[1]],[A[0],ys,A[1]],[A[0],ky,A[1]],[B[0],ky,B[1]],[nx,0,nz],col,[uo,(ys-yg)/24,uo+U,(ys-yg)/24,uo+U,(ky-yg)/24,uo,(ky-yg)/24],.9);quad(m,[B[0],ky,B[1]],[A[0],ky,A[1]],[A[0],top,A[1]],[B[0],top,B[1]],[nx,0,nz],col,[uo,.992,uo+U,.992,uo+U,.997,uo,.997]);if(!o.of&&fl>1)BREC.push([B[0],B[1],A[0],A[1],yg,fl,nx,nz,uo*8,U*8,col,front&&(-s*front*nx+c*front*nz)>.9?1:0])}
