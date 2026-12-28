@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
+      - 'games/kadim-yarik/**'
       - 'index.html'
       - 'js/lab.js'
       - 'css/features.css'
@@ -36,6 +37,7 @@ on:
   push:
     branches: [test/mobile-playwright-smoke-20261112, main]
     paths:
+      - 'games/kadim-yarik/**'
       - '.github/workflows/mobile-smoke.yml'
       - 'tests/mobile.spec.cjs'
       - 'games/rota-conference/**'
@@ -60,16 +62,69 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - run: node tests/match-rules.cjs && node tests/lab-catalog.cjs && node tests/lab-models.cjs && node --check js/lab-runtime.js && node tests/career-birthdates.cjs && node --check js/career.js && node --check js/career-birthdates.js && node --check js/draft.js
+      - id: scope
+        env:
+          BASE_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
+        run: |
+          node <<'NODE'
+          const {execFileSync}=require('node:child_process');
+          const git=(...args)=>execFileSync('git',['-c','safe.directory='+process.cwd(),...args],{encoding:'utf8',maxBuffer:32*1024*1024});
+          function onlyGame(base){
+           if(!/^[a-f0-9]{40}$/.test(base)) return false;
+           const paths=git('diff','--no-renames','--name-only','-z',base,'HEAD').split('\0').filter(Boolean);
+           if(!paths.some(p=>p.startsWith('games/kadim-yarik/')))return false;
+           const rules={
+            'js/games.js':/games\/kadim-yarik\/index\.html\?v=\d+/g,
+            'index.html':/js\/games\.js\?v=\d+/g,
+            'sw.js':/baba-v\d+/g
+           };
+           return paths.every(p=>{
+            if(p.startsWith('games/kadim-yarik/'))return true;
+            if(!Object.hasOwn(rules,p))return false;
+            const clean=rev=>git('show',rev+':'+p).replace(rules[p],'#VERSION#');
+            return clean(base)===clean('HEAD');
+           });
+          }
+          let only=false;
+          try{only=onlyGame(process.env.BASE_SHA)}catch{console.log('Full suite: no comparable base')}
+          require('node:fs').appendFileSync(process.env.GITHUB_OUTPUT,'kadim='+only+'\n');
+          NODE
+      - if: steps.scope.outputs.kadim != 'true'
+        run: node tests/match-rules.cjs && node tests/lab-catalog.cjs && node tests/lab-models.cjs && node --check js/lab-runtime.js && node tests/career-birthdates.cjs && node --check js/career.js && node --check js/career-birthdates.js && node --check js/draft.js
       - run: npm install --no-save --package-lock=false @playwright/test@1.58.2
       - run: python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/baba-http.log 2>&1 &
-      - run: npx playwright test tests/mobile.spec.cjs tests/game-cover-editor.spec.cjs --reporter=line --workers=2
-      - run: npx playwright test tests/arcade-games.spec.cjs tests/lab-contrast.spec.cjs --reporter=line --workers=2
-      - run: npx playwright test tests/arcade-import.spec.cjs tests/oyunlar-library.spec.cjs --reporter=line --workers=2
-      - run: npx playwright test tests/match2d-browser.spec.cjs --reporter=line --workers=1 --retries=1
+      - if: steps.scope.outputs.kadim != 'true'
+        run: npx playwright test tests/mobile.spec.cjs tests/game-cover-editor.spec.cjs --reporter=line --workers=2
+      - if: steps.scope.outputs.kadim != 'true'
+        run: npx playwright test tests/arcade-games.spec.cjs tests/lab-contrast.spec.cjs --reporter=line --workers=2
+      - if: steps.scope.outputs.kadim != 'true'
+        run: npx playwright test tests/arcade-import.spec.cjs tests/oyunlar-library.spec.cjs --reporter=line --workers=2
+      - if: steps.scope.outputs.kadim != 'true'
+        run: npx playwright test tests/match2d-browser.spec.cjs --reporter=line --workers=1 --retries=1
+      - if: steps.scope.outputs.kadim == 'true'
+        run: |
+          cat > tests/kadim-only.spec.cjs <<'SPEC'
+          const {test,expect}=require('@playwright/test');
+          test('Kadim Yarık mobile character gallery',async({page})=>{
+            await page.setViewportSize({width:844,height:390});
+            await page.goto('http://127.0.0.1:4173/games/kadim-yarik/index.html');
+            await page.waitForFunction(()=>window.KadimAnim?.videos?.manifest);
+            const paths=await page.evaluate(()=>Object.values(window.KadimAnim.videos.manifest).map(v=>v.videoUrl));
+            expect(new Set(paths).size).toBeGreaterThanOrEqual(19);
+            for(const url of paths){
+              expect(url).toMatch(/^\.\/assets\/char-videos\/[\w-]+\.mp4$/);
+              const r=await page.request.head(new URL(url,page.url()).href);
+              expect(r.ok()).toBeTruthy();
+            }
+            await expect(page.locator('input[accept*="video"]')).toHaveCount(0);
+          });
+          SPEC
+          npx playwright test tests/kadim-only.spec.cjs --reporter=line
       - if: always()
         uses: actions/upload-artifact@v7
         with:
