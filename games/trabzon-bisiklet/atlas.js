@@ -1,3 +1,10 @@
+// Keep geographic pins distinct from routable bicycle approaches.
+for(const [id,n,s,lat,lon,road] of VIRA_POINTS){
+ const m=P(lat,lon);
+ if(L[id]||LM.some(l=>l.n===n&&Math.hypot(l.p[0]-m[0],l.p[1]-m[1])<65))continue;
+ const l={id,n,s,m,p:road||m,r:0,geo:true};
+ LM.push(l);L[id]=l;
+}
 const ATLAS={
  f:new Map(),active(){return !$('map').classList.contains('off')},
  open(){
@@ -11,7 +18,7 @@ const ATLAS={
  label(d){return d>=1000?(d/1000).toFixed(1).replace('.',',')+' km':Math.round(d)+' m'},
  list(){
   const key=t=>t.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i'),s=key($('bul').value.trim()),a=$('list');
-  a.replaceChildren();const d=l=>Math.hypot(l.p[0]-S.x,l.p[1]-S.z);
+  a.replaceChildren();const d=l=>Math.hypot((l.m||l.p)[0]-S.x,(l.m||l.p)[1]-S.z);
   for(const l of LM.filter(l=>key(l.n+' '+(l.s||'')).includes(s)).sort((a,b)=>d(a)-d(b))){
    const b=document.createElement('button'),n=document.createElement('b'),m=document.createElement('i');
    n.textContent=(seen.includes(l.id)?'✓ ':'')+l.n;m.textContent=this.label(d(l));n.append(m);b.append(n);b.dataset.id=l.id;b.onclick=()=>this.select(l,true);a.append(b)
@@ -69,6 +76,25 @@ const ATLAS={
   }
   g.drawImage(this.tile,X(mx0),Y(mz0),mw/ms*k,mhh/ms*k);
   g.save();g.translate(X(0),Y(0));g.scale(k,k);g.lineJoin=g.lineCap='round';
+  // Cache the footprints actually built, including road setback adjustments.
+  if(k>.28){
+   if(!this.blocks){
+    this.blocks=new Map();
+    for(const q of VIRA_BLOCKS){
+     const x=Math.floor(q[0]/256),y=Math.floor(q[1]/256),id=x+':'+y;
+     if(!this.blocks.has(id))this.blocks.set(id,new Path2D());
+     const path=this.blocks.get(id);
+     path.moveTo(q[0],q[1]);for(let i=2;i<8;i+=2)path.lineTo(q[i],q[i+1]);path.closePath();
+    }
+   }
+   g.save();g.globalAlpha=Math.min(1,(k-.28)*3);
+   g.fillStyle='#71828a';g.strokeStyle='#273941';g.lineWidth=.65/k;
+   for(let i=Math.floor((this.x-w/(2*k))/256)-1;i<=Math.floor((this.x+w/(2*k))/256)+1;i++)
+    for(let j=Math.floor((this.z-h/(2*k))/256)-1;j<=Math.floor((this.z+h/(2*k))/256)+1;j++){
+     const block=this.blocks.get(i+':'+j);if(block){g.fill(block);if(k>.8)g.stroke(block)}
+    }
+   g.restore();
+  }
   for(const edge of [1,0])this.paths.forEach((p,i)=>{
    g.lineWidth=(Math.max([.9,1,1.4,2.1,2][i],[3,4,7,11,9][i]*k)+edge*1.7)/k;
    g.strokeStyle=edge?'#22333f':['#7c929f','#8cd5c8','#b7c8d0','#f7c975','#e8edf3'][i];g.stroke(p)
@@ -77,11 +103,20 @@ const ATLAS={
   const dot=(x,y,r,col)=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill();g.strokeStyle='white';g.lineWidth=1.7;g.stroke()};
   const text=(s,x,y)=>{g.lineWidth=4;g.lineJoin='round';g.strokeStyle='#112335';g.strokeText(s,x,y);g.fillStyle='white';g.fillText(s,x,y)};
   g.font='600 13px system-ui';const rects=[{x:X(S.x)-16,y:Y(S.z),end:X(S.x)+16},{x:0,y:34,end:305}];
-  for(const l of [this.selected,...LM].filter(Boolean)){
+  if(this.selected?.geo && k>.9){
+   const l=this.selected,dist=Math.hypot(l.m[0]-l.p[0],l.m[1]-l.p[1]);
+   if(dist*k>20){
+    const px=X(l.p[0]),py=Y(l.p[1]);dot(px,py,5,'#00958e');
+    const y=py+(l.p[1]<l.m[1]?-16:22);
+    text('Bisiklet hedefi',px-45,y);
+    rects.push({x:px-45,y,end:px+65});
+   }
+  }
+  for(const l of [this.selected,...LM.filter(l=>l!==this.selected)].filter(Boolean)){
    const p=l.m||l.p,x=X(p[0]),y=Y(p[1]),sel=l===this.selected;if(x<0||x>w||y<0||y>h)continue;
    if(!sel&&rects.some(r=>x>r.x-10&&x<r.end&&Math.abs(y-r.y)<14))continue;
    const end=x+14+g.measureText(l.n).width,show=sel||k>.18&&end<w&&!rects.some(r=>Math.abs(y-r.y)<21&&x<r.end&&r.x<end);
-   dot(x,y,sel?9:5,sel?'#ff7739':seen.includes(l.id)?'#007970':'#cf426c');if(show)text(l.n,x+12,y+5);rects.push({x,y,end:show?end:x+8})
+   dot(x,y,sel?9:5,sel?'#ff7739':seen.includes(l.id)?'#007970':'#cf426c');if(show)text(l.n,sel&&end>w?Math.max(5,x-12-g.measureText(l.n).width):x+12,y+5);rects.push({x,y,end:show?end:x+8})
   }
   g.save();g.translate(X(S.x),Y(S.z));g.rotate(S.h);dot(0,0,13,'#103459');g.fillStyle='#76ffdf';g.beginPath();g.moveTo(0,-10);g.lineTo(8,8);g.lineTo(0,4);g.lineTo(-8,8);g.fill();g.restore();
   const len=[2000,1000,500,200,100,50,20,10].find(v=>v*k<105)||10;

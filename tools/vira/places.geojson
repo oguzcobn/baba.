@@ -1,0 +1,82 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors, ODbL 1.0. Reference coordinates via Mapcarta.",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/391984327",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          39.72655,
+          41.00501
+        ]
+      },
+      "properties": {
+        "name": "Trabzon Müzesi (Kostaki Konağı)",
+        "description": "Zeytinlik Caddesi çevresindeki Kostaki Konağı.",
+        "approach": [
+          -302.88,
+          10.034
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/391978298",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          39.72323,
+          41.00599
+        ]
+      },
+      "properties": {
+        "name": "Küçük Ayvasıl Kilisesi (St. Anna)",
+        "description": "Azize Anna Kilisesi. Bisiklet hedefi kuzeydeki bağlantılı caddede.",
+        "approach": [
+          -600,
+          -142
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/392041790",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          39.72805,
+          41.00596
+        ]
+      },
+      "properties": {
+        "name": "Trabzon Şehir Müzesi",
+        "description": "Trabzon’un kent belleği ve gündelik yaşamı.",
+        "approach": [
+          -190.977,
+          -103.451
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/377509549",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          39.72351,
+          41.00751
+        ]
+      },
+      "properties": {
+        "name": "Çarşı Camii",
+        "description": "Bedesten yakınındaki tarihî çarşı camisinin konumu.",
+        "approach": [
+          -587.186,
+          -266.475
+        ]
+      }
+    }
+  ]
+}
