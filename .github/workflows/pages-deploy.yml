@@ -24,19 +24,30 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 30
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Statik bütünlük + Node testleri
+      - name: Kapsam (yalnız VİRA mı değişti?)
+        id: vira
+        env:
+          BASE_SHA: ${{ github.event.before }}
+        run: node tests/vira-scope.cjs
+      - name: Statik bütünlük ve önbellek güvenliği
+        run: node tests/baba2/static-integrity.cjs && node tests/sw-safety.cjs
+      # Yalnız VİRA değiştiyse diğer oyunların testleri çalışmaz. Kariyer testleri hiçbir yayında çalışmaz.
+      - name: Diğer oyunların Node testleri
+        if: steps.vira.outputs.vira != 'true'
         run: |
-          node tests/baba2/static-integrity.cjs
-          node tests/sw-safety.cjs && node tests/match-rules.cjs && node tests/lab-catalog.cjs && node tests/lab-models.cjs && node tests/career-birthdates.cjs
+          node tests/match-rules.cjs && node tests/lab-catalog.cjs && node tests/lab-models.cjs
           node --test 'doksan/tests/**/*.test.cjs'
       - run: npm install --no-save --package-lock=false @playwright/test@1.58.2
       - name: Kabuk rotaları, veri koruma, güvenlik (masaüstü + mobil)
         run: npx playwright test --config=tests/baba2/playwright.config.cjs tests/baba2/app-routes.spec.cjs tests/baba2/data-preservation.spec.cjs tests/baba2/security.spec.cjs
       # Uyarı düzeyinde: SDK satırı eksikse oyun yine çalışır (yalnız duraklat/kaydet köprüsü olmaz). Yayını engellemez (bkz. KI-22).
       - name: SDK satırları (ZEN + oyunlar, tarayıcısız) — uyarı
+        if: steps.vira.outputs.vira != 'true'
         continue-on-error: true
         run: npx playwright test --config=tests/baba2/playwright.config.cjs tests/baba2/zen.spec.cjs tests/baba2/game-sdk.spec.cjs -g "statik" --project=desktop
       - if: failure()

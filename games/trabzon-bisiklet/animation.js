@@ -68,12 +68,14 @@ const ANI={ok:false,ok2:false,ok3:false,k:{},n:[],
  /* gövde üstü süzgeci: kollar, baş, omurga */
  UST:/Arm|Forearm|Hand|Finger|Clavicle|Neck|Head|Spine1|Spine2/,KOL:/^R_(Clavicle|UpperArm|Forearm|Hand|Finger)/,
  /* el duruşları: [parmak yönü, avuç yönü, parmak bükümü]; sağ ele göre, sol elde x çevrilir */
- YON:{uzan:[[-.06,-.12,-1],[-1,-.2,0],[.12,.25,.35]],asagi:[[-.12,-.30,-1],[0,-1,.25],[.25,.5,.7]],bardak:[[-.42,-.12,-.90],[-.86,-.1,.40],[.55,1.15,1.7]],agiz:[[-.55,.52,-.66],[-.72,.1,.69],[.55,1.15,1.7]],tut:[[-.35,-.1,-.93],[-.5,-.85,.1],[.7,1.6,2.3]],dayan:[[-.1,.1,-1],[0,-1,-.1],[.05,.1,.15]]},
+ YON:{diz:[[-.10,-.12,-1],[.05,-1,-.08],[.10,.22,.34]],uzan:[[-.06,-.12,-1],[-1,-.2,0],[.12,.25,.35]],asagi:[[-.12,-.30,-1],[0,-1,.25],[.25,.5,.7]],bardak:[[-.42,-.12,-.90],[-.86,-.1,.40],[.55,1.15,1.7]],agiz:[[-.55,.52,-.66],[-.72,.1,.69],[.55,1.15,1.7]],tut:[[-.35,-.1,-.93],[-.5,-.85,.1],[.7,1.6,2.3]],dayan:[[-.1,.1,-1],[0,-1,-.1],[.05,.1,.15]]},
  yonQ(k,Y){const s=k==='L_'?-1:1,B=ANI.R.b,d0=_v().subVectors(B[k+'Finger2'].bp,B[k+'Hand'].bp).normalize(),d1=_v(Y[0][0]*s,Y[0][1],Y[0][2]).normalize(),p1=_v(Y[1][0]*s,Y[1][1],Y[1][2]);return{q:_q().setFromRotationMatrix(basis(d1,p1).multiply(basis(d0,_v(-s,-.35,0)).transpose())),ax:_v().crossVectors(d1,p1).normalize(),b:Y[2]}},
  yonKar:(A,B,t)=>[0,1,2].map(i=>A[i].map((v,j)=>lerp(v,B[i][j],t))),
  /* avuçtaki bardağın tabanı verilirse bileğin yeri */
  bilek(p,Y){const d=_v(...Y[0]).normalize(),n=_v(...Y[1]).normalize();return _v(p.x,p.y+.045,p.z).addScaledVector(d,-.088).addScaledVector(n,-.040)},
  /* eli hedefe götür (karakter ekseni); w ağırlık, k 'R_' ya da 'L_', Y el duruşu */
+ /* otururken yana sarkan el minderin içine girmesin: uyluğun üstüne alınır */
+ dizde(o){const P=ANI.zincir(o),h=P.Pelvis;for(const k of['L_','R_']){const q=P[k+'Hand'],s=k==='L_'?-1:1,y=q.y-h.y,w=(1-sm(.03,.12,y))*sm(-.24,-.06,q.z-h.z);if(w>.01)ANI.el(o,k,_v(h.x+s*.15,h.y+.135,h.z-.27),w,_v(s*.8,-.5,.5),ANI.YON.diz)}},
  el(o,k,H,w,kut,Y){if(w<=0)return;const P=ANI.zincir(o),s=k==='L_'?-1:1,T=P[k+'Hand'].clone().lerp(H,w);const h=o.q[k+'Hand'].clone();ANI.ik(o,k+'UpperArm',k+'Forearm',k+'Hand',T,kut||_v(s*.7,-.9,.25));const e=ANI.yonQ(k,Y||ANI.YON.uzan);o.q[k+'Hand'].copy(h.slerp(e.q,w));for(let f=1;f<5;f++)['','1','2'].forEach((j,i)=>{const n=k+'Finger'+f+j;if(o.q[n])o.q[n].slerp(_q().setFromAxisAngle(e.ax,e.b[i]+(f-1)*.05).multiply(e.q),w)});['','1','2'].forEach((j,i)=>{const n=k+'Finger0'+j;if(o.q[n])o.q[n].slerp(_q().setFromAxisAngle(e.ax,e.b[i]*.35).multiply(e.q),w)})},
  /* çay yudumu: u 0..1, masa = bardağın durduğu nokta (karakter ekseni). Döner: bardak elde mi, bardağın yeri, eğimi */
  yudum(o,u,masa){const P=ANI.zincir(o),s=(a,b)=>sm(a,b,u),w=s(0,.16)*(1-s(.86,1)),k=s(.24,.44)*(1-s(.62,.80)),ic_=s(.42,.5)*(1-s(.56,.66)),Y=ANI.yonKar(ANI.YON.bardak,ANI.YON.agiz,k);ANI.don(o,['Neck','Head'],rx(.10*ic_-.06*k));const A=P.Head.clone().add(_v(.012,-.022,-.165)),B=masa.clone().lerp(A,k);B.y+=Math.sin(k*Math.PI)*.03;B.z-=Math.sin(k*Math.PI)*.04;ANI.el(o,'R_',ANI.bilek(B,Y),w,_v(.75,-.8,.05),Y);return{el:u>.15&&u<.86,p:u>.15&&u<.86?B:masa.clone(),eg:.80*ic_}},

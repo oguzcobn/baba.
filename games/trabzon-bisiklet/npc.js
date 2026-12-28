@@ -95,7 +95,7 @@ class Kisi{
   else if(!this.git){if(this.t>(this.ct||0))this.sec();const c=this.ck;if(c==='konO'){ust=kad?'kkonus':'konus1';w=.7}else if(c==='dinO'){ust='dinle1';w=.4}else if(c==='telbakO'){ust='telbak';w=.95}else if(c==='selamU'){ust=this.D<9&&this.t<2.8?'selam':'bakin'}else if(ANI.k[c]&&!['otur','oturdus','dur'].includes(c))ust=c}
   if(ust){NPC.orn(R,X,ust,ANI.k[ust].tek?Math.min(1,this.t/ANI.k[ust].T):this.sn/ANI.k[ust].T);const g=this.otr?sm(0,.6,this.t+(this.kon?9:0)):1;if(!this.otr&&!ANI.k[ust].tek&&w===1&&this.v<.1){ANI.kar(o,X,1)}else ANI.kar(o,X,w*g,ANI.UST)}
   if(this.ek){const e=this.ek;e.t+=dt;const g=sm(0,.25,e.t)*(1-sm(e.T-.35,e.T,e.t));NPC.orn(R,X,e.ad,ANI.k[e.ad].tek?Math.min(1,e.t/ANI.k[e.ad].T):e.t/ANI.k[e.ad].T);ANI.kar(o,X,g*(this.otr?.8:1),ANI.UST);if(e.t>=e.T)this.ek=null}
-  this.elde(o,dt);
+  if(this.otr&&!this.yer?.masa)ANI.dizde(o);this.elde(o,dt);
   // baş oyuncuya: konuşurken hep, yoksa yakından geçince kısa süre
   {const ac=Math.atan2(Math.sin(hO-this.h),Math.cos(hO-this.h)),is=(this.kon||this.bakT>0||oy<3.4&&this.ilgi(dt))&&Math.abs(ac)<1.9&&oy<16,ds=is?clamp(ac,-1.15,1.15):0;this.bak+=(ds-this.bak)*Math.min(1,dt*(this.kon?5:3));if(Math.abs(this.bak)>.01){const q=a=>_q().setFromAxisAngle(_v(0,1,0),-a);ANI.don(o,['Spine2','L_Clavicle','R_Clavicle'],q(this.bak*.14));ANI.don(o,['Neck'],q(this.bak*.42));ANI.don(o,['Head'],q(this.bak*.86))}}
   if(this.kr<1){this.kr=Math.min(1,this.kr+dt/(this.krs||.45));ANI.kar(o,this.E,1-sm(0,1,this.kr))}
