@@ -32,11 +32,11 @@ const AIL={h:null,ic:0,SOZ:{
  otur(i){const L_=MEK.sand.filter(q=>q.id.startsWith('evocoban')),e=L_[Math.min(i,L_.length-1)];return e?{...e,otur:1}:null},
  ayak(x,z,a){const h=AIL.h,w=h.T.w(x,z);return{x:w[0],z:w[1],y:h.y,h:mkH(h.T,Math.sin(a),-Math.cos(a))}},
  /* anne ve baba bahçede bir görev bekliyorsa içeride görünmez; kardeşler hep evde */
- kisi(){const ic=()=>!!AIL.h&&EVM.ic===AIL.h&&!!AIL.h.G,sb=()=>ic()&&!GRV.a,r=(y,is,gor=ic,s=[0,24])=>({s,gor,y,is,ic:1});return[
+ kisi(){const ic=()=>!!AIL.h&&EVM.ic===AIL.h&&!!AIL.h.G,sb=()=>ic()&&(!GRV.a||GRV.a==='kardes'),r=(y,is,gor=ic,s=[0,24])=>({s,gor,y,is,ic:1});return[
   {id:'anne',ad:'Annen',yas:55,mes:'Evde',kis:'sakin',tip:1,ev:'Çoban Ev',isy:'',rutin:[r(()=>AIL.ayak(4.95,-1.75,Math.PI/2),'ocak',sb,[6,21]),r(()=>AIL.otur(3),'otur',sb,[21,24]),r(()=>AIL.otur(3),'otur',sb,[0,6])]},
   {id:'baba',ad:'Baban',yas:59,mes:'Evde',kis:'ağırbaşlı',tip:4,ev:'Çoban Ev',isy:'',rutin:[r(()=>AIL.otur(0),'otur',sb)]},
   {id:'kaan',ad:'Kaan',yas:20,mes:'Kardeşin · Üniversite öğrencisi',kis:'neşeli',tip:5,ev:'Çoban Ev',isy:'KTÜ',rutin:[r(()=>AIL.otur(4),'sohbetO',ic,[16,24]),r(()=>AIL.ayak(1.6,-7.15,Math.PI/2),'tel',ic,[0,16])]},
   {id:'mete',ad:'Mete',yas:14,mes:'Kardeşin · Öğrenci',kis:'meraklı',tip:9,olc:.91,ev:'Çoban Ev',isy:'',rutin:[r(()=>AIL.otur(2),'mac',ic,[14,24]),r(()=>AIL.ayak(-3.1,-1.35,Math.PI/2),'bekle',ic,[0,14])]}]},
- tik(){const h=AIL.h??=EVM.L.find(q=>q.id==='coban');if(!h)return;const ic=EVM.ic===h?1:0;if(CEV.d===2){CEV.adam.o.visible=CEV.kadin.o.visible=!(ic&&!GRV.a);for(const k of['amca','yenge'])if(NPC.L[k])NPC.L[k].gor=ic?0:1}
+ tik(){const h=AIL.h??=EVM.L.find(q=>q.id==='coban');if(!h)return;const ic=EVM.ic===h?1:0;if(CEV.d===2){CEV.adam.o.visible=CEV.kadin.o.visible=!(ic&&(!GRV.a||GRV.a==='kardes'));for(const k of['amca','yenge'])if(NPC.L[k])NPC.L[k].gor=ic?0:1}
   if(ic===AIL.ic)return;AIL.ic=ic;for(const k of['anne','baba','kaan','mete']){const n=NPC.L[k];if(!n)continue;n.s.tan=1;n.s.ark=Math.max(60,n.s.ark);if(ic){n.rt=null;n.plan(true)}else if(n.gor){n.gor=0;n.rt=null;n.birakSatir()}}
   if(ic){const n=NPC.L[Math.random()<.5?'mete':'kaan'];setTimeout(()=>{if(EVM.ic===h&&n?.gor&&!DLG_.acik){n.bakT=3;n.yap('selam',1.9);n.der(DLG_.sec(n,AIL.SOZ[n.id].donus,'ag'),3.2)}},1300)}}};

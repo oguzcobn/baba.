@@ -11,7 +11,7 @@ const RAD={L:[{ad:'TRT Trabzon Radyosu',u:'https://radio-trttrabzon.medya.trt.co
  bozuk(){RAD.kes();RAD.hata=1;toast('Radyoya bağlanılamadı',/claude/i.test(location.hostname+document.referrer)?'Bu önizleme dış yayına izin vermiyor. BABA. içinde dinleyebilirsin.':'Yayın ya da internet kesik olabilir. Radyo düğmesiyle öbür kanala geç.')},
  kes(){if(!RAD.cal)return;RAD.cal=0;RAD.no++;clearTimeout(RAD.z);const a=RAD.a;a.pause();a.removeAttribute('src');a.load()},
  tik(dt){const is=RAD.arac(),ist=is&&RAD.i>0&&soundOn&&!document.hidden&&!RAD.hata;if(!is)RAD.hata=0;if(ist&&!RAD.cal)RAD.ac();else if(!ist&&RAD.cal)RAD.kes();RAD.b.classList.toggle('on',!!RAD.cal);RAD.b.style.display=is?'':'none';
-  if(RAD.cal){const h=(DLG_.acik?.22:DLM.a&&MHB.at>0?.35:1)*(VKM.i===2?.75:.5);RAD.v+=(h-RAD.v)*Math.min(1,dt*2.5);RAD.a.volume=clamp(RAD.v,0,1)}}};
+  if(RAD.cal){const h=(DLG_.acik?.22:DLM.a&&MHB.at>0?.35:1)*(VKM.i===2?.75:.5)*(HAV.ez?.0:1);RAD.v+=(h-RAD.v)*Math.min(1,dt*2.5);RAD.a.volume=clamp(RAD.v,0,1)}}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)RAD.kes()});
 /* görev müziği: sürekli çalmaz; görev başlarken ve biterken birkaç saniye duyulur */
 const MZK={t:0,ver(s){MZK.t=s},hedef(dt){MZK.t=Math.max(0,MZK.t-dt);return MZK.t>0&&S.mode==='ride'&&!RAD.cal?.42*sm(0,4,MZK.t):0}};

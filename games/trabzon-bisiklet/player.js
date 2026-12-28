@@ -141,7 +141,7 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
  /* gövde üstü eylem (selam, konuşma, telefon) alttaki yürüyüş ya da oturuşa biner */
  ustbin(dt){const o=OYN,u=o.us;if(!u)return;u.t+=dt;const k=ANI.k[u.ad],T=u.d?1e9:u.T,g=sm(0,.35,u.t)*(1-sm(T-.4,T,u.t))*(1-(u.cik=u.bitir?Math.min(1,(u.cik||0)+dt*3):0));if(u.t>=T||u.bitir&&u.cik>=1){o.us=null;return}const Q=ANI._u??=ANI.yeni();ANI.ornek(Q,u.ad,u.t/k.T);ANI.kar(o.poz,Q,g*u.w,u.suz)},
  /* karışım + iskelete yaz */
- bitir(dt){const o=OYN;ANI.R=MAN;if(o.kr<1){o.kr=Math.min(1,o.kr+dt/(o.krs||.28));const k=1-sm(0,1,o.kr);ANI.kar(o.poz,o.esk,k)}CNL.poz(o.poz,dt);if(SLH.var)SLH.asi(o);YASAM.poz(o.poz,dt);MRK.poz(o.poz);FOT.poz(o.poz);SEMT.poz(o.poz);ANI.uygula(o.poz);o.g.position.set(S.x,S.y,S.z);o.g.rotation.set(0,-S.h,0)},
+ bitir(dt){const o=OYN;ANI.R=MAN;if(o.kr<1){o.kr=Math.min(1,o.kr+dt/(o.krs||.28));const k=1-sm(0,1,o.kr);ANI.kar(o.poz,o.esk,k)}CNL.poz(o.poz,dt);if(SLH.var)SLH.asi(o);YASAM.poz(o.poz,dt);MRK.poz(o.poz);FOT.poz(o.poz);MAC.pozO(o.poz);SEMT.poz(o.poz);ANI.uygula(o.poz);o.g.position.set(S.x,S.y,S.z);o.g.rotation.set(0,-S.h,0)},
  canlandir(dt){const o=OYN;if(!ANI.ok)return;ANI.R=MAN;
   // yerinde dönerken de adım at: dönüş hızı küçük bir yürüyüş hızı sayılır
   const dh=Math.atan2(Math.sin(S.h-(o.h0??S.h)),Math.cos(S.h-(o.h0??S.h)));o.h0=S.h;o.dv=(o.dv||0)+((dt?Math.min(1.1,Math.abs(dh)/dt*.22):0)-(o.dv||0))*Math.min(1,dt*9);const v=Math.max(o.vg||0,o.dv>.12?o.dv:0),hava=o.d==='ZIPLA'||o.d==='DUS';if(!hava)o.faz=(o.faz+SLH.yon*v*dt*(1+.32*Math.min(.35,Math.abs(o.eg||0)))/HRK.boy(v,ANI.adimBoyu(v))+4)%1;ANI.yuruyus(o.poz,v,o.faz,o.sn);HRK.yuru(o.poz,v,o.faz);
