@@ -67,7 +67,7 @@ const OTB={v:null,FL:.37,KP:[[-5.52,-4.32],[-.62,.66]],NO:'120',
   b.box(.40,.13,.02,'#0b0d0f',0,2.40,-5.05).box(.36,.09,.006,'#a9b6bd',0,2.42,-5.035);
   const ic=new THREE.Group(),io=b.done(ic);io.material=mkIsik({vertexColors:true,roughness:.72},.06);io.castShadow=false;gv.add(ic);
   const isM=new THREE.MeshStandardMaterial({color:'#f4f3ec',emissive:'#fff1d6',emissiveIntensity:.1,roughness:.6}),iq=new Build(0,0,0);for(const s of[-1,1])iq.box(.16,.02,9.4,'#ffffff',s*.62,2.725,0);const is_=iq.done(ic);is_.material=isM;is_.castShadow=false;
-  const icL=TEL?null:new THREE.PointLight(0xffe9c8,0,8,1.4);if(icL){icL.position.set(0,2.3,-.6);ic.add(icL)}
+  const icL=TEL?null:new THREE.PointLight(0xffe9c8,0,8,1.4);if(icL){icL.position.set(0,2.3,-.6);ic.add(icL);icL.visible=false}
   // dış ayrıntı: aynalar, far çerçeveleri, plaka, klima, silecek, altyapı
   const d=new Build(0,0,0),D='#15171a';
   for(const s of[-1,1]){d.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([_v(s*1.02,2.66,-5.62),_v(s*1.20,2.62,-6.02),_v(s*1.36,2.42,-6.22),_v(s*1.38,2.18,-6.20)]),12,.026,7),D,0,0,0).add(new THREE.SphereGeometry(.17,16,12).scale(.78,1.35,.42),D,s*1.38,1.92,-6.20).add(new THREE.CircleGeometry(.15,18).scale(.76,1.32,1),'#a9b6bd',s*1.38,1.92,-6.120);d.box(.34,.05,.05,D,s*.95,.60,zO(.95,.6)-.02)}
@@ -92,9 +92,9 @@ const OTB={v:null,FL:.37,KP:[[-5.52,-4.32],[-.62,.66]],NO:'120',
   const dm=_v(-sx,hy+.30,hz-.44),eg=1.02,R_=.225,dr=new THREE.Group(),dn=new THREE.Group(),e2=new Build(0,0,0);e2.add(new THREE.TorusGeometry(R_,.015,9,36),'#141518',0,0,0).add(new THREE.CylinderGeometry(.06,.07,.05,18).rotateX(1.5708),'#1c1d21',0,0,-.01).box(R_*1.9,.032,.016,'#1c1d21',0,-.016,-.004).box(.034,R_,.016,'#1c1d21',0,-R_,-.004);const o2=e2.done(dn);o2.material=SM_({vertexColors:true,roughness:.55});dr.position.copy(dm);dr.rotation.x=-eg;dr.add(dn);ic.add(dr);{const k=new Build(0,0,0);k.add(new THREE.CylinderGeometry(.03,.045,.62,12).rotateX(1.5708).translate(0,0,-.32).rotateX(-eg),'#1a1b1e',dm.x,dm.y,dm.z);const o=k.done(ic);o.material=SM_({vertexColors:true,roughness:.7})}
   const pd=[];for(const[x,w]of[[-sx+.13,.07],[-sx-.02,.10],[-sx-.16,.07]]){const q=new THREE.Group(),c=new Build(0,0,0);c.box(w,.16,.016,'#0d0e10',0,-.23,.012);const o=c.done(q);o.material=SM_({vertexColors:true,roughness:.6});q.position.set(x,fS+.30,hz-.86);ic.add(q);pd.push(q)}
   const c=document.createElement('canvas');c.width=256;c.height=112;const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const gm=new THREE.Mesh(new THREE.PlaneGeometry(.36,.158),new THREE.MeshBasicMaterial({map:tx,toneMapped:false}));gm.position.set(-sx,yD+.075,zD+.085);gm.rotation.x=-.62;ic.add(gm);
-  const is=new THREE.SpotLight(0xfff0d2,0,75,.55,.75,1.25);is.position.set(0,.85,-6.1);is.target.position.set(0,-.3,-22);gv.add(is,is.target);
+  const is=new THREE.SpotLight(0xfff0d2,0,75,.55,.75,1.25);is.position.set(0,.85,-6.1);is.target.position.set(0,-.3,-22);gv.add(is,is.target);is.visible=false;
   const kp=()=>{const g=new THREE.Group();gv.add(g);return g};void go;
-  return{tip:'otobus',sur:null,G,g:gv,U:U_,te,kapi:[kp(),kp(),kp(),kp()],ic:{g:ic,dn,dm,eg,R:R_,fl:fS,hy,hz,sx,pd,c,tx,zD},sil,is,S:S_,sl:.34,HT:3.06,La,kn,isM,icL}},
+  return{tip:'otobus',sur:null,G,g:gv,U:U_,te,kapi:[kp(),kp(),kp(),kp()],ic:{isikL:icL,g:ic,dn,dm,eg,R:R_,fl:fS,hy,hz,sx,pd,c,tx,zD},sil,is,S:S_,sl:.34,HT:3.06,La,kn,isM,icL}},
  ciz(v,dt){const M=v.M,U=M.U,L_=M.La,gc=G_.gece.value;L_.far.emissiveIntensity=U.far.value*3.4;L_.stop.emissiveIntensity=U.far.value*.6+U.fren.value*2.6;L_.geri.emissiveIntensity=U.geri.value*2;L_.sol.emissiveIntensity=U.sinL.value.x*3;L_.sag.emissiveIntensity=U.sinL.value.y*3;const ak=v===VHC.ak||v.surK>.05||DLM.a?.v===v,i=gc>.25&&ak?1:0;M.isM.emissiveIntensity+=((i?1.7:.08)-M.isM.emissiveIntensity)*Math.min(1,dt*4||1);if(M.icL)M.icL.intensity=i*7;
   for(const k of M.kn){const a=sm(0,1,Math.max(v.surK||0,k.k?0:v.kapi[1]))*1.48;k.g.rotation.y=-k.s*a;k.g.position.x=1.215-.03*Math.min(1,a)}
   if(v.lev&&M.lev?.s!==v.lev)OTB.levha(v,v.lev)},

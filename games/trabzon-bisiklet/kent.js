@@ -83,7 +83,7 @@ const KENT={
   q.t-=dt;if(q.t>0)return;q.t=.32+Math.min(.6,d*.012);
   const lead=gorus?clamp((d-2)/10,0,.7):0;
   const yol=viraRota(n.x,n.z,q.X+lead*q.vx,q.Z+lead*q.vz)||viraRota(n.x,n.z,q.X,q.Z);
-  if(yol?.length)n.git={i:0,yol,kos:true,v:Math.min(4.8,3.45+.43*VIRA.aranma)}
+  if(yol?.length)n.git={i:0,yol,kos:true,v:d<4?3.1:Math.min(5.3,3.9+.45*VIRA.aranma)}
  },
  poz(o,n){
   const q=SEMT.devriye;if(!q?.tut||n&&n.id!=='memur')return;
@@ -93,38 +93,6 @@ const KENT={
    ANI.el(o,'R_',_v(.17,o.pel.y+.51,-.44),w,_v(.45,-1,.1),stop);
    ANI.el(o,'L_',_v(-.15,o.pel.y+.34,-.23),w,_v(-.65,-1,.12),ANI.YON.tut)
   }else for(const s of [-1,1])ANI.el(o,s<0?'L_':'R_',_v(s*.32,o.pel.y+.84,-.12),w,_v(s*.62,-.5,.1),stop)
- },
- giy(n,an,P){
-  if(!this.form)this.dik();
-  const f=this.form;f.visible=true;f.position.set(n.x,n.y,n.z);f.rotation.y=an;
-  this.cap.position.copy(P.Head);this.cap.position.z*=-1;
-  const t=this.vest,a=P.Pelvis,b=P.Neck;
-  t.position.copy(a).lerp(b,.55);t.position.z*=-1;
-  t.quaternion.setFromUnitVectors(this.up,this.vec.set(b.x-a.x,b.y-a.y,a.z-b.z).normalize())
- },
- dik(){
-  this.up=_v(0,1,0);this.vec=_v(0,0,0);
-  const f=this.form=new THREE.Group(),c=this.cap=new THREE.Group(),t=this.vest=new THREE.Group();f.add(c,t);scene.add(f);
-  const navy=0x162f52,dark=0x101c2c;
-  function piece(g,geo,color,x,y,z){
-   const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color,roughness:.78}));m.position.set(x,y,z);g.add(m);return m
-  }
-  const box=(g,w,h,d,col,x,y,z)=>piece(g,new THREE.BoxGeometry(w,h,d),col,x,y,z);
-  piece(c,new THREE.CylinderGeometry(.102,.112,.082,22),navy,0,.157,0).scale.z=1.16;
-  piece(c,new THREE.CylinderGeometry(.095,.096,.012,22),dark,0,.119,.101).scale.z=.85;
-  box(c,.035,.041,.009,0xe6bd68,0,.153,.129);
-  piece(t,new THREE.CylinderGeometry(.233,.19,.405,16),dark,0,0,0).scale.z=.74;
-  piece(t,new THREE.CylinderGeometry(.217,.22,.068,16),0x090e17,0,-.206,0).scale.z=.75;
-  const cv=document.createElement('canvas');cv.width=256;cv.height=64;const g=cv.getContext('2d');g.fillStyle='#10243d';g.fillRect(0,0,256,64);g.font='bold 56px Arial';g.textAlign='center';g.fillStyle='#ffffff';g.fillText('POLİS',128,54);
-  const mat=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)});
-  for(const s of [-1,1]){
-   const m=new THREE.Mesh(new THREE.PlaneGeometry(.28,.072),mat);m.position.set(0,.085,s*.18);if(s<0)m.rotation.y=Math.PI;t.add(m);
-   box(t,.31,.017,.009,0xcadfde,0,.026,s*.174);
-   box(t,.082,.11,.074,dark,s*.162,-.166,.103);
-   box(t,.081,.18,.19,navy,s*.135,.147,0)
-  }
-  box(t,.05,.12,.054,0x070b13,-.15,.067,.125);box(t,.008,.074,.008,dark,-.15,.157,.125);
-  box(t,.039,.047,.012,0xe8b753,.115,-.025,.159)
  }
 };
 const YOKUS={
