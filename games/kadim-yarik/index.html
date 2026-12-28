@@ -4142,8 +4142,7 @@ body.touch-active #screen-game .ori-minimap-wrap{right:calc(max(12px,env(safe-ar
         </div>
       </div>
       <div class="cv-head-actions">
-        <span class="cv-status-tag" id="cv-status-tag">MP4 Bekleniyor</span>
-        <button type="button" class="cv-action-btn secondary" id="cv-btn-copy-top" title="Bu karakterin 16-bit Türkçe sesli video promptunu kopyala">📋 Prompt Kopyala</button>
+        <span class="cv-status-tag" id="cv-status-tag">Karakter Tanıtımı</span>
         <button type="button" class="cv-close-btn" id="cv-btn-close" aria-label="Kapat">✕</button>
       </div>
     </div>
@@ -4157,12 +4156,8 @@ body.touch-active #screen-game .ori-minimap-wrap{right:calc(max(12px,env(safe-ar
         <div class="cv-placeholder-info">
           <div class="cv-script-label">TÜRKÇE SESLİ TANITIM REPLİĞİ</div>
           <div class="cv-script-quote" id="cv-script-quote">—</div>
-          <div class="cv-hint-text" id="cv-hint-text">Bu karakterin MP4 dosyası henüz eklenmedi. Promptu kopyalayıp ürettiğin 16-bit MP4 videoyu sohbete attığında burada otomatik sesli oynatılır.</div>
-          <div class="cv-placeholder-actions">
-            <button type="button" class="cv-action-btn" id="cv-btn-copy-prompt">📋 16-Bit Video Promptunu Kopyala</button>
-            <button type="button" class="cv-action-btn secondary" id="cv-btn-load-local">📂 Lokal MP4 Test Et</button>
-            <button type="button" class="cv-action-btn secondary" id="cv-btn-watch-sample">▶ Örnek Video (William Wallace)</button>
-          </div>
+          <div class="cv-hint-text" id="cv-hint-text"></div>
+
         </div>
       </div>
     </div>
@@ -4170,7 +4165,6 @@ body.touch-active #screen-game .ori-minimap-wrap{right:calc(max(12px,env(safe-ar
       <div class="cv-roster-bar" id="cv-roster-bar" aria-label="Karakter Videoları"></div>
     </div>
   </div>
-  <input type="file" id="cv-local-video-input" accept="video/mp4,video/webm,video/*" style="display:none;" />
 </div>
 
 <!-- ==================== 3. GAMEPLAY SCREEN ==================== -->
@@ -37788,37 +37782,37 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
     // Her karakterin uretilen MP4 dosyasini /assets/char-videos/<id>.mp4 olarak buraya baglayabiliriz.
     manifest: {
       valkyrie: {
-        videoUrl: null,
+        videoUrl: './assets/char-videos/valkyrie.mp4',
         voiceover: 'Göksel ışıkla yarılan bulutlardan gelen savaşçı: Valiant Valkyrie! Valhalla\'nın rün mızrağıyla karanlığı paramparça eder!',
         scene: 'misty Nordic golden mountain peaks with drifting gold embers, winged female Valkyrie knight in gilded armor holding a glowing rune spear, sweeping crescent light slash, slamming spear into a golden rune ring with sky lightning, raising spear in radiant Aegis pillar climax'
       },
       demonlord: {
-        videoUrl: null,
+        videoUrl: './assets/char-videos/demonlord.mp4',
         voiceover: 'Cehennemin derinliklerinden yükselen alev hükümdarı: Infernal Demon Lord! Obsidyen kılıcı her darbeyi kıyamete çevirir!',
         scene: 'volcanic obsidian fortress under fiery red clouds and ash, horned Infernal Demon Lord wielding a blazing magma greatsword, crimson fire crescent slash, smashing the earth into erupting lava fissures, summoning three colossal hell meteors in final roar'
       },
       shinobi: {
-        videoUrl: null,
+        videoUrl: './assets/char-videos/shinobi.mp4',
         voiceover: 'Gecenin sessizliğinden sızan gölge suikastçısı: Shadow Shinobi! Onu gördüğünde, bin kesiş çoktan bitmiştir!',
         scene: 'moonlit bamboo rooftops and purple mist, agile masked Shadow Shinobi with twin violet shadow katanas, lightning-fast twin purple crescent slashes, shadow-step ground strike with violet rune ring, four phantom clones unleashing a cross-screen katana storm'
       },
       frostpriestess: {
-        videoUrl: null,
+        videoUrl: './assets/char-videos/frostpriestess.mp4',
         voiceover: 'Sonsuz buzulların sessiz hakimesi: Frost Priestess! Mutlak ayaz mührüyle zamanı bile dondurur!',
         scene: 'snowy glacial citadel under aurora borealis sky, ethereal Frost Priestess holding an ice crystal staff, sweeping cyan frost wave slash, slamming crystal staff into a glowing ice rune ring with shattering icicles, summoning a howling blizzard vortex climax'
       },
       golem: {
-        videoUrl: null,
+        videoUrl: './assets/char-videos/golem.mp4',
         voiceover: 'Kadim rünlerle uyanan sarsılmaz kaya devi: Titan Golem! Her yumruğu dağları yerinden oynatır!',
         scene: 'ancient ruined stone canyon with glowing amber monoliths, colossal rune-carved Titan Golem, devastating seismic fist sweep, heavy double-fist ground slam shattering boulders with golden rune shockwaves, volcanic tectonic eruption aura behind him'
       },
       baskin: {
-        videoUrl: null,
+        videoUrl: './assets/char-videos/baskin.mp4',
         voiceover: 'Yarığın bozuk frekansını düzelten gece prodüktörü: Baskın! Ritim yükseldiğinde, bas düşüşü her şeyi sarsar!',
         scene: 'neon-lit retro cyber night rooftop with glowing equalizer monoliths, stylish hooded producer Baskin with glowing headphones and sonic gauntlets, neon soundwave crescent slash, heavy bass-drop ground slam with glowing neon waveform ring, massive speaker shockwave climax'
       },
       firtina: {
-        videoUrl: null,
+        videoUrl: './assets/char-videos/firtina.mp4',
         voiceover: 'Karadeniz\'in durdurulamaz fırtınası: Fırtına 61! Dalga gibi gelir, topuyla kaleleri yıkar!',
         scene: 'stormy Black Sea coastal stadium cliffs under dark thunderclouds and ocean spray, fierce burgundy-and-blue striker Firtina 61 charging a blazing energy football, blazing bicycle-kick energy arc, thunderous volley slam shattering a sea-rune ring with lightning, roaring with a storm-blue and burgundy energy banner'
       },
@@ -37828,22 +37822,22 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
         scene: 'foggy industrial harbor pier with giant steel cranes and crashing waves, muscular veteran dockworker Demir Yunus with heavy iron chain gauntlets, massive steel-spark uppercut arc, ground-shattering anchor fist slam with sparks and shockwave ring, colossal harbor crane silhouette rising in thunder climax'
       },
       oguzhan: {
-        videoUrl: null,
+        videoUrl: './assets/char-videos/oguzhan.mp4',
         voiceover: 'Tersanenin çelik kılıç ustası: Oğuzhan! Vardiya başladığında, tek kesikle fırtına kopar!',
         scene: 'sparks-flying shipyard drydock at twilight with colossal steel hull shadows, sharp focused swordsman Oguzhan drawing a forged shipyard katana, razor-blue steel slash arc with welding sparks, plunging blade into iron deck with glowing rune sparks, dramatic maritime launch wave explosion behind him'
       },
       deagle: {
-        videoUrl: null,
+        videoUrl: './assets/char-videos/deagle.mp4',
         voiceover: 'Bulutların üzerinden avlanan gökyüzü okçusu: Deagle! Kartal kanatları açıldığında, hiçbir hedef kaçamaz!',
         scene: 'high windswept alpine cliffs above the clouds with sunlit mist, eagle-cloaked winged archer Deagle drawing a radiant wind bow, glowing twin-feather energy arrow arc, aerial dive slam creating a swirling golden wind rune ring, giant spectral golden eagle spreading blazing wings behind him'
       },
       tulga: {
-        videoUrl: null,
+        videoUrl: './assets/char-videos/tulga.mp4',
         voiceover: 'Ataların ruhunu çağıran bin suretli kam: Tulga! Kurt, kartal ve Tepegöz tek bedende uyanır!',
         scene: 'mystical Central Asian steppe with ancient balbal standing stones under starry mist, shaman warrior Tulga with spirit drum and totem staff, turquoise spirit-wolf slash arc, totem ground slam triggering glowing ancient Turkic runes and blue lightning, colossal spectral Tepegoz spirit rising behind him'
       },
       nuve: {
-        videoUrl: null,
+        videoUrl: './assets/char-videos/nuve.mp4',
         voiceover: 'Yıldızların ötesinden gelen sessiz zihin: Nüve! Tek düşüncesiyle yerçekimini büker, ana gemiyi çağırır!',
         scene: 'alien astral observatory crater under nebula sky and floating monoliths, enigmatic cosmic traveler Nuve hovering with glowing psionic orbs, magenta-cyan telekinetic wave sweep, gravity slam compressing glowing star runes on the ground, colossal mothership beam descending from the cosmos behind him'
       },
@@ -37891,7 +37885,6 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
       videoUrl: null,
       voiceover: 'Sisli İskoç yaylalarından gelen efsane: William Wallace! Alba\'nın muhafızı, kılıcıyla zincirleri kırar!'
     },
-    localBlobUrls: {},
     activeId: null,
     openState: false,
 
@@ -37914,7 +37907,6 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
     },
 
     getVideoUrl(id) {
-      if (this.localBlobUrls[id]) return this.localBlobUrls[id];
       return (this.manifest[id] && this.manifest[id].videoUrl) || null;
     },
 
@@ -37962,7 +37954,6 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
       const roleEl = document.getElementById('cv-hero-role');
       const barEl = document.getElementById('cv-accent-bar');
       const tagEl = document.getElementById('cv-status-tag');
-      const copyTop = document.getElementById('cv-btn-copy-top');
       const videoEl = document.getElementById('cv-video-el');
       const phEl = document.getElementById('cv-placeholder');
       const quoteEl = document.getElementById('cv-script-quote');
@@ -37971,11 +37962,10 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
       if (nameEl) nameEl.textContent = hero.name;
       if (roleEl) roleEl.textContent = hero.role || '';
       if (barEl) barEl.style.background = hero.accent || '#FACC15';
-      if (copyTop) copyTop.style.display = '';
 
       if (videoUrl) {
         if (tagEl) {
-          tagEl.textContent = 'Sesli MP4 Hazır';
+          tagEl.textContent = 'Sesli Tanıtım';
           tagEl.classList.add('ready');
         }
         phEl.style.display = 'none';
@@ -37992,12 +37982,12 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
         videoEl.style.display = 'none';
         phEl.style.display = 'flex';
         if (tagEl) {
-          tagEl.textContent = 'MP4 Bekleniyor';
+          tagEl.textContent = 'Karakter Tanıtımı';
           tagEl.classList.remove('ready');
         }
         if (quoteEl) quoteEl.textContent = `"${meta.voiceover || hero.quotes[0]}"`;
         if (hintEl) {
-          hintEl.textContent = 'Karakter videosu bu sürümde henüz mevcut değil.';
+          hintEl.textContent = 'Bu karakterin tanıtım videosu henüz hazır değil.';
         }
         const imgEl = document.getElementById('cv-portrait-img');
         const cvsEl = document.getElementById('cv-portrait-cvs');
@@ -38065,11 +38055,6 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
       const openBtn = document.getElementById('btn-char-video');
       const closeBtn = document.getElementById('cv-btn-close');
       const modal = document.getElementById('modal-char-video');
-      const copyBtn = document.getElementById('cv-btn-copy-prompt');
-      const copyTop = document.getElementById('cv-btn-copy-top');
-      const localBtn = document.getElementById('cv-btn-load-local');
-      const localInput = document.getElementById('cv-local-video-input');
-      const sampleBtn = document.getElementById('cv-btn-watch-sample');
 
       if (openBtn) openBtn.addEventListener('click', () => this.open());
       if (closeBtn) closeBtn.addEventListener('click', () => this.close());
@@ -38078,21 +38063,6 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
           if (e.target === modal) this.close();
         });
       }
-      if (copyBtn) copyBtn.addEventListener('click', () => this.copyActivePrompt(copyBtn));
-      if (copyTop) copyTop.addEventListener('click', () => this.copyActivePrompt(copyTop));
-      if (sampleBtn) sampleBtn.addEventListener('click', () => this.showCharacter('wallace'));
-      if (localBtn && localInput) {
-        localBtn.addEventListener('click', () => localInput.click());
-        localInput.addEventListener('change', (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file || !this.activeId) return;
-          if (this.localBlobUrls[this.activeId]) URL.revokeObjectURL(this.localBlobUrls[this.activeId]);
-          this.localBlobUrls[this.activeId] = URL.createObjectURL(file);
-          localInput.value = '';
-          this.showCharacter(this.activeId);
-        });
-      }
-
       const origSelect = Carousel.select.bind(Carousel);
       Carousel.select = (idx) => {
         origSelect(idx);
