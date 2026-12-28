@@ -1,0 +1,31 @@
+name: Vira capture
+on:
+  push:
+    branches: [vira/press-21]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            games/trabzon-bisiklet
+            games/_lib
+            tools/vira
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.58.2
+      - run: |
+          mkdir out
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          node tools/vira/press.cjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vira-press
+          path: out/
+          retention-days: 1
