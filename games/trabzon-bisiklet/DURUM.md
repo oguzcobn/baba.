@@ -99,3 +99,5 @@ Yedek: /home/claude/yedek_asama01. Belgeler: CHANGELOG, BUG_TRACKER, TEST_REPORT
 - 26 Aralık: radyo.js (RAD canlı radyo, MZK görev müziği), kaza.js hacimli ragdoll.
 
 - Babanın Odunları (odun.js, ODN): kesim kütüğü ODN.kt, istif ODN.is (CEV.W yerel); GRV.f.odn = konan bağ (0-4), 4 olunca baca tüter. NPC 'amca' = Baban, 'yenge' = Annen.
+
+- 28 Aralık (v19b): cephe kabartması (app.js `kabartma`/`KBR`: Meydan 330 m + Uzun Sokak 45 m; kat silmesi, taç silme, köşe taşı, denizlik, pencere üstü, klima, yağmur borusu; cepheTex ile birebir). Atapark yeniden (sehir.js: tuğla meydan `PZ`, çiçeklik + uzun taş kaide + `MYD.heykel` heykeli, tuğla kaideli eski top, Şenol Güneş Cd. boyunca kesme taş duvar + fenerli babalar + merdiven/korkuluk, 14 m bayrak, palmiyeler, kafe şemsiyeleri; kullanıcının sokak görüntülerine bakılarak, ölçüler tahmini). Numune beyaz; Kahramanmaraş Cd. hastane önü çınar sırası (kullanıcının videosundan). meydan.js: `MYD.heykel` artık birden çok heykel kuyruğu alır.
