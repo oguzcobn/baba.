@@ -4242,13 +4242,27 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
 #kyCast canvas{object-fit:contain;width:50%;left:50%;background:#08101be0}
 #kyCast [hidden]{display:none!important}
 #kyCast .kyStage:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#070c15f5,rgba(6,12,22,.66) 40%,#07122444 80%),linear-gradient(transparent 45%,#060b15e6);pointer-events:none}
-#kyCast .kyInfo{position:relative;z-index:1;width:min(580px,55%);height:100%;padding:2.9vh 0 0 3vw;overflow:auto;color:#cdd6e1;scrollbar-width:thin}
+#kyCast .kyInfo{position:relative;z-index:1;width:min(580px,55%);height:100%;padding:2.9vh 0 0 3vw;overflow:auto;color:#cdd6e1;scrollbar-width:none}
 #kyCast h2{font:700 clamp(23px,3.45vw,48px)/1 Georgia,serif;color:white;margin:15px 0 10px}
 #kyCast h2:after{display:block;content:'';width:70px;height:4px;background:var(--hero);margin-top:9px}
 #kyCast .kyCount{font-size:13px;line-height:1.4;color:#c7d3e2}
 #kyCast .kyCount b{font:700 14px monospace;color:var(--hero);margin-right:12px}
 #kyCast button:focus-visible{outline:2px solid white;outline-offset:-4px}
-#kyCast .kyInfo{scrollbar-width:none;overscroll-behavior:contain}
+#kyCast .kyInfo,#kyCast .kyInfo *{scrollbar-width:none!important;scrollbar-gutter:auto}
+#kyCast .kyInfo::-webkit-scrollbar,#kyCast .kyInfo *::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+#kyCast .kyInfo{overscroll-behavior:contain}
+#kyCast .kyInfo .select-tabs .stage-selector{display:flex;flex-wrap:wrap;gap:2px}
+#kyCast .kyInfo .select-tabs .stage-tab{font-size:clamp(11px,1.05vw,14px);padding:9px 5px}
+#kyCast #panel-compare{padding:6px 0 18px;font-size:13px}
+#kyCast #kyOpponent{display:block;width:100%;margin:6px 0 12px;padding:9px;border:1px solid #526279;background:#101c2a;color:white;border-radius:6px;font-weight:bold}
+#kyCast #kyMatch{table-layout:fixed;border-collapse:collapse;width:100%;text-align:center;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#kyCast #kyMatch :is(th,td){border-bottom:1px solid #ffffff22;padding:7px 2px;line-height:1.35}
+#kyCast #kyMatch th:first-child{width:23%;text-align:left;color:#b6c6d9}
+#kyCast #kyMatch thead{background:#ffffff0a;position:static}
+#kyCast #kyMatch .lead{color:#86f0bc;background:#277e5e40;font-weight:800}
+#kyCast #kyMatch small{display:block;color:#becde0}
+#kyCast #kySwap{width:100%;white-space:normal;margin-top:10px}
+#kyCast .kyInfo:has(#panel-compare:not([hidden])){touch-action:pan-y pinch-zoom}
 #kyCast .kyStage video{opacity:0;transition:opacity .18s}
 #kyCast .kyStage video.ready{opacity:1}
 #kyCast .kyStage{touch-action:pan-y pinch-zoom}
@@ -4392,6 +4406,7 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
       <div class="stage-selector" role="tablist" aria-label="Kahraman bilgileri">
         <button type="button" class="stage-tab active" role="tab" aria-selected="true" aria-controls="panel-dossier" data-panel="panel-dossier">Yetenekler</button>
         <button type="button" class="stage-tab" role="tab" aria-selected="false" aria-controls="panel-arsenal" data-panel="panel-arsenal">Kostüm, Silah ve Zırh</button>
+        <button type="button" class="stage-tab" role="tab" id="kyCompareTab" aria-selected="false" aria-controls="panel-compare" data-panel="panel-compare">Karşılaştır</button>
       </div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <button type="button" class="btn-char-video" id="btn-char-video" title="Seçili karakterin sesli tanıtım videosunu aç">
@@ -4400,6 +4415,12 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
         </button>
         <button type="button" class="btn-primary" id="btn-start-battle">Savaşa Başla</button>
       </div>
+    </div>
+    <div id="panel-compare" role="tabpanel" aria-labelledby="kyCompareTab" hidden>
+      <label for="kyOpponent">Karşılaştırılacak kahraman</label>
+      <select id="kyOpponent"></select>
+      <table id="kyMatch" aria-label="Kahraman değerleri ve yetenek bekleme süreleri"></table>
+      <button type="button" id="kySwap"></button>
     </div>
     <div class="arsenal-bar" id="panel-arsenal" role="tabpanel" hidden>
       <div class="arsenal-row">
@@ -7560,6 +7581,7 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
       window.addEventListener('keydown', (e) => {
         AudioEngine.init();
         const code = e.code;
+        if (e.target?.closest?.('#panel-compare,#kyCompareTab')) return;
         if (this.rebindingAction) {
           e.preventDefault();
           if (code !== 'Escape') {
@@ -47094,12 +47116,45 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
  <footer><button aria-label="Önceki kahraman">‹</button><div class="kyList"></div><button aria-label="Sonraki kahraman">›</button></footer>`;
  const find=q=>box.querySelector(q), top=find('.kyTop'), foot=find('footer'), data=find('.kyData'), list=find('.kyList'), video=find('video'), canvas=find('canvas'),stage=find('.kyStage');
  root.append(box);top.prepend(el('btn-select-back'));top.append(el('story-stage-selector'));find('.kyTools').append(el('select-diff-selector'));
- const tabs=root.querySelector('.select-tabs');data.append(tabs,el('panel-dossier'),el('panel-arsenal'));
+ const tabs=root.querySelector('.select-tabs');data.append(tabs,el('panel-dossier'),el('panel-arsenal'),el('panel-compare'));
  foot.firstElementChild.onclick=()=>Carousel.step(-1);foot.lastElementChild.onclick=()=>Carousel.step(1);
  const full=el('btn-char-video');full.lastElementChild.textContent='▷  Tam Video';foot.append(full,el('btn-start-battle'));
  const pics=CHARACTERS.map((hero,i)=>{let b=document.createElement('button'),im=new Image(),name=document.createElement('span');im.alt='';im.src=HERO_HD_PORTRAITS[hero.id]||'';name.textContent=hero.name;b.append(im,name);b.title=hero.name;b.onclick=()=>Carousel.select(i);list.append(b);return b});
  const places={valkyrie:'Valhalla',demonlord:'Cehennem Kapıları',shinobi:'Ay Işığı Tapınağı',frostpriestess:'Buzul Zirve',golem:'Taş Muhafızların Tapınağı',baskin:'Neon Şehir',firtina:'Trabzon · Fırtına Sahası',yunus:'Karadeniz Limanı',oguzhan:'Gece Limanı',deagle:'Kartal Kayalıkları',tulga:'Bozkır',nuve:'Enerji Laboratuvarı',attila:'Dağ Köyü',katran:'Yarığın Derinlikleri',chronowarlock:'Zaman Tapınağı'};
  const info=find('.kyInfo'),pause=el('kyPause'),maxHp=Math.max(...CHARACTERS.map(h=>h.stats.hp));
+ const picker=el('kyOpponent'),match=el('kyMatch');
+ let rival=0;
+ function drawMatch(){
+   const left=CHARACTERS[Carousel.index];
+   if(rival===Carousel.index)rival=(rival+1)%CHARACTERS.length;
+   const right=CHARACTERS[rival];
+   picker.replaceChildren();
+   CHARACTERS.forEach((hero,k)=>{if(k!==Carousel.index)picker.add(new Option(hero.name,String(k),false,k===rival))});
+   match.replaceChildren();
+   const head=match.createTHead().insertRow(),body=match.createTBody();
+   function cell(row,tag,label){
+     const node=document.createElement(tag);node.textContent=label;
+     if(tag==='th')node.scope=row===head?'col':'row';
+     row.append(node);return node
+   }
+   ['Özellik',left.name,right.name].forEach(name=>cell(head,'th',name));
+   for(const [title,get] of [['Can',h=>h.stats.hp],['Hız',h=>h.stats.speed],['Güç',h=>h.stats.power],['Hasar',h=>h.baseDamage]]){
+     const row=body.insertRow(),a=get(left),b=get(right);cell(row,'th',title);
+     const first=cell(row,'td',a),second=cell(row,'td',b);
+     if(a!==b)(a>b?first:second).classList.add('lead')
+   }
+   for(const key of ['Q','F','R']){
+     const row=body.insertRow();cell(row,'th',key);
+     for(const hero of [left,right]){
+       const skill=hero.skills.find(s=>s.key===key),td=cell(row,'td',skill?.name||'—');
+       if(skill&&Number.isFinite(skill.cd))cell(td,'small',skill.cd.toLocaleString('tr-TR')+' sn')
+     }
+   }
+   el('kySwap').textContent=right.name+' seç';
+ }
+ picker.onchange=()=>{rival=Number(picker.value);drawMatch()};
+ el('kySwap').onclick=()=>{const next=rival;rival=Carousel.index;Carousel.select(next);el('kyCompareTab').scrollIntoView({block:'nearest'})};
+ el('kyCompareTab').addEventListener('click',()=>{drawMatch();info.scrollTop+=tabs.getBoundingClientRect().top-info.getBoundingClientRect().top});
  let model=false,sound=false,current=-1,raf=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,failed=false;
  let touch=null;
  stage.addEventListener('touchstart',e=>{touch=e.touches.length===1&&!e.target.closest('button,.kyData')?e.touches[0]:null},{passive:true});
@@ -47139,7 +47194,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
  find('.kyStats').innerHTML=[['CAN',h.stats.hp,maxHp,'#f35256'],['HIZ',h.stats.speed,100,'#48c7ff'],['GÜÇ',h.stats.power,100,'var(--hero)'],['HASAR',h.baseDamage,26,'#ffd139']].map(([n,v,m,c])=>'<div>'+n+'<b>'+v+'</b><i style="--val:'+Math.min(100,v/m*100)+'%;--ink:'+c+'"></i></div>').join('');
  pics.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
  let b=pics[i];list.scrollLeft=b.offsetLeft-(list.clientWidth-b.offsetWidth)/2;
- if(i!==current){current=i;stage.style.backgroundImage='url("'+HERO_HD_PORTRAITS[h.id]+'")';failed=false;video.pause();video.classList.remove('ready');video.removeAttribute('src');video.load();stage.style.setProperty('--elapsed',0);info.scrollTop=0;data.scrollTop=0;el('panel-arsenal').scrollTop=0;el('panel-dossier').scrollTop=0}
+ if(i!==current){current=i;stage.style.backgroundImage='url("'+HERO_HD_PORTRAITS[h.id]+'")';failed=false;video.pause();video.classList.remove('ready');video.removeAttribute('src');video.load();stage.style.setProperty('--elapsed',0);if(el('panel-compare').hidden)info.scrollTop=0;else drawMatch();data.scrollTop=0;el('panel-arsenal').scrollTop=0;el('panel-dossier').scrollTop=0}
  play()}
  el('kySound').onclick=()=>{sound=!sound;el('kySound').textContent=sound?'♫ Ses Açık':'♩ Video Sesi';if(model)el('kyModel').click();else play()};
  el('kyModel').onclick=()=>{model=!model;el('kyModel').textContent=model?'Video':'2D Model';play()};
