@@ -28,7 +28,7 @@ const AKICI={
  oran(w,h,dpr,mobil,hafif,k,mod){
   const cap=mod==='yuksek'? (mobil?2200000:4200000):mobil?[1150000,870000,660000][hafif]:2100000;
   const base=Math.min(dpr,mobil?[1.45,1.18,1][hafif]:1.65,Math.sqrt(cap/Math.max(1,w*h)));
-  return Math.max(.32,base*[1,.9,.8,.71,.61][k])
+  return Math.max(.32,base*[1,.9,.8,.71,.61][k]*(mod==='oto'?PROFIL20.dr:1))
  },
  golge(t,k,mobil,x,z){
   const hz=k>=4?12:k>=3?18:k>=2||mobil?30:60;
@@ -39,6 +39,48 @@ const AKICI={
  }
 };
 AKICI.sifirla();
+
+/* v20: cihaz profili ve uyarlanır çözünürlük.
+   Profil hedefleri: Ultra PC 120, High PC 90, Balanced PC 60, High Mobile 60, Balanced Mobile 45, Low Mobile 30.
+   Ekran tazeleme hızı son 120 karenin ortancasından ölçülür; hedef hiçbir zaman ekranın yapabildiğinden yüksek seçilmez.
+   Balanced PC ve Low Mobile'da eski kademe sistemi (olc) olduğu gibi çalışır, görüntü bu katmanda değişmez.
+   Daha yüksek profillerde önce çözünürlük en çok %15 kademeyle (0,05 adım) iner; yetmezse profil bir basamak iner, görüntü kademesi değişmez.
+   Kararlar saniyelik pencerelerin 90. yüzdeliğine bakar, inmek 2 kötü saniye, çıkmak 4 iyi saniye ister (histerezis).
+   Telefonda uzun süreli düşüş (ısınma) sonrası 5 dakika profil yükseltilmez. */
+const PROFIL20={
+ AD:['Ultra PC','High PC','Balanced PC','High Mobile','Balanced Mobile','Low Mobile'],FPS:[120,90,60,60,45,30],
+ sifirla(){this.h=new Float32Array(120);this.hi=this.hn=0;this.w=new Float32Array(240);this.wn=0;this.wt=0;this.kotu=this.iyi=this.cokKotu=0;this.dr=1;this.p=-1;this.tavan=-1;this.kilit=0;this.t=0;this.degisti=0},
+ /* ilk profil: ölçülen tazeleme hızı ve donanım ipuçları */
+ sec(hz,mobil,hafif,cekirdek,bellek){
+  if(!mobil)return hz>=115?0:hz>=85?1:2;
+  if(hafif>0)return 5;
+  return hz>=58&&(cekirdek>=8||bellek>=6)?3:4
+ },
+ aktif(){return this.p===0||this.p===1||this.p===3||this.p===4},
+ hedefMs(){return 1000/this.FPS[this.p<0?2:this.p]},
+ /* ms: son kare aralığı. Döner: çözünürlük ya da profil değiştiyse true */
+ olc(ms,mobil,hafif,cekirdek=4,bellek=4){
+  if(!(ms>0)||ms>=1000){this.wn=0;this.wt=0;this.kotu=this.iyi=0;return false}
+  this.t+=ms;this.h[this.hi]=ms;this.hi=(this.hi+1)%120;if(this.hn<120)this.hn++;
+  if(this.p<0){if(this.hn<120)return false;const q=Array.from(this.h).sort((a,b)=>a-b),hz=1000/q[60];this.hz=hz;this.p=this.tavan=this.sec(hz,mobil,hafif,cekirdek,bellek);return this.degisti=1,true}
+  if(this.wn<240)this.w[this.wn++]=ms;this.wt+=ms;if(this.wt<1000)return false;
+  const n=this.wn,a=this.w.subarray(0,n);a.sort();const p90=a[Math.floor(n*.9)];this.wn=0;this.wt=0;
+  {const hz=1000/a[Math.floor(n*.1)];if(hz>this.hz*1.08&&n>=20){this.hz=hz;const t=this.sec(hz,mobil,hafif,cekirdek,bellek);if(t<this.tavan)this.tavan=t}}
+  if(!this.aktif())return false;
+  const T=this.hedefMs();let ch=false;
+  if(p90>T*1.12){this.iyi=0;this.kotu++;
+   if(this.kotu>=2){this.kotu=0;
+    if(this.dr>.851){this.dr=Math.round((this.dr-.05)*100)/100;ch=true}
+    else if(++this.cokKotu>=2){this.cokKotu=0;this.p=this.p===1?2:this.p===0?1:this.p===3?4:5;this.dr=this.aktif()?Math.min(1,this.dr+.05):1;if(mobil)this.kilit=this.t+300000;ch=true}}
+  }else if(p90<T*.88){this.kotu=0;this.cokKotu=0;this.iyi++;
+   if(this.iyi>=4){this.iyi=0;
+    if(this.dr<.999){this.dr=Math.round((this.dr+.05)*100)/100;ch=true}
+    else if(this.p!==this.tavan&&this.t>=this.kilit){const u=this.p===2?1:this.p===1?0:this.p===5?4:3;const Tu=1000/this.FPS[u];if(p90<Tu*.85&&this.FPS[u]<=this.hz+2){this.p=u;ch=true}}}
+  }else{this.kotu=0;this.iyi=0}
+  return this.degisti=ch?1:0,ch
+ }
+};
+PROFIL20.sifirla();
 
 // Sadece dünya koordinatlarında üretilmiş, sabit ve bağımsız kent ayrıntıları.
 // Arazi, yollar, hareketli modeller, büyük siluetler ve uçuş kamerası korunur.
