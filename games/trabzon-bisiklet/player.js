@@ -144,10 +144,10 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
  bitir(dt){const o=OYN;ANI.R=MAN;if(o.kr<1){o.kr=Math.min(1,o.kr+dt/(o.krs||.28));const k=1-sm(0,1,o.kr);ANI.kar(o.poz,o.esk,k)}if(SLH.var)SLH.asi(o);YASAM.poz(o.poz,dt);SEMT.poz(o.poz);ANI.uygula(o.poz);o.g.position.set(S.x,S.y,S.z);o.g.rotation.set(0,-S.h,0)},
  canlandir(dt){const o=OYN;if(!ANI.ok)return;ANI.R=MAN;
   // yerinde dönerken de adım at: dönüş hızı küçük bir yürüyüş hızı sayılır
-  const dh=Math.atan2(Math.sin(S.h-(o.h0??S.h)),Math.cos(S.h-(o.h0??S.h)));o.h0=S.h;o.dv=(o.dv||0)+((dt?Math.min(1.1,Math.abs(dh)/dt*.22):0)-(o.dv||0))*Math.min(1,dt*9);const v=Math.max(o.vg||0,o.dv>.12?o.dv:0),hava=o.d==='ZIPLA'||o.d==='DUS';if(!hava)o.faz=(o.faz+SLH.yon*v*dt/HRK.boy(v,ANI.adimBoyu(v))+4)%1;ANI.yuruyus(o.poz,v,o.faz,o.sn);HRK.yuru(o.poz,v,o.faz);
+  const dh=Math.atan2(Math.sin(S.h-(o.h0??S.h)),Math.cos(S.h-(o.h0??S.h)));o.h0=S.h;o.dv=(o.dv||0)+((dt?Math.min(1.1,Math.abs(dh)/dt*.22):0)-(o.dv||0))*Math.min(1,dt*9);const v=Math.max(o.vg||0,o.dv>.12?o.dv:0),hava=o.d==='ZIPLA'||o.d==='DUS';if(!hava)o.faz=(o.faz+SLH.yon*v*dt*(1+.32*Math.min(.35,Math.abs(o.eg||0)))/HRK.boy(v,ANI.adimBoyu(v))+4)%1;ANI.yuruyus(o.poz,v,o.faz,o.sn);HRK.yuru(o.poz,v,o.faz);
   if(v<.05&&ANI.ok2)HRK.bos(o);else{HRK.oto=null;HRK.otoT=o.t+5}
   // hızlanırken öne, yavaşlarken geriye yatar
-  {const iv=dt?((o.vg||0)-(o.v0||0))/dt:0;o.v0=o.vg||0;o.on=(o.on||0)+(clamp(iv*.022,-.10,.13)-(o.on||0))*Math.min(1,dt*7);const e=o.on*(1-o.hv);if(Math.abs(e)>.004){ANI.don(o.poz,['Pelvis','Spine','Spine1','Spine2','Neck','L_Clavicle','R_Clavicle',...(o.kol_??=[...ANI.kolAd('L_'),...ANI.kolAd('R_')])],rx(-e));o.poz.pel.z-=e*.18}}
+  {const iv=dt?((o.vg||0)-(o.v0||0))/dt:0;o.v0=o.vg||0;o.on=(o.on||0)+(clamp(iv*.022,-.10,.13)-(o.on||0))*Math.min(1,dt*7);const e=(o.on+clamp(o.eg||0,-.28,.35)*.63*sm(.08,1.2,v))*(1-o.hv);if(Math.abs(e)>.004){ANI.don(o.poz,['Pelvis','Spine','Spine1','Spine2','Neck','L_Clavicle','R_Clavicle',...(o.kol_??=[...ANI.kolAd('L_'),...ANI.kolAd('R_')])],rx(-e));o.poz.pel.z-=e*.18}}
   o.ustbin(dt);
   // dönüşe ve hızlanmaya göre hafif yatma
   o.yt=(o.yt||0)+((clamp(-(o.don||0)*v*.05,-.16,.16))-(o.yt||0))*Math.min(1,dt*6);o.don=(o.don||0)*Math.exp(-dt*8);

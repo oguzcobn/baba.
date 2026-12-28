@@ -60,13 +60,13 @@ const DLK={g:null,t:0,n:0,son:'',L:[['kol',7.5],['biyik',3.4],['boyun',3.0],['om
  poz(o){const P=o.poz,t=clock,dt=Math.min(.05,Math.max(0,t-(DLK.t||t)));DLK.t=t;const bos=o.d==='BEKLE'&&!o.us&&!HRK.a&&!KVG.a&&!TASI.n&&!SLH.gec_,el=SLH.el>=0;DLK.w=clamp((DLK.w||0)+(bos?dt*2.6:-dt*6),0,1);const w=sm(0,1,DLK.w);if(w<=0){DLK.g=null;return}
   const eul=(x,y,z)=>_q().setFromEuler(new THREE.Euler(x,y,z)),D=(ad,q)=>ANI.don(P,ad,q),kol=o.kol_??=[...ANI.kolAd('L_'),...ANI.kolAd('R_')],UST=['Spine','Spine1','Spine2','Neck','Head','L_Clavicle','R_Clavicle',...kol],nf=Math.sin(t*1.45),sal=Math.sin(t*.42);
   // bacaklar: geniş ve sağlam; ağırlık yavaşça bir yandan öbürüne geçer
-  const BC=s=>[s+'Thigh',s+'Calf'];D(BC('L_'),eul(0,.16*w,-.115*w*1.0-.018*sal*w));D(BC('R_'),eul(0,-.16*w,.115*w*1.0-.018*sal*w));for(const[s,k]of[['L_',1],['R_',-1]])D([s+'Foot',s+'Toe0'].filter(n=>P.q[n]),eul(0,.20*k*w,0));P.pel.y-=.012*w;P.pel.x+=.020*sal*w;
+  const BC=s=>[s+'Thigh',s+'Calf'];D(BC('L_'),eul(0,.16*w,-.066*w-.018*sal*w));D(BC('R_'),eul(0,-.16*w,.066*w-.018*sal*w));for(const[s,k]of[['L_',1],['R_',-1]])D([s+'Foot',s+'Toe0'].filter(n=>P.q[n]),eul(0,.20*k*w,0));P.pel.y-=.012*w;P.pel.x+=.029*sal*w;
   // gövde: göğüs dışarı, omuz geri, çene hafif yukarı, ağır nefes
   D(UST,eul((.035+.008*nf)*w,0,-.012*sal*w));D(['Spine2','Neck','Head','L_Clavicle','R_Clavicle',...kol],eul((.045+.012*nf)*w,0,0));D(['Neck','Head'],eul(-.05*w,0,0));D(['L_Clavicle',...ANI.kolAd('L_')],eul(0,.10*w,-.02*w));D(['R_Clavicle',...ANI.kolAd('R_')],eul(0,-.10*w,.02*w));
   ANI.zincir(P);const G=DLK.g;if(!el&&bos){if(!G&&o.t>3.5&&(DLK.b=(DLK.b??4)-dt)<0){let c;do c=DLK.L[Math.random()*DLK.L.length|0];while(c[0]===DLK.son);DLK.son=c[0];DLK.g={ad:c[0],t:0,T:c[1]*(.9+Math.random()*.3),y:Math.random()<.5?1:-1}}}else if(G&&!G.c)G.c=G.t;
-  // kollar gövdeden ayrık, dirsek hafif bükük, yumruk
-  const N=ANI.P,g=DLK.g,yk=.95,YM=[[.10,-.99,-.10],[-.92,-.05,.30],[1.25,1.75,1.5]],om=N.R_UpperArm.y;
-  const hed=(s,k)=>_v(s*(.335+.006*nf),om-.555,N.Pelvis.z-.045);let sa=1,so=1;if(el)sa=so=0;
+  // dinlenirken ağırlık aktarımı, gevşek parmaklar ve asimetrik dirsekler
+  const N=ANI.P,g=DLK.g,yk=.95,YM=[[.10,-.99,-.10],[-.92,-.05,.30],[.52,.68,.46]],om=N.R_UpperArm.y;
+  const hed=(s,k)=>_v(s*(.274+.006*nf),om-.56+s*.013*sal,N.Pelvis.z-.074+s*.032*sal);let sa=1,so=1;if(el)sa=so=0;
   const ek=(k,H,ww,kt,Y)=>{if(ww>0)ANI.el(P,k,H,ww,kt,Y)};
   if(sa)ek('L_',hed(-1),w*yk,_v(-.75,-.35,.75),YM);if(so&&!el)ek('R_',hed(1),w*yk,_v(.75,-.35,.75),YM);
   if(g){g.t+=dt*(g.c?3:1);const u=g.t,k=sm(0,.65,u)*(1-sm(g.T-.65,g.T,u))*w,Gv=(x,y,z)=>_v(N.Spine2.x+x,N.Spine2.y+y,N.Spine2.z+z),s=g.y;

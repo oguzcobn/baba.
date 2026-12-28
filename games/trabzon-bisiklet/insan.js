@@ -30,13 +30,13 @@ function loadMan(parent){const L_=new THREE.TextureLoader(),tx=(f,c)=>{const t=L
 const _q=()=>new THREE.Quaternion(),_v=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),X_=_v(1,0,0),rx=a=>_q().setFromAxisAngle(X_,a);
 const basis=(d,n)=>{d=d.clone().normalize();const s=_v().crossVectors(d,n).normalize(),k=_v().crossVectors(s,d);return new THREE.Matrix4().makeBasis(d,k,s)};
 /* ped: krank açısı, st: gidon, v: hız, t: zaman; bütün ölçüler bisikletin kendi ekseninde (ileri = -z) */
-function poseMan(ped,steer,v,t,gas,lk){if(!MAN.ok)return;const B=MAN.b,R={},P={},bp=n=>B[n].bp,off=(n,q)=>bp(n).clone().sub(bp(q));
- const br=Math.sin(t*1.7)*.008,sw=gas?Math.sin(ped)*.022:0,ln=.40+Math.min(.16,v*.012);
+function poseMan(ped,steer,v,t,gas,lk,efor=0){if(!MAN.ok)return;const B=MAN.b,R={},P={},bp=n=>B[n].bp,off=(n,q)=>bp(n).clone().sub(bp(q));
+ const br=Math.sin(t*1.7)*(.008+.005*efor),sw=Math.sin(ped)*((gas?.022:0)+.034*efor),ln=.40+Math.min(.16,v*.012)+.15*efor;
  const put=(n,q,r)=>{P[n]=P[q].clone().add(off(n,q).applyQuaternion(R[q]));R[n]=r||R[q].clone()};
  const roll=a=>_q().setFromAxisAngle(_v(0,0,1),a),yaw=a=>_q().setFromAxisAngle(_v(0,1,0),a);
- P.Pelvis=_v(sw*.35,.985,.235);R.Pelvis=roll(sw).multiply(rx(-ln*.45));if(B.Bip01){P.Bip01=P.Pelvis.clone();R.Bip01=R.Pelvis.clone()}
+ P.Pelvis=_v(sw*.42,.985+.024*efor,.235-.038*efor);R.Pelvis=roll(sw).multiply(rx(-ln*.45));if(B.Bip01){P.Bip01=P.Pelvis.clone();R.Bip01=R.Pelvis.clone()}
  put('Spine','Pelvis',roll(sw*.4).multiply(rx(-ln*.8)));put('Spine1','Spine',rx(-ln*1.05-br));put('Spine2','Spine1',yaw(steer*.12).multiply(rx(-ln*1.15-br*2)));
- put('Neck','Spine2',yaw(steer*.3+lk*.35).multiply(rx(-ln*.62)));put('Head','Neck',yaw(steer*.55+lk).multiply(rx(-.06+br)));
+ put('Neck','Spine2',yaw(steer*.3+lk*.35).multiply(rx(-ln*.62)));put('Head','Neck',yaw(steer*.55+lk).multiply(rx(-.06+br-.08*efor)));
  // iki kemikli ters kinematik
  const ik=(a,b,c,T,pole)=>{const s=P[a],l1=off(b,a).length(),l2=off(c,b).length(),d=T.clone().sub(s),D=Math.min(d.length(),(l1+l2)*.998);d.normalize();const k=(l1*l1+D*D-l2*l2)/(2*D),h=Math.sqrt(Math.max(0,l1*l1-k*k)),n=pole.clone().addScaledVector(d,-pole.dot(d)).normalize(),e=s.clone().addScaledVector(d,k).addScaledVector(n,h),w=s.clone().addScaledVector(d,D);
   R[a]=_q().setFromUnitVectors(off(b,a).normalize(),e.clone().sub(s).normalize());P[b]=e;R[b]=_q().setFromUnitVectors(off(c,b).normalize(),w.clone().sub(e).normalize());P[c]=w};
