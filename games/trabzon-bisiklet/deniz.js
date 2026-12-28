@@ -48,7 +48,7 @@ function denizYap(scene){
   float nr=1.-smoothstep(25.,170.,D);vec2 sl=bs+(s1*.20+s2*.26+s3*.24+s4*.20*nr+s5*.10)*ru*mix(1.,.62,smoothstep(40.,900.,D));
   vec3 N=normalize(vec3(-sl.x,1.,-sl.y));float n0=dot(N,e),ns=.5*(n0+sqrt(n0*n0+.0036+.012*smoothstep(20.,400.,D)));N=normalize(N+e*(ns-n0));float nv=max(ns,.02);
   float s0=(.0014+.024*smoothstep(10.,700.,D))*ru*ru+.0004,sg=sqrt(s0);
-  float F=.02+.98*pow(1.-nv,5.*exp(-2.69*sg))/(1.+22.7*pow(sg,1.5));
+  float F=.02+.98*pow(max(0.,1.-nv),5.*exp(-2.69*sg))/(1.+22.7*pow(sg,1.5));
   vec3 r=reflect(-e,N);r.y=abs(r.y)+sg*.55;r=normalize(r);vec3 R=min(gokL(r,clamp(log2(sg*900.),2.,6.5)),vec3(2.2));
   float L_=skK*1.45;vec3 L=vec3(L_)*skT+dc*si*.105*max(sd.y,.12);
   // renk: açıkta koyu mavi-yeşil, kıyıya doğru turkuaz, dere ağzında bulanık
@@ -57,6 +57,14 @@ function denizYap(scene){
   vec3 dip=mix(vec3(.13,.115,.085),vec3(.25,.225,.165),n_(p*1.7)*.6+n_(p*6.)*.4)*L;c=mix(c,dip*vec3(.62,.95,.86),exp(-max(dep,0.)*1.5)*.8);
   float bu=K.z*(.55+.75*y_(vec2(p.x*.004-t*.006,p.y*.011)));c=mix(c,vec3(.105,.098,.055)*L,clamp(bu,0.,.9));
   float te=max(o.y/max(wv,.2)+.25,0.)*m;c+=vec3(.010,.085,.070)*L*te*te*(.55+1.6*pow(max(dot(-e,normalize(vec3(sd.x,.12,sd.z))),0.),3.))*(1.-smoothstep(120.,700.,D));
+  // Beer-Lambert transmission through thin backlit crests. No extra texture reads.
+  float crest=smoothstep(.05,.24,J*m+.042*(A.w+B.w-.8));
+  float lightPath=mix(3.1,.34,crest)/max(.32,abs(dot(N,sd)));
+  vec3 through=exp(-vec3(1.48,.39,.26)*lightPath);
+  float forwardScatter=pow(max(0.,dot(-e,sd)),6.);
+  float daylight=smoothstep(.005,.22,sd.y);
+  float clearWater=1.-clamp(bu,0.,1.);
+  c+=through*dc*si*(.024+.16*forwardScatter)*daylight*clearWater*crest*(1.-smoothstep(70.,550.,D));
   c=mix(c,R,F);
   // güneş pırıltısı: eğim dağılımından
   vec3 h=normalize(e+sd);float cz=max(h.y,.05);vec2 hs=vec2(-h.x,-h.z)/cz-sl;float va=s0+.0011,pr=exp(-dot(hs,hs)/(2.*va))/(6.2832*va);float Fh=.02+.98*pow(1.-max(dot(e,h),0.),5.);c+=dc*si*min(pr*Fh/(4.*max(nv,.12)*cz*cz*cz*cz)*max(sd.y,.05)*.55,14.);
@@ -65,8 +73,8 @@ function denizYap(scene){
   float kp=tk*smoothstep(.30,.62,dn_+tk*.18)*(1.-.6*smoothstep(200.,2200.,D));
   float cz_=1.-abs(2.*y_(vec2(a_.x*.0024+yv*2.,a_.y*.021+yv*7.))-1.);kp+=smoothstep(.955,.995,cz_)*smoothstep(.40,.72,dn_)*.24*(1.-smoothstep(80.,1300.,D))*ko;
   float di=K.w-5.+(n_(p*.045)-.5)*9.,ph=di/15.+t*.155+y_(p*.013)*1.5+(dn_-.45)*.16+(B.w-.4)*.10,fr=fract(ph),en=(1.-K.y)*(.45+.6*wv);
-  float ki=smoothstep(46.,10.,di)*smoothstep(0.,.035,fr)*exp(-fr*mix(11.,5.5,smoothstep(40.,8.,di)))*smoothstep(.25,.55,n_(p*.03+floor(ph)*7.)+.25);kp+=ki*smoothstep(.30,.66,dn_+ki*.30)*1.05*en;
-  float su=smoothstep(.85,.05,dep-.28*sin(t*.97+y_(p*.02)*9.));kp+=su*smoothstep(.28,.6,dn_+su*.12)*.8*(.35+.65*en);
+  float ki=(1.-smoothstep(10.,46.,di))*smoothstep(0.,.035,fr)*exp(-fr*mix(11.,5.5,(1.-smoothstep(8.,40.,di))))*smoothstep(.25,.55,n_(p*.03+floor(ph)*7.)+.25);kp+=ki*smoothstep(.30,.66,dn_+ki*.30)*1.05*en;
+  float su=(1.-smoothstep(.05,.85,dep-.28*sin(t*.97+y_(p*.02)*9.)));kp+=su*smoothstep(.28,.6,dn_+su*.12)*.8*(.35+.65*en);
   kp=clamp(kp,0.,1.);c=mix(c,vec3(.80,.84,.85)*L*.95,kp*.9);
   vec3 X=1.-exp(-fd*D*vec3(.80,1.,1.24));float fs=max(dot(-e,sd),0.);gl_FragColor=vec4(mix(c,fc+dc*si*(.085*pow(fs,6.)+.02*fs),X),1.-.55*ssa);
  #include <tonemapping_fragment>
