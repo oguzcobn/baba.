@@ -63,7 +63,7 @@ const ATLAS={
    ctx.putImageData(im,0,0);
    this.paths=['lane','walk','road','main','bridge'].map(type=>{
     const p=new Path2D();
-    for(const r of RD)if((['lane','walk','main','bridge'].includes(r.t)?r.t:'road')===type)r.p.forEach(([x,z],i)=>i?p.lineTo(x,z):p.moveTo(x,z));
+    for(const r of[...RD,KNB.R,ALT.R,VYD.Rr])if((['lane','walk','main','bridge'].includes(r.t)?r.t:'road')===type)r.p.forEach(([x,z],i)=>i?p.lineTo(x,z):p.moveTo(x,z));
     return p
    })
   }

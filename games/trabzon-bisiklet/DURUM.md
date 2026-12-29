@@ -1,7 +1,7 @@
 # Bisikletle Trabzon: proje durumu
 - index.html (arayüz), data.js (OSM kaynaklı yol/bina/kıyı/yükselti), world.js (arazi, yollar, binalar), landmarks.js (yapılar), app.js (sürüş, kamera, harita).
 - Veri: OpenTopoMap z16 görüntülerinden çıkarıldı (22 Aralık 2026). 1.821 yol parçası, 329 km; 15.936 bina parçası. Lisans: ODbL / CC-BY-SA, atıf sayfada.
-- Temsilî: bina kat sayısı ve cephesi, mahalle camileri, sur ayrıntısı. Tüneller yok.
+- Temsilî: bina kat sayısı ve cephesi, mahalle camileri, sur ayrıntısı. Kanuni Bulvarı tünelleri v35'te.
 - Sıradaki fikir: ham .osm dosyasıyla kopuk sokakları ve sokak adlarını tamamlamak.
 - 22 Aralık: Meydan, eski belediye, İskenderpaşa Camii ve Uzun Sokak açık lisanslı fotoğraflara göre yenilendi. Tek tek bina eşleşmesi yaklaşık. Panoramax'ta Tabakhane çevresinde sokak görüntüsü dizisi var (koleksiyon c838537f, Robot8A).
 - 22 Aralık: Ortahisar Fatih Camii, Tabakhane Camii, Zağnos Vadisi Parkı, viyadük, surlar ve İç Kale fotoğraflara göre yenilendi. Damga sayısı 16. Sırada: Ayasofya, Boztepe, Kunduracılar.
@@ -124,3 +124,62 @@ Yedek: /home/claude/yedek_asama01. Belgeler: CHANGELOG, BUG_TRACKER, TEST_REPORT
 - 29 Aralık (v33): `vucut.js` (VCT: kilo/kas/kardiyo, `trabzon-vucut`; gövde köşe gölgelendiricide kalınlaşır), `spor.js` (SPR, DRM.SPOR; squat, bench, dambıl, lat, barfiks, şınav, mekik, torba, bant; hepsi IK), `dukkan.js` (DKN) + `model_ic.glb` (araclar/ic_blender.py): manav, kuruyemiş, av bayii, spor salonu, 6 lokanta. Adlar/yerler/fiyatlar kurgu. Silah artık telefondan değil bayiden (MGZ.d.slh). Sahil aletleri: barfiks, şınav, mekik.
 - SIRADA: aşama 2 tüneller/köprüler, aşama 3 yollar tek tek (tek yön, trafiğe kapalı, köy), aşama 4 yapılar.
 - 29 Aralık (v34): `kavra.js`: KVR (15 parmak kemiği çubuk yarıçapına göre kapanır, `KVR.tut(poz,el,c,eksen,avuçYönü,r,w,kapanma)`; `KVR.bur` bilek dönüşünü kola yayar), TRB (kum torbası sarkacı, yüzey teması, deri göçmesi). SPR hareketleri buna geçti; vuruş dizisi `SPR.KM`. Ölçüm: 1000 karede en derin boğum −1 mm.
+- 29 Aralık (v35): `kanuni.js` (KNB, world.js'ten önce): Kanuni Sultan Süleyman Bulvarı 8,7 km; eksen/köprü/tünel sınırları Nominatim'den (OSM ODbL; `nominatim…/search?q=…&polygon_geojson=1&extratags=1&dedupe=0` bulut tarayıcıda açılıyor). 9 köprü, 6 tünel. Yüzey parçaları RD'de `kan:1` (kotu KNB.y), trafik `KNB.R` (`kan:2`), `KNB.ust` köprü/tünel zemini, `KNB.tup` tünelde üstteki kutuları yok sayar, arazi+asfalt gölgelendiricisinde portal kesimi. Ayak aralığı, kaplama, donatı temsilî; portal arkasında yapım hâlindeki Ortahisar geçişi yok.
+- SIRADA: Tanjant/Yavuz Selim köprüleri, öteki yollar aynı yöntemle tek tek (oneway etiketi Nominatim extratags'te var).
+- 29 Aralık (v36): `tekyon.js` (TYN): OSM z17 haritasından okunan 9 tek yönlü cadde/sokak (`r.ow`: r.p sırasına göre ±1; trafik uyar), 2 araca kapalı çarşı sokağı (`r.yaya`), Yavuz Selim Bulvarı 13 m tek parça + Tabakhane Vadisi köprüsü (BR), ok/levha/baba. Harita ölçeği: 1900 px pencerede z17 ekran görüntüsü 1 görünen px = 1,1265 m, merkez (760,418). Nominatim 629 hatası vermeye başladı; ısrar etme.
+- SIRADA: Meydan Viyadüğü (şu an düzayak), Beşirli–Fatih ve Değirmendere tek yönleri, köy yolları.
+
+## v37 – bilinen kamu yapıları (yapilar.js, model_yapi.bin, YPL)
+- Trabzon Lisesi (Taut tarifi), Cumhuriyet Ortaokulu, Hayri Gür sahası, Valilik (Balcı makalesi), Cudibey Ortaokulu, kamu binaları meydanı. İzler OSM z18; Cumhuriyet/Cudibey/kamu cepheleri temsilî.
+- Blender kaynağı /home/claude/blend/yapi.py; sıkı ikili biçim (int16 5 mm + 3 bayt renk). Merdiven yürüyüşü YPL.M/ust. Bahçeyi kesen adsız ara yollar plat() içinde kesiliyor.
+- Kalan: Öğretmenevi, 24 Şubat, Ali Soylu İHL, Haluk Ongan Tiyatrosu, İl Halk Kütüphanesi, Atapark camii, Ortahisar Belediyesi, Hüseyin Kazaz KM, Jandarma tesisi, Mesleki Eğitim, Yavuz Selim İO, T. Serdar İO; Atatürk heykeli.
+
+## v38 – Kahramanmaraş Caddesi rotası (cadde.js MRS + cadde_veri.js CDV) ve ikinci yapı grubu (model_yapi2.bin)
+- Kullanıcının haritada çizdiği 1,3 km: tek eksen, Zağnos'ta ve PTT–Halkevi arasında eksik yol tamamlandı; 310 parsel gerçek çokgeniyle (MRS.bina), ~300 dükkân cephesi, yaya bölümü (dökme agrega, saksılı ağaç, bank, direk), 7 dolmuş durağı, surlar, Sebze-Meyve Pazarı.
+- Veri üretimi: /tmp/cad.py → cad2.py → mrs.py (z19 OSM kareleri). MRS.W = araç yolu genişlikleri. MRS.OZ = elle yapılmış binaya bırakılan parseller.
+- Yeni yapılar: Haluk Ongan Tiyatrosu, Hüseyin Kazaz KM, Öğretmenevi, Ali Soylu AİHL, 24 Şubat OO, Ortahisar Belediyesi, Kaymakamlık.
+- Kalan: rotanın 2. seçeneği (Tabakhane Sokak – Uzun Sokak), Müftü Camii ayrıntısı, tescilli 4 bina, bankta oturma, Atatürk heykeli.
+
+## v39 – fotoğrafa göre düzeltme
+- Kaynak: Robot8A (Commons + Panoramax, CC BY-SA). Google/Yandex sokak görüntüsü kullanılmaz (şartları model/veri üretimini yasaklıyor).
+- model_yapi3.bin: İlçe Millî Eğitim (milli), taş banka (tasbanka). PTT önü + Tabakhane bazalt sıra parke (RM.sira), koyu karo kaldırım (pave_mrs/karo), yaya bölümü ortasında taş yol (tasyol). MRS.FOTO = fotoğraftan renk/kat.
+- Bulgu: Şenol Güneş Cd, Maraş (z≈-176) ile İnönü (z≈+60) altından ALT GEÇİTLE geçiyor (beton duvar, sarı-siyah bordür, turuncu lamba, üstte korkuluk). Oyunda hâlâ düz kavşak → sıradaki iş.
+- Panoramax Tabakhane dizisi c838537f… (39.7226, 41.0052–41.0060), 35+ kare.
+
+## v40 – Şenol Güneş Caddesi alt geçidi (alt.js, ALT)
+- Eksen/kollar/örtülü sınır OSM z19. Açık yarma + örtülü bölüm (z −179…66), iki yanda tek yönlü 4,6 m kollar (RD `kol:1`), üstte yaya alanı. Trafik `ALT.R` (`kan:2`, `yY`), zemin `ALT.ust`, çarpışma `ALT.tup`, arazi kesimi gölgelendiricide `ALT.kod()` (KNB.kes_ içine eklenir). Güney rampası ~%11,8 (arazi kaynaklı, gerçeği ölçülmedi). Kolon, levha temsilî.
+- Atapark duvarı kolun batı kaldırımının arkasına alındı (sehir.js wx(z)).
+- NAV rotası alt geçidi bilmez (üst kollardan geçirir).
+- SRN (alt.js sonu): alt geçidin kuzeyi. Batı suru + burç + kayalık, mazı/çit şeridi, sarı-siyah bordür, refüj, sur üstü evler, lila-pembe köşe binası Panoramax 2019'dan (Robot8A); Avrasya Çarşısı'nın izi OSM, cephesi ve rengi temsilî (açık foto yok).
+- Kullanıcı Google Sokak Görünümü ekran görüntüsü/video gönderdi (Şenol Güneş, Ayasofya kavşağı); model onlardan çıkarılmadı. instantstreetview.com da Google görüntüsüdür.
+- İSTEK (16:12): yol kenarı/merkez binalar gerçek renk ve mimariyle. SIRADA: Tabakhane–Uzun Sokak cepheleri (Panoramax dizisi), Ayasofya altı çiçekli kavşak (açık foto bbox 39.6935–39.6990 boş; Commons'a bak).
+
+## v41 – Tabakhane Sokak (tabak.js, TBS_)
+- 14 yapı (13 bina + büfe) tek tek: `TBS_.L` = [yan, z0, z1, derinlik, kat, seçenek]; renk/kat/balkon/vitrin Panoramax 2020 dizisinden, sınırlar OSM z19. Cepheler yol ekseninden 4,45 m. Mavi cam yapı fotoğrafta inşaat hâlindeydi, bitmiş hâli tahminî. Arka cepheler, tabela adları genel.
+- `TBK` adı world.js'te dolu. SIRADA: aynı yöntemle Uzun Sokak başı (Commons), Ayasofya altı kavşak (açık foto aranacak).
+
+## v42 – Ayasofya Kavşağı viyadüğü (viyaduk.js, VYD)
+- D010 kavşağın üstünden köprüyle (x −3048…−2718), iki yanda istinatlı dolgu; daire R 50 m, 2 yay hâlinde tek yön; tek yönlü yan yollar ve köprü altı bağlantılar (RD `vyd:1`). KNB.kopru geçici N/st/sc takasıyla kullanılır. Eksen/yön OSM z18; boykesit temsilî. Ayasofya eteği Commons (Robot8A 2019).
+- Horon heykeli hâlâ eski özgün figürler: açık lisanslı foto yok.
+
+## v43 – Kanuni İlkokulu yeniden (landmarks.js OK bloğu)
+- Cephe kullanıcının gönderdiği iki okul fotoğrafına göre: gri püskürtme sıva, taş kaide, pembe parmaklık/korkuluk, balkonlu giriş, çift merdiven (yürünür: okMerd), kör batı duvarı levhaları. Doğu/kuzey cephe temsilî. Islahane Cd çevresi için açık foto yok (Panoramax bbox boş).
+- KULLANICI İSTEĞİ (17:04): şehri büyüt: köyler, yaylalar, ormanlar. Önce MAÇKA, sonra AKÇAABAT. Yollar birebir; yükseldikçe evler küçülsün; ilçelerin önemli noktaları araştırılıp eklensin.
+
+## v44 — Maçka, Güzelce ve köy evi
+- `macka.js`: bölge motoru (`MCKP`, etkin bölge `MCK`, `MCZ`, `BLG`), Maçka (z=60000). `guzelce.js`: Güzelce (z=80000), köy evi `KEV`. Veri: `bolge_*.bin` (blend/macka, blend/guzelce, paket.py).
+- Yeni bölge: OSM z16 3×3 PNG + terrarium z13 + arazi örtüsü → cikar.py, yol.py, paket.py → `BLG.x=bolgeYap({...})`. Sıradaki: Akçaabat.
+- Yollar RD'ye ilk gidişte eklenir (`mck:1`). D885 Maçka Tüneli iki ağız arası geçiş (`MCK.tunel`). Köy evleri 4 kalıp, örneklenmiş; rakımla küçülür.
+- Temsilî: köy evlerinin yeri, resmî binalar, kale; ölçülmedi: gerçek telefon hızı.
+
+## v45 — Trabzon–Zigana koridoru (D885, kesintisiz)
+- `koridor.js`: degir, esir, sukenari, hamsi, koster bölgeleri; sıra `BSIRA`. D885 tek küresel çizgi (`D.dd`: a,p,t,k,n), her bölgede aynı kot. Kapılar `MCK.kapi/hazirla/gec/sehre/tasi`: oyuncu, araç, trafik aynı metreye taşınır.
+- Tüneller `KNB.tunel` ile (geçici takas `cek_`), adlar `TNAD`; parça parça kurulur (`tunKur`). Arazi tüp tavanında kırpılır (`kes`).
+- Veri hattı: /home/claude/blend/koridor (hazir.py, d885.py, paket2.py). Akçaabat aynı yolla.
+- Temsilî: ev yerleri, levhalar, iki yön tek eksen; dere/köy yolu D885 yarmasında hemzemin. Ölçülmedi: gerçek telefon hızı.
+
+## v46 — akıcı devinim (devinim.js / DVN)
+- Ataletli geçiş: `OYN.gecisle` artık poz karıştırmaz, farkı hızıyla sönümler (`DVN.gecis`). `insan/hareket6.json` (araclar/yeni.py, CMU): kbas, kdur1-2, zipY, zipK, yanR, yanL, geri; A = aynalı.
+- `DVN.hiz` kalkış/duruşta hızı kayda bağlar; `DVN.yonlu` nişan ve kavgada her yöne adım + adım boyu uzatma. Araca binişte gövde öne bakar (`gecPoz`).
+- Bakış: parmağı sağa çekince sağa bakar; telefon menüsünde hassasiyet (`vira-bakis`). Bilgisayarda tıklayınca fare kilitlenir.
+- KULLANICI (29.12 18:58): GTA 6 hissi. Sırada: Akçaabat (OSM z16 karelerinin 5'i alındı; ızgara boylam 39.5568+.01674, enlem 41.0285/41.0139/40.9993/40.9847).

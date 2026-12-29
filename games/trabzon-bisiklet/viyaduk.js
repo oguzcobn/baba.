@@ -1,0 +1,46 @@
+'use strict';
+/* ==== Ayasofya Kavşağı viyadüğü (VYD): sahil yolu (D010) dönel kavşağın üstünden köprüyle geçer; altta tam daire kavşak, iki yanda tek yönlü yan yollar,
+   köprü altından geçen bağlantılar. Eksen, köprü sınırı, daire yarıçapı ve yönler © OpenStreetMap katkıcıları (ODbL). Boykesit, ayak aralığı ve kaplama temsilî. ==== */
+const VYD={C:[-2827.5,60.8],R:50,st:6,
+ X:[-3172,134.5,-3110,103,-3044,68,-2960,25,-2880,-15.5,-2800,-56,-2718,-96.5,-2650,-125.5,-2631,-133.5],kp:[-3048,-2718],
+ px:(...a)=>{const p=[];for(let i=0;i<a.length;i+=2)p.push([-2932.3+(a[i]-760)*.56325,77.7+(a[i+1]-418)*.56325]);return p},
+ hazir(){const X=VYD.X,P=[];for(let i=0;i<X.length;i+=2)P.push([X[i],X[i+1]]);let q=[];for(let i=1;i<P.length;i++){const l=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]),n=Math.round(l/2);for(let k=0;k<n;k++)q.push([lerp(P[i-1][0],P[i][0],k/n),lerp(P[i-1][1],P[i][1],k/n)])}q.push(P.at(-1));
+  for(let k=0;k<60;k++)q=q.map((v,i)=>i&&i<q.length-1?[(q[i-1][0]+2*v[0]+q[i+1][0])/4,(q[i-1][1]+2*v[1]+q[i+1][1])/4]:v);const c=[0];for(let i=1;i<q.length;i++)c.push(c[i-1]+Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]));const n=Math.round(c.at(-1)/6);VYD.st=c.at(-1)/n;const N=[];let j=0;for(let i=0;i<=n;i++){const s=i*VYD.st;while(j<c.length-2&&c[j+1]<s)j++;const f=clamp((s-c[j])/(c[j+1]-c[j]),0,1);N.push({x:lerp(q[j][0],q[j+1][0],f),z:lerp(q[j][1],q[j+1][1],f),y:0,k:'k',q:0})}
+  N.forEach((p,i)=>{const a=N[Math.max(0,i-1)],b=N[Math.min(n,i+1)],l=Math.hypot(b.x-a.x,b.z-a.z);p.t=[(b.x-a.x)/l,(b.z-a.z)/l]});VYD.N=N;const I=x=>N.reduce((m,p,i)=>Math.abs(p.x-x)<Math.abs(N[m].x-x)?i:m,0);VYD.a=I(VYD.kp[0]);VYD.b=I(VYD.kp[1])},
+ bul(x,z){const N=VYD.N;if(!N||x<-3190||x>-2612||z<-160||z>165)return null;let m=1e9,b=0;for(let i=0;i<N.length;i++){const d=(N[i].x-x)**2+(N[i].z-z)**2;if(d<m){m=d;b=i}}if(m>1600)return null;const p=N[b],u=((x-p.x)*p.t[0]+(z-p.z)*p.t[1])/VYD.st,f=b+u;return[clamp(f,0,N.length-1),-(x-p.x)*p.t[1]+(z-p.z)*p.t[0],f<0?-f:f>N.length-1?f-N.length+1:0]},
+ y(f){const i=Math.min(VYD.N.length-2,f|0);return lerp(VYD.N[i].y,VYD.N[i+1].y,f-i)},
+ yol(RD){VYD.hazir();const O=[],N=VYD.N,C=VYD.C,ek=(p,o)=>{const r=[];for(let i=0;i<p.length-1;i++){const l=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]),n=Math.max(1,Math.round(l/6));for(let k=0;k<n;k++)r.push([lerp(p[i][0],p[i+1][0],k/n),lerp(p[i][1],p[i+1][1],k/n)])}r.push(p.at(-1));O.push({nm:1,c:2,t:'street',w:8,...o,p:r,kes:1,vyd:1})},yk=(p,x,z,r)=>Math.hypot(p[0]-x,p[1]-z)<r,W=[N[0].x,N[0].z],E=[N.at(-1).x,N.at(-1).z];
+  for(const r of RD){const A=r.p[0],B=r.p.at(-1),u=(x,z,r_=14)=>yk(A,x,z,r_)||yk(B,x,z,r_);
+   if(r.shl){O.push({...r,p:[W,...r.p.filter(q=>q[0]<-3177)]});continue}
+   if(r.t==='main'&&u(-2915,18)){const p=r.p.filter(q=>q[0]>-2626);O.push({...r,p:yk(A,-2915,18,14)?[E,...p]:[...p,E]});continue}
+   if(r.w===10&&(u(-2811,-50)&&u(-2950,23)||u(-2769,47)&&u(-2877,103)||u(-2811,11)&&u(-2800,-50)||u(-2868,22)&&u(-2885,-7))||r.w===10&&u(-2769,47,8)&&r.p.some(q=>yk(q,-2841,12,10)))continue;
+   if(r.t==='main'&&u(-2798,110)){const ic=q=>Math.hypot(q[0]-C[0],q[1]-C[1])<57,p=r.p.filter(q=>!ic(q)&&!(q[0]>-2873&&q[0]<-2768));if(p.length<3){O.push(r);continue}const bat=p[0][0]<-2850||p.at(-1)[0]<-2850,uc=bat?[-2867,91.4]:[-2779.6,46];/* daireye bağlanan uç */const d0=Math.hypot(p[0][0]-uc[0],p[0][1]-uc[1]),d1=Math.hypot(p.at(-1)[0]-uc[0],p.at(-1)[1]-uc[1]);O.push({...r,p:d0<d1?[uc,...p]:[...p,uc],kes:1});continue}
+   if(u(-2798,110)){const p=r.p.slice(),uc=[-2807,106.4];if(yk(p[0],-2798,110,14))p[0]=uc;else p[p.length-1]=uc;O.push({...r,p,kes:1});continue}
+   O.push(r)}
+  /* daire: saat yönünün tersine tek yön */const yay=(a,b)=>{const p=[];const n=24;for(let i=0;i<=n;i++){const t=lerp(a,b,i/n);p.push([C[0]+Math.cos(t)*VYD.R,C[1]+Math.sin(t)*VYD.R])}return p};ek(yay(.3,.3-Math.PI),{n:'Ayasofya Kavşağı',w:10,ow:1,halka:1});ek(yay(.3-Math.PI,.3-Math.PI*2),{n:'Ayasofya Kavşağı',w:10,ow:1,halka:1});
+  /* yan yollar viyadük duvarından en az 18,3 m açıkta */const it=(p,s)=>p.map(q=>{const e=VYD.bul(...q);if(!e||e[2]>0||e[1]*s>=18.3)return q;const n=N[Math.round(e[0])];return[n.x-n.t[1]*18.3*s,n.z+n.t[0]*18.3*s]});
+  const nk=(p,s)=>it(p,s),K=VYD.px;
+  ek([[-2606,-157],...nk(K(1250,42,1180,72,1100,112,1020,148,950,178,890,205,830,238,760,270,680,308,600,345,540,376,480,408,400,452,330,490),-1),[-3222,150]],{n:'Atatürk Bulvarı',ow:1});
+  ek([[-3240,171],[-3212,166],[-3184,158],...nk(K(400,505,480,462,540,436,600,408,660,381,720,352,780,328),1),...K(822,322),[-2866,28.5]],{n:'Bulvar yan yolu',ow:1});
+  ek([C.map((v,i)=>v+[-8,-49.4][i]),...K(935,272,915,245),[-2866,-37]].slice(0,3).concat([[-2853,-43]]),{n:'Kavşak bağlantısı',ow:1});
+  ek([[-2877,-38],[-2868,-21],[-2861,-5],[-2861,10],[-2866,29]],{n:'Kavşak bağlantısı',ow:1});
+  ek([[-2797,21.5],...K(983,290,988,262,1008,232),...nk(K(1060,204,1120,176,1200,138,1280,98),1),[-2594,-148]],{n:'Bulvar yan yolu',ow:1});
+  VYD.Rr={n:'Atatürk Bulvarı',nm:1,c:2,t:'main',w:24,kan:2,yY:c=>VYD.y(clamp(c.s/VYD.st,0,N.length-1.001))+.29,p:N.map(p=>[p.x,p.z]),tan:N.map(p=>p.t),st:VYD.st,len:VYD.st*(N.length-1)};return O},
+ plat(){VYD.hazir();const N=VYD.N;for(let i=0;i<N.length-1;i+=6){const A=N[i],B=N[Math.min(N.length-1,i+7)],q=(p,o)=>[p.x-p.t[1]*o,p.z+p.t[0]*o],c=[q(A,-15.5),q(B,-15.5),q(B,15.5),q(A,15.5)];c.bb=ALT.kb(c);SHQ.push(c)}},
+ kot(){const N=VYD.N,n=N.length-1,h=N.map(p=>hAt(p.x,p.z)),a=N.findIndex(p=>p.x>-2915),b=N.findIndex(p=>p.x>-2800),T=11.8;let y=N.map((p,i)=>i<=a?lerp(h[0],T,i/a):i<b?T:lerp(T,h[n],(i-b)/(n-b)));for(let k=0;k<24;k++)y=y.map((v,i)=>i&&i<n?(y[i-1]+2*v+y[i+1])/4:v);N.forEach((p,i)=>{p.y=Math.max(y[i],i<4||i>n-4?h[i]+.02:0);p.kn=0;p.u=99});VYD.Rr.y=y;VYD.hz=1;let g=0;for(let i=1;i<=n;i++)g=Math.max(g,Math.abs(y[i]-y[i-1])/VYD.st);VYD.eg=g},
+ ust(x,z,y){if(!VYD.hz)return null;const e=VYD.bul(x,z);if(!e||e[2]>.4||Math.abs(e[1])>12.7)return null;const Y=VYD.y(e[0])+.29,f=e[0]<VYD.a||e[0]>VYD.b;return y>Y-(f?6:2.4)?Y:null},
+ kur(sc){const N=VYD.N,n=N.length-1,M=KNB.M,yd={N:KNB.N,st:KNB.st,sc:KNB.sc};Object.assign(KNB,{N,st:VYD.st,sc});KNB.yz=1;try{KNB.kopru({k:'k',ad:'ATATÜRK BULVARI',a:VYD.a,b:VYD.b});
+  /* istinat duvarlı yaklaşım dolguları */for(const[a,b]of[[0,VYD.a],[VYD.b,n]]){for(const[i,j]of KNB.parca({a,b})){KNB.koy(KNB.cek(i,j,[-12.6,-6,0,6,12.6].map(o=>[o,.29,0,o/24+.5]),{uv:1,um:24}),M.as,i,j,900);
+    for(const s of[-1,1]){const K=[[s*12.35,.28],[s*12.45,1.12],[s*12.8,1.12],[s*12.85,0,'z']];KNB.koy(KNB.cek(i,j,s>0?K:K.reverse(),{sert:1,um:6,vm:6}),VYD.m??=SM_({map:M.bt.map,roughness:.92,side:2}),i,j,1200,{g:1})}
+    KNB.koy(KNB.cek(i,j,[[-1.7,.28],[-1.7,.42],[-.34,.42],[-.15,.72],[-.10,1.18],[.10,1.18],[.15,.72],[.34,.42],[1.7,.42],[1.7,.28]],{sert:1,um:6,vm:6}),M.bt,i,j,500,{g:1})}
+   const L=[],D=[];for(let i=a;i<b;i++){for(const s of[-1,1])L.push([i+.5,s*12.62,0]);if(i%6===2)D.push([i,0,.9])}KNB.dizi(KNB.kpg,M.ks,L,420,0);KNB.dizi(KNB.dg,M.ks,D,700,1);KNB.dizi(KNB.dl,LAMK,D,1100);
+   for(let i=a;i<b;i++){const p=N[i],q=N[i+1],l=Math.hypot(q.x-p.x,q.z-p.z),c=(q.x-p.x)/l,s=(q.z-p.z)/l,m=(p.y+q.y)/2;for(const[o,w]of[[-12.6,.35],[12.6,.35],[0,.3]])block((p.x+q.x)/2-s*o,(p.z+q.z)/2+c*o,l/2+.15,w,c,s,m+1.3)}}
+  }finally{KNB.yz=0;Object.assign(KNB,yd)}
+  /* Ayasofya yamacının eteği (Commons, Robot8A 2019): kesme taş istinat duvarı, kızıl-yeşil çit, banklar, mavi ladinler */
+  {const r=RD.find(r=>r.t==='main'&&!r.vyd&&r.p.some(q=>Math.hypot(q[0]+2909,q[1]-125)<6));if(!r)return;const b=new Build(-2920,0,140,0),at=(x,o)=>{const p=r.p;for(let i=1;i<p.length;i++){const A=p[i-1],B=p[i];if((A[0]-x)*(B[0]-x)<=0&&A[0]!==B[0]){const f=(x-A[0])/(B[0]-A[0]),l=Math.hypot(B[0]-A[0],B[1]-A[1]);let nx=-(B[1]-A[1])/l,nz=(B[0]-A[0])/l;if(nz<0){nx=-nx;nz=-nz}return[x+nx*o,lerp(A[1],B[1],f)+nz*o,Math.atan2(nx,nz)]}}return null},bos=q=>roadGap(q[0],q[1]).d>1.6&&!hit(q[0],q[1],.7,hAt(...q)+.5);
+   for(let x=-2972;x<-2925;x+=1.5){const q=at(x,16.2);if(!q||!bos(q))continue;const y=hAt(q[0],q[1]);for(let k=0;k<5;k++)for(let i=0;i<2;i++)b.box(.74,.38,.62,['#85827a','#77746c','#928e84','#6d6a63'][h2(x*3+i,k)*4|0],q[0]+2920+(i-.5+(k%2?.25:0))*.76,y-.35+k*.4,q[1]-140,-q[2]);b.box(1.6,.12,.75,'#9b978d',q[0]+2920,y+1.65,q[1]-140,-q[2]);block(q[0],q[1],.8,.35,Math.cos(q[2]),-Math.sin(q[2]),y+1.75)}
+   for(let x=-2972;x<-2880;x+=1.05){const q=at(x,13.4);if(!q||!bos(q)||(x+3000)%17<3)continue;const y=hAt(q[0],q[1]);b.add(new THREE.BoxGeometry(1.08,.85,.8,3,2,2),h2(x,3)>.7?'#64453c':h2(x,5)>.5?'#476430':'#54733a',q[0]+2920,y+.42,q[1]-140)}
+   for(const x of[-2921,-2907,-2893]){const q=at(x,15);if(!q||!bos(q))continue;const y=hAt(q[0],q[1])+.05;b.box(1.9,.07,.5,'#7a4a30',q[0]+2920,y+.44,q[1]-140,-q[2]).box(1.9,.4,.07,'#7a4a30',q[0]+2920+Math.sin(q[2])*.24,y+.55,q[1]-140+Math.cos(q[2])*.24,-q[2]).box(1.5,.42,.09,'#3c3f42',q[0]+2920,y,q[1]-140,-q[2]);block(q[0],q[1],.95,.3,Math.cos(q[2]),-Math.sin(q[2]),y+.6)}
+   for(const x of[-2914,-2900]){const q=at(x,15.4);if(!q||!bos(q))continue;const y=hAt(q[0],q[1]);for(let k=0;k<4;k++)b.add(new THREE.ConeGeometry(1.05-k*.24,1.1,9),k%2?'#5b7680':'#6b8790',q[0]+2920,y+.8+k*.62,q[1]-140);b.cyl(.09,.09,.5,'#4d3c2e',q[0]+2920,y-.05,q[1]-140,6)}
+   const m=b.done(sc);m.castShadow=m.receiveShadow=true;DET.push([m,-2920,140,420])}}
+};

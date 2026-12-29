@@ -6,7 +6,7 @@ const tload=(f,srgb=1,rep=1)=>{const t=new THREE.TextureLoader().load('foto/'+f,
 const TX={cim:tload('cim.jpg'),orman:tload('orman.jpg'),beton:tload('beton.jpg'),asfalt:tload('asfalt.jpg'),siva:tload('siva.jpg'),kiremit:tload('kiremit.jpg'),kiremitN:tload('kiremit_n.jpg',0),parke:tload('parke.jpg'),parkeN:tload('parke_n.jpg',0),tas:tload('tas.jpg'),kaya:tload('kaya.jpg'),yaya:tload('yaya.webp',1,0),agac:tload('agac.webp',1,0),ot:tload('ot.webp',1,0)};
 TX.agac.anisotropy=TX.ot.anisotropy=2;
 // bütün malzemelerin ortak kullandığı değerler
-const G_={parl:{value:.2},ssa:{value:0},sun:{value:new THREE.Vector3(0,1,0)},wet:{value:0},gece:{value:0},t:{value:0},cim:{value:TX.cim},orman:{value:TX.orman},beton:{value:TX.beton},asf:{value:TX.asfalt},siva:{value:TX.siva},tas:{value:TX.tas},kaya:{value:TX.kaya}};
+const G_={mcz:{value:60000},parl:{value:.2},ssa:{value:0},sun:{value:new THREE.Vector3(0,1,0)},wet:{value:0},gece:{value:0},t:{value:0},cim:{value:TX.cim},orman:{value:TX.orman},beton:{value:TX.beton},asf:{value:TX.asfalt},siva:{value:TX.siva},tas:{value:TX.tas},kaya:{value:TX.kaya}};
 
 /* üç.js gölgelendirici parçaları: uzak gölge kademesi ve renkli hava perspektifi */
 {const C=THREE.ShaderChunk;
@@ -97,13 +97,13 @@ const KIND={
   vec3 cb=texture2D(beton,q_*.29).rgb*mix(.8,1.25,f_(q_*.09))*(vColor/vec3(.30,.285,.245));cb=mix(cb,cb*vec3(.72,.66,.55),smoothstep(.45,.7,f_(q_*.31+9.)));
   cb*=mix(1.,.62+.62*f_(q_*.055+21.),uz)*vec3(.86,.85,.83);cg*=vec3(.47,.50,.52);cb*=vec3(.74,.72,.72);{float bt=smoothstep(.25,.75,-vF);vec3 b2=texture2D(beton,q_*.29).rgb;b2=vec3(dot(b2,vec3(.33)))*vec3(1.,.985,.95)*mix(.68,.94,f_(q_*.09));b2*=mix(1.,.80,smoothstep(.485,.497,max(abs(fract(q_.x*.25)-.5),abs(fract(q_.y*.25)-.5)))*smoothstep(40.,8.,wd));cb=mix(cb,b2,bt);}vec3 cc=mix(cb,cg,gn);hf*=gn;{float dk=1.-smoothstep(.50,.72,vWn.y);if(dk>0.){vec3 a_=pow(abs(vWn),vec3(3.));a_/=a_.x+a_.y+a_.z;vec3 k1=texture2D(kaya,vWp.zy*.043).rgb*a_.x+texture2D(kaya,q_*.043).rgb*a_.y+texture2D(kaya,vWp.xy*.043).rgb*a_.z,k2=texture2D(kaya,vWp.zy*.19).rgb*a_.x+texture2D(kaya,q_*.19).rgb*a_.y+texture2D(kaya,vWp.xy*.19).rgb*a_.z;vec3 kr=mix(k1,k1*dot(k2,${LUM})/.286,.7)*.62*mix(.7,1.15,f_(vWp.xy*.05+vWp.z*.04));kr=mix(kr,cg*1.1,smoothstep(.45,.7,f_(vec2(vWp.x+vWp.z,vWp.y)*.11))*.75*gn);cc=mix(cc,kr,dk);hf*=1.-dk;}}hh=dot(cc,${LUM});diffuseColor.rgb=cc*mix(1.,.62,wet);}`,r:`roughnessFactor=mix(.97,.62,wet);`,n:`normal=bmp(-vViewPosition,normal,hh,.05*smoothstep(26.,2.,wd),faceDirection);normal=bmp(-vViewPosition,normal,hf*rg_,1.1*smoothstep(30.,160.,wd)*(1.-smoothstep(700.,2000.,wd)),faceDirection);`},
  araba:{u:['gece'],c:`if(vR<.2||vR>.28)diffuseColor.rgb=vBc;`,r:`roughnessFactor=vR;metalnessFactor=vR<.09?.55:vR<.4?.18:0.;if(vR>.09&&vR<.13)totalEmissiveRadiance+=vBc*gece*(vR<.11?3.2:2.4);`}};
-const MKIND=(kind,o={})=>{const K=KIND[kind],m=new THREE.MeshStandardMaterial({roughness:.93,metalness:0,...o});m.onBeforeCompile=h=>{for(const k of['wet','parl','ssa',...K.u])h.uniforms[k]=G_[k];const car=kind==='araba',zm=kind==='zemin';
-  h.vertexShader=h.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;varying vec3 vWn;'+(car?'attribute float aR;varying float vR;varying vec3 vBc;':'')+(zm?'attribute float aF;varying float vF;':'')).replace('#include <project_vertex>',`#include <project_vertex>
+const MKIND=(kind,o={})=>{const K=KIND[kind],m=new THREE.MeshStandardMaterial({roughness:.93,metalness:0,...o});m.onBeforeCompile=h=>{for(const k of['mcz','wet','parl','ssa',...K.u])h.uniforms[k]=G_[k];const car=kind==='araba',zm=kind==='zemin';
+  h.vertexShader=h.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;varying vec3 vWn;uniform float mcz;'+(car?'attribute float aR;varying float vR;varying vec3 vBc;':'')+(zm?'attribute float aF;varying float vF;':'')).replace('#include <project_vertex>',`#include <project_vertex>
   {vec4 w_=vec4(transformed,1.);vec3 o_=objectNormal;
   #ifdef USE_INSTANCING
   w_=instanceMatrix*w_;o_=mat3(instanceMatrix)*o_;
   #endif
-  vWp=(modelMatrix*w_).xyz;if(vWp.z>2e4)vWp.z-=3e4;vWn=normalize(mat3(modelMatrix)*o_);${car?'vR=aR;vBc=color;':''}${zm?'vF=aF;':''}}`);
+  vWp=(modelMatrix*w_).xyz;if(vWp.z>5e4)vWp.z-=mcz;else if(vWp.z>2e4)vWp.z-=3e4;vWn=normalize(mat3(modelMatrix)*o_);${car?'vR=aR;vBc=color;':''}${zm?'vF=aF;':''}}`);
   let f=h.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;varying vec3 vWn;uniform float wet,parl,ssa;'+(car?'varying float vR;varying vec3 vBc;':'')+(zm?'varying float vF;':'')+K.u.map(k=>`uniform ${k==='gece'?'float':'sampler2D'} ${k};`).join('')+GL_)
    .replace('#include <map_pars_fragment>','#include <map_pars_fragment>\nfloat hh=0.,wd=0.,pud=0.,rg_=0.,hf=0.,ysm=0.,ygr=0.;').replace('#include <color_fragment>','#include <color_fragment>\n'+K.c);
   if(K.r)f=f.replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n'+K.r);

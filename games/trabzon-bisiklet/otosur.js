@@ -23,7 +23,7 @@ const OSR={y:0,hy:0,bek:0,neden:'',tt:0,
    if(e.v>.7&&(e.t!=='yaya'||OSR.yolda(e)))for(let t=.4;t<3;t+=.4){const X=e.x+f[0]*e.v*t,Z=e.z+f[1]*e.v*t,q=OSR.yer(L_,X,Z);if(!q)continue;const u=f[0]*q[2]+f[1]*q[3];if(u>.6)break;const n=Math.abs(f[0]*q[3]-f[1]*q[2]),yb=Math.abs(u)*e.w+n*e.w+.3,yn=Math.abs(u)*e.w+n*e.l;if(Math.abs(q[1])<yn+G+.25&&Math.abs(q[0]-yb-Math.max(v,1.5)*t)<(e.t==='yaya'?2.4:4.5)+on&&q[0]>on){const g=TRF.guv(q[0]-yb-on-1.8,0,b);if(g<vm){vm=g;ne=e.t==='yaya'?'yaya':'kesen';k=e}break}}}
   return[vm,ne,k]},
  /* bisiklet: her karede izin verilen hız; yanal kayma OSR.y ile autoSteer'e gider */
- bis(dt){const A=S.auto;if(!A||S.z>2e4)return 9;const r=RD[A.ri],v=S.v,L_=OSR.iz(A,34,OSR.y),E=OSR.engel(48);let[vm,ne,k]=OSR.tara(L_,E,v,.85,.36);
+ bis(dt){const A=S.auto;if(!A||S.z>2e4&&S.z<5e4)return 9;const r=RD[A.ri],v=S.v,L_=OSR.iz(A,34,OSR.y),E=OSR.engel(48);let[vm,ne,k]=OSR.tara(L_,E,v,.85,.36);
   // duran engelin solundan dolaş: karşıdan ve arkadan gelen yoksa
   if((OSR.tt-=dt)<=0){OSR.tt=.3;const durgun=E.filter(e=>e.t==='park'||e.t==='arac'&&e.v<.3&&e.c.sab>1.6||e.t==='yaya'&&(!e.v||Math.abs(Math.sin(e.h-S.h))<.5));for(const e of E)if(e.t==='arac'&&e.c)e.c.sab=e.v<.3?(e.c.sab||0)+.3:0;
    const en=OSR.yan(r)+Math.max(0,r.w/2-1.1);let sec=null;const isikta=OSR.isik(A,v)<8;for(const y of[0,.7,1.4,2.1,2.8,3.5]){if(y>en)break;const I=OSR.iz(A,18,y).slice(1);if(I.length<2)break;const[g]=OSR.tara(I,durgun,0,0,.36);if(g<4)continue;if(y>.8&&E.some(e=>{if(e.t!=='arac'||e.v<.5)return 0;const q=OSR.yer(OSR.iz(A,42,y),e.x,e.z);if(!q)return 0;const u=Math.sin(e.h)*q[2]-Math.cos(e.h)*q[3];return Math.abs(q[1])<e.w+.8&&(u<-.3||q[0]<4)}))continue;sec=y;break}
