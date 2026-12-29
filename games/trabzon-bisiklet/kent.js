@@ -25,11 +25,17 @@ const KENT={
    }
    if(!n)n=SLH.kisiYap(c);
    const kenar=Math.abs(a)/Math.max(.1,v.W),h=v.h+Math.atan2(side*(.19+.82*kenar),dir);
-   this.bekleyen.set(n,{x:Math.sin(h),z:-Math.cos(h),side,kenar,speed,t:0});
+   this.bekleyen.set(n,{x:Math.sin(h),z:-Math.cos(h),side,kenar,speed,t:0,bis:v.bis});if(v.bis){v.bis(speed,side);return}
    v.p.u*=Math.max(.69,1-95/(v.T?.m||1300));
   };
   for(const n of NPC.yk)if(n.gor&&!n.dis&&!n.arac)check(n.x,n.z,n,null);
   for(const c of per.a)if(c.r&&!c.npc)check(c.x+c.jx,c.z+c.jz,null,c)
+ },
+ /* bisikletle çarpma: yavaşta sendeletir, hızlıda yıkar; hız düşer, gidon savrulur, çok hızlıda sürücü de düşer */
+ bisiklet(v0){
+  if(Math.abs(v0)<.65||S.mode!=='ride')return;const c=Math.cos(S.h),s=Math.sin(S.h);
+  this.temas(this.bk={x:S.x,z:S.z,h:S.h,L:1.75,W:.27,p:{u:v0,y:S.y},T:{m:95},hiz:()=>Math.abs(v0),yer:(x,z)=>{const a=x-S.x,e=z-S.z;return[a*c+e*s,e*c-a*s]},
+   bis:(v,yan)=>{VSES.vur({x:S.x,z:S.z,p:{y:S.y},T:{}},Math.min(5,v*.7));if(v>8.5&&S.v>0&&ANI.ok3&&MAN.ok&&$('tAuto').getAttribute('aria-pressed')!=='true')return KZA.bas([-s,c],v,v*.6);S.v*=v<2.4?.35:.55;S.st+=yan*-.5}})
  },
  tik(dt){
   for(const [n,q] of this.bekleyen){
@@ -45,7 +51,7 @@ const KENT={
     n.der('Dikkat!',1.6)
    }else{
     SLH.yik(n,par,_v(x,clamp(speed*.14,.32,1.9),z),_v(n.x,n.y+.85,n.z),clamp(speed*.49,1.35,5.7));s.b.can=.9;
-    if((this.son??-10)<clock-2){
+    if(q.bis&&speed<5)n.der(['Önüne baksana!','Kör müsün kardeşim!','Yavaş ol uşağum!'][Math.random()*3|0],2.4);else if((this.son??-10)<clock-2){
      this.son=clock;VIRA.aranma=Math.min(3,VIRA.aranma+1);CZD.kaydet();
      toast('Trafik kazası','Çevredekiler polisi aradı.')
     }
@@ -75,11 +81,15 @@ const KENT={
   const k=1-Math.exp(-dt*5);
   if(gorus){q.X=S.x;q.Z=S.z;q.vx+=k*(clamp((S.x-q.x)/Math.max(dt,.001),-7,7)-q.vx);q.vz+=k*(clamp((S.z-q.z)/Math.max(dt,.001),-7,7)-q.vz)}
   q.x=S.x;q.z=S.z;
-  const close=gorus&&d<1.68&&Math.abs(S.y-n.y)<1.05&&OYN.yerde()&&!VHC.ak&&!n.sl&&!n.kv&&n.gor&&!DLG_.acik;
+  /* bisiklette durmak da yeter; polis oyuncunun ya da aracın içine girmez */
+  const bis=OYN.d==='BISIKLET',ar=VHC.ak?2.1:bis?1.35:1.05;
+  if(d<ar&&n.gor&&!n.sl&&!n.kv){const a=d>.05?Math.atan2(n.x-S.x,-(n.z-S.z)):S.h+1.57,x=S.x+Math.sin(a)*ar,z=S.z-Math.cos(a)*ar,g=Math.min(1,dt*9);if(!hit(x,z,.22,n.y+.6)&&OYN.gecer(x,z)){n.x+=(x-n.x)*g;n.z+=(z-n.z)*g}}
+  const close=gorus&&d<(bis?2.3:1.68)&&Math.abs(S.y-n.y)<1.05&&(OYN.yerde()||bis&&S.v<1.2)&&!VHC.ak&&!n.sl&&!n.kv&&n.gor&&!DLG_.acik;
   if(close&&!q.yakin){if(SEMT.kavga)SEMT.bitir('polis');n.der('Polis! Dur!',1.3)}
   q.yakin=!!close;q.tut=clamp(q.tut+(close?dt:-3*dt),0,1.5);
   if(close){n.git=null;n.yer.h=Math.atan2(S.x-n.x,n.z-S.z);if(q.tut>=1.5)SEMT.ifade();return}
   if(!n.gor||n.sl||n.kv||d>68)return;
+  if(d<ar+.35){n.git=null;return}
   q.t-=dt;if(q.t>0)return;q.t=.32+Math.min(.6,d*.012);
   const lead=gorus?clamp((d-2)/10,0,.7):0;
   const yol=viraRota(n.x,n.z,q.X+lead*q.vx,q.Z+lead*q.vz)||viraRota(n.x,n.z,q.X,q.Z);

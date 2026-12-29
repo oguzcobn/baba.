@@ -23,7 +23,7 @@ const TRF={I:[],ol:{korna:0,serit:0,dur:0},
   for(const b of L_){const C=Math.cos(b.h),s=Math.sin(b.h);for(const o of[.66,.02,-.58]){const a=S.x+f[0]*o-b.x,e=S.z+f[1]*o-b.z,u=a*C+e*s,w=-a*s+e*C,cu=clamp(u,-b.hx,b.hx),cw=clamp(w,-b.hz,b.hz);let du=u-cu,dw=w-cw,d=Math.hypot(du,dw),pen;const r=.30;if(d>=r)continue;if(d<1e-4){const pu=b.hx-Math.abs(u),pw=b.hz-Math.abs(w);if(pu<pw){du=Math.sign(u)||1;dw=0;pen=pu+r}else{du=0;dw=Math.sign(w)||1;pen=pw+r}}else{du/=d;dw/=d;pen=r-d}const nx=du*C-dw*s,nz=du*s+dw*C;S.x+=nx*pen;S.z+=nz*pen;const k=(b.vx-f[0]*S.v)*nx+(b.vz-f[1]*S.v)*nz;if(!N||k>D){D=k;N=[nx,nz];Q=b}}}
   if(!N)return;if(D>1&&(TRF.bs||0)<clock){TRF.bs=clock+.5;VSES.vur({x:S.x,z:S.z,p:{y:S.y},T:{}},Math.min(8,D)*.5)}if(Q.c){Q.c.cv*=.25;Q.c.carp=clock+2.2;if(D>1.5&&(Q.c.kiz||0)<clock){const c=Q.c;c.kiz=clock+6;NPC.balon(['Arabaya çarptın, önüne bak!','Yavaş uşağum, araba var!','Çizdin kaportayı!','Bir şeyin var mı?'][c.j%4],()=>[c.gx,S.y+1.9,c.gz],3)}}
   if(D>4.2&&!oto&&OYN.d==='BISIKLET'&&S.mode==='ride'&&ANI.ok3&&MAN.ok)return KZA.bas(N,Math.max(S.v,.5),Math.min(D,11));
-  const fn=f[0]*N[0]+f[1]*N[1];if(fn<0){S.v*=Math.max(0,1-fn*fn*1.05);if(fn>-.85){const t=f[0]*N[1]-f[1]*N[0];S.h+=clamp(t*-fn*.12,-.05,.05)}}},
+  const fn=f[0]*N[0]+f[1]*N[1];if(S.v<0){if(fn>.2)S.v*=.2}else if(fn<0){S.v*=Math.max(0,1-fn*fn*1.05);if(fn>-.85){const t=f[0]*N[1]-f[1]*N[0];S.h+=clamp(t*-fn*.12,-.05,.05)}}},
  duran(){if(TRF.dk===clock)return TRF.dL;TRF.dk=clock;const L_=[];if(OYN.bis)L_.push({x:OYN.bis.x,z:OYN.bis.z,g:0,b:0});for(const v of VHC.yk)if(v!==VHC.ak&&!v.tekne&&v.hiz()<.3)L_.push({x:v.x,z:v.z,g:v.W-.15,b:v.L/2-.3});return TRF.dL=L_},
  /* bir trafik aracının hedef hızı. A: bütün araçlar */
  /* uzaktaki araçlar kararını üç karede bir verir */

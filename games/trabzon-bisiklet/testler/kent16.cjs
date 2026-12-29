@@ -1,7 +1,7 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const ctx={assert,clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),addEventListener(){}};
 vm.runInNewContext(['atlas','kent'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
-const S={mode:'ride',x:0,y:0,z:0},n={x:0,y:0,z:1,yer:{},tip:5,gor:true,der(){}},NPC={L:{memur:n},yk:[n]},ADM={5:1},EVM={},KVG={},DLG_={},VHC={},OYN={yerde:()=>true},VIRA={aranma:1},ETK={gorus:()=>visible},SEMT={uzak:()=>1,devriye:{kayip:0,t:0,tut:0,x:0,z:0,vx:0,vz:0},ifade(){done++}};
+const S={mode:'ride',x:0,y:0,z:0},n={x:0,y:0,z:1,yer:{},tip:5,gor:true,der(){}},NPC={L:{memur:n},yk:[n]},ADM={5:1},EVM={},KVG={},DLG_={},VHC={},hit=()=>null,OYN={yerde:()=>true,gecer:()=>true},VIRA={aranma:1},ETK={gorus:()=>visible},SEMT={uzak:()=>1,devriye:{kayip:0,t:0,tut:0,x:0,z:0,vx:0,vz:0},ifade(){done++}};
 let visible=false,done=0;function viraRota(){return [[0,0]]}
 for(let i=0;i<40;i++)KENT.polis(.05);assert.equal(done,0);
 visible=true;VHC.ak={};for(let i=0;i<40;i++)KENT.polis(.05);assert.equal(done,0);

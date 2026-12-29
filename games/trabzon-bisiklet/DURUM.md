@@ -183,3 +183,15 @@ Yedek: /home/claude/yedek_asama01. Belgeler: CHANGELOG, BUG_TRACKER, TEST_REPORT
 - `DVN.hiz` kalkış/duruşta hızı kayda bağlar; `DVN.yonlu` nişan ve kavgada her yöne adım + adım boyu uzatma. Araca binişte gövde öne bakar (`gecPoz`).
 - Bakış: parmağı sağa çekince sağa bakar; telefon menüsünde hassasiyet (`vira-bakis`). Bilgisayarda tıklayınca fare kilitlenir.
 - KULLANICI (29.12 18:58): GTA 6 hissi. Sırada: Akçaabat (OSM z16 karelerinin 5'i alındı; ızgara boylam 39.5568+.01674, enlem 41.0285/41.0139/40.9993/40.9847).
+
+## v47–48 — kendini onaran açılış, açılış filmi
+- `YUKLE.onar`: index.html `VSUR` ile yukleme.js `VSUR_` tutmazsa ya da betik bozulursa oyunun önbelleği silinir, dosyalar yeniden iner (`onr=`, en çok 2 kez). HER YAYINDA VSUR, VSUR_ ve yukleme.js?v= birlikte artar. sw.js: VİRA betikleri aynı sürüm için önce önbellekten.
+- `YUKLE.film`: video/acilis.mp4 (kullanıcının Gemini ile ürettiği akşam çekimi, sessiz, döngü). Kullanıcı yeni hero sahneleri gönderebilir.
+- v49: açılış filmi stat + akşam şehir (araclar/acilis.py klipleri sıraya dizer; yeni klip gelirse sona eklenir).
+- v50: telefondan açılan görev konuşmasında boş kişi hatası (DLG_.ana). Rastgele oynatma testi: /tmp/may.txt (tuş+düğme+tık, 128 durak, NaN denetimi).
+- v51: aranma oturumlar arası taşınmaz; polis bisiklette de ifade alır, oyuncunun içine girmez (kent.js polis).
+- v52: bisikletle geri gitme (durunca fren basılı: app.js ride, insan.js ayak adımı S.gy/S.gp); bisikletle yayaya çarpma (KENT.bisiklet).
+- v53: esnaf.js (Köseoğlu Market, Aydın Kırtasiye; mg_aydin gergin), rubenis.js (Rubenis AVM içi: 3 kat, yürüyen merdiven, asansör, yemek katı; h.ozel + h.yuk ev.js kancaları). İç ölçüler temsilî, marka yok.
+- v54: Rubenis iki kapı (RBN.dis ön/arka, kayar kanat; h.arka + h.K2 ile giriş/çıkış), tabela gece ışıklı.
+- v55 akıcılık: KNR (kaldırım üretici, kare payıyla; eskiden 80-150 ms donma), havuz() yol kutusu, mini harita karosu, AKICI eşik 19,5 ms, ZYF zayıf GPU baştan kademe 2, vira-kademe kaydı, kademe 1+ yakın gölge 30 Hz, Rubenis parça parça kurulum. Ölçüm (10.265 kare, 5 cadde): 7 ms üstü kare 85 → 16.
+- v56: KUC (akicilik.js) birkaç pikselden küçük ağları katmanla gizler; çatı eşyası çeyrek parçalara bölündü, gölgeye girmez. İnönü: çizim 1612→1219, üçgen 8,35→6,27 M (iki gölge dahil).

@@ -43,7 +43,7 @@ function mix(){const r=S.mode==='ride',x=r?S.x:cam.position.x,z=r?S.z:cam.positi
   dere:Math.max((1-sm(14,95,degDist(x,z)))*.8,vad*.4,akar*.7,gol*(1-sm(3,45,-gd))*.14)*far,
   stat:(MAC.e==='mac'?.75:0)*bowl+(.08*bowl+.92*(1-sm(8,70,e)))*(1-sm(0,120,up)*.6)*.95*(bowl>0?1:0),
   yagmur:wet*.85,
-  ruzgar:clamp((r?Math.pow((VHC.ak?VHC.ak.hiz()*.7:S.v)/14,1.6)*.6:.18)+sm(90,340,r?S.y:cam.position.y)*.25+sea*.06,0,.75)}}}
+  ruzgar:clamp((r?Math.pow((VHC.ak?VHC.ak.hiz()*.7:Math.abs(S.v))/14,1.6)*.6:.18)+sm(90,340,r?S.y:cam.position.y)*.25+sea*.06,0,.75)}}}
 let SM=null;const SES_K={kus:.55,gece:.5,dere:.65,yagmur:.7,liman:.6,kalabalik:.7,sehir:.7,stat:.85,dalga:.8,ruzgar:.75};
 function sound(dt){if(!AC||!OUT)return;const t=AC.currentTime;
  // ezgi yalnız görev başında ve sonunda (MZK)

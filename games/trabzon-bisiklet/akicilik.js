@@ -4,20 +4,20 @@ const AKICI={
  sifirla(){this.ms=this.say=this.kotu=this.cok=this.iyi=this.bekle=0;this.donus=0},
  olc(ms,k,mobil){
   if(!(ms>0)||ms>=1000){this.sifirla();return k}
-  const limit=mobil?34.5:22;
+  const limit=mobil?34.5:19.5;
   if(this.bekle>0){this.bekle-=ms;return k}
   this.ms+=Math.min(ms,120);this.say++;
   if(ms>limit)this.kotu++;if(ms>limit*1.9)this.cok++;
-  if(this.ms<900||this.say<10)return k;
+  if(this.ms<700||this.say<10)return k;
   const avg=this.ms/this.say,bad=this.kotu/this.say,hard=this.cok/this.say,span=this.ms;
   this.ms=this.say=this.kotu=this.cok=0;
-  if(bad>.31||hard>.14||avg>limit*1.14){
+  if(bad>.31||hard>.14||avg>limit*(mobil?1.14:1.06)){
    this.iyi=0;if(k>=4)return k;
    this.bekle=hard>.48?1250:2700;
    this.donus=Math.max(this.donus,11000);
    return Math.min(4,k+(hard>.48?2:1))
   }
-  if(avg<(mobil?26:18.6)&&bad<.05&&k>0){
+  if(avg<(mobil?26:17.6)&&bad<.05&&k>0){
    this.iyi+=span;
    if(this.iyi>=(this.donus||8500)){
     this.iyi=0;this.bekle=4800;this.donus=Math.min(60000,(this.donus||8500)*2);return k-1
@@ -31,7 +31,7 @@ const AKICI={
   return Math.max(.32,base*[1,.9,.8,.71,.61][k]*(mod==='oto'?PROFIL20.dr:1))
  },
  golge(t,k,mobil,x,z){
-  const hz=k>=4?12:k>=3?18:k>=2||mobil?30:60;
+  const hz=k>=4?12:k>=3?18:k>=1||mobil?30:60;
   if(this.t===undefined||t-this.t>=1/hz-.001||(x-this.x)**2+(z-this.z)**2>4){
    this.t=t;this.x=x;this.z=z;return true
   }
@@ -108,4 +108,16 @@ const UZAK17={
    o.layers.mask=!aktif||o.position.lengthSq()||(q.x-x)**2+(q.z-z)**2<d*d?1:0
   }
  }
+};
+
+/* v56: ekranda birkaç pikselden küçük kalan ağ hiç çizilmez (katman maskesiyle; visible başka kodun elinde).
+   Örneklenmiş ağda tek örneğin boyu ve kümenin en yakın kenarı ölçülür. Yer, su, gökyüzü ve ışık noktaları dışarıda.
+   Liste birkaç saniyede bir yenilenir, her karede bir dilimi denetlenir. */
+const KUC={L:[],i:0,t:-99,B:new WeakMap(),v:null,
+ boy(o){let b=KUC.B.get(o);if(b&&b.n===(o.count||0))return b;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(!g.boundingBox)g.computeBoundingBox();const G=g.boundingSphere;let e=1;if(o.isInstancedMesh){if(!o.boundingSphere)o.computeBoundingSphere();const a=o.instanceMatrix.array;e=0;for(let k=0;k<o.count;k++){const j=k*16;for(let c=0;c<3;c++){const s=a[j+c*4]**2+a[j+c*4+1]**2+a[j+c*4+2]**2;if(s>e)e=s}}e=Math.sqrt(e)}b={n:o.count||0,r:G.radius*e,h:(g.boundingBox.max.y-g.boundingBox.min.y)*e,s:o.isInstancedMesh?o.boundingSphere:G};KUC.B.set(o,b);return b},
+ liste(){const D=new Set(UZAK17.nesneler.map(q=>q.o)),L_=[];scene.traverseVisible(o=>{if(!o.isMesh||o.isSkinnedMesh||!o.frustumCulled||D.has(o)||!o.geometry?.attributes.position?.count)return;const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m||m===MAT.gnd||m===MAT.swd||!m.isMeshStandardMaterial||m.emissiveIntensity>1.2&&m.emissive?.r>.5)return;if(o.layers.mask!==1&&!o.kuc)return;L_.push(o)});KUC.L=L_;KUC.i=0},
+ tik(f){if(clock-KUC.t>4||f){KUC.t=clock;KUC.liste()}const L_=KUC.L,n=f?L_.length:Math.ceil(L_.length/16),p=cam.position,ak=S.mode==='ride'&&!FOT.a,F=innerHeight/2/Math.tan(cam.fov*.00872665),T=[4,5,6,7.5,9][kal]*(GQ==='yuksek'?.6:1)*Math.max(.7,innerHeight/900),v=KUC.v??=new THREE.Vector3();
+  for(let k=0;k<n;k++){const o=L_[KUC.i=(KUC.i+1)%L_.length];if(!o)break;let c=1;if(ak){const b=KUC.boy(o),e=o.matrixWorld.elements,s=Math.max(Math.hypot(e[0],e[1],e[2]),Math.hypot(e[4],e[5],e[6]),Math.hypot(e[8],e[9],e[10])),D=v.copy(b.s.center).applyMatrix4(o.matrixWorld).distanceTo(p),d=D-(o.isInstancedMesh?b.s.radius*s:b.r*s);if(d>40){const h=o.kuc?1.2:1;
+    if(2*b.r*s/d*F<T*h)c=0;else if(!o.isInstancedMesh&&d>900){/* yassı uzak parça: düşey izi */const y=Math.abs(p.y-v.y);if((b.h*s/d+2*b.r*s*y/(d*D))*F<1.6*h)c=0}}}
+   if(c?o.kuc:!o.kuc){o.kuc=!c;o.layers.mask=c}}}
 };

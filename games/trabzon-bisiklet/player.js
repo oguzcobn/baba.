@@ -26,13 +26,13 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
  bul(x,z,h,y){for(const s of[-1,1]){const q=OYN.yanNokta(s,x,z,h,y);if(q)return q}return null},
  in(){const o=OYN;if(o.d!=='BISIKLET'||S.mode!=='ride')return;if(!ANI.ok||!MAN.ok){toast('Karakter yükleniyor','Birkaç saniye sonra tekrar dene.');return}$('tAuto').setAttribute('aria-pressed',false);S.auto=null;o.gec('FREN')},
  inBasla(){const o=OYN,q=o.bul(S.x,S.z,S.h,S.y);if(!q){o.gec('BISIKLET');toast('Burada inilmez','İki yanın da kapalı ya da çok dik. Biraz ilerleyip tekrar dene.');return}
-  S.v=0;S.st=0;o.bis=o.dur_(S.x,S.z,S.h,S.y);S.y=o.bis.y;S.pitch=o.bis.p;q.dy=q.y-S.y;o.hd=q;o.yan=q.s;poseMan(S.ped,0,0,S.tm||0,0,0);ANI.seleOku(o.sele);o.sahneye();o.sn=0;o.gec('INIS')},
+  S.v=0;S.st=0;S.gy=0;o.bis=o.dur_(S.x,S.z,S.h,S.y);S.y=o.bis.y;S.pitch=o.bis.p;q.dy=q.y-S.y;o.hd=q;o.yan=q.s;poseMan(S.ped,0,0,S.tm||0,0,0);ANI.seleOku(o.sele);o.sahneye();o.sn=0;o.gec('INIS')},
  dur_(x,z,h,y){const f=[Math.sin(h),-Math.cos(h)],gA=ground(x-f[0]*.5,z-f[1]*.5,y+1),gO=ground(x+f[0]*.56,z+f[1]*.56,y+1),e=clamp(gO-gA,-.6,.6);return{x,z,h,y:gA+e*.5/1.06,p:Math.atan2(e,1.06),ped:S.ped}},
  /* karakter ağını bisikletten ayırıp sahneye al / geri ver */
  sahneye(){if(MAN.g.parent!==OYN.g)OYN.g.add(MAN.g);OYN.g.visible=true},
  bisiklete(){if(MAN.g.parent!==lean)lean.add(MAN.g);OYN.g.visible=false},
  /* harita geçişi ve uçuş: bisikletteysen bisikletle, yayaysan yaya gidersin; bisiklet bıraktığın yerde kalır */
- sifirla(){const o=OYN;DVN.b=DVN.z=null;DVN.yT=0;if(VHC.ak)VHC.kes();TASI.at();o.v=o.vx=o.vz=o.vy=o.vg=0;o.kos=0;o.us=null;o.otr=null;o.man=0;o.cay=null;if(o.d==='BISIKLET')return;if(o.bis)o.bis.yat=0;if(o.d==='BINIS'||o.d==='FREN'){o.d='BISIKLET';o.t=0;o.bis=null;o.bisiklete();o.ayk.visible=false;lean.rotation.set(0,0,0);bar.rotation.y=0;S.v=0;S.st=0;poseMan(S.ped,0,0,S.tm||0,0,0)}else{o.d='BEKLE';o.t=0;o.tas=1;o.hv=o.cok=o.sol=o.sag=o.eg=0;o.kr=1}ETK.yenile()},
+ sifirla(){const o=OYN;DVN.b=DVN.z=null;DVN.yT=0;if(VHC.ak)VHC.kes();TASI.at();o.v=o.vx=o.vz=o.vy=o.vg=0;o.kos=0;o.us=null;o.otr=null;o.man=0;o.cay=null;if(o.d==='BISIKLET')return;if(o.bis)o.bis.yat=0;if(o.d==='BINIS'||o.d==='FREN'){o.d='BISIKLET';o.t=0;o.bis=null;o.bisiklete();o.ayk.visible=false;lean.rotation.set(0,0,0);bar.rotation.y=0;S.v=0;S.st=0;S.gy=0;poseMan(S.ped,0,0,S.tm||0,0,0)}else{o.d='BEKLE';o.t=0;o.tas=1;o.hv=o.cok=o.sol=o.sag=o.eg=0;o.kr=1}ETK.yenile()},
  /* yeni yere konduktan sonra: karakteri oraya al */
  yerles(){const o=OYN;if(!o.yaya()||!ANI.ok)return;o.tas=0;for(let k=0;k<40&&(hit(S.x,S.z,o.R,S.y+.6)||!o.gecer(S.x,S.z));k++){const a=k*2.4,d=.4+k*.14;const x=S.x+Math.cos(a)*d,z=S.z+Math.sin(a)*d;if(!hit(x,z,o.R,ground(x,z)+.6)&&o.gecer(x,z)){S.x=x;S.z=z;break}}S.y=o.zem(S.x,S.z,ground(S.x,S.z)+.3);o.ky=S.h;S.ly=0;o.canlandir(0)},
  /* bisikleti isteyerek yanına getirme (telefon menüsü) */
@@ -58,7 +58,7 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
  gecisle(s=.28){if(OYN.poz){ANI.kopya(OYN.esk,OYN.poz);OYN.kr=0;OYN.krs=s}},
  /* ---- her kare ---- */
  guncelle(dt){const o=OYN;o.t+=dt;DVN.bakTik(dt);DVN.fareTik();
-  if(o.d==='BISIKLET'){const v=S.v,X=S.x,Z=S.z,h=S.h;ride(dt);TRF.bisCarp();if(o.d==='BISIKLET')KZA.yokla(dt,v,X,Z,h);return}
+  if(o.d==='BISIKLET'){const v=S.v,X=S.x,Z=S.z,h=S.h;ride(dt);KENT.bisiklet(v);if(o.d==='BISIKLET')TRF.bisCarp();if(o.d==='BISIKLET')KZA.yokla(dt,v,X,Z,h);return}
   if(o.d==='FREN'){const u=key.up,a=key.dn;key.up=0;key.dn=S.v>.35?1:0;ride(dt);TRF.bisCarp();key.up=u;key.dn=a;if(S.v<=.35||o.t>4)o.inBasla();return}
   S.v=0;o.sn+=dt;S.tm=(S.tm||0)+dt;if(SLH.olu){SLH.oluTik(dt);o.park();return}if(o.d==='KAZA'||o.d==='KALKIS'){KZA.tik(dt);KZA.bis(dt);o.park();return}KZA.bis(dt);if(o.tas)o.yerles();if(o.d==='BINARAC'||o.d==='ARACTA'||o.d==='INARAC'){VHC.guncelle(dt);o.park();return}o.cevre();
   if(o.d==='INIS'||o.d==='BINIS')o.gecis(dt);else if(o.d==='OTURMA'||o.d==='OTURUR'||o.d==='KALKMA')o.oturus(dt);else if(o.d==='CEKIS')OTM.cekis(dt);else if(o.d==='SPOR')SPR.tik(dt);else if(o.d==='EYLEM'||o.d==='TIRMAN')o.ozel(dt);else o.yuru(dt);o.park()},
@@ -74,7 +74,7 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
  park(){const b=OYN.bis;if(!b)return;const k=OYN.d==='INIS'?sm(.35,.9,OYN.t/OYN.INS):OYN.d==='BINIS'?1-sm(.1,.6,OYN.t/OYN.BIN):1;bike.position.set(b.x,b.y,b.z);bike.rotation.set(0,-b.h,0);lean.rotation.set(b.p,0,.085*k);bar.rotation.y=.30*k;OYN.ayk.visible=k>.5;if(b.yat){lean.rotation.z=b.yat;bike.position.y+=Math.abs(Math.sin(b.yat))*.05;bar.rotation.y=b.gd||0;OYN.ayk.visible=false}},
  gecis(dt){const o=OYN,b=o.bis,in_=o.d==='INIS',f=clamp(o.t/(in_?o.INS:o.BIN),0,1),k=in_?f:1-f;ANI.ornek(o.ayak,'dur',o.sn/ANI.k.dur.T);ANI.inis(o.poz,o.sele,o.ayak,k,o.yan,o.hd.dy);ANI.uygula(o.poz);{const w=in_?0:1-sm(0,.25,f);o.g.position.set(b.x+(o.kx||0)*w,b.y,b.z+(o.kz||0)*w)}o.g.rotation.set(0,-b.h,0);
   const w=sm(0,1,k);S.x=lerp(b.x,o.hd.x,w);S.z=lerp(b.z,o.hd.z,w);S.y=lerp(b.y,o.hd.y,w);S.h=b.h;
-  if(f>=1){if(in_){S.x=o.hd.x;S.z=o.hd.z;S.y=o.hd.y;o.v=o.vx=o.vz=o.vy=0;o.ky=S.h+S.ly;S.ly=0;o.gec('BEKLE')}else{S.x=b.x;S.z=b.z;S.y=b.y;S.h=b.h;S.v=0;S.st=0;S.auto=null;o.bisiklete();o.ayk.visible=false;o.bis=null;lean.rotation.set(0,0,0);o.gec('BISIKLET');ride(0)}}},
+  if(f>=1){if(in_){S.x=o.hd.x;S.z=o.hd.z;S.y=o.hd.y;o.v=o.vx=o.vz=o.vy=0;o.ky=S.h+S.ly;S.ly=0;o.gec('BEKLE')}else{S.x=b.x;S.z=b.z;S.y=b.y;S.h=b.h;S.v=0;S.st=0;S.gy=0;S.auto=null;o.bisiklete();o.ayk.visible=false;o.bis=null;lean.rotation.set(0,0,0);o.gec('BISIKLET');ride(0)}}},
  /* istenen yön: klavye ya da dokunmatik çubuk, kameraya göre */
  girdi(){let x=(key.rt?1:0)-(key.lt?1:0),y=(key.up?1:0)-(key.dn?1:0);if(ETK.cb.on){x=ETK.cb.x;y=ETK.cb.y}const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}return[x,y,Math.min(1,l)]},
  yuru(dt){const o=OYN,n=Math.max(1,Math.ceil(dt/.0168-.02));for(let i=0;i<n;i++){o.adim(dt/n);if(!o.yerde()&&!['YAKLAS','ZIPLA','DUS'].includes(o.d))return}o.canlandir(dt)},

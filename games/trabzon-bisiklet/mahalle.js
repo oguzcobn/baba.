@@ -143,7 +143,7 @@ const SEMT={
   const hedef=this.devriye?NPC.L.memur:this.etiket||this.olay;
   let s='';
   if(this.kavga){const k=this.kavga;s='Sen '+k.hak+'/3   •   Bora '+k.rakip+'/3   •   '+(k.sonraki-k.t<.72?'Gard al!':'Savunma '+(k.sav||0)+'/2')}
-  else if(VIRA.aranma)s='Aranma '+VIRA.aranma+'/3  ·  '+(this.devriye?.yakin?'Yakalama %'+Math.floor(this.devriye.tut*100/1.5)+' · E ifade':OYN.yaya()?(this.devriye?.kayip>2?'Polis seni arıyor':'Devriye yolda'):'Dur ve araçtan in');
+  else if(VIRA.aranma)s='Aranma '+VIRA.aranma+'/3  ·  '+(this.devriye?.yakin?'Yakalama %'+Math.floor(this.devriye.tut*100/1.5)+' · E ifade':OYN.yaya()?(this.devriye?.kayip>2?'Polis seni arıyor':'Devriye yolda'):OYN.d==='BISIKLET'?'Dur, ifade ver':'Dur ve araçtan in');
   if(hedef&&!this.kavga&&!this.devriye?.yakin){
    const h=Math.atan2(hedef.x-S.x,S.z-hedef.z)-(OYN.yaya()?OYN.ky:S.h+S.ly);
    s+=(s?'  ·  ':'')+(hedef.ad||'Cüzdan')+'  '+Math.round(this.uzak(hedef))+' m '+['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(h*4/Math.PI)%8+8)%8]

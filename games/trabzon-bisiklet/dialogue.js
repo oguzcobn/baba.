@@ -51,7 +51,7 @@ const DLG_={acik:false,n:null,konusan:null,son:[],kS:0,
  bitir(){const n=DLG_.n,s=DLG_.kus_?'':DLG_.sec(n,DLG_.SOZ.veda,'ve');if(!n.gec&&OYN.d!=='OTURUR')OYN.eylem('selam',{T:1.5,w:.8});DLG_.kapat(s)},
  /* sıralı metin: [[söz, düğme]] sonra iş */
  yaz_(q,i=0){const a=q.soz[i];DLG_.soyle(a);if(q.her)q.her(i);const son=i===q.soz.length-1;DLG_.sun([{ad:son?(q.dug||'Tamam'):'Devam',yap:()=>{DLG_.ben('dinle1',1);son?(q.son&&q.son()||DLG_.acik&&DLG_.ana()):DLG_.yaz_(q,i+1)}}])},
- ana(){const n=DLG_.n,S_=DLG_.SOZ,K=(ad,yap)=>({ad,yap:()=>{yap();if(DLG_.acik&&DLG_.n===n&&!DLG_.alt)DLG_.ana();DLG_.alt=0}}),L_=[];
+ ana(){if(!DLG_.n)return DLG_.telAna();const n=DLG_.n,S_=DLG_.SOZ,K=(ad,yap)=>({ad,yap:()=>{yap();if(DLG_.acik&&DLG_.n===n&&!DLG_.alt)DLG_.ana();DLG_.alt=0}}),L_=[];
   if(DLG_.kus_){DLG_.sun([K('Özür dile',()=>{DLG_.ben('omuz',1.6);n.s.ark=Math.max(n.s.ark,4);n.ani('ozur');DLG_.kus_=0;DLG_.soyle(DLG_.sec(n,S_.ozur,'oz'))}),{ad:'Konuşmayı bitir',yap:()=>DLG_.kapat()}]);return}
   L_.push(...GRV.secenek(n,K),...DLM.secenek(n,K),...YASAM.ikram(n,K));if(n.id==='mustafa'&&VIRA.adet()&&GRV.a!=='av')L_.push(K('Balıkları sat • '+VIRA.fiyat()+' TL',()=>{if(VIRA.sat(n))DLG_.kapat('Bereketli olsun!')}));
   if(!n.dG)L_.push(K(n.otr||n.dis||n.y>S.y+1?'Selam ver':'Selam ver, tokalaş',()=>{n.dG=1;n.ilis(n.s.ani.includes('selam')?1:5);if(!n.s.ani.includes('selam'))n.ani('selam');if(n.otr||n.dis||OYN.otr||n.y>S.y+1){OYN.eylem('selam',{T:1.9});n.dis||n.yap('selam',2)}else DLG_.tokalas(n);DLG_.soyle(DLG_.sec(n,S_.selam,'se'))}));

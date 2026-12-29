@@ -14,7 +14,7 @@ const VIRA={
   for(const a of ['enerji','tokluk'])this[a]=Number.isFinite(k[a])?clamp(k[a],0,100):a==='enerji'?100:85;
   MEK.ENV.simit=this.simit;
   this.itibar=clamp(Number.isSafeInteger(k.itibar)?k.itibar:0,-100,100);
-  this.aranma=clamp(Number.isSafeInteger(k.aranma)?k.aranma:0,0,3);
+  this.aranma=0;/* oyun hep temiz başlar: önceki oturumun takibi sürmez */
   MEK.ENV.balik=this.adet();
  },
  adet(){return this.istavrit+this.mezgit},

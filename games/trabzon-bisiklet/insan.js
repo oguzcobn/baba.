@@ -40,6 +40,8 @@ function poseMan(ped,steer,v,t,gas,lk,efor=0){if(!MAN.ok)return;const B=MAN.b,R=
  for(const s of[1,-1]){const k=s>0?'R_':'L_';
   // bacak: ayak tarağı pedalda
   put(k+'Thigh','Pelvis');const a=-ped+(s>0?0:Math.PI),pd=_v(.115*s,.3+Math.cos(a)*.17+.018,.08+Math.sin(a)*.17),fr=rx(-.2-.16*Math.sin(a+.6)),toe=off(k+'Toe0',k+'Foot');toe.y=-.1;toe.z*=.9;const ank=pd.clone().sub(toe.applyQuaternion(fr));ank.x=.108*s;
+  // geri iterken ayaklar yerde: basan ayak ileri kayar, öbürü havadan geri döner
+  if(S.gy>0){const u=((S.gp||0)+(s>0?0:.5))%1,b=u<.5,w=b?u*2:(u-.5)*2,W=b?w:.5-.5*Math.cos(Math.PI*w),z=b?.27-.42*w:-.15+.42*W,y=.105+(b?.05*Math.max(0,.25-w)*4*.5:.085*Math.sin(Math.PI*w));ank.lerp(_v(.205*s,y,z),S.gy);fr.slerp(rx(b?-.05-.25*Math.max(0,.3-w):-.22*Math.sin(Math.PI*w)),S.gy)}
   ik(k+'Thigh',k+'Calf',k+'Foot',ank,_v(.10*s,.25,-1));R[k+'Foot']=fr;put(k+'Toe0',k+'Foot',rx(-.02).multiply(fr));
   // kol: el gidonla döner
   put(k+'Clavicle','Spine2',roll(-.05*s).multiply(R.Spine2));put(k+'UpperArm',k+'Clavicle');const c=Math.cos(steer),n=Math.sin(steer),hb=(x,y,z)=>_v(x*c+z*n,y,-.44-x*n+z*c),grip=hb(.275*s,1.05,.105),wr=hb(.285*s,1.098,.187);

@@ -161,10 +161,10 @@ function sehirKur(sc){
   dam(T,xc,zc,W_-10,D_-12,H_+3.05);
   // öndeki iki katlı yapı: taş zemin kat, pembe üst kat, kiremit çatı, konsollu balkon
   const fz=33.5,fd=27,fw=62;b.box(fw,4.6,fd,'#d9cfc0',xc+.5,-.4,fz).box(fw,4.4,fd,'#ddb8a4',xc+.5,4.2,fz).box(fw+.5,.4,fd+.5,KR,xc+.5,4.05,fz).box(fw+.6,.45,fd+.6,KR,xc+.5,8.4,fz);kirma(s,fw,fd,2.9,8.95,'#a9523a',xc+.5,fz,1.6);
-  for(let i=0;i<21;i++){const x=xc+.5-fw/2+1.9+i*(fw-3.8)/20,cn=Math.abs(i-10)<4;T.cam(x,5.0,fz+fd/2+.03,1.3,2.6,.14,0,'#3c5a5e',.4);T.cer(x,4.85,fz+fd/2+.08,1.7,.14,.3).cer(x,7.6,fz+fd/2+.08,1.6,.14,.22).cer(x,5,fz+fd/2+.07,.08,2.6,.16);if(cn)T.cam(x,.1,fz+fd/2+.03,2.2,3,.14,0,'#33505f',.9);else{T.cam(x,1,fz+fd/2+.03,1.2,1.7,.14,0,'#3c5a5e',.4);T.cer(x,.88,fz+fd/2+.08,1.5,.12,.26)}}
+  for(let i=0;i<21;i++){const x=xc+.5-fw/2+1.9+i*(fw-3.8)/20,cn=Math.abs(i-10)<4;T.cam(x,5.0,fz+fd/2+.03,1.3,2.6,.14,0,'#3c5a5e',.4);T.cer(x,4.85,fz+fd/2+.08,1.7,.14,.3).cer(x,7.6,fz+fd/2+.08,1.6,.14,.22).cer(x,5,fz+fd/2+.07,.08,2.6,.16);if(cn)T.cam(x,.1,fz+fd/2+.03,2.2,3,.14,0,'#33505f',.15);else{T.cam(x,1,fz+fd/2+.03,1.2,1.7,.14,0,'#3c5a5e',.4);T.cer(x,.88,fz+fd/2+.08,1.5,.12,.26)}}
   for(const q of[-1,1])for(let i=0;i<8;i++){const z=fz-fd/2+2+i*(fd-4)/7,x=xc+.5+q*(fw/2+.03);T.cam(x,5,z,.14,2.6,1.3,0,'#3c5a5e',.4).cam(x,1,z,.14,1.7,1.2,0,'#3c5a5e',.4);T.cer(x+q*.05,4.85,z,.3,.14,1.7).cer(x+q*.05,.88,z,.26,.12,1.5)}
   b.box(24,.35,2.4,KR,xc+.5,4.1,fz+fd/2+1.2);for(let i=0;i<9;i++)b.box(.45,.9,1.5,KR,xc-11+i*2.9,3.2,fz+fd/2+.8);b.box(24,.08,.1,GR,xc+.5,5.4,fz+fd/2+2.3);for(let i=0;i<=40;i++)T.cer(xc-11.5+i*.6,4.45,fz+fd/2+2.3,.05,.95,.05,0,GR);
-  T.yazi('RUBENIS',13,1.9,xc+8,10.2,fz+fd/2+1.75,0,'#ffffff');b.box(13,.1,.1,GR,xc+8,9.2,fz+fd/2+1.7);
+  {const m=T.yazi('RUBENIS',13,1.9,xc+8,10.2,fz+fd/2+1.75,0,'#ffffff');if(m?.material?.emissive){m.material.emissive.set('#fff3dc');m.material.emissiveMap=m.material.map;m.material.emissiveIntensity=.6}};b.box(13,.1,.1,GR,xc+8,9.2,fz+fd/2+1.7);
   for(let i=0;i<4;i++)b.box(26-i*.7,.15,4.2-i*.7,'#c9c3b7',xc+.5,-.5+i*.15,fz+fd/2+2.2);for(const x of[-31,-27,24]){b.cyl(.9,.75,.8,'#e8e4da',x,-.2,fz+fd/2+4.5,12).cyl(.7,.1,2.1,'#35602c',x,.6,fz+fd/2+4.5,10)}
   b.blk(W_/2,D_/2,xc,zc,20).blk(fw/2,fd/2,xc+.5,fz,11);T.bit()}
  /* ---------- Atapark ---------- */
