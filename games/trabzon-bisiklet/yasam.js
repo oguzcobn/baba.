@@ -1,9 +1,10 @@
 'use strict';
 // Günlük yaşam. Kasa ile aynı kayıt içinde yalnızca sayılar saklanır.
 const YASAM={
+ MD:{cips:'cips0',cikolata:'cikolata0',gazoz:'gazoz0',su:'susise',elma:'elma',portakal:'portakal',armut:'armut',nar:'nar',seftali:'seftali',uzum:'uzum',muz:'muzm',cekirdek:'cekirdek'},
  urun:{simit:['Simit',15,24,3],ayran:['Ayran',12,8,18],tost:['Kaşarlı tost',30,46,12],findik:['Fındık',18,18,24]},
  adres:['','murat','nurten','emre'],say:0,uyari:0,
- ozet(){return 'Gün '+VIRA.gun+'   •   Tokluk %'+Math.ceil(VIRA.tokluk)+'   •   Enerji %'+Math.ceil(VIRA.enerji)},
+ ozet(){return 'Gün '+VIRA.gun+'   •   Tokluk %'+Math.ceil(VIRA.tokluk)+'   •   Enerji %'+Math.ceil(VIRA.enerji)+'\n'+VCT.ozet()},
  ev(){return Math.hypot(S.x-CBE.o[0],S.z-CBE.o[1])<60},
  kayit(){MEK.ENV.simit=VIRA.simit;CZD.kaydet()},
  al(id){
@@ -14,7 +15,7 @@ const YASAM={
  ye(id){
   const u=this.urun[id];if(!u||!VIRA[id])return 'Çantanda kalmadı.';
   if(VIRA.tokluk>=99.5&&VIRA.enerji>=99.5)return 'Şimdilik dinç ve toksun.';
-  VIRA[id]--;VIRA.tokluk=Math.min(100,VIRA.tokluk+u[2]);VIRA.enerji=Math.min(100,VIRA.enerji+u[3]);this.kayit();
+  VIRA[id]--;VIRA.tokluk=Math.min(100,VIRA.tokluk+VCT.ye(u[2],id));VIRA.enerji=Math.min(100,VIRA.enerji+u[3]);this.kayit();
   return u[0]+' tüketildi.'
  },
  hediye(){
@@ -101,7 +102,7 @@ const YASAM={
   const otur=OYN.oturuyor(),kos=OYN.d==='DEPAR'||OYN.d==='KOS',pedal=OYN.d==='BISIKLET'&&S.gas;
   const once=VIRA.enerji;
   VIRA.tokluk=Math.max(0,VIRA.tokluk-dt*(kos?.095:pedal?.065:.037));
-  const tuket=kos?.44:pedal?.12:otur?-.34:OYN.d==='BEKLE'?-.11:.026;
+  const tuket=kos?.44*VCT.yor():pedal?.12:otur?-.34:OYN.d==='BEKLE'?-.11:.026;
   VIRA.enerji=clamp(once-dt*(tuket+(VIRA.tokluk<15?.07:0)),0,100);
   if(once>=15&&VIRA.enerji<15)toast('Yoruldun','Bir banka otur veya çantandan bir şeyler ye.');
   if((this.say+=dt)>15){this.say=0;this.kayit()}
@@ -140,8 +141,8 @@ Object.assign(YASAM,{
   DLG_.kapat();toast(mesaj,this.ozet());
   this.kaldir();
   const ayran=id==='ayran',g=id==='simit'?new THREE.TorusGeometry(.081,.019,8,22):
-    ayran?new THREE.CylinderGeometry(.041,.034,.142,12):id==='findik'?new THREE.SphereGeometry(.027,8,6):new THREE.BoxGeometry(.121,.044,.105);
-  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:ayran?0xeeeadd:id==='tost'?0xe2aa59:0xb3662b}));
+    ayran?new THREE.CylinderGeometry(.041,.034,.142,12):YASAM.MD[id]&&DKN.G[YASAM.MD[id]]?DKN.G[YASAM.MD[id]].clone():id==='findik'?new THREE.SphereGeometry(.027,8,6):new THREE.BoxGeometry(.121,.044,.105);
+  const m=new THREE.Mesh(g,YASAM.MD[id]&&g.attributes.color?new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6}):new THREE.MeshStandardMaterial({color:ayran?0xeeeadd:id==='tost'?0xe2aa59:0xb3662b}));
   OYN.g.add(m);this.lokma={id,m,t:0};OYN.us=null
  },
  kaldir(){
@@ -155,10 +156,10 @@ Object.assign(YASAM,{
   const k=sm(.27,.93,l.t)*(1-sm(1.27,1.94,l.t)),w=sm(0,.32,l.t)*(1-sm(1.81,2.1,l.t));
   const p=ANI.zincir(o).Head.clone();
   p.x+=.26-.19*k;p.y-=.56-.43*k;p.z-=.31-.095*k;
-  ANI.don(o,['Head','Neck'],rx((l.id==='ayran'?.11:-.14)*k));
-  ANI.el(o,'R_',p,w,null,l.id==='ayran'?ANI.YON.bardak:ANI.YON.tut);
+  ANI.don(o,['Head','Neck'],rx((['ayran','su','gazoz'].includes(l.id)?.11:-.14)*k));
+  ANI.el(o,'R_',p,w,null,['ayran','su','gazoz'].includes(l.id)?ANI.YON.bardak:ANI.YON.tut);
   l.m.position.copy(ANI.zincir(o).R_Hand);l.m.position.z-=.062;
-  l.m.rotation.x=l.id==='ayran'?-.84*k:1.2-.79*k;
+  l.m.rotation.x=['ayran','su','gazoz'].includes(l.id)?-.84*k:1.2-.79*k;
   l.m.scale.setScalar(w)
  },
  ikram(n,K){

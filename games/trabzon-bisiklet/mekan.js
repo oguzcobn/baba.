@@ -36,7 +36,7 @@ function cayEviKur(sc){const T=CAY.T=MKN.T;if(!T)return;const N=Math.PI,Y=.05,n=
  // masalar ve sandalyeler
  const san=(x,z,a)=>{const c=Math.cos(a),s=Math.sin(a),B=(w,h,d,kl,u,y,v)=>b.box(w,h,d,kl,x+u*c+v*s,Y+y,z-u*s+v*c,a);B(.40,.035,.39,'#8c5b33',0,.435,0);for(const u of[-.17,.17]){B(.036,.435,.036,'#5f3d22',u,0,-.165);B(.036,.90,.036,'#5f3d22',u,0,.175)}B(.36,.07,.022,'#8c5b33',0,.80,.178);B(.36,.05,.02,'#8c5b33',0,.66,.178);B(.34,.022,.022,'#5f3d22',0,.20,-.165);B(.022,.022,.33,'#5f3d22',-.17,.24,0);B(.022,.022,.33,'#5f3d22',.17,.24,0)};
  CAY.mas.forEach(([x,z],m)=>{b.box(.82,.03,.82,'#6b4226',x,Y+.705,z).box(.74,.006,.74,m===3?'#7a4a2a':'#1f6a48',x,Y+.735,z).box(.10,.70,.10,'#4a2e1a',x,Y,z).box(.56,.05,.10,'#4a2e1a',x,Y,z).box(.10,.05,.56,'#4a2e1a',x,Y,z);b.blk(.36,.36,x,z,.80);
-  [[1,0],[0,-1],[-1,0],[0,1]].forEach(([u,v],i)=>{const X=x+u*1.06,Z=z+v*1.06,a=Math.atan2(u,v);san(X,Z,a);b.blk(.19,.19,X,Z,.95);const q=T.w(X,Z),mp=mkP(T,x+u*.27+v*.10,Y+.742,z+v*.27-u*.10),e={id:`say${m}${i}`,m,i,x:q[0],z:q[1],y:T.y+Y,h:mkH(T,-u,-v),masa:mp};MEK.sand.push(e);
+  [[1,0],[0,-1],[-1,0],[0,1]].forEach(([u,v],i)=>{const X=x+u*1.06,Z=z+v*1.06,a=Math.atan2(u,v);san(X,Z,a);b.blk(.19,.19,X,Z,.95);const q=T.w(X,Z),mp=mkP(T,x+u*.27+v*.10,Y+.742,z+v*.27-u*.10),e={id:`say${m}${i}`,m,i,x:T.w(X-u*.05,Z-v*.05)[0],z:T.w(X-u*.05,Z-v*.05)[1],y:T.y+Y,h:mkH(T,-u,-v),masa:mp};MEK.sand.push(e);
    ETK.ekle({id:'sandalye'+m+i,tur:'sandalye',ad:'Sandalye',p:[q[0],T.y+.5,q[1]],yo:.45,m:1.35,pay:.5,on:-.12,kosul:()=>!NPC.dolu(q[0],q[1],.4),ey:[{ad:'Otur',yap:()=>OYN.otur(e)}]})})});
  // ocak: tezgâh, semaver, raflar, bardaklar
  b.box(5.0,1.02,.62,'#6b4226',2.1,Y,-8.55).box(5.12,.05,.74,'#d8d3c6',2.1,Y+1.02,-8.55).box(5.0,.9,.03,'#7d5030',2.1,Y+.06,-8.22);for(let i=0;i<9;i++)b.box(.03,.9,.04,'#573620',-.36+i*.615,Y+.06,-8.205);b.blk(2.5,.34,2.1,-8.55,1.1);
@@ -125,7 +125,7 @@ function oltaAt(){const o=FRZ.o1,Y=FRY;if(MEK.ol)return;OYN.yakla({x:o.x-.15,z:o
 /* ---------------- banklar, motosikletler ---------------- */
 function bankKur(sc){const b=new Build(0,0,0),Y=[];
  /* bank kaydı: iki kişilik; manzara yönü h */
- const bank=(id,ad,x,z,h,man)=>{const y=ground(x,z,1e3),a=-h;const g=new Build(0,y,0);mkBank(g,x,z,a);for(const k of['P','N','C'])for(const v of g[k])b[k].push(v);const r=[Math.cos(h),Math.sin(h)];block(x,z,.78,.24,Math.cos(h),Math.sin(h),y+.47);[-.36,.36].forEach((u,i)=>{const e={id:id+i,x:x+r[0]*u,z:z+r[1]*u,y,h,man,bank:id};Y.push(e);MEK.sand.push(e);ETK.ekle({id:'bank'+id+i,tur:'bank',ad:ad,p:[e.x,y+.5,e.z],yo:.45,m:1.5,pay:.6,on:-.05,kosul:()=>!NPC.dolu(e.x,e.z,.34),ey:[{ad:'Banka otur',yap:()=>OYN.otur(e)}]})});return Y.at(-1)};
+ const bank=(id,ad,x,z,h,man)=>{const y=ground(x,z,1e3),a=-h;const g=new Build(0,y,0);mkBank(g,x,z,a);for(const k of['P','N','C'])for(const v of g[k])b[k].push(v);const r=[Math.cos(h),Math.sin(h)];block(x,z,.78,.24,Math.cos(h),Math.sin(h),y+.47);[-.36,.36].forEach((u,i)=>{const e={id:id+i,x:x+r[0]*u,z:z+r[1]*u,y,h,man,bank:id,mk:[x,z,.78,.27]};Y.push(e);MEK.sand.push(e);ETK.ekle({id:'bank'+id+i,tur:'bank',ad:ad,p:[e.x,y+.5,e.z],yo:.45,m:1.5,pay:.6,on:-.05,kosul:()=>!NPC.dolu(e.x,e.z,.34),ey:[{ad:'Banka otur',yap:()=>OYN.otur(e)}]})});return Y.at(-1)};
  const BN=MEK.BN={};
  // Ganita kayalığının üstü (deniz kuzeyde)
  for(const[i,u,v,h]of[[0,366,-363,-.25],[1,385,-371,.35],[2,322,-342,-.75]]){const q=mkBos(u,v,{r:.95,ar:2.4});BN['g'+i]=bank('gan'+i,'Ganita bankı',q[0],q[1],h,1)}
@@ -142,7 +142,7 @@ function bankKur(sc){const b=new Build(0,0,0),Y=[];
  const D=(id,ad,p,f)=>ETK.ekle({id,tur:'dukkan',ad,p:[p[0],ground(...p)+1,p[1]],yo:1,yf:2.5,m:7,uz:1,on:-.6,ey:f});
  D('simitci','Simit Sarayı',LM.find(l=>l.id==='simit').p,[{ad:'Simit • 15 TL',yap:()=>{toast('Simit Sarayı',YASAM.al('simit'));OYN.eylem('al',{T:1.4})}}]);
 
- D('tsv','TS Club Meydan',LM.find(l=>l.id==='tsclub').p,[{ad:'Forma ve ceket dene',yap:()=>EVM.gardrop(null,0,k=>k.ts,'TS Club')},{ad:'Bere ve şapka dene',yap:()=>EVM.gardrop(null,1,null,'TS Club')},{ad:'Vitrine bak',yap:()=>{OYN.eylem('bakin',{tam:1,T:3});toast('TS Club','Vitrinde bordo mavi atkılar, formalar.')}}]);
+ D('tsv','TS Club Meydan',LM.find(l=>l.id==='tsclub').p,[{ad:'Mağazaya gir',yap:()=>EVM.gir(MGZ.H.ts)},{ad:'Vitrine bak',yap:()=>{OYN.eylem('bakin',{tam:1,T:3});toast('Bordo Mavi Mağaza','Vitrinde bordo mavi atkılar, formalar.')}}]);
  // masalarda oturulan çay bahçesi sesi
  ses3('kalabalik',[CBH.W(0,-20)[0],BZ.t3+1.5,CBH.W(0,-20)[1]],.5,7,null,90);ses3('dalga',[372,3,-405],.6,14,null,140)}
 

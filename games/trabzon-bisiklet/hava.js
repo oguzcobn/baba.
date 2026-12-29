@@ -2,8 +2,8 @@
 /* ==== Değişen hava ve ezan vakti ====
    Hava oyun saatine göre kendi değişir: açık, bulutlu, sisli, yağmurlu, sağanak. Sis yavaş iner ve kalkar, yağmur durunca yollar bir süre ıslak kalır,
    yağmurda gece gerçekten karanlıktır, yayalar şemsiye açar. Ezan vakitleri oyunun kendi güneşine göredir (gerçek takvim değildir).
-   Ezan kaydı yoktur: uydurma ses kullanılmaz. Kayıt gelirse ses/ezan.mp3 konur ve SES=1 yapılır. ==== */
-const HAV={SES:0,d:'acik',sis:0,son:0,islak:0,ez:null,kis:1,g:-1,sm:null,sk:18,vk:null,
+   Ezan sesi ses/ezan.mp3: Adam-synagda, "Beautiful adhan", Wikimedia Commons, CC0. En yakın caminin minaresinden gelir, uzaklaştıkça kısılır. ==== */
+const HAV={SES:1,d:'acik',sis:0,son:0,islak:0,ez:null,kis:1,g:-1,sm:null,sk:18,vk:null,
  AD:{acik:'Açık',bulut:'Bulutlu',sis:'Sisli',yagmur:'Yağmurlu',saganak:'Sağanak'},
  SOZ:{acik:['Hava açtı','Güneş yüzünü gösterdi.'],bulut:['Bulutlar toplandı','Dağların ucu kayboldu.'],sis:['Sis indi','Boztepe görünmez oldu. Farını yak, yavaş git.'],yagmur:['Yağmur başladı','Yollar kaygan, fren mesafesi uzar.'],saganak:['Sağanak bastırdı','Gök gürlüyor. Bir saçak altı bul.']},
  VAK:[[5.2,'Sabah'],[12.6,'Öğle'],[16,'İkindi'],[18.6,'Akşam'],[20.3,'Yatsı']],
@@ -13,7 +13,7 @@ const HAV={SES:0,d:'acik',sis:0,son:0,islak:0,ez:null,kis:1,g:-1,sm:null,sk:18,v
  /* yağmur göğü: gündüz hâli saate göre alacakaranlığa ve geceye karışır */
  yagGok(){const k=SKY[3],b=HAV.b0??={...k,hz:k.hz.slice(),gr:k.gr.slice(),deep:k.deep.slice()},i=SAAT.gok(SAAT.t),g=i===2?1:i===4?.62:i===1?.25:0;if(g===HAV.g&&skyI===3)return;HAV.g=g;const L=(a,c)=>a*Math.pow(c/a,g),V=(a,c)=>a.map((v,j)=>L(v,c[j]));k.i=L(b.i,.09);k.k=L(b.k,.045);k.hz=V(b.hz,[.032,.038,.047]);k.gr=V(b.gr,[.013,.014,.016]);k.deep=V(b.deep,[.0016,.0062,.010]);k.nt=lerp(b.nt,1,Math.min(1,g*1.05));k.ek=lerp(b.ek,1.6,g);SAAT.ic=1;setSky(3);SAAT.ic=0},
  cami(x=S.x,z=S.z){let b=null,m=1300;for(const l of LM)if(/cami/i.test(l.n)&&l.id!=='sumela'){const d=Math.hypot(l.p[0]-x,l.p[1]-z);if(d<m){m=d;b=l}}return b},
- ezan(ad){const l=HAV.cami();if(!l||HAV.ez||S.mode!=='ride')return false;HAV.ez={t:0,T:HAV.SES?170:55,l,ad};toast(ad+' ezanı vakti',l.n.replace(/ \(.*/,'')+' yakınında. Şehir bir süre yavaşlar, müzik susar.');if(HAV.SES&&AC&&soundOn)fetch('ses/ezan.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(sesCoz).then(b=>{if(!HAV.ez)return;const s=AC.createBufferSource(),p=AC.createPanner(),g=AC.createGain(),y=hAt(...l.p)+22;s.buffer=b;p.panningModel='equalpower';p.distanceModel='inverse';p.refDistance=60;p.rolloffFactor=.8;p.setPosition(l.p[0],y,l.p[1]);g.gain.value=.8;s.connect(g).connect(p).connect(OUT);s.start();HAV.ez.T=b.duration;HAV.ez.s=s}).catch(()=>{});return true},
+ ezan(ad){const l=HAV.cami();if(!l||HAV.ez||S.mode!=='ride')return false;HAV.ez={t:0,T:HAV.SES?170:55,l,ad};toast(ad+' ezanı vakti',l.n.replace(/ \(.*/,'')+' yakınında. Şehir bir süre yavaşlar, müzik susar.');if(HAV.SES&&AC&&soundOn)fetch('ses/ezan.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(sesCoz).then(b=>{const e=HAV.ez;if(!e||e.s)return;const s=AC.createBufferSource(),p=AC.createPanner(),g=AC.createGain(),y=hAt(...l.p)+22;s.buffer=b;p.panningModel='equalpower';p.distanceModel='inverse';p.refDistance=110;p.rolloffFactor=.6;p.setPosition(l.p[0],y,l.p[1]);g.gain.value=.8;s.connect(g).connect(p).connect(OUT);s.start();e.s=s;e.T=1e9;s.onended=()=>{if(HAV.ez===e)HAV.ez=null}}).catch(()=>{});return true},
  /* çevre sesi çarpanı: ezanda şehir, kalabalık ve radyo kısılır; siste uzak sesler boğuklaşır */
  ses(n){const k=HAV.kis;return n==='sehir'||n==='kalabalik'||n==='stat'?k*(1-.35*HAV.sis):n==='yagmur'?(HAV.d==='saganak'?1.35:1):n==='kus'?1-.5*HAV.sis:1},
  kur(){const h0=SIS.hed;SIS.hed=()=>{const a=h0().slice(),s=HAV.sis;a[0]+=s*.016;a[1]+=s*11;a[2]+=s*.0042;return a};HAV.son=1.2+Math.random();HAV.d=skyI===3?'yagmur':SAAT.bul?'bulut':'acik';
@@ -29,4 +29,4 @@ const HAV={SES:0,d:'acik',sis:0,son:0,islak:0,ez:null,kis:1,g:-1,sm:null,sk:18,v
   const h=HAV.d==='sis'?1:HAV.d==='saganak'?.30:HAV.d==='yagmur'?.16:0;HAV.sis+=clamp(h-HAV.sis,-dt/26,dt/22);const f=SKY[skyI].f+HAV.sis*HAV.sis*.0021;if(cam.position.z<15e3&&scene.fog.density!==f){scene.fog.density=f;U.fd.value=f}
   const w=HAV.islak>0&&skyI!==3?1:0;if(w!==HAV.w0){HAV.w0=w;wetRoads(skyI===3||w>0)}
   HAV.semsiye();HAV.simsek(dt);const e=HAV.ez;if(e){e.t+=dt;if(e.t>e.T)HAV.ez=null}HAV.kis+=((HAV.ez?.30:1)-HAV.kis)*Math.min(1,dt*.7)},
- menu(L_){L_.push({ad:'Hava: '+HAV.AD[HAV.d]+' (değiştir)',yap:()=>{const K=Object.keys(HAV.AD),d=K[(K.indexOf(HAV.d)+1)%K.length];HAV.degis(d,1);DLG_.telAna(HAV.SOZ[d].join('. '))}})}};
+ menu(L_){L_.push({ad:'Hava: '+HAV.AD[HAV.d]+' (değiştir)',yap:()=>{const K=Object.keys(HAV.AD),d=K[(K.indexOf(HAV.d)+1)%K.length];HAV.degis(d,1);DLG_.telAna(HAV.SOZ[d].join('. '))}});if(!HAV.ez)L_.push({ad:'Ezanı dinle',yap:()=>{const v=HAV.VAK.filter(a=>a[0]<=SAAT.t).pop()||HAV.VAK[4];if(HAV.ezan(v[1]))DLG_.kapat();else DLG_.telAna('Yakında cami yok. Bir caminin yakınına gidince yeniden dene.')}})}};
