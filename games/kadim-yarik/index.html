@@ -3774,6 +3774,10 @@ body.touch-active #hud-lives-text{display:none!important}body.touch-active #scre
 #touch-controls .dk.bas{background:rgba(255,255,255,.34);border-color:#fff;color:#fff;transform:scale(.93)}
 #touch-controls .dk.vur.bas{background:rgba(255,140,84,.5)}#touch-controls .dk.vur.dolu{box-shadow:0 0 12px rgba(255,214,120,.7)}
 #touch-controls .dk-cubuk{left:calc(var(--sl) + 66px*var(--k));bottom:calc(var(--sb) + 56px*var(--k))}
+#touch-controls [data-dok=jump]{display:none}#touch-controls.zip-var [data-dok=jump]{display:block}
+#touch-controls .dk-ok{position:absolute;width:calc(20px*var(--k));height:calc(20px*var(--k));left:calc(-10px*var(--k));color:rgba(255,255,255,.5);filter:drop-shadow(0 1px 2px rgba(0,0,0,.8));transition:color .08s,transform .08s}
+#touch-controls .dk-ok.y{top:calc(-49px*var(--k))}#touch-controls .dk-ok.a{top:calc(29px*var(--k))}
+#touch-controls .yuk .dk-ok.y,#touch-controls .asa .dk-ok.a{color:#ffd98a;transform:scale(1.45)}
 #touch-controls .dk-cubuk i{width:calc(104px*var(--k));height:calc(104px*var(--k));background:rgba(255,255,255,.05);border:1.25px solid rgba(255,255,255,.34)}
 #touch-controls .dk-cubuk b{width:calc(42px*var(--k));height:calc(42px*var(--k));margin:calc(-21px*var(--k));background:rgba(255,255,255,.3);border:1.25px solid rgba(255,255,255,.7);box-sizing:border-box;box-shadow:none}
 #touch-controls .dk-ust button{width:32px;height:32px;padding:8px;background:rgba(255,255,255,.08);border:1.25px solid rgba(255,255,255,.36)}
@@ -4793,21 +4797,21 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
   <!-- Mobile & Tablet On-Screen Touch Controls -->
   <div class="touch-controls" id="touch-controls" aria-label="Dokunmatik Kontroller">
   <div class="dk-alan" id="dk-alan" aria-label="Hareket çubuğu"></div>
-  <div class="dk-cubuk" id="dk-cubuk" aria-hidden="true"><i></i><b></b></div>
+  <div class="dk-cubuk" id="dk-cubuk" aria-hidden="true"><i></i><svg class="dk-ok y" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></svg><svg class="dk-ok a" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg><b></b></div>
   <div class="dk-ust">
     <button type="button" id="dk-tam" aria-label="Tam ekran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
     <button type="button" id="dk-dur" aria-label="Duraklat"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   </div>
   <div class="dk-sag" id="dk-sag">
     <button type="button" class="dk vur" data-dok="melee" style="--a:0;--r:0;--d:62" aria-label="Vuruş, basılı tut: ağır vuruş"><em></em><svg viewBox="0 0 24 24"><path d="M20 3.5 9.6 13.9M20 3.5l-.6 4.2L10.8 16M20 3.5l-4.2.6L8 12.4M6.6 11.4l6 6M9 15l-4.6 4.6M3.4 18.2l2.4 2.4"/></svg></button>
-    <button type="button" class="dk" data-dok="jump" style="--a:-3;--r:69;--d:48" aria-label="Zıpla"><svg viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M5 19l7-7 7 7"/></svg></button>
-    <button type="button" class="dk" data-dok="dash" style="--a:43;--r:69;--d:44" aria-label="Atıl"><u></u><svg viewBox="0 0 24 24"><path d="m13 5 7 7-7 7M6 5l7 7-7 7M2 9h4M2 15h4"/></svg></button>
-    <button type="button" class="dk" data-dok="block" style="--a:90;--r:69;--d:44" aria-label="Savuştur"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.6-3.3 7.8-8 9-4.7-1.2-8-4.4-8-9V6zM12 7v9.5"/></svg></button>
-    <button type="button" class="dk ok" data-dok="ranged" style="--a:3;--r:124;--d:42" aria-label="Menzilli"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
-    <button type="button" class="dk yet" data-yet="0" style="--a:30;--r:122;--d:42" aria-label="Yetenek 1"><u></u><s></s><q></q></button>
-    <button type="button" class="dk yet" data-yet="1" style="--a:57;--r:122;--d:42" aria-label="Yetenek 2"><u></u><s></s><q></q></button>
-    <button type="button" class="dk yet ulti" data-yet="2" style="--a:85;--r:124;--d:46" aria-label="Ulti"><u></u><s></s><q></q></button>
-    <button type="button" class="dk kanca" data-dok="bash" style="--a:19;--r:174;--d:46" aria-label="Fenerden fırla"><svg viewBox="0 0 24 24"><path d="M12 3v3M8.5 6h7l1.5 3v6l-1.5 3h-7L7 15V9zM12 10v4M4 21c2-2 5-2 8-2"/></svg></button>
+    <button type="button" class="dk" data-dok="jump" style="--a:-4;--r:132;--d:46" aria-label="Zıpla"><svg viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M5 19l7-7 7 7"/></svg></button>
+    <button type="button" class="dk" data-dok="dash" style="--a:-2;--r:75;--d:54" aria-label="Atıl"><u></u><svg viewBox="0 0 24 24"><path d="m13 5 7 7-7 7M6 5l7 7-7 7M2 9h4M2 15h4"/></svg></button>
+    <button type="button" class="dk" data-dok="block" style="--a:91;--r:75;--d:52" aria-label="Savuştur"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.6-3.3 7.8-8 9-4.7-1.2-8-4.4-8-9V6zM12 7v9.5"/></svg></button>
+    <button type="button" class="dk ok" data-dok="ranged" style="--a:44;--r:77;--d:50" aria-label="Menzilli"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
+    <button type="button" class="dk yet" data-yet="0" style="--a:21;--r:134;--d:47" aria-label="Yetenek 1"><u></u><s></s><q></q></button>
+    <button type="button" class="dk yet" data-yet="1" style="--a:45;--r:134;--d:47" aria-label="Yetenek 2"><u></u><s></s><q></q></button>
+    <button type="button" class="dk yet ulti" data-yet="2" style="--a:70;--r:136;--d:51" aria-label="Ulti"><u></u><s></s><q></q></button>
+    <button type="button" class="dk kanca" data-dok="bash" style="--a:30;--r:190;--d:50" aria-label="Fenerden fırla"><svg viewBox="0 0 24 24"><path d="M12 3v3M8.5 6h7l1.5 3v6l-1.5 3h-7L7 15V9zM12 10v4M4 21c2-2 5-2 8-2"/></svg></button>
   </div>
   <div class="dk-not" id="dk-not" role="status"></div>
 </div>
@@ -10215,7 +10219,7 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
     function pickAttack(A, e, g, isP, G) {
       const P = A.prev, st = (e.comboStep || 0) + 1;
       if (e.kyAtk) return { counter: 'atkCounter', heavy: 'atkHeavy', charged: 'atkCharged' }[e.kyAtk];
-      if (!g) return isP && (Input.keys.has('KeyW') || Input.keys.has('ArrowUp') || Input.keys.has('PadUp')) && st < 3 ? 'atkUp' : 'airAtk' + st;
+      if (!g) return isP && (Input.keys.has('KeyW') || Input.keys.has('ArrowUp') || Input.keys.has('PadUp') || Input.keys.has('Touch_up')) && st < 3 ? 'atkUp' : 'airAtk' + st;
       if (st === 1) {
         if ((P.dashAgo || 9) < 0.22) return 'atkDash';
         if (e.crouch || P.crouch) return 'atkSweep';
@@ -22617,9 +22621,9 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
     kur() {
       const $ = (q) => document.querySelector(q), alan = $('#dk-alan'), cb = (this.cb = $('#dk-cubuk')); if (!alan) return; this.bas = cb.querySelector('b'); this.vur = $('.dk.vur'); this.kanca = $('.dk.kanca'); this.atil = $('[data-dok=dash]'); this.yet = [...document.querySelectorAll('.dk.yet')];
       const son = (e) => { if (e && e.pointerId !== this.id) return; this.id = null; cb.classList.remove('on'); cb.style.left = cb.style.bottom = cb.style.top = ''; this.yon(0, 0); };
-      alan.addEventListener('pointerdown', (e) => { e.preventDefault(); if (this.id !== null) return; AudioEngine.init(); this.id = e.pointerId; try { alan.setPointerCapture(e.pointerId); } catch (_) {} const r = alan.getBoundingClientRect(), R = cb.firstElementChild.offsetWidth / 2; this.R = R * 0.72; this.x0 = Math.max(e.clientX, r.left + R * 0.8); this.y0 = Math.min(e.clientY, r.bottom - R * 0.7); const p = cb.parentElement.getBoundingClientRect(); cb.style.left = this.x0 - p.left + 'px'; cb.style.top = this.y0 - p.top + 'px'; cb.style.bottom = 'auto'; cb.classList.add('on'); this.tasi(e); });
+      alan.addEventListener('pointerdown', (e) => { e.preventDefault(); if (this.id !== null) return; AudioEngine.init(); this.id = e.pointerId; try { alan.setPointerCapture(e.pointerId); } catch (_) {} const r = alan.getBoundingClientRect(), R = cb.firstElementChild.offsetWidth / 2; this.R = R * 0.72; this.x0 = Math.max(e.clientX, r.left + R * 0.8); this.y0 = Math.min(e.clientY, r.bottom - R * 0.7); const p = cb.parentElement.getBoundingClientRect(); cb.style.left = this.x0 - p.left + 'px'; cb.style.top = this.y0 - p.top + 'px'; cb.style.bottom = 'auto'; cb.classList.add('on'); this.dipY = 0; this.ziA = 0; this.tasi(e); this.ipucu(); });
       alan.addEventListener('pointermove', (e) => { if (e.pointerId === this.id) this.tasi(e); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) alan.addEventListener(t, son);
-      window.addEventListener('blur', () => { son(); this.birak(); });
+      window.addEventListener('blur', () => { son(); this.zipBirak(1); this.birak(); });
       const titre = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (_) {} };
       for (const b of document.querySelectorAll('.dk')) {
         const d = b.dataset.dok, y = b.dataset.yet; b.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -22631,9 +22635,13 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
       const oy = $('#screen-game'); oy.addEventListener('touchmove', (e) => { if (Game.touchVisible) e.preventDefault(); }, { passive: false }); document.addEventListener('gesturestart', (e) => e.preventDefault()); document.addEventListener('dblclick', (e) => { if (Game.touchVisible) e.preventDefault(); });
       const boy = () => { for (const t of [0, 120, 400]) setTimeout(() => Game.resize(), t); }; window.addEventListener('orientationchange', boy); document.addEventListener('fullscreenchange', boy); if (window.visualViewport) visualViewport.addEventListener('resize', boy);
       if (this.uygulama()) $('#dk-tam').style.display = 'none';
+      let zd = false; try { zd = localStorage.getItem('kadim_zip_dugme') === '1'; } catch (_) {} this.zipDugme(zd);
+      { const r = $('#btn-pause-restart'), b = document.createElement('button'), ad = () => { b.textContent = 'Zıplama Düğmesi: ' + (zd ? 'Açık' : 'Kapalı (sol çubuk)'); }; b.type = 'button'; b.id = 'dk-zip-ayar'; b.className = 'btn-secondary'; b.style.width = '100%'; ad(); b.addEventListener('click', () => { zd = !zd; this.zipDugme(zd, true); ad(); }); r.parentElement.insertBefore(b, r); }
       // Duraklat menüsünde ses ve dokunmatik ayarı
       const r = $('#btn-pause-restart'); for (const [m, h] of [['Ses Aç / Kapat', '#btn-hud-mute'], ['Dokunmatik Kontroller Aç / Kapat', '#btn-hud-touch']]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-secondary'; b.style.width = '100%'; b.textContent = m; b.addEventListener('click', () => $(h).click()); r.parentElement.insertBefore(b, r); }
     },
+    ipucu() { if (this._ip) return; this._ip = 1; try { if (localStorage.getItem('kadim_cubuk_ipucu')) return; localStorage.setItem('kadim_cubuk_ipucu', '1'); } catch (_) {} this.not('Sol çubuk: yukarı it zıpla, tekrar it çift zıpla. Aşağı it eğil, iki kez aşağı it platformdan in. Yana iki kez it atıl.'); },
+    zipDugme(ac, yaz) { document.getElementById('touch-controls').classList.toggle('zip-var', ac); if (yaz) try { localStorage.setItem('kadim_zip_dugme', ac ? '1' : '0'); } catch (_) {} },
     uygulama() { return !!navigator.standalone || matchMedia('(display-mode: standalone)').matches; },
     tam(ac) { // iPhone tarayıcısı sayfaya tam ekran izni vermez; orada ana ekran yolu anlatılır
       const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (document.fullscreenElement || document.webkitFullscreenElement) { if (ac) (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
@@ -22641,11 +22649,29 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
       try { const p = f.call(d, { navigationUI: 'hide' }); if (p && p.then) p.then(() => { try { const q = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (q && q.catch) q.catch(() => {}); } catch (_) {} }).catch(olmadi); } catch (_) { olmadi(); }
     },
     not(t) { const n = document.getElementById('dk-not'); n.textContent = t; n.classList.add('on'); clearTimeout(this.nt); this.nt = setTimeout(() => n.classList.remove('on'), 7000); },
-    tasi(e) { let x = (e.clientX - this.x0) / this.R, y = (e.clientY - this.y0) / this.R; const l = Math.hypot(x, y); if (l > 1) { if (l > 1.5) { const k = (l - 1.5) * this.R / l; this.x0 += x * k; this.y0 += y * k; const p = this.cb.parentElement.getBoundingClientRect(); this.cb.style.left = this.x0 - p.left + 'px'; this.cb.style.top = this.y0 - p.top + 'px'; } x /= l; y /= l; } this.yon(x, y); },
-    yon(x, y) { this.vx = x; this.vy = y; this.on = this.id !== null; if (this.bas) this.bas.style.transform = `translate(${x * this.R || 0}px,${y * this.R || 0}px)`; const a = this.on ? Math.abs(x) : 0; this.yuru = a > 0.24 && a < 0.6 && Math.abs(y) < 0.6; Input.setTouch('left', this.on && x < -0.24); Input.setTouch('right', this.on && x > 0.24); Input.setTouch('down', this.on && y > 0.62 && Math.abs(x) < 0.72); },
+    tasi(e) { let x = (e.clientX - this.x0) / this.R, y = (e.clientY - this.y0) / this.R; this.ry = clamp(y, -1.5, 1.5); const l = Math.hypot(x, y); if (l > 1) { if (l > 1.5) { const k = (l - 1.5) * this.R / l; this.x0 += x * k; this.y0 += y * k; const p = this.cb.parentElement.getBoundingClientRect(); this.cb.style.left = this.x0 - p.left + 'px'; this.cb.style.top = this.y0 - p.top + 'px'; } x /= l; y /= l; } this.yon(x, y); },
+    yon(x, y) { this.vx = x; this.vy = y; this.on = this.id !== null; if (this.bas) this.bas.style.transform = `translate(${x * this.R || 0}px,${y * this.R || 0}px)`; const a = this.on ? Math.abs(x) : 0; this.yuru = a > 0.24 && a < 0.6 && Math.abs(y) < 0.6; const es = Math.abs(y) > 0.6 ? 0.34 : 0.24; Input.setTouch('left', this.on && x < -es); Input.setTouch('right', this.on && x > es); this.jest(x, y); },
+    // Çubuk hareketleri: yukarı it = zıpla (merkeze dönmeden yeniden it = çift zıpla), aşağı = eğil / havada hızlı in, iki kez aşağı = platformdan in, yana iki kez = atıl
+    ziA: 0, ziT: 0, ziBit: 0, ucY: 0, dipY: 0, asA: 0, asT: -9e9, asB: 0, yaD: 0, yaT: -9e9, ry: 0,
+    jest(x, y) {
+      const t = performance.now(), G = Game, p = G.player, r = this.on ? this.ry : 0, nisan = !!(p && p.bashState && p.bashState.active), isik = (k, v) => this.cb && this.cb.classList.toggle(k, !!v);
+      if (nisan) { this.zipBirak(1); this.dipY = r; } // fenerde çubuk yalnızca nişan alır
+      else if (this.ziA) { this.ucY = Math.min(this.ucY, r); if (r > -0.34 || r > this.ucY + 0.34) { this.ziA = 0; this.dipY = r; this.ziBit = Math.max(t, this.ziT + 90); isik('yuk', 0); } }
+      else { this.dipY = Math.max(this.dipY, r); if (this.on && r < -0.5 && this.dipY - r > 0.24) { this.ziA = 1; this.ziBit = 0; this.ziT = t; this.ucY = r; Input.setTouch('jump', false); Input.setTouch('jump', true); isik('yuk', 1); this.titre(); } }
+      const up = 'Touch_up'; if (this.on && r < -0.7 && Math.abs(x) < 0.45) Input.keys.add(up); else Input.keys.delete(up);
+      const a = this.on && !nisan && (this.asA ? y > 0.42 : y > 0.6) && Math.abs(x) < 0.78;
+      if (a && !this.asA) { const cift = t - this.asT < 430; this.asT = t; this.asB = t; if (p && G.state === 'PLAYING') { if (p.onGround) { if (cift) this.inis(p); } else if (p.dashTimer <= 0 && !p.climbing && !p.inDeepWater && !p.wallSlideDir && !(p.kyEagle > 0) && p.vy > -260 && p.vy < 560) p.vy = 560; } }
+      this.asA = a ? 1 : 0; Input.setTouch('down', a); isik('asa', a);
+      const d = this.on && Math.abs(x) > 0.72 && Math.abs(y) < 0.5 ? Math.sign(x) : 0;
+      if (d && this.yaD === 0) { if (this.yaS === d && t - this.yaT < 380 && !nisan) { Input.justPressed.add('Touch_dash'); this.yaT = -9e9; this.titre(); } else { this.yaS = d; this.yaT = t; } this.yaD = d; } else if (Math.abs(x) < 0.34) this.yaD = 0;
+    },
+    titre() { try { navigator.vibrate && navigator.vibrate(8); } catch (_) {} },
+    zipBirak(hemen) { this.ziA = 0; if (hemen) { this.ziBit = 0; Input.setTouch('jump', false); } if (this.cb) this.cb.classList.remove('yuk'); },
+    inis(p) { const q = Game.level.platforms.find((q) => q.oneWay && Math.abs(p.y - q.y) < 6 && p.x > q.x - 12 && p.x < q.x + q.w + 12); if (q) { Input.setTouch('down', true); p.jumpBufferTimer = 0.1; this.asB = 9e15; } return !!q; },
+    adim(p) { const t = performance.now(); if (this.ziBit && t >= this.ziBit) { this.ziBit = 0; if (!this.ziA) Input.setTouch('jump', false); } if (this.asA && p.onGround && t - this.asB > 520) this.inis(p); },
     birak() { for (const b of document.querySelectorAll('.dk.bas')) { b.classList.remove('bas'); if (b.dataset.dok) Input.setTouch(b.dataset.dok, false); } },
     kare(p, cds) { // her karede düğme durumları
-      if (!Game.touchVisible || !this.vur) return; const yaz = (e, k, v) => { if (e['_' + k] !== v) { e['_' + k] = v; e.style.setProperty('--' + k, v); } }, c = clamp(((p.chargeT || 0) - 0.12) / 0.5, 0, 1); yaz(this.vur, 'c', c.toFixed(2)); this.vur.classList.toggle('dolu', c >= 1); yaz(this.atil, 'c', clamp(p.dashCd / p.hero.dashCd, 0, 1).toFixed(2)); this.kanca.classList.toggle('var', !!((p.bashState && p.bashState.active) || Game.findNearestBashLantern(p)));
+      if (!Game.touchVisible || !this.vur) return; this.adim(p); const yaz = (e, k, v) => { if (e['_' + k] !== v) { e['_' + k] = v; e.style.setProperty('--' + k, v); } }, c = clamp(((p.chargeT || 0) - 0.12) / 0.5, 0, 1); yaz(this.vur, 'c', c.toFixed(2)); this.vur.classList.toggle('dolu', c >= 1); yaz(this.atil, 'c', clamp(p.dashCd / p.hero.dashCd, 0, 1).toFixed(2)); this.kanca.classList.toggle('var', !!((p.bashState && p.bashState.active) || Game.findNearestBashLantern(p)));
       this.yet.forEach((b, i) => { const q = cds[i], bek = q.cur > 0.01, s = p.hero.skills[i]; yaz(b, 'c', bek ? clamp(q.cur / q.max, 0, 1).toFixed(2) : '0'); const t = bek ? String(Math.ceil(q.cur)) : ''; if (b._t !== t) { b._t = t; b.lastElementChild.textContent = t; b.classList.toggle('bekle', bek); b.classList.toggle('hazir', !bek); } if (s && b._i !== p.hero.id) { b._i = p.hero.id; b.querySelector('s').innerHTML = SKILL_ICONS[s.icon] || ''; b.setAttribute('aria-label', s.name); } });
     }
   };
