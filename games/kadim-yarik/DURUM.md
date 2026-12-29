@@ -10,3 +10,6 @@ Ana kaynak oguzcobn/KADIM-YARIK@0b609c8a88c790fff87c47a3ab00a96d65ee3c2d public/
 
 ## 29 Aralık 2026 (v704)
 - Bölümler: boyanmış zeminler, canlı arka planlar, tepki veren dünya, bölüm başına üç uyandırma anıtı (`SD` modülü).
+
+## 29 Aralık 2026 (v705)
+- Bosslar zorlaştı: daha çok can, ani hasar ve sersemletme direnci, daha sık saldırı.

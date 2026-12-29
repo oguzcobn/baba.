@@ -27507,7 +27507,7 @@ g.imageSmoothingEnabled = false; g.drawImage(this.sprite(T), -34, -34, 68, 68); 
   function createMiniBoss(mbId, x, y, stageIdx = 0) {
     const def = MINI_BOSSES[mbId] || MINI_BOSSES.miniboss_kael;
     const diff = getDifficulty();
-    const hp = Math.round(def.hp * (1 + stageIdx * 0.14) * diff.hpMult);
+    const hp = Math.round(def.hp * 2.2 * (1 + stageIdx * 0.14) * diff.hpMult);
     return {
       id: def.id,
       type: 'boss',
@@ -27693,7 +27693,7 @@ g.imageSmoothingEnabled = false; g.drawImage(this.sprite(T), -34, -34, 68, 68); 
     const def = b.boss;
     const cin = BOSS_CINEMATICS[def.id] || BOSS_CINEMATICS.malakor;
     const diff = getDifficulty();
-    const hp = Math.round(def.hp * diff.hpMult);
+    const hp = Math.round(def.hp * 4 * diff.hpMult);
     const bossMeta = {
       malakor: { material: 'armor', armor: 26, weakTo: ['ice', 'water'], resistTo: ['fire'], rewardName: 'Malakor Kızıl Taç Mührü' },
       morvath: { material: 'wood',  armor: 20, weakTo: ['fire', 'wind'], resistTo: ['poison'], rewardName: 'Kadim Kök Yadigârı' },
@@ -27728,11 +27728,11 @@ g.imageSmoothingEnabled = false; g.drawImage(this.sprite(T), -34, -34, 68, 68); 
       maxHp: hp,
       hpTrail: hp,
       stagger: 0,
-      maxStagger: 100 + stageIdx * 24,
+      maxStagger: 170 + stageIdx * 34,
       brokenTimer: 0,
       arenaHazardCd: 4.2,
       speed: 175,
-      damage: 22 + stageIdx * 4,
+      damage: 27 + stageIdx * 5,
       range: 95,
       atkCd: 1.2,
       windup: 0,
@@ -43599,9 +43599,21 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
       this.damageArea(cx, cy, 155, 68, true, 1.4);
     },
 
+    bossDiren(e, dmg) { // tek vuruşta erimeyi önler: vuruş tavanı, patlama direnci, faz kapısı
+      const M = e.maxHp, T = this.time; if (e.phaseAnimTimer > 0) { if (!(e.bsYz > T)) { e.bsYz = T + 0.6; this.spawnFloatText(e.x, e.y - e.h - 40, 'ETKİLENMİYOR', '#FDE047', false); } return 0; }
+      const kir = e.brokenTimer > 0 ? 1.6 : 1; dmg = Math.min(dmg, M * (e.isMiniBoss ? 0.12 : 0.08) * kir);
+      if (!(e.bsPt > T)) { e.bsPt = T + 1.6; e.bsPn = 0; } const L = M * (e.isMiniBoss ? 0.2 : 0.1) * kir, ic = Math.max(0, Math.min(dmg, L - e.bsPn)); dmg = ic + (dmg - ic) * 0.12; e.bsPn += dmg;
+      const K = e.isMiniBoss ? (e.phase2Triggered ? 0 : 0.5) : !e.phase2Triggered ? 0.6 : !e.phase3Triggered ? 0.28 : 0; if (K) dmg = Math.min(dmg, Math.max(0, e.hp - Math.floor(M * K)));
+      return Math.max(1, Math.round(dmg));
+    },
+    bossTik(e, dt) { // sersemletme zinciri kurulamaz
+      if (e.bsKir > 0) e.bsKir -= dt; if (e.bsBag > 0) { e.bsBag -= dt; e.stunTimer = 0; e.freezeTimer = 0; e.rootTimer = 0; return; } if (e.brokenTimer > 0) return;
+      if (e.stunTimer > 0 || e.freezeTimer > 0) { e.bsS = (e.bsS || 0) + dt; if (e.bsS > 1.1) { e.bsS = 0; e.bsBag = 4; e.stunTimer = 0; e.freezeTimer = 0; this.spawnFloatText(e.x, e.y - e.h - 40, 'DİRENDİ', '#FDE047', true); } } else e.bsS = Math.max(0, (e.bsS || 0) - dt * 0.3);
+    },
+
     triggerBossStaggerBreak(boss) {
       boss.stagger = 0;
-      boss.brokenTimer = 3.5;
+      boss.brokenTimer = boss.isHeroRival ? 3.5 : 2.5; boss.bsKir = 9;
       boss.windup = 0;
       boss.atkActive = 0;
       boss.vx = 0;
@@ -43742,6 +43754,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
       if (e.type === 'dummy') {
         e.hp = Math.max(1, e.hp - dmg);
       } else {
+        if (e.isBoss && !e.isHeroRival) dmg = this.bossDiren(e, dmg);
         e.hp -= dmg;
       }
       // Track live Combat Lab stats for ALL targets in training mode (not just dummy!)
@@ -43782,7 +43795,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
       if (opts.burnDps && e.hp > 0) this.applyBurn(e, opts.burnDps, opts.burnDur || 2.0);
 
       // Poise / Balance Gauge (regular enemies & mini-bosses) + Boss Stagger Gauge
-      if (e.isBoss && e.hp > 0 && e.brokenTimer <= 0) {
+      if (e.isBoss && e.hp > 0 && e.brokenTimer <= 0 && !(e.bsKir > 0 && !e.isHeroRival)) {
         const stagGain = Math.round((opts.stagger != null ? opts.stagger : (heavy || crit ? 17 : 8)) * weaponPoiseMult);
         e.stagger = Math.min(e.maxStagger, (e.stagger || 0) + stagGain);
         if (e.stagger >= e.maxStagger) {
@@ -46333,6 +46346,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
         if (e.isBoss && e.brokenTimer > 0) {
           e.brokenTimer = Math.max(0, e.brokenTimer - dt);
         }
+        if (e.isBoss && !e.isHeroRival) this.bossTik(e, dt);
         if (e.isBoss && e.phaseAnimTimer > 0) {
           e.phaseAnimTimer = Math.max(0, e.phaseAnimTimer - dt);
         }
@@ -47001,7 +47015,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
     updateBossAI(b, dt, dx, d, speedMult) {
       const p = this.player;
       const diff = getDifficulty();
-      const tempo = diff.bossTempo || 1.0;
+      const tempo = 0.86 / (diff.bossTempo || 1.0); // büyük bossTempo = daha hızlı boss
       b.atkCd = Math.max(0, b.atkCd - dt);
       b.facing = dx >= 0 ? 1 : -1;
 
@@ -47122,7 +47136,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
         b.vx *= 0.85;
         if (b.windup <= 0) {
           b.atkActive = 0.35;
-          b.atkCd = (b.phase === 3 ? 0.88 : b.phase === 2 ? 1.08 : 1.55) * tempo;
+          b.atkCd = (b.phase === 3 ? 0.88 : b.phase === 2 ? 1.08 : 1.55) * tempo; b.bsZin = b.phase >= 2 && !b.bsZin && Math.random() < (b.phase === 3 ? 0.55 : 0.35); if (b.bsZin) b.atkCd = 0.36; // art arda ikinci saldırı
           const mv = b.currentMove, kt = KYAnim.mobTip(b); // mermi gerçek silah ucundan çıkar
 
           if (mv === 'slash') {
