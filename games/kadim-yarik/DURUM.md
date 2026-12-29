@@ -7,3 +7,6 @@ Ana kaynak oguzcobn/KADIM-YARIK@0b609c8a88c790fff87c47a3ab00a96d65ee3c2d public/
 - 23 kahraman: CARMINA, BARUT, BÖRÜ eklendi. Net görseller `assets/hd/`.
 - Yeniçeri, Wallace, Kedi Kral'ın hareket ve güçleri baştan yazıldı; Valkyrie, İblis Lordu, Buz Rahibesi, Kronomaj, Tulga ayrıştırıldı; ilk altı kahramana pasif eklendi.
 - Kaynak: github.com/oguzcobn/KADIM-YARIK
+
+## 29 Aralık 2026 (v704)
+- Bölümler: boyanmış zeminler, canlı arka planlar, tepki veren dünya, bölüm başına üç uyandırma anıtı (`SD` modülü).
