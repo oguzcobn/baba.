@@ -72,3 +72,4 @@
 - 2026-12-26: Kadim Yarık v2 (games/kadim-yarik): 14 kahraman, 4 iskeletli boss, senaryo, mobil analog, sinematik giriş ekranı; eski 17 kahramanlı sürüm ve görselleri kaldırıldı; kayıt anahtarı aynı. SW v330. Geri dönüş: bu commit'i revert et.
 - 2026-12-26: Kadim Yarık v3: her hikâye bölümünün haritası ayrı (orman tırmanış, buzul iniş, evren geçitli adalar). SW v331. Geri dönüş: bu commit'i revert et.
 - 2026-12-26: Kadim Yarık v4: 16 kahraman (yeni: Attila, Katran), 154+ gerçek hareket kaydı (CMU), bölüm olayları ve 3 yıldızlı karne, 8 özel düşman. SW v332. Kayıt anahtarı aynı. Geri dönüş: bu commit'i revert et.
+- 2026-12-29: Kadim Yarık v709: ALAZ'ın K ateş topu onarıldı (v708'de ateşlenir ateşlenmez kayboluyordu). Geri dönüş: bu commit'i revert et.

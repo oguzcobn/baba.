@@ -42294,7 +42294,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
       const at = p.attackTimer, A = KYAnim.get(p); if (at > (p.alAtE || 0) + 0.02) { const d = p.facing; this.skillEvents.push({ delay: 0.13, fn: () => { const c = (A.clip || {}).name || ''; if (/^(atk3|atkCharged|atkCounter)$/.test(c)) { G.alSes('pat'); G.alPatla(p.x + d * 84, p.y - 50, c === 'atkCharged' ? 96 : 66, 1); } else if (/^(atkHeavy|airAtk3)$/.test(c)) { G.alSes('pat'); G.alPatla(p.x + d * 58, p.y - 14, 62, 1); } else { G.alSes('pus'); if (p.alP) G.alKoz(p.x + d * 52, p.y - 46, 5, 150); } } }); } p.alAtE = at;
       if (p.airSlamming) p.alSl = 1; else if (p.alSl) { p.alSl = 0; if (p.onGround) { this.alSes('pat'); this.alPatla(p.x, p.y - 8, 92, 1); this.ucVur(p.x, p.y - 30, 100, 60, B * 1.6, { kx: 260, ky: -240, st: 0.4 }); } }
       // K: kısa bas = top, basılı tut = püskürtme
-      if (p.alK > 0) { p.alK += dt; const bas = Input.down('ranged'); if (p.alK > 0.1 && !bas) { p.alK = 0; p.kyOz = ['throw', 4]; this.skillEvents.push({ delay: 0.08, fn: () => { const a = (p.alP && p.alP.sag) || [p.x + p.facing * 36, p.y - 46], h = p.alUc && Math.abs(p.vy) > 90 ? clamp(p.vy * 0.7, -260, 260) : -20; G.alSes('top'); G.projectiles.push({ kind: 'alTop', owner: 'player', x: a[0] + p.facing * 8, y: a[1], vx: p.facing * 720, vy: h, dmg: Math.round(B * 1.5), color: '#FF8A2A', radius: 13, kbX: 180, life: 1.15, destroyOnWall: true, degdi: (e) => { G.alSes('pat'); G.alPatla(e.x, e.y - e.h * 0.5, 58, 1); G.ucVur(e.x, e.y - e.h * 0.5, 62, 50, B * 0.9, { v: new Set([e]), kx: 160, ky: -120, st: 0.2 }); } }); if (!p.onGround) p.vx -= p.facing * 60; } }); } else if (p.alK > 0.26) { p.alK = 0; p.rangedCd = 1.7; p.kyOz = ['puskur', 5]; p.alP2 = { t: 0.78, v: 0 }; this.spawnVfx({ kind: 'alPus', p, x: p.x, y: p.y, life: 0.95 }); } }
+      if (p.alK > 0) { p.alK += dt; const bas = Input.down('ranged'); if (p.alK > 0.1 && !bas) { p.alK = 0; p.kyOz = ['throw', 4]; this.skillEvents.push({ delay: 0.08, fn: () => { const a = (p.alP && p.alP.sag) || [p.x + p.facing * 36, p.y - 46], h = p.alUc && Math.abs(p.vy) > 90 ? clamp(p.vy * 0.7, -260, 260) : -20; G.alSes('top'); G.projectiles.push({ kind: 'alTop', owner: 'player', grav: 0, x: a[0] + p.facing * 8, y: a[1], vx: p.facing * 720, vy: h, dmg: Math.round(B * 1.5), color: '#FF8A2A', radius: 13, kbX: 180, life: 1.15, destroyOnWall: true, degdi: (e) => { G.alSes('pat'); G.alPatla(e.x, e.y - e.h * 0.5, 58, 1); G.ucVur(e.x, e.y - e.h * 0.5, 62, 50, B * 0.9, { v: new Set([e]), kx: 160, ky: -120, st: 0.2 }); } }); if (!p.onGround) p.vx -= p.facing * 60; } }); } else if (p.alK > 0.26) { p.alK = 0; p.rangedCd = 1.7; p.kyOz = ['puskur', 5]; p.alP2 = { t: 0.78, v: 0 }; this.spawnVfx({ kind: 'alPus', p, x: p.x, y: p.y, life: 0.95 }); } }
       if (p.alP2) { const q = p.alP2; q.t -= dt; q.v -= dt; p.vx *= Math.pow(0.05, dt); if (q.v <= 0) { q.v = 0.1; this.alSes('pus'); const d = p.facing; this.ucVur(p.x + d * 140, p.y - 46, 118, 52, B * 0.62, { d, kx: 90, ky: -20, st: 0.18, h: false }); for (let i = this.projectiles.length - 1; i >= 0; i--) { const r = this.projectiles[i]; if (r.owner === 'enemy' && (r.x - p.x) * d > 0 && (r.x - p.x) * d < 250 && Math.abs(r.y - p.y + 46) < 60) { this.alPatla(r.x, r.y, 24, 1); this.projectiles.splice(i, 1); } } } if (q.t <= 0 || p.castTimer > 0) p.alP2 = null; }
       // Q: kuyruklu yıldız dalışı
       const q = p.alQ; if (q) { q.t += dt; if (q.t > 0.26 && p.onGround) q.yer = 1; p.invulnTimer = Math.max(p.invulnTimer, 0.12); p.jumpBufferTimer = 0; p.onGround = false; if (q.t < 0.2) { p.vx = q.d * 120; p.vy = -760; } else { if (!q.ok) { q.ok = 1; this.alSes('top'); this.addShake(6, 0.16); } p.vx = q.d * 820; p.vy = 980; p.dropThroughTimer = 0; for (const e of L.enemies) if (e.hp > 0 && !q.v.has(e) && Math.abs(e.x - p.x) < 60 && Math.abs(e.y - e.h * 0.5 - p.y + 40) < 70) { q.v.add(e); this.hitEnemy(e, Math.round(B * 2.2 * q.m), q.d * 220, -80, true, { stun: 0.4 }); } } if (q.t > 0.24 && (q.yer || q.t > 0.72)) { p.alQ = null; p.vx = q.d * 60; p.vy = q.yer ? 0 : 200; const X = p.x, Y = p.y; this.alSes('pat'); this.addShake(14, 0.34); this.hitStop = 0.06; this.alPatla(X, Y - 16, 150, 1); this.ucVur(X, Y - 40, 150, 90, B * 5 * q.m, { kx: 320, ky: -340, st: 0.6 }); if (q.yer) { p.kyOz = ['plungeLand', 5]; p.alY = { x: X, y: Y, t: 2.8, v: 0.3, m: q.m }; this.spawnVfx({ kind: 'alZemin', x: X, y: Y, r: 120, life: 2.8 }); } } }
@@ -42913,7 +42913,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
     triggerRanged(p, fromClone = false) {
       const hero = p.hero;
       if (hero.id === 'boru' && !fromClone) { p.rangedCd = hero.rangedCd; this.boruBas(p); return; }
-      if (/^(sidra|yanki|gpt|claude|alaz)$/.test(hero.id) && !fromClone) { p.rangedCd = hero.rangedCd; if (hero.id !== 'alaz') p.kyOz = ['throw', 4]; this[hero.id + 'Skill'](p, 'e', 1); return; }
+      if (/^(sidra|yanki|gpt|claude|alaz|zemheri)$/.test(hero.id) && !fromClone) { p.rangedCd = hero.rangedCd; if (!/^(alaz|zemheri)$/.test(hero.id)) p.kyOz = ['throw', 4]; this[hero.id + 'Skill'](p, 'e', 1); return; }
       if ((hero.id === 'wallace' || hero.id === 'kedikral') && !fromClone) { p.rangedCd = hero.rangedCd; p.kyOz = ['throw', 4]; this[hero.id + 'Skill'](p, 'e', 1); return; }
       if (!fromClone) {
         p.rangedCd = hero.rangedCd;
@@ -46152,7 +46152,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
       const p = this.player; if (!p || p.respawning || !KYAnim.has(p.hero.id)) return;
       const A = KYAnim.step(p, this.time, p.kyDt === undefined ? dt : p.kyDt), d = p.kyFD, ids = p.attackHitIds;
       if (!(A.seg && A.seg.length) || !d || !ids || p.attackTimer <= 0) return;
-      const c = p.hero.combos[p.comboStep], mult = (p.powerBuffTimer > 0 ? 1.35 : 1) * (p.hellfireBuffTimer > 0 ? 1.30 : 1) * (p.hero.id === 'attila' ? this.attilaCarp(p) : p.hero.id === 'human' ? this.huCarp(p) : p.hero.id === 'carmina' ? this.caCarp(p) : p.hero.id === 'barut' ? this.baCarp(p) : 1) * this.heroPassiveDmgMult(p) * d.mul, heavy = d.sh >= 6;
+      const c = p.hero.combos[p.comboStep], mult = (p.powerBuffTimer > 0 ? 1.35 : 1) * (p.hellfireBuffTimer > 0 ? 1.30 : 1) * (p.zeKes ? 1.5 : 1) * (p.hero.id === 'attila' ? this.attilaCarp(p) : p.hero.id === 'human' ? this.huCarp(p) : p.hero.id === 'carmina' ? this.caCarp(p) : p.hero.id === 'barut' ? this.baCarp(p) : 1) * this.heroPassiveDmgMult(p) * d.mul, heavy = d.sh >= 6;
       for (const e of this.level.enemies) {
         if (ids.has(e.id) || e.hp <= 0) continue;
         const h = KYAnim.hitBox(A, e.x - e.w * 0.5, e.y - e.h, e.x + e.w * 0.5, e.y); if (!h) continue;
@@ -46549,7 +46549,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
       if (hero.id === 'sidra') this.sidraTick(p, dt); else if (hero.id === 'yanki') this.yankiTick(p, dt); else if (hero.id === 'gpt') this.gptTick(p, dt); else if (hero.id === 'claude') this.claudeTick(p, dt); else if (hero.id === 'alaz') this.alazTick(p, dt); else if (hero.id === 'boru') this.boruTick(p, dt); else if (hero.id === 'barut') this.barutTick(p, dt); else if (hero.id === 'carmina') this.carminaTick(p, dt); else if (hero.id === 'human') this.humanTick(p, dt); else if (hero.id === 'attila') this.attilaTick(p, dt); else if (hero.id === 'katran') this.katranTick(p, dt);
       else if (hero.id === 'wallace') this.wallaceTick(p, dt); else if (hero.id === 'yeniceri') this.yeniceriTick(p, dt); else if (hero.id === 'kedikral') this.kedikralTick(p, dt);
       // Movement (silky responsive mid-attack steering so you NEVER feel stuck!)
-      const spdMult = (p.speedBuffTimer > 0 ? 1.24 : 1) * (1 + 0.03 * (p.caR || 0)) * (p.kyEagle > 0 ? 1.35 : p.alUc ? 1.3 : p.kyGlide ? 1.1 : 1)
+      const spdMult = (p.speedBuffTimer > 0 ? 1.24 : 1) * (1 + 0.03 * (p.caR || 0)) * (p.kyEagle > 0 ? 1.35 : p.alUc ? 1.3 : p.zeKay ? 1 + 0.5 * p.zeHiz : p.kyGlide ? 1.1 : 1)
         * ((p.targeSpeedTimer || 0) > 0 ? 1.12 : 1) * ((p.wallaceZealTimer || 0) > 0 ? 1.15 : 1)
         * ((p.yeniceriOathTimer || 0) > 0 ? 1.08 : 1) * ((p.yeniceriSpeedTimer || 0) > 0 ? 1.14 : 1)
         * ((p.kediPrideTimer || 0) > 0 ? 1.15 : 1) * ((p.kediPurrSpeedTimer || 0) > 0 ? 1.14 : 1) * ((p.kediUltBuffTimer || 0) > 0 ? 1.12 : 1)
@@ -46566,8 +46566,8 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
         if (moveDir !== 0 && p.attackTimer <= 0 && !(p.chargeT > 0) && !(kyOn && p.blocking) && !(hero.id === 'rambo' && Input.mouseActive)) p.facing = moveDir;
         const targetVx = p.blocking
           ? moveDir * hero.moveSpeed * 0.25
-          : (p.attackTimer > 0 ? (moveDir !== 0 ? moveDir * hero.moveSpeed * 0.52 : p.vx * 0.86) : moveDir * hero.moveSpeed * spdMult * (p.agT > 0 ? 0.48 : 1) * (p.chargeT > 0 ? 0.12 : p.crouch ? 0.36 : kyWalk ? 0.28 : 1));
-        p.vx = lerp(p.vx, targetVx, clamp(dt * (p.onGround ? (p.ustBuz ? (moveDir !== 0 ? 6 : 2.6) : 19) : 11), 0, 1));
+          : (p.attackTimer > 0 ? (moveDir !== 0 ? moveDir * hero.moveSpeed * 0.52 : p.vx * 0.86) : moveDir * hero.moveSpeed * spdMult * (p.agT > 0 ? 0.48 : 1) * (p.chargeT > 0 ? 0.12 : p.crouch ? (p.zeHiz > 0.3 ? 0.9 : 0.36) : kyWalk ? 0.28 : 1));
+        p.vx = lerp(p.vx, targetVx, clamp(dt * (p.onGround ? (p.zeKay ? (moveDir !== 0 ? 5.2 : 3.4) : p.ustBuz ? (moveDir !== 0 ? 6 : 2.6) : 19) : 11), 0, 1));
       }
 
       // Coyote time & Double Jump + Wall Jump + Drop-through one-way platform
@@ -46759,7 +46759,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
         }
       };
 
-      for (const plat of this.level.platforms) checkLanding(plat, false);
+      for (const plat of this.level.platforms) checkLanding(plat, false); if (p.zeBuz) for (const q of p.zeBuz) checkLanding(q, false);
       if (this.level && this.level.isMultiverse) MultiverseWorld.checkExtraPlatforms(this.level, checkLanding, p);
       for (const cf of this.level.crackFloors) {
         if (!cf.broken) checkLanding(cf, true);
@@ -48379,7 +48379,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
           }
         } else if (pr.kind === 'plazma') {
           pr.iz.unshift([pr.x, pr.y]); if (pr.iz.length > 9) pr.iz.pop(); const h = pr.life < 1.36 && this.nuveHedef(pr.x, pr.y, 420, Math.sign(pr.vx) || 1); if (h) { const a = Math.atan2(h.y - 34 - pr.y, h.x - pr.x), c = Math.atan2(pr.vy, pr.vx), w = Math.atan2(Math.sin(a - c), Math.cos(a - c)), q = c + clamp(w, -5.5 * dt, 5.5 * dt); pr.vx = Math.cos(q) * 640; pr.vy = Math.sin(q) * 640; }
-        } else if (pr.kind === 'fitilBomba' || pr.kind === 'capa' || pr.kind === 'gpSu' || pr.kind === 'clDirhem' || pr.kind === 'alTop') {
+        } else if (pr.kind === 'fitilBomba' || pr.kind === 'capa' || pr.kind === 'gpSu' || pr.kind === 'clDirhem' || pr.kind === 'alTop' || pr.kind === 'zeMek' || pr.kind === 'zeKiy') {
           pr.vy += pr.grav * dt; // bomba ve çapa kavis çizer
         } else if (pr.kind === 'sgianDubh') {
           pr.vy += (pr.grav || 75) * dt;
