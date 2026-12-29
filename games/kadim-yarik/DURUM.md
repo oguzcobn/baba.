@@ -1,4 +1,5 @@
 # Kadim Yarık V7.0 RC
+- 2026-12-29 v708: 28. kahraman ALAZ (uçan ateş kahramanı), canlı alev motoru, videosu ve HD parçaları eklendi.
 - 2026-12-29 v707: mobilde zıplama, eğilme, platformdan inme ve atılma sol çubukta; zıplama düğmesi Duraklat menüsünden açılır.
 - 2026-12-29 v706: 4 yeni kahraman (SİDRA KORS, YANKI, GPT, CLAUDE; toplam 27), videoları ve HD parçaları eklendi; kale ışığı yıkaması azaltıldı; konuşma balonu yukarı alındı.
 Ana kaynak oguzcobn/KADIM-YARIK@0b609c8a88c790fff87c47a3ab00a96d65ee3c2d public/kadim-yarik.html. BABA dizini yalnızca yayın çıktısıdır. Kaynak depoda geliştirin. 20 karakter videosu, 6 mod, 8 evren. Kullanılmayan sampleItem örneği paketlenmedi. Kayıt: kadim_yarik_save_v1.
