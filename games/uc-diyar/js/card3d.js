@@ -4,7 +4,10 @@ import { BY, EL } from './cards.js';
 import { META } from './meta.js';
 import { tween, clock } from './fx.js';
 export const T = { value: 0 }; // ortak zaman
-export const F1 = 'Alegreya, Georgia, serif', F2 = '"Alegreya Sans", system-ui, sans-serif';
+export const F1 = '"Archivo Genis", system-ui, sans-serif', F2 = 'Archivo, system-ui, sans-serif';
+const kose = (x, a, b, w, h, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }, ROZET = { sen: ['#5f9dff', '#2c5fe0'], rakip: ['#ff6a76', '#bd2246'], iyi: ['#3fd39a', '#128a63'], kotu: ['#8d3346', '#4a1424'] };
+// düz renkli yuvarlak rozet
+export function rozet(x, a, b, w, h, r, ton, s, size, col = '#fff') { x.save(); x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 12; x.shadowOffsetY = 3; kose(x, a - w / 2, b - h / 2, w, h, r); const g = x.createLinearGradient(0, b - h / 2, 0, b + h / 2), q = ROZET[ton] || ton; g.addColorStop(0, q[0]); g.addColorStop(1, q[1]); x.fillStyle = g; x.fill(); x.restore(); x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.42)'; kose(x, a - w / 2 + 2, b - h / 2 + 2, w - 4, h - 4, r - 2); x.stroke(); x.font = `800 ${size}px ${F2}`; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = col; x.fillText(s, a, b + size * .355); }
 export const up = s => s.toLocaleUpperCase('tr');
 
 // ───── dokular
@@ -67,12 +70,12 @@ export function chamfer(x, a, b, w, h, k) { x.beginPath(); [[a + k, b], [a + w -
 export function fit(x, s, w, size, font, min = 6) { do { x.font = `800 ${size}px ${font}`; if (x.measureText(s).width <= w) break; size -= .5; } while (size > min); return size; }
 function face(c, x, v) { const d = BY[v.id], E = EL[d.el]; x.clearRect(0, 0, OW, OH);
   if (v.min) { // masada: yalnız büyük güç rozeti
-    if (v.pw == null) return; const [a, b] = X(0, -.355), w = .27 * K, h = .155 * K, up_ = v.pw > d.pw, dn = v.pw < d.pw, g = x.createLinearGradient(0, b - h, 0, b + h); g.addColorStop(0, up_ ? '#1f7a3c' : dn ? '#6a1119' : v.own ? '#6e1a1c' : '#173a75'); g.addColorStop(1, up_ ? '#06281a' : dn ? '#1f0306' : v.own ? '#1c0508' : '#050d20'); x.beginPath(); [[-1, 0], [-.72, -1], [.72, -1], [1, 0], [.72, 1], [-.72, 1]].forEach(p => x.lineTo(a + p[0] * w, b + p[1] * h)); x.closePath(); x.fillStyle = g; x.fill(); x.lineWidth = 5; x.strokeStyle = '#c79a52'; x.stroke(); const s = String(v.pw).replace('-', '−'); outlined(x, s, a, b - 1, s.length > 3 ? 72 : 88, up_ ? '#8dff9f' : dn ? '#ff8f7c' : '#fff6e2', F1, .14); return; }
+    if (v.pw == null) return; const [a, b] = X(0, -.355), up_ = v.pw > d.pw, dn = v.pw < d.pw, s = String(v.pw).replace('-', '−'); rozet(x, a, b, .56 * K, .30 * K, .11 * K, up_ ? 'iyi' : dn ? 'kotu' : v.own ? 'rakip' : 'sen', s, s.length > 3 ? 70 : 84); return; }
   // ad levhası
-  const [px, py] = X(0, -.385), pw = .69 * K, ph = .135 * K; const g = x.createLinearGradient(0, py - ph / 2, 0, py + ph / 2); g.addColorStop(0, '#07080c'); g.addColorStop(1, '#191c25'); x.fillStyle = g; chamfer(x, px - pw / 2, py - ph / 2, pw, ph, 10); x.fill(); x.strokeStyle = '#7d6236'; x.lineWidth = 2; x.stroke(); x.fillStyle = E.c; x.fillRect(px - pw * .3, py + ph / 2 - 3, pw * .6, 3);
-  outlined(x, d.name, px, py, fit(x, d.name, pw - 14, 39, F1, 20), '#e9dfc9', F1, .12);
-  if (!d.token) { const [a, b] = X(-.285, .405), r = .137 * K; const q = x.createRadialGradient(a - r * .3, b - r * .4, r * .1, a, b, r); q.addColorStop(0, '#3c6fb0'); q.addColorStop(.55, '#143262'); q.addColorStop(1, '#050d20'); x.fillStyle = q; x.beginPath(); for (let i = 0; i < 6; i++) x.lineTo(a + Math.sin(i * Math.PI / 3) * r, b - Math.cos(i * Math.PI / 3) * r); x.closePath(); x.fill(); x.strokeStyle = '#b08a4c'; x.lineWidth = 4; x.stroke(); const cs = v.cost ?? d.cost; outlined(x, String(cs), a, b, 64, cs > d.cost ? '#ff8d7a' : cs < d.cost ? '#8dffa0' : '#dcecff'); }
-  if (v.pw != null) { const [a, b] = v.dar ? X(-.285, .135) : X(.265, .405), r = .15 * K, w = r * 1.12; const q = x.createLinearGradient(0, b - r, 0, b + r); const [c0, c1, c2] = v.pw > d.pw ? ['#1f7a3c', '#06281a', '#8dff9f'] : v.pw < d.pw ? ['#5a1018', '#1c0306', '#ff8271'] : ['#7d1f1f', '#22060a', '#f6ece0']; q.addColorStop(0, c0); q.addColorStop(1, c1); x.fillStyle = q; x.beginPath(); x.moveTo(a - w, b - r * .82); x.lineTo(a, b - r * 1.02); x.lineTo(a + w, b - r * .82); x.lineTo(a + w * .96, b + r * .3); x.lineTo(a, b + r * 1.12); x.lineTo(a - w * .96, b + r * .3); x.closePath(); x.fill(); x.strokeStyle = '#b08a4c'; x.lineWidth = 4; x.stroke(); const s = String(v.pw).replace('-', '−'); outlined(x, s, a, b - 1, s.length > 2 ? 55 : 64, c2); } }
+  const [px, py] = X(0, -.385), pw = .74 * K, ph = .15 * K; kose(x, px - pw / 2, py - ph / 2, pw, ph, 16); x.fillStyle = 'rgba(10,12,20,.90)'; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(255,255,255,.20)'; x.stroke(); kose(x, px - pw * .16, py + ph / 2 - 6, pw * .32, 4, 2); x.fillStyle = E.c; x.fill();
+  { const z = fit(x, d.name, pw - 20, 34, F2, 18); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = '#f5f6fa'; x.fillText(d.name, px, py + z * .33); }
+  if (!d.token) { const [a, b] = X(-.285, .405), cs = v.cost ?? d.cost; rozet(x, a, b, .25 * K, .25 * K, .125 * K, 'sen', String(cs), 58, cs > d.cost ? '#ffc0b6' : cs < d.cost ? '#c4ffd8' : '#fff'); }
+  if (v.pw != null) { const [a, b] = v.dar ? X(-.285, .13) : X(.265, .405), s = String(v.pw).replace('-', '−'); rozet(x, a, b, (s.length > 2 ? .33 : .27) * K, .25 * K, .10 * K, v.pw > d.pw ? 'iyi' : v.pw < d.pw ? 'kotu' : 'rakip', s, s.length > 2 ? 54 : 58); } }
 
 // ───── kart
 let uid = 0;

@@ -1576,7 +1576,7 @@ const App = (() => {
     });
     else if (r === 'uc-diyar') openEmbeddedGame({
       title: T('Üç Diyar', 'Three Realms'),
-      url: 'games/uc-diyar/index.html?v=1',
+      url: 'games/uc-diyar/index.html?v=2',
       tag: T('3D kart savaşı · 72 kart · 6 tur', '3D card battle · 72 cards · 6 turns'),
       lead: T('On iki kartlık desteni kur, kartlarını üç diyara dağıt ve altı turda ikisini al. Kazandıkça yıldız ve yeni kart gelir, bahsi katlamak istersen Meydan Oku.', 'Build a twelve-card deck, spread your cards over three realms and hold two of them after six turns. Wins bring stars and new cards. The game is in Turkish.'),
       tip: T('Kartı tutup bir diyara sürükle, sonra Turu Bitir’e dokun. Karta dokununca büyür ve yeteneği yazar. Telefonda dik tut.', 'Drag a card onto a realm, then tap Turu Bitir (end turn). Tap a card to enlarge it and read its ability. Best in portrait on phones.')
