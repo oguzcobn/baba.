@@ -1,4 +1,6 @@
 # BABA. — Durum
+- Kadim Yarık v724: yatay telefonda sade arayüz ve geniş kamera; Vira v69: telefon belleği; oyun çubuğu yatay telefonda ince
+- Oyun sayfasında (baba-play-route) messenger balonu ve mesaj bildirimleri gizli; oyundan çıkınca geri gelir
 - Kadım Yarık v723: 5 yeni boss, toplam 14 yeni boss; boss rush 18 aşama
 - Kadim Yarık v722: 9 yeni boss (Jeod-Titan, Kül Kuklacı, Sol-Karun, Kaptan Leviathan, Urazgan, Derin Ece, Kervanyutan, Akboynuz, Terazi)
 - 2026-12-30 Kadim Yarık v721: 10 yeni düşman (Zangoç, Vitray, Kuklacı, Arıcı, Sülük Hekimi, Heykeltıraş, Zıpkıncı, Kâtip, Mıknatıs, Hokkabaz)

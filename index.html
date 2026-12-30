@@ -23,7 +23,7 @@ document.head.appendChild(l)})();</script>
 <link rel="stylesheet" href="css/v2.css?v=52"><link rel="stylesheet" href="css/engagement.css?v=48">
 <link rel="stylesheet" href="css/quick-nav.css?v=49">
 <script>/* ana ekrandan açıldıysa uygulama kipi */if(navigator.standalone||matchMedia('(display-mode:standalone)').matches||/[?&]app=1\b/.test(location.search))document.documentElement.classList.add('app')</script>
-<link rel="stylesheet" href="css/uygulama.css?v=1">
+<link rel="stylesheet" href="css/uygulama.css?v=2">
 <title>BABA.</title>
 <style>/* Keep native scrolling and pinch zoom, but prevent double-tap zoom on controls. */
 a,button,[role="button"],[data-action],[data-game],input,select,textarea{touch-action:manipulation}
@@ -31,7 +31,9 @@ a,button,[role="button"],[data-action],[data-game],input,select,textarea{touch-a
 /* Full-page game viewport; scoped to catalog game routes only. */
 body.baba-play-route > header.nav,
 body.baba-play-route #bbMobileNav,
-body.baba-play-route #quickNavBtn {display:none!important}
+body.baba-play-route #quickNavBtn,
+body.baba-play-route .ms-dock,
+body.baba-play-route .ms-toasts {display:none!important}
 body.baba-play-route #view {
   width:100%;max-width:none!important;margin:0!important;padding:0!important;
   min-height:100vh;min-height:100dvh;overflow-x:clip;animation:none!important;
@@ -171,10 +173,10 @@ body.baba-play-embedded #view .baba-play-frame > iframe {position:absolute;inset
 <script src="js/core.js?v=47"></script>
 <script src="js/ui.js?v=1"></script>
 <script src="js/auth.js?v=2"></script>
-<script src="js/loader.js?v=74"></script>
+<script src="js/loader.js?v=75"></script>
 <script src="js/engagement.js?v=47"></script>
 <script src="js/quick-nav.js?v=49"></script>
-<script src="js/games.js?v=246"></script>
+<script src="js/games.js?v=247"></script>
 <script>
   const sb=document.getElementById('snd');sb.textContent=Snd.on?'🔊':'🔇';
   sb.onclick=()=>{sb.textContent=Snd.toggle()?'🔊':'🔇'};

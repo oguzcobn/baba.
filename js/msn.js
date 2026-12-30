@@ -890,7 +890,7 @@ const Msn = (() => {
     openDock(); go();
   }
   function popup(k) {        // bildirim gelince köşede sohbeti aç (bir şey yazıyorsan yalnızca simge zıplar)
-    if (onPage() || !canDock() || prefs.nopop) return;
+    if (onPage() || !canDock() || prefs.nopop || document.body.classList.contains('baba-play-route')) return;
     ensureDock(); const fab = dock.querySelector('.ms-fab'); fab.classList.remove('ms-ping'); void fab.offsetWidth; fab.classList.add('ms-ping');
     const a = document.activeElement, typingNow = a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable) && !dock.contains(a);
     if (typingNow || document.querySelector('.bb-pin-ov, .cbn-ov, .ms-ov')) return;

@@ -1514,7 +1514,7 @@ const App = (() => {
       tip: T('WASD yürü, Shift koş/kaçın, J ya da tık vur, Boşluk savun, K/L/U özel vuruşlar, G Boz’a komut. Mobilde yatay ekran önerilir.', 'WASD move, Shift run/dodge, J or click strike, Space block, K/L/U special strikes, G command Boz. Landscape recommended on mobile.')
     });
     else if (r === 'trabzon-bisiklet') openEmbeddedGame({
-      title: 'Vira', url: 'games/trabzon-bisiklet/index.html?v=68',
+      title: 'Vira', url: 'games/trabzon-bisiklet/index.html?v=69',
       tag: T('BABA. · 3D bisiklet gezisi', 'BABA. · 3D bike ride'),
       lead: T('Meydan Büfesi’nden paket al, Faroz’da ilk avına çık. Bisikletten inince T veya Telefon üzerinden Çantam ve Mahalle menülerini aç.', 'Pick up a delivery in Meydan or fish in Faroz. Dismount and open your phone with T to find your bag and neighborhood.'),
       tip: T('W/↑ pedal, S/↓ fren, A/D ya da ← → yön. Mobilde ekrandaki düğmeleri kullan. Haritadan bir durağa geçebilirsin. Ağır gelirse görüntüyü “hafif” yap.', 'W/↑ pedal, S/↓ brake, A/D or ← → steer. Use the on-screen buttons on mobile. Jump to any stop from the map. If it runs slowly, set graphics to “hafif”.')
@@ -1569,7 +1569,7 @@ const App = (() => {
     });
     else if (r === 'kadim-yarik') openEmbeddedGame({
       title: T('Kadim Yarık: Çoklu Evren', 'Ancient Rift: Multiverse'),
-      url: 'games/kadim-yarik/index.html?v=722',
+      url: 'games/kadim-yarik/index.html?v=723',
       tag: T('23 kahraman · 8 evren · 6 mod', '23 heroes · 8 realms · 6 modes'),
       lead: T('Sekiz evreni keşfetmek için Yarıklar Tapınağı’nı seç. Dört bölümlük macera için Hikâye’yi seç.', 'Choose the Rift Sanctuary to explore eight realms, or Story to begin the four-chapter story.'),
       tip: T('A/D yürü, Boşluk zıpla, J kombo, K menzilli, L parry, Shift atıl, E fenerden fırla, Q/F/R özel yetenekler. Telefonda yatay tut; solda analog, sağda düğmeler var.', 'A/D move, Space jump, J combo, K ranged, L parry, Shift dash, E lantern launch, Q/F/R skills. On phones play in landscape with the analog stick on the left and buttons on the right.')

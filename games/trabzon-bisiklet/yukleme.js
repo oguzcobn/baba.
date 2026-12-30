@@ -3,7 +3,7 @@
    Eskiden şehir tek seferde kuruluyor, tarayıcı o sürede kilitleniyordu. Artık kurulum küçük parçalara bölünür: her parçadan sonra
    nefes()/adim() tarayıcıya ekranı çizecek süre bırakır. Slaytlar yalnız opacity/transform canlandırmasıdır; ekran kartında yürür,
    ana iş parçacığı meşgulken de akar. Bütün dosyalar inip ilk kareler perde arkasında çizilmeden düğme açılmaz. */
-const VSUR_=68;/* index.html'deki VSUR ile aynı olmalı: eski sayfa yeni dosyalarla karışırsa oyun kendini onarır */
+const VSUR_=69;/* index.html'deki VSUR ile aynı olmalı: eski sayfa yeni dosyalarla karışırsa oyun kendini onarır */
 const YUKLE={
  /* ---- kendini onarma: saklanan eski dosyalar silinir, hepsi sunucudan yeniden alınır, sayfa bir kez daha açılır. Kayıtlara dokunmaz ---- */
  onr(){return +(new URLSearchParams(location.search).get('onr'))||0},
@@ -28,7 +28,10 @@ const YUKLE={
    'Güneş denize iner, pencereler tek tek yanar. Her ışığın altında bir sofra, her sofrada bir hikâye vardır.'];
   YUKLE.$('yip').innerHTML=ip.map((t,i)=>'<span style="animation-delay:'+(i*9)+'s">'+t+'</span>').join('')},
  /* betikler sırayla çalışır; her birinden sonra ekran çizilir: ilk saniyeden slayt görünür */
- async betikler(){const L=[...document.querySelectorAll('script[type=vira]')];for(const e of L){const l=document.createElement('link');l.rel='preload';l.as='script';l.href=e.getAttribute('src');document.head.append(l)}
+ async betikler(){
+  /* üst üste üç açılış yarıda kapandıysa (telefon belleği) kendiliğinden döngüye girme: oyuncuya söyle, isterse en hafif kipte yeniden dene */
+  if(!window.TEST&&matchMedia('(pointer:coarse)').matches)try{if(+localStorage.getItem('tb_acilis')>=3){localStorage.setItem('tb_acilis',2);return YUKLE.hata('Telefonun belleği oyuna yetmedi, sayfa her seferinde kapandı. Diğer sekmeleri ve açık uygulamaları kapatıp yeniden dene; oyun en hafif ayarla açılacak.')}}catch(e){}
+  const L=[...document.querySelectorAll('script[type=vira]')];for(const e of L){const l=document.createElement('link');l.rel='preload';l.as='script';l.href=e.getAttribute('src');document.head.append(l)}
   const im=document.querySelector('#ysl img');if(im&&!window.TEST)await Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);await YUKLE.birak();
   /* 3B yoksa ya da bir dosya inmezse oyuncu %14'te bekletilmez: ne olduğu yazılır, yeniden denenir */
   if(!window.TEST){let v;try{const c=document.createElement('canvas');v=c.getContext('webgl2')||c.getContext('webgl');v?.getExtension('WEBGL_lose_context')?.loseContext()}catch(e){}if(!v)return YUKLE.hata('3B görüntü açılamadı. Tarayıcını kapatıp yeniden aç; olmazsa başka tarayıcıda ya da güncel bir telefonda dene.');
@@ -44,16 +47,17 @@ const YUKLE={
  async nefes(k,ad){if(!YUKLE.dol())return;if(k)YUKLE.yaz(ad||YUKLE.$('yyz').textContent.split(' · ')[0],k);await YUKLE.birak()},
  /* perde arkasında ısınma: dosyalar insin, başlangıç yerinin çevresi ve şehre süzülüş bir kez çizilsin */
  async isit(){
+  /* telefonda en dolu an: görünen slayt dışındakiler bellekten çıkar */if(TEL){const a=[...document.querySelectorAll('#ysl img')];if(a.length>1){const g=e=>{let o=1;for(let p=e;p&&p.id!=='ysl';p=p.parentElement)o*=+getComputedStyle(p).opacity;return o},b=a.reduce((x,y)=>g(y)>g(x)?y:x);for(const e of a){let p=e;while(p.parentElement&&p.parentElement.id!=='ysl')p=p.parentElement;if(e===b){p.style.animation='none';p.style.opacity=1;e.style.opacity=1}else{e.removeAttribute('srcset');e.src='';p.remove()}}}}
   if(!window.TEST){const t0=performance.now();
    while(performance.now()-t0<25000&&(YUKLE.bek>0||performance.now()-YUKLE.son<500)){YUKLE.yaz('Karakterler geliyor',Math.min(.91,.86+(performance.now()-t0)/25000*.05));await new Promise(r=>setTimeout(r,120))}
    try{
     const bak=async(p,l)=>{cam.position.set(...p);cam.lookAt(...l);cam.updateMatrixWorld();sky.position.copy(cam.position);vis(1);ciz();await YUKLE.birak()};
     /* yavaş cihazda uzamasın: en çok 14 saniye */const t1=performance.now(),gec=()=>performance.now()-t1>14000,h=S.h;S.mode='ride';
     /* kaza parçaları ve ayrıntılı araçlar da bir kez çizilir: ilk çarpmada oyun takılmasın */
-    {const D=HSR.hav(),G=[],x=S.x+Math.sin(h)*7,z=S.z-Math.cos(h)*7,y=ground(x,z);D.m.count=1;D.m.setMatrixAt(0,new THREE.Matrix4().makeTranslation(x,y+.5,z));D.km.visible=true;const d=D.du[0].o;d.visible=true;d.position.set(x,y+1,z);
+    if(!(TEL&&HFF.k)){const D=HSR.hav(),G=[],x=S.x+Math.sin(h)*7,z=S.z-Math.cos(h)*7,y=ground(x,z);D.m.count=1;D.m.setMatrixAt(0,new THREE.Matrix4().makeTranslation(x,y+.5,z));D.km.visible=true;const d=D.du[0].o;d.visible=true;d.position.set(x,y+1,z);
      for(const tip of TEL?['sedan']:['sedan','hatch','suv','ticari']){if(gec())break;YUKLE.yaz('Trafik hazırlanıyor',.92);const v=new Arac({id:'isin_'+tip,tip,x,z,h,renk:'#8c8f94'}),M=vArac(v);M.G.position.set(x,y,z);scene.add(M.G);G.push(M.G);await bak([S.x,S.y+2.2,S.z],[x,y+.8,z]);M.G.visible=false}
      for(const g of G)scene.remove(g);D.m.count=0;D.km.visible=d.visible=false}
-    S.mode='dive';for(const k of[.15,.5,.8]){if(gec())break;YUKLE.yaz('Meydan’a varılıyor',.92+k*.03);await bak([lerp(-300,S.x,k),lerp(330,S.y+3,k),lerp(-1500,S.z,k)],[S.x,S.y+2,S.z])}
+    S.mode='dive';for(const k of TEL&&HFF.k?[.8]:[.15,.5,.8]){if(gec())break;YUKLE.yaz('Meydan’a varılıyor',.92+k*.03);await bak([lerp(-300,S.x,k),lerp(330,S.y+3,k),lerp(-1500,S.z,k)],[S.x,S.y+2,S.z])}
     S.mode='ride';for(let i=0;i<(TEL?4:8);i++){if(gec())break;const a=h+i*Math.PI*2/(TEL?4:8);YUKLE.yaz('Meydan’a varılıyor',.95+i*.004);await bak([S.x-Math.sin(a)*5,S.y+2.4,S.z+Math.cos(a)*5],[S.x+Math.sin(a)*20,S.y+2,S.z-Math.cos(a)*20])}
     for(let i=0;i<14&&!gec();i++){frame(1/60);await YUKLE.birak()}
    }catch(e){console.warn('ısınma',e)}

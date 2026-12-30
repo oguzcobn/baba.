@@ -2,7 +2,7 @@
 /* ---- Işık motoru: HDR gökyüzünden ortam ışığı, iki kademeli gölge, foto dokulu fiziksel malzemeler, son işlem ---- */
 const TEL=matchMedia('(pointer:coarse)').matches;
 const W1=new THREE.DataTexture(new Uint8Array([188,188,188,255]),1,1);W1.needsUpdate=true;W1.colorSpace=THREE.SRGBColorSpace;
-const tload=(f,srgb=1,rep=1)=>{const t=new THREE.TextureLoader().load('foto/'+f,function hz_(){if(typeof HFF==='undefined')return void setTimeout(hz_,30);t.ok=1;if(TEL&&t.image.width>1600)t.image=HFF.kucult(t.image,.5);HFF.sal(t)});t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=TEL?4:16;return t};
+const tload=(f,srgb=1,rep=1)=>{const t=new THREE.TextureLoader().load('foto/'+f,function hz_(){if(typeof HFF==='undefined')return void setTimeout(hz_,30);t.ok=1;if(TEL&&t.image.width>1600)t.image=HFF.kucult(t.image,.5);HFF.boy(t);HFF.sal(t)});t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=TEL?4:16;return t};
 const TX={cim:tload('cim.jpg'),orman:tload('orman.jpg'),beton:tload('beton.jpg'),asfalt:tload('asfalt.jpg'),siva:tload('siva.jpg'),kiremit:tload('kiremit.jpg'),kiremitN:tload('kiremit_n.jpg',0),parke:tload('parke.jpg'),parkeN:tload('parke_n.jpg',0),tas:tload('tas.jpg'),kaya:tload('kaya.jpg'),yaya:tload('yaya.webp',1,0),agac:tload('agac.webp',1,0),ot:tload('ot.webp',1,0)};
 TX.agac.anisotropy=TX.ot.anisotropy=2;
 // bütün malzemelerin ortak kullandığı değerler
