@@ -1,4 +1,5 @@
 # BABA. — Durum
+- 2026-12-30 Kadim Yarık v720: ANKA (37. kahraman), ateş kuşu, küllerinden doğma
 - 2026-12-30 Kadim Yarık v719: logolu açılış animasyonu; oyunlar listesi 36 kahraman
 - 2026-12-30 Kadim Yarık v718: yeni vektör logo, güncel kahramanlı kapak, 36 kahraman
 - 2026-12-30 Kadim Yarık v717: 36 kahramanın mini görselleri tek stilde
