@@ -1,4 +1,5 @@
 # BABA. — Durum
+- 2026-12-30 Kadim Yarık v713: TULPAR'ın yılanları gerçekçi 3B çekimle yenilendi (R dev yılan, K yılanı, rün tuzağı).
 - 2026-12-29: Kadim Yarık'a 20. kahraman HUMAN eklendi (video dahil). Ayrıntı ve kaynak depo uyarısı games/kadim-yarik/DURUM.md.
 - 2026-12-23: RUNA'NIN İZİNDE. dövüşü yenilendi: hareket klipleri (moves.bin, CC0), karşılama/sersemletme/bitiriş, nefes çubuğu, bakış sistemi, temas gölgesi. Kaynak notu games/runa/DURUM.md.
 - 2026-12-22: RUNA’NIN İZİNDE. (3D Viking macerası) Oyunlar'a eklendi: games/runa, rota #runa, kapak img/library/runa-shot.jpg. Three 0.180 yerel (games/_lib/three@0.180.0). BABA SDK var. Ses kaynakları ve lisansları games/runa/SESLER.md (Wesnoth GPL; silinmemeli). Ayrıntı games/runa/DURUM.md.
