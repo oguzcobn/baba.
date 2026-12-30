@@ -1,4 +1,5 @@
 # BABA. — Durum
+- 2026-12-30 Kadim Yarık v716: STUDIO-01 (plazma tüfekli koruma robotu) eklendi
 - 2026-12-30 Kadim Yarık v715: ZİGANA (orman kaplanı) ve SAMYELİ (çöl gezgini) eklendi; CLAUDE ve GPT yeni videolar
 - 2026-12-30 Kadim Yarık v714: 32. kahraman EVREN (billur ejder), 33. kahraman MUVAKKİT (vakit bekçisi); SİDRA KORS ve YANKI videoları yenilendi.
 - 2026-12-30 Kadim Yarık v713: TULPAR'ın yılanları gerçekçi 3B çekimle yenilendi (R dev yılan, K yılanı, rün tuzağı).
