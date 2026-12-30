@@ -76,3 +76,4 @@
 - 2026-12-30: Kadim Yarık v710: 29. kahraman ZEMHERİ (buz postacısı, paten). Geri dönüş: bu commit'i revert et.
 - 2026-12-30: ÜÇ DİYAR Oyunlar'a eklendi (games/uc-diyar, rota #uc-diyar; Three 0.180 yerel, postprocessing ve shaders games/_lib altına eklendi, dış bağlantı yok, BABA SDK bağlı): 72 kartlık 3D kart savaşı, deste, paket, rütbe, üç zorluk. Kayıt uc_diyar_v1. Notu games/uc-diyar/DURUM.md. SW baba-v362. Geri dönüş: bu commit'i revert et.
 - 2026-12-30: ÜÇ DİYAR v2: arayüz baştan çizildi (gece mavisi cam, altın ana düğme, yaylı ve kıvılcımlı animasyonlar, alttan açılan menüler, alt gezinme çubuğu; Archivo yazı tipi). Kayıt anahtarı aynı. SW baba-v363. Geri dönüş: bu commit'i revert et.
+- 2026-12-30: Kadim Yarık v712: 30. ve 31. kahraman KAPTAN POYRAZ ve TULPAR; karakter videolarından küçük yıldız kaldırıldı. Geri dönüş: bu commit'i revert et.
