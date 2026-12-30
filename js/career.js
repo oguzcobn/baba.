@@ -1491,7 +1491,7 @@ const Career = (() => {
     const dn = ds ? Object.values(ds.picks || {}).filter(Boolean).length : 0;
     host.innerHTML = `<section id="career-section" class="cr cr-start">
       <header class="dk-cover"><div class="dk-art"></div><div class="dk-label">BABA. / ${T('FUTBOL MENAJERLİĞİ','FOOTBALL MANAGEMENT')}</div>
-<h1>DOKSAN<span>.</span></h1><p>${T('90 dakika. Bir ömürlük kariyer.', '90 minutes. A lifetime in football.')}</p></header>
+<h1 aria-label="DOKSAN">${DK.logo.svg()}</h1><p>${T('90 dakika. Bir ömürlük kariyer.', '90 minutes. A lifetime in football.')}</p></header>
       ${recoveryHTML()}${slotList.length || !recovery ? `<section class="dk-saves-strip"><p class="eyebrow">${T('KAYITLI KARİYERLER','SAVED CAREERS')}</p><div class="dk-slots">${slotList.slice(0, 4).map(x => `<button data-slot-open="${esc(x.sid)}"><b>${esc(x.name)}</b><small>${esc(LG_LABEL()[x.league] || '')} · ${T('Sezon','Season')} ${x.season} · ${T('Hafta','Week')} ${Math.min(x.week + 1, x.weeks)}</small></button>`).join('')}<button data-a="saves" class="alt"><b>💾 ${T('Kayıtlar', 'Saves')}</b><small>${T('yedekler, içe aktarma','backups, import')}</small></button></div></section>` : ''}
       <section class="cr-league-setup"><p class="eyebrow">FM CLASSIC · ${T('LİG SEÇİMİ','LEAGUE SELECT')}</p><h2>${T('Kariyerine nerede başlayacaksın?','Where will your career begin?')}</h2><div class="cr-league-list">${[['tr','🇹🇷',T('Türkiye','Türkiye')],...Object.entries(EURO_LEAGUES).map(([k,v])=>[k,v.flag,v.name])].map(([k,flag,name])=>`<button class="cr-league-pick ${setupLeague===k?'on':''}" data-league="${k}" aria-pressed="${setupLeague===k}"><span>${flag}</span><strong>${name}</strong><small>${k==='tr'?T('4 lig','4 leagues'):EURO_LEAGUES[k].clubs.length+' '+T('takım','clubs')}</small></button>`).join('')}</div><p class="cr-data-note">${T('Avrupa kulüpleri örnek simülasyon evrenidir; kadrolar kurgusaldır, resmi EA FC 27 verisi değildir.','European clubs are an illustrative simulation universe; squads are fictional, not official EA FC 27 data.')}</p></section>
       <div class="cr-choices">
@@ -1530,7 +1530,7 @@ const Career = (() => {
     if (m.identity && typeof ClubID !== 'undefined' && ClubID.get()) { const c = ClubID.get(); Object.assign(m, { name: c.name || m.name, short: c.short || ClubID.autoShort(c.name) || m.short, c1: c.c1, c2: c.c2, kit: c.kit }); }
     const body = tab === 'squad' ? squadTab() : tab === 'transfer' ? transferTab() : tab === 'league' ? leagueTab() : tab === 'club' ? clubTab() : centerTab();
     host.innerHTML = ICZ(`<section id="career-section" class="cr">
-      <header class="cr-head">${logoOf(m, 58)}<div class="cr-id"><p class="eyebrow">DOKSAN. · ${esc(LG_LABEL()[S.myLeague]||'')} · ${T('Sezon', 'Season')} ${S.season} (${S.year}/${String(S.year + 1).slice(2)})</p><h1>${esc(m.name)}</h1></div>
+      <header class="cr-head">${logoOf(m, 58)}<div class="cr-id"><p class="eyebrow dk-mark"><span class="dk-sr">DOKSAN</span>${DK.logo.svg()}${esc(LG_LABEL()[S.myLeague]||'')} · ${T('Sezon', 'Season')} ${S.season} (${S.year}/${String(S.year + 1).slice(2)})</p><h1>${esc(m.name)}</h1></div>
         <div class="cr-head-kits" aria-label="${T('Formalar', 'Kits')}"><figure>${jersey(m, { size: 58, title: T('1. forma (iç saha)', 'Home kit') })}<figcaption>${T('1. forma', 'Home')}</figcaption></figure><figure>${jersey(m, { size: 58, away: true, title: T('2. forma (deplasman)', 'Away kit') })}<figcaption>${T('2. forma', 'Away')}</figcaption></figure></div>
         <div class="cr-kpis"><span class="chip">💰 <b>${M(S.budget)}</b></span><span class="chip">📅 ${T('Hafta', 'Week')} <b>${Math.min(S.week + 1, activeWeeks())}/${activeWeeks()}</b></span><span class="chip">🏆 <b>${rank}.</b></span><span class="chip">⭐ <b>${rating()}</b></span></div></header>
       <nav class="cr-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" aria-selected="${tab === k}" class="cr-nav-tile ${tab === k ? 'on' : ''}" data-tab="${k}"><span class="cr-nav-icon" aria-hidden="true">${l.split(' ')[0]}</span><span class="cr-nav-text">${l.slice(l.indexOf(' ') + 1)}</span></button>`).join('')}</nav>
@@ -2078,6 +2078,7 @@ const Career = (() => {
     if (r.status === 'ok') { if (adopt(r.state, r.raw)) save(); }
     else if (r.status === 'corrupt') { recovery = { why: r.why, raw: r.raw, safe: false, found: null }; secure(); }
     setupLeague = S?.league || 'tr'; render(); refreshSlots();
+    DK.logo.play({ line: T('90 dakika. Bir ömürlük kariyer.', '90 minutes. A lifetime in football.'), skip: T('Geçmek için dokun', 'Tap to skip') });
     const cur = S; if (cur) SM().newer(cur).then(n => { if (n && S === cur) { adopt(n); SM().save(S, true); render(); } }).catch(() => {});
   }
   // test ve diğer modüller için küçük bir API

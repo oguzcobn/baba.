@@ -377,3 +377,14 @@ html[lang=en] .cr-acad-row.new::before{content:"NEW"}
 .dk-report .crm-row{flex-wrap:wrap}
 .dk-money{border-block:1px solid #ffffff21;padding:13px 0}
 @media(prefers-reduced-motion:reduce){.dk-map,.dk-analysis,.dk-duel div:before{animation:none}}
+
+/* DOKSAN — logo ve açılış animasyonu */
+#careerRoot .dk-cover h1{letter-spacing:0;line-height:0;margin:18px 0 16px}
+#careerRoot .dk-cover h1 .dk-logo{width:min(100%,clamp(250px,46vw,680px));height:auto;overflow:visible;filter:drop-shadow(0 4px 22px #00131888)}
+.dk-mark .dk-logo{height:.95em;width:auto;vertical-align:-.1em;margin-right:.9em}
+.dk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.dk-intro{position:fixed;inset:0;z-index:2147483000;background:#07130f;overflow:hidden;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;outline:none}
+.dk-intro svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.dk-intro p{position:absolute;left:50%;margin:0;width:92%;text-align:center;color:#c6ff4f;font:700 clamp(19px,2vw,30px)/1.3 "Sofia XC","Arial Narrow",Arial,sans-serif;letter-spacing:.14em;text-wrap:balance;text-transform:uppercase;opacity:0}
+.dk-intro small{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;color:#ffffff8c;font:500 13px/1.4 system-ui,Arial,sans-serif}
+@media(max-width:480px){#careerRoot .cr-head-kits figcaption{display:none}#careerRoot .cr-head .cr-id h1{font-size:19px;letter-spacing:-.02em}}

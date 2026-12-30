@@ -1,5 +1,9 @@
 # DOKSAN — Değişiklikler
 
+## v0.13.0 — 2026-12-30 (canlıda) · Yeni logo ve açılış animasyonu
+- Yeni vektörel logo (`doksan/presentation/logo.js`): O harfi kale, top sağ üst köşede, yani "doksanda". Giriş ekranı, kulüp başlığı ve kütüphane kapağında.
+- Açılış animasyonu (3,2 sn): top doksana girer, file dalgalanır, kamera geri çekilip yazıyı açar. Sayfa başına bir kez oynar, dokununca geçilir, "hareketi azalt" ayarında oynamaz.
+
 ## v0.12.1 — 2026-12-24 (canlıda) · Topu yakalama ve sürme
 - Topun yanındaki oyuncu aynı hızda koşup beklemez: topun hızına kapanma hızı ekleyerek yetişir, yavaş ve alçak topu hemen alır.
 - İlk dokunuş yumuşatıldı; sürüşte top oyuncunun gerçek hızına göre itilir, hızlıyken bir dokunuşta dönülebilecek açı sınırlı.
