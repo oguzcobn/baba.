@@ -3,7 +3,7 @@
    Eskiden şehir tek seferde kuruluyor, tarayıcı o sürede kilitleniyordu. Artık kurulum küçük parçalara bölünür: her parçadan sonra
    nefes()/adim() tarayıcıya ekranı çizecek süre bırakır. Slaytlar yalnız opacity/transform canlandırmasıdır; ekran kartında yürür,
    ana iş parçacığı meşgulken de akar. Bütün dosyalar inip ilk kareler perde arkasında çizilmeden düğme açılmaz. */
-const VSUR_=63;/* index.html'deki VSUR ile aynı olmalı: eski sayfa yeni dosyalarla karışırsa oyun kendini onarır */
+const VSUR_=65;/* index.html'deki VSUR ile aynı olmalı: eski sayfa yeni dosyalarla karışırsa oyun kendini onarır */
 const YUKLE={
  /* ---- kendini onarma: saklanan eski dosyalar silinir, hepsi sunucudan yeniden alınır, sayfa bir kez daha açılır. Kayıtlara dokunmaz ---- */
  onr(){return +(new URLSearchParams(location.search).get('onr'))||0},
@@ -18,13 +18,15 @@ const YUKLE={
   const f=window.fetch;window.fetch=function(u,...a){const p=f.call(this,u,...a);if(/^(https?:)?\/\//.test(String(u?.url||u)))return p;YUKLE.bek++;const b=()=>{YUKLE.bek--;YUKLE.son=performance.now()};
    return p.then(r=>{let k=0;const s=()=>{if(!k){k=1;b()}};for(const m of['json','arrayBuffer','text','blob']){const g=r[m]?.bind(r);if(g)r[m]=()=>g().finally(s)}setTimeout(s,15000);if(!r.ok)s();return r},e=>{b();throw e})};
   /* her slaytın kendi hikâyesi: sıra ve süre slaytlarla aynı */
-  const ip=['Bir şehir önce meydanından tanınır. Çınarların altında çaylar tazelenir; burada kimse yabancı kalmaz, en fazla tanışmamıştır.',
-   'Yol denize paralel uzar, dalga sesi motora karışır. Trabzonlu yönünü tabeladan değil, Karadeniz’den bilir.',
-   'Akşam olur, Uzun Sokak’ın ışıkları yanar. “Bir tur atalım” diye çıkılır, bin selamdan sonra eve dönülür.',
+  const ip=['Yol denize paralel uzar, dalga sesi motora karışır. Trabzonlu yönünü tabeladan değil, Karadeniz’den bilir.',
+   'Bir şehir önce meydanından tanınır. Çınarların altında çaylar tazelenir; burada kimse yabancı kalmaz, en fazla tanışmamıştır.',
    'Denize bakan bu taşlar on üçüncü yüzyıldan beri ayakta. İmparatorlar geçti, dualar değişti; Ayasofya rüzgârı dinlemeyi hiç bırakmadı.',
+   'Akşam olur, Uzun Sokak’ın ışıkları yanar. “Bir tur atalım” diye çıkılır, bin selamdan sonra eve dönülür.',
    'Semaver kaynar, şehir ayağının altına serilir. Boztepe’de güneş batarken konuşulmaz; çay soğumadan susulur.',
-   'İki keşiş bir rüyanın peşinden gelmiş, diye anlatılır. Sarp kayaya bir manastır asmışlar; Sümela o gün bugündür sisin içinden vadiyi seyreder.'];
-  YUKLE.$('yip').innerHTML=ip.map((t,i)=>'<span style="animation-delay:'+(i*8)+'s">'+t+'</span>').join('')},
+   'İki keşiş bir rüyanın peşinden gelmiş, diye anlatılır. Sarp kayaya bir manastır asmışlar; Sümela o gün bugündür sisin içinden vadiyi seyreder.',
+   'Dağ bir adım arkada, deniz bir adım önde. Arada kalan yere sığmış bir şehir: dar, dik ve inatçı.',
+   'Güneş denize iner, pencereler tek tek yanar. Her ışığın altında bir sofra, her sofrada bir hikâye vardır.'];
+  YUKLE.$('yip').innerHTML=ip.map((t,i)=>'<span style="animation-delay:'+(i*9)+'s">'+t+'</span>').join('')},
  /* betikler sırayla çalışır; her birinden sonra ekran çizilir: ilk saniyeden slayt görünür */
  async betikler(){const L=[...document.querySelectorAll('script[type=vira]')];for(const e of L){const l=document.createElement('link');l.rel='preload';l.as='script';l.href=e.getAttribute('src');document.head.append(l)}
   const im=document.querySelector('#ysl img');if(im&&!window.TEST)await Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);await YUKLE.birak();
@@ -33,9 +35,7 @@ const YUKLE={
    /* sayfa ile dosyaların sürümü tutmuyorsa hiç başlamadan onar */if(window.VSUR!==VSUR_)return YUKLE.onar('sürüm '+window.VSUR+'/'+VSUR_);
    /* bir dosya çalışırken bozulursa hemen onarılır. Öbür hatalar kurulumu durdurmaz: yalnız ilerleme de kesilirse (12 sn) onarılır */
    addEventListener('error',YUKLE.yk=e=>{if(YUKLE.ms||YUKLE.kt||!e.error)return;const m=String(e.message),f=String(e.filename||'').split('/').pop();if(/webgl|context lost/i.test(m))return YUKLE.hata('3B görüntü açılamadı. Açık sekmeleri kapatıp yeniden dene.',m);YUKLE.sh=m+' @'+f+':'+e.lineno;YUKLE.sht=performance.now();if(YUKLE.bt&&f&&YUKLE.bt.split('?')[0]===f.split('?')[0])YUKLE.onar(YUKLE.sh)});YUKLE.nobet=setInterval(()=>{if(YUKLE.ms||YUKLE.kt)return clearInterval(YUKLE.nobet);const k=YUKLE.o.toFixed(3);if(k!==YUKLE.nk){YUKLE.nk=k;YUKLE.nt=performance.now()}else if(YUKLE.sh&&performance.now()-YUKLE.sht>12000&&performance.now()-YUKLE.nt>12000&&!document.hidden)YUKLE.onar(YUKLE.sh);else if(performance.now()-YUKLE.nt>60000&&!document.hidden){YUKLE.nt=performance.now();YUKLE.$('yyz').textContent='Bağlantı yavaş, beklemeye devam et · %'+Math.round(YUKLE.o*100)}},3000)}
-  for(let i=0;i<L.length;i++){YUKLE.yaz('Şehir indiriliyor',.01+.13*i/L.length);const t=performance.now(),u=L[i].getAttribute('src');let tam=0;for(let d=0;d<4&&!tam;d++){if(d){YUKLE.$('yyz').textContent='Bağlantı koptu, yeniden deneniyor…';await new Promise(r=>setTimeout(r,900*d*d))}tam=await new Promise(r=>{const s=document.createElement('script');s.src=u+(d?(u.includes('?')?'&':'?')+'d='+d:'');s.async=false;YUKLE.bt=u.split('/').pop();s.onload=()=>{YUKLE.bt='';r(1)};s.onerror=()=>{s.remove();r(0)};document.body.append(s)})}if(!tam){console.error('betik inmedi',u);return YUKLE.hata('İnternet bağlantısı koptu; şehrin bir parçası inmedi.')}if(YUKLE.kt)return;YUKLE.bs.push([L[i].getAttribute('src'),Math.round(performance.now()-t)]);if(YUKLE.dol())await YUKLE.birak()}YUKLE.film()},
- /* açılış filmi: betikler indikten sonra gelir, oynamaya başlayınca slaytların üstünde belirir. Açılmazsa slaytlar sürer */
- film(){const y=YUKLE.$('ysl');if(!y||window.TEST||navigator.connection?.saveData||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';v.src='video/acilis.mp4?v=50';v.addEventListener('playing',()=>y.classList.add('film'),{once:true});v.addEventListener('error',()=>{y.classList.remove('film');v.remove()});y.append(v);v.play()?.catch?.(()=>{});YUKLE.vd=v},
+  for(let i=0;i<L.length;i++){YUKLE.yaz('Şehir indiriliyor',.01+.13*i/L.length);const t=performance.now(),u=L[i].getAttribute('src');let tam=0;for(let d=0;d<4&&!tam;d++){if(d){YUKLE.$('yyz').textContent='Bağlantı koptu, yeniden deneniyor…';await new Promise(r=>setTimeout(r,900*d*d))}tam=await new Promise(r=>{const s=document.createElement('script');s.src=u+(d?(u.includes('?')?'&':'?')+'d='+d:'');s.async=false;YUKLE.bt=u.split('/').pop();s.onload=()=>{YUKLE.bt='';r(1)};s.onerror=()=>{s.remove();r(0)};document.body.append(s)})}if(!tam){console.error('betik inmedi',u);return YUKLE.hata('İnternet bağlantısı koptu; şehrin bir parçası inmedi.')}if(YUKLE.kt)return;YUKLE.bs.push([L[i].getAttribute('src'),Math.round(performance.now()-t)]);if(YUKLE.dol())await YUKLE.birak()}},
  yaz(ad,k){if(k<YUKLE.o)k=YUKLE.o;YUKLE.o=k;const c=YUKLE.$('ycu'),y=YUKLE.$('yyz');if(!c)return;c.style.transform='scaleX('+k.toFixed(3)+')';y.textContent=ad+' · %'+Math.round(k*100);YUKLE.$('yuk').setAttribute('aria-valuenow',Math.round(k*100))},
  /* ekran bir kez çizilsin, sonra sürsün; gizli sekmede rAF gelmez, süre dolunca yine sürer */
  birak(){return new Promise(r=>{let k=0;const g=()=>{if(k)return;k=1;YUKLE.sn=performance.now();r()};requestAnimationFrame(()=>setTimeout(g,0));setTimeout(g,120)})},
