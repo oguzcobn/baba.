@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#040509">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Üç Diyar</title>
+<script src="../_lib/baba-sdk.js"></script>
+<script type="importmap">{"imports":{"three":"../_lib/three@0.180.0/build/three.module.min.js","three/addons/":"../_lib/three@0.180.0/examples/jsm/"}}</script>
+<style>
+@font-face{font-family:Alegreya;font-weight:800;src:url(font/alegreya-latin-800-rakam.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+20AC,U+2212}
+@font-face{font-family:Alegreya;font-weight:800;src:url(font/alegreya-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF}
+@font-face{font-family:'Alegreya Sans';font-weight:500;src:url(font/alegreya-sans-latin-500-rakam.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+20AC,U+2212}
+@font-face{font-family:'Alegreya Sans';font-weight:500;src:url(font/alegreya-sans-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF}
+@font-face{font-family:'Alegreya Sans';font-weight:800;src:url(font/alegreya-sans-latin-800-rakam.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+20AC,U+2212}
+@font-face{font-family:'Alegreya Sans';font-weight:800;src:url(font/alegreya-sans-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF}
+:root{--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;overflow:hidden;background:#040509;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#gl,#hud{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{pointer-events:none}
+#sr{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#yuk{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 45%,#2a080c,#0a0d17 55%,#040509);color:#cbb27c;font:800 40px Alegreya,serif;letter-spacing:.06em;transition:opacity .5s}
+#yuk i{display:block;width:200px;height:3px;background:#0008;overflow:hidden}
+#yuk b{display:block;height:100%;width:0;background:#8f6730}
+#yuk p{margin:0;font:500 17px/1.4 'Alegreya Sans',sans-serif;letter-spacing:0;max-width:300px;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+<div id="sr" aria-live="polite"></div>
+<div id="yuk">ÜÇ DİYAR<i><b id="cubuk"></b></i><p id="yukmsg"></p></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

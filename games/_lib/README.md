@@ -43,5 +43,15 @@ Not: cdnjs'teki `simplex-noise.min.js` yerine aynı sürümün küçültülmemi�
 | `three@0.180.0/build/three.core.min.js` | 381124 | `61ba0df005b05991` |
 | `three@0.180.0/build/three.module.min.js` | 338908 | `e2b5ee6bccd38fd6` |
 | `three@0.180.0/examples/jsm/loaders/GLTFLoader.js` | 114739 | `67ac5551fdafa6e3` |
+| `three@0.180.0/examples/jsm/postprocessing/EffectComposer.js` | 8477 | `4b8c855f28eed257` |
+| `three@0.180.0/examples/jsm/postprocessing/MaskPass.js` | 4694 | `7cd08eee9d5d6f55` |
+| `three@0.180.0/examples/jsm/postprocessing/OutputPass.js` | 4029 | `f5b81c96e76b6b28` |
+| `three@0.180.0/examples/jsm/postprocessing/Pass.js` | 4218 | `444b409c235ead98` |
+| `three@0.180.0/examples/jsm/postprocessing/RenderPass.js` | 4112 | `fd91229aacc5830e` |
+| `three@0.180.0/examples/jsm/postprocessing/ShaderPass.js` | 3228 | `e2500a5913b26bbf` |
+| `three@0.180.0/examples/jsm/postprocessing/UnrealBloomPass.js` | 14388 | `d92742959879b461` |
+| `three@0.180.0/examples/jsm/shaders/CopyShader.js` | 729 | `a33057d5ac91c433` |
+| `three@0.180.0/examples/jsm/shaders/LuminosityHighPassShader.js` | 1291 | `5044f780b6e6cf86` |
+| `three@0.180.0/examples/jsm/shaders/OutputShader.js` | 1876 | `353479f77a8d7e26` |
 | `three@0.180.0/examples/jsm/utils/BufferGeometryUtils.js` | 35539 | `fda7e946b8e0b5ab` |
 | `three@0.180.0/examples/jsm/utils/SkeletonUtils.js` | 11062 | `0761b1e003917b21` |

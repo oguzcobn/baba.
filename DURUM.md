@@ -74,3 +74,4 @@
 - 2026-12-26: Kadim Yarık v4: 16 kahraman (yeni: Attila, Katran), 154+ gerçek hareket kaydı (CMU), bölüm olayları ve 3 yıldızlı karne, 8 özel düşman. SW v332. Kayıt anahtarı aynı. Geri dönüş: bu commit'i revert et.
 - 2026-12-29: Kadim Yarık v709: ALAZ'ın K ateş topu onarıldı (v708'de ateşlenir ateşlenmez kayboluyordu). Geri dönüş: bu commit'i revert et.
 - 2026-12-30: Kadim Yarık v710: 29. kahraman ZEMHERİ (buz postacısı, paten). Geri dönüş: bu commit'i revert et.
+- 2026-12-30: ÜÇ DİYAR Oyunlar'a eklendi (games/uc-diyar, rota #uc-diyar; Three 0.180 yerel, postprocessing ve shaders games/_lib altına eklendi, dış bağlantı yok, BABA SDK bağlı): 72 kartlık 3D kart savaşı, deste, paket, rütbe, üç zorluk. Kayıt uc_diyar_v1. Notu games/uc-diyar/DURUM.md. SW baba-v362. Geri dönüş: bu commit'i revert et.

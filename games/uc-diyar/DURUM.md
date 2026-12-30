@@ -1,0 +1,25 @@
+# ÜÇ DİYAR — Durum
+- 2026-12-30 (3): Arayüz yenilendi: `js/dugme.js` levha, düğme, başlık ve simgeleri ekranın gerçek piksel yoğunluğunda (en çok 3x) bir kez çizip saklar; `hud.adim` hareketi verir (basınca yaylanma, ışık süpürmesi, kıvılcım, fareyle ışıma, sırayla geliş, levha açılıp kapanması, ekran geçişi). Hareketi azalt ayarı açıksa sürekli ışımalar durur. 3D sahne güçlü telefonda 2,5x, yavaşlarsa 2x ve altına iner. BABA. Oyunlar'a eklendi (#uc-diyar).
+- 2026-12-30 (2): 5 kart eklendi (art 68-72): Kübalı Boksör, Erdoğdulu Tabut Kemal, Avcı Ergün Dede, Hezârfen Ahmed Çelebi, Tomris Hatun. Toplam 72 kart. Karakterler arka plandan ayrıldı, arkada kalan boşluk resmin kendi dokusuyla dolduruldu; kart çizimleri aynı.
+- Yeni arka plan `js/sahne.js`: küçük dokuya çizilen lacivert-kızıl girdap, üç kat yıldız, ışık huzmesi, işlemeli pirinç dişliler, dört taşlı halka, ince sis, ara sıra bulut içi çakma, çelik-pirinç savaş masası. Önde olan tarafa göre gökyüzü kızıla ya da laciverte kayar (`arka.mt`). Yavaş cihazda girdap üç karede bir çizilir.
+- 2026-12-30: Geliştirme raporundaki 1-6. aşamalar yapıldı. Yayınlanmadı.
+  - Okunur savaş: açılan kartın adı ve yeteneği altta yazar (`hud.goster`), masadaki kartta yalnız büyük güç rozeti (`CardView.mini`), koyduğun kart açık durur ve diyar puanına katacağı görünür (`tahmin`, `LocView.proj`), önce kimin açacağı yazar, savaş günlüğü (`GUN`), HIZLANDIR.
+  - Animasyon: `js/atak.js` 12 elemente ayrı saldırı, saldıran kart hamle yapar (`hamle`), diyar el değiştirme anı (`degisim`), maç sonu diyar diyar (`finale`), kamera yaklaşması (`World.focus`).
+  - Diyarlar: bölge resminde canlı hava (`HAVA_GL`), önde olan tarafın şeridi ışır (`LocView.lead`).
+  - Ekranlar: `js/ekran.js` ana menü, nasıl oynanır, deste, paket, maç sonu, bahis, günlük (hepsi 2B tuvalde). Kayıt `js/kayit.js` (`uc_diyar_v1`): koleksiyon, deste, yıldız/rütbe, zorluk, hız, ses.
+  - Bahis: 1 yıldız; Meydan Oku gelecek tur katlar, son tur kendiliğinden katlar, en çok 8. Rakip de meydan okuyabilir ya da çekilebilir. Çekilene kart yok.
+  - Zor seviye: `js/zeka.js`, adayları maç sonuna kadar rastgele oynatarak seçer; rakibin elini ve deste sırasını bilmez. Oyuncu düşünürken karede 4 ms çalışır.
+  - `engine.js` küçük ekler: `chance`, `think().top`. Denge: Gökyüzü Geyiği +10→+5, Güneş Çarkı +40→+25, Gök Balinası açılınca +30, Zaman Mimarı kendine +25, Fırtına Pilotu 20 hasar, Uzay Korsanı çaldığı karta +25, Şimşek Kahramanı uçunca +20, Kristal Kâhini +15. Kazanma aralığı %40-65'ten %45-60'a indi (yazılar cards.js'te güncel).
+  - `fx.js`: yalnız halka başlangıcındaki dolu parlama yumuşatıldı.
+  - Deneme: `?mac=1` menüyü atlar. Kalan: 7. aşama (gerçek iPhone, ses, fps), BABA. yayını.
+- 2026-12-29 (3): Görünüm yetişkin/karanlık hale getirildi: karartılmış çelik ve eski pirinç çerçeveler, köşesi kesik levhalar, ince konturlu yazı, siyaha yakın lacivert-kızıl zemin, kor ve duman, kesik izi, çarpmada anlık duraklama, daha sert kırılma. Kart çizimleri aynı; maç sahnesinde yalnız genel ışık/karşıtlık katmanı var (`board.js` `grade`), büyütülmüş kartta kapalı.
+- Elde 5+ kart: güç rozeti sol tarafa, bedelin altına iner (`CardView.compact`); 7 kartta bile hepsi görünür.
+- 2026-12-29 (2): Tek maç baştan sona oynanıyor (PROMPT 1-5). Yayınlanmadı.
+- Dosyalar: `index.html` · `js/main.js` maç akışı, olay→animasyon (`E` tablosu), dokunma, büyütme, sinematik · `js/card3d.js` 3D kart, çerçeveler, kırılma, büyük kart · `js/board.js` sahne, kamera, bölgeler, yer konumları, kalite ayarı · `js/hud.js` ekran üstü arayüz (tek 2B tuval, yalnız değişince çizilir).
+- Değişmedi: `meta.js`.
+- Arka plan kırpması: kartta üst %6,5, yan ve alt %2-3; bölgede daha fazla. Eski ikon kalıntısı görünmüyor (70 kart tek tek çizilip bakıldı).
+- `meta.js` notu: 66 (Dünya Ağacı Ruhu) üst boşluğu 0,741 yazıyor, gerçekte 0,06. Kod 0,5 üstünü yok sayar.
+- Yazı tipi: `font/*-rakam.woff2` aynı Alegreya, rakamları tam boy (skor okunaklı olsun diye).
+- Deneme adresi: `?tohum=7&zorluk=0-2&deste=12 kimlik&rakip=12 kimlik&diyar=3 kimlik`.
+- Tek dosya sürüm: `node araclar/tek-dosya.mjs cikti.html`.
+- Test: oyunun gerçek kodu tarayıcısız, yazılım WebGL2 ile 390x844'te sahte dokunuşlarla oynatıldı; toplam 130+ maç (yeni görünümle 50+), 0 hata. DENENMEDİ: gerçek tarayıcı, iPhone, ses, fps.

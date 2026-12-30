@@ -244,6 +244,7 @@ const App = (() => {
     { id: 'frontline', name: ['FRONTLINE. — Taktik 3D Savaş', 'FRONTLINE. — Tactical 3D Warfare'], tags: [['FPS', 'FPS'], ['3D', '3D'], ['Fetih · TDM', 'Conquest · TDM']], best: () => T('4 harita · 4 mod', '4 maps · 4 modes') },
     { id: 'ay1', name: ['AY-1 — Ay Görevi Simülatörü', 'AY-1 — Moon Mission Simulator'], tags: [['Uzay', 'Space'], ['3D', '3D'], ['Apollo 11', 'Apollo 11']], best: () => T('25 bölüm · 12 kamera', '25 chapters · 12 cameras') },
     { id: 'kadim-yarik', name: ['Kadim Yarık: Çoklu Evren', 'Ancient Rift: Multiverse'], tags: [['Aksiyon-platform', 'Action platformer'], ['Boss savaşı', 'Boss fights'], ['23 kahraman', '23 heroes']], best: () => { try { const n = (JSON.parse(localStorage.getItem('kadim_yarik_save_v1') || '{}').clearedStages || []).length; return n ? T(`Bölüm ${n}/4`, `Chapter ${n}/4`) : T('Yeni', 'New'); } catch (_) { return T('Yeni', 'New'); } } },
+    { id: 'uc-diyar', name: ['Üç Diyar', 'Three Realms'], tags: [['Kart savaşı', 'Card battle'], ['3D', '3D'], ['72 kart', '72 cards']], best: () => { try { const k = JSON.parse(localStorage.getItem('uc_diyar_v1') || 'null'); return k && k.mac ? T(`${k.yildiz} yıldız`, `${k.yildiz} stars`) : T('Yeni', 'New'); } catch (_) { return T('Yeni', 'New'); } } },
     { id: 'koz-ile-ayaz', name: ['Köz ile Ayaz', 'Ember and Frost'], tags: [['Kılıç düellosu', 'Sword duel'], ['3D', '3D'], ['Hikâye', 'Story']], best: () => { try { const r = JSON.parse(localStorage.getItem('koz.yol') || 'null'), d = JSON.parse(localStorage.getItem('koz.done') || '[]'); return r ? T(`Kapı ${r.st + 1}/6`, `Gate ${r.st + 1}/6`) : d.length ? T('Yol bitti', 'Road completed') : T('Yeni', 'New'); } catch (_) { return T('Yeni', 'New'); } } },
     { id: 'colde-yolcu', name: ['Çölde Yalnız Yolcu', 'Lone Traveller in the Desert'], tags: [['Hikâye', 'Story'], ['3D', '3D'], ['Asa dövüşü', 'Staff combat']], best: () => { try { const d = JSON.parse(localStorage.getItem('col_yolcu_story_v1') || 'null'); return !d ? T('Yeni', 'New') : d.done ? T('Hikâye bitti', 'Story completed') : T(`Bölüm ${d.ch + 1}/7`, `Chapter ${d.ch + 1}/7`); } catch (_) { return T('Yeni', 'New'); } } },
     { id: 'kokturk', name: ['KÖK TÜRK — Göktürk Kağanlığı', 'KÖK TÜRK — The Göktürk Khaganate'], tags: [['Tarih RPG', 'History RPG'], ['3D', '3D'], ['MS 545–630', 'AD 545–630']], best: () => T('Bozkır seferi · kuşatma', 'Steppe campaign · siege') },
@@ -439,6 +440,7 @@ const App = (() => {
     'frontline': 'img/library/frontline-hd-1600.webp',
     'ay1': 'img/library/ay1-hd-1600.webp',
     'kadim-yarik': 'img/library/kadim-yarik-hd-1600.webp',
+    'uc-diyar': 'img/library/uc-diyar-hd-1600.webp',
     'koz-ile-ayaz': 'img/library/koz-ile-ayaz-hd-1600.webp',
     'colde-yolcu': 'img/library/colde-yolcu-hd-1600.webp',
     'kokturk': 'img/library/kokturk-hd-1600.webp',
@@ -1571,6 +1573,13 @@ const App = (() => {
       tag: T('23 kahraman · 8 evren · 6 mod', '23 heroes · 8 realms · 6 modes'),
       lead: T('Sekiz evreni keşfetmek için Yarıklar Tapınağı’nı seç. Dört bölümlük macera için Hikâye’yi seç.', 'Choose the Rift Sanctuary to explore eight realms, or Story to begin the four-chapter story.'),
       tip: T('A/D yürü, Boşluk zıpla, J kombo, K menzilli, L parry, Shift atıl, E fenerden fırla, Q/F/R özel yetenekler. Telefonda yatay tut; solda analog, sağda düğmeler var.', 'A/D move, Space jump, J combo, K ranged, L parry, Shift dash, E lantern launch, Q/F/R skills. On phones play in landscape with the analog stick on the left and buttons on the right.')
+    });
+    else if (r === 'uc-diyar') openEmbeddedGame({
+      title: T('Üç Diyar', 'Three Realms'),
+      url: 'games/uc-diyar/index.html?v=1',
+      tag: T('3D kart savaşı · 72 kart · 6 tur', '3D card battle · 72 cards · 6 turns'),
+      lead: T('On iki kartlık desteni kur, kartlarını üç diyara dağıt ve altı turda ikisini al. Kazandıkça yıldız ve yeni kart gelir, bahsi katlamak istersen Meydan Oku.', 'Build a twelve-card deck, spread your cards over three realms and hold two of them after six turns. Wins bring stars and new cards. The game is in Turkish.'),
+      tip: T('Kartı tutup bir diyara sürükle, sonra Turu Bitir’e dokun. Karta dokununca büyür ve yeteneği yazar. Telefonda dik tut.', 'Drag a card onto a realm, then tap Turu Bitir (end turn). Tap a card to enlarge it and read its ability. Best in portrait on phones.')
     });
     else if (r === 'koz-ile-ayaz') openEmbeddedGame({
       title: T('Köz ile Ayaz', 'Ember and Frost'),
