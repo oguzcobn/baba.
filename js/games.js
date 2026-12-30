@@ -211,7 +211,7 @@ const App = (() => {
   /* ---------------- menü ---------------- */
   const GAMES = [
     { id: 'runa', name: ['RUNA’NIN İZİNDE. — Viking Macerası', 'TRAIL OF RUNA. — Viking Adventure'], tags: [['Aksiyon', 'Action'], ['Hikâye', 'Story'], ['3D', '3D']], best: () => T('9 bölüm · yoldaş kurt', '9 chapters · companion wolf') },
-    { id: 'trabzon-bisiklet', name: ['VİRA • Bisikletle Trabzon', 'VİRA • Trabzon by Bike'], tags: [['3D Bisiklet', '3D Cycling'], ['Keşif', 'Explore'], ['Trabzon', 'Trabzon']], best: () => T('79 durak · Kuryelik, balıkçılık ve sürüş', '79 stops · Deliveries, fishing and driving') },
+    { id: 'trabzon-bisiklet', name: ['Vira', 'Vira'], tags: [['3D Bisiklet', '3D Cycling'], ['Keşif', 'Explore'], ['Trabzon', 'Trabzon']], best: () => T('79 durak · Kuryelik, balıkçılık ve sürüş', '79 stops · Deliveries, fishing and driving') },
     { id: 'solaris', name: ['SOLARIS. — Güneş Sistemi','SOLARIS. — Solar System'], tags: [['Simülasyon','Simulation'], ['Uzay','Space'], ['3D','3D']], best: () => T('Gezegen keşfi · Uzay uçuşu','Planet exploration · Spaceflight') },
     { id: 'piksel-kupa-27', name: ['Piksel Kupa 27','Pixel Cup 27'], tags: [['Futbol','Football'], ['Arcade','Arcade'], ['İki kişilik','Two-player']], best: () => T('Tek maç · Turnuva','Single match · Cup') },
     { id: 'gokyuzunun-son-carklari', name: ['Gökyüzünün Son Çarkları', 'The Last Gears of the Sky'], tags: [['Aksiyon','Action'], ['İnşa','Building'], ['3D','3D']], best: () => T('Savaş makinesi · 3D','War machine · 3D') },
@@ -1514,7 +1514,7 @@ const App = (() => {
       tip: T('WASD yürü, Shift koş/kaçın, J ya da tık vur, Boşluk savun, K/L/U özel vuruşlar, G Boz’a komut. Mobilde yatay ekran önerilir.', 'WASD move, Shift run/dodge, J or click strike, Space block, K/L/U special strikes, G command Boz. Landscape recommended on mobile.')
     });
     else if (r === 'trabzon-bisiklet') openEmbeddedGame({
-      title: T('VİRA • Bisikletle Trabzon', 'VİRA • Trabzon by Bike'), url: 'games/trabzon-bisiklet/index.html?v=61',
+      title: 'Vira', url: 'games/trabzon-bisiklet/index.html?v=62',
       tag: T('BABA. · 3D bisiklet gezisi', 'BABA. · 3D bike ride'),
       lead: T('Meydan Büfesi’nden paket al, Faroz’da ilk avına çık. Bisikletten inince T veya Telefon üzerinden Çantam ve Mahalle menülerini aç.', 'Pick up a delivery in Meydan or fish in Faroz. Dismount and open your phone with T to find your bag and neighborhood.'),
       tip: T('W/↑ pedal, S/↓ fren, A/D ya da ← → yön. Mobilde ekrandaki düğmeleri kullan. Haritadan bir durağa geçebilirsin. Ağır gelirse görüntüyü “hafif” yap.', 'W/↑ pedal, S/↓ brake, A/D or ← → steer. Use the on-screen buttons on mobile. Jump to any stop from the map. If it runs slowly, set graphics to “hafif”.')

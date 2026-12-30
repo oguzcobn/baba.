@@ -1,4 +1,4 @@
-// VİRA — Trabzon. One Blender mesh, immutable dense GLB accessors.
+// Vira — Trabzon. One Blender mesh, immutable dense GLB accessors.
 const ViraCoast=(()=>{
  function geometry(buffer){
   const view=new DataView(buffer),n=view.getUint32(12,true);
@@ -23,7 +23,7 @@ const ViraCoast=(()=>{
    lod.position.copy(old[0].position);
    for(const o of old){o.position.sub(lod.position);far.add(o)}
    lod.addLevel(mesh,0);lod.addLevel(far,9,.14);parent.add(lod);
-  }).catch(e=>console.warn('VİRA basket fallback',e));
+  }).catch(e=>console.warn('Vira basket fallback',e));
  }
  const vert=`
  attribute vec3 speed;
