@@ -1,5 +1,8 @@
 # DOKSAN — Değişiklikler
 
+## 2026-12-30 (canlıda) · Yeni kapak
+- Oyunlar sayfasındaki kapak "Tam doksana." tanıtım görseli oldu (3 boy, sürüm numarası aynı).
+
 ## v0.13.0 — 2026-12-30 (canlıda) · Yeni logo ve açılış animasyonu
 - Yeni vektörel logo (`doksan/presentation/logo.js`): O harfi kale, top sağ üst köşede, yani "doksanda". Giriş ekranı, kulüp başlığı ve kütüphane kapağında.
 - Açılış animasyonu (3,2 sn): top doksana girer, file dalgalanır, kamera geri çekilip yazıyı açar. Sayfa başına bir kez oynar, dokununca geçilir, "hareketi azalt" ayarında oynamaz.
