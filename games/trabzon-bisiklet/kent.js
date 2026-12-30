@@ -75,9 +75,9 @@ const KENT={
    q=SEMT.devriye={p,t:0,tut:0,kayip:0,x:S.x,z:S.z,X:S.x,Z:S.z,vx:0,vz:0};
    n.rt=null;n.plan(!n.gor);NPC.st=0
   }
-  const d=SEMT.uzak(n),gorus=d<58&&Math.abs(S.y-n.y)<9&&ETK.gorus([n.x,n.y+1.2,n.z]);
+  const d=SEMT.uzak(n),gorus=(()=>{if(d>58*DRS.gor()||Math.abs(S.y-n.y)>=9)return false;/* çömelince alçak duvar ve araba da saklar */const e=DRS.alcal()*.8;S.y-=e;const g=ETK.gorus([n.x,n.y+1.2,n.z]);S.y+=e;return g})();
   q.kayip=gorus?0:q.kayip+dt;
-  if(q.kayip>12&&d>30){VIRA.aranma=Math.max(0,VIRA.aranma-1);CZD.kaydet();q.kayip=0;if(!VIRA.aranma){SEMT.silPolis();toast('İzini kaybettirdin','Aranma sona erdi.');return}}
+  if(q.kayip>(DRS.d?8:12)&&d>(DRS.d?14:30)){VIRA.aranma=Math.max(0,VIRA.aranma-1);CZD.kaydet();q.kayip=0;if(!VIRA.aranma){SEMT.silPolis();toast('İzini kaybettirdin','Aranma sona erdi.');return}}
   const k=1-Math.exp(-dt*5);
   if(gorus){q.X=S.x;q.Z=S.z;q.vx+=k*(clamp((S.x-q.x)/Math.max(dt,.001),-7,7)-q.vx);q.vz+=k*(clamp((S.z-q.z)/Math.max(dt,.001),-7,7)-q.vz)}
   q.x=S.x;q.z=S.z;

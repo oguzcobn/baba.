@@ -41,15 +41,6 @@ function landmarks(scene){
   for(let k=0;k<n;k++){const p=MPK[k],q=MPK[(k+1)%n],l=Math.hypot(q[0]-p[0],q[1]-p[1]);b.box(l+.12,.62,.32,'#b7b2a6',(p[0]+q[0])/2*.997,-.26,(p[1]+q[1])/2*.997,-Math.atan2(q[1]-p[1],q[0]-p[0]))}}
  const icM=(x,z,m)=>polyD(MPK,x,z)>m;MYD.kur(scene,b,MPK,icM);
  b.done(scene);{const p=[L.meydan.p[0]+38,L.meydan.p[1]-8];flag(scene,p[0],hAt(...p),p[1],22,7)}
- // Eski belediye binası: iki katlı, koyu bazalt cephe, kahverengi kemerli pencereler (ön yüz kuzeyde)
- {const p=T('A',571,403),q=new Build(p[0],hAt(...p),p[1],.05),B='#574d44',W='#7a3f28';q.box(54,10.4,13,'#d9d0bb',0,0,.4).box(54,10.4,.8,B,0,0,-6.4).box(55,.7,1.3,'#463e37',0,9.9,-6.5).box(54.6,.45,1.1,'#463e37',0,5.1,-6.5).box(52,.3,11,'#8b8881',0,10.4,.6);
-  for(let i=0;i<22;i++)q.arch(1.15,2.5,.3,'#463e37',-25.4+i*2.42,6.3,-6.75).arch(.9,2.3,.3,W,-25.4+i*2.42,6.4,-6.9).arch(.62,2,.3,'#33424c',-25.4+i*2.42,6.5,-7);
-  q.box(54,6,13.7,'#6e655a',0,-6,.05);for(let i=0;i<9;i++){const x=-24+i*6,e=Math.min(0,hAt(p[0]+x*Math.cos(.05)+7.4*Math.sin(.05),p[1]+x*Math.sin(.05)-7.4*Math.cos(.05))-hAt(...p));q.box(4.2,4-e,.3,W,x,.2+e,-6.75);for(const k of[-1.3,0,1.3])q.box(1.05,3.2-e,.3,'#4b5a63',x+k,.7+e,-6.9)}q.box(8,1,2,'#2f2a26',4,5.2,-7.6);for(let i=0;i<8;i++)q.box(.7,.5,.5,i%2?'#c23b52':'#59763d',.6+i,6.2,-8.3);
-  q.blk(27.5,7,0,0,11);q.done(scene);flag(scene,p[0]+4,hAt(...p)+5.2,p[1]-7.6,11,3)}
- // İskenderpaşa Camii: alçak son cemaat yeri, kiremit çatı, kubbe, çizgili minare
- {const p=T('A',596,416),q=new Build(p[0],hAt(...p),p[1],.05),C='#a5977f';q.box(17,6.4,15,C,0,0,1);q.box(19,5,6,C,0,0,-9);q.cyl(14,8,2.2,'#b5654a',0,5.2,-8.6,4,.785);q.cyl(6.6,6.4,1.6,C,0,6.4,1,12).dome(6.3,LEAD,0,8,1,.62);
-  for(const x of[-7.4,-3.8,3.8,7.4])q.arch(2.7,4.1,.4,'#5b3a2a',x,.1,-12.1);q.box(4.4,6.6,1,'#4d463e',0,0,-12.2).arch(2.6,4.4,.4,'#2c2622',0,0,-12.8);
-  q.box(3.4,6,3.4,C,11,0,-3);for(let i=0;i<14;i++)q.cyl(1.25-i*.012,1.24-i*.012,1.15,i%2?'#a8553f':'#e6dcc8',11,6+i*1.15,-3,12);q.cyl(1.2,1.9,.8,'#cfc6b2',11,19,-3,12).cyl(1.9,1.9,.9,'#e6dcc8',11,19.8,-3,12).cyl(1.05,1,4,'#e6dcc8',11,20.7,-3,12).cyl(1.2,.05,5.4,'#59666c',11,24.7,-3,12);q.blk(9.5,10,0,-2,12).blk(1.8,1.8,11,-3,30);q.done(scene)}
  // Ortahisar Fatih Camii
  // 2021 öncesi/sonrası dış cephe fotoğraflarına göre: taş gövde, tuğla kemer ve kasnak, ahşap revak, koyu taş minare
  b=at('ortahisar',.05);const SG='#a39d90',BRK='#b98a72',RT='#b0503c',WD='#8a4527',DK='#6b6a66';
@@ -629,6 +620,7 @@ function landmarks(scene){
   for(const s of[-1,1]){const t=cvs(256,256,c=>{c.fillStyle='#2f5f7a';c.fillRect(0,0,256,256);c.beginPath();c.arc(128,128,118,0,7);c.fillStyle='#c8202c';c.fill();c.beginPath();c.arc(128,128,92,0,7);c.fillStyle='#fff';c.fill();c.fillStyle='#111';c.font='700 66px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('4,8 m',128,132)}),m=new THREE.Mesh(new THREE.PlaneGeometry(.95,.95),SM_({map:t,roughness:.5}));m.position.set(x+s*1.98,Y-.32,s>0?720.5:705.5);m.rotation.y=s*1.5708;scene.add(m)}
   b.done(scene)}
  // ==== Meydan: lise, otel, sinemalar, mağazalar ====
+ CVR.kur(scene,lm2,SM_({vertexColors:true,roughness:.8}),camI,cam_);
  // binanın sokağa bakan yüzü: +z dışarı
  const yuz=(id,S_)=>{const B=OZ[id];if(!B)return null;let en=null;for(const[a,h,g]of[[0,B.w/2,B.d],[1.5708,B.d/2,B.w],[3.1416,B.w/2,B.d],[-1.5708,B.d/2,B.w]]){const n=[Math.cos(B.q+a),Math.sin(B.q+a)],e=(S_[0]-B.x)*n[0]+(S_[1]-B.z)*n[1]-h;if(!en||e>en.e)en={e,n,h,g}}
   const o=[B.x+en.n[0]*en.h,B.z+en.n[1]*en.h],r=Math.atan2(-en.n[0],en.n[1]),c=Math.cos(r),s=Math.sin(r),W=(x,z)=>[o[0]+x*c-z*s,o[1]+x*s+z*c];return{o,r,W,y:hAt(...W(0,1.4))+.3,g:en.g,fl:B.fl,ust:B.yg+B.fl*3+.8}};
@@ -653,7 +645,7 @@ function landmarks(scene){
  // TS Club: bordo-mavi vitrin, formalı mankenler (arma yok)
  const forma=(b,x,y,z)=>{for(let i=0;i<5;i++)b.box(.1,.62,.2,i%2?'#5fb4dc':'#7a1632',x-.2+i*.1,y,z);for(const s of[-1,1])b.box(.16,.26,.18,s>0?'#5fb4dc':'#7a1632',x+s*.32,y+.34,z);b.cyl(.07,.07,.1,'#d9cfc4',x,y+.62,z,8).add(new THREE.SphereGeometry(.12,8,7),'#d9cfc4',x,y+.82,z).box(.34,.5,.18,'#23262b',x,y-.5,z)};
  {const F=yuz('ts2',LPX(400,848));if(F){const[b,gl]=kur(F),w=Math.min(F.g-.3,12);vitrin(F,b,gl,w,2.8,'#4a1020');b.box(w,.85,.4,'#7a1632',0,3.05,.2).box(w,.12,.44,'#5fb4dc',0,2.95,.2).box(w,.12,.44,'#5fb4dc',0,3.88,.2);yaz(F,w*.8,.72,0,3.47,.42,0,'#7a1632',(c,H_)=>{c.fillStyle='#fff';ya(c,'TS CLUB',H_*.72,H_*.54)});for(let i=0;i<w/2.2-1;i++){const x=-w/2+1.3+i*2.2;if(Math.abs(x)>1)forma(b,x,1.05,.32)}lm2(b,YK);lm2(gl,camI)}}
- {const p=T('A',571,403),F={o:p,r:.05,y:hAt(...p),W:(x,z)=>[p[0]+x*Math.cos(.05)-z*Math.sin(.05),p[1]+x*Math.sin(.05)+z*Math.cos(.05)]},b=new Build(p[0],F.y,p[1],.05);for(const x of[12,18]){b.box(5.6,.8,.5,'#7a1632',x,4.35,-7.15).box(5.6,.1,.54,'#5fb4dc',x,4.28,-7.15).box(5.6,.1,.54,'#5fb4dc',x,5.12,-7.15);const e=Math.min(0,hAt(...F.W(x,-7.4))-F.y);for(const k of[-1.3,1.3])forma(b,x+k,1.3+e,-7.12)}for(let i=0;i<14;i++)b.box(.4,.05,1.5,i%2?'#5fb4dc':'#7a1632',12.2+i*.42,3.9,-7.9);
+ {const p=CVR.belP.f.W(0,-6.6),F={o:p,r:.05,y:CVR.belP.y,W:(x,z)=>[p[0]+x*Math.cos(.05)-z*Math.sin(.05),p[1]+x*Math.sin(.05)+z*Math.cos(.05)]},b=new Build(p[0],F.y,p[1],.05);for(const x of[12,18]){b.box(5.6,.8,.5,'#7a1632',x,4.35,-7.15).box(5.6,.1,.54,'#5fb4dc',x,4.28,-7.15).box(5.6,.1,.54,'#5fb4dc',x,5.12,-7.15);const e=Math.min(0,hAt(...F.W(x,-7.4))-F.y);for(const k of[-1.3,1.3])forma(b,x+k,1.3+e,-7.12)}for(let i=0;i<14;i++)b.box(.4,.05,1.5,i%2?'#5fb4dc':'#7a1632',12.2+i*.42,3.9,-7.9);
   yaz(F,5.2,.66,12,4.75,-7.42,Math.PI,'#7a1632',(c,H_)=>{c.fillStyle='#fff';ya(c,'TS CLUB',H_*.76,H_*.54)});yaz(F,5.2,.66,18,4.75,-7.42,Math.PI,'#7a1632',(c,H_)=>{c.fillStyle='#fff';ya(c,'TRABZONSPOR MAĞAZASI',H_*.6,H_*.54)});lm2(b,YK)}
  // Bordo İş Hanı ve çatıdaki Barikat Bar
  {const F=yuz('barikat',ZQ(985,449)),B=OZ.barikat;if(F){const[b,gl]=kur(F),w=Math.min(F.g-.4,4.6);vitrin(F,b,gl,w,2.7,'#3a1118');b.box(w,.75,.3,'#5e1424',0,2.95,.15);yaz(F,w*.92,.62,0,3.33,.31,0,'#5e1424',(c,H_)=>{c.fillStyle='#f1e3c4';ya(c,'BORDO İŞ HANI',H_*.62,H_*.54)});yaz(F,1.5,.8,w/2+1,2.4,.12,0,'#121212',(c,H_)=>{c.fillStyle='#ffb347';ya(c,'BARİKAT BAR',H_*.34,H_*.38);c.fillStyle='#fff';ya(c,'ÇATI KATI ↑',H_*.22,H_*.72)});lm2(b,YK);lm2(gl,camI);

@@ -6,7 +6,7 @@ const HS=(u,v)=>P(41.008-(v-448)/29026,39.735+(u-714)/21903),SGT=(u,v)=>P(41.006
 const WV=[[71,.33,57,0],[47,.25,39,1.7],[31,.185,71,4.1],[21.5,.12,28,2.6],[14.3,.078,84,5.2],[9.1,.045,50,.9]].map(([l,a,d,f])=>({l,a,k:2*Math.PI/l,w:Math.sqrt(9.81*2*Math.PI/l),x:Math.cos(d*Math.PI/180),z:Math.sin(d*Math.PI/180),f}));
 const n_f=v=>v.toFixed(5);
 const DLG=`uniform sampler2D kiyi;uniform float wv;
-vec4 kiy(vec2 p){vec2 q=((p-vec2(${n_f(GX)},${n_f(GZ)}))/${n_f(G)}+.5)/vec2(${n_f(NX)},${n_f(NZ)});vec4 a=texture2D(kiyi,q);float o=smoothstep(0.,250.,${n_f(GZ)}-p.y+60.);return mix(a,vec4(20.,0.,0.,250.),o);}
+vec4 kiy(vec2 p){if(p.y>5e4)return vec4(9.,0.,0.,250.);vec2 q=((p-vec2(${n_f(GX)},${n_f(GZ)}))/${n_f(G)}+.5)/vec2(${n_f(NX)},${n_f(NZ)});vec4 a=texture2D(kiyi,q);float o=smoothstep(0.,250.,${n_f(GZ)}-p.y+60.);return mix(a,vec4(20.,0.,0.,250.),o);}
 float gz_(vec4 K){return smoothstep(.0,5.5,K.x)*(1.-.9*K.y);}
 vec3 dalga(vec2 p,float D,float m,float f0,float f1,out vec2 sl,out float J){vec3 o=vec3(0.);sl=vec2(0.);J=0.;float f,a,c,s;
 ${WV.map(w=>` f=${n_f(w.k)}*(p.x*${n_f(w.x)}+p.y*${n_f(w.z)})-${n_f(w.w)}*t+${n_f(w.f)};a=${n_f(w.a)}*m*wv*(1.-smoothstep(${n_f(w.l)}*f0,${n_f(w.l)}*f1,D));c=cos(f);s=sin(f);o+=vec3(${n_f(w.x)}*c*a*.75,s*a,${n_f(w.z)}*c*a*.75);sl+=vec2(${n_f(w.x)},${n_f(w.z)})*(${n_f(w.k)}*a*c);J+=${n_f(w.k)}*a*s;`).join('\n')}

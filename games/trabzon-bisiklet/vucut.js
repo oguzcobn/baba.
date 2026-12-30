@@ -17,7 +17,7 @@ const VCT={kg:78,kas:10,kar:10,u:{uKg:{value:0},uKas:{value:0}},g:{kg:0,kas:0},s
 {vec3 p_=position,n_=normalize(normal);float ax=abs(p_.x),kg=uKg>0.?uKg:uKg*.42,ort=1.-smoothstep(.17,.25,ax),be=exp(-pow((p_.y-1.05)/.125,2.))*ort,on=smoothstep(-.3,.9,-n_.z);
 float s_=be*(.022+.066*on)+exp(-pow((p_.y-1.28)/.10,2.))*ort*.020+exp(-pow((p_.y-.80)/.15,2.))*(1.-smoothstep(.20,.27,ax))*.016+exp(-pow((p_.y-1.60)/.055,2.))*(1.-smoothstep(.07,.11,ax))*.010;
 float k_=exp(-pow((p_.y-1.33)/.07,2.))*ort*on*.016+smoothstep(.15,.22,ax)*smoothstep(1.02,1.16,p_.y)*(1.-smoothstep(1.52,1.60,p_.y))*.011+exp(-pow((p_.y-1.44)/.045,2.))*smoothstep(.08,.15,ax)*.010;
-transformed+=n_*(s_*kg+k_*uKas);}`)};m.customProgramCacheKey=function(){return(ck?ck.call(m):'')+'vct'};m.needsUpdate=true},
+transformed+=n_*(s_*kg+k_*uKas);}`);DRS.yama(h)};m.customProgramCacheKey=function(){return(ck?ck.call(m):'')+'vct2'};m.needsUpdate=true},
  tik(dt){if(!MAN.ok)return;if(EVM.ic)TRB.tik(dt);if((VCT.y_=(VCT.y_||0)-dt)<=0){VCT.y_=.7;MAN.g.traverse(o=>{if(o.isSkinnedMesh)for(const m of[].concat(o.material))VCT.yama(m)})}
   const a=clamp((VCT.kg-78)/30,-.75,1.35),b=clamp((VCT.kas-10)/90,-.1,1);VCT.u.uKg.value+=(a-VCT.u.uKg.value)*Math.min(1,dt*2);VCT.u.uKas.value+=(b-VCT.u.uKas.value)*Math.min(1,dt*2);
   if(S.mode!=='ride'||DLG_.acik||document.hidden)return;const o=OYN,dep=o.d==='DEPAR',kos=o.d==='KOS',ped=o.d==='BISIKLET'&&S.gas,sp=o.d==='SPOR';VCT.yak(dt*(dep?3.2:kos?2.3:ped?1.5:o.d==='YURU'?.9:.62)*(VIRA.tokluk<=0?1.6:1));
