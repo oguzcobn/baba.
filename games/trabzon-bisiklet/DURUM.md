@@ -205,3 +205,7 @@ Yedek: /home/claude/yedek_asama01. Belgeler: CHANGELOG, BUG_TRACKER, TEST_REPORT
 - v62: oyunun adı her yerde Vira (başlık, açılış, telefon, harita, mağaza, BABA. listesi, kapak).
 - v63: logo (logo.svg; kaynak /home/claude/logo/logo.py) açılış ekranında ve BABA. kapaklarında (trabzon-bisiklet-hd ve bisiklet2-hd aynı görsel).
 - v65: yükleme ekranında film YOK (kullanıcı istemedi); 8 efektsiz 4K çekim yavaş geçişle (9 sn). Çekim aracı /home/claude/afis/cek.py. Kısa link: baba. reposunda vira/.
+- v66: ganita.js (GNT): Gazipaşa Cd. kesintisiz, D010 üstü köprü + Ganita dönüş kolu + doğu kolu, yan yollar (OSM z19), merdiven; D010 doğuya 21 m uzatıldı. Trafik GNT.Rr, zemin GNT.ust, kot GNT.kot1. Kesit/ayak/korkuluk/kot temsilî (açık foto yok). NAV köprüyü bilmez. Eksik: Güzelhisar altı D010 tünelleri.
+
+- 30 Aralık v67: dolmuşçuluk işi (ozgur.js, OZG): telefonda Özgür abi → 5 soruluk sınav → lisans kartı → haritadan durak → araç durakta. NAV artık tek yönde ters gitmez (×7) ve 4,5 m'den dar sokağı seçmez (×12); 12 hatta ters yön ve dar sokak 0 m.
+- 30 Aralık v68: Ganita Parkı (ganita_park.js GNP + ganita_veri.js + ganita_harita.webp + model_ganita.bin). Üretim /home/claude/gnt: mos.py (OSM z19 kesit), bake.py (2 m kot/kıyı/bölge ızgarası, 0,5 m alan haritası), dona.py (ağaç, lamba, bank, taş), blend/ganita.py + pak.py (ağlar). hAt/inland GNP bölgesinde bu ızgaradan okunur; eski arazi 3 m gömülür. Kot, cephe, anıt, donatı temsilî; güncel açık lisanslı fotoğraf bulunamadı. BABA.'ya aktarılmadı.

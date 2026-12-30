@@ -1,10 +1,12 @@
 const ATLAS={
  f:new Map(),active(){return !$('map').classList.contains('off')},
+ /* dolmuş işi: haritada yalnız duraklar seçilir */
+ yerler(){return this.dol?OZG.D:LM},
  open(){
   if(!this.ready)this.bind();
   $('bul').value='';this.selected=null;$('secim').hidden=true;
-  $('mh').textContent=LM.filter(l=>seen.includes(l.id)).length+' / '+LM.length+' keşfedildi';
-  this.list();this.center()
+  $('mh').textContent=LM.filter(l=>seen.includes(l.id)).length+' / '+LM.length+' keşfedildi';if(this.dol)$('mh').textContent='Dolmuş durağını seç';$('pin').textContent=this.dol?'Bu durakta çalış':'İşaretle';$('git').textContent=this.dol?'Beni oraya bırak':'Git';
+  this.list();this.center();if(this.dol)this.fit()
  },
  center(){this.x=S.x;this.z=S.z;this.k=.58;this.draw()},
  fit(){this.x=(mx0+mx1)/2;this.z=(mz0+mz1)/2;this.k=0;this.draw()},
@@ -12,9 +14,9 @@ const ATLAS={
  list(){
   const key=t=>t.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i'),s=key($('bul').value.trim()),a=$('list');
   a.replaceChildren();const d=l=>Math.hypot(l.p[0]-S.x,l.p[1]-S.z);
-  for(const l of LM.filter(l=>key(l.n+' '+(l.s||'')).includes(s)).sort((a,b)=>d(a)-d(b))){
+  for(const l of this.yerler().filter(l=>key(l.n+' '+(l.s||'')).includes(s)).sort((a,b)=>d(a)-d(b))){
    const b=document.createElement('button'),n=document.createElement('b'),m=document.createElement('i');
-   n.textContent=(seen.includes(l.id)?'✓ ':'')+l.n;m.textContent=this.label(d(l));n.append(m);b.append(n);b.dataset.id=l.id;b.onclick=()=>this.select(l,true);a.append(b)
+   n.textContent=(seen.includes(l.id)?'✓ ':'')+l.n;m.textContent=(this.dol?(l.hat.length>1?l.hat.length+' hat · ':'Meydan hattı · '):'')+this.label(d(l));n.append(m);b.append(n);b.dataset.id=l.id;b.onclick=()=>this.select(l,true);a.append(b)
   }
   if(!a.children.length)a.textContent='Eşleşen yer bulunamadı.'
  },
@@ -32,16 +34,16 @@ const ATLAS={
  bind(){
   this.ready=true;const c=$('big'),F=this.f,pt=e=>{const r=c.getBoundingClientRect();return [e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2]};
   $('art').onclick=()=>this.zoom(1.6);$('az').onclick=()=>this.zoom(1/1.6);$('ben').onclick=()=>this.center();$('tum').onclick=()=>this.fit();$('bul').oninput=()=>this.list();
-  $('git').onclick=()=>{if(this.selected?.id)go(this.selected)};
-  $('pin').onclick=()=>{const l=this.selected;GRV.isaret={n:l.n,p:[...l.p]};openMap(false);toast('Hedef işaretlendi',l.n)};
+  $('git').onclick=()=>{if(this.dol&&this.selected)return OZG.secildi(this.selected,1);if(this.selected?.id)go(this.selected)};
+  $('pin').onclick=()=>{const l=this.selected;if(this.dol)return OZG.secildi(l,0);GRV.isaret={n:l.n,p:[...l.p]};openMap(false);toast('Hedef işaretlendi',l.n)};
   c.onwheel=e=>{e.preventDefault();e.stopPropagation();this.zoom(Math.exp(-clamp(e.deltaY,-240,240)*.002),...pt(e))};
   c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);F.set(e.pointerId,pt(e));this.travel=F.size>1?99:0};
   const state=()=>{const [a,b=a]=F.values();return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))]};
   c.onpointermove=e=>{if(!F.has(e.pointerId))return;const [a,b,d]=state();F.set(e.pointerId,pt(e));const [x,z,h]=state();this.travel+=Math.hypot(a-x,b-z);this.x+=(a-x)/this.k;this.z+=(b-z)/this.k;this.zoom(h/d,x,z)};
   c.onlostpointercapture=c.onpointercancel=e=>F.delete(e.pointerId);
   c.onpointerup=e=>{if(!F.delete(e.pointerId)||this.travel>6)return;const [u,v]=pt(e),x=this.x+u/this.k,z=this.z+v/this.k;
-   let near=null,D=19/this.k;for(const l of LM){const p=l.m||l.p,d=Math.hypot(p[0]-x,p[1]-z);if(d<D){near=l;D=d}}
-   if(near||x>=mx0&&x<=mx1&&z>=mz0&&z<=mz1)this.select(near||{p:[x,z],n:'Özel hedef'})
+   let near=null,D=(this.dol?30:19)/this.k;for(const l of this.yerler()){const p=l.m||l.p,d=Math.hypot(p[0]-x,p[1]-z);if(d<D){near=l;D=d}}
+   if(near||!this.dol&&x>=mx0&&x<=mx1&&z>=mz0&&z<=mz1)this.select(near||{p:[x,z],n:'Özel hedef'})
   };
   new ResizeObserver(()=>{if(this.active())this.draw()}).observe(c)
  },
@@ -63,7 +65,7 @@ const ATLAS={
    ctx.putImageData(im,0,0);
    this.paths=['lane','walk','road','main','bridge'].map(type=>{
     const p=new Path2D();
-    for(const r of[...RD,KNB.R,ALT.R,VYD.Rr])if((['lane','walk','main','bridge'].includes(r.t)?r.t:'road')===type)r.p.forEach(([x,z],i)=>i?p.lineTo(x,z):p.moveTo(x,z));
+    for(const r of[...RD,KNB.R,ALT.R,VYD.Rr,GNT.Rr])if((['lane','walk','main','bridge'].includes(r.t)?r.t:'road')===type)r.p.forEach(([x,z],i)=>i?p.lineTo(x,z):p.moveTo(x,z));
     return p
    })
   }
@@ -77,11 +79,12 @@ const ATLAS={
   const dot=(x,y,r,col)=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill();g.strokeStyle='white';g.lineWidth=1.7;g.stroke()};
   const text=(s,x,y)=>{g.lineWidth=4;g.lineJoin='round';g.strokeStyle='#112335';g.strokeText(s,x,y);g.fillStyle='white';g.fillText(s,x,y)};
   g.font='600 13px system-ui';const rects=[{x:X(S.x)-16,y:Y(S.z),end:X(S.x)+16},{x:0,y:34,end:305}];
-  for(const l of [this.selected,...LM].filter(Boolean)){
+  {const v=DLM.a?.v||(this.dol?OZG.v:null);if(v&&DLM.a)DLM.ciz(g,(x,z)=>[X(x),Y(z)],4,6);if(v){dot(X(v.x),Y(v.z),10,'#ffd34a');g.fillStyle='#10233f';g.textAlign='center';g.fillText('D',X(v.x),Y(v.z)+5);g.textAlign='left'}}
+  for(const l of [this.selected,...this.yerler()].filter(Boolean)){
    const p=l.m||l.p,x=X(p[0]),y=Y(p[1]),sel=l===this.selected;if(x<0||x>w||y<0||y>h)continue;
    if(!sel&&rects.some(r=>x>r.x-10&&x<r.end&&Math.abs(y-r.y)<14))continue;
    const end=x+14+g.measureText(l.n).width,show=sel||k>.18&&end<w&&!rects.some(r=>Math.abs(y-r.y)<21&&x<r.end&&r.x<end);
-   dot(x,y,sel?9:5,sel?'#ff7739':seen.includes(l.id)?'#007970':'#cf426c');if(show)text(l.n,x+12,y+5);rects.push({x,y,end:show?end:x+8})
+   dot(x,y,sel?(this.dol?12:9):this.dol?9:5,sel?'#ff7739':this.dol?'#1d6fd0':seen.includes(l.id)?'#007970':'#cf426c');if(show)text(l.n,x+12,y+5);rects.push({x,y,end:show?end:x+8})
   }
   g.save();g.translate(X(S.x),Y(S.z));g.rotate(S.h);dot(0,0,13,'#103459');g.fillStyle='#76ffdf';g.beginPath();g.moveTo(0,-10);g.lineTo(8,8);g.lineTo(0,4);g.lineTo(-8,8);g.fill();g.restore();
   const len=[2000,1000,500,200,100,50,20,10].find(v=>v*k<105)||10;

@@ -176,7 +176,7 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
   TASI.poz(o.poz);ANI.zemin(o.poz,o.sol*(1-o.hv),o.sag*(1-o.hv),o.cok,o.eg*(1-o.hv),kay);o.bitir(dt);o.g.rotation.z=o.yt},
  /* ayak bastı: zemine göre ses */
  basti(k,W,v){OYN.adSay=(OYN.adSay||0)+1;ayakSes(OYN.zeminAd(W[0],W[1]),clamp(.16+v*.085,.18,.62)*(DRS.d?.35:1),v)},
- zeminAd(x,z){for(const m of MKZ)if(m.ses&&m.d(x,z)>0)return m.ses;if(z>2e4&&z<5e4)return suSin(x,z)&&Math.abs(z-SUZ)<60&&Math.abs(x)<70?'tas':'toprak';if(bzY(x,z)!==null)return'ahsap';const n=nearRoad(x,z,2),r=n.o&&RD[n.o[2]];if(r&&n.d<r.w/2)return r.t==='walk'||r.t==='bridge'||r.tex==='cobble'?'tas':'asfalt';if(r&&n.d<r.w/2+2.3)return'tas';return isGreen(x,z)?'cimen':'toprak'},
+ zeminAd(x,z){for(const m of MKZ)if(m.ses&&m.d(x,z)>0)return m.ses;if(z>2e4&&z<5e4)return suSin(x,z)&&Math.abs(z-SUZ)<60&&Math.abs(x)<70?'tas':'toprak';if(bzY(x,z)!==null||GNP.dek(x,z))return'ahsap';if(GNP.w(x,z)>.6)return GNP.sert(x,z)?'tas':'cimen';const n=nearRoad(x,z,2),r=n.o&&RD[n.o[2]];if(r&&n.d<r.w/2)return r.t==='walk'||r.t==='bridge'||r.tex==='cobble'?'tas':'asfalt';if(r&&n.d<r.w/2+2.3)return'tas';return isGreen(x,z)?'cimen':'toprak'},
  /* bakış noktası oyuncuya göre yumuşatılır: bisiklet ↔ yürüyüş ↔ oturma geçişinde atlamaz */
  bak(x,y,z,dt,h=13){const b=OYN.bo??=_v(x-S.x,y-S.y,z-S.z),k=1-Math.exp(-dt*h),n=_v(x-S.x,y-S.y,z-S.z);if(b.distanceTo(n)>5)b.copy(n);else b.lerp(n,k);cam.lookAt(S.x+b.x,S.y+b.y,S.z+b.z)},
  /* arkada duvar varsa kamera hemen yaklaşır, açılınca yavaş uzaklaşır; yanları da yoklar */

@@ -173,7 +173,7 @@ function landmarks(scene){
  {const q=new Build(0,0,0),CL=['#d64a7a','#c8242f','#3a6fb0','#e8b23a','#2d7d5a','#f0ede4','#7a3a8c','#e07a2f','#26303f','#8fc7d8'];let n=0;for(const r of RD)if(/^(Kunduracılar|Bedesten)/.test(r.n))for(let i=2;i<r.p.length-2;i++)for(const k of[-1,1]){if(h2(i,k*7+r.p.length)<.45)continue;const c=r.p[i],t=r.tan[i],u=k*(r.w/2+1),x=c[0]-t[1]*u,z=c[1]+t[0]*u;if(hit(x,z,.7)||[-2.1,-1,0,1,2.1].some(a=>[-.8,.8].some(b=>roadGap(x+t[0]*a-t[1]*b,z+t[1]*a+t[0]*b).d<.05)))continue;const y=hAt(x,z)+.2,a=-Math.atan2(t[1],t[0]);n++;
    TEZ.kur(q,x,y,z,-t[1]*k,-t[0]*k,n);block(x,z,1.9,.5,Math.cos(a),-Math.sin(a),y+1.1,y-1)}window.STALLS=n;if(n){const o=q.done(scene);o.material=SM_({vertexColors:true,roughness:.86,side:THREE.DoubleSide})}}
  // Ganita: kıyıdaki çay bahçesi + Güzelhisar kayalığı (mağaralı falez, üstünde park ve lokanta)
- {const o=T('A',610,178);b=new Build(o[0],hAt(...o),o[1]);const gt=[];for(let i=0;i<8;i++)for(let j=0;j<3;j++)gt.push([-18+i*5,-14+j*6,j%2?'#5fa9cf':'#7a1632']);teaTables(b,gt);b.box(13,4,8,CR,18,0,10).box(14,.5,9,TILE,18,4,10);b.blk(7,4.5,18,10,6);b.done(scene)}
+ /* Ganita'nın masaları ve kafeleri: ganita_park.js */
  const quad=(b,arr,col)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(arr.flat(2),3));g.computeVertexNormals();b.add(g,col)};
  const beam=(b,p,q,r,c)=>{const A=new THREE.Vector3(...p),d=new THREE.Vector3(...q).sub(A),l=d.length();b.add(new THREE.CylinderGeometry(r,r,l,5).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.divideScalar(l))),c,(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2)};
  const rocks=(line,off,n,sz,y=.6)=>{const b=new Build(0,0,0);let L_=0;const sg=line.slice(1).map((q,i)=>{const l=Math.hypot(q[0]-line[i][0],q[1]-line[i][1]);L_+=l;return l});for(let i=0;i<n;i++){let s=(i+h2(i,3))/n*L_,k=0;while(k<sg.length-1&&s>sg[k])s-=sg[k++];const a=line[k],q=line[k+1],t=s/sg[k],dx=(q[0]-a[0])/sg[k],dz=(q[1]-a[1])/sg[k],e=off+(h2(i,7)-.5)*9,r=sz*(.6+h2(i,9)*.8);b.add(new THREE.DodecahedronGeometry(r,0).scale(1,.75,1.15).rotateY(i),['#6f685d','#857c6e','#5d5850','#978b78'][i%4],lerp(a[0],q[0],t)-dz*e,y+(h2(i,11)-.4)*1.4,lerp(a[1],q[1],t)+dx*e)}b.done(scene)};
@@ -198,9 +198,6 @@ function landmarks(scene){
   // falezin dibinde kırmızı çatılı alçak yapı, taş setli çay terası
   {const p=HPX(229,277);b=new Build(p[0],Math.max(1.4,hAt(...p)),p[1],-.25);b.box(30,3,7,'#e6ddc9',0,-.4,0).box(31.5,.35,8.5,'#a3303a',0,2.6,0);b.blk(15,3.5,0,0,3);b.done(scene)}
   rocks(HBS(262,246,285,256,310,262),0,16,2.3,.2)}
- rocks(HBS(140,206,170,207,205,199,235,202,262,220),-3,150,1.5);rocks(HBS(0,160,60,155,108,144,132,116),-3,150,1.6);
- // koy kıyısında basamaklı oturma yeri
- {const a=HPX(66,206),q=HPX(140,220),r=Math.atan2(q[1]-a[1],q[0]-a[0]),L_=Math.hypot(q[0]-a[0],q[1]-a[1]);b=new Build((a[0]+q[0])/2,0,(a[1]+q[1])/2,r);for(let i=0;i<6;i++)b.box(L_-6,.5+i*.42,1.3,i%2?'#cfcabd':'#c2bcae',0,.1,-2+i*1.25);b.done(scene)}
  // ---- Trabzon Limanı ---- yerel eksen: x güney rıhtımı boyunca doğu, z karaya doğru
  {const O=HPX(345,585),R=.326,rc=Math.cos(R),rs=Math.sin(R),q=new Build(O[0],PQY,O[1],R),pl=(u,v)=>{const p=HPX(u,v),a=p[0]-O[0],d=p[1]-O[1];return[a*rc+d*rs,-a*rs+d*rc]},wp=(x,z)=>[O[0]+x*rc-z*rs,O[1]+x*rs+z*rc];
   // rıhtım: haritadaki kıyı çizgisiyle beton platform
