@@ -1,4 +1,5 @@
 # Kadim Yarık V7.0 RC
+- 2026-12-31 v736 — Mete, 61. Set pasifi ve seçim videosuyla eklendi. Kadro 48 kahraman ve 43 boss oldu.
 - 2026-12-31 v735 — İlmikşah üç aşama ve on saldırıyla eklendi. Yarıklar Tapınağı evrenlerinde can göstergesi yakındaki canlı boss’u izliyor. Toplam 47 kahraman ve 43 boss.
 - 2026-12-31 v734 — Fizik adımı 60 Hz’e sabitlendi. Seçim ekranı, gamepad bağlantısı, hasar yazıları ve FPS göstergesi düzeltildi. Gereksiz çizimler azaltıldı.
 - 2026-12-31 v733 — Videolu üç kahraman Asena, Battal Gazi ve Deli Dumrul ile üç aşamalı Yek, Şürele ve Çarşamba Karısı eklendi. Toplam 47 kahraman ve 42 boss.
