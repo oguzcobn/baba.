@@ -1,4 +1,5 @@
 # Kadim Yarık V7.0 RC
+- 2026-12-31 v725: 38. kahraman KARAYEL (Trabzon Kahramanı, video dahil); DEV BUBA, YERDÖVEN, CROC, GÖKKEMİK, BENTBOĞAN bossları (toplam 23); cam parçası/arı ölümünde takılma düzeltildi.
 - 2026-12-29 v708: 28. kahraman ALAZ (uçan ateş kahramanı), canlı alev motoru, videosu ve HD parçaları eklendi.
 - 2026-12-29 v707: mobilde zıplama, eğilme, platformdan inme ve atılma sol çubukta; zıplama düğmesi Duraklat menüsünden açılır.
 - 2026-12-29 v706: 4 yeni kahraman (SİDRA KORS, YANKI, GPT, CLAUDE; toplam 27), videoları ve HD parçaları eklendi; kale ışığı yıkaması azaltıldı; konuşma balonu yukarı alındı.
