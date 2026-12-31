@@ -1,4 +1,5 @@
 # Kadim Yarık V7.0 RC
+- 2026-12-31 v729 — Ekran titreşimi çok hafifledi (büyük darbenin gücü sonraki vuruşlara taşınıyordu, düzeltildi); boss'u öldüren darbe 2 saniye ağır çekimde; yanma, zehir ve zincir hasarıyla ölen boss artık ölmüş sayılıyor.
 - 2026-12-31 v728 — 39. kahraman BOĞAÇ HAN (kod kimliği: bogac, ek: bgc): bronz eldivenli yumruklar, öfke dolunca Titan Zırhı, Yeryüzünün Çöküşü, videosu. Toplam 39 kahraman ve 31 boss.
 - 2026-12-31 v727 — Kızıl İfrit üç aşama ve on saldırıyla eklendi. Toplam 38 kahraman ve 31 boss.
 - 2026-12-31 v726 — Ateş Büyücüsü, Kanlı Örümcek, Mumana, Yıldızkapan, Karakoncolos, Mercekbaz ve Gulyabani eklendi. Toplam 38 kahraman ve 30 boss.

@@ -5975,7 +5975,7 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
               other.stunTimer = Math.max(other.stunTimer || 0, other.isBoss ? 0.2 : 0.55);
               G.spawnBurst(other.x, other.y - other.h * 0.5, '#FACC15', 10, 260, 60, 'spark');
               G.spawnFloatText(other.x, other.y - other.h - 14, `ZİNCİR -${cDmg}`, '#FDE047');
-              if (other.hp <= 0 && other.type !== 'dummy') G.hitEnemy(other, 1, 0, -40, false, { noElem: true });
+              if (other.hp <= 0 && other.type !== 'dummy') { other.hp = 1; G.hitEnemy(other, 1, 0, -40, false, { noElem: true }); }
             }
           }
         });
@@ -5998,7 +5998,7 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
               else other.hp -= fDmg;
               G.spawnBurst(other.x, other.y - other.h * 0.5, '#F97316', 10, 220, 40, 'ember');
               G.spawnFloatText(other.x, other.y - other.h - 12, `YAYILAN ALEV -${fDmg}`, '#FB923C');
-              if (other.hp <= 0 && other.type !== 'dummy') G.hitEnemy(other, 1, 0, -40, false, { noElem: true });
+              if (other.hp <= 0 && other.type !== 'dummy') { other.hp = 1; G.hitEnemy(other, 1, 0, -40, false, { noElem: true }); }
             }
           }
         });
@@ -6013,7 +6013,7 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
               else other.hp -= bDmg;
               other.hurtFlash = 0.14;
               G.spawnBurst(other.x, other.y - other.h * 0.5, '#22C55E', 10, 240, 80, 'smoke');
-              if (other.hp <= 0 && other.type !== 'dummy') G.hitEnemy(other, 1, 0, -40, false, { noElem: true });
+              if (other.hp <= 0 && other.type !== 'dummy') { other.hp = 1; G.hitEnemy(other, 1, 0, -40, false, { noElem: true }); }
             }
           }
         });
@@ -6074,7 +6074,7 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
             G.spawnBurst(e.x, e.y - e.h * 0.5, '#22C55E', 4, 90, -30, 'smoke');
             if ((GFX.get().damageNumbers || 'all') === 'all') G.spawnFloatText(e.x, e.y - e.h - 16, `-${pd}`, '#4ADE80');
           }
-          if (e.hp <= 0 && e.type !== 'dummy') G.hitEnemy(e, 1, 0, -40, false, { noElem: true });
+          if (e.hp <= 0 && e.type !== 'dummy') { e.hp = 1; G.hitEnemy(e, 1, 0, -40, false, { noElem: true }); }
         }
       }
     }
@@ -25708,7 +25708,7 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
     oldu(G, e) {
       const L = G.level, O = L.oz, b = this.B[e.oz], f = e.facing < 0 ? -1 : 1, x = e.x, y = Math.min(e.y, GROUND_Y); if (!O || !O.parca) return; const P = YD.liste(e); if (O.yb) O.yb.length = 0; e.s.kar = 0; AudioEngine.sfxBossRoar(); G.triggerFlash(b.c, 0.5, 0.4); G.addShake(22, 0.8);
       O.parca.push({ ad: e.oz, t: -0.5, T: 2.4, bek: 0.9, P: P.map((q, i) => ({ ad: q.ad, x: x + f * q.x, y: y + q.y, r: q.r, f, vx: rand(-60, 60) + (q.x * f) * 2.2, vy: rand(-320, -60), w: rand(-3.4, 3.4), z: y - (4 + (i * 3) % 9) })) });
-      for (let i = 0; i < 9; i++) G.skillEvents.push({ delay: 0.05 + i * 0.13, fn: () => { const X = x + rand(-70, 70), Y = y - rand(20, 170); this.par(e.oz, 'patla', X, Y, { f0: 0.2, f1: 0.8 + i * 0.05, T: 0.34 }); G.spawnBurst(X, Y, i % 2 ? b.c : b.c2, 14, 360, 90, 'spark'); G.addShake(8, 0.14); AudioEngine.sfxHit(true, true); } });
+      for (let i = 0; i < 9; i++) G.skillEvents.push({ delay: G.agirT > 0 ? 0.34 + i * 0.11 : 0.05 + i * 0.13, fn: () => { const X = x + rand(-70, 70), Y = y - rand(20, 170); this.par(e.oz, 'patla', X, Y, { f0: 0.2, f1: 0.8 + i * 0.05, T: 0.34 }); G.spawnBurst(X, Y, i % 2 ? b.c : b.c2, 14, 360, 90, 'spark'); G.addShake(8, 0.14); AudioEngine.sfxHit(true, true); } });
       G.skillEvents.push({ delay: 1.25, fn: () => { AudioEngine.sfxExplosion(); G.addShake(26, 0.7); G.triggerFlash(b.c, 0.6, 0.5); this.par(e.oz, 'patla', x, y - 90, { f0: 0.6, f1: 3, T: 0.6 }); for (let i = 0; i < 5; i++) this.fx('ses', { x, y: y - 90, bek: i * 0.08, T: 0.9, rgb: i % 2 ? b.rgb2 : b.rgb }); G.spawnBurst(x, y - 80, '#FFFFFF', 40, 620, 120, 'spark'); } }); for (const q of L.enemies) if (q.oz === 'kukla' && q.kuk === e.id) G.skillEvents.push({ delay: 0.4, fn: () => { if (q.hp > 0) G.hitEnemy(q, 99999, 0, -40, true); } });
     },
     // ---- dünya
@@ -44123,6 +44123,11 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
     hitStop: 0,
     shakeTimer: 0,
     shakeMag: 0,
+    shakeDur: 0.1,
+    agirT: 0, // ağır çekimin kalan gerçek süresi
+    agirK: 1, // zaman hızı (1 = normal)
+    agirW: 0, // kameranın bossa dönme payı
+    agirE: null,
     camZoom: 1,
     targetCamZoom: 1,
     camZoomTimer: 0,
@@ -45542,6 +45547,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
       this.stageTransition = null;
       this.hitStop = 0;
       this.shakeTimer = 0;
+      this.agirT = 0; this.agirK = 1; this.agirW = 0; this.agirE = null;
       this.camZoom = 1;
       this.targetCamZoom = 1;
       this.camZoomTimer = 0;
@@ -46141,8 +46147,8 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
 
         ctx.save();
         ctx.globalAlpha = alpha;
-        const jx = c.isBoss ? rand(-6, 6) * (0.4 + prog) : 0;
-        const jy = c.isBoss ? rand(-4, 4) * (0.4 + prog) : 0;
+        const jx = c.isBoss ? Math.sin(c.t * 70) * 1.6 * (0.4 + prog) : 0;
+        const jy = c.isBoss ? Math.sin(c.t * 83 + 1) * 1.1 * (0.4 + prog) : 0;
         ctx.translate(c.x + jx, c.y + jy);
         if (!c.isBoss) {
           ctx.translate(0, -24);
@@ -46550,10 +46556,32 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
     },
 
     addShake(mag, dur = 0.16) {
-      const m = mag * GFX.shakeMult();
-      if (m <= 0.05) return;
-      this.shakeMag = Math.max(this.shakeMag, m);
-      this.shakeTimer = Math.max(this.shakeTimer, dur);
+      // Çok hafif titreşim: en güçlü darbe bile yaklaşık 1,3 piksel, sönerek biter ve sonraki vuruşa taşınmaz
+      const m = 1.5 * (1 - Math.exp(-mag / 16)) * GFX.shakeMult();
+      const kalan = this.shakeTimer > 0 ? this.shakeMag * this.shakeTimer / this.shakeDur : 0;
+      if (m <= 0.02 || m < kalan) return;
+      this.shakeMag = m;
+      this.shakeTimer = this.shakeDur = Math.min(0.4, Math.max(0.05, dur));
+    },
+
+    // Boss'u öldüren darbe: 1,4 sn beşte bir hız, sonra 0,6 sn'de normale dönüş
+    agirBasla(e) {
+      const p = this.player;
+      if (this.state !== 'PLAYING' || !p || p.respawning || !(p.hp > 0)) return;
+      this.agirT = 2.0; this.agirE = { x: e.x, y: e.y - (e.h || 80) * 0.5 };
+      this.hitStop = 0; p.kyStop = 0;
+      p.invulnTimer = Math.max(p.invulnTimer || 0, 1.9);
+      if (this.ultCutInTimer > 0) this.ultCutInTimer = 0.001; // güç afişi ölümü örtmesin
+    },
+
+    // Boss sonrası geçiş: ağır çekim bitmeden ve oyun duraklatılmışken başlamaz
+    bossSonra(fn, ms) {
+      const L = this.level, dene = () => {
+        if (this.level !== L) return;
+        if (this.state === 'PAUSED' || this.state === 'PHOTO' || (this.state === 'PLAYING' && this.agirT > 0)) { setTimeout(dene, 120); return; }
+        fn();
+      };
+      setTimeout(dene, ms + (this.agirT > 0 ? 1360 : 0));
     },
 
     registerCombo(points = 25) {
@@ -47934,7 +47962,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
       this.projectiles.push({ kind: 'boMermi', owner: 'player', x: n[0] - d * ca * 26, y: n[1] - sa * 26, vx: d * ca * 1750, vy: sa * 1750, dmg: Math.max(1, Math.round(p.hero.baseDamage * 0.38 * (ruh ? 1.35 : 1) * this.boCarp(p) * this.heroPassiveDmgMult(p) * (p.powerBuffTimer > 0 ? 1.35 : 1))), color: ruh ? '#A8ECFF' : '#FFD98A', radius: 7, destroyOnWall: true, kbX: 60, pierce: ruh, hitIds: ruh ? new Set() : undefined, life: 0.55 });
       const k = p.boKap || n; if (W.k.length > 44) W.k.shift(); W.k.push({ x: k[0], y: k[1], vx: -d * (60 + Math.random() * 90) + p.vx * 0.5, vy: -190 - Math.random() * 110, r: Math.random() * 6, w: (Math.random() - 0.5) * 40, t: 0, s: 0 });
       for (let i = 0; i < 2 + (p.boIsi > 0.5 ? 1 : 0); i++) { if (W.d.length > 70) W.d.shift(); W.d.push({ x: n[0] + d * i * 5, y: n[1], vx: d * ca * (70 + Math.random() * 60) * (i ? 0.5 : 1), vy: sa * 50 - 8 - Math.random() * 14, r: 3 + Math.random() * 3, t: 0, o: 0.7 + Math.random() * 0.7, a: 0.3 + 0.16 * p.boIsi }); }
-      W.l = { x: n[0], y: n[1], t: 0.07, d, yer: p.y }; this.boSes('ates'); this.addShake(2.1, 0.07); if (GFX.shakeMult() > 0.05) this.camX -= d * 1.7 * GFX.shakeMult(); if (p.onGround && !ruh) p.vx -= d * 9;
+      W.l = { x: n[0], y: n[1], t: 0.07, d, yer: p.y }; this.boSes('ates'); this.addShake(2.1, 0.07); if (GFX.shakeMult() > 0.05) this.camX -= d * 0.4 * GFX.shakeMult(); if (p.onGround && !ruh) p.vx -= d * 9;
     },
     boDegdi(pr, w) { // yüzeye göre çarpma: taş, ahşap, buz, metal
       const p = this.player, W = p && p.boDun; if (!W) return; const b = this.boYer(), T = [['#B9B4A8', '#7E7A70', 'tas'], ['#C79A62', '#7A5230', 'odun'], ['#DDF6FF', '#8FCBE6', 'cam'], ['#FFE9A8', '#FF9A3A', 'metal']][b], nx = w && w.nx !== undefined ? w.nx : -Math.sign(pr.vx), ny = w && w.ny !== undefined ? w.ny : 0;
@@ -48246,7 +48274,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
             e.hurtFlash = 0.08;
             this.spawnBurst(e.x, e.y - e.h * 0.5, '#FF7A29', 4, 110, 60, 'ember');
             this.spawnFloatText(e.x, e.y - e.h - 10, `-${dps}`, '#FF7A29');
-            if (e.hp <= 0 && e.type !== 'dummy') this.hitEnemy(e, 1, 0, -40, false, {});
+            if (e.hp <= 0 && e.type !== 'dummy') { e.hp = 1; this.hitEnemy(e, 1, 0, -40, false, {}); }
           }
         });
       }
@@ -50650,6 +50678,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
         this.kills++;
         SAVE.totalKills = (SAVE.totalKills || 0) + 1;
         if (e.isBoss) SAVE.bossKills = (SAVE.bossKills || 0) + 1;
+        if (e.isBoss && !e.isHeroRival) this.agirBasla(e);
         persistSave();
         this.checkAchievements();
         this.score += Math.round(e.score * getStyleTier(this.comboHits).mult * rs.scoreMult);
@@ -50716,7 +50745,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
         } else if (e.isBoss) {
           this.lastBossEncounter = { kind: 'boss', id: e.id, stageIdx: this.mode === 'bossrush' ? this.bossRushIndex : this.storyStage };
           // Dramatic Boss / Hero Rival Knockout Micro-Zoom!
-          this.targetCamZoom = 1.09;
+          this.targetCamZoom = GFX.get().reducedMotion ? 1 : this.agirT > 0 ? 1.16 : 1.09;
           this.camZoomTimer = 0.28;
           if (this.mode === 'multiverse' && this.level && this.level.isMultiverse) {
             const rid = this.level.realmId;
@@ -50734,7 +50763,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
             this.spawnFloatText(e.x, e.y - 98, `EVREN MÜHÜRLENDİ! ${e.rewardName || ''} (+${gReward} ALTIN · ZAFER PORTALI AÇILDI!)`, '#FDE047', true);
           } else if (this.mode === 'story') {
             if (this.storyStage % 4 === 0) this.safakAc = true; // yedi yıllık gece biter
-            setTimeout(() => {
+            this.bossSonra(() => {
               if (this.state === 'PLAYING') {
                 const HB = HIKAYE['b' + (this.storyStage % 4)], hh = this.player.hero, bit = () => this.endRun(true, this.storyStage % 4 === 3 ? 'Yarık Kapandı' : `${HB.ad.split('·')[1].trim().toLocaleUpperCase('tr')} MÜHRÜ AÇILDI`, this.storyStage % 4 === 3 ? 'Dört diyar da kendi sabahına uyandı.' : `${this.level.biome.shortName} yeniden nefes alıyor. Ödül: ${e.rewardName || 'Kadim Mühür'} (+1500 Skor).`);
                 if (this.storyStage % 4 === 3) this.hkSondu = true; Hikaye.ac(HB.son, hh, () => (this.storyStage % 4 === 3 ? Hikaye.ac(HIKAYE.epilog, hh, bit, 'KAPANIŞ') : bit()), HB.ad);
@@ -50765,7 +50794,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
           } else if (this.mode === 'bossrush') {
             if (this.bossRushIndex < BIOMES.length + YB.SIRA.length - 1) {
               const nextBossIdx = this.bossRushIndex + 1;
-              setTimeout(() => {
+              this.bossSonra(() => {
                 if (this.state === 'PLAYING') {
                   this.openRelicDraft(
                     'Boss Ganimeti · Rün Seç',
@@ -50775,7 +50804,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
                 }
               }, 1250);
             } else {
-              setTimeout(() => {
+              this.bossSonra(() => {
                 if (this.state === 'PLAYING') {
                   this.endRun(true, 'Boss Rush Tamamlandı!', '31 efendi de dize getirildi!');
                 }
@@ -51020,7 +51049,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
 
     hurtPlayer(dmg, sourceX, attacker = null, projectile = null) {
       const p = this.player;
-      if (p.hp <= 0 || p.respawning) return;
+      if (p.hp <= 0 || p.respawning || this.agirT > 0) return;
       if (/^(golem|frostpriestess|chronowarlock)$/.test(p.hero.id) && !(p.perfectDodgeWindow > 0) && !p.blocking) { dmg = this.ikHasar(p, dmg, attacker); if (dmg < 0) return; }
       if (/^(yanki|gpt|claude)$/.test(p.hero.id) && !(p.perfectDodgeWindow > 0) && !p.blocking) dmg = this.yeHasar(p, dmg);
       if (p.hero.id === 'ebren' && !p.blocking) dmg = this.ejHasar(p, dmg);
@@ -51291,6 +51320,13 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
     _stepFxTimer: 0,
 
     update(dt) {
+      this.agirK = 1;
+      if (this.agirT > 0 && this.state === 'PLAYING') {
+        this.agirT = Math.max(0, this.agirT - dt);
+        const u = clamp(this.agirT / 0.6, 0, 1);
+        this.agirK = 1 - 0.8 * u * u * (3 - 2 * u);
+        dt *= this.agirK;
+      }
       this.time += dt;
       Input.pollGamepad();
       if (typeof CinematicDirector !== 'undefined' && CinematicDirector.isActive()) {
@@ -51445,8 +51481,9 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
         simDt = dt * 0.08;
       } else if (this.hitStop > 0) {
         this.hitStop = Math.max(0, this.hitStop - dt);
-        simDt = dt * 0.42;
+        simDt = dt * (this.agirK < 1 ? 1 : 0.42);
       }
+      if (this.agirK < 1 && this.player) this.player.kyStop = 0;
 
       this.runTime += dt;
       if (this.level) { Harita.adim(this, simDt); Olay.adim(this, simDt); SD.adim(this, simDt); Ozel.adim(this, simDt); }
@@ -51656,7 +51693,9 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
         this.targetCamZoom = activeVistaZoom;
       }
       const kaleBoss = this.level && this.level.enemies.some((e) => e.isBoss), kucuk = this.vh < 520 ? clamp(this.vh / (kaleBoss ? 450 : 400), 0.7, 1) : 1, hedefZoom = this.mode === 'story' && this.level && Kale.on(this.level.biome) ? Math.max(kucuk, clamp(this.vh / (kaleBoss ? 640 : 520), kucuk, kaleBoss ? 1.7 : 2.1)) : kucuk; this.bazZoom = this.bazZoom ? lerp(this.bazZoom, hedefZoom, 1 - Math.exp(-2.2 * dt)) : hedefZoom; if (this.safakAc) this.safak = Math.min(1, (this.safak || 0) + dt * 0.4);
-      this.camZoom = lerp(this.camZoom, this.targetCamZoom, 1 - Math.exp(-3.8 * dt));
+      this.camZoom = lerp(this.camZoom, this.targetCamZoom, 1 - Math.exp(-3.8 * dt / this.agirK));
+      this.agirW = this.agirE ? lerp(this.agirW, this.agirT > 0 && !GFX.get().reducedMotion ? 1 : 0, 1 - Math.exp(-5 * dt / this.agirK)) : 0;
+      if (this.agirE && this.agirT <= 0 && this.agirW < 0.01) { this.agirE = null; this.agirW = 0; }
 
       // Training Arena Live DPS, Auto-Heal & Dummy Reset
       if (this.mode === 'training') {
@@ -51707,11 +51746,11 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
           const desiredLook = this.player.facing * 62 + clamp(this.player.vx * 0.16, -84, 84);
           this.camLookX = lerp(this.camLookX, desiredLook, 1 - Math.exp(-5.0 * dt));
           const targetCamX = clamp(
-            this.player.x + this.camLookX - this.vw * 0.44,
+            lerp(this.player.x + this.camLookX, this.agirE ? this.agirE.x : 0, this.agirW * 0.6) - this.vw * (0.44 + 0.06 * this.agirW),
             this.level.arenaMinX,
             Math.max(this.level.arenaMinX, this.level.arenaMaxX - this.vw)
           );
-          this.camX = lerp(this.camX, targetCamX, 1 - Math.exp(-8.8 * dt));
+          this.camX = lerp(this.camX, targetCamX, 1 - Math.exp(-(this.agirE ? 5 : 8.8) * dt / this.agirK));
 
           const minCamY = this.level.worldTopY !== undefined ? this.level.worldTopY : -120;
           const maxCamY = Math.max(0, GROUND_Y + 145 - this.vh) + (this.player.y > GROUND_Y + 24 ? 140 : 0);
@@ -54224,12 +54263,13 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
     updateParticles(dt) {
       for (let i = this.vfx.length - 1; i >= 0; i--) {
         const v = this.vfx[i];
-        v.age += dt;
-        v.life -= dt;
+        const vd = v.kind === 'deathShatter' ? dt / this.agirK : dt;
+        v.age += vd;
+        v.life -= vd;
         if (v.life <= 0) this.vfx.splice(i, 1);
       }
       if (this.screenFlash) {
-        this.screenFlash.life -= dt;
+        this.screenFlash.life -= dt / this.agirK;
         if (this.screenFlash.life <= 0) this.screenFlash = null;
       }
       for (let i = this.particles.length - 1; i >= 0; i--) {
@@ -54247,7 +54287,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
         this.afterimages[i].life -= dt;
         if (this.afterimages[i].life <= 0) this.afterimages.splice(i, 1);
       }
-      for (let i = this.floatTexts.length - 1; i >= 0; i--) {
+      if (this.agirT <= 0.3) for (let i = this.floatTexts.length - 1; i >= 0; i--) {
         const ft = this.floatTexts[i];
         ft.life -= dt;
         ft.y += ft.vy * dt;
@@ -54272,8 +54312,9 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
       const activeZoom = inPhoto ? pm.zoom : this.camZoom * (this.bazZoom || 1);
 
       // Screen shake offset (disabled in Photo Mode and scaled by GFX.shakeMult)
-      const sx = (!inPhoto && this.shakeTimer > 0) ? rand(-this.shakeMag, this.shakeMag) : 0;
-      const sy = (!inPhoto && this.shakeTimer > 0) ? rand(-this.shakeMag, this.shakeMag) : 0;
+      const sarsG = (!inPhoto && this.shakeTimer > 0) ? this.shakeMag * this.shakeTimer / this.shakeDur : 0;
+      const sx = sarsG * Math.sin(this.time * 47);
+      const sy = sarsG * 0.7 * Math.sin(this.time * 59 + 1);
 
       // LAYERS 1-10: Project Ascension 10-14 Layer 2.5D Living Mythology Environment + Horizontal & Vertical Parallax
       drawBiomeBackground(ctx, biome, activeCamX, vw, vh, this.time, activeCamY);
@@ -54286,9 +54327,10 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
 
       ctx.save();
       if (Math.abs(activeZoom - 1) > 0.001) {
-        const focusX = (this.player && !inPhoto)
+        let focusX = (this.player && !inPhoto)
           ? clamp(this.player.x - activeCamX, vw * 0.25, vw * 0.75)
           : vw * 0.5;
+        if (this.agirE && !inPhoto) focusX = lerp(focusX, clamp(this.agirE.x - activeCamX, vw * 0.25, vw * 0.75), this.agirW);
         const focusY = (this.player && !inPhoto)
           ? clamp((this.player.y - 45) - activeCamY, vh * 0.25, vh * 0.75)
           : vh * 0.5;
@@ -54540,7 +54582,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
 
       // Floating Damage & Status Numbers with Crisp Pop-In Scale Curve (hidden cleanly in Photo Mode!)
       if (!inPhoto) {
-        for (const ft of this.floatTexts) {
+        for (const ft of (this.agirT > 0.3 ? [] : this.floatTexts)) {
           const prog = 1 - clamp(ft.life / Math.max(0.001, ft.maxLife), 0, 1);
           const popScale = prog < 0.16 ? lerp(0.65, ft.big ? 1.28 : 1.12, prog / 0.16) : lerp(ft.big ? 1.28 : 1.12, 1.0, clamp((prog - 0.16) / 0.22, 0, 1));
           ctx.save();
