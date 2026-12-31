@@ -1,5 +1,5 @@
 # BABA. — Durum
-- Kadim Yarık v725: BENTBOĞAN boss (kunduz), boss rush 19 aşama
+- Kadim Yarık v725: BENTBOĞAN, GÖKKEMİK, CROC, YERDÖVEN bossları; boss rush 22 aşama
 - Kadim Yarık v724: yatay telefonda sade arayüz ve geniş kamera; Vira v69: telefon belleği; oyun çubuğu yatay telefonda ince
 - Oyun sayfasında (baba-play-route) messenger balonu ve mesaj bildirimleri gizli; oyundan çıkınca geri gelir
 - Kadım Yarık v723: 5 yeni boss, toplam 14 yeni boss; boss rush 18 aşama
