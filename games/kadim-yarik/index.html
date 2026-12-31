@@ -11035,7 +11035,7 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
     function strikePart(pt, J, ux, uy) {
       if (pt === 'butt') return [[J.nsx, (J.nsy + J.wy) / 2], [J.wx - ux * Q.W.butt, J.wy - uy * Q.W.butt], [J.na.ex, J.na.ey]];
       if (pt === 'main') return [[J.nsx, (J.nsy + J.wy) / 2], [J.tipx, J.tipy], [J.bax, J.bay]];
-      if (pt === 'off') return [[J.fsx, (J.fsy + J.fa.ey) / 2], [J.t2x, J.t2y], [J.b2x, J.b2y]];
+      if (pt === 'off' && (Q.W.dual || (_labW && _labW.dual))) return [[J.fsx, (J.fsy + J.fa.ey) / 2], [J.t2x, J.t2y], [J.b2x, J.b2y]]; // kediMenzil: tek silahlıda ikinci uç yoktur, boş pençe sayılır
       if (pt === 'kick') return [[J.fhx, J.fhy], [J.fl.ex + rx(20, 4, J.ffr), J.fl.ey + ry(20, 4, J.ffr)], [J.fl.mx, J.fl.my]];
       if (Q.kp && pt !== 'knee') { const o = Q.kp(pt, J); return [[o.ox, o.oy], [o.x + o.dx * (o.ext === undefined ? Q.kext : o.ext), o.y + o.dy * (o.ext === undefined ? Q.kext : o.ext)], [o.x, o.y]]; } // topla uzayan vuruş
       if (pt === 'knee') return [[J.fhx, J.fhy], [J.fl.mx + 9, J.fl.my], [J.fhx, J.fhy]];
@@ -11071,7 +11071,7 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
       if (last) { A.tipV = Math.hypot(last.vx, last.vy); A.tipMax = Math.max(A.u < 0.35 ? 0 : A.tipMax || 0, A.tipV); }
     }
     // Süpürülen silah parçası ile kutu kesişimi: temas noktasını ve bıçağın değip değmediğini verir
-    function clip2(x0, y0, x1, y1, l, t, r, b) { let a = 0, z = 1; const dx = x1 - x0, dy = y1 - y0; for (const [p, q] of [[-dx, x0 - l], [dx, r - x0], [-dy, y0 - t], [dy, b - y0]]) { if (Math.abs(p) < 1e-6) { if (q < 0) return null; } else { const k = q / p; if (p < 0) { if (k > z) return null; if (k > a) a = k; } else { if (k < a) return null; if (k < z) z = k; } } } return [a, z]; }
+    function clip2(x0, y0, x1, y1, l, t, r, b) { if (!isFinite(x0 + y0 + x1 + y1)) return null; let a = 0, z = 1; const dx = x1 - x0, dy = y1 - y0; for (const [p, q] of [[-dx, x0 - l], [dx, r - x0], [-dy, y0 - t], [dy, b - y0]]) { if (Math.abs(p) < 1e-6) { if (q < 0) return null; } else { const k = q / p; if (p < 0) { if (k > z) return null; if (k > a) a = k; } else { if (k < a) return null; if (k < z) z = k; } } } return [a, z]; }
     function hitBox(A, l, t, r, b) {
       const R = A.P.W.radius;
       for (const g of A.seg || []) {
