@@ -18,30 +18,31 @@ Object.assign(VPH,{
   const mw=ys.map((y,i)=>T.mu*(yag?(y===VPH.Y1?.56:.64):1)*y.m*(p.pat[i]?.62:1));
   // direksiyon: hedef açı + kendiliğinden toplama (ön tekerler gidiş yönüne döner)
   const hz=Math.abs(p.u),en=VPH.enB(T,hz,p.mo_=(mw[0]+mw[1])/2);let hed=g.dir*en;if(hz>4&&p.u>0){const sa=Math.atan2(p.w+p.a*p.r*.35,p.u),q=clamp((Math.abs(sa)-.05)/.12,0,1);hed+=clamp(sa,-.5,.5)*q*(1-.45*Math.abs(g.dir))*.9}hed=clamp(hed,-T.dir,T.dir);
-  const hs=(Math.abs(g.dir)>.02?(g.an?3.2:Math.sign(hed-p.dir)!==Math.sign(p.dir)?1.9:1.05):1.5)/(1+hz*.022)*dt;p.dir+=clamp(hed-p.dir,-hs,hs);
+  const hs=(Math.abs(g.dir)>.02?(g.an?2.6:Math.sign(hed-p.dir)!==Math.sign(p.dir)?1.7:1.0):1.35)/(1+hz*.022);/* kolların ivmesi: simit bir anda dönmeye başlamaz, hedefe yumuşak oturur */p.dh=lerp(p.dh||0,clamp((hed-p.dir)*11,-hs,hs),1-Math.exp(-dt*(g.an?26:15)));p.dir=clamp(p.dir+p.dh*dt,-T.dir,T.dir);
   // pedallar: ayak süresi. Klavye freni tam basmaya yaklaşık yarım saniyede ulaşır
   const kg=g.an?14:g.gaz>p.gaz?5:8,kf=g.an?14:g.fren>p.fren?(p.fren<.45?6:1.7):9;p.gaz+=clamp(g.gaz-p.gaz,-dt*kg,dt*kg);p.fren+=clamp(g.fren-p.fren,-dt*kf,dt*kf);p.ef=g.el;
   // vites seçimi
   p.vg=Math.max(0,p.vg-dt);p.vk=(p.vk||0)-dt;if(g.ters&&p.u<.6&&p.vites>0){p.vites=-1;p.vg=.35}else if(!g.ters&&g.gaz>.05&&p.vites<0&&p.u>-.6){p.vites=1;p.vg=.35}
   const io=VPH.oran(T,p),onC=T.cek==='on',ark=T.cek==='arka',cek=onC?(W[0]+W[1])/2:ark?(W[2]+W[3])/2:(W[0]+W[1]+W[2]+W[3])/4,yD=Math.abs(p.u/R*io)*9.5493;
-  const deg=k=>{p.vites+=k;p.vg=k>0?.15:.13;p.vk=k>0?.8:.5;v.olay&&v.olay('vites')};
+  const deg=k=>{p.vites+=k;p.vg=v.man?.17:k>0?.23:.19;p.vk=k>0?.8:.5;v.olay&&v.olay('vites')};
   if(cal&&p.vites>0&&p.vg<=0){if(v.man){if(v.iste>0&&p.vites<T.vt.length)deg(1);else if(v.iste<0&&p.vites>1&&yD*T.vt[p.vites-2]/T.vt[p.vites-1]<T.kes*.98)deg(-1);v.iste=0}
    else if(p.vk<=0){const yuk=lerp(.40,.885,Math.pow(p.gaz,1.3))*T.kes,ind=lerp(.21,.47,p.gaz)*T.kes,eg=p.egim||0,yan=Math.abs(p.ay)>4.5;if(p.vites<T.vt.length&&yD>yuk&&!yan&&!(eg>.09&&p.gaz>.6&&yD*T.vt[p.vites]/T.vt[p.vites-1]<T.kes*.42))deg(1);else if(p.vites>1&&yD*T.vt[p.vites-2]/T.vt[p.vites-1]<T.kes*.80&&(yD<ind||p.fren>.6&&yD<T.kes*.34))deg(-1)}}
   VPH.suspan(v,dt,T);const eI=p.eI||0,eY=p.eY||0,guc=1-.55*clamp((v.hasar-35)/65,0,1),Tm=T.Tm??=Math.max(...T.T.map(q=>q[1])),rr=T.rol/9.5493,Kc=Tm*1.12/Math.pow(T.kes*.40/9.5493,2),iv=1.0+R*R*3.2,ie=.17+Tm*.0005;
+  /* gövdenin düşey ivmesi teker yükünü değiştirir: tepede hafifler, çukurda bastırır */const az=clamp((p.vy-(p.vyo??p.vy))/dt,-9,9);p.vyo=p.vy;p.az=lerp(p.az||0,az,.30);const kv=clamp(1+p.az/gm*.8,.45,1.45);/* emme gecikmesi ve turbo dolumu */p.em=lerp(p.em||0,p.gaz,1-Math.exp(-dt*11));p.bo=lerp(p.bo||0,T.tur?p.em*clamp((p.dev-T.rol)/900,.15,1):1,1-Math.exp(-dt*(T.tur?3.2:30)));const tg=p.em*(T.tur?.66+.34*p.bo:1),B_=p.bl??=[0,0,0,0],td=Math.tan(p.dir),AC_=[Math.atan(td/(1+td*iz/L)),Math.atan(td/(1-td*iz/L)),0,0];
   let we=p.dev/9.5493,Fx=0,Fz=0,kayM=0;p.abs??=[1,1,1,1];p.tcs??=1;const RO=p.ro??=[0,0,0,0];
   for(let s=0;s<n;s++){const u=p.u,w=p.w,r=p.r,au=Math.abs(u),yv=clamp(au/2.4-.35,0,1);
    // yükler: boyuna ve yanal taşınma
-   const dX=m*p.ax*T.hcg/L,dY=m*p.ay*T.hcg/(2*iz),No=m*gm*T.on,Na=m*gm*(1-T.on),N=[(No-dX)/2+dY*.60,(No-dX)/2-dY*.60,(Na+dX)/2+dY*.40,(Na+dX)/2-dY*.40].map(q=>Math.max(0,q)*hv),N0=m*gm/4;
+   const dX=m*p.ax*T.hcg/L,dY=m*p.ay*T.hcg/(2*iz),No=m*gm*T.on,Na=m*gm*(1-T.on),N=[(No-dX)/2+dY*.60,(No-dX)/2-dY*.60,(Na+dX)/2+dY*.40,(Na+dX)/2-dY*.40].map(q=>Math.max(0,q)*hv*kv),N0=m*gm/4;
    // motor ve aktarma
-   const wt=cek*0+(onC?(W[0]+W[1])/2:ark?(W[2]+W[3])/2:(W[0]+W[1]+W[2]+W[3])/4),bag=p.vg<=0&&io&&!v.bitti?1:0,wi=wt*io,dD=we*9.5493;let te=cal?VPH.tork(T,dD)*p.gaz*guc*p.tcs*(dD>T.kes?0:1):0;const sur=cal?(.035+dD/T.kes*.105)*Tm*(1-p.gaz*.8):.2*Tm;if(cal&&dD<T.rol)te+=Math.min(.5*Tm,(rr-we)*3.2);
+   const wt=cek*0+(onC?(W[0]+W[1])/2:ark?(W[2]+W[3])/2:(W[0]+W[1]+W[2]+W[3])/4),bag=p.vg<=0&&io&&!v.bitti?1:0,wi=wt*io,dD=we*9.5493;let te=cal?VPH.tork(T,dD)*tg*guc*p.tcs*(dD>T.kes?0:1):0;const sur=cal?(.035+dD/T.kes*.105)*Tm*(1-p.gaz*.8):.2*Tm;if(cal&&dD<T.rol)te+=Math.min(.5*Tm,(rr-we)*3.2);
    let Tc=0,ck=1;if(bag){const or=clamp(wi/Math.max(we,1),-1,1.3),kil=or>.86||T.vt&&p.vites>1&&or>.7,cap=kil?Tm*1.7:Math.min(Tm*1.7,Kc*we*we*(1.05-.55*Math.max(0,or))+(p.gaz>.05?0:0));Tc=clamp((we-wi)*(kil?10:2.2),-Tm*.55,cap);if(p.gaz<.04&&Math.abs(u)<2.6&&Tc>0)Tc=0;ck=kil?1:1+.85*clamp(1-or,0,1)}
    we=Math.max(cal?rr*.55:0,we+(te-(we>rr*1.02?sur:0)-Tc)/ie*h);
    const Ta=Tc*ck*io*.91,pay=onC?[.5,.5,0,0]:ark?[0,0,.5,.5]:[.25,.25,.25,.25],kD=onC?(W[0]-W[1])*9:0,kA=!onC?(W[2]-W[3])*9:0;
-   let SX=0,SY=0,MZ=0;const sd=Math.sin(p.dir),cd=Math.cos(p.dir);
-   for(let i=0;i<4;i++){const on=i<2,S=on?sd:0,C=on?cd:1,vx=u-r*X[i],vy=w+r*Z[i],vl=C*vx+S*vy,vs=-S*vx+C*vy,e=Math.max(Math.abs(vl),1.4),ka=(W[i]*R-vl)/e,ta=vs/e*yv,a=ka/VPH.KP,b=ta/VPH.AP,ro=Math.hypot(a,b),Ni=N[i],F=mw[i]*Ni*(1-.075*(Ni/N0-1))*(on?.95:1.03),f=ro>1e-5?VPH.egri(ro)/ro:2;let fx=F*f*a;const fy=-F*f*b,Cw=F*f*R/(e*VPH.KP);
+   let SX=0,SY=0,MZ=0;
+   for(let i=0;i<4;i++){const on=i<2,S=on?Math.sin(AC_[i]):0,C=on?Math.cos(AC_[i]):1,vx=u-r*X[i],vy=w+r*Z[i],vl=C*vx+S*vy,vs=-S*vx+C*vy,e=Math.max(Math.abs(vl),1.4),ka=(W[i]*R-vl)/e,ta=vs/e*yv,a=ka/VPH.KP,b=B_[i]+=(ta/VPH.AP-B_[i])*Math.min(1,h*Math.max(6,Math.abs(vl))/.30),/* yanak esnemesi: yanal kuvvet ~30 cm yuvarlanınca dolar */ro=Math.hypot(a,b),Ni=N[i],F=mw[i]*Ni*(1-.075*(Ni/N0-1))*(on?.95:1.03),f=ro>1e-5?VPH.egri(ro)/ro:2;let fx=F*f*a;const fy=-F*f*b,Cw=F*f*R/(e*VPH.KP);
     const J=1/(iv*(1+(pay[i]?ie*io*io*pay[i]*.5*(bag&&ck<1.02?1:0)/iv:0))+h*R*Cw);let Tt=Ta*pay[i]-(on?(i?-kD:kD):(i===3?-kA:kA));let w1=W[i]+h*(Tt-R*fx)*J;
     // fren: ayak freni ön ağırlıklı, ABS kilitlenmeyi keser; el freni arka tekeri kilitler
-    let Tb=p.fren*T.fr*1.18*m*R*(on?.335:.165)*p.abs[i]+(!on&&p.ef?mw[i]*Na*.62*R:0)+ys[i].c*T.crr*Ni*R;if(p.fren>.05&&au>2.2){const kk=(w1*R-vl)/e;p.abs[i]=clamp(p.abs[i]+(kk*Math.sign(vl||1)<-.135?-26:11)*h,.12,1)}else p.abs[i]=1;
+    let Tb=p.fren*T.fr*1.42*m*R*(on?.345:.155)*p.abs[i]+(!on&&p.ef?mw[i]*Na*.62*R:0)+ys[i].c*T.crr*Ni*R;if(p.fren>.05&&au>2.2){const kk=(w1*R-vl)/e;p.abs[i]=clamp(p.abs[i]+(kk*Math.sign(vl||1)<-.118?-34:22)*h,.12,1)}else p.abs[i]=1;
     const db=h*Tb*J;w1=Math.abs(w1)<=db?0:w1-Math.sign(w1)*db;fx=clamp(fx+Cw*(w1-W[i]),-F,F);W[i]=w1;RO[i]=ro;
     SX+=C*fx-S*fy;SY+=S*fx+C*fy;MZ+=Z[i]*(S*fx+C*fy)-X[i]*(C*fx-S*fy);if(s===n-1){const q=clamp((ro-1.05)/1.6,0,1)*Math.min(1,Math.hypot(vs,W[i]*R-vl)/2.2)*(Ni>40?1:0);p.kz=p.kz||[0,0,0,0];p.kz[i]=q;kayM=Math.max(kayM,q)}}
    // denge denetimi: arka fazla kayarsa dış ön tekeri frenler gibi toparlar (el freninde ve kapatılınca karışmaz)
@@ -56,5 +57,5 @@ Object.assign(VPH,{
   if(cal){const y=T.tuk/100/1000*Math.abs(p.u)*dt*(.5+p.gaz*1.5)+dt*.00018;v.yakit=Math.max(0,v.yakit-y);if(!v.yakit){v.motor=0;v.olay&&v.olay('yakit')}}
   return[Fx,Fz]}});
 {const eski=VPH.adim;VPH.adim=(v,g,dt)=>VPH.TIP[v.tip].iki?eski(v,g,dt):VPH.oto(v,g,dt)}
-/* oyun ayarı: motorlar fabrika değerinden güçlü (şehir içinde canlı kalkış) */
-{const K={hatch:1.75,sedan:1.65,suv:1.35,ticari:1.6,minibus:1.35,scooter:1.35};for(const t in K){const T=VPH.TIP[t];T.T=T.T.map(([d,n])=>[d,n*K[t]]);T.P=Math.round(T.P*K[t])}}
+/* oyun ayarı: Trabzon'un dik yokuşları için motorlar fabrika değerinden biraz güçlü (v73: ölçülü kalkış) */
+{for(const t of['suv','ticari','minibus'])VPH.TIP[t].tur=1;const K={hatch:1.42,sedan:1.42,suv:1.25,ticari:1.42,minibus:1.38,scooter:1.35};for(const t in K){const T=VPH.TIP[t];T.T=T.T.map(([d,n])=>[d,n*K[t]]);T.P=Math.round(T.P*K[t])}}
