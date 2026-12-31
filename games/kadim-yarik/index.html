@@ -4296,7 +4296,34 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
  #kyCast .kyTools #select-diff-selector{margin-inline:auto}
  #kyCast .kyCount,#kyCast .kyCount b{font-size:11px}
 }
-@media(prefers-reduced-motion:reduce){#kyCast .kyStage video{transition:none}}
+#kyCast .kyStage canvas:not([hidden]){
+ width:auto;max-width:50%;aspect-ratio:390/440;left:75%;transform:translateX(-50%);
+ mask-image:radial-gradient(ellipse closest-side,#000 72%,transparent 100%);
+}
+#kyCast .kyStage:has(canvas:not([hidden])){
+ background:radial-gradient(ellipse at 75% 48%,color-mix(in srgb,var(--hero) 17%,#080f1b),#080f1b 56%);
+}
+@media(max-width:560px){
+ #kyCast .kyStage canvas:not([hidden]){left:50%;max-width:100%}
+ #kyCast .kyStage:has(canvas:not([hidden])){background-position:center 20%}
+}
+
+#kyCast .kyStage .kyInfo{scrollbar-width:thin;scrollbar-color:#74849c77 transparent}
+#kyCast .kyStage .select-tabs{position:sticky;top:0;z-index:3;background:linear-gradient(90deg,#080f1b 76%,#080f1bcc);border-bottom:1px solid #ffffff1f}
+#kyCast .kyStage .kyStats i{border-radius:3px;overflow:hidden}
+#kyCast footer .kyList button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #fff8}
+#kyCast footer .kyList span{color:white;text-shadow:0 1px 3px #000;background:linear-gradient(transparent,#020712f5)}
+#kyCast footer .kyList button[aria-pressed=false] img{opacity:.74}
+#kyCast footer .kyList button:hover img{opacity:1}
+@media(max-height:480px) and (min-width:561px){
+ #kyCast .kyStage h2{margin:4px 0 5px}
+ #kyCast .kyStage h2:after{height:2px;margin-top:4px}
+ #kyCast .kyStage .kyStats{margin:4px 0;padding:4px 0}
+ #kyCast .kyStage .select-tabs button{padding:7px 4px}
+ #kyCast footer .kyList button{flex-basis:90px}
+ #kyCast footer .kyList span{font-size:10px;padding:10px 2px 3px}
+}
+@media(prefers-reduced-motion:reduce){#kyCast .kyStage video,#kyCast .kyPoster{transition:none}}
 #kyCast .kyStats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;border-block:1px solid #ffffff23;padding:14px 0;margin:18px 0 10px;font-size:13px}
 #kyCast .kyStats b{float:right;color:white}#kyCast .kyStats i{display:block;height:4px;margin-top:8px;background:linear-gradient(to right,var(--ink) var(--val),#ffffff25 var(--val))}
 #kyCast .select-tabs{position:static;background:none;display:block;padding:0}
@@ -7659,6 +7686,8 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
         AudioEngine.init();
         const code = e.code;
         if (e.target?.closest?.('#panel-compare,#kyCompareTab')) return;
+        // Let a focused roster control receive its own keyboard click.
+        if ((code === 'Enter' || code === 'Space') && e.target?.closest?.('#kyCast button')) return;
         if (this.rebindingAction) {
           e.preventDefault();
           if (code !== 'Escape') {
@@ -7729,12 +7758,21 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
         if (el) el.textContent = `Gamepad Bağlı: ${e.gamepad.id.slice(0, 36)}`;
       });
       window.addEventListener('gamepaddisconnected', () => {
-        this.padConnected = false;
+        this.clearPad();
         this.setDevice('kbm');
         const el = document.getElementById('gamepad-status-text');
         if (el) el.textContent = 'Gamepad bağlantısı kesildi';
       });
       this.syncDevicePrompts();
+    },
+
+    clearPad() {
+      for (const code in this.prevPad) {
+        this.keys.delete(code);
+        this.justPressed.delete(code);
+      }
+      this.prevPad = {};
+      this.padConnected = this.padWalk = false;
     },
 
     pollGamepad() {
@@ -7743,6 +7781,7 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
       try {
         pads = (typeof navigator !== 'undefined' && navigator.getGamepads) ? (navigator.getGamepads() || []) : [];
       } catch (_) {
+        this.clearPad();
         this._gamepadBlocked = true;
         return;
       }
@@ -7750,7 +7789,7 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
       for (let i = 0; i < pads.length; i++) {
         if (pads[i] && pads[i].connected) { pad = pads[i]; break; }
       }
-      if (!pad) return;
+      if (!pad) { if (this.padConnected) this.clearPad(); return; }
       if (!this.padConnected) {
         this.padConnected = true;
         const el = document.getElementById('gamepad-status-text');
@@ -25558,7 +25597,7 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
         ? hero.skills.map((sk) => `[${sk.key}] ${sk.name}`).join(' · ')
         : `${hero.specialName} — ${hero.specialShort}`;
       document.getElementById('dossier-quote').textContent = hero.universe
-        ? `"${hero.quotes[0]}" · [${hero.universe}${hero.difficulty ? ' · Zorluk: ' + hero.difficulty : ''}]`
+        ? `"${hero.quotes[0]}" · [${hero.universe}${hero.difficulty ? ' · Ustalık: ' + hero.difficulty : ''}]`
         : `"${hero.quotes[0]}"`;
       document.querySelectorAll('.carousel-dot').forEach((d, idx) => {
         d.classList.toggle('active', idx === this.index);
@@ -46948,8 +46987,14 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
     ctx.restore();
   }
 
-  function drawRichParticles(ctx, particles) {
+  function drawRichParticles(ctx, particles, x, y, width, height, zoom) {
+    // Zoom may pivot anywhere in the viewport. Only cull outside its widest bounds.
+    const margin = Math.max(0, 1 / zoom - 1);
+    const mx = margin * width + 80, my = margin * height + 80;
     for (const pt of particles) {
+      const radius = pt.size * 6;
+      if (pt.x < x - mx - radius || pt.x > x + width + mx + radius ||
+          pt.y < y - my - radius || pt.y > y + height + my + radius) continue;
       const ratio = clamp(pt.life / Math.max(0.001, pt.maxLife), 0, 1);
       const sh = pt.shape || 'spark';
       ctx.save();
@@ -49593,11 +49638,28 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
       this.quoteBubble = { text, timer: 2.1 };
     },
 
-    spawnFloatText(x, y, text, color = '#F8FAFC', big = false) {
+    spawnFloatText(x, y, text, color = '#F8FAFC', big = false, target = null) {
       if (text === undefined || text === null) return;
       const safeTxt = String(text).replace(/\bundefined\b/gi, '').trim();
       if (!safeTxt) return;
-      this.floatTexts.push({ x: x + rand(-14, 14), y, vy: big ? -75 : -55, text: safeTxt, color, big, life: big ? 1.05 : 0.78, maxLife: big ? 1.05 : 0.78 });
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+      const labels = this.floatTexts;
+      // Fold rapid numeric hits on one spot, never combine healing, status or critical labels.
+      const numeric = /^\d+!?$/.test(safeTxt);
+      let lane = 0;
+      for (let i = labels.length - 1; i >= 0; i--) {
+        const old = labels[i];
+        if (Math.abs(old.x - x) > 54 || Math.abs(old.originY - y) > 16 || old.maxLife - old.life > .28) continue;
+        if (target && target === old.target && numeric && old.numeric && old.color === color && old.big === big &&
+            old.text.endsWith('!') === safeTxt.endsWith('!') && Math.abs(old.originX - x) < 12 &&
+            Math.abs(old.originY - y) < 6 && old.maxLife - old.life < .12) {
+          old.text = String(parseInt(old.text, 10) + parseInt(safeTxt, 10)) + (safeTxt.endsWith('!') ? '!' : '');
+          return;
+        }
+        lane++;
+      }
+      if (labels.length >= 36) labels.shift();
+      labels.push({ originX:x, originY:y, numeric, target, x: x + rand(-9, 9), y: y - (lane % 4) * 21, vy: big ? -75 : -55, text: safeTxt, color, big, life: big ? 1.05 : 0.78, maxLife: big ? 1.05 : 0.78 });
     },
 
     heroParticleShape(heroId) {
@@ -49840,9 +49902,15 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
         pt.shape = shape; pt.rot = rand(0, Math.PI * 2);
         this.particles.push(pt);
       }
-      while (this.particles.length > cap) {
-        this.releaseParticle(this.particles.shift());
-      }
+      this.trimParticles(cap);
+    },
+
+    trimParticles(cap) {
+      const a = this.particles, excess = a.length - cap;
+      if (excess <= 0) return;
+      for (let i = 0; i < excess; i++) this.releaseParticle(a[i]);
+      a.copyWithin(0, excess);
+      a.length = cap;
     },
 
     /* ==================== PLAYER ACTIONS ==================== */
@@ -53316,8 +53384,11 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
     },
 
     updateSkillEvents(dt) {
-      for (let i = this.skillEvents.length - 1; i >= 0; i--) {
-        const ev = this.skillEvents[i];
+      const queue = this.skillEvents;
+      for (let i = queue.length - 1; i >= 0; i--) {
+        // A callback may end the round and replace the queue.
+        if (queue !== this.skillEvents || i >= queue.length) break;
+        const ev = queue[i];
         ev.delay -= dt;
         if (ev.delay <= 0) {
           this.skillEvents.splice(i, 1);
@@ -54075,7 +54146,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
       // Adjustable Damage Numbers Setting (all / crit / off)
       const dmgNumMode = GFX.get().damageNumbers || 'all';
       if (dmgNumMode === 'all' || (dmgNumMode === 'crit' && (crit || heavy || elReaction))) {
-        this.spawnFloatText(e.x, e.y - e.h - 6, `${dmg}${crit ? '!' : ''}`, crit ? '#FDE047' : '#F8FAFC', crit || heavy);
+        this.spawnFloatText(e.x, e.y - e.h - 6, `${dmg}${crit ? '!' : ''}`, crit ? '#FDE047' : '#F8FAFC', crit || heavy, e);
       }
 
       // Target-Material-Aware Hit Feel VFX (armor sparks, stone shards, wood splinters, shadow wisps, flesh bursts!)
@@ -54789,9 +54860,8 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
     },
 
     /* ==================== UPDATE SIMULATION ==================== */
-    _fpsAvg: 60,
-    _fpsMsAvg: 16.6,
-    _fpsAcc: 0,
+    _fpsSince: undefined,
+    _fpsFrames: 0,
     _breathTimer: 0,
     _stepFxTimer: 0,
 
@@ -54812,19 +54882,6 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
         return;
       }
       if (Hikaye.acik) { Hikaye.adim(dt); Input.endFrame(); return; } // hikâye sahnesi sürerken oyun bekler
-
-      // Optional live FPS & frame-time EMA readout (only updated when toggled on in Graphics Settings)
-      if (GFX.get().showFps) {
-        const curMs = clamp(dt * 1000, 1, 100);
-        this._fpsMsAvg = lerp(this._fpsMsAvg, curMs, 0.12);
-        this._fpsAvg = lerp(this._fpsAvg, 1000 / Math.max(1, curMs), 0.12);
-        this._fpsAcc += dt;
-        if (this._fpsAcc >= 0.25) {
-          this._fpsAcc = 0;
-          const el = document.getElementById('fps-pill');
-          if (el) el.textContent = `${Math.round(this._fpsAvg)} FPS · ${this._fpsMsAvg.toFixed(1)} ms`;
-        }
-      }
 
       // Photo Mode simulation freeze + free camera pan/zoom
       if (this.state === 'PHOTO' || this.photoMode.active) {
@@ -54850,8 +54907,11 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
           this.state = 'MENU';
           this.setScreen('screen-title');
         }
-        Carousel.animate(dt, this.time);
-        this.renderMenuAmbient(dt);
+        // The full-screen roster owns its video/model loop. Keep legacy fallback only.
+        if (!this.cinematicRoster) {
+          Carousel.animate(dt, this.time);
+          this.renderMenuAmbient(dt);
+        }
         Input.endFrame();
         return;
       }
@@ -55194,7 +55254,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
 
       // Dynamic particle cap scaled by Graphics Settings quality tier (locked 60 FPS)
       const maxParticles = Math.round(145 * GFX.particleMult());
-      if (this.particles.length > maxParticles) this.particles.splice(0, this.particles.length - maxParticles);
+      this.trimParticles(maxParticles);
       if (this.afterimages.length > 14) this.afterimages.splice(0, this.afterimages.length - 14);
 
       // Silky 2D Critically-Damped Ori Camera Follow (with Dramatic Boss Cinematic Focus Pan!)
@@ -57748,17 +57808,17 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
         this.screenFlash.life -= dt / this.agirK;
         if (this.screenFlash.life <= 0) this.screenFlash = null;
       }
-      for (let i = this.particles.length - 1; i >= 0; i--) {
-        const pt = this.particles[i];
+      // Stable compaction preserves the blend order even during large bursts.
+      let alive = 0;
+      for (const pt of this.particles) {
         pt.life -= dt;
+        if (pt.life <= 0) { this.releaseParticle(pt); continue; }
         pt.vy += pt.grav * dt;
         pt.x += pt.vx * dt;
         pt.y += pt.vy * dt;
-        if (pt.life <= 0) {
-          this.particles.splice(i, 1);
-          this.releaseParticle(pt);
-        }
+        this.particles[alive++] = pt;
       }
+      this.particles.length = alive;
       for (let i = this.afterimages.length - 1; i >= 0; i--) {
         this.afterimages[i].life -= dt;
         if (this.afterimages[i].life <= 0) this.afterimages.splice(i, 1);
@@ -58051,7 +58111,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
       if (this.player && this.player.activeBeyblade) drawActiveBeyblade(ctx, this.player.activeBeyblade, this.time);
 
       // Rich Multi-Shape Elemental Particles
-      drawRichParticles(ctx, this.particles);
+      drawRichParticles(ctx, this.particles, activeCamX, activeCamY, vw, vh, activeZoom);
 
       // LAYER 11: World-Space Dynamic Point Lights & Selective Additive Emissive Bloom
       LightingEngine.drawWorldLights(ctx, this.time, inPhoto ? pm.bloom : null);
@@ -58067,8 +58127,10 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
           ctx.scale(popScale, popScale);
           ctx.font = ft.big ? '700 18px "JetBrains Mono", monospace' : '700 14px "JetBrains Mono", monospace';
           ctx.textAlign = 'center';
-          ctx.fillStyle = '#0B0D13';
-          ctx.fillText(ft.text, 1.5, 1.5);
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = ft.big ? 3.5 : 3;
+          ctx.strokeStyle = '#080d18';
+          ctx.strokeText(ft.text, 0, 0);
           ctx.fillStyle = ft.color;
           ctx.fillText(ft.text, 0, 0);
           ctx.restore();
@@ -58470,10 +58532,23 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
     _simAccum: 0,
     FIXED_DT: 1 / 60,
     loop(ts) {
-      requestAnimationFrame((t) => this.loop(t));
+      if (!this.nextFrame) this.nextFrame = t => this.loop(t);
+      requestAnimationFrame(this.nextFrame);
       const frameDt = Math.min(0.05, Math.max(0.001, (ts - (this.lastTs || ts)) / 1000));
       this.lastTs = ts;
       if (typeof PerfMonitor !== 'undefined') PerfMonitor.sample(frameDt * 1000, this);
+      // Sample presentation timestamps, not the fixed simulation step.
+      if (GFX.get().showFps) {
+        this._fpsFrames++;
+        const elapsed = ts - this._fpsSince;
+        if (!(elapsed >= 0) || elapsed > 1000) {
+          this._fpsSince = ts; this._fpsFrames = 0;
+        } else if (elapsed >= 300) {
+          const pill = document.getElementById('fps-pill');
+          if (pill) pill.textContent = Math.round(1000 * this._fpsFrames / elapsed) + ' FPS · ' + (elapsed / this._fpsFrames).toFixed(1) + ' ms';
+          this._fpsSince = ts; this._fpsFrames = 0;
+        }
+      } else this._fpsSince = undefined;
       try {
         // Dik telefonda "yan çevir" uyarısı açıkken oyun bekler
         if (!(this.state === 'PLAYING' && ROTATE_MQ.matches)) {
@@ -58481,16 +58556,14 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
             // FPS-bağımsız sabit adımlı (60 Hz) fizik & oyun mantığı döngüsü
             this._simAccum = Math.min(this._simAccum + frameDt, this.FIXED_DT * 4);
             let steps = 0;
-            while (this._simAccum >= this.FIXED_DT && steps < 4) {
+            while (this.state === 'PLAYING' && this._simAccum + 1e-9 >= this.FIXED_DT && steps < 4) {
               this.update(this.FIXED_DT);
               this._simAccum -= this.FIXED_DT;
               steps++;
             }
-            // Çok yüksek tazeleme oranlarında (120/144Hz) akıcılığı korumak için küçük kalan adımı yalnızca oynanış dışı görsel zaman için beklet
-            if (steps === 0 && frameDt > 0) {
-              this.update(this._simAccum);
-              this._simAccum = 0;
-            }
+            // Carry fractional time and pending input over to the next real physics tick.
+            if (this.state !== 'PLAYING') this._simAccum = 0;
+            else if (!steps) return;
           } else {
             this._simAccum = 0;
             this.update(frameDt);
@@ -58501,6 +58574,12 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
       }
       if (this.state === 'PLAYING' || this.state === 'PAUSED' || this.state === 'ENDED' || this.state === 'RELIC' || this.state === 'PHOTO') {
         try {
+          // A paused scene has no animation. Allow late images and settings to refresh at 4 Hz.
+          const paused = this.state === 'PAUSED';
+          if (paused && ts < this.nextPausePaint && this.pauseW === this.canvas.width &&
+              this.pauseH === this.canvas.height) return;
+          this.nextPausePaint = paused ? ts + 250 : 0;
+          if (paused) { this.pauseW = this.canvas.width; this.pauseH = this.canvas.height; }
           this.renderGame();
         } catch (err) {
           if (typeof console !== 'undefined' && console.error) console.error('[KadimYarik render]', err);
@@ -59098,7 +59177,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
  const kare=id=>(window.KY_HD&&KY_HD['post_'+id])||CharVideoTheater.getVideoUrl(id).replace(/\.mp4.*$/,'.webp');
  canvas._net=2.4;
  poster.onload=()=>poster.classList.add('ready');
- root.append(box);top.prepend(el('btn-select-back'));top.append(el('story-stage-selector'));find('.kyTools').append(el('select-diff-selector'));
+ root.append(box);Game.cinematicRoster=CSS.supports('selector(:has(*))');top.prepend(el('btn-select-back'));top.append(el('story-stage-selector'));find('.kyTools').append(el('select-diff-selector'));
  const tabs=root.querySelector('.select-tabs');data.append(tabs,el('panel-dossier'),el('panel-arsenal'),el('panel-compare'));
  foot.firstElementChild.onclick=()=>Carousel.step(-1);foot.lastElementChild.onclick=()=>Carousel.step(1);
  const full=el('btn-char-video');full.lastElementChild.textContent='▷  Tam Video';foot.append(full,el('btn-start-battle'));
@@ -59141,7 +59220,8 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
  let model=false,sound=false,current=-1,raf=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,failed=false;
  let touch=null;
  stage.addEventListener('touchstart',e=>{touch=e.touches.length===1&&!e.target.closest('button,.kyData')?e.touches[0]:null},{passive:true});
- stage.addEventListener('touchend',e=>{if(!touch)return;const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;touch=null;if(Math.abs(dx)>55&&Math.abs(dx)>2*Math.abs(dy))Carousel.step(dx<0?1:-1)},{passive:true});
+ stage.addEventListener('touchcancel',()=>{touch=null});
+ stage.addEventListener('touchend',e=>{if(!touch||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;touch=null;if(Math.abs(dx)>55&&Math.abs(dx)>2*Math.abs(dy))Carousel.step(dx<0?1:-1)},{passive:true});
  function controls(){
    pause.hidden=model;
    pause.textContent=failed?'↻ Tekrar dene':paused?'▶ Oynat':'Ⅱ Duraklat';
@@ -59162,6 +59242,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
    video.hidden=poster.hidden=model;canvas.hidden=!model;
    if(model){stage.style.setProperty('--elapsed',0);raf=requestAnimationFrame(frame);return}
    const url=CharVideoTheater.getVideoUrl(CHARACTERS[current].id);
+   if(paused&&!video.hasAttribute('src'))return;
    if(url&&video.getAttribute('src')!==url){video.preload=paused?'none':'auto';video.src=url}
    video.muted=!sound;
    if(!paused&&!failed)video.play().catch(err=>{
@@ -59175,7 +59256,11 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
  box.style.setProperty('--hero',h.accent);const count=document.createElement('b');count.textContent=String(i+1).padStart(2,'0')+' / '+CHARACTERS.length;find('.kyCount').replaceChildren(count,h.universe||places[h.id]||'Kadim Yarık');
  find('h2').textContent=h.name;find('.kyInfo strong').textContent=h.role;
  find('.kyStats').innerHTML=[['CAN',h.stats.hp,maxHp,'#f35256'],['HIZ',h.stats.speed,100,'#48c7ff'],['GÜÇ',h.stats.power,100,'var(--hero)'],['HASAR',h.baseDamage,26,'#ffd139']].map(([n,v,m,c])=>'<div>'+n+'<b>'+v+'</b><i style="--val:'+Math.min(100,v/m*100)+'%;--ink:'+c+'"></i></div>').join('');
- pics.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+ if(current<0)pics.forEach(b=>b.setAttribute('aria-pressed','false'));
+ if(current!==i){
+   if(current>=0)pics[current].setAttribute('aria-pressed','false');
+   pics[i].setAttribute('aria-pressed','true');
+ }
  let b=pics[i];list.scrollLeft=b.offsetLeft-(list.clientWidth-b.offsetWidth)/2;
  if(i!==current){current=i;poster.classList.remove('ready');poster.src=kare(h.id);[1,-1].forEach(k=>{new Image().src=kare(CHARACTERS[(i+k+CHARACTERS.length)%CHARACTERS.length].id)});failed=false;video.pause();video.classList.remove('ready');video.removeAttribute('src');video.load();stage.style.setProperty('--elapsed',0);if(el('panel-compare').hidden)info.scrollTop=0;else drawMatch();data.scrollTop=0;el('panel-arsenal').scrollTop=0;el('panel-dossier').scrollTop=0}
  play()}
@@ -59184,7 +59269,13 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
  const orig=Carousel.select.bind(Carousel);Carousel.select=(...args)=>{orig(...args);paint()};
  const sync=()=>{if(active())paint();else play()};new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['class']});
  new MutationObserver(sync).observe(el('modal-char-video'),{attributes:true,attributeFilter:['class','aria-hidden','style']});
- document.addEventListener('visibilitychange',sync);window.addEventListener('resize',sync);sync()
+ document.addEventListener('visibilitychange',sync);
+ let resizeFrame=0;
+ window.addEventListener('resize',()=>{
+   if(!active()||resizeFrame)return;
+   resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;if(active())paint()});
+ });
+ sync()
 })();
 
 /* ===== AÇILIŞ: kandil yanar → yarık gökten iner → kahramanlar görünür → harfler çarpar → logo menüye uçar ===== */
