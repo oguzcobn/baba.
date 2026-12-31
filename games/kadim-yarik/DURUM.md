@@ -1,4 +1,5 @@
 # Kadim Yarık V7.0 RC
+- 2026-12-31 v732 — Dört yeni kahraman, hepsi videolu: ALP ER TUNGA (tunga, atg), BASAT (basat, bsa), MANAS (manas, mns), KÖROĞLU (koroglu, krg). Yedi yeni boss: HORTLAK, YALMAVUZ, ORMAN İYESİ, AZMIÇ, KRALİÇE ZAKKUM (kod: zehir), KARABASAN, ALKARISI. v731'deki Oğuz Kağan ve Erlik Han aynen duruyor. Toplam 44 kahraman ve 39 boss.
 - 2026-12-31 v731 — Oğuz Kağan kılıcı, gök kalkanı ve fırtınasıyla, Erlik Han üç aşama ve on saldırıyla eklendi. Toplam 40 kahraman ve 32 boss.
 - 2026-12-31 v730 — Kedi Kral'ın 14 yakın vuruşundan 9'u haritadaki herkese (ve varillere) uzaklığa bakmadan değiyordu; artık yalnız pençesinin yetiştiği yere değer (duran hedefte 50-160, av sıçrayışında 260 piksel). Konumu hesaplanamayan vuruş artık hiçbir kahramanda kimseye değmez. Güçlerin alanı değişmedi.
 - 2026-12-31 v729 — Ekran titreşimi çok hafifledi (büyük darbenin gücü sonraki vuruşlara taşınıyordu, düzeltildi); boss'u öldüren darbe 2 saniye ağır çekimde; yanma, zehir ve zincir hasarıyla ölen boss artık ölmüş sayılıyor.
