@@ -1,63 +1,86 @@
 {
- "parca": 3,
+ "parca": 4,
  "eski": false,
  "iz": 0,
- "w": 1280,
- "h": 720,
+ "w": 960,
+ "h": 540,
  "sahne": [
   {
-   "ad": "t_comlekci",
+   "ad": "t_surus",
    "p": 0,
-   "tel": 1,
-   "js": "setSky(0);__don('comlekci');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,pr,kal]",
-   "kare": 8
+   "js": "__don('meydan');for(let i=0;i<300&&!ANI.ok3;i++){__sus(1);await new Promise(r=>setTimeout(r,20))}const L=VHC.A.filter(v=>!v.iki&&!v.tekne&&v.hasar<50).sort((a,b)=>Math.hypot(a.x-S.x,a.z-S.z)-Math.hypot(b.x-S.x,b.z-S.z)).slice(0,5),R_=[];if(OYN.d==='BISIKLET')OYN.in();for(let i=0;i<4;i++)__sus(60);\nfor(const v of L){const w=v.w(-v.W-1.2,.2);S.x=w[0];S.z=w[2];S.y=ground(w[0],w[2]);S.v=0;__sus(20);v.erisim='acik';VHC.bin(v,0);for(let i=0;i<12;i++){__sus(60);await new Promise(r=>setTimeout(r,5))}const x0=v.x,z0=v.z;key.up=1;let m=0;for(let i=0;i<8;i++){__sus(30);m=Math.max(m,v.hiz())}const r={ad:v.tip,d:OYN.d,mt:v.motor,vt:v.p.vites,gz:v.p.gaz,yk:v.yakit,hs:v.hasar,enh:+m.toFixed(2),yol:+Math.hypot(v.x-x0,v.z-z0).toFixed(1),hata:[S.x,S.z].map(Math.round)};R_.push(r);if(m>4)break;key.up=0;key.dn=1;for(let i=0;i<8;i++)__sus(30);r.ger=+Math.hypot(v.x-x0,v.z-z0).toFixed(1);key.dn=0;VHC.in_&&0;try{VHC.in(v)}catch(e){r.in=e.message}for(let i=0;i<5;i++)__sus(60);if(OYN.d==='ARACTA')break}return R_",
+   "kare": 12,
+   "tel": 1
   },
   {
-   "ad": "t_boztepe",
+   "ad": "t_surus_ic",
+   "p": 0,
+   "js": "VKM.i=2;__sus(20);return [VKM.i,VHC.ak&&VHC.ak.hiz()]",
+   "kare": 10,
+   "tel": 1
+  },
+  {
+   "ad": "t_gece_meydan",
+   "p": 1,
+   "js": "key.up=0;VKM.i=0;setSky(2);__don('meydan');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,2))}return 1",
+   "kare": 8,
+   "tel": 1
+  },
+  {
+   "ad": "t_gece_uzun",
    "p": 1,
    "tel": 1,
-   "js": "setSky(0);__don('boztepe');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,pr,kal]",
+   "js": "__don('uzun');setSky(2);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,skyI]",
    "kare": 8
   },
   {
-   "ad": "t_sumela",
-   "p": 0,
-   "tel": 1,
-   "js": "setSky(0);__don('sumela');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,pr,kal]",
-   "kare": 8
-  },
-  {
-   "ad": "t_ganita",
+   "ad": "t_yagmur",
    "p": 1,
    "tel": 1,
-   "js": "setSky(0);__don('ganita');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,pr,kal]",
+   "js": "__don('meydan');SAAT.kur(12);HAV.degis?.('yagmur',1);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,skyI]",
    "kare": 8
   },
   {
-   "ad": "t_bedesten",
-   "p": 0,
-   "tel": 1,
-   "js": "setSky(0);__don('bedesten');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,pr,kal]",
-   "kare": 8
-  },
-  {
-   "ad": "t_liman",
-   "p": 1,
-   "tel": 1,
-   "js": "setSky(0);__don('liman');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,pr,kal]",
-   "kare": 8
-  },
-  {
-   "ad": "ganita",
+   "ad": "t_yagmur2",
    "p": 2,
-   "js": "setSky(0);__don('ganita');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,pr,kal]",
+   "tel": 1,
+   "js": "__don('kosk');SAAT.kur(12);HAV.degis?.('yagmur',1);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,skyI]",
    "kare": 8
   },
   {
-   "ad": "comlekci",
+   "ad": "t_b_macka",
    "p": 2,
-   "js": "setSky(0);__don('comlekci');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,pr,kal]",
-   "kare": 8
+   "tel": 1,
+   "js": "__sab=null;setSky(0);await MCK.git([150,120],'macka');S.mode='ride';for(let i=0;i<20;i++){__sus(6);await new Promise(r=>setTimeout(r,5))}key.up=1;for(let i=0;i<12;i++)__sus(30);key.up=0;return MCK.id",
+   "kare": 6
+  },
+  {
+   "ad": "t_b_akca",
+   "p": 3,
+   "tel": 1,
+   "js": "__sab=null;setSky(0);await MCK.git([150,120],'akca');S.mode='ride';for(let i=0;i<20;i++){__sus(6);await new Promise(r=>setTimeout(r,5))}key.up=1;for(let i=0;i<12;i++)__sus(30);key.up=0;return MCK.id",
+   "kare": 6
+  },
+  {
+   "ad": "t_b_hidir",
+   "p": 2,
+   "tel": 1,
+   "js": "__sab=null;setSky(0);await MCK.git([150,120],'hidir');S.mode='ride';for(let i=0;i<20;i++){__sus(6);await new Promise(r=>setTimeout(r,5))}key.up=1;for(let i=0;i<12;i++)__sus(30);key.up=0;return MCK.id",
+   "kare": 6
+  },
+  {
+   "ad": "t_b_guzelce",
+   "p": 3,
+   "tel": 1,
+   "js": "__sab=null;setSky(0);await MCK.git([150,120],'guzelce');S.mode='ride';for(let i=0;i<20;i++){__sus(6);await new Promise(r=>setTimeout(r,5))}key.up=1;for(let i=0;i<12;i++)__sus(30);key.up=0;return MCK.id",
+   "kare": 6
+  },
+  {
+   "ad": "t_zigana",
+   "p": 3,
+   "tel": 1,
+   "js": "__sab=null;await MCK.git([150,120],'hamsi').catch(()=>0);for(let i=0;i<10;i++){__sus(6);await new Promise(r=>setTimeout(r,5))}return MCK.id",
+   "kare": 6
   }
  ],
  "cikti": "a"
