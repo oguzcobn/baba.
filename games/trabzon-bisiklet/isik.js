@@ -63,10 +63,10 @@ const KIND={
   float ak=smoothstep(.42,.80,lu),yt=smoothstep(.8,.97,vWn.y);diffuseColor.rgb*=mix(.84,1.07,g_)*mix(1.,.80,ak)*mix(1.,.66+.42*f_(vWp.xz*.10)+.10*(f_(vWp.xz*1.3)-.5),yt*ak);rg_=st;
   /* düz zemin: açık renk beton dört metrelik derzli dökülür, koyu renk asfalt taneli görünür; ikisinde de kılcal çatlak, yama ve su izi */
   float pl=smoothstep(.97,.995,vWn.y)*(1.-st)*(1.-step(.01,cg))*smoothstep(110.,30.,wd)*(1.-smoothstep(1.35,1.6,max(rb,1./max(rb,.01))));
-  if(pl>.01){vec2 p_=vWp.xz;float w_=max(fwidth(p_.x),fwidth(p_.y)),as=1.-smoothstep(.17,.25,lu),in_=texture2D(siva,p_*2.7).g,ir=texture2D(siva,p_.yx*.83+.37).g;
+  if(pl>.01){vec2 p_=vWp.xz;float w_=max(fwidth(p_.x),fwidth(p_.y)),as=1.-smoothstep(.17,.25,lu),in_=texture2D(siva,mat2(.83,-.56,.56,.83)*p_*1.9).g,ir=texture2D(siva,mat2(.31,.95,-.95,.31)*p_*.71+n_(p_*.21)*.4).g;/* dönük iki örnek: doku tekrarı fayans gibi görünmesin */
    vec2 e_=2.-abs(fract(p_*.25)-.5)*4.;float dz=(1.-smoothstep(.008,.016+w_,min(e_.x,e_.y)))*min(1.,.03/max(w_,.03))*(1.-as),pd=mix(.87+.20*h_(floor(p_*.25)),.88+.2*step(.72,h_(floor(p_/vec2(5.3,3.7)))),as);
-   ${TEL?'float ct=0.,lk=smoothstep(.56,.80,n_(p_*.5+4.));':`float cz=abs(n_(p_*.55+3.*n_(p_*.9))-.5),ct=(1.-smoothstep(.0,.006+w_*.9,cz))*min(1.,.02/max(w_,.02))*smoothstep(.52,.70,n_(p_*.13+9.)),lk=smoothstep(.56,.80,f_(p_*.31+4.));`}
-   float tn=clamp(1.+((in_*.62+ir*.38)*2.-1.)*mix(1.1,3.2,as)*smoothstep(30.,4.,wd),.45,1.6);
+   ${TEL?'float ct=0.,lk=smoothstep(.56,.80,n_(p_*.5+4.));':`float cz=abs(n_(p_*.55+3.*n_(p_*.9))-.5),ct=(1.-smoothstep(.0,.006+w_*.9,cz))*min(1.,.02/max(w_,.02))*smoothstep(.52,.70,n_(p_*.13+9.))*smoothstep(.40,.62,n_(p_*.63+5.)),lk=smoothstep(.56,.80,f_(p_*.31+4.));`}
+   float tn=clamp(1.+((in_*.5+ir*.5)*2.-1.)*mix(.9,1.5,as)*smoothstep(22.,4.,wd),.6,1.4)*mix(1.,.90+.22*h_(floor(p_*55.)),as*smoothstep(7.,2.,wd));
    diffuseColor.rgb*=mix(1.,pd*tn*(1.-.55*dz)*(1.-.55*ct)*(1.-.24*lk),pl);hh=mix(hh,in_*mix(.5,1.1,as)-dz*.8-ct*.6,pl*smoothstep(30.,8.,wd));}}`+KRM,y:`ysm=parl*.42*smoothstep(.93,.985,vWn.y)*(1.-step(.06,vColor.g-max(vColor.r,vColor.b)));`,n:`normal=bmp(-vViewPosition,normal,hh,mix(.012,.05,rg_)*smoothstep(40.,3.,wd),faceDirection);`},
  kayalik:{u:['kaya'],c:`wd=length(vViewPosition);{vec3 a_=pow(abs(vWn),vec3(3.));a_/=a_.x+a_.y+a_.z;
   #define K3(s) (texture2D(kaya,vWp.zy*s).rgb*a_.x+texture2D(kaya,vWp.xz*s).rgb*a_.y+texture2D(kaya,vWp.xy*s).rgb*a_.z)
@@ -259,7 +259,7 @@ class Son{constructor(R){this.R=R;this.ok=R.capabilities.isWebGL2&&!!(R.extensio
      mT zamansal: görüntü her karede piksel altı kaydırılır, önceki kareler derinlikle yeni yerine taşınıp biriktirilir; eski renk 3x3 komşuluğun dağılımına kırpılır (iz bırakmaz).
      mF kenar: son renkte kalan basamaklar kenar boyunca aranıp kapsama oranına göre karıştırılır; film taneciği bundan sonra eklenir.
      mH: hafif kademede ışık eğrisi (kenar geçişi ondan sonra gelir). */
-  this.kyT=m(`uniform sampler2D tC,tD,tH;uniform mat4 iv,vp_,op,om,ik;uniform vec3 yb;uniform vec2 px;uniform float tz;${KTU}
+  this.kyT=m(`uniform sampler2D tC,tD,tH;uniform mat4 iv,vp_,op,om,ik;uniform vec3 yb;uniform vec2 px;uniform float tz,yn;${KTU}
    vec3 k_(vec3 c){c=min(max(c,vec3(0.)),vec3(60.));return c/(1.+max(c.r,max(c.g,c.b)));}vec3 a_(vec3 c){return c/max(1.-max(c.r,max(c.g,c.b)),.012);}
    vec3 y_(vec3 c){return vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25)));}vec3 r_(vec3 c){float t=c.x-c.z;return vec3(t+c.y,c.x+c.z,t-c.y);}
    vec3 h_(vec2 p){/* Catmull-Rom, 5 örnek: tarih bulanmaz */vec2 S=1./px,s=p*S,q=floor(s-.5)+.5,f=s-q,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,o=(q+w2/w)*px,a=(q-1.)*px,b=(q+2.)*px;vec4 r=vec4(texture2D(tH,vec2(o.x,a.y)).rgb,1.)*(w.x*w0.y)+vec4(texture2D(tH,vec2(a.x,o.y)).rgb,1.)*(w0.x*w.y)+vec4(texture2D(tH,o).rgb,1.)*(w.x*w.y)+vec4(texture2D(tH,vec2(b.x,o.y)).rgb,1.)*(w3.x*w.y)+vec4(texture2D(tH,vec2(o.x,b.y)).rgb,1.)*(w.x*w3.y);return max(r.rgb/r.a,vec3(0.));}
@@ -269,7 +269,7 @@ class Son{constructor(R){this.R=R;this.ok=R.capabilities.isWebGL2&&!!(R.extensio
     vec3 m1=vec3(0.),m2=vec3(0.),lo=vec3(9.),hi=vec3(-9.);for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec3 s=y_(k_(texture2D(tC,v+vec2(float(i),float(j))*px).rgb));m1+=s;m2+=s*s;lo=min(lo,s);hi=max(hi,s);}m1/=9.;vec3 sd=sqrt(max(m2/9.-m1*m1,vec3(0.)));
     if(o_.w<=0.||h.x<0.||h.y<0.||h.x>1.||h.y>1.){gl_FragColor=vec4(a_(c0),1.);return;}
     float hz=length((h-v)/px);vec3 H=y_(k_(h_(h))),G=sd*mix(1.35,.95,min(1.,hz*.12));/* kutuya merkeze doğru kırp */vec3 a=max(m1-G,lo),b=min(m1+G,hi),ce=(a+b)*.5,ex=(b-a)*.5+1e-4,u=(H-ce)/ex;float t=max(abs(u.x),max(abs(u.y),abs(u.z)));if(t>1.)H=ce+(H-ce)/t;
-    float k=mix(.075,.16,min(1.,hz*.05));gl_FragColor=vec4(a_(r_(mix(H,y_(c0),k))),1.);}`,{tC:u(),tD:u(),tH:u(),iv:u(new THREE.Matrix4),vp_:u(new THREE.Matrix4),op:u(new THREE.Matrix4),om:u(new THREE.Matrix4),ik:u(new THREE.Matrix4),yb:u(new THREE.Vector3),px:u(new THREE.Vector2),tz:u(1),...kU});
+    float k=mix(.075,.16,min(1.,hz*.05));/* özçekimde yüz kemiklerle oynar: eski kare yüzü yağlı boya gibi dağıtmasın */if(ic)k=max(k,yn);gl_FragColor=vec4(a_(r_(mix(H,y_(c0),k))),1.);}`,{tC:u(),tD:u(),tH:u(),iv:u(new THREE.Matrix4),vp_:u(new THREE.Matrix4),op:u(new THREE.Matrix4),om:u(new THREE.Matrix4),ik:u(new THREE.Matrix4),yb:u(new THREE.Vector3),px:u(new THREE.Vector2),tz:u(1),yn:u(0),...kU});
   this.kyF=m(`uniform sampler2D t;uniform vec2 px;uniform float tm,gr,al;float L(vec2 p){return texture2D(t,p).a;}
    void main(){vec4 M=texture2D(t,v);vec3 c=M.rgb;float m=M.a,n=L(v+vec2(0.,px.y)),s=L(v-vec2(0.,px.y)),e=L(v+vec2(px.x,0.)),w=L(v-vec2(px.x,0.)),hi=max(m,max(max(n,s),max(e,w))),lo=min(m,min(min(n,s),min(e,w))),R_=hi-lo;
     if(R_>max(.035,hi*.105)){float ne=L(v+px),nw=L(v+vec2(-px.x,px.y)),se=L(v+vec2(px.x,-px.y)),sw=L(v-px),eh=abs(nw+ne-2.*n)+2.*abs(w+e-2.*m)+abs(sw+se-2.*s),ev=abs(nw+sw-2.*w)+2.*abs(n+s-2.*m)+abs(ne+se-2.*e);bool y=eh>=ev;
@@ -295,7 +295,7 @@ class Son{constructor(R){this.R=R;this.ok=R.capabilities.isWebGL2&&!!(R.extensio
   // kamera sıçradıysa (sahne değişimi) bulanıklık yok
   const ic_=a&&VKM.i===2&&!a.tekne&&OYN.d==='ARACTA',OM=this.OM??=new THREE.Matrix4;this.iK=(this.iK??=new THREE.Matrix4).copy(K).invert();if(ic_)/* araç içinden bakarken kokpit gözle birlikte gider */OM.copy(this.pv).invert().multiply(vp);else OM.multiplyMatrices(this.pm,this.iK);
   const sur=pos.distanceTo(this.pp)<(S.mode==='ride'?3.2:40)&&d.dot(this.pd)>.9&&!FOT.a_;
-  if(this.ta&&this.h1){const t=this.kyT.uniforms;t.tC.value=s.texture;t.tD.value=D;t.tH.value=this.h1.texture;t.iv.value.copy(ivJ);t.vp_.value.copy(vp);t.op.value.copy(this.pv);t.om.value.copy(OM);t.ik.value.copy(this.iK);t.yb.value.copy(u.yb.value);t.px.value.set(1/this.w,1/this.h);t.tz.value=this.tz||!sur?1:0;this.tz=0;this.pas(this.kyT,this.h2);[this.h1,this.h2]=[this.h2,this.h1];s=this.h1}
+  if(this.ta&&this.h1){const t=this.kyT.uniforms;t.tC.value=s.texture;t.tD.value=D;t.tH.value=this.h1.texture;t.iv.value.copy(ivJ);t.vp_.value.copy(vp);t.op.value.copy(this.pv);t.om.value.copy(OM);t.ik.value.copy(this.iK);t.yb.value.copy(u.yb.value);t.px.value.set(1/this.w,1/this.h);t.tz.value=this.tz||!sur?1:0;this.tz=0;t.yn.value=FOT.a?.6:0;this.pas(this.kyT,this.h2);[this.h1,this.h2]=[this.h2,this.h1];s=this.h1}
   const ok=this.bk&&!FOT.a&&S.mode==='ride'&&pos.distanceTo(this.pp)<3.2&&d.dot(this.pd)>.9&&dt>.001;
   if(ok){u.tC.value=s.texture;u.tD.value=D;u.iv.value.copy(ivJ);u.op.value.copy(this.pv);u.ik.value.copy(this.iK);u.om.value.copy(OM);u.px.value.set(1/this.w,1/this.h);u.gc.value=Math.min(1.6,.0105/dt)*(a?ic_?.6:1:SLH.an>.05||SLH.nis?.12:.4);this.pas(this.mM,this.mb);s=this.mb}
   this.pv.copy(vp);this.pm.copy(K);this.pp.copy(pos);this.pd.copy(d);return s}
