@@ -1,0 +1,306 @@
+[
+ {
+  "tel": 1,
+  "sure": 63803,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    10069
+   ],
+   [
+    "Binalar yükseliyor",
+    10229
+   ],
+   [
+    "Sokak araları doluyor",
+    17296
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    25885
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    25915
+   ],
+   [
+    "Arazi seriliyor",
+    26801
+   ],
+   [
+    "Asfalt dökülüyor",
+    31186
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    34249
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    40734
+   ],
+   [
+    "Kampüsler kuruluyor",
+    41261
+   ],
+   [
+    "Boztepe kuruluyor",
+    41661
+   ],
+   [
+    "Mahalleler kuruluyor",
+    42031
+   ],
+   [
+    "Yollar çiziliyor",
+    44663
+   ],
+   [
+    "Sera Gölü doluyor",
+    45493
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    45861
+   ],
+   [
+    "Dükkânlar açılıyor",
+    46480
+   ],
+   [
+    "Trafik başlıyor",
+    46698
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    46954
+   ],
+   [
+    "Harita çiziliyor",
+    46965
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    47328
+   ],
+   [
+    "Meydan hazırlanıyor",
+    50475
+   ],
+   [
+    "Son hazırlık",
+    52139
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    57314
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "t_bellek",
+  "sonuc": {
+   "js": 325,
+   "top": 168.2,
+   "o": [
+    [
+     "CH",
+     26.8,
+     26.6
+    ],
+    [
+     "DET",
+     20.4,
+     8.5
+    ],
+    [
+     "BC_",
+     0.3,
+     9.8
+    ],
+    [
+     "ARB",
+     6.9,
+     0
+    ],
+    [
+     "ANI",
+     5.9,
+     0.9
+    ],
+    [
+     "RD",
+     0,
+     6.6
+    ],
+    [
+     "scene",
+     4.3,
+     2.2
+    ],
+    [
+     "PRKD",
+     5.6,
+     0.1
+    ],
+    [
+     "cars",
+     5.5,
+     0
+    ],
+    [
+     "BX",
+     0,
+     5.3
+    ],
+    [
+     "UZAK17",
+     3,
+     2
+    ],
+    [
+     "RH",
+     0,
+     4.3
+    ],
+    [
+     "ADM",
+     3.6,
+     0.1
+    ],
+    [
+     "OTB",
+     2.3,
+     0.3
+    ],
+    [
+     "OSM",
+     0,
+     2.2
+    ],
+    [
+     "VHC",
+     1.8,
+     0.3
+    ],
+    [
+     "ALAN19",
+     1.7,
+     0.1
+    ],
+    [
+     "dol",
+     1.4,
+     0
+    ],
+    [
+     "YKN",
+     0,
+     1.3
+    ],
+    [
+     "DZ",
+     0.8,
+     0.4
+    ],
+    [
+     "YOL",
+     0,
+     1.2
+    ],
+    [
+     "TRC",
+     1,
+     0
+    ],
+    [
+     "VIRA_BLOCKS",
+     0.7,
+     0.2
+    ],
+    [
+     "SHL",
+     0,
+     0.8
+    ],
+    [
+     "GRN",
+     0.7,
+     0
+    ],
+    [
+     "H",
+     0.7,
+     0
+    ],
+    [
+     "SD",
+     0.7,
+     0
+    ],
+    [
+     "KNB",
+     0,
+     0.3
+    ],
+    [
+     "UFK",
+     0,
+     0.2
+    ],
+    [
+     "THREE",
+     0,
+     0.2
+    ],
+    [
+     "UZL",
+     0,
+     0.1
+    ],
+    [
+     "son",
+     0,
+     0.1
+    ],
+    [
+     "HFF",
+     0,
+     0
+    ],
+    [
+     "KUC",
+     0,
+     0
+    ],
+    [
+     "R",
+     0,
+     0
+    ]
+   ]
+  },
+  "olc": {
+   "cagri": 531,
+   "ucgen": 1457954,
+   "cizms": 31,
+   "prog": 142,
+   "geo": 2298,
+   "doku": 613,
+   "js": 329,
+   "gtex": 376,
+   "gbuf": 339,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 24,
+  "konsol": []
+ }
+]
