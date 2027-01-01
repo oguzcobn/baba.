@@ -61,7 +61,13 @@
    "js": "const a=h2(109,7),b=h2(109,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
    "kare": 5,
    "tel": 1
+  },
+  {
+   "ad": "m_flood",
+   "p": 1,
+   "js": "__don('ganita');setSky(2);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return FLOOD.filter(f=>{const y=ground(f[0],f[1]);return f[2]-y<1||f[2]-y>26}).map(f=>f.map(v=>v|0).join()).slice(0,60)",
+   "kare": 6
   }
  ],
- "cikti": "rk9"
+ "cikti": "rk10"
 }
