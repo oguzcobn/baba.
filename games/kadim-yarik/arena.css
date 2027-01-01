@@ -1,0 +1,53 @@
+#screen-game #training-panel {
+  left: auto !important;
+  right: 16px;
+  top: min(182px, 32vh);
+  max-height: 57vh;
+  max-width: calc(100vw - 32px);
+  border-color: #536789;
+  background: rgba(8,14,28,.93);
+}
+#training-panel.collapsed { width: max-content; }
+#screen-game .controls-strip {
+  background: rgba(4,9,19,.78) !important;
+  color: #f1f5fc;
+  border-radius: 6px;
+  padding: 4px 12px !important;
+}
+@media (max-height: 520px) {
+  #screen-game #training-panel { right: 6px; top: 38vh; max-height: 50vh; }
+}
+#screen-game #hud-stamina-text {
+  white-space: nowrap;
+  font: 700 10px/1.1 system-ui, sans-serif !important;
+  font-variant-numeric: tabular-nums !important;
+}
+body.touch-active #screen-game #training-panel {
+  top: 64px;
+  z-index: 120;
+  max-height: calc(130dvh - 85px);
+}
+body.touch-active #screen-game #hud-hp-text {
+  background: rgba(5,10,19,.8);
+  border-radius: 3px;
+  padding-inline: 3px;
+}
+#worldmap-grid .worldmap-card {
+  display:flex; flex-direction:column; gap:5px; padding:12px;
+  border:1px solid #455473; border-radius:8px; background:#111a30 center/cover;
+  text-shadow:0 1px 3px black; color:#f2f4ff; font-size:12px;
+}
+#worldmap-grid .wm-head, #worldmap-grid .wm-foot {display:flex;justify-content:space-between;align-items:center;gap:4px}
+#worldmap-grid .wm-title {font-size:17px;font-weight:800}
+#worldmap-grid .wm-sub {flex:1;line-height:1.4}
+#worldmap-grid .wm-bar {height:3px;background:#ffffff30}
+#worldmap-grid .wm-bar-fill {height:100%}
+#worldmap-grid .wm-travel-btn {padding:7px;border:1px solid #86b7ce;border-radius:5px;background:#122338;color:#defaff;cursor:pointer}
+#worldmap-grid .wm-travel-btn:disabled {opacity:.65}
+#worldmap-grid .wm-travel-btn:hover {background:#36536f}
+#modal-worldmap .modal-box { width:min(94vw,860px)!important; padding:20px!important; }
+#worldmap-grid .wm-head,#worldmap-grid .wm-foot { font:700 11px/1.35 system-ui; }
+@media (max-height:520px) {
+  #modal-worldmap .modal-box { padding:10px!important }
+  #modal-worldmap #worldmap-sub { display:none }
+}

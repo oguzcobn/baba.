@@ -4382,6 +4382,10 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
  #modal-relic .relic-card *{line-height:1.25!important}
 }
 </style>
+<script src="hub.js"></script>
+<script src="realms.js"></script>
+<link rel="stylesheet" href="arena.css">
+<script src="arena.js"></script>
 </head>
 <body class="crt-off">
 <svg id="v7-cb-filters" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;">
@@ -4665,7 +4669,7 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
       </div>
     </div>
 
-    <div id="mv-interact-banner" style="display:none;position:fixed;left:50%;bottom:124px;transform:translateX(-50%);z-index:26;background:rgba(8,12,24,0.92);border:1.5px solid #48D9C5;color:#F8FAFC;padding:7px 16px;font:800 12px/1.3 Inter,sans-serif;letter-spacing:.04em;pointer-events:none;white-space:nowrap;">[E] ETKİLEŞİME GEÇ</div>
+    <div id="mv-interact-banner" style="display:none;position:fixed;left:50%;bottom:124px;transform:translateX(-50%);z-index:26;background:rgba(8,12,24,0.92);border:1.5px solid #48D9C5;color:#F8FAFC;padding:7px 16px;font:800 12px/1.3 Inter,sans-serif;letter-spacing:.04em;pointer-events:none;max-width:90vw;width:max-content;text-align:center;white-space:normal;">[E] ETKİLEŞİME GEÇ</div>
 
     <div class="ori-minimap-wrap" id="ori-minimap-wrap" aria-label="Bölüm Mini Haritası">
       <canvas id="ori-minimap-canvas" width="194" height="74"></canvas>
@@ -4675,10 +4679,10 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
       </div>
     </div>
 
-    <div class="training-panel" id="training-panel">
+    <div class="training-panel collapsed" id="training-panel">
       <div class="training-head">
         <div class="training-title">COMBAT LAB V4.0</div>
-        <button type="button" class="training-btn" id="btn-clab-toggle" style="padding:3px 7px;font-size:10px;">Gizle</button>
+        <button type="button" class="training-btn" id="btn-clab-toggle" style="padding:3px 7px;font-size:10px;">Göster</button>
       </div>
       <div class="clab-body">
         <div class="clab-grid">
@@ -32143,6 +32147,22 @@ const Sefer=(()=>{
      bar.appendChild(menu);
    }
    const story=G.mode==='story';
+   const compact=G.mode==='training'||G.mode==='endless';
+   menu.setAttribute('aria-label',compact?'Arena seçimi':'Hikâye bölümü');
+   if(compact){
+     bar.style.display='flex';
+     for(const btn of bar.querySelectorAll('[data-stage]')) btn.style.display='none';
+     menu.hidden=false;
+     menu.replaceChildren();
+     G.arenaChoice=G.mode==='endless'?'auto':String(G.storyStage%4);
+     if(G.mode==='endless') menu.add(new Option('Otomatik · Dönüşümlü','auto'));
+     BIOMES.forEach((b,i)=>menu.add(new Option(b.shortName,String(i))));
+     for(const id of KYRealms.ids) menu.add(new Option(MULTIVERSE_REALMS[id].shortName,id));
+     menu.value=G.arenaChoice;
+     menu.onchange=()=>{G.arenaChoice=menu.value; AudioEngine.sfxUiClick()};
+     return;
+   }
+   menu.onchange=()=>{G.storyStage=+menu.value; AudioEngine.sfxUiClick()};
    for(const btn of bar.querySelectorAll('[data-stage]'))btn.hidden=story,btn.style.display=story?'none':'';
    menu.hidden=!story;
    if(!story){if(G.mode==='training'&&G.storyStage>=4)G.storyStage=0;return}
@@ -32758,7 +32778,7 @@ const AraSahne = (() => {
     buildHub() {
       const realm = MULTIVERSE_REALMS.hub;
       const lvl = this._baseLevel(realm, 3200);
-      lvl.start = { x: 1520, y: GROUND_Y };
+      lvl.start = { x: 1481, y: GROUND_Y };
 
       // Solid temple courtyard floor with a cracked secret floor vault on the far left (x: 240..360)
       lvl.platforms.push({ x: -80, y: GROUND_Y, w: 320, h: 240, solid: true });
@@ -32788,7 +32808,7 @@ const AraSahne = (() => {
         { id: 'merchant', kind: 'merchant', x: 960, y: GROUND_Y, name: 'SEYYAH MİRA', role: 'Tüccar · İksir & Anahtar', color: '#FACC15' },
         { id: 'quest_vaelis', kind: 'quests', x: 1240, y: GROUND_Y, name: 'KÂHİN VAELİS', role: 'Görev & Evren İrfanı', color: '#C084FC' },
         { id: 'bonfire', kind: 'bonfire', x: 1520, y: GROUND_Y, name: 'KADİM OCAK', role: 'Dinlen · İksir Yenile · Gün Döngüsü', color: '#48D9C5' },
-        { id: 'hero_altar', kind: 'hero_altar', x: 1780, y: GROUND_Y, name: 'KAHRAMAN SUNAĞI', role: '19 Kahraman Arasında Değiş', color: '#38BDF8' },
+        { id: 'hero_altar', kind: 'hero_altar', x: 1780, y: GROUND_Y, name: 'KAHRAMAN SUNAĞI', role: 'Kahraman Değiştir', color: '#38BDF8' },
         { id: 'quest_lyra', kind: 'quests', x: 2040, y: GROUND_Y, name: 'MUHAFIZ LYRA', role: 'Kurtarma & Fetih Görevleri', color: '#34D399' }
       );
 
@@ -32799,6 +32819,10 @@ const AraSahne = (() => {
         { name: 'Çırak Demirci', x: 645, minX: 550, maxX: 700, y: GROUND_Y, dir: 1, speed: 28, pauseTimer: 2.0, color: '#FB923C', cloak: '#7C2D12', hammer: true }
       );
 
+      for (const npc of lvl.hubNpcs) {
+        const st = lvl.stations.find(st => st.kind === 'quests' && st.x === npc.x);
+        if (st) st.actor = npc;
+      }
       // 8 Animated Multiverse Portals (Realms 1-4 on lower wing, Realms 5-8 on Upper Astral Gallery)
       const lowerPortalX = [420, 810, 2220, 2560];
       const upperPortalX = [940, 1340, 1740, 2140];
@@ -32807,7 +32831,7 @@ const AraSahne = (() => {
         const r = MULTIVERSE_REALMS[rid];
         lvl.portals.push({
           id: `portal_${rid}`, targetRealmId: rid, x: lowerPortalX[i], y: GROUND_Y,
-          color: r.portalColor, label: `0${i + 1} · ${r.shortName.toUpperCase()}`, sub: r.subtitle,
+          color: r.portalColor, label: `0${i + 1} · ${r.shortName.toLocaleUpperCase('tr-TR')}`, sub: r.subtitle,
           openAmount: 0.35, spin: i * 1.1, isReturn: false
         });
       }
@@ -32816,7 +32840,7 @@ const AraSahne = (() => {
         const r = MULTIVERSE_REALMS[rid];
         lvl.portals.push({
           id: `portal_${rid}`, targetRealmId: rid, x: upperPortalX[i], y: GROUND_Y - 205,
-          color: r.portalColor, label: `0${i + 5} · ${r.shortName.toUpperCase()}`, sub: r.subtitle,
+          color: r.portalColor, label: `0${i + 5} · ${r.shortName.toLocaleUpperCase('tr-TR')}`, sub: r.subtitle,
           openAmount: 0.35, spin: (i + 4) * 1.1, isReturn: false
         });
       }
@@ -32827,8 +32851,8 @@ const AraSahne = (() => {
       lvl.enemies.push(dummy);
       lvl.props.push(
         { id: 'hub_braz1', x: 520, y: GROUND_Y, w: 30, h: 44, kind: 'brazier', hp: 99, broken: false, hitFlash: 0 },
-        { id: 'hub_braz2', x: 1470, y: GROUND_Y, w: 30, h: 44, kind: 'brazier', hp: 99, broken: false, hitFlash: 0 },
-        { id: 'hub_braz3', x: 1570, y: GROUND_Y, w: 30, h: 44, kind: 'brazier', hp: 99, broken: false, hitFlash: 0 },
+        { id: 'hub_braz2', x: 1395, y: GROUND_Y, w: 30, h: 44, kind: 'brazier', hp: 99, broken: false, hitFlash: 0 },
+        { id: 'hub_braz3', x: 1645, y: GROUND_Y, w: 30, h: 44, kind: 'brazier', hp: 99, broken: false, hitFlash: 0 },
         { id: 'hub_braz4', x: 2640, y: GROUND_Y, w: 30, h: 44, kind: 'brazier', hp: 99, broken: false, hitFlash: 0 }
       );
 
@@ -33215,6 +33239,7 @@ const AraSahne = (() => {
         });
       }
 
+      KYRealms.build(lvl, realmId, GROUND_Y);
       return lvl;
     },
 
@@ -33285,6 +33310,7 @@ const AraSahne = (() => {
             if (npc.x >= npc.maxX) { npc.x = npc.maxX; npc.dir = -1; npc.pauseTimer = 1.8; }
           }
         }
+      for (const st of lvl.stations || []) if (st.actor) st.x = st.actor.x;
       }
 
       // 5. Wildlife & Gears & Steam Vents
@@ -33481,27 +33507,17 @@ const AraSahne = (() => {
       // 10. Animated Rift Portals (Proximity Opening/Closing + Swirling Particle Pull)
       if (lvl.portals) {
         for (const pt of lvl.portals) {
-          pt.spin = (pt.spin || 0) + dt * 2.2;
           const d = dist(p.x, p.y - 30, pt.x, pt.y - 64);
           const lockedBossExit = pt.bossGate && !lvl.realmClearedNow && !(SAVE.clearedRealms && SAVE.clearedRealms.includes(lvl.realmId));
           const targetOpen = lockedBossExit ? 0.14 : (d < 220 ? 1.0 : 0.42);
           pt.openAmount = lerp(pt.openAmount || 0.4, targetOpen, clamp(dt * 5.2, 0, 1));
-          if (!lockedBossExit && d < 320 && Math.random() < dt * 12 * pt.openAmount) {
-            const ang = rand(0, Math.PI * 2);
-            const r = rand(46, 86);
-            game.particles.push({
-              x: pt.x + Math.cos(ang) * r, y: pt.y - 68 + Math.sin(ang) * r * 1.15,
-              vx: -Math.cos(ang) * 90, vy: -Math.sin(ang) * 90,
-              size: rand(2.2, 4.0), color: pt.color, grav: 0, life: 0.42, maxLife: 0.42, shape: 'glow'
-            });
-          }
         }
       }
 
       // 11. Main Realm Boss Trigger (at end of any of the 8 Realms!)
       if (lvl.realmId !== 'hub' && !lvl.bossSpawned && lvl.realm.boss && p.x >= lvl.bossTriggerX) {
         lvl.bossSpawned = true;
-        const bossX = lvl.worldWidth - 360;
+        const bossX = lvl.worldWidth - (lvl.scene?.kind === 4 ? 700 : 360);
         const boss = createBoss(lvl.realm.bossStageIdx, bossX, GROUND_Y);
         boss.name = lvl.realm.boss.name;
         boss.title = lvl.realm.boss.title;
@@ -33860,112 +33876,43 @@ const AraSahne = (() => {
         }
       }
 
-      // 6. Animated Multiverse Rift Portals (Zero shadowBlur — Layered Radial Glow + Spinning Vortex Rings)
-      if (lvl.portals) {
-        for (const pt of lvl.portals) {
-          if (pt.x + 120 < viewMinX || pt.x - 120 > viewMaxX) continue;
-          const open = clamp(pt.openAmount || 0.4, 0.1, 1);
-          const cx = pt.x, cy = pt.y - 68;
-          const rx = 34 * (0.55 + open * 0.45);
-          const ry = 60 * (0.55 + open * 0.45);
-          // Stone Portal Arch Frame
-          ctx.fillStyle = '#1B2038';
-          ctx.fillRect(cx - 44, pt.y - 134, 12, 134);
-          ctx.fillRect(cx + 32, pt.y - 134, 12, 134);
-          ctx.fillRect(cx - 48, pt.y - 142, 96, 14);
-          ctx.fillStyle = pt.color;
-          ctx.globalAlpha = 0.45 + 0.4 * open;
-          ctx.fillRect(cx - 40, pt.y - 138, 80, 4);
-          ctx.globalAlpha = 1;
-          // Radial Refractive Energy Halo
-          const halo = ctx.createRadialGradient(cx, cy, 4, cx, cy, ry * 1.45);
-          halo.addColorStop(0, '#FFFFFF');
-          halo.addColorStop(0.28, pt.color);
-          halo.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.save();
-          ctx.globalAlpha = 0.48 * open;
-          ctx.fillStyle = halo;
-          ctx.beginPath(); ctx.arc(cx, cy, ry * 1.45, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
-          // Dark Rift Core + 3 Counter-Rotating Vortex Rings
-          ctx.save();
-          ctx.fillStyle = '#070412';
-          ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
-          for (let k = 0; k < 3; k++) {
-            ctx.save();
-            ctx.translate(cx, cy);
-            ctx.rotate(pt.spin * (k % 2 ? -1.1 : 1.35) + k * 1.04);
-            ctx.strokeStyle = k === 0 ? '#FFFFFF' : pt.color;
-            ctx.globalAlpha = (0.85 - k * 0.2) * open;
-            ctx.lineWidth = 2.8 - k * 0.6;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, rx * (0.94 - k * 0.18), ry * (0.94 - k * 0.18), 0, 0, Math.PI * 1.65);
-            ctx.stroke();
-            ctx.restore();
-          }
-          // Portal Label Pill
-          ctx.fillStyle = 'rgba(6, 10, 22, 0.84)';
-          ctx.fillRect(cx - 72, pt.y - 166, 144, 18);
-          ctx.fillStyle = pt.color;
-          ctx.font = '700 10px "JetBrains Mono", monospace';
-          ctx.textAlign = 'center';
-          ctx.fillText(pt.label, cx, pt.y - 153);
-          ctx.restore();
-        }
+      for (const pt of lvl.portals || []) {
+        if (pt.x + 120 < viewMinX || pt.x - 120 > viewMaxX) continue;
+        const id = pt.isReturn ? lvl.realmId : pt.targetRealmId;
+        const index = MULTIVERSE_REALM_ORDER.indexOf(id);
+        if (index < 0) continue;
+        pt.explore = this.getExplorePct(id);
+        pt.sealed = pt.bossGate && !lvl.realmClearedNow && !SAVE.clearedRealms?.includes(id);
+        const dormant = !pt.isReturn && index > 0 && !pt.explore &&
+          !SAVE.discoveredRealms?.includes(id) && !SAVE.clearedRealms?.includes(id) && pt.openAmount < 0.55;
+        KYHub.portal(ctx, pt, index, time, pt.sealed || dormant || !this.isUnlocked(id));
       }
 
       // 7. Hub Sanctuary Stations & Daily-Routine NPCs
       if (lvl.stations) {
         for (const st of lvl.stations) {
           if (st.x + 80 < viewMinX || st.x - 80 > viewMaxX) continue;
-          ctx.save();
-          // Station Pedestal / Stall
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-          ctx.fillRect(st.x - 36, st.y - 68, 72, 68);
-          ctx.strokeStyle = st.color;
-          ctx.lineWidth = 2;
-          ctx.strokeRect(st.x - 36, st.y - 68, 72, 68);
-          // Emblem glow
-          const sg = ctx.createRadialGradient(st.x, st.y - 42, 2, st.x, st.y - 42, 34);
-          sg.addColorStop(0, st.color); sg.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.globalAlpha = 0.35 + Math.sin(time * 3 + st.x) * 0.1;
-          ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(st.x, st.y - 42, 34, 0, Math.PI * 2); ctx.fill();
-          ctx.globalAlpha = 1;
-          // Nameplate
-          ctx.fillStyle = 'rgba(7, 11, 22, 0.88)';
-          ctx.fillRect(st.x - 58, st.y - 94, 116, 20);
-          ctx.fillStyle = st.color;
-          ctx.font = '700 10.5px "JetBrains Mono", monospace';
-          ctx.textAlign = 'center';
-          ctx.fillText(st.name, st.x, st.y - 80);
-          ctx.restore();
+          if (KYHub.station(ctx, st, time)) continue;
+          if (Kale.img && st.kind === 'blacksmith') {
+            Kale.s(ctx, 'mangal', st.x - 22, st.y - 58, 44, 58);
+            Kale.s(ctx, 'fici', st.x - 45, st.y - 37, 30, 37);
+          } else if (Kale.img && st.kind === 'merchant') {
+            Kale.s(ctx, 'sandik', st.x - 26, st.y - 38, 52, 38);
+            Kale.s(ctx, 'kup', st.x + 20, st.y - 32, 23, 32);
+            Kale.s(ctx, 'mum', st.x - 23, st.y - 56, 14, 21);
+          }
         }
       }
-      if (lvl.hubNpcs) {
-        for (const npc of lvl.hubNpcs) {
-          if (npc.x + 50 < viewMinX || npc.x - 50 > viewMaxX) continue;
-          const bob = npc.pauseTimer > 0 ? Math.sin(time * 2.5) * 1.5 : Math.abs(Math.sin(time * 8)) * 3.5;
-          ctx.save();
-          ctx.translate(npc.x, npc.y - bob);
-          // Cloak body + head + hood
-          ctx.fillStyle = npc.cloak;
-          ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-8, -36); ctx.lineTo(8, -36); ctx.lineTo(12, 0); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = '#F1D4B3';
-          ctx.beginPath(); ctx.arc(0, -44, 7.5, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = npc.color;
-          ctx.fillRect(-9, -36, 18, 5);
-          if (npc.staff) {
-            ctx.strokeStyle = '#D4AF37'; ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.moveTo(npc.dir * 12, 0); ctx.lineTo(npc.dir * 14, -52); ctx.stroke();
-            ctx.fillStyle = npc.color; ctx.beginPath(); ctx.arc(npc.dir * 14, -54, 4, 0, Math.PI * 2); ctx.fill();
-          }
-          ctx.restore();
+      for (const npc of lvl.hubNpcs || []) {
+        if (npc.hammer && npc.x + 60 > viewMinX && npc.x - 60 < viewMaxX) {
+          Hikaye.kisi(ctx, { rig: 'en_balta', renk: npc.color }, npc.x, npc.y, 0.77, npc.dir < 0, time);
         }
       }
 
       // 8. Puzzles, Chests, Breakable Walls, Locked Doors, Captive NPC & Grapple Anchors
       if (lvl.puzzles) {
         for (const pz of lvl.puzzles) {
+          if (lvl.scene && (pz.kind === 'beacons' || pz.kind === 'hourglasses')) continue;
           if (pz.x + 60 < viewMinX || pz.x - 60 > viewMaxX) continue;
           ctx.save();
           ctx.fillStyle = pz.activated ? pz.color : '#334155';
@@ -36544,6 +36491,7 @@ const AraSahne = (() => {
           ? ['crystal', 'totem', 'brazier']
           : ['crystal', 'brazier', 'urn'];
 
+    let arena = null;
     if (mode === 'story' && stageIdx >= 4) return Sefer.build({ biome, stageIdx, worldWidth, worldTopY, fallDeathY, bossTriggerX, bossSpawned: false, arenaMinX: 0, arenaMaxX: worldWidth, platforms, crackFloors, jumpPads, hazards, lasers, barrels, props, powerups, enemies, deathPits, spiritWells, bashLanterns, bouncyShrooms, crumblePlats, windZones, spiritOrbs, spiritGates, secretVeils, waterPools, waterfalls, vistaZones });
     if (mode === 'story' && stageIdx % 4) return Harita.kur({ biome, stageIdx, worldWidth, worldTopY, fallDeathY, bossTriggerX, bossSpawned: false, arenaMinX: 0, arenaMaxX: worldWidth, platforms, crackFloors, jumpPads, hazards, lasers, barrels, props, powerups, enemies, deathPits, spiritWells, bashLanterns, bouncyShrooms, crumblePlats, windZones, spiritOrbs, spiritGates, secretVeils, waterPools, waterfalls, vistaZones }, stageIdx % 4);
     if (mode === 'story') {
@@ -36716,42 +36664,12 @@ const AraSahne = (() => {
       // Mid-stage Mini-Boss encounter (Demir İnfazcı Kael on Castle/Glacier, Örümcek Kraliçesi Vespera on Forest/Multiverse!)
       const mbId = (stageIdx % 2 === 0) ? 'miniboss_kael' : 'miniboss_vespera';
       enemies.push(createMiniBoss(mbId, 3360, GROUND_Y, stageIdx));
-    } else if (mode === 'training') {
-      // Interactive Training Arena with Immortal Runic Combat Dummy + Ori Bash & Mushroom practice!
-      worldWidth = 1440;
-      worldTopY = -140;
-      bossTriggerX = 9999;
-      platforms.push({ x: -80, y: GROUND_Y, w: 1600, h: 200, solid: true });
-      platforms.push({ x: 160, y: 430, w: 220, h: 20, oneWay: true, lush: true });
-      platforms.push({ x: 1060, y: 430, w: 220, h: 20, oneWay: true, lush: true });
-      platforms.push({ x: 560, y: 335, w: 320, h: 20, oneWay: true, lush: true });
-      addShroom(95, GROUND_Y - 22, 850, 54);
-      addShroom(1290, GROUND_Y - 22, 850, 54);
-      addLantern(470, 275, '#7DD3FC');
-      addLantern(965, 275, '#FDE047');
-      addProp(210, GROUND_Y, 'brazier');
-      addProp(1210, GROUND_Y, 'brazier');
-      addProp(640, 335, 'crystal');
-      addProp(780, 335, 'crate');
-      enemies.push(createEnemy('dummy', 860, GROUND_Y, stageIdx, 1));
     } else {
-      // Endless Arena & Boss Rush Arena (compact, high-action multi-tier arena with Ori Bash lantern & bouncy shrooms)
       worldWidth = 1440;
       worldTopY = -140;
-      bossTriggerX = 0;
-      platforms.push({ x: -80, y: GROUND_Y, w: 1600, h: 200, solid: true });
-      platforms.push({ x: 180, y: 430, w: 230, h: 20, oneWay: true, lush: true });
-      platforms.push({ x: 1030, y: 430, w: 230, h: 20, oneWay: true, lush: true });
-      platforms.push({ x: 560, y: 335, w: 320, h: 20, oneWay: true, lush: true });
-      crackFloors.push({ x: 645, y: 445, w: 150, h: 22, hp: 1, broken: false });
-      addShroom(95, GROUND_Y - 22, 840, 54);
-      addShroom(1290, GROUND_Y - 22, 840, 54);
-      addLantern(720, 210, biome.accent);
-      barrels.push({ x: 470, y: GROUND_Y - 38, w: 30, h: 38, hp: 1, exploded: false, flash: 0 });
-      barrels.push({ x: 940, y: GROUND_Y - 38, w: 30, h: 38, hp: 1, exploded: false, flash: 0 });
-      addProp(260, GROUND_Y, biomePropKinds[0]);
-      addProp(1150, GROUND_Y, biomePropKinds[1]);
-      addProp(690, 335, biomePropKinds[2]);
+      bossTriggerX = mode === 'training' ? 9999 : 0;
+      arena = KYArena.create(stageIdx, GROUND_Y, platforms);
+      if (mode === 'training') enemies.push(createEnemy('dummy', 860, GROUND_Y, stageIdx, 1));
       if (mode === 'endless') {
         lasers.push({ x: 720, y: 180, len: 145, timer: 1.5, period: 4.5, activeDur: 1.1, color: biome.accent });
       }
@@ -36821,23 +36739,10 @@ const AraSahne = (() => {
         );
         vistaZones.push({ x1: 560, x2: 1120, zoom: 0.90, label: 'Astral Yarık Köprüsü' });
       }
-    } else {
-      // Compact Scenic Water & Waterfall accents in Arena / Training / Boss Rush
-      if (biome.id === 'forest') {
-        waterPools.push({ x: 320, y: GROUND_Y - 3, w: 380, depth: 24, kind: 'crystal', ripples: [] });
-        waterfalls.push({ x: 470, y: 40, w: 62, h: GROUND_Y - 38, kind: 'spirit' });
-      } else if (biome.id === 'castle') {
-        waterPools.push({ x: 340, y: GROUND_Y - 2, w: 340, depth: 15, kind: 'puddle', ripples: [] });
-      } else if (biome.id === 'glacier') {
-        waterPools.push({ x: 340, y: GROUND_Y - 2, w: 360, depth: 18, kind: 'ice', ripples: [] });
-        waterfalls.push({ x: 495, y: 35, w: 56, h: GROUND_Y - 33, kind: 'frozen' });
-      } else {
-        waterPools.push({ x: 340, y: GROUND_Y - 3, w: 360, depth: 22, kind: 'astral', ripples: [] });
-        waterfalls.push({ x: 495, y: 35, w: 58, h: GROUND_Y - 33, kind: 'astral' });
-      }
     }
 
     return {
+      arena,
       biome,
       stageIdx,
       worldWidth,
@@ -37784,8 +37689,9 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
     for (let i = 0; i < platforms.length; i++) {
       const pl = platforms[i];
       if (pl.climbWall) continue;
-      if (ent.x >= pl.x - 10 && ent.x <= pl.x + pl.w + 10 && pl.y >= ent.y - 8) {
-        if (bestY === null || pl.y < bestY) bestY = pl.y;
+      const floor = KYArena.height(pl, ent.x);
+      if (ent.x >= pl.x - 10 && ent.x <= pl.x + pl.w + 10 && floor >= ent.y - 8) {
+        if (bestY === null || floor < bestY) bestY = floor;
       }
     }
     if (bestY === null) return;
@@ -37912,6 +37818,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
     // 3. Ori Spirit Wells (Ruh Kuyuları — Glowing Checkpoint Sanctuaries)
     if (level.spiritWells) {
       for (const w of level.spiritWells) {
+        if (w.id === 'hub_bonfire') continue;
         ctx.save();
         ctx.translate(w.x, w.y);
         const act = w.activated;
@@ -41537,6 +41444,11 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
   }
 
   function drawEnemy(ctx, e, time) {
+    if (e.type === 'dummy') {
+      KYHub.dummy(ctx, e, time);
+      drawEnemyOverlayHUD(ctx, e, e.y - 80, time);
+      return;
+    }
     if (e.oz) { Ozel.ciz(ctx, e, time); drawEnemyOverlayHUD(ctx, e, e.y - (e.h || 56), time); return; }
     // Custom V4.0 archetypes & Mini-Bosses (Spider, Mech, Support, Summoner, Kael, Vespera)
     if (e.customRender) {
@@ -41921,42 +41833,7 @@ boya(c, OX, OY, f, kandil, B) { if (!GFX.get().dynamicLights) return; const i = 
     }
     ctx.rotate(lean);
 
-    // =========================================================================
-    // TRAINING ARENA — IMMORTAL RUNIC COMBAT DUMMY
-    // =========================================================================
-    if (e.type === 'dummy') {
-      // Heavy iron pedestal base
-      ctx.fillStyle = '#334155';
-      ctx.beginPath();
-      ctx.moveTo(-22, 0); ctx.lineTo(-15, -10); ctx.lineTo(15, -10); ctx.lineTo(22, 0);
-      ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 1.5; ctx.stroke();
-
-      // Reinforced Oak Post & Crossbar Arms
-      ctx.fillStyle = '#78350F';
-      ctx.fillRect(-5, -62, 10, 54);
-      ctx.fillStyle = '#92400E';
-      ctx.fillRect(-24, -46, 48, 8);
-      ctx.fillStyle = '#475569';
-      ctx.fillRect(-26, -47, 5, 10);
-      ctx.fillRect(21, -47, 5, 10);
-
-      // Padded Runic Target Torso
-      ctx.fillStyle = '#57534E';
-      ctx.beginPath(); ctx.roundRect(-14, -52, 28, 30, 6); ctx.fill();
-      ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.strokeStyle = '#FDE047'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(0, -37, 8, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = '#FDE047';
-      ctx.beginPath(); ctx.arc(0, -37, 3, 0, Math.PI * 2); ctx.fill();
-
-      // Iron Training Helm Head
-      ctx.fillStyle = '#475569';
-      ctx.beginPath(); ctx.arc(0, -60, 11, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.fillStyle = '#38BDF8';
-      ctx.fillRect(-5, -62, 10, 3);
-    } else if (e.isBoss) {
+    if (e.isBoss) {
       // Guard-Broken Stagger Halo!
       if (e.brokenTimer > 0) {
         ctx.save();
@@ -48834,6 +48711,7 @@ window.KY3D=(()=>{
     },
 
     openWorldMap() {
+      if (this.portalWarp) return;
       const modal = document.getElementById('modal-worldmap');
       const grid = document.getElementById('worldmap-grid');
       const stats = document.getElementById('worldmap-stats');
@@ -48857,6 +48735,8 @@ window.KY3D=(()=>{
         const card = document.createElement('div');
         card.className = `worldmap-card${isCurrent ? ' active-realm' : ''}${isCleared ? ' cleared-realm' : ''}`;
         card.style.borderLeft = `3px solid ${r.portalColor}`;
+        if (KYRealms.names[rid]) card.style.backgroundImage =
+          `linear-gradient(100deg,#060a16ef,#080e1e88),url("assets/realms/${KYRealms.names[rid]}.webp")`;
         card.innerHTML = `
           <div class="wm-head">
             <span class="wm-tag" style="color:${r.portalColor}">${rid === 'hub' ? 'MERKEZ' : 'EVREN 0' + r.index}</span>
@@ -49031,7 +48911,7 @@ window.KY3D=(()=>{
           this.openHubStation('bonfire');
         }));
       } else if (kind === 'hero_altar') {
-        titleEl.textContent = 'KAHRAMAN SUNAĞI · 19 KAHRAMAN DEĞİŞTİR';
+        titleEl.textContent = 'KAHRAMAN SUNAĞI · KAHRAMAN DEĞİŞTİR';
         subEl.textContent = 'İlerleme, altın ve görevlerin korunarak dilediğin kahramana anında geçiş yap.';
         const wrap = document.createElement('div');
         wrap.className = 'hub-hero-grid';
@@ -49122,10 +49002,19 @@ window.KY3D=(()=>{
       this.quoteBubble = null;
       this.clone = null;
 
-      const stageIdx = (this.mode === 'story' || this.mode === 'training') ? this.storyStage : 0;
+      const compact = this.mode === 'training' || this.mode === 'endless';
+      const choice = compact ? this.arenaChoice : null;
+      const selected = KYRealms.names[choice] && MULTIVERSE_REALMS[choice];
+      const stageIdx = selected ? selected.baseBiomeIdx : compact && choice != null && choice !== 'auto' ?
+        Number(choice) : (this.mode === 'story' || this.mode === 'training') ? this.storyStage : 0;
       this.portalWarp = null;
       this.closeMultiverseModals();
       this.level = buildLevel(this.mode, stageIdx);
+      if (selected) {
+        this.level.biome = {...this.level.biome, shortName:selected.shortName, name:selected.name};
+        KYRealms.build(this.level, choice, GROUND_Y);
+        if (this.level.scene.kind === 4) this.level.start = {x:520,y:GROUND_Y};
+      }
       WeatherSystem.reset(this.level.biome.id);
       AmbientLifeSystem.init(this.level);
       TrailSystem.reset();
@@ -49539,8 +49428,8 @@ window.KY3D=(()=>{
       const kEl = document.getElementById('stage-tr-kicker');
       const tEl = document.getElementById('stage-tr-title');
       const sEl = document.getElementById('stage-tr-sub');
-      if (kEl) kEl.textContent = kicker || biome.name.split('·')[0].trim();
-      if (tEl) tEl.textContent = biome.shortName.toUpperCase();
+      if (kEl) kEl.textContent = this.level?.realmId === 'hub' ? 'ÇOKLU EVREN' : kicker || biome.name.split('·')[0].trim();
+      if (tEl) tEl.textContent = this.level?.realmId === 'hub' ? this.level.realm.name : biome.shortName.toUpperCase();
       if (sEl) sEl.textContent = sub || `BOSS: ${biome.boss.name}`;
       el.classList.remove('phase-in', 'phase-hold', 'phase-out');
       el.classList.add('active', 'phase-in');
@@ -49743,7 +49632,7 @@ window.KY3D=(()=>{
       this.level.bossSpawned = true;
       const boss = createBoss(idx, 1080, GROUND_Y);
       this.level.enemies.push(boss);
-      this.player.x = 260;
+      this.player.x = this.level.arena.id === 1 ? 350 : 260;
       this.player.y = GROUND_Y;
       this.player.vx = 0;
       this.player.vy = 0;
@@ -49773,7 +49662,7 @@ window.KY3D=(()=>{
       const oppHeroIdx = order[(roundNum - 1) % order.length];
       const rival = createHeroRival(oppHeroIdx, 1080, GROUND_Y, roundNum);
       this.level.enemies.push(rival);
-      this.player.x = 280;
+      this.player.x = this.level.arena.id === 1 ? 350 : 280;
       this.player.y = GROUND_Y;
       this.player.vx = 0;
       this.player.vy = 0;
@@ -49797,9 +49686,15 @@ window.KY3D=(()=>{
     spawnEndlessWave(waveNum) {
       const prevBiomeIdx = this.level ? this.level.stageIdx : -1;
       this.wave = waveNum;
-      const biomeIdx = Math.floor((waveNum - 1) / 2) % BIOMES.length;
-      this.level.biome = BIOMES[biomeIdx];
+      const fixed = this.arenaChoice != null && this.arenaChoice !== 'auto';
+      const biomeIdx = fixed ? prevBiomeIdx : Math.floor((waveNum - 1) / 2) % BIOMES.length;
+      if (!fixed) this.level.biome = BIOMES[biomeIdx];
       this.level.stageIdx = biomeIdx;
+      if (biomeIdx !== prevBiomeIdx) {
+        this.level.arena = KYArena.create(biomeIdx, GROUND_Y, this.level.platforms);
+        this.player.y = Math.min(GROUND_Y, this.player.y);
+        this.player.arenaCd = 0;
+      }
       if (waveNum > 1 && biomeIdx !== prevBiomeIdx) {
         WeatherSystem.reset(this.level.biome.id);
         this.playStageTransition(this.level.biome, `SONSUZ ARENA · DALGA ${waveNum}`, `YENİ DİYAR: ${this.level.biome.shortName}`);
@@ -49809,13 +49704,13 @@ window.KY3D=(()=>{
 
       // Refresh explosive barrels periodically
       if (this.level.barrels.filter((b) => !b.exploded).length < 2) {
-        this.level.barrels.push({ x: rand(260, 1180), y: GROUND_Y - 38, w: 30, h: 38, hp: 1, exploded: false, flash: 0 });
+        this.level.barrels.push({ x: this.level.scene?.kind === 4 ? rand(435,990) : rand(260, 1180), y: GROUND_Y - 38, w: 30, h: 38, hp: 1, exploded: false, flash: 0 });
       }
 
       const scale = 1 + (waveNum - 1) * 0.16;
       if (waveNum % 3 === 0) {
         // Mini-boss wave!
-        const boss = createBoss(waveNum % 6 === 0 ? 4 + (waveNum / 6 - 1) % YB.SIRA.length : biomeIdx, 1160, GROUND_Y);
+        const boss = createBoss(waveNum % 6 === 0 ? 4 + (waveNum / 6 - 1) % YB.SIRA.length : biomeIdx, this.level.scene?.kind === 4 ? 985 : 1160, GROUND_Y);
         boss.hp = Math.round(boss.hp * (0.65 + waveNum * 0.08));
         boss.maxHp = boss.hp;
         this.level.enemies.push(boss);
@@ -49826,7 +49721,8 @@ window.KY3D=(()=>{
       const types = ['melee', 'ranged', 'flyer', 'heavy'];
       for (let i = 0; i < count; i++) {
         const t = types[Math.floor(Math.random() * (waveNum < 2 ? 2 : types.length))];
-        const side = Math.random() < 0.5 ? rand(80, 260) : rand(1160, 1360);
+        const side = this.level.scene?.kind === 4 ? (Math.random() < .5 ? rand(335,450) : rand(985,1100)) :
+          Math.random() < 0.5 ? rand(80, 260) : rand(1160, 1360);
         const sy = t === 'flyer' ? rand(220, 360) : GROUND_Y;
         this.level.enemies.push(createEnemy(t, side, sy, biomeIdx, scale));
       }
@@ -49903,6 +49799,7 @@ window.KY3D=(()=>{
     startBossRematch(customEnc = null) {
       const enc = customEnc || this.lastBossEncounter || { isMiniBoss: false, id: 'malakor', stageIdx: this.storyStage || 0, name: BIOMES[(this.storyStage || 0) % BIOMES.length].boss.name };
       this.mode = 'training';
+      this.arenaChoice = null;
       this.storyStage = (enc.stageIdx || 0) % 4;
       this.startRun();
       const trPanel = document.getElementById('training-panel');
@@ -50214,6 +50111,10 @@ window.KY3D=(()=>{
     },
 
     getMouseWorld() {
+      if ((this.level?.scene || this.level?.arena?.base) && !this.photoMode.active) {
+        const v = this.level.scene ? KYRealms.view(this) : KYArena.view(this);
+        return { x: v.x + Input.mouseX / v.z, y: v.y + Input.mouseY / v.z };
+      }
       const vw = this.vw || 1280, vh = this.vh || 720;
       const z = Math.max(0.1, (this.camZoom || 1) * (this.bazZoom || 1));
       const mx = Input.mouseX, my = Input.mouseY;
@@ -54708,6 +54609,7 @@ window.KY3D=(()=>{
       }
 
       if (e.type === 'dummy') {
+        e.lastDummyHit = this.time;
         e.hp = Math.max(1, e.hp - dmg);
       } else {
         if (e.isBoss && !e.isHeroRival) dmg = this.bossDiren(e, dmg);
@@ -55684,7 +55586,9 @@ window.KY3D=(()=>{
           Sefer.tick(this,simDt);Harita.adim(this,simDt);
         }else{Harita.adim(this, simDt); Olay.adim(this, simDt); SD.adim(this, simDt);} Ozel.adim(this, simDt); }
       if (this.level && this.level.isMultiverse) MultiverseWorld.update(this, simDt);
+      if (this.level.scene) KYRealms.update(this, simDt, Input.justPressed.has('KeyT'));
       this.updatePlayer(simDt, dt);
+      if (this.level.arena?.base) KYArena.update(this, simDt);
       this.updateSkillEvents(simDt);
       this.updateClone(simDt);
       this.updateEnvironment(simDt);
@@ -55995,6 +55899,8 @@ window.KY3D=(()=>{
       const A = KYAnim.step(p, this.time, p.kyDt === undefined ? dt : p.kyDt), d = p.kyFD, ids = p.attackHitIds;
       if (!(A.seg && A.seg.length) || !d || !ids || p.attackTimer <= 0) return;
       const c = p.hero.combos[p.comboStep], mult = (p.powerBuffTimer > 0 ? 1.35 : 1) * (p.hellfireBuffTimer > 0 ? 1.30 : 1) * (p.zeKes ? 1.5 : 1) * (p.smE ? 1 + 0.06 * p.smE : 1) * (p.zgSis > 0 ? 1.4 : 1) * (p.zgAv ? 1.12 : 1) * (p.stN ? 1 + 0.05 * p.stN : 1) * (p.tkH > 0 ? 1.2 : 1) * (p.qxZirh > 0 ? 1.25 : 1) * (p.bgcZ > 0 ? 1.18 : 1) * (p.atgZ > 0 ? 1.18 : 1) * (p.bsaZ > 0 ? 1.15 : 1) * (p.mnsZ > 0 ? 1.16 : 1) * (p.krgZ > 0 ? 1.12 : 1) * (p.aznAv>0?1.2:1) * (p.mt61Yuk>0?1.3:1) * (p.aqN ? 1 + 0.03 * p.aqN : 1) * (p.hero.id === 'attila' ? this.attilaCarp(p) : p.hero.id === 'human' ? this.huCarp(p) : p.hero.id === 'carmina' ? this.caCarp(p) : p.hero.id === 'barut' ? this.baCarp(p) : 1) * this.heroPassiveDmgMult(p) * d.mul, heavy = d.sh >= 6;
+      const arch = this.level.arena?.arch;
+      if (arch && heavy && KYAnim.hitBox(A, arch.x, arch.y, arch.x + arch.w, arch.y + 60)) KYArena.crack(this.level.arena);
       for (const e of this.level.enemies) {
         if (ids.has(e.id) || e.hp <= 0) continue;
         const h = KYAnim.hitBox(A, e.x - e.w * 0.5, e.y - e.h, e.x + e.w * 0.5, e.y); if (!h) continue;
@@ -56391,7 +56297,7 @@ window.KY3D=(()=>{
       if (hero.id === 'sidra') this.sidraTick(p, dt); else if (hero.id === 'yanki') this.yankiTick(p, dt); else if (hero.id === 'gpt') this.gptTick(p, dt); else if (hero.id === 'claude') this.claudeTick(p, dt); else if (hero.id === 'alaz') this.alazTick(p, dt); else if (hero.id === 'zemheri') this.zemheriTick(p, dt); else if (hero.id === 'poyraz') this.poyrazTick(p, dt); else if (hero.id === 'tulpar') this.tulparTick(p, dt); else if (hero.id === 'ebren') this.ebrenTick(p, dt); else if (hero.id === 'vakit') this.vakitTick(p, dt); else if (hero.id === 'samyeli') this.samyeliTick(p, dt); else if (hero.id === 'zigana') this.ziganaTick(p, dt); else if (hero.id === 'studyo') this.studyoTick(p, dt); else if (hero.id === 'anka') this.ankaTick(p, dt); else if (hero.id === 'karayel') this.karayelTick(p, dt); else if (hero.id === 'oguzkagan') this.oguzkaganTick(p, dt); else if (hero.id === 'bogac') this.bogacTick(p, dt); else if (hero.id === 'tunga') this.tungaTick(p, dt); else if (hero.id === 'basat') this.basatTick(p, dt); else if (hero.id === 'manas') this.manasTick(p, dt); else if (hero.id === 'koroglu') this.korogluTick(p, dt); else if (hero.id === 'asena') this.asenaTick(p, dt); else if (hero.id === 'battal') this.battalTick(p, dt); else if (hero.id === 'dumrul') this.dumrulTick(p, dt); else if (hero.id === 'mete') this.meteTick(p, dt); else if (hero.id === 'kivilcim') this.kivilcimTick(p, dt); else if (hero.id === 'boru') this.boruTick(p, dt); else if (hero.id === 'barut') this.barutTick(p, dt); else if (hero.id === 'carmina') this.carminaTick(p, dt); else if (hero.id === 'human') this.humanTick(p, dt); else if (hero.id === 'attila') this.attilaTick(p, dt); else if (hero.id === 'katran') this.katranTick(p, dt);
       else if (hero.id === 'wallace') this.wallaceTick(p, dt); else if (hero.id === 'yeniceri') this.yeniceriTick(p, dt); else if (hero.id === 'kedikral') this.kedikralTick(p, dt);
       // Movement (silky responsive mid-attack steering so you NEVER feel stuck!)
-      const spdMult = (p.speedBuffTimer > 0 ? 1.24 : 1) * (1 + 0.03 * (p.caR || 0)) * (p.kyEagle > 0 ? 1.35 : p.alUc ? 1.3 : p.zgAv ? 1.16 : p.smE && !p.zeKay ? 1 + 0.035 * p.smE : p.zeKay ? 1 + 0.5 * p.zeHiz : p.kyGlide ? 1.1 : 1)
+      const spdMult = (this.level.scene?.boost > 0 ? 1.28 : 1) * (p.speedBuffTimer > 0 ? 1.24 : 1) * (1 + 0.03 * (p.caR || 0)) * (p.kyEagle > 0 ? 1.35 : p.alUc ? 1.3 : p.zgAv ? 1.16 : p.smE && !p.zeKay ? 1 + 0.035 * p.smE : p.zeKay ? 1 + 0.5 * p.zeHiz : p.kyGlide ? 1.1 : 1)
         * ((p.targeSpeedTimer || 0) > 0 ? 1.12 : 1) * ((p.wallaceZealTimer || 0) > 0 ? 1.15 : 1)
         * ((p.yeniceriOathTimer || 0) > 0 ? 1.08 : 1) * ((p.yeniceriSpeedTimer || 0) > 0 ? 1.14 : 1)
         * ((p.kediPrideTimer || 0) > 0 ? 1.15 : 1) * ((p.kediPurrSpeedTimer || 0) > 0 ? 1.14 : 1) * ((p.kediUltBuffTimer || 0) > 0 ? 1.12 : 1)
@@ -56409,7 +56315,9 @@ window.KY3D=(()=>{
         const targetVx = p.blocking
           ? moveDir * hero.moveSpeed * 0.25
           : (p.attackTimer > 0 ? (moveDir !== 0 ? moveDir * hero.moveSpeed * 0.52 : p.vx * 0.86) : moveDir * hero.moveSpeed * spdMult * (p.agT > 0 ? 0.48 : 1) * (p.chargeT > 0 ? 0.12 : p.crouch ? (p.zeHiz > 0.3 ? 0.9 : 0.36) : kyWalk ? 0.28 : 1));
-        p.vx = lerp(p.vx, targetVx, clamp(dt * (p.onGround ? (p.zeKay ? (moveDir !== 0 ? 5.2 : 3.4) : p.ustBuz ? (moveDir !== 0 ? 6 : 2.6) : 19) : 11), 0, 1));
+        const slippery = KYArena.ice(this.level.arena, p);
+        if (slippery) p.vx += Math.sign(720 - p.x) * 92 * dt;
+        p.vx = lerp(p.vx, targetVx, clamp(dt * (p.onGround ? (slippery ? (moveDir ? 4 : 1.25) : p.zeKay ? (moveDir !== 0 ? 5.2 : 3.4) : p.ustBuz ? (moveDir !== 0 ? 6 : 2.6) : 19) : 11), 0, 1));
       }
 
       // Coyote time & Double Jump + Wall Jump + Drop-through one-way platform
@@ -56497,9 +56405,9 @@ window.KY3D=(()=>{
       }
 
       // Gravity (respects Multiverse regional gravity wells, low-G sky islands & underwater buoyancy!)
-      const mvGravMult = (this.level && this.level.isMultiverse && this.level.activeGravityMult) ? this.level.activeGravityMult : 1.0;
+      const mvGravMult = (this.level && (this.level.isMultiverse || this.level.scene) && this.level.activeGravityMult) ? this.level.activeGravityMult : 1.0;
       if (p.dashTimer <= 0 && p.mistTimer <= 0 && !(p.kyEagle > 0) && !p.alG && !p.climbing && !(p.grappleState && p.grappleState.active)) {
-        const baseGrav = (hero.id === 'nuve' && !p.airSlamming ? 1210 : 1780) * mvGravMult;
+        const baseGrav = (hero.id === 'nuve' && !p.airSlamming ? 1210 : 1780) * mvGravMult * KYArena.gravity(this.level.arena, p);
         const maxFall = (hero.id === 'nuve' && !p.airSlamming ? 520 : 1250) * Math.max(0.45, mvGravMult);
         p.vy = Math.min(maxFall, p.vy + baseGrav * dt);
       }
@@ -56521,7 +56429,7 @@ window.KY3D=(()=>{
       const wasOnGround = p.onGround;
       const preLandVy = p.vy;
       const prevY = p.y;
-      p.x += p.vx * dt;
+      p.x += p.vx * dt * (KYArena.swamp(this.level.arena, p) ? 0.49 : 1);
       p.y += p.vy * dt;
       p.x = clamp(p.x, this.level.arenaMinX + 22, this.level.arenaMaxX - 22);
 
@@ -56531,9 +56439,11 @@ window.KY3D=(()=>{
         if (p.vy < 0) return;
         if (plat.oneWay && p.dropThroughTimer > 0) return;
         if (p.x + 14 > plat.x && p.x - 14 < plat.x + plat.w) {
-          if (prevY <= plat.y + 8 && p.y >= plat.y) {
+          const surface = KYArena.height(plat, p.x);
+          if ((plat.iceFloor || prevY <= surface + 8) && p.y >= surface) {
             // Air Slam / Valhalla Dive / Titan Colossus Crash impact!
             if (p.airSlamming) {
+              if (plat === this.level.arena?.arch) KYArena.crack(this.level.arena);
               const isValhalla = p.valhallaDiveActive;
               const isColossus = p.colossusSlamActive;
               p.airSlamming = false;
@@ -56594,9 +56504,10 @@ window.KY3D=(()=>{
                 this.spawnBurst(p.x, plat.y - 3, '#57534E', 7, 190, 440, 'rock');
               }
             }
-            p.y = plat.y;
+            p.y = surface;
             p.vy = 0;
             p.onGround = true;
+            if (this.level.arena) KYArena.contact(this.level.arena, p, plat);
           }
         }
       };
@@ -56739,7 +56650,7 @@ window.KY3D=(()=>{
     updateCharge(p, dt) {
       const k = Input.keys, held = k.has('KeyJ') || k.has('KeyZ') || k.has('PadMelee') || k.has('Touch_melee') || Input.mouseLeft;
       p.counterT = Math.max(0, (p.counterT || 0) - dt);
-      if (Input.justPressed.has('KeyT') && p.onGround && p.attackTimer <= 0 && Math.abs(p.vx) < 30) p.kyTaunt = true;
+      if (this.level.scene?.kind !== 5 && Input.justPressed.has('KeyT') && p.onGround && p.attackTimer <= 0 && Math.abs(p.vx) < 30) p.kyTaunt = true;
       p.holdT = held ? (p.holdT || 0) + dt : 0;
       const can = p.onGround && !p.blocking && p.dashTimer <= 0 && p.castTimer <= 0 && p.diveTimer <= 0 && p.hurtFlash <= 0 && !p.airSlamming;
       if (!can) { p.chargeT = 0; if (held) p.holdT = 0; return; }
@@ -56881,6 +56792,8 @@ window.KY3D=(()=>{
       const hx2 = ent.facing > 0 ? ent.x + c.reach : ent.x + 6;
       const hy1 = ent.y - 54 - (c.height - 40) * 0.5;
       const hy2 = ent.y + 4;
+      const arch = this.level.arena?.arch;
+      if (arch && ent.comboStep === 2 && hx2 >= arch.x && hx1 <= arch.x + arch.w && hy2 >= arch.y && hy1 <= arch.y + 60) KYArena.crack(this.level.arena);
       const spinMult = ent.hero && ent.hero.id === 'takao' ? (1 + clamp((ent.spinEnergy || 0) / 100, 0, 1) * 0.35) : 1;
       const mult = (ent.powerBuffTimer > 0 ? 1.35 : 1) * (ent.hellfireBuffTimer > 0 ? 1.30 : 1) * spinMult * this.heroPassiveDmgMult(ent) * (fromClone ? 0.6 : 1) * (ent.kyMul || 1);
       const dmg = Math.round(ent.hero.baseDamage * c.dmgMult * mult);
@@ -57051,7 +56964,7 @@ window.KY3D=(()=>{
               AudioEngine.sfxSpiritWell();
               this.spawnVfx({ kind: 'castBurst', x: w.x, y: w.y - 36, color: '#38BDF8', isUlt: false, life: 0.44, seed: rand(0, 3.14) });
               this.spawnBurst(w.x, w.y - 38, '#BAE6FD', 20, 260, -30, 'spark');
-              this.spawnFloatText(w.x, w.y - 96, `${w.label} · KAYDEDİLDİ`, '#7DD3FC', true);
+              if (w.id !== 'hub_bonfire') this.spawnFloatText(w.x, w.y - 96, `${w.label} · KAYDEDİLDİ`, '#7DD3FC', true);
             } else if (w.activated && p.onGround && Math.abs(p.vx) < 22 && Input.down('down') && !p.blocking && p.attackTimer <= 0 && p.castTimer <= 0) {
               p.resting = true;
               p.crouch = false;
@@ -57334,7 +57247,7 @@ window.KY3D=(()=>{
         if (e.type === 'dummy') {
           e.vx = lerp(e.vx, (e.homeX - e.x) * 4.5, clamp(dt * 8, 0, 1));
           e.x += e.vx * dt;
-          e.y = GROUND_Y;
+          e.y = this.level.arena ? KYArena.height(this.level.arena.base, e.x) : GROUND_Y;
           e.onGround = true;
           e.juggleHits = 0;
           continue;
@@ -57371,19 +57284,19 @@ window.KY3D=(()=>{
 
         // Physics for ground enemies
         if (e.type !== 'flyer') {
-          e.vy = Math.min(1100, e.vy + 1650 * dt);
+          e.vy = Math.min(1100, e.vy + 1650 * dt * (this.level.scene?.kind === 4 ? .64 : KYArena.gravity(this.level.arena, e)));
         }
         // Yürüyen düşman platform kenarında durur (savrulan düşman yine düşebilir)
         if (e.type !== 'flyer' && !e.isBoss && !e.isHeroRival && e.onGround && !frozenOrStunned && !(e.hitRecoilTimer > 0) && Math.abs(e.vx) > 1) {
           const aheadX = e.x + Math.sign(e.vx) * 22;
-          const footing = this.level.platforms.some((pl) => aheadX > pl.x && aheadX < pl.x + pl.w && Math.abs(pl.y - e.y) <= 12);
+          const footing = this.level.platforms.some((pl) => aheadX > pl.x && aheadX < pl.x + pl.w && Math.abs(KYArena.height(pl, aheadX) - e.y) <= 12);
           if (!footing) {
             e.vx = 0;
             e.patrolDir = aheadX > e.x ? -1 : 1;
           }
         }
         const prevY = e.y;
-        e.x += e.vx * dt;
+        e.x += e.vx * dt * (KYArena.swamp(this.level.arena, e) ? 0.49 : 1);
         e.y += e.vy * dt;
         e.x = clamp(e.x, this.level.arenaMinX + 26, this.level.arenaMaxX - 26);
 
@@ -57408,11 +57321,13 @@ window.KY3D=(()=>{
         if (e.type !== 'flyer') {
           e.onGround = false;
           for (const plat of this.level.platforms) {
-            if (e.vy >= 0 && e.x + 14 > plat.x && e.x - 14 < plat.x + plat.w && prevY <= plat.y + 10 && e.y >= plat.y) {
-              e.y = plat.y;
+            const surface = KYArena.height(plat, e.x);
+            if (e.vy >= 0 && e.x + 14 > plat.x && e.x - 14 < plat.x + plat.w && (plat.iceFloor || prevY <= surface + 10) && e.y >= surface) {
+              e.y = surface;
               e.vy = 0;
               e.onGround = true;
               e.juggleHits = 0;
+              if (this.level.arena) KYArena.contact(this.level.arena, e, plat);
             }
           }
           // Uçuruma düşen düşman listeden silinir; oyuncu hasar verdiyse puanı sayılır
@@ -58505,9 +58420,12 @@ window.KY3D=(()=>{
       const biome = this.level.biome;
       const pm = this.photoMode;
       const inPhoto = !!pm.active;
-      const activeCamX = inPhoto ? pm.camX : this.camX;
-      const activeCamY = inPhoto ? pm.camY : this.camY;
-      const activeZoom = inPhoto ? pm.zoom : this.camZoom * (this.bazZoom || 1);
+      const scene = this.level.scene;
+      const arena = scene || (Array.isArray(this.level.arena) ? null : this.level.arena);
+      const view = arena && !inPhoto ? (scene ? KYRealms.view(this) : KYArena.view(this)) : null;
+      const activeCamX = view ? view.x : inPhoto ? pm.camX : this.camX;
+      const activeCamY = view ? view.y : inPhoto ? pm.camY : this.camY;
+      const activeZoom = view ? 1 : inPhoto ? pm.zoom : this.camZoom * (this.bazZoom || 1);
 
       // Screen shake offset (disabled in Photo Mode and scaled by GFX.shakeMult)
       const sarsG = (!inPhoto && this.shakeTimer > 0) ? this.shakeMag * this.shakeTimer / this.shakeDur : 0;
@@ -58515,15 +58433,31 @@ window.KY3D=(()=>{
       const sy = sarsG * 0.7 * Math.sin(this.time * 59 + 1);
 
       // LAYERS 1-10: Project Ascension 10-14 Layer 2.5D Living Mythology Environment + Horizontal & Vertical Parallax
-      drawBiomeBackground(ctx, biome, activeCamX, vw, vh, this.time, activeCamY);
+      if (arena) {
+        ctx.fillStyle = '#0b101a';
+        ctx.fillRect(0, 0, vw, vh);
+        if (view && arena.map.naturalWidth && Math.abs(vw/vh - 16/9) > .01) {
+          ctx.globalAlpha = .38;
+          const width = (vw - 1440 * view.z) / 2;
+          const height = vh - 810 * view.z;
+          if (width > 0) {
+            ctx.drawImage(arena.map, 0, 0, 70, 1530, 0, 0, width, vh);
+            ctx.drawImage(arena.map, 2650, 0, 70, 1530, vw - width, 0, width, vh);
+          } else if (height > 0) {
+            ctx.drawImage(arena.map, 0, 0, 2720, 160, 0, 0, vw, height);
+          }
+          ctx.globalAlpha = 1;
+        }
+      } else drawBiomeBackground(ctx, biome, activeCamX, vw, vh, this.time, activeCamY);
       // Mid-Ground Dynamic Weather (Branching Lightning Bolts, Storm Glow, Mid-Layer Volumetric Fog, Far Precipitation)
-      const kale = Kale.on(biome); if (kale) Kale.orta(ctx, activeCamX, activeCamY, vw, vh, this.time);
-      WeatherSystem.drawBackLayer(ctx, biome, activeCamX, vw, vh, this.time);
+      const kale = !arena && Kale.on(biome); if (kale) Kale.orta(ctx, activeCamX, activeCamY, vw, vh, this.time);
+      if (!arena) WeatherSystem.drawBackLayer(ctx, biome, activeCamX, vw, vh, this.time);
 
       // Collect dynamic lights for this frame (inverse-quadratic falloff point lights + selective bloom)
       LightingEngine.collectLights(this);
 
       ctx.save();
+      if (view) ctx.scale(view.z, view.z);
       if (Math.abs(activeZoom - 1) > 0.001) {
         let focusX = (this.player && !inPhoto)
           ? clamp(this.player.x - activeCamX, vw * 0.25, vw * 0.75)
@@ -58541,20 +58475,26 @@ window.KY3D=(()=>{
       // Viewport frustum culling bounds (prevents off-screen draw overhead)
       const cullPad = 260 / Math.max(0.5, activeZoom);
       const viewMinX = activeCamX - cullPad;
-      const viewMaxX = activeCamX + vw + cullPad;
+      const viewMaxX = activeCamX + (view ? vw / view.z : vw) + cullPad;
 
-      // Cascading Multi-Layer Waterfalls behind playable foreground ledges
-      if (!kale) WaterSystem.drawWaterfalls(ctx, this.level, this.time, viewMinX, viewMaxX);
+      if (scene) {
+        KYRealms.draw(ctx, scene, viewMinX, viewMaxX);
+        if (this.level.isMultiverse) MultiverseWorld.drawBack(ctx, this, this.time, viewMinX, viewMaxX);
+      } else if (arena) KYArena.draw(ctx, arena);
+      else {
+        // Cascading Multi-Layer Waterfalls behind playable foreground ledges
+        if (!kale) WaterSystem.drawWaterfalls(ctx, this.level, this.time, viewMinX, viewMaxX);
 
-      // Sculpted Living Mythology Organic Platforms with Player-Reactive Swaying Flora
-      if (kale && GFX.layers() >= 8) Kale.arka(ctx, this, this.time);
-      if(this.level.sefer)Sefer.backdrop(ctx,this,this.time);
-      else {SD.arka(ctx, this, this.time); Harita.arka(ctx, this, this.time);}
-      Olay.arka(ctx, this, this.time);
-      if (this.level && this.level.isMultiverse) MultiverseWorld.drawBack(ctx, this, this.time, viewMinX, viewMaxX);
-      for (const plat of this.level.platforms) {
-        if (plat.x + plat.w < viewMinX || plat.x > viewMaxX) continue;
-        drawPlatformRich(ctx, plat, biome, this.time, this.player);
+        // Sculpted Living Mythology Organic Platforms with Player-Reactive Swaying Flora
+        if (kale && GFX.layers() >= 8) Kale.arka(ctx, this, this.time);
+        if(this.level.sefer)Sefer.backdrop(ctx,this,this.time);
+        else {SD.arka(ctx, this, this.time); Harita.arka(ctx, this, this.time);}
+        Olay.arka(ctx, this, this.time);
+        if (this.level && this.level.isMultiverse) MultiverseWorld.drawBack(ctx, this, this.time, viewMinX, viewMaxX);
+        for (const plat of this.level.platforms) {
+          if (plat.x + plat.w < viewMinX || plat.x > viewMaxX) continue;
+          drawPlatformRich(ctx, plat, biome, this.time, this.player);
+        }
       }
 
       // Shallow Reflective Crystal Pools, Wet Stone Puddles & Mirror Ice with Interactive Wake Ripples
@@ -58568,7 +58508,7 @@ window.KY3D=(()=>{
       WeatherSystem.drawWorldLayer(ctx, biome, this.time);
 
       // Hanging Castle Tapestries & Banners BEHIND playable props and characters
-      AmbientLifeSystem.drawBack(ctx, this.time);
+      if (!arena) AmbientLifeSystem.drawBack(ctx, this.time);
 
       // Destructible Biome Interactive Props (Hand-crafted Living Mythology props)
       SD.sus(ctx, this, this.time);
@@ -58742,7 +58682,7 @@ window.KY3D=(()=>{
       drawOriWorldFront(ctx, this.level, this.player, this.time);
 
       // Battle Quote Callout above Player (hidden cleanly in Photo Mode!)
-      if (!inPhoto && this.quoteBubble && !this.player.respawning) {
+      if (this.level.realmId !== 'hub' && !inPhoto && this.quoteBubble && !this.player.respawning) {
         const alpha = clamp(this.quoteBubble.timer * 1.4, 0, 1);
         ctx.save();
         ctx.globalAlpha = alpha;
@@ -58771,11 +58711,12 @@ window.KY3D=(()=>{
       Olay.on(ctx, this, this.time);
       Ozel.on(ctx, this, this.time);
       if (this.level && this.level.isMultiverse) MultiverseWorld.drawFront(ctx, this, this.time, viewMinX, viewMaxX);
+      if (this.level.isMultiverse) KYHub.labels(ctx, this);
       for (const pr of this.projectiles) drawRichProjectile(ctx, pr, this.time);
       if (this.player && this.player.activeBeyblade) drawActiveBeyblade(ctx, this.player.activeBeyblade, this.time);
 
       // Rich Multi-Shape Elemental Particles
-      drawRichParticles(ctx, this.particles, activeCamX, activeCamY, vw, vh, activeZoom);
+      drawRichParticles(ctx, this.particles, activeCamX, activeCamY, view ? vw / view.z : vw, view ? vh / view.z : vh, activeZoom);
 
       // LAYER 11: World-Space Dynamic Point Lights & Selective Additive Emissive Bloom
       LightingEngine.drawWorldLights(ctx, this.time, inPhoto ? pm.bloom : null);
@@ -58807,7 +58748,7 @@ window.KY3D=(()=>{
       drawBiomeWeather(ctx, biome, activeCamX, vw, vh, this.time);
 
       // LAYERS 12-13: Dual-Depth Ori Foreground Framing Silhouettes (chains / bioluminescent ferns / glacial crystal stalactites)
-      if (kale) { Kale.on_(ctx, activeCamX, vw, vh, this.time); Kale.gun(ctx, vw, vh, this.safak || 0); } else drawForegroundParallax(ctx, biome, activeCamX, vw, vh, this.time, activeCamY);
+      if (kale) { Kale.on_(ctx, activeCamX, vw, vh, this.time); Kale.gun(ctx, vw, vh, this.safak || 0); } else if (!arena) drawForegroundParallax(ctx, biome, activeCamX, vw, vh, this.time, activeCamY);
 
       // LAYER 14: Cinematic Color Grading, Atmospheric Light Balance, Photo Mode DOF & Soft Framing Vignette
       LightingEngine.drawPostAtmosphere(ctx, biome, vw, vh, inPhoto ? pm : null);
@@ -58919,7 +58860,7 @@ window.KY3D=(()=>{
       const hero = p.hero;
       const d = this.dom;
       const hpPctStr = `${clamp((p.hp / p.maxHp) * 100, 0, 100).toFixed(1)}%`;
-      this._hudText('hpText', d['hud-hp-text'], `${Math.ceil(p.hp)} / ${p.maxHp}`);
+      this._hudText('hpText', d['hud-hp-text'], `CAN ${Math.ceil(p.hp)} / ${p.maxHp}`);
       this._hudWidth('hpFill', d['hud-hp-fill'], hpPctStr);
       this._hudWidth('hpTrail', d['hud-hp-trail'], hpPctStr);
 
@@ -58957,7 +58898,7 @@ window.KY3D=(()=>{
       const stamPct = `${clamp((curStam / maxStam) * 100, 0, 100).toFixed(1)}%`;
       const stamEl = d['hud-stamina-fill'];
       this._hudWidth('stamFill', stamEl, stamPct);
-      this._hudText('stamTxt', d['hud-stamina-text'], `${curStam} / ${maxStam}`);
+      this._hudText('stamTxt', d['hud-stamina-text'], `DYN ${curStam} / ${maxStam}`);
       const isExh = (p.staminaExhausted || 0) > 0;
       if (stamEl && this._hudCache.stamExh !== isExh) {
         this._hudCache.stamExh = isExh;
