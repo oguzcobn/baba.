@@ -1,75 +1,66 @@
 {
- "parca": 7,
+ "parca": 5,
  "eski": false,
  "iz": 0,
  "w": 1280,
  "h": 720,
  "sahne": [
   {
-   "ad": "may21",
+   "ad": "m_meydan",
    "p": 0,
-   "js": "let sd=21;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,T=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowRight','Space','KeyE','ShiftLeft','KeyC','KeyV','KeyF','KeyR','KeyQ','KeyG','KeyM','Escape','Digit1','Digit2','KeyH','KeyT','KeyP','KeyK','Enter'],ol=(t,c)=>dispatchEvent(new KeyboardEvent(t,{code:c,key:c.replace(/^Key|^Digit/,'').toLowerCase(),bubbles:true})),hata={},yk=e=>{const m=(e.message||e)+' '+((e.error||e).stack||'').split('\\n').slice(1,3).join('|').replace(/http[^ )]*\\//g,'');hata[m]=(hata[m]||0)+1};addEventListener('error',yk);const Y=['havalimani','zorlu','sera','kosk','tabakhane'];let nan=0,mod={};\nfor(let d=0;d<170;d++){if(d%12===0&&Y.length)try{openMap(false);__don(Y[(d/12)%Y.length|0])}catch(e){yk(e)}const ba=[];for(let k=0;k<3;k++){const c=T[rn()*T.length|0];ol('keydown',c);ba.push(c)}try{__sus(20)}catch(e){yk(e)}for(const c of ba)ol('keyup',c);try{if(rn()<.5){const b=[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled&&!/Yeniden|sıfırla|Çık/i.test(b.textContent)&&!b.closest('a'));const x=b[rn()*b.length|0];x&&x.click()}}catch(e){yk(e)}try{__sus(10)}catch(e){yk(e)}if(![S.x,S.y,S.z,S.h].every(isFinite))nan++;mod[OYN.d]=(mod[OYN.d]||0)+1;if(S.mode==='intro')S.mode='ride';if(d%4===0)await new Promise(r=>setTimeout(r,0))}removeEventListener('error',yk);return{hata,nan,mod,S:[S.x|0,S.y|0,S.z|0,S.mode],js:Math.round(performance.memory.usedJSHeapSize/1e6)}",
-   "kare": 3,
-   "olc": 0,
-   "hud": 1
+   "js": "try{__don('meydan')}catch(e){return String(e)};setSky(2);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,skyI]",
+   "kare": 6
   },
   {
-   "ad": "may22",
+   "ad": "m_kosk",
    "p": 1,
-   "js": "let sd=22;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,T=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowRight','Space','KeyE','ShiftLeft','KeyC','KeyV','KeyF','KeyR','KeyQ','KeyG','KeyM','Escape','Digit1','Digit2','KeyH','KeyT','KeyP','KeyK','Enter'],ol=(t,c)=>dispatchEvent(new KeyboardEvent(t,{code:c,key:c.replace(/^Key|^Digit/,'').toLowerCase(),bubbles:true})),hata={},yk=e=>{const m=(e.message||e)+' '+((e.error||e).stack||'').split('\\n').slice(1,3).join('|').replace(/http[^ )]*\\//g,'');hata[m]=(hata[m]||0)+1};addEventListener('error',yk);const Y=['sumela','coban','yat','tesis','lara'];let nan=0,mod={};\nfor(let d=0;d<170;d++){if(d%12===0&&Y.length)try{openMap(false);__don(Y[(d/12)%Y.length|0])}catch(e){yk(e)}const ba=[];for(let k=0;k<3;k++){const c=T[rn()*T.length|0];ol('keydown',c);ba.push(c)}try{__sus(20)}catch(e){yk(e)}for(const c of ba)ol('keyup',c);try{if(rn()<.5){const b=[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled&&!/Yeniden|sıfırla|Çık/i.test(b.textContent)&&!b.closest('a'));const x=b[rn()*b.length|0];x&&x.click()}}catch(e){yk(e)}try{__sus(10)}catch(e){yk(e)}if(![S.x,S.y,S.z,S.h].every(isFinite))nan++;mod[OYN.d]=(mod[OYN.d]||0)+1;if(S.mode==='intro')S.mode='ride';if(d%4===0)await new Promise(r=>setTimeout(r,0))}removeEventListener('error',yk);return{hata,nan,mod,S:[S.x|0,S.y|0,S.z|0,S.mode],js:Math.round(performance.memory.usedJSHeapSize/1e6)}",
-   "kare": 3,
-   "olc": 0,
-   "hud": 1
+   "js": "try{__don('kosk')}catch(e){return String(e)};setSky(2);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,skyI]",
+   "kare": 6
   },
   {
-   "ad": "may23",
+   "ad": "m_boztepe",
    "p": 2,
-   "js": "let sd=23;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,T=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowRight','Space','KeyE','ShiftLeft','KeyC','KeyV','KeyF','KeyR','KeyQ','KeyG','KeyM','Escape','Digit1','Digit2','KeyH','KeyT','KeyP','KeyK','Enter'],ol=(t,c)=>dispatchEvent(new KeyboardEvent(t,{code:c,key:c.replace(/^Key|^Digit/,'').toLowerCase(),bubbles:true})),hata={},yk=e=>{const m=(e.message||e)+' '+((e.error||e).stack||'').split('\\n').slice(1,3).join('|').replace(/http[^ )]*\\//g,'');hata[m]=(hata[m]||0)+1};addEventListener('error',yk);const Y=['simit','barikat','bedesten','kal'];let nan=0,mod={};\nfor(let d=0;d<170;d++){if(d%12===0&&Y.length)try{openMap(false);__don(Y[(d/12)%Y.length|0])}catch(e){yk(e)}const ba=[];for(let k=0;k<3;k++){const c=T[rn()*T.length|0];ol('keydown',c);ba.push(c)}try{__sus(20)}catch(e){yk(e)}for(const c of ba)ol('keyup',c);try{if(rn()<.5){const b=[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled&&!/Yeniden|sıfırla|Çık/i.test(b.textContent)&&!b.closest('a'));const x=b[rn()*b.length|0];x&&x.click()}}catch(e){yk(e)}try{__sus(10)}catch(e){yk(e)}if(![S.x,S.y,S.z,S.h].every(isFinite))nan++;mod[OYN.d]=(mod[OYN.d]||0)+1;if(S.mode==='intro')S.mode='ride';if(d%4===0)await new Promise(r=>setTimeout(r,0))}removeEventListener('error',yk);return{hata,nan,mod,S:[S.x|0,S.y|0,S.z|0,S.mode],js:Math.round(performance.memory.usedJSHeapSize/1e6)}",
-   "kare": 3,
-   "olc": 0,
-   "hud": 1,
-   "tel": 1
+   "js": "try{__don('boztepe')}catch(e){return String(e)};setSky(2);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,skyI]",
+   "kare": 6
   },
   {
-   "ad": "may24",
+   "ad": "m_uzun",
    "p": 3,
-   "js": "let sd=24;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,T=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowRight','Space','KeyE','ShiftLeft','KeyC','KeyV','KeyF','KeyR','KeyQ','KeyG','KeyM','Escape','Digit1','Digit2','KeyH','KeyT','KeyP','KeyK','Enter'],ol=(t,c)=>dispatchEvent(new KeyboardEvent(t,{code:c,key:c.replace(/^Key|^Digit/,'').toLowerCase(),bubbles:true})),hata={},yk=e=>{const m=(e.message||e)+' '+((e.error||e).stack||'').split('\\n').slice(1,3).join('|').replace(/http[^ )]*\\//g,'');hata[m]=(hata[m]||0)+1};addEventListener('error',yk);const Y=['macka','livera','vadi','comlekci'];let nan=0,mod={};\nfor(let d=0;d<170;d++){if(d%12===0&&Y.length)try{openMap(false);__don(Y[(d/12)%Y.length|0])}catch(e){yk(e)}const ba=[];for(let k=0;k<3;k++){const c=T[rn()*T.length|0];ol('keydown',c);ba.push(c)}try{__sus(20)}catch(e){yk(e)}for(const c of ba)ol('keyup',c);try{if(rn()<.5){const b=[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled&&!/Yeniden|sıfırla|Çık/i.test(b.textContent)&&!b.closest('a'));const x=b[rn()*b.length|0];x&&x.click()}}catch(e){yk(e)}try{__sus(10)}catch(e){yk(e)}if(![S.x,S.y,S.z,S.h].every(isFinite))nan++;mod[OYN.d]=(mod[OYN.d]||0)+1;if(S.mode==='intro')S.mode='ride';if(d%4===0)await new Promise(r=>setTimeout(r,0))}removeEventListener('error',yk);return{hata,nan,mod,S:[S.x|0,S.y|0,S.z|0,S.mode],js:Math.round(performance.memory.usedJSHeapSize/1e6)}",
-   "kare": 3,
-   "olc": 0,
-   "hud": 1,
-   "tel": 1
+   "js": "try{__don('uzun')}catch(e){return String(e)};setSky(2);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,skyI]",
+   "kare": 6
   },
   {
-   "ad": "may25",
+   "ad": "t_meydan",
    "p": 4,
-   "js": "let sd=25;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,T=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowRight','Space','KeyE','ShiftLeft','KeyC','KeyV','KeyF','KeyR','KeyQ','KeyG','KeyM','Escape','Digit1','Digit2','KeyH','KeyT','KeyP','KeyK','Enter'],ol=(t,c)=>dispatchEvent(new KeyboardEvent(t,{code:c,key:c.replace(/^Key|^Digit/,'').toLowerCase(),bubbles:true})),hata={},yk=e=>{const m=(e.message||e)+' '+((e.error||e).stack||'').split('\\n').slice(1,3).join('|').replace(/http[^ )]*\\//g,'');hata[m]=(hata[m]||0)+1};addEventListener('error',yk);const Y=['erdogdu','toki','tru'];let nan=0,mod={};\nfor(let d=0;d<170;d++){if(d%12===0&&Y.length)try{openMap(false);__don(Y[(d/12)%Y.length|0])}catch(e){yk(e)}const ba=[];for(let k=0;k<3;k++){const c=T[rn()*T.length|0];ol('keydown',c);ba.push(c)}try{__sus(20)}catch(e){yk(e)}for(const c of ba)ol('keyup',c);try{if(rn()<.5){const b=[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled&&!/Yeniden|sıfırla|Çık/i.test(b.textContent)&&!b.closest('a'));const x=b[rn()*b.length|0];x&&x.click()}}catch(e){yk(e)}try{__sus(10)}catch(e){yk(e)}if(![S.x,S.y,S.z,S.h].every(isFinite))nan++;mod[OYN.d]=(mod[OYN.d]||0)+1;if(S.mode==='intro')S.mode='ride';if(d%4===0)await new Promise(r=>setTimeout(r,0))}removeEventListener('error',yk);return{hata,nan,mod,S:[S.x|0,S.y|0,S.z|0,S.mode],js:Math.round(performance.memory.usedJSHeapSize/1e6)}",
-   "kare": 3,
-   "olc": 0,
-   "hud": 1,
+   "js": "try{__don('meydan')}catch(e){return String(e)};setSky(2);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,skyI]",
+   "kare": 6,
    "tel": 1
   },
   {
-   "ad": "yer1",
-   "p": 6,
-   "js": "setSky(0);const o=[],L=LM.filter((l,i)=>i%3===1);for(const l of L){let e='';try{openMap(false);__don(l.id);S.v=0;__sus(8);const x=S.x,z=S.z,y=S.y,h0=hit(x,z,.25,y+1)?1:0,rg=roadGap(x,z);key.up=1;let yol=0,px=x,pz=z,ca=0,dl=0;for(let i=0;i<24;i++){__sus(10);yol+=Math.hypot(S.x-px,S.z-pz);px=S.x;pz=S.z;if(hit(cam.position.x,cam.position.z,.05,cam.position.y))ca++;if(S.y<ground(S.x,S.z)-.3)dl++}key.up=0;o.push([l.id,h0?'DUVARDA':'',yol.toFixed(0),ca?'kameraDuvar'+ca:'',dl?'altta'+dl:'',OYN.d,S.mode,rg.d.toFixed(1)].join(' '))}catch(q){o.push(l.id+' HATA '+q.message);key.up=0}await new Promise(r=>setTimeout(r,0))}return o",
-   "kare": 2,
-   "olc": 0,
-   "shot": 0
+   "ad": "m_ganita",
+   "p": 1,
+   "js": "try{__don('ganita')}catch(e){return String(e)};setSky(2);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,skyI]",
+   "kare": 6
   },
   {
-   "ad": "t_surus",
-   "p": 6,
-   "js": "__don('meydan');for(let i=0;i<300&&!ANI.ok3;i++){__sus(1);await new Promise(r=>setTimeout(r,20))}const L=VHC.A.filter(v=>!v.iki&&!v.tekne&&v.hasar<50).sort((a,b)=>Math.hypot(a.x-S.x,a.z-S.z)-Math.hypot(b.x-S.x,b.z-S.z)).slice(0,5),R_=[];if(OYN.d==='BISIKLET')OYN.in();for(let i=0;i<4;i++)__sus(60);\nfor(const v of L){const w=v.w(-v.W-1.2,.2);S.x=w[0];S.z=w[2];S.y=ground(w[0],w[2]);S.v=0;__sus(20);v.erisim='acik';VHC.bin(v,0);for(let i=0;i<12;i++){__sus(60);await new Promise(r=>setTimeout(r,5))}const x0=v.x,z0=v.z;key.up=1;let m=0;for(let i=0;i<8;i++){__sus(30);m=Math.max(m,v.hiz())}const r={ad:v.tip,d:OYN.d,mt:v.motor,vt:v.p.vites,gz:v.p.gaz,yk:v.yakit,hs:v.hasar,enh:+m.toFixed(2),yol:+Math.hypot(v.x-x0,v.z-z0).toFixed(1),hata:[S.x,S.z].map(Math.round)};R_.push(r);if(m>4)break;key.up=0;key.dn=1;for(let i=0;i<8;i++)__sus(30);r.ger=+Math.hypot(v.x-x0,v.z-z0).toFixed(1);key.dn=0;VHC.in_&&0;try{VHC.in(v)}catch(e){r.in=e.message}for(let i=0;i<5;i++)__sus(60);if(OYN.d==='ARACTA')break}return R_",
-   "kare": 12,
-   "tel": 1
+   "ad": "m_ktu",
+   "p": 2,
+   "js": "try{__don('ktu')}catch(e){return String(e)};setSky(2);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,skyI]",
+   "kare": 6
   },
   {
-   "ad": "t_surus_ic",
-   "p": 6,
-   "js": "VKM.i=2;__sus(20);return [VKM.i,VHC.ak&&VHC.ak.hiz()]",
-   "kare": 10,
-   "tel": 1
+   "ad": "m_forum",
+   "p": 3,
+   "js": "try{__don('forum')}catch(e){return String(e)};setSky(2);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,skyI]",
+   "kare": 6
+  },
+  {
+   "ad": "t_kosk",
+   "p": 4,
+   "tel": 1,
+   "js": "__don('kosk');setSky(2);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,skyI]",
+   "kare": 6
   }
  ],
- "cikti": "rk2"
+ "cikti": "rk3"
 }
