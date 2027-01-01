@@ -1,0 +1,325 @@
+[
+ {
+  "tel": 0,
+  "sure": 169392,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    13978
+   ],
+   [
+    "Binalar yükseliyor",
+    14448
+   ],
+   [
+    "Sokak araları doluyor",
+    24307
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    40498
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    40676
+   ],
+   [
+    "Arazi seriliyor",
+    46650
+   ],
+   [
+    "Asfalt dökülüyor",
+    57466
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    62446
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    69475
+   ],
+   [
+    "Kampüsler kuruluyor",
+    69656
+   ],
+   [
+    "Boztepe kuruluyor",
+    70239
+   ],
+   [
+    "Mahalleler kuruluyor",
+    70642
+   ],
+   [
+    "Yollar çiziliyor",
+    94063
+   ],
+   [
+    "Sera Gölü doluyor",
+    94287
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    94517
+   ],
+   [
+    "Dükkânlar açılıyor",
+    95266
+   ],
+   [
+    "Trafik başlıyor",
+    95596
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    95809
+   ],
+   [
+    "Harita çiziliyor",
+    95820
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    96211
+   ],
+   [
+    "Meydan hazırlanıyor",
+    113296
+   ],
+   [
+    "Son hazırlık",
+    122769
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    123522
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "yer1",
+  "sonuc": [
+   "uzun  19   BISIKLET ride -3.3",
+   "gulbahar  19   BISIKLET ride -2.8",
+   "degirmendere  15   BISIKLET ride -0.8",
+   "ortamahalle  1   BISIKLET ride 6.8",
+   "hidirgol  1   BISIKLET ride 6.6",
+   "macka  1   BISIKLET ride 6.4",
+   "guzelce  1   BISIKLET ride 6.2",
+   "zigana_g  1   BISIKLET ride 5.9",
+   "ganita  19   BISIKLET ride -2.4",
+   "manastir  20   BISIKLET ride -2.8",
+   "radisson  19   BISIKLET ride 1000000000.0",
+   "tahtali  25   BISIKLET ride -3.0",
+   "kanuni_kars  16   BISIKLET ride -5.0",
+   "kpz  19   BISIKLET ride -2.5",
+   "rubenis  18   BISIKLET ride -3.3",
+   "erdogdubey  10   BISIKLET ride 7.0",
+   "numune  18   BISIKLET ride 1000000000.0",
+   "avniaker  19   BISIKLET ride 1000000000.0",
+   "ayapark  19   BISIKLET ride 1000000000.0",
+   "faroz  17   BISIKLET ride 1000000000.0",
+   "star  20   BISIKLET ride -3.0",
+   "tesis  15   BISIKLET ride -2.4",
+   "vadi  18   BISIKLET ride -6.0",
+   "kanuni  20   BISIKLET ride -2.9",
+   "ismetpasa  20   BISIKLET ride -1.5",
+   "tsclub  21   BISIKLET ride -2.8",
+   "royal  17   BISIKLET ride -2.3",
+   "tevfik  20   BISIKLET ride -2.8",
+   "seradin  20   BISIKLET ride -2.0",
+   "restoran  20   BISIKLET ride -2.0",
+   "altgecit  22   BISIKLET ride -1.1",
+   "ziraat  22   BISIKLET ride -4.2",
+   "ogretmenevi  20   BISIKLET ride -2.8",
+   "ortahisar_bld  18   BISIKLET ride -1.7",
+   "valilik  19   BISIKLET ride -2.0",
+   "maras_bati  3   BISIKLET ride -3.1",
+   "ayvasil  18   BISIKLET ride -1.4",
+   "ev_uzun  17   BISIKLET ride -3.3",
+   "ev_ganita  22   BISIKLET ride -2.8",
+   "ev_yildizli  15   BISIKLET ride -2.4",
+   "mgz_ts  22   BISIKLET ride -2.7",
+   "mgz_hediye  19   BISIKLET ride -2.0",
+   "mgz_pide  18   BISIKLET ride -3.0",
+   "mgz_doner  31   BISIKLET ride -2.8",
+   "mgz_kuruyemis  13   BISIKLET ride -3.2",
+   "mgz_koseoglu  17   BISIKLET ride -1.6"
+  ],
+  "sn": 69,
+  "konsol": []
+ },
+ {
+  "tel": 1,
+  "sure": 64155,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    9868
+   ],
+   [
+    "Binalar yükseliyor",
+    10090
+   ],
+   [
+    "Sokak araları doluyor",
+    16562
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    24572
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    24597
+   ],
+   [
+    "Arazi seriliyor",
+    25454
+   ],
+   [
+    "Asfalt dökülüyor",
+    30378
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    33649
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    40517
+   ],
+   [
+    "Kampüsler kuruluyor",
+    41256
+   ],
+   [
+    "Boztepe kuruluyor",
+    41566
+   ],
+   [
+    "Mahalleler kuruluyor",
+    41982
+   ],
+   [
+    "Yollar çiziliyor",
+    44516
+   ],
+   [
+    "Sera Gölü doluyor",
+    45496
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    45783
+   ],
+   [
+    "Dükkânlar açılıyor",
+    46399
+   ],
+   [
+    "Trafik başlıyor",
+    46560
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    46858
+   ],
+   [
+    "Harita çiziliyor",
+    46871
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    47155
+   ],
+   [
+    "Meydan hazırlanıyor",
+    50263
+   ],
+   [
+    "Son hazırlık",
+    51963
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    58255
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "t_surus",
+  "sonuc": [
+   {
+    "ad": "sedan",
+    "d": "ARACTA",
+    "mt": 1,
+    "vt": 2,
+    "gz": 1,
+    "yk": 22.781921447944825,
+    "hs": 0,
+    "enh": 13.34,
+    "yol": 26.7,
+    "hata": [
+     58,
+     36
+    ]
+   }
+  ],
+  "olc": {
+   "cagri": 630,
+   "ucgen": 1847075,
+   "cizms": 23,
+   "prog": 156,
+   "geo": 2306,
+   "doku": 610,
+   "js": 299,
+   "gtex": 382,
+   "gbuf": 343,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 59,
+  "konsol": [
+   "istek https://radio-trttrabzon.medya.trt.com.tr/master_128.m3u8",
+   "error: Failed to load resource: net::ERR_CONTENT_DECODING_FAILED"
+  ]
+ },
+ {
+  "ad": "t_surus_ic",
+  "sonuc": [
+   2,
+   15.107638431153234
+  ],
+  "olc": {
+   "cagri": 618,
+   "ucgen": 1892783,
+   "cizms": 30,
+   "prog": 154,
+   "geo": 2293,
+   "doku": 609,
+   "js": 276,
+   "gtex": 382,
+   "gbuf": 341,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 39,
+  "konsol": []
+ }
+]
