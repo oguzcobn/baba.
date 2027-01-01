@@ -23,8 +23,8 @@ const UZL={E:[.06,.12,.25,.5,1,2,4],L:[],i:0,
   return UZL.E.map(e=>{let t=0;for(const q of Q){if(q[2]<=e)break;t+=q[1]}return t})},
  ekle(o){for(const m of[o,...o.children]){const g=m.geometry,T=g.userData.T;if(!T)continue;const n=g.attributes.position.count;if(T[T.length-1]>n*.93)continue;if(!g.boundingSphere)g.computeBoundingSphere();UZL.L.push({m,T,n,s:null,k:-1})}},
  tik(){const L=UZL.L;if(!L.length)return;const c=cam.position,K=1.25*2*Math.tan(cam.fov*Math.PI/360)/Math.max(300,innerHeight*(R.getPixelRatio()||1)),N=Math.ceil(L.length/12);
-  for(let j=0;j<N;j++){const e=L[UZL.i=(UZL.i+1)%L.length],g=e.m.geometry;if(!e.s){if(!g.boundingSphere)g.computeBoundingSphere();e.m.updateWorldMatrix(true,false);e.s=g.boundingSphere.clone().applyMatrix4(e.m.matrixWorld)}
-   const s=(Math.hypot(e.s.center.x-c.x,e.s.center.y-c.y,e.s.center.z-c.z)-e.s.radius)*K;let k=-1;while(k+1<e.T.length&&s>UZL.E[k+1]*(k+1>e.k?1.06:.94))k++;if(k!==e.k){e.k=k;g.setDrawRange(0,k<0?Infinity:e.T[k])}}}};
+  for(let j=0;j<N;j++){const e=L[UZL.i=(UZL.i+1)%L.length],g=e.m.geometry;if(!g.boundingSphere)continue;if(!e.s){e.s=new THREE.Vector3;e.m.updateWorldMatrix(true,false)}
+   const p=e.s.copy(g.boundingSphere.center).applyMatrix4(e.m.matrixWorld),s=(Math.hypot(p.x-c.x,p.y-c.y,p.z-c.z)-g.boundingSphere.radius)*K;let k=-1;while(k+1<e.T.length&&s>UZL.E[k+1]*(k+1>e.k?1.06:.94))k++;if(k!==e.k){e.k=k;g.setDrawRange(0,k<0?Infinity:e.T[k])}}}};
 const HFF={T:[],k:0,mb:0,sc:null,is:0,
  basla(){if(!TEL)return;let n=0;try{n=+localStorage.getItem('tb_acilis')||0;localStorage.setItem('tb_acilis',Math.min(n+1,3))}catch(e){}/* iPhone belleğini bildirmez: ilk açılış da orta kipte başlar */HFF.n=n;HFF.k=Math.min(Math.max(n,(navigator.deviceMemory||4)>=8?0:1),2);
   /* bir kez yarıda kapandıysa o telefon için hafif kip kalıcıdır: sonraki açılış yeniden ağır kipi denemesin */
