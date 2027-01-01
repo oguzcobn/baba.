@@ -1,122 +1,18 @@
 {
- "parca": 4,
+ "parca": 1,
  "eski": false,
  "iz": 0,
  "w": 960,
  "h": 540,
  "sahne": [
   {
-   "ad": "t_ganita",
+   "ad": "t_bellek",
    "p": 0,
    "tel": 1,
-   "js": "setSky(0);__don('ganita');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
-   "kare": 8
-  },
-  {
-   "ad": "t_boztepe",
-   "p": 1,
-   "tel": 1,
-   "js": "setSky(0);__don('boztepe');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
-   "kare": 8
-  },
-  {
-   "ad": "t_liman",
-   "p": 2,
-   "tel": 1,
-   "js": "setSky(0);__don('liman');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
-   "kare": 8
-  },
-  {
-   "ad": "t_ayasofya",
-   "p": 3,
-   "tel": 1,
-   "js": "setSky(0);__don('ayasofya');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
-   "kare": 8
-  },
-  {
-   "ad": "t_sera",
-   "p": 0,
-   "tel": 1,
-   "js": "setSky(1);__don('sera');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
-   "kare": 8
-  },
-  {
-   "ad": "t_havalimani",
-   "p": 1,
-   "tel": 1,
-   "js": "setSky(1);__don('havalimani');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
-   "kare": 8
-  },
-  {
-   "ad": "t_kosk",
-   "p": 2,
-   "tel": 1,
-   "js": "setSky(1);__don('kosk');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
-   "kare": 8
-  },
-  {
-   "ad": "t_bedesten",
-   "p": 3,
-   "tel": 1,
-   "js": "setSky(1);__don('bedesten');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
-   "kare": 8
-  },
-  {
-   "ad": "t_yildizli",
-   "p": 0,
-   "tel": 1,
-   "js": "setSky(0);__don('yildizli');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
-   "kare": 8
-  },
-  {
-   "ad": "t_stat",
-   "p": 1,
-   "tel": 1,
-   "js": "setSky(0);__don('stat');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
-   "kare": 8
-  },
-  {
-   "ad": "t_tabakhane",
-   "p": 2,
-   "tel": 1,
-   "js": "setSky(0);__don('tabakhane');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
-   "kare": 8
-  },
-  {
-   "ad": "t_comlekci",
-   "p": 3,
-   "tel": 1,
-   "js": "setSky(0);__don('comlekci');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
-   "kare": 8
-  },
-  {
-   "ad": "t_sumela",
-   "p": 0,
-   "tel": 1,
-   "js": "setSky(4);__don('sumela');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
-   "kare": 8
-  },
-  {
-   "ad": "t_vadi",
-   "p": 1,
-   "tel": 1,
-   "js": "setSky(4);__don('vadi');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
-   "kare": 8
-  },
-  {
-   "ad": "t_manastir",
-   "p": 2,
-   "tel": 1,
-   "js": "setSky(4);__don('manastir');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
-   "kare": 8
-  },
-  {
-   "ad": "t_toki",
-   "p": 3,
-   "tel": 1,
-   "js": "setSky(4);__don('toki');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
-   "kare": 8
+   "js": "for(let i=0;i<4;i++){__sus(20);frame(1/60)}gc();await new Promise(r=>setTimeout(r,50));gc();const g=new Set(),T={},M={};\nconst say=(v0)=>{let ta=0,ob=0;const st=[v0];while(st.length){const v=st.pop();if(!v||typeof v!=='object'&&typeof v!=='function'||g.has(v))continue;if(v===window||v===document||v instanceof Node)continue;g.add(v);if(ArrayBuffer.isView(v)){if(!g.has(v.buffer)){g.add(v.buffer);ta+=v.buffer.byteLength}continue}if(v instanceof ArrayBuffer){ta+=v.byteLength;continue}ob+=Array.isArray(v)?16+v.length*8:v instanceof Map||v instanceof Set?v.size*40:40;if(Array.isArray(v)){for(const c of v)if(c&&typeof c==='object')st.push(c);else if(typeof c==='number'&&!Number.isInteger(c)&&0)ob+=12;continue}if(v instanceof Map){for(const[a,b]of v){st.push(a);st.push(b)}continue}if(v instanceof Set){for(const a of v)st.push(a);continue}let n=0;try{for(const k of Object.getOwnPropertyNames(v)){n++;const d=Object.getOwnPropertyDescriptor(v,k);if(d&&'value'in d)st.push(d.value)}}catch(e){}ob+=n*8}return[ta/1e6,ob/1e6]};\nconst A=[\"$\", \"AC\", \"ADM\", \"ADN\", \"ADR\", \"AEV\", \"AG3\", \"AGW\", \"AGX\", \"AHE\", \"AIL\", \"AKICI\", \"ALAN19\", \"ALB\", \"ALT\", \"ANI\", \"ANO\", \"ARB\", \"ARC\", \"ARC_CAM\", \"ARC_FRE\", \"ARC_YAN\", \"ARG\", \"ATLAS\", \"AVH\", \"AVNP\", \"AVS\", \"AYG\", \"BC\", \"BC_\", \"BDM\", \"BLG\", \"BLG_AK\", \"BLG_IS\", \"BLG_SIRA\", \"BLK\", \"BLOOP\", \"BOTP\", \"BR\", \"BR_\", \"BX\", \"BZN\", \"B_\", \"CAY\", \"CBE\", \"CBH\", \"CDV\", \"CEG\", \"CEV\", \"CEVI\", \"CEVK\", \"CH\", \"CM1\", \"CM2\", \"CNL\", \"CO1\", \"CO2\", \"CPU2\", \"CR\", \"CS\", \"CVR\", \"CZD\", \"DARK\", \"DEG\", \"DEN\", \"DERLE20\", \"DET\", \"DK\", \"DKN\", \"DKY\", \"DLG\", \"DLG2\", \"DLG_\", \"DLK\", \"DLM\", \"DP\", \"DRM\", \"DRS\", \"DVN\", \"DZ\", \"D_C\", \"EBC\", \"EL3\", \"EP\", \"ERB\", \"ERD\", \"ERM\", \"ERS\", \"ESN\", \"ETK\", \"EVM\", \"FARH\", \"FLAGS\", \"FLATR\", \"FLOOD\", \"FN\", \"FORP\", \"FOR_\", \"FOT\", \"FREE\", \"FRP\", \"FRY\", \"FRZ\", \"FT\", \"FTH\", \"FUT\", \"FX\", \"FZ\", \"FZN\", \"G\", \"GA\", \"GAD\", \"GB\", \"GC\", \"GCN\", \"GD1\", \"GD2\", \"GD_\", \"GEM\", \"GFP\", \"GK8\", \"GL_\", \"GND\", \"GNO\", \"GNP\", \"GNT\", \"GNV\", \"GO1\", \"GO2\", \"GOK\", \"GOL\", \"GOLA\", \"GPD\", \"GPN\", \"GQ\", \"GR\", \"GRN\", \"GRV\", \"GRY\", \"GSP\", \"GVD\", \"GX\", \"GYP\", \"GZ\", \"GZ1\", \"GZP\", \"GZY\", \"G_\", \"H\", \"HAL\", \"HAV\", \"HB\", \"HBS\", \"HDN\", \"HFF\", \"HNM\", \"HNP\", \"HNR\", \"HPX\", \"HRK\", \"HS\", \"HSA\", \"HSR\", \"HV\", \"ICM\", \"IPO\", \"ISK\", \"IZA\", \"KAL\", \"KATB\", \"KATR\", \"KBR\", \"KENT\", \"KEV\", \"KF3\", \"KIND\", \"KM\", \"KMA\", \"KMB\", \"KMC\", \"KMF\", \"KMG\", \"KMH\", \"KMO\", \"KMR\", \"KMS\", \"KMY\", \"KMZ\", \"KNB\", \"KNE\", \"KNR\", \"KP\", \"KPK\", \"KPS\", \"KPT\", \"KPW\", \"KPZ\", \"KRD\", \"KRM\", \"KSE\", \"KUC\", \"KUT\", \"KVG\", \"KVR\", \"KYF\", \"KY_\", \"KZA\", \"L\", \"LAMK\", \"LAT0\", \"LEAD\", \"LH\", \"LIB\", \"LIMY\", \"LM\", \"LON0\", \"LOOP\", \"LOTS\", \"LPX\", \"LSE\", \"LUM\", \"LY\", \"L_DERE\", \"MAC\", \"MAN\", \"MAT\", \"MCK\", \"MCZ\", \"MDP\", \"MEK\", \"MEND\", \"MEYP\", \"MEZP\", \"MGZ\", \"MHB\", \"MKIND\", \"MKN\", \"MKX\", \"MKZ\", \"MP\", \"MRK\", \"MRS\", \"MRV\", \"MSND\", \"MUZ\", \"MX\", \"MYD\", \"MYD_D\", \"MYD_T\", \"MZ\", \"MZK\", \"MZX\", \"NAMES\", \"NAV\", \"NB\", \"NHD\", \"NMR\", \"NPC\", \"NUM\", \"NX\", \"NZ\", \"N_2\", \"ODA\", \"ODN\", \"OKB\", \"OKC\", \"OKR\", \"OSM\", \"OSR\", \"OT\", \"OTB\", \"OTM\", \"OUT\", \"OYN\", \"OZ\", \"OZG\", \"P\", \"PALM\", \"PAR\", \"PHOTO\", \"PITCH\", \"PLK\", \"PLT\", \"PORT\", \"PQY\", \"PRK\", \"PRKD\", \"PROFIL20\", \"PSUR\", \"PX_\", \"PZR\", \"PZ_\", \"QTB\", \"QTK\", \"QTM\", \"QTS\", \"R\", \"RAD\", \"RBN\", \"RC\", \"RD\", \"RDS\", \"REHBER\", \"RGK\", \"RGL\", \"RGV\", \"RH\", \"RH0\", \"RHK\", \"RHM\", \"RHP\", \"RHV\", \"RHW\", \"RHY\", \"RMAT\", \"RNG\", \"ROOF\", \"ROTA\", \"RST\", \"RUB\", \"RW\", \"S\", \"S3\", \"SAAT\", \"SACF\", \"SD\", \"SEH1_\", \"SEH_\", \"SEMT\", \"SERH\", \"SF\", \"SFR\", \"SFY\", \"SG\", \"SGD\", \"SGT\", \"SH\", \"SHG\", \"SHL\", \"SHLM\", \"SHP\", \"SHQ\", \"SHYOL\", \"SIC\", \"SIS\", \"SKG\", \"SKP\", \"SKY\", \"SLH\", \"SM\", \"SM_\", \"SNX\", \"SNZ\", \"SPK\", \"SPR\", \"SR\", \"SRN\", \"SRS\", \"ST2\", \"STAND\", \"START\", \"STK\", \"STONE\", \"STR\", \"SUA\", \"SUB\", \"SUC\", \"SUCS\", \"SUD\", \"SUF\", \"SUFS\", \"SUG\", \"SUP\", \"SUPS\", \"SUR\", \"SUV\", \"SUW\", \"SUWr\", \"SUX\", \"SUZ\", \"SUZ_\", \"SWW\", \"SWW_\", \"SX0\", \"SY\", \"SY0\", \"SZ0\", \"Sc\", \"Ss\", \"T\", \"T1P\", \"T2P\", \"TA\", \"TASI\", \"TB\", \"TB2\", \"TBK\", \"TBS_\", \"TC\", \"TCM\", \"TEL\", \"TEL_\", \"TEN\", \"TES\", \"TEZ\", \"TGL\", \"TILE\", \"TKC\", \"TKP\", \"TKR\", \"TL\", \"TLF\", \"TOKI\", \"TRB\", \"TRC\", \"TRF\", \"TS\", \"TSC\", \"TSP\", \"TSR\", \"TSY\", \"TS_\", \"TX\", \"TYN\", \"U\", \"U1\", \"UFK\", \"UG\", \"UGX\", \"UGZ\", \"UMT\", \"USTK\", \"UZAK17\", \"UZD\", \"UZF\", \"UZG\", \"UZL\", \"UZT\", \"UZUN\", \"V3\", \"VAD\", \"VCT\", \"VDR\", \"VHC\", \"VIRA\", \"VIRA_BLOCKS\", \"VKM\", \"VLP\", \"VP\", \"VPH\", \"VSES\", \"VSG\", \"VSUR_\", \"VYD\", \"ViraCoast\", \"ViraTarih\", \"W1\", \"WALK\", \"WALL\", \"WHITE\", \"WV\", \"X_\", \"Y1\", \"Y2\", \"Y3\", \"Y4\", \"Y5\", \"Y7\", \"YASAM\", \"YATY\", \"YCM\", \"YDK\", \"YDS\", \"YE\", \"YEK\", \"YERDE\", \"YG\", \"YGR\", \"YKN\", \"YL\", \"YLM\", \"YNA\", \"YO\", \"YOKUS\", \"YOL\", \"YPL\", \"YRH\", \"YRS\", \"YS\", \"YTR\", \"YUKLE\", \"YUZ\", \"YZ\", \"YZ0\", \"Y_\", \"ZMB\", \"ZMK\", \"ZMT\", \"ZP\", \"ZQ\", \"ZYF\", \"_am\", \"_dz\", \"_q\", \"_s0\", \"_s1\", \"_v\", \"acik\", \"act\", \"adamVS\", \"agr\", \"amb\", \"ana\", \"arabaDoku\", \"arabaGeo\", \"arabaMat\", \"arabaVS\", \"arac\", \"aracO\", \"ara\\u00e7\", \"asphalt\", \"at\", \"aySon\", \"bG\", \"bar\", \"base\", \"basis\", \"bike\", \"bin\", \"bitik\", \"bk\", \"blkEkle\", \"blkSil\", \"bm\", \"bo\", \"bolgeYap\", \"brk\", \"bt\", \"but\", \"bx\", \"bzIn\", \"bzTas\", \"cam\", \"cars\", \"cevB\", \"cevBak\", \"cevEng\", \"cevT\", \"cevVS\", \"cevYol\", \"chunk\", \"clamp\", \"clearOf\", \"clock\", \"cob\", \"cp\", \"crank\", \"ct\", \"cvs\", \"dalgaY\", \"degDist\", \"dens\", \"dk\", \"dm\", \"dok\", \"dol\", \"dolK\", \"dolgu\", \"dolguY\", \"drag\", \"ee\", \"egri\", \"en\", \"envRT\", \"envS\", \"eski\", \"flat\", \"fr\", \"garl\", \"gecit\", \"gk\", \"glow\", \"golD\", \"golOrman\", \"golge\", \"gp\", \"h2\", \"head\", \"hip\", \"hiz\", \"hnY\", \"iki\", \"inCEN\", \"inEr\", \"inGz\", \"inIsk\", \"inKmp\", \"inKv\", \"inLot\", \"inMey\", \"inOH\", \"inOk\", \"inPitch\", \"inPl\", \"inPod\", \"inPort\", \"inSC\", \"inSr\", \"inTA\", \"inTk\", \"inTs\", \"inVil\", \"inYat\", \"inYp\", \"inYz\", \"isGreen\", \"izg\", \"joinG\", \"kB\", \"kL\", \"kP\", \"kal\", \"kalD\", \"kapla\", \"kavG\", \"kav\\u015fak\", \"keep\", \"key\", \"kmBos\", \"kmD\", \"kmIn\", \"kmP\", \"kmQ\", \"kmTex\", \"kmTugla\", \"kmYazi\", \"kmYaziYerel\", \"kur\", \"kuy\", \"lam\", \"last\", \"lbK\", \"lean\", \"legs\", \"lerp\", \"lineDist\", \"lit\", \"m9\", \"mB\", \"mJ\", \"mK\", \"mM\", \"mS\", \"mT\", \"mal\", \"mb\", \"merk\", \"merkP\", \"mg\", \"mhh\", \"mkBarSil\", \"mkBardak\", \"mkBit\", \"mkH\", \"mkIsik\", \"mkP\", \"mkY\", \"mm\", \"ms\", \"mw\", \"mx0\", \"mx1\", \"mz\", \"mz0\", \"mz1\", \"n_f\", \"near0\", \"near2\", \"nearPt\", \"noise\", \"npVS\", \"office\", \"okL\", \"okMerd\", \"okW\", \"oran17\", \"ormTex\", \"ormn\", \"otGeo\", \"otMat\", \"parkKur\", \"paving\", \"pd_\", \"pedal\", \"per\", \"plane\", \"plat\", \"platK\", \"platL\", \"pmrem\", \"polyD\", \"polyX\", \"pr\", \"prof\", \"pxF\", \"qq\", \"rain\", \"ravine\", \"rgb\", \"rhH\", \"rhIn\", \"rhSD\", \"rhW\", \"rider\", \"rk\", \"rng\", \"roadMat\", \"roadTex\", \"rx\", \"sL\", \"sM\", \"sW\", \"sakin\", \"sc1\", \"sc2\", \"scene\", \"seen\", \"segDist\", \"sesCoz\", \"setTube\", \"shCim\", \"shIn\", \"shops\", \"shot\", \"size\", \"sky\", \"skyI\", \"skyM\", \"slow\", \"sm\", \"son\", \"soundOn\", \"spot\", \"st\", \"suAvlu\", \"suCam\", \"suCiz\", \"suFresk\", \"suH0\", \"suIx\", \"suM\", \"suN\", \"suTaban\", \"suTas\", \"suYol\", \"sun\", \"sun2\", \"sut\", \"tasit\", \"teker\", \"tireSpray\", \"tload\", \"toT\", \"touch\", \"treeBody\", \"treeDepth\", \"treeGeo\", \"treeMat\", \"treeVS\", \"tsD\", \"tsL\", \"tsW\", \"tube\", \"ucPay\", \"ucYak\", \"ugSeg\", \"ugY\", \"ut\", \"uzunTex\", \"vParca\", \"vTekerMal\", \"viraj\", \"vt\", \"vv\", \"wB\", \"wF\", \"water\", \"wetRoads\", \"wh\", \"wheel\", \"yH\", \"yapi\", \"yayaB\", \"yayaDepth\", \"yayaMat\", \"yayaO\", \"yayaVS\", \"yer\", \"ym\", \"yolAlt\", \"yolKes\", \"yoy\", \"zemKural\"];const al=n=>{try{return eval(n)}catch(e){return null}};\n/* önce sahne dışı büyükler tek tek, sahne en sona */\nconst sc=al('scene');g.add(sc);const ilk=['BX','RD','BREC','VIRA_BLOCKS','CH'];const o=[];for(const n of A.filter(n=>!['scene','THREE','window','R','son','KNB','HFF','UZL','KUC','UFK'].includes(n))){const r=say(al(n));if(r[0]+r[1]>.7)o.push([n,+r[0].toFixed(1),+r[1].toFixed(1)])}\ng.delete(sc);const s=say(sc);o.push(['scene',+s[0].toFixed(1),+s[1].toFixed(1)]);for(const n of['KNB','HFF','UZL','KUC','UFK','R','son','THREE']){const r=say(al(n));o.push([n,+r[0].toFixed(1),+r[1].toFixed(1)])}\no.sort((a,b)=>b[1]+b[2]-a[1]-a[2]);return {js:Math.round(performance.memory.usedJSHeapSize/1e6),top:o.reduce((s,q)=>s+q[1]+q[2],0),o}",
+   "kare": 1,
+   "shot": 0
   }
  ],
- "cikti": "a"
+ "cikti": "m"
 }
