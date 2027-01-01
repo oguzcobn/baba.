@@ -1,130 +1,16 @@
 {
- "parca": 5,
+ "parca": 1,
  "eski": false,
- "iz": 0,
- "w": 960,
- "h": 540,
+ "iz": 1,
+ "w": 1280,
+ "h": 720,
  "sahne": [
   {
-   "ad": "y00",
+   "ad": "m_ganita",
    "p": 0,
-   "js": "const a=h2(100,7),b=h2(100,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "y01",
-   "p": 0,
-   "js": "const a=h2(101,7),b=h2(101,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "y02",
-   "p": 0,
-   "js": "const a=h2(102,7),b=h2(102,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "y03",
-   "p": 0,
-   "js": "const a=h2(103,7),b=h2(103,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "y04",
-   "p": 1,
-   "js": "const a=h2(104,7),b=h2(104,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "y05",
-   "p": 1,
-   "js": "const a=h2(105,7),b=h2(105,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "y06",
-   "p": 1,
-   "js": "const a=h2(106,7),b=h2(106,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "y07",
-   "p": 1,
-   "js": "const a=h2(107,7),b=h2(107,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "y08",
-   "p": 2,
-   "js": "const a=h2(108,7),b=h2(108,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "y09",
-   "p": 2,
-   "js": "const a=h2(109,7),b=h2(109,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "y10",
-   "p": 2,
-   "js": "const a=h2(110,7),b=h2(110,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "y11",
-   "p": 2,
-   "js": "const a=h2(111,7),b=h2(111,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "y12",
-   "p": 3,
-   "js": "const a=h2(112,7),b=h2(112,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "y13",
-   "p": 3,
-   "js": "const a=h2(113,7),b=h2(113,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "y14",
-   "p": 3,
-   "js": "const a=h2(114,7),b=h2(114,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "y15",
-   "p": 3,
-   "js": "const a=h2(115,7),b=h2(115,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "y16",
-   "p": 4,
-   "js": "const a=h2(116,7),b=h2(116,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "y17",
-   "p": 4,
-   "js": "const a=h2(117,7),b=h2(117,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "y18",
-   "p": 4,
-   "js": "const a=h2(118,7),b=h2(118,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "y19",
-   "p": 4,
-   "js": "const a=h2(119,7),b=h2(119,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
+   "js": "__don('ganita');setSky(2);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}\nconst o=[];cam.updateMatrixWorld();const rc=new THREE.Raycaster();for(const[x,y]of[[1111,48],[1085,200],[980,60],[1118,40]]){rc.setFromCamera({x:x/640-1,y:1-y/360},cam);const H=[];scene.traverseVisible(m=>{if(!m.isMesh)return;try{const h=rc.intersectObject(m,false);if(h[0])H.push([h[0].distance,m,h[0].point])}catch(e){const s=m.geometry.boundingSphere;if(s&&!m.isInstancedMesh){const c=s.center.clone().applyMatrix4(m.matrixWorld);if(rc.ray.distanceToPoint(c)<s.radius&&s.radius<400)H.push([900+s.radius,m,c])}}});H.sort((a,b)=>a[0]-b[0]);o.push(H.slice(0,5).map(h=>[h[0].toFixed(1),h[1].type,(h[1].__iz||h[1].geometry.__iz||''),h[2].toArray().map(v=>v.toFixed(1)).join()].join('|')))}return o",
+   "kare": 6
   }
  ],
- "cikti": "rk6"
+ "cikti": "rk7"
 }
