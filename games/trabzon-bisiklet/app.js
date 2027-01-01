@@ -308,13 +308,22 @@ function loop(t){
 /* v20: gölgelendiricileri açılış ekranında önceden derle. Eskiden yeni bir bölgeye ilk girişte onlarca program oyun sırasında derleniyor,
    ekran kartında yüzlerce milisaniyelik takılma yapıyordu. Ekran kartı paralel derlemeyi destekliyorsa ana iş parçacığı beklemez.
    Bellek sınırında açılan telefon kipinde (HFF.k>0) yapılmaz. En çok 30 sn beklenir, sonra açılış sürer. */
-const DERLE20={basla(bitti){const t0=performance.now();let ok=0;const son_=()=>{if(ok)return;ok=1;DERLE20.ms=performance.now()-t0;DERLE20.say=R.info.programs.length;bitti()};
+const DERLE20={
+ /* Safari ve iPhone: çevredeki malzemeler altışar altışar, araya nefes koyarak derlenir. Gündüz ve gece düzeni birlikte hazırlanır;
+    yoksa hava kararınca sokak lambaları yanar yanmaz bütün programlar yeniden derleniyor, oyun saniyelerce donuyordu. */
+ async parca(){const L=[],G=new Set(),p=cam.position;scene.updateMatrixWorld();scene.traverseVisible(o=>{if(!o.material||!o.geometry)return;const s=o.geometry.boundingSphere,e=o.matrixWorld.elements,d=Math.hypot(e[12]+(s?s.center.x:0)-p.x,e[14]+(s?s.center.z:0)-p.z)-(s?s.radius:0);if(d>700&&!o.isInstancedMesh)return;for(const m of[].concat(o.material)){const k=m.uuid+(o.isInstancedMesh?1:0)+(o.isSkinnedMesh?2:0)+(o.instanceColor?4:0);if(!G.has(k)){G.add(k);L.push(o);break}}});
+  if(!scene.environment)try{ortam()}catch(e){}const t0=performance.now();
+  for(const gc of[0,1])for(let i=0;i<L.length&&performance.now()-t0<14e3;i+=6){const s=L.slice(i,i+6),tm=R.toneMapping,rt=R.getRenderTarget(),ac=[];if(gc)for(const o of PL)if(!o.visible){ac.push(o);o.visible=true}
+   try{if(son.ok&&!son.off){son.boy();R.toneMapping=THREE.NoToneMapping;R.setRenderTarget(son.main)}R.compile({traverse:f=>s.forEach(f),traverseVisible(){}},cam,scene);for(const o of s)for(const m of[].concat(o.material))R.properties.get(m).currentProgram?.getUniforms()}
+   finally{for(const o of ac)o.visible=false;R.setRenderTarget(rt);R.toneMapping=tm}await new Promise(r=>setTimeout(r,0))}DERLE20.pr=[L.length,Math.round(performance.now()-t0)]},
+ basla(bitti){const t0=performance.now();let ok=0;const son_=()=>{if(ok)return;ok=1;DERLE20.ms=performance.now()-t0;DERLE20.say=R.info.programs.length;bitti()};
   if(TEL&&HFF.k){son_();return}YUKLE.adim('Görüntüler hazırlanıyor',.78);
   /* oyun sahneyi son işlem hedefine, ton eşlemesiz çizer; program anahtarı buna bağlı olduğundan derleme de aynı durumda yapılır.
      Paralel derleme desteği olmayan ya da onu engelleyerek uygulayan tarayıcıda (Safari, iOS: WebKit hata 251514) ana iş parçacığını kilitlememek için atlanır; ?derle=1 ile zorlanabilir (ölçüm). */
   let p=null;if(R.extensions.has('KHR_parallel_shader_compile')&&!(/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium|Edg|Android/.test(navigator.userAgent))||/[?&]derle=1/.test(location.search))try{const tm=R.toneMapping,rt=R.getRenderTarget();if(son.ok&&!son.off){son.boy();R.toneMapping=THREE.NoToneMapping;R.setRenderTarget(son.main)}const pl=[];if(!scene.environment)try{ortam()}catch(e){}
-   /* gündüz ışık düzeni; masaüstünde gece (sokak lambaları yanık) düzeni de */
-   try{p=R.compileAsync(scene,cam);if(!TEL){for(const o of PL)if(!o.visible){pl.push(o);o.visible=true}if(pl.length)p=Promise.all([p,R.compileAsync(scene,cam)])}}finally{for(const o of pl)o.visible=false;R.setRenderTarget(rt);R.toneMapping=tm}}catch(e){}
+   /* gündüz ve gece (sokak lambaları yanık) ışık düzeni */
+   try{p=R.compileAsync(scene,cam);{for(const o of PL)if(!o.visible){pl.push(o);o.visible=true}if(pl.length)p=Promise.all([p,R.compileAsync(scene,cam)])}}finally{for(const o of pl)o.visible=false;R.setRenderTarget(rt);R.toneMapping=tm}}catch(e){}
+  else p=DERLE20.parca().catch(()=>{});
   /* masaüstünde dokular ve ağ verisi de açılışta ekran kartına gönderilir: ilk görüşte yükleme takılması olmaz.
      Telefonda bellek sınırı yüzünden yapılmaz (orada HFF.bitir zaten gönderiyor). İş 60'ar parçaya bölünür, açılış filmi akmaya devam eder. */
   const yuk=TEL?Promise.resolve():new Promise(o=>{const T=new Set(),G=new Set();scene.traverse(n=>{if(!n.isMesh||n.isSkinnedMesh)return;const g=n.geometry;if(g&&!g.isInstancedBufferGeometry&&g.attributes.position)G.add(g);for(const m of Array.isArray(n.material)?n.material:[n.material])if(m)for(const k in m){const v=m[k];if(v&&v.isTexture&&!v.isRenderTargetTexture&&!v.isVideoTexture)T.add(v)}});
