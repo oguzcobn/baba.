@@ -1,16 +1,28 @@
 {
- "parca": 1,
+ "parca": 3,
  "eski": false,
  "iz": 0,
  "w": 960,
  "h": 540,
  "sahne": [
   {
-   "ad": "t_prog",
+   "ad": "t_derle",
    "p": 0,
    "tel": 1,
-   "js": "for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}\nconst P=new Map();scene.traverse(o=>{for(const m of[].concat(o.material||[])){const q=R.properties.get(m);if(!q.programs)continue;for(const[k,p]of q.programs){let e=P.get(p);if(!e)P.set(p,e={k,n:0,t:m.type,kind:m.userData.kind||m.customProgramCacheKey?.()?.slice(0,40),ad:new Set});e.n++;e.ad.add((o.name||o.type)+(o.isInstancedMesh?'#i':'')+(m.name||''))}}});\nconst L=[...P.values()],F=L.map(e=>e.k.split(',')),say={};\nconst ort=F.reduce((a,b)=>a.length>b.length?a:b);\nconst G={};for(const e of L){const g=e.t+'|'+(e.kind||'');(G[g]??=[]).push(e.n)}\n/* alan alan: o alan dışında aynı olan çift sayısı */\nconst fark={};for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++){if(F[i].length!==F[j].length)continue;const d=[];for(let k=0;k<F[i].length&&d.length<3;k++)if(F[i][k]!==F[j][k])d.push(k);if(d.length&&d.length<3){const a=d.map(k=>k+':'+F[i][k].slice(0,14)+'/'+F[j][k].slice(0,14)).join(' ');fark[a]=(fark[a]||0)+1}}\nreturn {n:R.info.programs.length,sahne:L.length,G:Object.entries(G).sort((a,b)=>b[1].length-a[1].length).map(([k,v])=>k+' '+v.length+' ['+v.slice(0,8)+']').slice(0,70),fark:Object.entries(fark).sort((a,b)=>b[1]-a[1]).slice(0,50),orn:ort.map((v,i)=>i+':'+v.slice(0,12)).join(' ').slice(0,1500)}"
+   "js": "const t=()=>performance.now(),P=()=>R.info.programs.length;setSky(0);for(let i=0;i<4;i++){__sus(6);await new Promise(r=>setTimeout(r,3))}const a=P();let x=0;await DERLE20.parca();const b=P(),t1=t();setSky(2);__sus(3);const c=P(),ms=Math.round(t()-t1);for(let i=0;i<4;i++)__sus(6);return [a,b,c,P(),ms,DERLE20.pr,DERLE20.ms,DERLE20.say]"
+  },
+  {
+   "ad": "t_dersiz",
+   "p": 1,
+   "tel": 1,
+   "js": "const t=()=>performance.now(),P=()=>R.info.programs.length;setSky(0);for(let i=0;i<4;i++){__sus(6);await new Promise(r=>setTimeout(r,3))}const a=P();let x=0;const b=P(),t1=t();setSky(2);__sus(3);const c=P(),ms=Math.round(t()-t1);for(let i=0;i<4;i++)__sus(6);return [a,b,c,P(),ms,DERLE20.pr,DERLE20.ms,DERLE20.say]"
+  },
+  {
+   "ad": "cim",
+   "p": 2,
+   "js": "setSky(0);S.mode='ride';const r=ALAN19.root||scene.children.find(o=>o.position.x===36&&o.position.z===24.1);const o=[];const rc=new THREE.Raycaster();\nfor(const u of[14,20,26,32])for(let w=-7.5;w<8;w+=1){const p=r.localToWorld(new THREE.Vector3(u,0,w));p.y=60;rc.set(p,new THREE.Vector3(0,-1,0));const h=rc.intersectObjects(scene.children,true).filter(q=>{for(let a=q.object;a;a=a.parent)if(!a.visible)return false;return 1})[0];o.push([u,w,+p.x.toFixed(1),+p.z.toFixed(1),h&&+h.point.y.toFixed(2),+hAt(p.x,p.z).toFixed(2),h&&(h.object.name||h.object.type),h&&[].concat(h.object.material).map(m=>m.userData.kind||m.name||m.type).join()])}\nconst a=r.localToWorld(new THREE.Vector3(36,0,0)),b=r.localToWorld(new THREE.Vector3(18,0,-4));S.x=a.x;S.z=a.z;S.h=Math.atan2(b.x-a.x,-(b.z-a.z));S.v=0;for(let i=0;i<10;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return o.map(q=>q.join(' '))",
+   "kare": 4
   }
  ],
- "cikti": "w"
+ "cikti": "d"
 }
