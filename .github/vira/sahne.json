@@ -1,55 +1,60 @@
 {
- "parca": 3,
+ "parca": 4,
  "eski": false,
  "iz": 0,
- "acprof": 1,
  "w": 1280,
  "h": 720,
  "sahne": [
   {
-   "ad": "golge_bis",
+   "ad": "u_meydan",
    "p": 0,
-   "js": "__don('meydan');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}__bak(S.x+2.6,S.y+1.5,S.z+2.6,S.x,S.y+.6,S.z);return 1",
-   "kare": 5
+   "js": "__don('meydan');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}const cv=document.createElement('canvas');cv.width=960;cv.height=540;const cx=cv.getContext('2d',{willReadFrequently:true}),al=()=>{frame(0);cx.drawImage(R.domElement,0,0,960,540);return cx.getImageData(0,0,960,540).data.slice()},say=(a,b)=>{let n=0,m=0;for(let i=0;i<a.length;i+=4){const d=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]));if(d>24)n++;m+=d}return[n,+(m/a.length*4).toFixed(2)]};\nconst yon=[];for(const h of[0,1.57,3.14,4.71]){S.h=h;__sus(12);for(let i=0;i<14;i++)UZL.tik();__k(5,0);const a0=al(),a1=al(),u1=__olc();const e=UZL.L.map(e=>e.m.geometry.drawRange.count);UZL.L.forEach(e=>e.m.geometry.setDrawRange(0,Infinity));const t0=UZL.tik;UZL.tik=()=>{};__k(5,0);const b0=al(),u2=__olc();UZL.tik=t0;UZL.L.forEach((q,i)=>q.m.geometry.setDrawRange(0,e[i]));yon.push({gur:say(a0,a1),fark:say(a1,b0),uc:[u2.ucgen,u1.ucgen]})}return {n:UZL.L.length,yon}",
+   "kare": 3
   },
   {
-   "ad": "golge_yaya",
-   "p": 0,
-   "js": "__sab=null;if(OYN.d==='BISIKLET')OYN.in();for(let i=0;i<5;i++)__sus(60);__bak(S.x+2.6,S.y+1.5,S.z+2.6,S.x,S.y+.6,S.z);return OYN.d",
-   "kare": 5
-  },
-  {
-   "ad": "uzun",
-   "p": 0,
-   "js": "__sab=null;__don('uzun');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}return [AYG.k]",
-   "kare": 5
-  },
-  {
-   "ad": "t_golge",
+   "ad": "u_liman",
    "p": 1,
-   "js": "__don('meydan');setSky(0);for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}return [AYG.k]",
-   "kare": 5,
+   "js": "__don('liman');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}const cv=document.createElement('canvas');cv.width=960;cv.height=540;const cx=cv.getContext('2d',{willReadFrequently:true}),al=()=>{frame(0);cx.drawImage(R.domElement,0,0,960,540);return cx.getImageData(0,0,960,540).data.slice()},say=(a,b)=>{let n=0,m=0;for(let i=0;i<a.length;i+=4){const d=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]));if(d>24)n++;m+=d}return[n,+(m/a.length*4).toFixed(2)]};\nconst yon=[];for(const h of[0,1.57,3.14,4.71]){S.h=h;__sus(12);for(let i=0;i<14;i++)UZL.tik();__k(5,0);const a0=al(),a1=al(),u1=__olc();const e=UZL.L.map(e=>e.m.geometry.drawRange.count);UZL.L.forEach(e=>e.m.geometry.setDrawRange(0,Infinity));const t0=UZL.tik;UZL.tik=()=>{};__k(5,0);const b0=al(),u2=__olc();UZL.tik=t0;UZL.L.forEach((q,i)=>q.m.geometry.setDrawRange(0,e[i]));yon.push({gur:say(a0,a1),fark:say(a1,b0),uc:[u2.ucgen,u1.ucgen]})}return {n:UZL.L.length,yon}",
+   "kare": 3
+  },
+  {
+   "ad": "u_ayasofya",
+   "p": 1,
+   "js": "__don('ayasofya');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}const cv=document.createElement('canvas');cv.width=960;cv.height=540;const cx=cv.getContext('2d',{willReadFrequently:true}),al=()=>{frame(0);cx.drawImage(R.domElement,0,0,960,540);return cx.getImageData(0,0,960,540).data.slice()},say=(a,b)=>{let n=0,m=0;for(let i=0;i<a.length;i+=4){const d=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]));if(d>24)n++;m+=d}return[n,+(m/a.length*4).toFixed(2)]};\nconst yon=[];for(const h of[0,1.57,3.14,4.71]){S.h=h;__sus(12);for(let i=0;i<14;i++)UZL.tik();__k(5,0);const a0=al(),a1=al(),u1=__olc();const e=UZL.L.map(e=>e.m.geometry.drawRange.count);UZL.L.forEach(e=>e.m.geometry.setDrawRange(0,Infinity));const t0=UZL.tik;UZL.tik=()=>{};__k(5,0);const b0=al(),u2=__olc();UZL.tik=t0;UZL.L.forEach((q,i)=>q.m.geometry.setDrawRange(0,e[i]));yon.push({gur:say(a0,a1),fark:say(a1,b0),uc:[u2.ucgen,u1.ucgen]})}return {n:UZL.L.length,yon}",
+   "kare": 3
+  },
+  {
+   "ad": "u_ktu",
+   "p": 2,
+   "js": "__don('ktu');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}const cv=document.createElement('canvas');cv.width=960;cv.height=540;const cx=cv.getContext('2d',{willReadFrequently:true}),al=()=>{frame(0);cx.drawImage(R.domElement,0,0,960,540);return cx.getImageData(0,0,960,540).data.slice()},say=(a,b)=>{let n=0,m=0;for(let i=0;i<a.length;i+=4){const d=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]));if(d>24)n++;m+=d}return[n,+(m/a.length*4).toFixed(2)]};\nconst yon=[];for(const h of[0,1.57,3.14,4.71]){S.h=h;__sus(12);for(let i=0;i<14;i++)UZL.tik();__k(5,0);const a0=al(),a1=al(),u1=__olc();const e=UZL.L.map(e=>e.m.geometry.drawRange.count);UZL.L.forEach(e=>e.m.geometry.setDrawRange(0,Infinity));const t0=UZL.tik;UZL.tik=()=>{};__k(5,0);const b0=al(),u2=__olc();UZL.tik=t0;UZL.L.forEach((q,i)=>q.m.geometry.setDrawRange(0,e[i]));yon.push({gur:say(a0,a1),fark:say(a1,b0),uc:[u2.ucgen,u1.ucgen]})}return {n:UZL.L.length,yon}",
+   "kare": 3
+  },
+  {
+   "ad": "u_stat",
+   "p": 2,
+   "js": "__don('stat');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}const cv=document.createElement('canvas');cv.width=960;cv.height=540;const cx=cv.getContext('2d',{willReadFrequently:true}),al=()=>{frame(0);cx.drawImage(R.domElement,0,0,960,540);return cx.getImageData(0,0,960,540).data.slice()},say=(a,b)=>{let n=0,m=0;for(let i=0;i<a.length;i+=4){const d=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]));if(d>24)n++;m+=d}return[n,+(m/a.length*4).toFixed(2)]};\nconst yon=[];for(const h of[0,1.57,3.14,4.71]){S.h=h;__sus(12);for(let i=0;i<14;i++)UZL.tik();__k(5,0);const a0=al(),a1=al(),u1=__olc();const e=UZL.L.map(e=>e.m.geometry.drawRange.count);UZL.L.forEach(e=>e.m.geometry.setDrawRange(0,Infinity));const t0=UZL.tik;UZL.tik=()=>{};__k(5,0);const b0=al(),u2=__olc();UZL.tik=t0;UZL.L.forEach((q,i)=>q.m.geometry.setDrawRange(0,e[i]));yon.push({gur:say(a0,a1),fark:say(a1,b0),uc:[u2.ucgen,u1.ucgen]})}return {n:UZL.L.length,yon}",
+   "kare": 3
+  },
+  {
+   "ad": "u_boztepe",
+   "p": 0,
+   "js": "__don('boztepe');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}const cv=document.createElement('canvas');cv.width=960;cv.height=540;const cx=cv.getContext('2d',{willReadFrequently:true}),al=()=>{frame(0);cx.drawImage(R.domElement,0,0,960,540);return cx.getImageData(0,0,960,540).data.slice()},say=(a,b)=>{let n=0,m=0;for(let i=0;i<a.length;i+=4){const d=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]));if(d>24)n++;m+=d}return[n,+(m/a.length*4).toFixed(2)]};\nconst yon=[];for(const h of[0,1.57,3.14,4.71]){S.h=h;__sus(12);for(let i=0;i<14;i++)UZL.tik();__k(5,0);const a0=al(),a1=al(),u1=__olc();const e=UZL.L.map(e=>e.m.geometry.drawRange.count);UZL.L.forEach(e=>e.m.geometry.setDrawRange(0,Infinity));const t0=UZL.tik;UZL.tik=()=>{};__k(5,0);const b0=al(),u2=__olc();UZL.tik=t0;UZL.L.forEach((q,i)=>q.m.geometry.setDrawRange(0,e[i]));yon.push({gur:say(a0,a1),fark:say(a1,b0),uc:[u2.ucgen,u1.ucgen]})}return {n:UZL.L.length,yon}",
+   "kare": 3
+  },
+  {
+   "ad": "t_u_meydan",
+   "p": 3,
+   "js": "__don('meydan');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}const cv=document.createElement('canvas');cv.width=390;cv.height=844;const cx=cv.getContext('2d',{willReadFrequently:true}),al=()=>{frame(0);cx.drawImage(R.domElement,0,0,390,844);return cx.getImageData(0,0,390,844).data.slice()},say=(a,b)=>{let n=0,m=0;for(let i=0;i<a.length;i+=4){const d=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]));if(d>24)n++;m+=d}return[n,+(m/a.length*4).toFixed(2)]};\nconst yon=[];for(const h of[0,1.57,3.14,4.71]){S.h=h;__sus(12);for(let i=0;i<14;i++)UZL.tik();__k(5,0);const a0=al(),a1=al(),u1=__olc();const e=UZL.L.map(e=>e.m.geometry.drawRange.count);UZL.L.forEach(e=>e.m.geometry.setDrawRange(0,Infinity));const t0=UZL.tik;UZL.tik=()=>{};__k(5,0);const b0=al(),u2=__olc();UZL.tik=t0;UZL.L.forEach((q,i)=>q.m.geometry.setDrawRange(0,e[i]));yon.push({gur:say(a0,a1),fark:say(a1,b0),uc:[u2.ucgen,u1.ucgen]})}return {n:UZL.L.length,yon}",
+   "kare": 3,
    "tel": 1
   },
   {
-   "ad": "t_uzun",
-   "p": 1,
-   "js": "__don('uzun');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}return [AYG.k]",
-   "kare": 5,
+   "ad": "t_u_boztepe",
+   "p": 3,
+   "js": "__don('boztepe');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}const cv=document.createElement('canvas');cv.width=390;cv.height=844;const cx=cv.getContext('2d',{willReadFrequently:true}),al=()=>{frame(0);cx.drawImage(R.domElement,0,0,390,844);return cx.getImageData(0,0,390,844).data.slice()},say=(a,b)=>{let n=0,m=0;for(let i=0;i<a.length;i+=4){const d=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]));if(d>24)n++;m+=d}return[n,+(m/a.length*4).toFixed(2)]};\nconst yon=[];for(const h of[0,1.57,3.14,4.71]){S.h=h;__sus(12);for(let i=0;i<14;i++)UZL.tik();__k(5,0);const a0=al(),a1=al(),u1=__olc();const e=UZL.L.map(e=>e.m.geometry.drawRange.count);UZL.L.forEach(e=>e.m.geometry.setDrawRange(0,Infinity));const t0=UZL.tik;UZL.tik=()=>{};__k(5,0);const b0=al(),u2=__olc();UZL.tik=t0;UZL.L.forEach((q,i)=>q.m.geometry.setDrawRange(0,e[i]));yon.push({gur:say(a0,a1),fark:say(a1,b0),uc:[u2.ucgen,u1.ucgen]})}return {n:UZL.L.length,yon}",
+   "kare": 3,
    "tel": 1
-  },
-  {
-   "ad": "yokus",
-   "p": 2,
-   "js": "__don('erdogdu');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}return 1",
-   "kare": 5
-  },
-  {
-   "ad": "yokus2",
-   "p": 2,
-   "js": "__bak(S.x+2.6,S.y+1.2,S.z+2.6,S.x,S.y+.5,S.z);return 1",
-   "kare": 5
   }
  ],
- "cikti": "j"
+ "cikti": "k"
 }

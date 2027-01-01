@@ -12,6 +12,19 @@ class Dz{constructor(){this.d=new Float32Array(96);this.length=0}
  ekle(a){const n=this.length;this.yer(n+a.length);this.d.set(a,n);return this.length=n+a.length}
  al(){return this.d.slice(0,this.length)}
  [Symbol.iterator](){return this.d.subarray(0,this.length)[Symbol.iterator]()}}
+/* ==== Uzakta ufak parça ====
+   Yapı ağları büyük parçadan küçüğe sıralanır. Uzaklaşınca ağın yalnız baş bölümü çizilir: ekranda bir pikselden ince kalan
+   korkuluk, vida, mobilya gibi parçalar atlanır. Ağ tektir, yalnız çizim aralığı değişir; gölge de aynı aralığı kullanır. */
+const UZL={E:[.06,.12,.25,.5,1,2,4],L:[],i:0,
+ /* parçanın görünür iriliği: en uzun iki boyunun geometrik ortası (uzun ince çubuk küçük sayılır) */
+ iri(a,b,c){const m=Math.max(a,b,c),n=Math.min(a,b,c);return Math.sqrt(m*Math.max(a+b+c-m-n,m*.004))},
+ sirala(b){const B=b.B,n=B.length/2;b.B=[];if(n<12||b.P.length<9000||b.constructor!==Build)return null;let v=0;const Q=[];for(let i=0;i<n;i++){Q.push([v,B[i*2],B[i*2+1]]);v+=B[i*2]}if(v*3!==b.P.length)return null;Q.sort((p,q)=>q[2]-p[2]||p[0]-q[0]);
+  for(const k of['P','N','C']){const s=b[k],d=new Float32Array(s.length);let o=0;for(const q of Q){d.set(s.d.subarray(q[0]*3,(q[0]+q[1])*3),o);o+=q[1]*3}s.d=d}
+  return UZL.E.map(e=>{let t=0;for(const q of Q){if(q[2]<=e)break;t+=q[1]}return t})},
+ ekle(o){for(const m of[o,...o.children]){const g=m.geometry,T=g.userData.T;if(!T)continue;const n=g.attributes.position.count;if(T[T.length-1]>n*.93)continue;if(!g.boundingSphere)g.computeBoundingSphere();UZL.L.push({m,T,n,s:null,k:-1})}},
+ tik(){const L=UZL.L;if(!L.length)return;const c=cam.position,K=1.25*2*Math.tan(cam.fov*Math.PI/360)/Math.max(300,innerHeight*(R.getPixelRatio()||1)),N=Math.ceil(L.length/12);
+  for(let j=0;j<N;j++){const e=L[UZL.i=(UZL.i+1)%L.length],g=e.m.geometry;if(!e.s){if(!g.boundingSphere)g.computeBoundingSphere();e.m.updateWorldMatrix(true,false);e.s=g.boundingSphere.clone().applyMatrix4(e.m.matrixWorld)}
+   const s=(Math.hypot(e.s.center.x-c.x,e.s.center.y-c.y,e.s.center.z-c.z)-e.s.radius)*K;let k=-1;while(k+1<e.T.length&&s>UZL.E[k+1]*(k+1>e.k?1.06:.94))k++;if(k!==e.k){e.k=k;g.setDrawRange(0,k<0?Infinity:e.T[k])}}}};
 const HFF={T:[],k:0,mb:0,sc:null,is:0,
  basla(){if(!TEL)return;let n=0;try{n=+localStorage.getItem('tb_acilis')||0;localStorage.setItem('tb_acilis',Math.min(n+1,3))}catch(e){}/* iPhone belleğini bildirmez: ilk açılış da orta kipte başlar */HFF.n=n;HFF.k=Math.min(Math.max(n,(navigator.deviceMemory||4)>=8?0:1),2);
   /* bir kez yarıda kapandıysa o telefon için hafif kip kalıcıdır: sonraki açılış yeniden ağır kipi denemesin */
@@ -33,7 +46,7 @@ const HFF={T:[],k:0,mb:0,sc:null,is:0,
 
  /* geniş alana yayılan dev ağı karelere böl: yalnız kameranın gördüğü kareler çizilsin (parçalar ilk ağın çocuğudur, birlikte gizlenir) */
  bol(o){const g=o.geometry,p=g.attributes.position,n=p.count;if(n<45000||g.index)return o;g.computeBoundingSphere();const r=g.boundingSphere.radius;if(r<100)return o;const H=Math.max(TEL?190:150,r/9),A=p.array,K=new Map();for(let i=0;i<n;i+=3){const k=Math.floor((A[i*3]+A[i*3+3]+A[i*3+6])/3/H)*4096+Math.floor((A[i*3+2]+A[i*3+5]+A[i*3+8])/3/H);let l=K.get(k);if(!l)K.set(k,l=[]);l.push(i)}
-  if(K.size<2)return o;let ilk=1;for(const l of K.values()){const y=new THREE.BufferGeometry();for(const ad in g.attributes){const a=g.attributes[ad],z=a.itemSize,e=new a.array.constructor(l.length*3*z);l.forEach((i,j)=>e.set(a.array.subarray(i*z,(i+3)*z),j*3*z));y.setAttribute(ad,new THREE.BufferAttribute(e,z,a.normalized))}if(ilk){ilk=0;o.geometry=y}else{const m=new THREE.Mesh(y,o.material);/* malzemesi sonradan değişirse parçalar da izlesin */for(const q of['material','castShadow','receiveShadow'])Object.defineProperty(m,q,{get:()=>o[q],set(){},configurable:true});o.add(m)}}return o},
+  if(K.size<2)return o;let ilk=1;for(const l of K.values()){const y=new THREE.BufferGeometry();for(const ad in g.attributes){const a=g.attributes[ad],z=a.itemSize,e=new a.array.constructor(l.length*3*z);l.forEach((i,j)=>e.set(a.array.subarray(i*z,(i+3)*z),j*3*z));y.setAttribute(ad,new THREE.BufferAttribute(e,z,a.normalized))}if(g.userData.T)y.userData.T=g.userData.T.map(t=>{let n=0;while(n<l.length&&l[n]<t)n++;return n*3});if(ilk){ilk=0;o.geometry=y}else{const m=new THREE.Mesh(y,o.material);/* malzemesi sonradan değişirse parçalar da izlesin */for(const q of['material','castShadow','receiveShadow'])Object.defineProperty(m,q,{get:()=>o[q],set(){},configurable:true});o.add(m)}}return o},
  sik(g){if(!TEL)return g;for(const k of['normal','color']){const a=g.attributes[k];if(!a||a.isInterleavedBufferAttribute||!(a.array instanceof Float32Array)||a.itemSize!==3||a.usage!==THREE.StaticDrawUsage)continue;const s=a.array,n=a.count,nr=k==='normal',m=nr?127:255;let ok=1;if(!nr)for(let i=0;i<s.length;i++)if(s[i]>1.002){ok=0;break}if(!ok)continue;const d=nr?new Int8Array(n*4):new Uint8Array(n*4);for(let i=0;i<n;i++){for(let j=0;j<3;j++)d[i*4+j]=Math.round(Math.max(nr?-1:0,Math.min(1,s[i*3+j]))*m);d[i*4+3]=m}g.setAttribute(k,new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(d,4),3,0,true))}return g},
  /* dörtgenlerin iki üçgeni iki köşeyi ortak kullanır: 6 yerine 4 köşe sakla, sırayı dizine yaz. Görüntü birebir aynı kalır; çizim aralığı da değişmez */
  kaynak(g){if(!TEL||!HFF.k||g.index)return;const P=g.attributes.position,n=P.count;if(n%3||g.morphAttributes.position)return;const L=[],K=Object.keys(g.attributes),gor=new Set();for(const k of K){const a=g.attributes[k],b=a.data||a;if(!b.array||a.data&&(a.offset||b.stride!==4)||a.count!==n||gor.has(b))return;gor.add(b);L.push([k,a,b,a.data?4:a.itemSize])}
