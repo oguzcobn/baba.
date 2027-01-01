@@ -1,4 +1,5 @@
 # Kadim Yarık V7.0 RC
+- 2027-01-01 v739 — Kuyuboğan ve Cankafes ile 45 boss. İkinci kitapta on yeni etkileşimli bölümle hikâye 14 bölüme ulaştı.
 - 2026-12-31 v738 — Kıvılcım, feneri ve kısa kılıcıyla katıldı. Kadro 49 kahraman ve 43 boss oldu.
 - 2026-12-31 v737 — Mete’nin bekleme duruşu düzeltildi. Ortak saldırı ve yetenek efektlerine üç boyutlu modeller eklendi.
 - 2026-12-31 v736 — Mete, 61. Set pasifi ve seçim videosuyla eklendi. Kadro 48 kahraman ve 43 boss oldu.
