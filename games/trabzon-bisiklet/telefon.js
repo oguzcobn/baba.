@@ -35,7 +35,7 @@ const TLF={w:0,k:0,mod:0,a:null,no:0,son:'',
 #dtl{position:absolute;left:0;right:0;top:0;height:40px;font:700 13.5px/40px inherit;font-family:inherit;pointer-events:none}#dtl b{position:absolute;left:26px;font-weight:700}#dtl i{position:absolute;left:50%;top:10px;width:86px;height:21px;margin-left:-43px;border-radius:12px;background:#0b0c0f}#dtl svg{position:absolute;right:22px;top:13px;width:46px;height:14px}
 #dtb{position:absolute;left:50%;bottom:8px;width:112px;height:4.500px;margin-left:-56px;border-radius:3px;background:#ffffffb0;pointer-events:none}
 #dlg.tel h3{display:block;text-align:center;font-size:19px;color:#fff;flex:none}#dlg.tel #dmes{display:block;margin:2px 0 0;text-align:center;font-size:13.5px;opacity:.86;flex:none}
-#dlg.tel #dsoz{flex:none;margin:10px 0 12px;padding:11px 13px;min-height:0;max-height:34%;overflow-y:auto;background:#ffffff1f;border-radius:16px;font-size:14.500px;line-height:1.42}#dlg.tel #dsoz:empty{display:none}
+#dlg.tel #dsoz{flex:none;margin:10px 0 12px;padding:11px 13px;min-height:0;max-height:42%;overflow-y:auto;background:#ffffff1f;border-radius:16px;font-size:14.500px;line-height:1.42}#dlg.tel #dsoz:empty{display:none}
 #dlg.tel #dsec{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:6px}#dlg.tel #dsec::-webkit-scrollbar{display:none}
 #dlg.tel #dsec button{flex:none;min-height:46px;border-radius:14px;background:#ffffff24;font-size:14.500px;padding:7px 13px}
 #dlg.tel.ana h3{display:none}#dlg.tel.ana #dmes{font-size:15px;font-weight:700;opacity:1}
