@@ -1,7 +1,7 @@
 // Sahneleri açar: {ad, tel, js, kare, sor, hud}. parca = kaç işe bölünecek.
 const fs=require('fs'),path=require('path'),http=require('http'),{chromium}=require('@playwright/test');
 const J=JSON.parse(fs.readFileSync(__dirname+'/sahne.json','utf8')),P=+process.env.PARCA||0,C='vira-cikti';fs.mkdirSync(C,{recursive:true});
-const ROOT=process.cwd(),T={js:'text/javascript',css:'text/css',html:'text/html',json:'application/json',webp:'image/webp',jpg:'image/jpeg',png:'image/png',svg:'image/svg+xml',mp3:'audio/mpeg',mp4:'video/mp4',glb:'model/gltf-binary',woff2:'font/woff2'};
+const ROOT=path.resolve(process.env.KOK||'.'),T={js:'text/javascript',css:'text/css',html:'text/html',json:'application/json',webp:'image/webp',jpg:'image/jpeg',png:'image/png',svg:'image/svg+xml',mp3:'audio/mpeg',mp4:'video/mp4',glb:'model/gltf-binary',woff2:'font/woff2'};
 const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]),f=path.join(ROOT,u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[f.split('.').pop()]||'application/octet-stream','cache-control':'max-age=999'});fs.createReadStream(f).pipe(r)});
 const ILK=()=>{window.TEST=1;
  // ekran kartı belleği sayacı
@@ -22,7 +22,7 @@ const YARD=()=>{
  window.__bak=(x,y,z,a,b,c)=>{window.__km=camera;const o=cam;__sab=[x,y,z,a,b,c]};window.__sab=null;
  const g0=son.ciz.bind(son);son.ciz=(s,c)=>{if(__sab){c.position.set(...__sab.slice(0,3));c.lookAt(...__sab.slice(3));c.updateMatrixWorld()}return g0(s,c)}};
 (async()=>{await new Promise(r=>srv.listen(8123,r));
- const L=J.sahne.filter((s,i)=>(s.p??i%J.parca)===P),G=[...new Set(L.map(s=>s.tel?1:0))],out=[];
+ const L=J.sahne.filter((s,i)=>(s.p??i%J.parca)===P&&!(s.yeni&&process.env.KOK==='eski')),G=[...new Set(L.map(s=>s.tel?1:0))],out=[];
  for(const tel of G){const b=await chromium.launch({args:['--use-angle=swiftshader','--use-gl=angle','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-precise-memory-info','--js-flags=--expose-gc']});
   const cx=await b.newContext(tel?{viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true}:{viewport:{width:J.w||1280,height:J.h||720}});await cx.addInitScript(ILK);if(tel)await cx.addInitScript(()=>Object.defineProperty(navigator,'deviceMemory',{get:()=>undefined}));
   const pg=await cx.newPage(),K=[];pg.on('console',m=>{if(['error','warning'].includes(m.type()))K.push(m.type()+': '+m.text().slice(0,300))});pg.on('pageerror',e=>K.push('HATA '+e.message+' '+(e.stack||'').split('\n').slice(1,4).join('|').slice(0,400)));pg.on('requestfailed',q=>K.push('istek '+q.url()));pg.on('response',r=>{if(r.status()>=400)K.push(r.status()+' '+r.url())});
@@ -31,7 +31,11 @@ const YARD=()=>{
   const acilis={tel,sure:Date.now()-t0,ok};try{acilis.uz=await pg.evaluate(()=>YUKLE.uz);}catch(e){}
   await pg.evaluate(YARD);await pg.evaluate(()=>{YUKLE.kapat();document.getElementById('start').remove();document.getElementById('hud').classList.remove('off');S.mode='ride'});acilis.hata=K.splice(0);out.push(acilis);console.log(JSON.stringify(acilis));
   for(const s of L.filter(s=>(s.tel?1:0)===tel)){const r={ad:s.ad};const t=Date.now();try{
+    const cd=s.prof?await cx.newCDPSession(pg):null;if(cd){await cd.send('Profiler.enable');await cd.send('Profiler.setSamplingInterval',{interval:200});await cd.send('HeapProfiler.enable');await cd.send('HeapProfiler.startSampling',{samplingInterval:4096,includeObjectsCollectedByMajorGC:true,includeObjectsCollectedByMinorGC:true});await cd.send('Profiler.start')}
     r.sonuc=await pg.evaluate(async([js,kare])=>{const f=new Function('return (async()=>{'+js+'})()');const v=await eval('(async()=>{'+js+'\n})()');for(let i=0;i<kare;i++){frame(1/60);if(i%3===2)await new Promise(r=>setTimeout(r,0))}return v},[s.js||'',s.kare??6]);
+    if(cd){const p=(await cd.send('Profiler.stop')).profile,h=(await cd.send('HeapProfiler.stopSampling')).profile,ad=c=>(c.functionName||'()')+' '+c.url.split('/').pop().split('?')[0]+':'+(c.lineNumber+1)+':'+c.columnNumber,N=new Map(p.nodes.map(n=>[n.id,n])),S=new Map(),I=new Map(),dt=p.timeDeltas;p.samples.forEach((id,i)=>{const k=ad(N.get(id).callFrame);S.set(k,(S.get(k)||0)+dt[i]/1e3)});
+      const u=new Map(p.nodes.flatMap(n=>(n.children||[]).map(c=>[c,n.id])));p.samples.forEach((id,i)=>{const g=new Set;for(let q=id;q;q=u.get(q))g.add(ad(N.get(q).callFrame));for(const k of g)I.set(k,(I.get(k)||0)+dt[i]/1e3)});
+      const A=new Map(),yu=n=>{const k=ad(n.callFrame);A.set(k,(A.get(k)||0)+n.selfSize);n.children.forEach(yu)};yu(h.head);const ilk=(m,n,d)=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,n).map(([k,v])=>k+' '+(v/d).toFixed(1));r.prof={oz:ilk(S,45,1),top:ilk(I,70,1),ayir:ilk(A,40,1024)};await cd.detach()}
     if(s.olc!==0)r.olc=await pg.evaluate(()=>__olc());
     if(s.hud)await pg.screenshot({path:C+'/'+s.ad+'.jpg',type:'jpeg',quality:82,timeout:120000});
     else if(s.shot!==0){const d=await pg.evaluate(()=>{frame(1/60);return document.getElementById('c').toDataURL('image/jpeg',.86)});fs.writeFileSync(C+'/'+s.ad+'.jpg',Buffer.from(d.split(',')[1],'base64'))}

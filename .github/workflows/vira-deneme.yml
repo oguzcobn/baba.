@@ -13,17 +13,21 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       p: ${{ steps.a.outputs.p }}
+      v: ${{ steps.a.outputs.v }}
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: .github/vira, sparse-checkout-cone-mode: true }
       - id: a
-        run: echo "p=$(jq -c '[range(0;.parca)]' .github/vira/sahne.json)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "p=$(jq -c '[range(0;.parca)]' .github/vira/sahne.json)" >> "$GITHUB_OUTPUT"
+          echo "v=$(jq -c 'if .eski then ["yeni","eski"] else ["yeni"] end' .github/vira/sahne.json)" >> "$GITHUB_OUTPUT"
   dene:
     needs: liste
     strategy:
       fail-fast: false
       matrix:
         p: ${{ fromJSON(needs.liste.outputs.p) }}
+        v: ${{ fromJSON(needs.liste.outputs.v) }}
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.58.2-noble
@@ -35,12 +39,36 @@ jobs:
             games/trabzon-bisiklet
             games/_lib
             .github/vira
+      - if: matrix.v == 'eski'
+        uses: actions/checkout@v4
+        with:
+          ref: yedek/vira-v73-v74-20270101
+          path: eski
+          sparse-checkout: |
+            games/trabzon-bisiklet
+            games/_lib
       - run: npm install --no-save --package-lock=false @playwright/test@1.58.2
       - run: node .github/vira/kos.cjs
-        env: { PARCA: '${{ matrix.p }}' }
+        env: { PARCA: '${{ matrix.p }}', KOK: "${{ matrix.v == 'eski' && 'eski' || '.' }}" }
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: vira-${{ matrix.p }}
+          name: vira-${{ matrix.v }}-${{ matrix.p }}
           path: vira-cikti/
           retention-days: 3
+  # sonuçları tek kayıtlık vira/cikti dalına koyar (her çalışmada üstüne yazılır, geçmiş birikmez)
+  topla:
+    needs: dene
+    if: always() && needs.dene.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: c, pattern: 'vira-*' }
+      - working-directory: c
+        env: { T: '${{ github.token }}' }
+        run: |
+          git init -q -b cikti && git add -A
+          git -c user.name=vira-deneme -c user.email=noreply@github.com commit -qm "deneme çıktısı ${{ github.run_id }}"
+          git push -qf "https://x-access-token:$T@github.com/${{ github.repository }}" cikti:refs/heads/vira/cikti
