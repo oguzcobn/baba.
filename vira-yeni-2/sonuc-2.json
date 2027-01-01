@@ -1,0 +1,140 @@
+[
+ {
+  "tel": 1,
+  "sure": 39351,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    6706
+   ],
+   [
+    "Binalar yükseliyor",
+    6859
+   ],
+   [
+    "Sokak araları doluyor",
+    10473
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    14592
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    14632
+   ],
+   [
+    "Arazi seriliyor",
+    15169
+   ],
+   [
+    "Asfalt dökülüyor",
+    17540
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    19633
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    23366
+   ],
+   [
+    "Kampüsler kuruluyor",
+    23702
+   ],
+   [
+    "Boztepe kuruluyor",
+    23994
+   ],
+   [
+    "Mahalleler kuruluyor",
+    24229
+   ],
+   [
+    "Yollar çiziliyor",
+    25529
+   ],
+   [
+    "Sera Gölü doluyor",
+    25915
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    26168
+   ],
+   [
+    "Dükkânlar açılıyor",
+    26537
+   ],
+   [
+    "Trafik başlıyor",
+    26614
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    26704
+   ],
+   [
+    "Harita çiziliyor",
+    26709
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    26816
+   ],
+   [
+    "Meydan hazırlanıyor",
+    28735
+   ],
+   [
+    "Son hazırlık",
+    29907
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    33405
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "tk_akca",
+  "sonuc": [
+   0,
+   [],
+   [
+    229.01264424441058,
+    67.61162671251212,
+    123030.06866094536
+   ],
+   [
+    227.50809554747633,
+    70.01718734196528,
+    123033.52824297441
+   ],
+   67.69810937705596
+  ],
+  "olc": {
+   "cagri": 319,
+   "ucgen": 498375,
+   "cizms": 54,
+   "prog": 110,
+   "geo": 2326,
+   "doku": 590,
+   "js": 465,
+   "gtex": 367,
+   "gbuf": 337,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 11,
+  "konsol": []
+ }
+]
