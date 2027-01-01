@@ -27,7 +27,7 @@ const YARD=()=>{
   return{ucgen:[top(g,'uc'),top(g,'cag'),top(g,'guc'),top(g,'gcag')],uc:ilk(g,'uc',45),guc:ilk(g,'guc',25),cag:ilk(g,'cag',30),doku:[top(T,'mb')],dk:ilk(T,'mb',60),ag:[top(B,'mb'),top(B,'js')],gk:ilk(B,'mb',40)}};
  // oyun içi yardımcılar: __k(n) n kare, __olc() sayımlar
  R.info.autoReset=false;window.__k=(n,dt=1/60)=>{for(let i=0;i<n;i++)frame(dt)};
- window.__sus=(n,dt=1/60)=>{const c=son.ciz;son.ciz=()=>{};const a=[];try{for(let i=0;i<n;i++){const t=performance.now();frame(dt);a.push(performance.now()-t)}}finally{son.ciz=c}a.sort((x,y)=>x-y);return{ort:+(a.reduce((x,y)=>x+y,0)/n).toFixed(2),p50:+a[n>>1].toFixed(2),p95:+a[n*.95|0].toFixed(2),max:+a[n-1].toFixed(1)}};
+ window.__sus=(n,dt=1/60)=>{const c=son.ciz;son.ciz=()=>{};const a=[];try{for(let i=0;i<n;i++){const t=performance.now();frame(dt);a.push(performance.now()-t)}}finally{son.ciz=c;scene.updateMatrixWorld()}a.sort((x,y)=>x-y);return{ort:+(a.reduce((x,y)=>x+y,0)/n).toFixed(2),p50:+a[n>>1].toFixed(2),p95:+a[n*.95|0].toFixed(2),max:+a[n-1].toFixed(1)}};
  window.__olc=()=>{R.info.reset();const t=performance.now();frame(1/60);R.getContext().finish();return{cagri:R.info.render.calls,ucgen:R.info.render.triangles,cizms:Math.round(performance.now()-t),prog:R.info.programs.length,geo:R.info.memory.geometries,doku:R.info.memory.textures,js:Math.round((performance.memory?.usedJSHeapSize||0)/1e6),gtex:Math.round(__gpu.tex/1e6),gbuf:Math.round(__gpu.buf/1e6),grb:Math.round(__gpu.rb/1e6),kal,pr,w:innerWidth,h:innerHeight}};
  window.__don=(id,h)=>{const l=LM.find(l=>l.id===id);go(l);S.mode='ride';S.k=1;S.dv=null;if(h!==undefined)S.h=h;};
  window.__bak=(x,y,z,a,b,c)=>{window.__km=camera;const o=cam;__sab=[x,y,z,a,b,c]};window.__sab=null;

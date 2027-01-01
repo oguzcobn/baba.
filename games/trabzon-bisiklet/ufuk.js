@@ -5,7 +5,7 @@
    arazi olduğundan 3 m alçak, kamera 2 m yüksek sayılır, 260 metreden yakına hiç dokunulmaz. Yalnız arazi perdeler, binalar perdelemez. */
 const UFK={L:[],i:0,on:1,gz:0,F:3000,n:0,
  y(x,z){const i=(x-GX)/G|0,j=(z-GZ)/G|0;if(x<GX||z<GZ||i<0||j<0||i>=NX-1||j>=NZ-1)return -99;const k=j*NX+i;return Math.min(H[k],H[k+1],H[k+NX],H[k+NX+1])-3},
- kur(sc){const B=new THREE.Box3,gor=new Set(),ek=(g,top,o)=>{const x=(B.min.x+B.max.x)/2,z=(B.min.z+B.max.z)/2,r=Math.hypot(B.max.x-B.min.x,B.max.z-B.min.z)/2;if(z>1.5e4||!(r<900)||!isFinite(top))return;UFK.L.push({x,z,r:r+6,top:top+2,o:g,c:o,h:0})};
+ kur(sc){const B=new THREE.Box3,gor=new Set(),ek=(g,top,o)=>{const x=(B.min.x+B.max.x)/2,z=(B.min.z+B.max.z)/2,r=Math.hypot(B.max.x-B.min.x,B.max.z-B.min.z)/2;if(z>1.5e4||!(r<900)||!isFinite(top))return;UFK.L.push({x,z,r:r+6,top:top+5,o:g,c:o,h:0})};
   const kutu=g=>{if(!g.boundingBox)g.computeBoundingBox();return g.boundingBox};
   for(const c of CH.values()){gor.add(c.g);if(c.terr){gor.add(c.terr);B.copy(kutu(c.terr.geometry));const t=B.max.y;ek(c.terr,t,null);
     /* parçanın tepesi: en yüksek yapı ya da arazi + ağaç boyu */let T=t+20;c.g.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry.attributes.position?.array){const b=kutu(o.geometry);T=Math.max(T,b.max.y+6);B.union(b)}});B.expandByScalar(12);ek(c.g,T,c)}}
