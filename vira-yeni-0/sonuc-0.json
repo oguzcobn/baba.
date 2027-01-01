@@ -1,0 +1,262 @@
+[
+ {
+  "tel": 0,
+  "sure": 70972,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    8297
+   ],
+   [
+    "Binalar yükseliyor",
+    8604
+   ],
+   [
+    "Sokak araları doluyor",
+    12894
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    19309
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    19356
+   ],
+   [
+    "Arazi seriliyor",
+    21212
+   ],
+   [
+    "Asfalt dökülüyor",
+    24498
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    27492
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    32130
+   ],
+   [
+    "Kampüsler kuruluyor",
+    32235
+   ],
+   [
+    "Boztepe kuruluyor",
+    32671
+   ],
+   [
+    "Mahalleler kuruluyor",
+    32992
+   ],
+   [
+    "Yollar çiziliyor",
+    34887
+   ],
+   [
+    "Sera Gölü doluyor",
+    35549
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    35841
+   ],
+   [
+    "Dükkânlar açılıyor",
+    36365
+   ],
+   [
+    "Trafik başlıyor",
+    36581
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    36806
+   ],
+   [
+    "Harita çiziliyor",
+    36819
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    37004
+   ],
+   [
+    "Meydan hazırlanıyor",
+    39708
+   ],
+   [
+    "Son hazırlık",
+    41329
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    44462
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "ust1",
+  "sonuc": [
+   {
+    "x": 15.054031613161264,
+    "y": 85.87736892700195,
+    "z": 17.08099662789993
+   },
+   {
+    "x": 15.013804151898995,
+    "y": 40.87736892700195,
+    "z": 17.1725485331799
+   },
+   -3.5555926535897933,
+   40.62736892700195,
+   {
+    "d": -1.8689145329193293,
+    "ri": 1975,
+    "i": 7,
+    "x": 15.995179093036988,
+    "z": 15.003108230602026
+   },
+   0,
+   "/MeshPhysicalMaterial /MeshStandardMaterial /MeshPhysicalMaterial /MeshStandardMaterial /MeshPhysicalMaterial /MeshStandardMaterial /MeshPhysicalMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshPhysicalMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial"
+  ],
+  "olc": {
+   "cagri": 656,
+   "ucgen": 2715124,
+   "cizms": 29,
+   "prog": 121,
+   "geo": 5156,
+   "doku": 625,
+   "js": 628,
+   "gtex": 1766,
+   "gbuf": 645,
+   "grb": 53,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 76,
+  "konsol": []
+ },
+ {
+  "ad": "yan1",
+  "sonuc": [
+   {
+    "x": 0.18378711325753017,
+    "y": 43.87736892700195,
+    "z": 6.17797738949249
+   },
+   {
+    "x": 15.67824588089255,
+    "y": 41.87736892700195,
+    "z": 20.632103011544427
+   },
+   -3.5555926535897933,
+   40.62736892700195,
+   {
+    "d": 1.0092813766334263,
+    "ri": 1975,
+    "i": 7,
+    "x": 17.845882037922152,
+    "z": 15.840298123056046
+   },
+   0,
+   "/MeshPhysicalMaterial /MeshStandardMaterial /MeshPhysicalMaterial /MeshStandardMaterial /MeshPhysicalMaterial /MeshStandardMaterial /MeshPhysicalMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshPhysicalMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial"
+  ],
+  "olc": {
+   "cagri": 1142,
+   "ucgen": 3651640,
+   "cizms": 37,
+   "prog": 129,
+   "geo": 5202,
+   "doku": 628,
+   "js": 601,
+   "gtex": 1768,
+   "gbuf": 652,
+   "grb": 53,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 119,
+  "konsol": []
+ },
+ {
+  "ad": "yan2",
+  "sonuc": [
+   {
+    "x": 34.97351111964601,
+    "y": 43.87736892700195,
+    "z": 21.4644126691552
+   },
+   {
+    "x": 15.67824588089255,
+    "y": 41.87736892700195,
+    "z": 20.632103011544427
+   },
+   -3.5555926535897933,
+   40.62736892700195,
+   {
+    "d": 1.0092813766334263,
+    "ri": 1975,
+    "i": 7,
+    "x": 17.845882037922152,
+    "z": 15.840298123056046
+   },
+   0,
+   "/MeshPhysicalMaterial /MeshStandardMaterial /MeshPhysicalMaterial /MeshStandardMaterial /MeshPhysicalMaterial /MeshStandardMaterial /MeshPhysicalMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshPhysicalMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial /MeshStandardMaterial"
+  ],
+  "olc": {
+   "cagri": 1081,
+   "ucgen": 4219913,
+   "cizms": 28,
+   "prog": 137,
+   "geo": 5246,
+   "doku": 635,
+   "js": 625,
+   "gtex": 1773,
+   "gbuf": 656,
+   "grb": 53,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 119,
+  "konsol": []
+ },
+ {
+  "ad": "acilis",
+  "sonuc": [
+   35.57590845036809,
+   21.17677908013944,
+   5.100787455006431
+  ],
+  "olc": {
+   "cagri": 1183,
+   "ucgen": 4443138,
+   "cizms": 31,
+   "prog": 140,
+   "geo": 5265,
+   "doku": 640,
+   "js": 648,
+   "gtex": 1784,
+   "gbuf": 662,
+   "grb": 53,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 150,
+  "konsol": []
+ }
+]
