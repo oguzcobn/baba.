@@ -745,7 +745,7 @@ async function buildWorld(scene){await YUKLE.adim("Şehrin dokusu hazırlanıyor
  /* yaya geçidi boyası: lastik altında aşınmış, kirli; aşınan yerde alttaki parke ya da asfalt görünür */
  MAT.zebra.customProgramCacheKey=()=>'zebra';MAT.zebra.onBeforeCompile=h=>{h.vertexShader=h.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vZb;').replace('#include <begin_vertex>','#include <begin_vertex>\nvZb=(modelMatrix*vec4(transformed,1.)).xz;');h.fragmentShader=h.fragmentShader.replace('#include <common>',`#include <common>
 varying vec2 vZb;float zh_(vec2 p){p=mod(p,289.);return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float zn_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(zh_(i),zh_(i+vec2(1.,0.)),f.x),mix(zh_(i+vec2(0.,1.)),zh_(i+1.),f.x),f.y);}`).replace('#include <color_fragment>',`#include <color_fragment>
-{float w_=max(fwidth(vZb.x),fwidth(vZb.y)),a_=zn_(vZb*1.7)*.55+zn_(vZb*6.1+3.)*.30+mix(.14,zn_(vZb*27.)*.28,smoothstep(.030,.008,w_));if(a_>.80)discard;diffuseColor.rgb=mix(diffuseColor.rgb*(.80+.20*zn_(vZb*.8+7.)),vec3(.13),smoothstep(.60,.80,a_)*.6);}`)};
+{float w_=max(fwidth(vZb.x),fwidth(vZb.y)),a_=zn_(vZb*1.3)*.40+zn_(vZb*7.3+3.)*.30+mix(.21,zn_(vZb*31.)*.42,smoothstep(.030,.008,w_));if(a_>.80)discard;diffuseColor.rgb=mix(diffuseColor.rgb*(.80+.20*zn_(vZb*.8+7.)),vec3(.13),smoothstep(.60,.80,a_)*.6);}`)};
  const SW=SM_({color:'#b9b3a7',polygonOffset:true,polygonOffsetFactor:-1.5,polygonOffsetUnits:-1.5});
  RM.lane=roadMat(asphalt('lane'),-2.4);KNB.RM=RM;
  YOL.mal(RM);YOL.cins();const YZ4={swd:1,agrega:1,karo:1,tasyol:1,sira:1,beton:1,kilit:1,bazalt:1};

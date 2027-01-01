@@ -52,4 +52,4 @@ const YARD=()=>{
     else if(s.shot!==0){const d=await pg.evaluate(()=>{frame(1/60);return document.getElementById('c').toDataURL('image/jpeg',.86)});fs.writeFileSync(C+'/'+s.ad+'.jpg',Buffer.from(d.split(',')[1],'base64'))}
    }catch(e){r.hata=String(e.message).slice(0,600)}r.sn=Math.round((Date.now()-t)/1000);r.konsol=[...new Set(K.splice(0))].slice(0,12);out.push(r);console.log(JSON.stringify(r));fs.writeFileSync(C+'/sonuc-'+P+'.json',JSON.stringify(out,null,1))}
   await b.close()}
- fs.writeFileSync(C+'/sonuc-'+P+'.json',JSON.stringify(out,null,1));srv.close();process.exit(0)})().catch(e=>{console.error(e);process.exit(1)});
+ fs.writeFileSync(C+'/sonuc-'+P+'.json',JSON.stringify(out,null,1));console.log('::notice title=vira-'+P+'::'+JSON.stringify(out).slice(0,60000).replace(/%/g,'%25'));srv.close();process.exit(0)})().catch(e=>{console.error(e);process.exit(1)});
