@@ -1,0 +1,149 @@
+[
+ {
+  "tel": 0,
+  "sure": 147426,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    12853
+   ],
+   [
+    "Binalar yükseliyor",
+    13239
+   ],
+   [
+    "Sokak araları doluyor",
+    20395
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    34761
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    34944
+   ],
+   [
+    "Arazi seriliyor",
+    39284
+   ],
+   [
+    "Asfalt dökülüyor",
+    49387
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    54214
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    60849
+   ],
+   [
+    "Kampüsler kuruluyor",
+    61016
+   ],
+   [
+    "Boztepe kuruluyor",
+    61676
+   ],
+   [
+    "Mahalleler kuruluyor",
+    62181
+   ],
+   [
+    "Yollar çiziliyor",
+    80506
+   ],
+   [
+    "Sera Gölü doluyor",
+    80942
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    81173
+   ],
+   [
+    "Dükkânlar açılıyor",
+    81878
+   ],
+   [
+    "Trafik başlıyor",
+    82166
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    82396
+   ],
+   [
+    "Harita çiziliyor",
+    82409
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    82778
+   ],
+   [
+    "Meydan hazırlanıyor",
+    95834
+   ],
+   [
+    "Son hazırlık",
+    116063
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    116677
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "bot43",
+  "sonuc": {
+   "hata": {},
+   "nan": 0,
+   "mod": {
+    "BISIKLET": 37,
+    "FREN": 2,
+    "INIS": 7,
+    "YURU": 332,
+    "ZIPLA": 13,
+    "DUS": 16,
+    "KONMA": 13,
+    "BEKLE": 109,
+    "YAKLAS": 38,
+    "BINARAC": 25,
+    "ARACTA": 337,
+    "INARAC": 25
+   },
+   "enk": [
+    "1370",
+    "in BISIKLET"
+   ],
+   "ol": [
+    "ayasofya: scooter 17 m/sn hasar 100",
+    "ayasofya: scooter binilemedi BEKLE",
+    "yildizli: ticari 8 m/sn hasar 8",
+    "yildizli: ticari 5 m/sn hasar 11",
+    "liman: minibus 13 m/sn hasar 39",
+    "liman: otobus binilemedi YAKLAS",
+    "toki: ticari 5 m/sn hasar 15",
+    "toki: suv binilemedi BEKLE"
+   ],
+   "S": [
+    -9813,
+    88,
+    212
+   ],
+   "js": 716
+  },
+  "sn": 134,
+  "konsol": [
+   "istek https://radio-trttrabzon.medya.trt.com.tr/master.m3u8"
+  ]
+ }
+]
