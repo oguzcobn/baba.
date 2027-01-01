@@ -1,4 +1,6 @@
 'use strict';
+/* Math.hypot taşma korumalıdır ve kare kökten yaklaşık 10 kat yavaştır; oyundaki uzaklıklar o korumayı gerektirmez (şehir kurulurken milyonlarca kez çağrılır) */
+{const h=Math.hypot;Math.hypot=function(a,b,c,d){return c===undefined?b===undefined?h.apply(Math,arguments):Math.sqrt(a*a+b*b):d===undefined?Math.sqrt(a*a+b*b+c*c):h.apply(Math,arguments)}}
 /* ==== Yükleme ekranı ve parça parça kurulum ====
    Eskiden şehir tek seferde kuruluyor, tarayıcı o sürede kilitleniyordu. Artık kurulum küçük parçalara bölünür: her parçadan sonra
    nefes()/adim() tarayıcıya ekranı çizecek süre bırakır. Slaytlar yalnız opacity/transform canlandırmasıdır; ekran kartında yürür,
