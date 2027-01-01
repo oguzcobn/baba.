@@ -1,0 +1,46 @@
+name: Vira deneme
+# Yalnız vira/deneme dalında: oyunu başsız tarayıcıda (yazılım çizici) açar, ölçer, görüntü alır. Yayınla ilgisi yoktur.
+on:
+  push:
+    branches: ['vira/deneme']
+permissions:
+  contents: read
+concurrency:
+  group: vira-deneme
+  cancel-in-progress: true
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    outputs:
+      p: ${{ steps.a.outputs.p }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github/vira, sparse-checkout-cone-mode: true }
+      - id: a
+        run: echo "p=$(jq -c '[range(0;.parca)]' .github/vira/sahne.json)" >> "$GITHUB_OUTPUT"
+  dene:
+    needs: liste
+    strategy:
+      fail-fast: false
+      matrix:
+        p: ${{ fromJSON(needs.liste.outputs.p) }}
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            games/trabzon-bisiklet
+            games/_lib
+            .github/vira
+      - run: npm install --no-save --package-lock=false @playwright/test@1.58.2
+      - run: node .github/vira/kos.cjs
+        env: { PARCA: '${{ matrix.p }}' }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vira-${{ matrix.p }}
+          path: vira-cikti/
+          retention-days: 3

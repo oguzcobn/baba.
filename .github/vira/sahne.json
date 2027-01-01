@@ -1,0 +1,54 @@
+{
+ "parca": 3,
+ "sahne": [
+  {
+   "ad": "m_meydan",
+   "js": "if(!LM.find(l=>l.id==='meydan'))return LM.map(l=>l.id).join();__don('meydan');__k(3);return {sus:__sus(240)}",
+   "kare": 5
+  },
+  {
+   "ad": "m_uzun",
+   "js": "if(!LM.find(l=>l.id==='uzun'))return LM.map(l=>l.id).join();__don('uzun');__k(3);return {sus:__sus(240)}",
+   "kare": 5
+  },
+  {
+   "ad": "m_ganita",
+   "js": "if(!LM.find(l=>l.id==='ganita'))return LM.map(l=>l.id).join();__don('ganita');__k(3);return {sus:__sus(240)}",
+   "kare": 5
+  },
+  {
+   "ad": "m_ayasofya",
+   "js": "if(!LM.find(l=>l.id==='ayasofya'))return LM.map(l=>l.id).join();__don('ayasofya');__k(3);return {sus:__sus(240)}",
+   "kare": 5
+  },
+  {
+   "ad": "m_boztepe",
+   "js": "if(!LM.find(l=>l.id==='boztepe'))return LM.map(l=>l.id).join();__don('boztepe');__k(3);return {sus:__sus(240)}",
+   "kare": 5
+  },
+  {
+   "ad": "m_stat",
+   "js": "if(!LM.find(l=>l.id==='stat'))return LM.map(l=>l.id).join();__don('stat');__k(3);return {sus:__sus(240)}",
+   "kare": 5
+  },
+  {
+   "ad": "m_yildizli",
+   "js": "if(!LM.find(l=>l.id==='yildizli'))return LM.map(l=>l.id).join();__don('yildizli');__k(3);return {sus:__sus(240)}",
+   "kare": 5
+  },
+  {
+   "ad": "t_meydan",
+   "tel": 1,
+   "hud": 1,
+   "js": "if(!LM.find(l=>l.id==='meydan'))return LM.map(l=>l.id).join();__don('meydan');__k(3);return {sus:__sus(240)}",
+   "kare": 5
+  },
+  {
+   "ad": "t_ganita",
+   "tel": 1,
+   "hud": 1,
+   "js": "if(!LM.find(l=>l.id==='ganita'))return LM.map(l=>l.id).join();__don('ganita');__k(3);return {sus:__sus(240)}",
+   "kare": 5
+  }
+ ]
+}
