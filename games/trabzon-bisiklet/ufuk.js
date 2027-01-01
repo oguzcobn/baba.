@@ -15,7 +15,7 @@ const UFK={L:[],i:0,on:1,gz:0,F:3000,n:0,
  v:new THREE.Vector3,
  gizli(q,cx,cy,cz){const dx=q.x-cx,dz=q.z-cz,d=Math.hypot(dx,dz),n=d-q.r;if(n<260)return 0;const ux=dx/d,uz=dz/d,f=d+q.r,a=(q.top-cy)/n,b=(q.top-cy)/f,e=Math.max(a,b),K=q.r<45?1:2;
   for(let k=-K;k<=K;k++){const l=k/K*q.r,tx=dx-uz*l,tz=dz+ux*l,D=Math.hypot(tx,tz),vx=tx/D,vz=tz/D;let s=45,ok=0;const ad=Math.max(25,n/56);for(;s<n;s+=ad)if(UFK.y(cx+vx*s,cz+vz*s)>cy+e*s){ok=1;break}if(!ok)return 0}return 1},
- yap(q,h){if(q.h===h)return;q.h=h;UFK.gz+=h?1:-1;if(q.c){q.c.uk=h;q.o.visible=!h&&Math.hypot(q.c.x-cam.position.x,q.c.z-cam.position.z)<UFK.F}else q.o.layers.mask=h?0:1},
+ yap(q,h){if(q.h===h)return;q.h=h;UFK.gz+=h?1:-1;if(q.c){q.c.uk=h;q.o.visible=!h&&Math.hypot(q.c.x-cam.position.x,q.c.z-cam.position.z)<UFK.F}else{/* maskeyi uzaklık ve küçüklük denetimi de kullanır */const o=q.o;o.uf=h;if(h)o.layers.mask=0;else if(!o.kuc){o.layers.mask=1;UZAK17.k=-1}}},
  tik(){const L=UFK.L;if(!L.length)return;const p=cam.position;if(!UFK.on||S.mode!=='ride'||p.z>1.5e4){if(UFK.gz)for(const q of L)UFK.yap(q,0);UFK.x=1e9;return}
   const at=Math.hypot(p.x-UFK.x,p.z-UFK.z)>30;let n=at?L.length:Math.ceil(L.length/24);if(at){UFK.x=p.x;UFK.z=p.z}else if((UFK.n=(UFK.n+1)%24)===0){UFK.x=p.x;UFK.z=p.z}
   const cy=p.y+2;while(n--){const q=L[UFK.i=(UFK.i+1)%L.length];UFK.yap(q,UFK.gizli(q,p.x,cy,p.z))}},x:1e9,z:0};

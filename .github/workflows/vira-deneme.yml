@@ -5,21 +5,20 @@ on:
     branches: ['vira/deneme']
 permissions:
   contents: read
-concurrency:
-  group: vira-deneme
-  cancel-in-progress: true
 jobs:
   liste:
     runs-on: ubuntu-latest
     outputs:
       p: ${{ steps.a.outputs.p }}
       v: ${{ steps.a.outputs.v }}
+      c: ${{ steps.a.outputs.c }}
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: .github/vira, sparse-checkout-cone-mode: true }
       - id: a
         run: |
           echo "p=$(jq -c '[range(0;.parca)]' .github/vira/sahne.json)" >> "$GITHUB_OUTPUT"
+          echo "c=$(jq -r '.cikti // "0"' .github/vira/sahne.json | tr -cd 'a-z0-9')" >> "$GITHUB_OUTPUT"
           echo "v=$(jq -c 'if .eski then ["yeni","eski"] else ["yeni"] end' .github/vira/sahne.json)" >> "$GITHUB_OUTPUT"
   dene:
     needs: liste
@@ -58,7 +57,7 @@ jobs:
           retention-days: 3
   # sonuçları tek kayıtlık vira/cikti dalına koyar (her çalışmada üstüne yazılır, geçmiş birikmez)
   topla:
-    needs: dene
+    needs: [liste, dene]
     if: always() && needs.dene.result != 'cancelled'
     runs-on: ubuntu-latest
     permissions:
@@ -67,8 +66,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: c, pattern: 'vira-*' }
       - working-directory: c
-        env: { T: '${{ github.token }}' }
+        env: { T: '${{ github.token }}', C: '${{ needs.liste.outputs.c }}' }
         run: |
           git init -q -b cikti && git add -A
           git -c user.name=vira-deneme -c user.email=noreply@github.com commit -qm "deneme çıktısı ${{ github.run_id }}"
-          git push -qf "https://x-access-token:$T@github.com/${{ github.repository }}" cikti:refs/heads/vira/cikti
+          git push -qf "https://x-access-token:$T@github.com/${{ github.repository }}" "cikti:refs/heads/vira/cikti-$C"
