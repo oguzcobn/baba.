@@ -1,0 +1,181 @@
+[
+ {
+  "tel": 0,
+  "sure": 182456,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    16212
+   ],
+   [
+    "Binalar yükseliyor",
+    16589
+   ],
+   [
+    "Sokak araları doluyor",
+    24848
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    66581
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    66719
+   ],
+   [
+    "Arazi seriliyor",
+    75651
+   ],
+   [
+    "Asfalt dökülüyor",
+    96439
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    101253
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    110314
+   ],
+   [
+    "Kampüsler kuruluyor",
+    110498
+   ],
+   [
+    "Boztepe kuruluyor",
+    111372
+   ],
+   [
+    "Mahalleler kuruluyor",
+    111874
+   ],
+   [
+    "Yollar çiziliyor",
+    124437
+   ],
+   [
+    "Sera Gölü doluyor",
+    124556
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    124813
+   ],
+   [
+    "Dükkânlar açılıyor",
+    125636
+   ],
+   [
+    "Trafik başlıyor",
+    125984
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    126239
+   ],
+   [
+    "Harita çiziliyor",
+    126250
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    126655
+   ],
+   [
+    "Meydan hazırlanıyor",
+    139295
+   ],
+   [
+    "Son hazırlık",
+    140714
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    147997
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "surus",
+  "sonuc": [
+   "ARACTA",
+   0.009049350899446617,
+   -6,
+   8
+  ],
+  "olc": {
+   "cagri": 1076,
+   "ucgen": 4415689,
+   "cizms": 55,
+   "prog": 135,
+   "geo": 5434,
+   "doku": 633,
+   "js": 623,
+   "gtex": 1818,
+   "gbuf": 674,
+   "grb": 43,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 266,
+  "konsol": [
+   "istek https://radio-trttrabzon.medya.trt.com.tr/master_128.m3u8",
+   "error: Failed to load resource: net::ERR_CONTENT_DECODING_FAILED"
+  ]
+ },
+ {
+  "ad": "surus_ic",
+  "sonuc": [
+   2,
+   0.009058628452801434
+  ],
+  "olc": {
+   "cagri": 1087,
+   "ucgen": 4333115,
+   "cizms": 52,
+   "prog": 136,
+   "geo": 5435,
+   "doku": 633,
+   "js": 630,
+   "gtex": 1818,
+   "gbuf": 674,
+   "grb": 43,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 196,
+  "konsol": []
+ },
+ {
+  "ad": "gece_meydan",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 1049,
+   "ucgen": 4330315,
+   "cizms": 26,
+   "prog": 241,
+   "geo": 5463,
+   "doku": 639,
+   "js": 622,
+   "gtex": 1820,
+   "gbuf": 675,
+   "grb": 43,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 198,
+  "konsol": []
+ }
+]
