@@ -11,7 +11,7 @@ let GQ='oto',pr=1;
 const oran17=()=>AKICI.oran(innerWidth,innerHeight,devicePixelRatio,touch,HFF.k,kal,GQ);
 pr=oran17();R.setPixelRatio(pr);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(62,1,.3,14000);scene.fog=new THREE.FogExp2(0xffffff,.0001);
-const size=()=>{const w=innerWidth,h=innerHeight;const q=oran17();if(q!==pr){pr=q;R.setPixelRatio(pr)}R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?72:60;cam.updateProjectionMatrix()};addEventListener('resize',size);size();
+const size=()=>{const w=innerWidth,h=innerHeight;const q=oran17();if(q!==pr){pr=q;R.setPixelRatio(pr)}if(size.w!==w||size.h!==h){size.w=w;size.h=h;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?72:60;cam.updateProjectionMatrix()}};addEventListener('resize',size);size();
 const son=new Son(R);if(touch)son.ms=HFF.k?0:2;const ciz=()=>{ALAN19.tik();son.ciz(scene,cam)};if(touch&&HFF.k)son.bk=0;
 /* güneş: yakın (95 m) ve uzak (620 m) iki gölge kademesi; uzak kademe yalnız yer değişince yenilenir */
 const golge=(n,q,far)=>{const l=new THREE.DirectionalLight(0xffffff,3);l.castShadow=true;l.shadow.mapSize.set(n,n);Object.assign(l.shadow.camera,{left:-q,right:q,top:q,bottom:-q,near:10,far});return l};
@@ -303,15 +303,20 @@ function kalite(k){
 }
 $('tGfx').onclick=()=>{
  GQ=GQ==='oto'?'yuksek':GQ==='yuksek'?'hafif':'oto';
- AKICI.sifirla();kalite(GQ==='hafif'?4:GQ==='yuksek'?0:touch?1+HFF.k:0);
+ AKICI.sifirla();PROFIL20.ara();kalite(GQ==='hafif'?4:GQ==='yuksek'?0:touch?1+HFF.k:0);
  $('tGfx').textContent={oto:'Görüntü: oto',yuksek:'Görüntü: yüksek',hafif:'Görüntü: hafif'}[GQ]
 };
+const VIRA_LAB79=typeof ViraGraphicsLab==='undefined'?null:ViraGraphicsLab.create(R,()=>({profile:GQ==='oto'?(PROFIL20.AD[PROFIL20.p]||'ölçülüyor'):'elle',quality:GQ,tier:kal,pixelRatio:pr,resolution:[R.domElement.width,R.domElement.height],device:touch?'touch':'desktop',webgl:R.capabilities.isWebGL2?'WebGL2':'WebGL1',camera:{position:cam.position.toArray(),quaternion:cam.quaternion.toArray(),fov:cam.fov,near:cam.near,far:cam.far},sky:skyI,mode:S.mode}));
+let ara79=true;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){PROFIL20.ara();VIRA_LAB79?.pause();ara79=true}});
 function loop(t){
  requestAnimationFrame(loop);
  const ms=t-last;last=t;
- if(document.hidden||!$('map').classList.contains('off')||S.mode==='intro'){AKICI.bisiklet=null;return}
+ if(document.hidden||!$('map').classList.contains('off')||S.mode==='intro'){AKICI.bisiklet=null;if(!ara79){PROFIL20.ara();VIRA_LAB79?.pause();ara79=true}return}
+ if(ara79){PROFIL20.ara();ara79=false}
  if(S.mode==='ride'&&GQ==='oto'){const d=PROFIL20.olc(ms,touch,HFF.k,navigator.hardwareConcurrency||4,navigator.deviceMemory||4),k=AKICI.olc(ms,kal,touch);if(k!==kal)kalite(k);else if(d)size();if(d)$('tGfx').title=PROFIL20.AD[PROFIL20.p]+' · hedef '+PROFIL20.FPS[PROFIL20.p]+' FPS · çözünürlük %'+Math.round(PROFIL20.dr*100)}
- fr=(fr+1)%120;frame(akis(Math.min(.05,ms/1000||.016)))
+ fr=(fr+1)%120;const dt=akis(Math.min(.05,ms/1000||.016));
+ if(VIRA_LAB79?.active){VIRA_LAB79.begin(ms);try{frame(dt)}finally{VIRA_LAB79.end(ms)}}else frame(dt)
 }
 /* v20: gölgelendiricileri açılış ekranında önceden derle. Eskiden yeni bir bölgeye ilk girişte onlarca program oyun sırasında derleniyor,
    ekran kartında yüzlerce milisaniyelik takılma yapıyordu. Ekran kartı paralel derlemeyi destekliyorsa ana iş parçacığı beklemez.
