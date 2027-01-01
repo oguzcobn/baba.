@@ -2,16 +2,15 @@
  "parca": 1,
  "eski": false,
  "iz": 0,
- "acprof": 1,
  "w": 960,
  "h": 540,
  "sahne": [
   {
-   "ad": "t_bos",
+   "ad": "t_prog",
    "p": 0,
    "tel": 1,
-   "js": "return 1"
+   "js": "for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}\nconst P=new Map();scene.traverse(o=>{for(const m of[].concat(o.material||[])){const q=R.properties.get(m);if(!q.programs)continue;for(const[k,p]of q.programs){let e=P.get(p);if(!e)P.set(p,e={k,n:0,t:m.type,kind:m.userData.kind||m.customProgramCacheKey?.()?.slice(0,40),ad:new Set});e.n++;e.ad.add((o.name||o.type)+(o.isInstancedMesh?'#i':'')+(m.name||''))}}});\nconst L=[...P.values()],F=L.map(e=>e.k.split(',')),say={};\nconst ort=F.reduce((a,b)=>a.length>b.length?a:b);\nconst G={};for(const e of L){const g=e.t+'|'+(e.kind||'');(G[g]??=[]).push(e.n)}\n/* alan alan: o alan dışında aynı olan çift sayısı */\nconst fark={};for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++){if(F[i].length!==F[j].length)continue;const d=[];for(let k=0;k<F[i].length&&d.length<3;k++)if(F[i][k]!==F[j][k])d.push(k);if(d.length&&d.length<3){const a=d.map(k=>k+':'+F[i][k].slice(0,14)+'/'+F[j][k].slice(0,14)).join(' ');fark[a]=(fark[a]||0)+1}}\nreturn {n:R.info.programs.length,sahne:L.length,G:Object.entries(G).sort((a,b)=>b[1].length-a[1].length).map(([k,v])=>k+' '+v.length+' ['+v.slice(0,8)+']').slice(0,70),fark:Object.entries(fark).sort((a,b)=>b[1]-a[1]).slice(0,50),orn:ort.map((v,i)=>i+':'+v.slice(0,12)).join(' ').slice(0,1500)}"
   }
  ],
- "cikti": "q"
+ "cikti": "w"
 }
