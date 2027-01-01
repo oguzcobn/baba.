@@ -1,0 +1,170 @@
+[
+ {
+  "tel": 0,
+  "sure": 103852,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    8891
+   ],
+   [
+    "Binalar yükseliyor",
+    9224
+   ],
+   [
+    "Sokak araları doluyor",
+    13761
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    19537
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    19583
+   ],
+   [
+    "Arazi seriliyor",
+    21261
+   ],
+   [
+    "Asfalt dökülüyor",
+    25427
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    29002
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    34141
+   ],
+   [
+    "Kampüsler kuruluyor",
+    34314
+   ],
+   [
+    "Boztepe kuruluyor",
+    34855
+   ],
+   [
+    "Mahalleler kuruluyor",
+    35140
+   ],
+   [
+    "Yollar çiziliyor",
+    50892
+   ],
+   [
+    "Sera Gölü doluyor",
+    51071
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    51305
+   ],
+   [
+    "Dükkânlar açılıyor",
+    51812
+   ],
+   [
+    "Trafik başlıyor",
+    52054
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    52194
+   ],
+   [
+    "Harita çiziliyor",
+    52205
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    52488
+   ],
+   [
+    "Meydan hazırlanıyor",
+    63186
+   ],
+   [
+    "Son hazırlık",
+    72798
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    73299
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "don_uzun",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 967,
+   "ucgen": 2847291,
+   "cizms": 78,
+   "prog": 104,
+   "geo": 5084,
+   "doku": 601,
+   "js": 673,
+   "gtex": 1715,
+   "gbuf": 642,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 75,
+  "konsol": []
+ },
+ {
+  "ad": "don_mey",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 1062,
+   "ucgen": 4298967,
+   "cizms": 24,
+   "prog": 122,
+   "geo": 5175,
+   "doku": 620,
+   "js": 598,
+   "gtex": 1737,
+   "gbuf": 653,
+   "grb": 53,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 78,
+  "konsol": []
+ },
+ {
+  "ad": "don_gece",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 591,
+   "ucgen": 2564868,
+   "cizms": 38,
+   "prog": 180,
+   "geo": 5231,
+   "doku": 623,
+   "js": 636,
+   "gtex": 1773,
+   "gbuf": 657,
+   "grb": 53,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 51,
+  "konsol": []
+ }
+]
