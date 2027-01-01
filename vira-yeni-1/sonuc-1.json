@@ -1,0 +1,281 @@
+[
+ {
+  "tel": 0,
+  "sure": 215384,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    17456
+   ],
+   [
+    "Binalar yükseliyor",
+    17851
+   ],
+   [
+    "Sokak araları doluyor",
+    29661
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    82235
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    82382
+   ],
+   [
+    "Arazi seriliyor",
+    93871
+   ],
+   [
+    "Asfalt dökülüyor",
+    116157
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    121175
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    130937
+   ],
+   [
+    "Kampüsler kuruluyor",
+    131151
+   ],
+   [
+    "Boztepe kuruluyor",
+    131950
+   ],
+   [
+    "Mahalleler kuruluyor",
+    132564
+   ],
+   [
+    "Yollar çiziliyor",
+    149445
+   ],
+   [
+    "Sera Gölü doluyor",
+    149564
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    149831
+   ],
+   [
+    "Dükkânlar açılıyor",
+    150651
+   ],
+   [
+    "Trafik başlıyor",
+    150892
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    151256
+   ],
+   [
+    "Harita çiziliyor",
+    151270
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    151661
+   ],
+   [
+    "Meydan hazırlanıyor",
+    165038
+   ],
+   [
+    "Son hazırlık",
+    166179
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    186413
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "ufk_uzun",
+  "sonuc": [
+   {
+    "gizli": "569/2615",
+    "cagri": "1013>941",
+    "ucgen": "2828K>2769K",
+    "fark": 0
+   },
+   {
+    "gizli": "571/2615",
+    "cagri": "791>692",
+    "ucgen": "2441K>2360K",
+    "fark": 0
+   },
+   {
+    "gizli": "575/2615",
+    "cagri": "251>251",
+    "ucgen": "1562K>1562K",
+    "fark": 0
+   }
+  ],
+  "sn": 98,
+  "konsol": []
+ },
+ {
+  "ad": "ufk_ayasofya",
+  "sonuc": [
+   {
+    "gizli": "1291/2615",
+    "cagri": "342>314",
+    "ucgen": "1523K>1467K",
+    "fark": 47
+   },
+   {
+    "gizli": "1291/2615",
+    "cagri": "1490>770",
+    "ucgen": "5028K>3425K",
+    "fark": 0
+   },
+   {
+    "gizli": "1293/2615",
+    "cagri": "196>196",
+    "ucgen": "1235K>1235K",
+    "fark": 0
+   }
+  ],
+  "sn": 38,
+  "konsol": [
+   "warning: [.WebGL-0x24b408cc0000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+  ]
+ },
+ {
+  "ad": "ufk_stat",
+  "sonuc": [
+   {
+    "gizli": "1345/2615",
+    "cagri": "409>267",
+    "ucgen": "1730K>1520K",
+    "fark": 2
+   },
+   {
+    "gizli": "1349/2615",
+    "cagri": "530>337",
+    "ucgen": "2245K>1673K",
+    "fark": 1
+   },
+   {
+    "gizli": "1350/2615",
+    "cagri": "162>162",
+    "ucgen": "1454K>1454K",
+    "fark": 0
+   }
+  ],
+  "sn": 33,
+  "konsol": []
+ },
+ {
+  "ad": "ufk_havalimani",
+  "sonuc": [
+   {
+    "gizli": "2200/2615",
+    "cagri": "245>241",
+    "ucgen": "778K>775K",
+    "fark": 0
+   },
+   {
+    "gizli": "2203/2615",
+    "cagri": "295>291",
+    "ucgen": "1057K>1054K",
+    "fark": 0
+   },
+   {
+    "gizli": "2205/2615",
+    "cagri": "163>163",
+    "ucgen": "712K>712K",
+    "fark": 0
+   }
+  ],
+  "sn": 29,
+  "konsol": []
+ },
+ {
+  "ad": "ufk_liman",
+  "sonuc": [
+   {
+    "gizli": "1879/2615",
+    "cagri": "1091>385",
+    "ucgen": "3972K>1574K",
+    "fark": 0
+   },
+   {
+    "gizli": "1882/2615",
+    "cagri": "500>325",
+    "ucgen": "2028K>1197K",
+    "fark": 0
+   },
+   {
+    "gizli": "1885/2615",
+    "cagri": "159>159",
+    "ucgen": "708K>708K",
+    "fark": 0
+   }
+  ],
+  "sn": 43,
+  "konsol": []
+ },
+ {
+  "ad": "ufk_kosk",
+  "sonuc": [
+   {
+    "gizli": "499/2615",
+    "cagri": "989>783",
+    "ucgen": "2771K>2555K",
+    "fark": 0
+   },
+   {
+    "gizli": "499/2615",
+    "cagri": "455>399",
+    "ucgen": "1098K>1064K",
+    "fark": 0
+   },
+   {
+    "gizli": "501/2615",
+    "cagri": "234>234",
+    "ucgen": "1090K>1090K",
+    "fark": 0
+   }
+  ],
+  "sn": 52,
+  "konsol": []
+ },
+ {
+  "ad": "ufk_sera",
+  "sonuc": [
+   {
+    "gizli": "2454/2615",
+    "cagri": "232>219",
+    "ucgen": "744K>741K",
+    "fark": 0
+   },
+   {
+    "gizli": "2454/2615",
+    "cagri": "237>207",
+    "ucgen": "855K>840K",
+    "fark": 0
+   },
+   {
+    "gizli": "2454/2615",
+    "cagri": "131>131",
+    "ucgen": "706K>706K",
+    "fark": 0
+   }
+  ],
+  "sn": 25,
+  "konsol": []
+ }
+]

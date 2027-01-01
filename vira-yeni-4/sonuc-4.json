@@ -1,0 +1,320 @@
+[
+ {
+  "tel": 0,
+  "sure": 161030,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    11782
+   ],
+   [
+    "Binalar yükseliyor",
+    12198
+   ],
+   [
+    "Sokak araları doluyor",
+    18968
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    49459
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    49540
+   ],
+   [
+    "Arazi seriliyor",
+    56071
+   ],
+   [
+    "Asfalt dökülüyor",
+    70904
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    74826
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    82249
+   ],
+   [
+    "Kampüsler kuruluyor",
+    82432
+   ],
+   [
+    "Boztepe kuruluyor",
+    83138
+   ],
+   [
+    "Mahalleler kuruluyor",
+    83592
+   ],
+   [
+    "Yollar çiziliyor",
+    100790
+   ],
+   [
+    "Sera Gölü doluyor",
+    100957
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    101258
+   ],
+   [
+    "Dükkânlar açılıyor",
+    101960
+   ],
+   [
+    "Trafik başlıyor",
+    102120
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    102308
+   ],
+   [
+    "Harita çiziliyor",
+    102321
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    102660
+   ],
+   [
+    "Meydan hazırlanıyor",
+    118620
+   ],
+   [
+    "Son hazırlık",
+    119584
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    139321
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "bis0",
+  "sonuc": [
+   "BISIKLET",
+   true,
+   true,
+   0,
+   0,
+   [
+    -158.14659537804877,
+    54.737382859982674,
+    -4.280363367959509
+   ],
+   1.8529233483713303,
+   0,
+   true
+  ],
+  "olc": {
+   "cagri": 1042,
+   "ucgen": 3141646,
+   "cizms": 19,
+   "prog": 111,
+   "geo": 5318,
+   "doku": 604,
+   "js": 942,
+   "gtex": 1681,
+   "gbuf": 651,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 201,
+  "konsol": []
+ },
+ {
+  "ad": "bis1",
+  "sonuc": [
+   "BISIKLET",
+   true,
+   true,
+   0,
+   0,
+   [
+    356.3388113621715,
+    18.610004239506523,
+    -304.6080871648653
+   ],
+   -0.04125470159179824,
+   0,
+   true
+  ],
+  "olc": {
+   "cagri": 362,
+   "ucgen": 1428631,
+   "cizms": 12,
+   "prog": 122,
+   "geo": 5328,
+   "doku": 611,
+   "js": 945,
+   "gtex": 1692,
+   "gbuf": 651,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 87,
+  "konsol": []
+ },
+ {
+  "ad": "bis2",
+  "sonuc": [
+   "BISIKLET",
+   true,
+   true,
+   0,
+   0,
+   [
+    -158.14659537804877,
+    54.737382859982674,
+    -4.280363367959509
+   ],
+   1.8529233483713303,
+   0,
+   true
+  ],
+  "olc": {
+   "cagri": 998,
+   "ucgen": 3348706,
+   "cizms": 96791,
+   "prog": 194,
+   "geo": 5342,
+   "doku": 615,
+   "js": 945,
+   "gtex": 1764,
+   "gbuf": 652,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 203,
+  "konsol": []
+ },
+ {
+  "ad": "bis3",
+  "sonuc": [
+   "BISIKLET",
+   true,
+   true,
+   0,
+   0,
+   [
+    -158.14659537804877,
+    54.737382859982674,
+    -4.280363367959509
+   ],
+   1.8529233483713303,
+   0,
+   true
+  ],
+  "olc": {
+   "cagri": 1074,
+   "ucgen": 3522816,
+   "cizms": 14,
+   "prog": 195,
+   "geo": 5342,
+   "doku": 615,
+   "js": 952,
+   "gtex": 1764,
+   "gbuf": 652,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 179,
+  "konsol": []
+ },
+ {
+  "ad": "bis4",
+  "sonuc": [
+   "BISIKLET",
+   true,
+   true,
+   0,
+   0,
+   [
+    -158.14659537804877,
+    54.737382859982674,
+    -4.280363367959509
+   ],
+   1.8529233483713303,
+   0,
+   true
+  ],
+  "olc": {
+   "cagri": 1072,
+   "ucgen": 3515309,
+   "cizms": 15,
+   "prog": 195,
+   "geo": 5342,
+   "doku": 615,
+   "js": 950,
+   "gtex": 1764,
+   "gbuf": 652,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 190,
+  "konsol": []
+ },
+ {
+  "ad": "bis5",
+  "sonuc": [
+   "BISIKLET",
+   true,
+   true,
+   0,
+   0,
+   [
+    356.3388113621715,
+    18.610004239506523,
+    -304.6080871648653
+   ],
+   -0.04125470159179824,
+   0,
+   true
+  ],
+  "olc": {
+   "cagri": 444,
+   "ucgen": 1511737,
+   "cizms": 11,
+   "prog": 203,
+   "geo": 5343,
+   "doku": 618,
+   "js": 953,
+   "gtex": 1801,
+   "gbuf": 652,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 91,
+  "konsol": []
+ }
+]

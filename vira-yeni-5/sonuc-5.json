@@ -1,0 +1,166 @@
+[
+ {
+  "tel": 0,
+  "sure": 106007,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    9856
+   ],
+   [
+    "Binalar yükseliyor",
+    10166
+   ],
+   [
+    "Sokak araları doluyor",
+    14967
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    34174
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    34251
+   ],
+   [
+    "Arazi seriliyor",
+    37506
+   ],
+   [
+    "Asfalt dökülüyor",
+    46337
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    49638
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    55883
+   ],
+   [
+    "Kampüsler kuruluyor",
+    56050
+   ],
+   [
+    "Boztepe kuruluyor",
+    56672
+   ],
+   [
+    "Mahalleler kuruluyor",
+    57013
+   ],
+   [
+    "Yollar çiziliyor",
+    67944
+   ],
+   [
+    "Sera Gölü doluyor",
+    68063
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    68250
+   ],
+   [
+    "Dükkânlar açılıyor",
+    68779
+   ],
+   [
+    "Trafik başlıyor",
+    69012
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    69190
+   ],
+   [
+    "Harita çiziliyor",
+    69199
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    69506
+   ],
+   [
+    "Meydan hazırlanıyor",
+    78395
+   ],
+   [
+    "Son hazırlık",
+    83878
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    84155
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "m_meydan",
+  "sonuc": {
+   "sus": {
+    "ort": 2.94,
+    "p50": 2,
+    "p95": 5.8,
+    "max": 85.1
+   }
+  },
+  "olc": {
+   "cagri": 1162,
+   "ucgen": 5086934,
+   "cizms": 24,
+   "prog": 137,
+   "geo": 5457,
+   "doku": 631,
+   "js": 989,
+   "gtex": 1734,
+   "gbuf": 679,
+   "grb": 53,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 157,
+  "konsol": []
+ },
+ {
+  "ad": "surus",
+  "sonuc": {
+   "e1": "BISIKLET",
+   "b": true,
+   "d": "ARACTA",
+   "ak": true,
+   "ad": "Emektar",
+   "f": "d,t,g,v,vx,vz,vy,ky,faz,sn,cok,cokH,hv,sol,sag,eg,yan,bis,kos,kosT,zip,yer,dy,ky2,us,otr,bo,uz,zm,kl,son_,HIZ,ZIP,YC,R,BAS,INS,BIN,yaya,yerde,oturuyor,gec,kur,yanNokta,gecer,bul,in,inBasla,dur_,sahneye,bisiklete,sifirla,yerles,cagir,uzak,bin,yakla,OTZ,otur,kalk,eylem,gecisle,guncelle,cevre,engel,ust_,ustKur,zem,park,gecis,girdi,yuru,adim,tirman,yuksek,yukPoz,dolu_,ozel,oturus,yerel"
+  },
+  "olc": {
+   "cagri": 1129,
+   "ucgen": 4556970,
+   "cizms": 28,
+   "prog": 147,
+   "geo": 5478,
+   "doku": 644,
+   "js": 1006,
+   "gtex": 1892,
+   "gbuf": 685,
+   "grb": 53,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "hata": "page.screenshot: Timeout 120000ms exceeded.\nCall log:\n  - taking page screenshot\n  - waiting for fonts to load...\n  - fonts loaded\n",
+  "sn": 125,
+  "konsol": [
+   "istek https://radio-trttrabzon.medya.trt.com.tr/master_128.m3u8",
+   "error: Failed to load resource: net::ERR_CONTENT_DECODING_FAILED"
+  ]
+ }
+]

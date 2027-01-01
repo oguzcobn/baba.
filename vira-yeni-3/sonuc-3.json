@@ -1,0 +1,195 @@
+[
+ {
+  "tel": 1,
+  "sure": 84129,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    9419
+   ],
+   [
+    "Binalar yükseliyor",
+    9580
+   ],
+   [
+    "Sokak araları doluyor",
+    14831
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    32832
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    32927
+   ],
+   [
+    "Arazi seriliyor",
+    34020
+   ],
+   [
+    "Asfalt dökülüyor",
+    40861
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    43250
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    50240
+   ],
+   [
+    "Kampüsler kuruluyor",
+    50353
+   ],
+   [
+    "Boztepe kuruluyor",
+    50784
+   ],
+   [
+    "Mahalleler kuruluyor",
+    51124
+   ],
+   [
+    "Yollar çiziliyor",
+    55006
+   ],
+   [
+    "Sera Gölü doluyor",
+    55443
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    55706
+   ],
+   [
+    "Dükkânlar açılıyor",
+    56399
+   ],
+   [
+    "Trafik başlıyor",
+    56560
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    56832
+   ],
+   [
+    "Harita çiziliyor",
+    56960
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    57304
+   ],
+   [
+    "Meydan hazırlanıyor",
+    72698
+   ],
+   [
+    "Son hazırlık",
+    73491
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "tel_gez",
+  "sonuc": [
+   [
+    "meydan",
+    358,
+    378,
+    284,
+    6,
+    1239
+   ],
+   [
+    "uzun",
+    356,
+    380,
+    274,
+    6,
+    571
+   ],
+   [
+    "ganita",
+    356,
+    384,
+    256,
+    7,
+    743
+   ],
+   [
+    "ayasofya",
+    320,
+    384,
+    279,
+    0,
+    1284
+   ],
+   [
+    "boztepe",
+    336,
+    384,
+    286,
+    7,
+    461
+   ],
+   [
+    "stat",
+    327,
+    384,
+    305,
+    4,
+    1334
+   ],
+   [
+    "yildizli",
+    330,
+    384,
+    259,
+    2,
+    2397
+   ],
+   [
+    "ktu",
+    331,
+    384,
+    337,
+    2,
+    1390
+   ],
+   [
+    "meydan",
+    333,
+    390,
+    271,
+    0,
+    1239
+   ]
+  ],
+  "olc": {
+   "cagri": 467,
+   "ucgen": 1535910,
+   "cizms": 24,
+   "prog": 132,
+   "geo": 2913,
+   "doku": 626,
+   "js": 276,
+   "gtex": 390,
+   "gbuf": 333,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 821,
+  "konsol": []
+ }
+]
