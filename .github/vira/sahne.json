@@ -1,5 +1,5 @@
 {
- "parca": 3,
+ "parca": 4,
  "eski": false,
  "iz": 0,
  "w": 1280,
@@ -12,20 +12,14 @@
    "kare": 5
   },
   {
-   "ad": "y07",
-   "p": 1,
-   "js": "const a=h2(107,7),b=h2(107,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}const o=[];for(const[a,b]of[[6,0],[-6,0],[9,4],[-9,4]]){o.push(ground(S.x+a,S.z+b).toFixed(1))}return [o,S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
    "ad": "y09",
-   "p": 0,
+   "p": 1,
    "js": "const a=h2(109,7),b=h2(109,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}const o=[];for(const[a,b]of[[6,0],[-6,0],[9,4],[-9,4]]){o.push(ground(S.x+a,S.z+b).toFixed(1))}return [o,S.x|0,S.z|0,S.y|0,r.w]",
    "kare": 5
   },
   {
    "ad": "y12",
-   "p": 1,
+   "p": 2,
    "js": "const a=h2(112,7),b=h2(112,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}const o=[];for(const[a,b]of[[6,0],[-6,0],[9,4],[-9,4]]){o.push(ground(S.x+a,S.z+b).toFixed(1))}return [o,S.x|0,S.z|0,S.y|0,r.w]",
    "kare": 5
   },
@@ -36,38 +30,38 @@
    "kare": 5
   },
   {
-   "ad": "y16",
-   "p": 1,
-   "js": "const a=h2(116,7),b=h2(116,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}const o=[];for(const[a,b]of[[6,0],[-6,0],[9,4],[-9,4]]){o.push(ground(S.x+a,S.z+b).toFixed(1))}return [o,S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
+   "ad": "m_tas1",
+   "js": "const T=SHL.K;const tl=[...T.values()].filter(q=>q.ad.startsWith('tas')).flatMap(q=>q.L);const t=tl[.15*tl.length|0];S.x=t[0];S.z=t[2];S.y=ground(S.x,S.z);S.v=0;S.mode='ride';setSky(0);__sab=[t[0]+7,t[1]+3.2,t[2]+-7,t[0],t[1],t[2]];for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return t",
+   "kare": 6,
+   "p": 1
   },
   {
-   "ad": "t_y05",
-   "p": 2,
-   "js": "const a=h2(105,7),b=h2(105,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5,
-   "tel": 1
-  },
-  {
-   "ad": "t_y07",
-   "p": 2,
-   "js": "const a=h2(107,7),b=h2(107,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5,
-   "tel": 1
+   "ad": "m_tas2",
+   "js": "const T=SHL.K;const tl=[...T.values()].filter(q=>q.ad.startsWith('tas')).flatMap(q=>q.L);const t=tl[.55*tl.length|0];S.x=t[0];S.z=t[2];S.y=ground(S.x,S.z);S.v=0;S.mode='ride';setSky(0);__sab=[t[0]+-7,t[1]+3.2,t[2]+-8,t[0],t[1],t[2]];for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return t",
+   "kare": 6,
+   "p": 2
   },
   {
    "ad": "t_y09",
-   "p": 2,
+   "p": 3,
    "js": "const a=h2(109,7),b=h2(109,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
    "kare": 5,
    "tel": 1
   },
   {
-   "ad": "m_flood",
-   "p": 1,
-   "js": "__don('ganita');setSky(2);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return FLOOD.filter(f=>{const y=ground(f[0],f[1]);return f[2]-y<1||f[2]-y>26}).map(f=>f.map(v=>v|0).join()).slice(0,60)",
-   "kare": 6
+   "ad": "t_y05",
+   "p": 3,
+   "js": "const a=h2(105,7),b=h2(105,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
+   "kare": 5,
+   "tel": 1
+  },
+  {
+   "ad": "t_tas1",
+   "js": "const T=SHL.K;const tl=[...T.values()].filter(q=>q.ad.startsWith('tas')).flatMap(q=>q.L);const t=tl[.15*tl.length|0];S.x=t[0];S.z=t[2];S.y=ground(S.x,S.z);S.v=0;S.mode='ride';setSky(0);__sab=[t[0]+7,t[1]+3.2,t[2]+-7,t[0],t[1],t[2]];for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return t",
+   "kare": 6,
+   "p": 3,
+   "tel": 1
   }
  ],
- "cikti": "rk10"
+ "cikti": "rk11"
 }
