@@ -41,7 +41,7 @@ const TGL={M:null,k:0,o:new THREE.Object3D,
  bit(){TGL.M.count=TGL.k;TGL.M.instanceMatrix.needsUpdate=true}};
 /* bisikletin, oyuncunun ve yakın yayaların ayak dibindeki yumuşak temas gölgesi: gölgede kalan sokakta da yere basar görünürler (tek çizim çağrısı) */
 const AYG={M:null,k:2,o:new THREE.Object3D,
- kur(){const n=128,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),I=g.createImageData(n,n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const r=Math.hypot(x+.5-n/2,y+.5-n/2)/(n/2),q=Math.max(0,1-r*r);I.data[(y*n+x)*4+3]=255*.62*q*q*q}g.putImageData(I,0,0);
+ kur(){const n=128,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),I=g.createImageData(n,n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const r=Math.hypot(x+.5-n/2,y+.5-n/2)/(n/2),q=Math.max(0,1-r*r);I.data[(y*n+x)*4+3]=255*.72*q*q}g.putImageData(I,0,0);
   const m=AYG.M=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2).translate(0,.035,0),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}),TEL?26:60);m.frustumCulled=false;m.renderOrder=1;m.count=0;AYG.o.rotation.order='YXZ';scene.add(m)},
  yaz(i,x,y,z,a,e,w,l){const o=AYG.o;o.position.set(x,y,z);o.rotation.set(a,-e,0);o.scale.set(w,1,l);o.updateMatrix();AYG.M.setMatrixAt(i,o.matrix)},
  bas(){if(!AYG.M)AYG.kur();AYG.k=2},
