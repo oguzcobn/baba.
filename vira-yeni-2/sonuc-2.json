@@ -1,0 +1,385 @@
+[
+ {
+  "tel": 1,
+  "sure": 57247,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    6744
+   ],
+   [
+    "Binalar yükseliyor",
+    6917
+   ],
+   [
+    "Sokak araları doluyor",
+    11308
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    15027
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    15047
+   ],
+   [
+    "Arazi seriliyor",
+    15472
+   ],
+   [
+    "Asfalt dökülüyor",
+    17914
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    19859
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    24296
+   ],
+   [
+    "Kampüsler kuruluyor",
+    24358
+   ],
+   [
+    "Boztepe kuruluyor",
+    24589
+   ],
+   [
+    "Mahalleler kuruluyor",
+    24840
+   ],
+   [
+    "Yollar çiziliyor",
+    29702
+   ],
+   [
+    "Sera Gölü doluyor",
+    30249
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    30434
+   ],
+   [
+    "Dükkânlar açılıyor",
+    31028
+   ],
+   [
+    "Trafik başlıyor",
+    31136
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    31380
+   ],
+   [
+    "Harita çiziliyor",
+    31505
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    31784
+   ],
+   [
+    "Meydan hazırlanıyor",
+    49990
+   ],
+   [
+    "Son hazırlık",
+    50644
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "t_u_meydan",
+  "sonuc": [
+   {
+    "gur": [
+     0,
+     0.75
+    ],
+    "gur2": [
+     2,
+     0.75
+    ],
+    "fark": [
+     2,
+     0.74
+    ],
+    "uc": [
+     1345617,
+     1299069
+    ]
+   },
+   {
+    "gur": [
+     0,
+     0.71
+    ],
+    "gur2": [
+     0,
+     0.72
+    ],
+    "fark": [
+     0,
+     0.72
+    ],
+    "uc": [
+     1131279,
+     1087351
+    ]
+   },
+   {
+    "gur": [
+     0,
+     0.74
+    ],
+    "gur2": [
+     0,
+     0.74
+    ],
+    "fark": [
+     37,
+     0.74
+    ],
+    "uc": [
+     1120375,
+     1097995
+    ]
+   },
+   {
+    "gur": [
+     0,
+     0.76
+    ],
+    "gur2": [
+     4,
+     0.77
+    ],
+    "fark": [
+     0,
+     0.77
+    ],
+    "uc": [
+     1771024,
+     1678684
+    ]
+   }
+  ],
+  "olc": {
+   "cagri": 592,
+   "ucgen": 1684929,
+   "cizms": 11,
+   "prog": 116,
+   "geo": 2485,
+   "doku": 618,
+   "js": 293,
+   "gtex": 384,
+   "gbuf": 346,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 135,
+  "konsol": []
+ },
+ {
+  "ad": "t_u_ayasofya",
+  "sonuc": [
+   {
+    "gur": [
+     9,
+     0.71
+    ],
+    "gur2": [
+     2,
+     0.7
+    ],
+    "fark": [
+     2,
+     0.69
+    ],
+    "uc": [
+     772113,
+     772113
+    ]
+   },
+   {
+    "gur": [
+     4,
+     0.69
+    ],
+    "gur2": [
+     11,
+     0.7
+    ],
+    "fark": [
+     10,
+     0.71
+    ],
+    "uc": [
+     1337707,
+     1168431
+    ]
+   },
+   {
+    "gur": [
+     7,
+     0.76
+    ],
+    "gur2": [
+     0,
+     0.75
+    ],
+    "fark": [
+     0,
+     0.74
+    ],
+    "uc": [
+     1159969,
+     1103070
+    ]
+   },
+   {
+    "gur": [
+     6,
+     0.72
+    ],
+    "gur2": [
+     7,
+     0.72
+    ],
+    "fark": [
+     6,
+     0.72
+    ],
+    "uc": [
+     1297577,
+     1196346
+    ]
+   }
+  ],
+  "olc": {
+   "cagri": 402,
+   "ucgen": 1188654,
+   "cizms": 18,
+   "prog": 113,
+   "geo": 2577,
+   "doku": 617,
+   "js": 356,
+   "gtex": 384,
+   "gbuf": 338,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 91,
+  "konsol": []
+ },
+ {
+  "ad": "t_u_boztepe",
+  "sonuc": [
+   {
+    "gur": [
+     0,
+     0.67
+    ],
+    "gur2": [
+     0,
+     0.68
+    ],
+    "fark": [
+     0,
+     0.69
+    ],
+    "uc": [
+     1151107,
+     962407
+    ]
+   },
+   {
+    "gur": [
+     0,
+     0.68
+    ],
+    "gur2": [
+     2,
+     0.68
+    ],
+    "fark": [
+     0,
+     0.68
+    ],
+    "uc": [
+     916815,
+     860791
+    ]
+   },
+   {
+    "gur": [
+     0,
+     0.68
+    ],
+    "gur2": [
+     3,
+     0.69
+    ],
+    "fark": [
+     3,
+     0.69
+    ],
+    "uc": [
+     603153,
+     603153
+    ]
+   },
+   {
+    "gur": [
+     9,
+     0.66
+    ],
+    "gur2": [
+     0,
+     0.67
+    ],
+    "fark": [
+     2,
+     0.66
+    ],
+    "uc": [
+     1639929,
+     1404584
+    ]
+   }
+  ],
+  "olc": {
+   "cagri": 513,
+   "ucgen": 1440123,
+   "cizms": 10,
+   "prog": 118,
+   "geo": 2724,
+   "doku": 619,
+   "js": 297,
+   "gtex": 384,
+   "gbuf": 338,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 116,
+  "konsol": []
+ }
+]

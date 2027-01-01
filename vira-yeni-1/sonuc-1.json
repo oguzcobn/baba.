@@ -1,0 +1,199 @@
+[
+ {
+  "tel": 0,
+  "sure": 89103,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    8889
+   ],
+   [
+    "Binalar yükseliyor",
+    9151
+   ],
+   [
+    "Sokak araları doluyor",
+    13514
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    20115
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    20150
+   ],
+   [
+    "Arazi seriliyor",
+    22038
+   ],
+   [
+    "Asfalt dökülüyor",
+    25968
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    29341
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    34676
+   ],
+   [
+    "Kampüsler kuruluyor",
+    34831
+   ],
+   [
+    "Boztepe kuruluyor",
+    35278
+   ],
+   [
+    "Mahalleler kuruluyor",
+    35591
+   ],
+   [
+    "Yollar çiziliyor",
+    45581
+   ],
+   [
+    "Sera Gölü doluyor",
+    45874
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    46068
+   ],
+   [
+    "Dükkânlar açılıyor",
+    46598
+   ],
+   [
+    "Trafik başlıyor",
+    46754
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    46938
+   ],
+   [
+    "Harita çiziliyor",
+    46952
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    47112
+   ],
+   [
+    "Meydan hazırlanıyor",
+    57256
+   ],
+   [
+    "Son hazırlık",
+    58159
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    63550
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "u_liman",
+  "sonuc": [
+   {
+    "gur": [
+     100,
+     1.48
+    ],
+    "gur2": [
+     27,
+     1.24
+    ],
+    "fark": [
+     46,
+     1.24
+    ],
+    "uc": [
+     970843,
+     962743
+    ]
+   },
+   {
+    "gur": [
+     262,
+     1.74
+    ],
+    "gur2": [
+     191,
+     1.55
+    ],
+    "fark": [
+     66,
+     1.37
+    ],
+    "uc": [
+     1230416,
+     1202772
+    ]
+   },
+   {
+    "gur": [
+     147,
+     1.78
+    ],
+    "gur2": [
+     80,
+     1.66
+    ],
+    "fark": [
+     91,
+     1.56
+    ],
+    "uc": [
+     1316802,
+     1298046
+    ]
+   },
+   {
+    "gur": [
+     85,
+     1.74
+    ],
+    "gur2": [
+     68,
+     1.56
+    ],
+    "fark": [
+     27,
+     1.39
+    ],
+    "uc": [
+     1885520,
+     1604198
+    ]
+   }
+  ],
+  "olc": {
+   "cagri": 671,
+   "ucgen": 1981014,
+   "cizms": 22,
+   "prog": 113,
+   "geo": 5134,
+   "doku": 600,
+   "js": 625,
+   "gtex": 1650,
+   "gbuf": 645,
+   "grb": 42,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 631,
+  "konsol": []
+ }
+]
