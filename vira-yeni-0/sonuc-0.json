@@ -1,0 +1,162 @@
+[
+ {
+  "tel": 0,
+  "sure": 106813,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    7833
+   ],
+   [
+    "Binalar yükseliyor",
+    8150
+   ],
+   [
+    "Sokak araları doluyor",
+    13137
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    19211
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    19240
+   ],
+   [
+    "Arazi seriliyor",
+    20942
+   ],
+   [
+    "Asfalt dökülüyor",
+    24875
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    28785
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    35245
+   ],
+   [
+    "Kampüsler kuruluyor",
+    35400
+   ],
+   [
+    "Boztepe kuruluyor",
+    36042
+   ],
+   [
+    "Mahalleler kuruluyor",
+    36345
+   ],
+   [
+    "Yollar çiziliyor",
+    51122
+   ],
+   [
+    "Sera Gölü doluyor",
+    51216
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    51635
+   ],
+   [
+    "Dükkânlar açılıyor",
+    52203
+   ],
+   [
+    "Trafik başlıyor",
+    52323
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    52475
+   ],
+   [
+    "Harita çiziliyor",
+    52487
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    52789
+   ],
+   [
+    "Meydan hazırlanıyor",
+    63289
+   ],
+   [
+    "Son hazırlık",
+    84192
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    84509
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "m_ganita",
+  "hata": "page.evaluate: TypeError: Cannot read properties of null (reading '31995')\n    at Mi.getX (http://127.0.0.1:8123/games/trabzon-bisiklet/vendor/three.min.js:7:100200)\n    at We.fromBufferAttribute (http://127.0.0.1:8123/games/trabzon-bisiklet/vendor/three.min.js:7:40060)\n    at Ki (http://127.0.0.1:8123/games/trabzon-bisiklet/vendor/three.min.js:7:115809)\n    at B._computeIntersections (http://127.0.0.1:8123/games/trabzon-bisiklet/vendor/three.min.js:7:114991)\n    at B.raycast (http://127.0.0.1:8123/games/trabzon-bisiklet/vendor/three.min.js:7:113833)\n    at Vu (http://127.0.0.1:8123/games/trab",
+  "sn": 3,
+  "konsol": []
+ },
+ {
+  "ad": "m_sahil",
+  "sonuc": [
+   144,
+   4690,
+   -45,
+   -514
+  ],
+  "olc": {
+   "cagri": 408,
+   "ucgen": 1558993,
+   "cizms": 30,
+   "prog": 87,
+   "geo": 5060,
+   "doku": 599,
+   "js": 692,
+   "gtex": 1642,
+   "gbuf": 633,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 51,
+  "konsol": []
+ },
+ {
+  "ad": "m_sahil2",
+  "sonuc": [
+   -3618,
+   340
+  ],
+  "olc": {
+   "cagri": 829,
+   "ucgen": 2637388,
+   "cizms": 38,
+   "prog": 109,
+   "geo": 5156,
+   "doku": 604,
+   "js": 641,
+   "gtex": 1650,
+   "gbuf": 644,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 82,
+  "konsol": []
+ }
+]
