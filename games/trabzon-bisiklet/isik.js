@@ -306,7 +306,7 @@ class Son{constructor(R){this.R=R;this.ok=R.capabilities.isWebGL2&&!!(R.extensio
  dnA(){return this.main.texture}
  pas(m,t){this.q.material=m;this.R.setRenderTarget(t);this.R.render(this.sc,this.cam)}
  /* son geçiş: kenar + film taneciği, ekrana */
- son_(gr){const f=this.kyF.uniforms;f.t.value=this.tl.texture;f.px.value.set(1/this.w,1/this.h);f.tm.value=(f.tm.value+7.13)%97;f.gr.value=gr;f.al.value=this.ta&&!this.off?.35:.75;this.pas(this.kyF,null)}
+ son_(gr){const f=this.kyF.uniforms;f.t.value=this.tl.texture;f.px.value.set(1/this.w,1/this.h);f.tm.value=(f.tm.value+7.13)%97;f.gr.value=gr;f.al.value=this.flow60?(this.ta?.55:.82):this.ta&&!this.off?.35:.75;this.pas(this.kyF,null)}
  ciz(scene,cam){const R=this.R;if(this.ok&&this.off){R.toneMapping=THREE.NoToneMapping;this.boy();G_.ssa.value=0;R.setRenderTarget(this.main);R.render(scene,cam);const h=this.kyH.uniforms;h.tC.value=this.main.texture;h.ek.value=this.mC.uniforms.ek.value;this.pas(this.kyH,this.tl);this.son_(0);return}if(!this.ok){G_.ssa.value=0;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=this.mC.uniforms.ek.value*.95;R.render(scene,cam);return}
   R.toneMapping=THREE.NoToneMapping;this.boy();G_.ssa.value=1;R.setRenderTarget(this.main);
   /* piksel altı kaydırma (Halton 2-3, 8 adım); derinlik okuyan geçişler kaydırılmamış kamerayla çalışır, fark yarım pikselden azdır */

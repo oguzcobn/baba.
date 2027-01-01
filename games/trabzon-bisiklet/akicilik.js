@@ -134,3 +134,28 @@ const KUC={L:[],i:0,t:-99,B:new WeakMap(),v:null,
     if(2*b.r*s/d*F<T*h)c=0;else if(!o.isInstancedMesh&&d>900){/* yassı uzak parça: düşey izi */const y=Math.abs(p.y-v.y);if((b.h*s/d+2*b.r*s*y/(d*D))*F<1.6*h)c=0}}}
    if(c?o.kuc:!o.kuc){o.kuc=!c;o.layers.mask=c&&!o.uf?1:0}}}
 };
+
+// v80: 60 FPS hedefi. Fizik adımına veya tarayıcı yenilemesine müdahale etmez.
+const AKIS60={
+ reset(){this.good=this.bad=this.cool=0;this.pause()},
+ pause(){this.ms=this.n=this.slow=this.good=this.bad=0;this.skip=true},
+ sample(ms,k){
+  if(!Number.isFinite(ms)||ms<=0||ms>=1000){this.pause();return k}
+  if(this.skip){this.skip=false;return k}
+  this.ms+=ms;this.n++;if(ms>21)this.slow++;
+  if(this.ms<1500)return k;
+  const fps=1000*this.n/this.ms,ratio=this.slow/this.n;
+  this.ms=this.n=this.slow=0;
+  this.fps=fps;this.update(fps,k);
+  if(this.cool>0){this.cool--;return k}
+  this.bad=fps<54||ratio>.18?this.bad+1:0;
+  this.good=fps>=58.5&&ratio<.035?this.good+1:0;
+  let next=k;
+  if(this.bad>=2&&k<4)next++;
+  else if(this.good>=8&&k>0)next--;
+  if(next!==k){this.good=this.bad=0;this.cool=next<k?2:1;this.skip=true}
+  return next
+ },
+ update(){}
+};
+AKIS60.reset();

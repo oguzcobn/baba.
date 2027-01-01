@@ -7,8 +7,10 @@ const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'
 const ZYF=(()=>{try{const g=R.getContext(),e=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER));return/swiftshader|llvmpipe|basic render/i.test(n)?3:/intel(?!.*arc)|uhd|iris|hd graphics|radeon\(tm\) graphics|vega \d|radeon vega|mali-[gt][1-6]\d\b|adreno \(tm\) [3-5]/i.test(n)?2:0}catch(e){return 0}})();
 let kal=touch?Math.min(3,1+HFF.k):0;if(!window.TEST){let k0=null;try{k0=localStorage.getItem('vira-kademe')}catch(e){}kal=k0===null?Math.max(kal,ZYF):clamp(+k0||0,0,4)}
 /* derleme kaydını sormak her gölgelendiricide ana iş parçacığını bekletiyor; yalnız ?hata=1 ile sorulur */R.debug.checkShaderErrors=/[?&]hata=1/.test(location.search);
-let GQ='oto',pr=1;
-const oran17=()=>AKICI.oran(innerWidth,innerHeight,devicePixelRatio,touch,HFF.k,kal,GQ);
+const test60=new URLSearchParams(location.search).get('fps')==='60';
+let GQ=test60?'akici':'oto',pr=1;
+if(test60)kal=touch?Math.min(3,1+HFF.k):Math.min(3,ZYF);
+const oran17=()=>AKICI.oran(innerWidth,innerHeight,devicePixelRatio,touch,HFF.k,GQ==='akici'?[0,0,1,2,3][kal]:kal,GQ);
 pr=oran17();R.setPixelRatio(pr);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(62,1,.3,14000);scene.fog=new THREE.FogExp2(0xffffff,.0001);
 const size=()=>{const w=innerWidth,h=innerHeight;const q=oran17();if(q!==pr){pr=q;R.setPixelRatio(pr)}if(size.w!==w||size.h!==h){size.w=w;size.h=h;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?72:60;cam.updateProjectionMatrix()}};addEventListener('resize',size);size();
@@ -282,7 +284,7 @@ let clock=0,last=0,fr=0,slow=0,ut=0,plane;
 /* kare zamanlaması: tarayıcının saat dalgalanması ekranın gerçek yenileme aralığına oturtulur, hareket eşit adımlarla akar */
 let kP=0,kB=0,kL=[];function akis(ham){if(ham<.002||ham>.045)return ham;kL.push(ham);if(kL.length>40)kL.shift();if(kL.length>=20&&(kL.length<40||fr%20===0)){const q=[...kL].sort((a,b)=>a-b);kP=q[q.length>>1]}if(!kP)return ham;const n=Math.max(1,Math.round((ham+kB)/kP)),d=n*kP;kB=clamp(kB+ham-d,-.02,.02);const e=kB*.08;kB-=e;return Math.min(.05,d+e)}
 function frame(dt){if(FOT.dur()){son.dt=dt;return FOT.kare(dt)}son.dt=dt;dt=SLH.zaman(dt);SLH.tik(dt);clock+=dt;{const n=MAN.fp?.07/* araç içinde kol gözün yanından geçer */:S.mode==='ride'?.3:1.5;if(cam.near!==n&&!FOT.a){cam.near=n;cam.updateProjectionMatrix()}}U.t.value=clock;golTik(clock);NMR.tik(dt);if(S.mode==='ride'){OYN.guncelle(dt);NMR.uygula()}camera(dt,clock);denizTik(clock);
- tireSpray(clock,dt,skyI===3&&S.mode==='ride'&&OYN.d==='BISIKLET'&&bike.visible&&!VHC.ak,S.v,S.h);sky.position.copy(cam.position);const cx=S.mode==='ride'?S.x:cam.position.x,cz=S.mode==='ride'?S.z:cam.position.z,sy=S.mode==='ride'?S.y:hAt(cx,cz);gunes(cx,sy,cz);if(AKICI.golge(clock,kal,touch,cx,cz))sun.shadow.needsUpdate=true;
+ tireSpray(clock,dt,skyI===3&&S.mode==='ride'&&OYN.d==='BISIKLET'&&bike.visible&&!VHC.ak,S.v,S.h);sky.position.copy(cam.position);const cx=S.mode==='ride'?S.x:cam.position.x,cz=S.mode==='ride'?S.z:cam.position.z,sy=S.mode==='ride'?S.y:hAt(cx,cz);gunes(cx,sy,cz);if(AKICI.golge(clock,GQ==='akici'?Math.max(1,kal):kal,touch,cx,cz))sun.shadow.needsUpdate=true;
  {const fp=!!VHC.ak&&OYN.d==='ARACTA'&&VKM.i===2&&!VHC.ak.tekne;MAN.g.visible=!(S.mode==='ride'&&!VHC.ak&&(S.cam===1||FOT.a&&FOT.m==='arka'&&FOT.w>.6||OYN.man&&OYN.otr));if(MAN.m&&MAN.fp!==fp){MAN.fp=fp;MAN.m.material[1].visible=MAN.m.material[2].visible=!fp}sacLod();SACF.tik(dt)}bike.visible=S.mode!=='fly'||!!OYN.bis;AYG.son();UZL.tik();SAAT.tik(dt);if(S.mode!=='intro'){VHC.tik(dt);PRKD.tik();TRF.isikCiz();TRF.taksiTik(dt);YKN.tik(dt);DLM.tik(dt);KVG.tik(dt);YUZ.tik(dt);traffic(dt,clock);cevTik(dt);mekanTik(dt);NPC.tik(dt);KENT.tik(dt);GRV.tik(dt);SEMT.tik(dt);YASAM.tik(dt)}MYD.tik();GSP.tik(dt);NHD.tik(dt);AG3.tik(dt);EVM.tik(dt);KNR.tik(KNR.yk<330?(touch?4:3.2):(touch?2:1.5));MRK.tik(dt);MGZ.tik();AIL.tik();FOT.tik(dt);TLF.tik(dt);KPT.tik();ROTA.tik(dt);vis();UFK.tik();KUC.tik();FARH.tik();HAV.tik(dt);MAC.tik(dt);MAC.isik();KRD.tik(dt);ALB.tik();
  for(const f of FLAGS){if(Math.abs(f.position.x-cam.position.x)+Math.abs(f.position.z-cam.position.z)>900)continue;const p=f.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(clock*4-p.getX(i)*.9)*p.getX(i)*.07);p.needsUpdate=true}
  if(rain.visible){rain.position.copy(cam.position);const p=rain.geometry.attributes.position.array,q=rain._k??=cam.position.clone(),ux=cam.position.x-q.x,uz=cam.position.z-q.z,uy=cam.position.y-q.y,sc=Math.hypot(ux,uz)>4,ax=sc?0:ux,az=sc?0:uz,sd=dt>0?.025/dt:0;q.copy(cam.position);/* damla dünyada düşey iner; ilerledikçe kameraya eğik gelir */const sar=(v)=>v>13?v-26:v<-13?v+26:v;for(let i=1;i<p.length;i+=6){let y=p[i]-dt*22-(sc?0:uy);if(y<-9)y+=20;else if(y>11)y-=20;const x=sar(p[i-1]-ax),z=sar(p[i+1]-az);p[i-1]=x;p[i]=y;p[i+1]=z;p[i+2]=x+.02+ax*sd;p[i+3]=y+.55;p[i+4]=z+az*sd}rain.geometry.attributes.position.needsUpdate=true}
@@ -293,27 +295,42 @@ function frame(dt){if(FOT.dur()){son.dt=dt;return FOT.kare(dt)}son.dt=dt;dt=SLH.
 /* görüntü kalitesi: otomatikte cihaz zorlanırsa kademe kademe iner */
 function otSayisi(){return Math.round(OT.n*[1,.88,.64,.43,.23][kal])}
 function kalite(k){
- kal=k;size();const yuk=GQ==='yuksek';son.off=GQ==='hafif';
- son.ao=k<2;son.ya=k<2;son.sis=k<3?1:0;
- const blur=k<2&&!(touch&&HFF.k)?1:0;if(blur!==son.bk){son.bk=blur;son.w=0}
- son.ms=k<1?(yuk?(touch?2:4):touch?0:2):0;/* zamansal kenar yumuşatma: en zayıf kademe ve belleği dar telefon dışında hep açık */{const t=k<4&&!son.off&&!(touch&&HFF.k)?1:0;if(t!==son.ta){son.ta=t;son.w=0}}
+ kal=k;size();const yuk=GQ==='yuksek';son.off=GQ==='hafif';son.flow60=GQ==='akici';
+ son.ao=k<2;son.ya=GQ==='akici'?k===0:k<2;son.sis=k<3?1:0;
+ const blur=GQ!=='akici'&&k<2&&!(touch&&HFF.k)?1:0;if(blur!==son.bk){son.bk=blur;son.w=0}
+ son.ms=GQ==='akici'?0:k<1?(yuk?(touch?2:4):touch?0:2):0;/* zamansal kenar yumuşatma: en zayıf kademe ve belleği dar telefon dışında hep açık */{const t=(k<4||GQ==='akici')&&!son.off&&!(touch&&HFF.k)?1:0;if(t!==son.ta){son.ta=t;son.w=0}}
  if(OT.o)OT.o.count=otSayisi();
  if(GQ==='oto'&&!window.TEST)try{localStorage.setItem('vira-kademe',Math.max(0,k-(k>1?1:0)))}catch(e){}
  sun.shadow.needsUpdate=true
 }
 $('tGfx').onclick=()=>{
- GQ=GQ==='oto'?'yuksek':GQ==='yuksek'?'hafif':'oto';
- AKICI.sifirla();PROFIL20.ara();kalite(GQ==='hafif'?4:GQ==='yuksek'?0:touch?1+HFF.k:0);
- $('tGfx').textContent={oto:'Görüntü: oto',yuksek:'Görüntü: yüksek',hafif:'Görüntü: hafif'}[GQ]
+ GQ=GQ==='oto'?'akici':GQ==='akici'?'yuksek':GQ==='yuksek'?'hafif':'oto';
+ AKIS60.reset();AKICI.sifirla();PROFIL20.ara();kalite(GQ==='hafif'?4:GQ==='yuksek'?0:touch?1+HFF.k:0);
+ $('tGfx').textContent={oto:'Görüntü: oto',akici:'Akıcı · 60 hedef',yuksek:'Görüntü: yüksek',hafif:'Görüntü: hafif'}[GQ]
 };
-const VIRA_LAB79=typeof ViraGraphicsLab==='undefined'?null:ViraGraphicsLab.create(R,()=>({profile:GQ==='oto'?(PROFIL20.AD[PROFIL20.p]||'ölçülüyor'):'elle',quality:GQ,tier:kal,pixelRatio:pr,resolution:[R.domElement.width,R.domElement.height],device:touch?'touch':'desktop',webgl:R.capabilities.isWebGL2?'WebGL2':'WebGL1',camera:{position:cam.position.toArray(),quaternion:cam.quaternion.toArray(),fov:cam.fov,near:cam.near,far:cam.far},sky:skyI,mode:S.mode}));
+const fps80=document.createElement('button');
+fps80.style.cssText='position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:6;background:#101b28db;color:white;border-radius:12px;padding:5px 10px;font:600 12px system-ui;white-space:nowrap';
+fps80.hidden=true;fps80.textContent='FPS ölçülüyor…';fps80.title='Göstergeyi gizle';
+fps80.onclick=()=>{fps80.hidden=true;fps80.dismissed=true};
+if(test60){document.body.append(fps80);$('tGfx').textContent='Akıcı · 60 hedef'}
+AKIS60.update=(fps,k)=>{
+ const aa=son.ok?(son.ta?'TAA + FXAA':'FXAA'):'Standart';
+ const label=fps.toFixed(1)+' FPS · '+aa+' · K'+k;
+ if(test60)fps80.textContent=label;
+ $('tGfx').title=label;
+};
+const VIRA_LAB79=typeof ViraGraphicsLab==='undefined'?null:ViraGraphicsLab.create(R,()=>({profile:GQ==='oto'?(PROFIL20.AD[PROFIL20.p]||'ölçülüyor'):GQ==='akici'?'Akıcı 60':'elle',quality:GQ,tier:kal,pixelRatio:pr,resolution:[R.domElement.width,R.domElement.height],device:touch?'touch':'desktop',webgl:R.capabilities.isWebGL2?'WebGL2':'WebGL1',camera:{position:cam.position.toArray(),quaternion:cam.quaternion.toArray(),fov:cam.fov,near:cam.near,far:cam.far},sky:skyI,mode:S.mode}));
 let ara79=true;
-document.addEventListener('visibilitychange',()=>{if(document.hidden){PROFIL20.ara();VIRA_LAB79?.pause();ara79=true}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){PROFIL20.ara();AKIS60.pause();fps80.hidden=true;VIRA_LAB79?.pause();ara79=true}});
 function loop(t){
  requestAnimationFrame(loop);
  const ms=t-last;last=t;
- if(document.hidden||!$('map').classList.contains('off')||S.mode==='intro'){AKICI.bisiklet=null;if(!ara79){PROFIL20.ara();VIRA_LAB79?.pause();ara79=true}return}
+ if(document.hidden||!$('map').classList.contains('off')||S.mode==='intro'){AKICI.bisiklet=null;if(!ara79){PROFIL20.ara();AKIS60.pause();fps80.hidden=true;VIRA_LAB79?.pause();ara79=true}return}
  if(ara79){PROFIL20.ara();ara79=false}
+ if(GQ==='akici'&&S.mode==='ride'&&!FOT.a){
+  if(test60&&!fps80.dismissed&&fps80.hidden)fps80.hidden=false;
+  const next=AKIS60.sample(ms,kal);if(next!==kal)kalite(next)
+ }else if(!fps80.hidden||AKIS60.n){fps80.hidden=true;AKIS60.pause()}
  if(S.mode==='ride'&&GQ==='oto'){const d=PROFIL20.olc(ms,touch,HFF.k,navigator.hardwareConcurrency||4,navigator.deviceMemory||4),k=AKICI.olc(ms,kal,touch);if(k!==kal)kalite(k);else if(d)size();if(d)$('tGfx').title=PROFIL20.AD[PROFIL20.p]+' · hedef '+PROFIL20.FPS[PROFIL20.p]+' FPS · çözünürlük %'+Math.round(PROFIL20.dr*100)}
  fr=(fr+1)%120;const dt=akis(Math.min(.05,ms/1000||.016));
  if(VIRA_LAB79?.active){VIRA_LAB79.begin(ms);try{frame(dt)}finally{VIRA_LAB79.end(ms)}}else frame(dt)
