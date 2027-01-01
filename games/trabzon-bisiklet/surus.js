@@ -39,3 +39,15 @@ const TGL={M:null,k:0,o:new THREE.Object3D,
  bas(){TGL.M??=TGL.ag(TEL?24:72);TGL.k=0},
  koy(x,y,z,a,th,L){if(TGL.k>=TGL.M.instanceMatrix.count)return;const o=TGL.o;o.position.set(x,y,z);o.rotation.set(a,-th,0);o.scale.set(L>5?1.08:1,1,L/4.5);o.updateMatrix();TGL.M.setMatrixAt(TGL.k++,o.matrix)},
  bit(){TGL.M.count=TGL.k;TGL.M.instanceMatrix.needsUpdate=true}};
+/* bisikletin, oyuncunun ve yakın yayaların ayak dibindeki yumuşak temas gölgesi: gölgede kalan sokakta da yere basar görünürler (tek çizim çağrısı) */
+const AYG={M:null,k:2,o:new THREE.Object3D,
+ kur(){const n=128,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),I=g.createImageData(n,n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const r=Math.hypot(x+.5-n/2,y+.5-n/2)/(n/2),q=Math.max(0,1-r*r);I.data[(y*n+x)*4+3]=255*.72*q*q}g.putImageData(I,0,0);
+  const m=AYG.M=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2).translate(0,.035,0),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}),TEL?26:60);m.frustumCulled=false;m.renderOrder=1;m.count=0;AYG.o.rotation.order='YXZ';scene.add(m)},
+ yaz(i,x,y,z,a,e,w,l){const o=AYG.o;o.position.set(x,y,z);o.rotation.set(a,-e,0);o.scale.set(w,1,l);o.updateMatrix();AYG.M.setMatrixAt(i,o.matrix)},
+ bas(){if(!AYG.M)AYG.kur();AYG.k=2},
+ koy(x,y,z){if(AYG.k<AYG.M.instanceMatrix.count)AYG.yaz(AYG.k++,x,y,z,0,0,.95,.95)},
+ /* kare sonunda: 0 bisiklet, 1 yaya oyuncu */
+ son(){const m=AYG.M;if(!m)return;const b=bike.visible&&!!bike.parent,p=bike.position,h=-bike.rotation.y,y=OYN.yaya()&&S.mode==='ride'&&MAN.g.visible&&!VHC.ak&&!OYN.oturuyor();
+  if(b){const u=Math.sin(h)*.55,v=-Math.cos(h)*.55,q=ground(p.x+u,p.z+v,p.y+1),r=ground(p.x-u,p.z-v,p.y+1),e=Math.abs(q-r)<.9?Math.atan2(q-r,1.1):0;AYG.yaz(0,p.x,p.y,p.z,e,h,.95,2.5)}else AYG.yaz(0,0,-999,0,0,0,.001,.001);
+  if(y){const q=ground(S.x,S.z,S.y+.6),k=Math.max(.2,1-Math.max(0,S.y-q)*.6);AYG.yaz(1,S.x,q,S.z,0,0,1.0*k,1.0*k)}else AYG.yaz(1,0,-999,0,0,0,.001,.001);
+  m.count=AYG.k;m.instanceMatrix.needsUpdate=true}};

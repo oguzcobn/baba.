@@ -1,9 +1,11 @@
 'use strict';
+/* Math.hypot taşma korumalıdır ve kare kökten yaklaşık 10 kat yavaştır; oyundaki uzaklıklar o korumayı gerektirmez (şehir kurulurken milyonlarca kez çağrılır) */
+{const h=Math.hypot;Math.hypot=function(a,b,c,d){return c===undefined?b===undefined?h.apply(Math,arguments):Math.sqrt(a*a+b*b):d===undefined?Math.sqrt(a*a+b*b+c*c):h.apply(Math,arguments)}}
 /* ==== Yükleme ekranı ve parça parça kurulum ====
    Eskiden şehir tek seferde kuruluyor, tarayıcı o sürede kilitleniyordu. Artık kurulum küçük parçalara bölünür: her parçadan sonra
    nefes()/adim() tarayıcıya ekranı çizecek süre bırakır. Slaytlar yalnız opacity/transform canlandırmasıdır; ekran kartında yürür,
    ana iş parçacığı meşgulken de akar. Bütün dosyalar inip ilk kareler perde arkasında çizilmeden düğme açılmaz. */
-const VSUR_=75;/* index.html'deki VSUR ile aynı olmalı: eski sayfa yeni dosyalarla karışırsa oyun kendini onarır */
+const VSUR_=77;/* index.html'deki VSUR ile aynı olmalı: eski sayfa yeni dosyalarla karışırsa oyun kendini onarır */
 const YUKLE={
  /* ---- kendini onarma: saklanan eski dosyalar silinir, hepsi sunucudan yeniden alınır, sayfa bir kez daha açılır. Kayıtlara dokunmaz ---- */
  onr(){return +(new URLSearchParams(location.search).get('onr'))||0},

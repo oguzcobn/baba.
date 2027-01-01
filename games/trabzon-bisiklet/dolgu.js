@@ -5,8 +5,8 @@
 const DLG2={n:0,ic:0,
  /* çevredeki yapı yoğunluğu, 0-1 (50 m ızgara, gerçek bina izleri) */
  yog:(x,z)=>yapi(x,z),
- uygun(x,z){return !GNT.park(x,z,4)&&inland(x,z)>16&&!isGreen(x,z)&&ravine(x,z)<.28&&degDist(x,z)>17&&segDist(x,z,RW[0],RW[1])>170},
- bos(cx,cz,c,s,w,d,yol){const nu=Math.max(2,Math.ceil(w/3)),nv=Math.max(2,Math.ceil(d/3));for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const a=(i/nu-.5)*(w+.5),b=(j/nv-.5)*(d+.5),X=cx+a*c-b*s,Z=cz+a*s+b*c;if(inMey(X,Z)||!FREE(X,Z,1.2)||hit(X,Z,.45,hAt(X,Z)+2))return 0;const g=roadGap(X,Z);if(g.ri>=0&&g.d<SWW[RD[g.ri].t]+(RD[g.ri].t==='walk'?.35:.55))return 0}
+ uygun(x,z){return inland(x,z)>16&&!isGreen(x,z)&&segDist(x,z,RW[0],RW[1])>170&&!GNT.park(x,z,4)&&degDist(x,z)>17&&ravine(x,z)<.28},
+ bos(cx,cz,c,s,w,d,yol){const nu=Math.max(2,Math.ceil(w/3)),nv=Math.max(2,Math.ceil(d/3));for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const a=(i/nu-.5)*(w+.5),b=(j/nv-.5)*(d+.5),X=cx+a*c-b*s,Z=cz+a*s+b*c;/* ucuz sınamalar önce */if(hit(X,Z,.45,hAt(X,Z)+2))return 0;const g=roadGap(X,Z);if(g.ri>=0&&g.d<SWW[RD[g.ri].t]+(RD[g.ri].t==='walk'?.35:.55))return 0;if(inMey(X,Z)||!FREE(X,Z,1.2))return 0}
   const y=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>hAt(cx+i*w/2*c-j*d/2*s,cz+i*w/2*s+j*d/2*c));return Math.max(...y)-Math.min(...y)<7},
  kat(x,z,A,h){const dl=inland(x,z),md=Math.hypot(x-L.meydan.p[0],z-L.meydan.p[1]),old=x>-1500&&x<-150&&dl>150&&dl<1100;return md<420?4+(h*4|0):old?3+(h*3|0):dl>2300?3+(h*4|0):5+(h*4|0)},
  async kur(){const bn=(cx,cz,c,s,w,d,fr,h,yg)=>{const fl=DLG2.kat(cx,cz,w*d,h2(cx*1.3,cz*.7)),md=Math.hypot(cx-L.meydan.p[0],cz-L.meydan.p[1])<420;return building(cx,cz,c,s,w,d,fl,fr,h<(fl<5?.7:.35),{of:md&&h<.28,hip:h<.35,yg})!==false};

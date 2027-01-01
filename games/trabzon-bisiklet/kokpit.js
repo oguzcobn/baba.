@@ -20,7 +20,11 @@ const KPT={C:{},RR:.0155,DON:4.2,
   const n=['','1','2'].map(j=>bp('Finger0'+j)),b=[n[1].clone().sub(n[0]),n[2].clone().sub(n[1])];b.push(b[1].clone().multiplyScalar(.88));const b0=b.map(w=>w.clone().applyQuaternion(q)),J0=n[0].clone().sub(bp('Hand')).applyQuaternion(q).add(el),L_=b.map(w=>w.length());let r=7;const rn=()=>(r=(r*16807)%2147483647)/2147483647-.5;
   const nk=(yay,h)=>{const a=(s>0?0:Math.PI)+s*yay/R,q=R+Math.cos(h)*(rr+.0095);return _v(Math.cos(a)*q,Math.sin(a)*q,Math.sin(h)*(rr+.0095))},H1=nk(.030,1.75),H2=nk(.053,2.15);
   const puan=U=>{let J=J0,c=0;const P=[];U.forEach((u,j)=>{const K=J.clone().addScaledVector(u,L_[j]),m=seg(J,K),g=rr+[.012,.0105,.0092][j];c+=m<g?(g-m)*(g-m)*9e4:0;const o=(j?U[j-1]:b0[0].clone().normalize()).dot(u),e=Math.cos([.75,.80,.95][j]);c+=o<e?(e-o)*(e-o)*40:0;J=K;P.push(K)});return c+P[1].distanceToSquared(H1)*2500+P[2].distanceToSquared(H2)*1800};
-  let U=b0.map(w=>w.clone().normalize()),en=puan(U);for(let i=0;i<2600;i++){const a=.5*Math.pow(1-i/2600,1.5)+.01,V=U.map(u=>u.clone().add(_v(rn()*a,rn()*a,rn()*a)).normalize()),c=puan(V);if(c<en){en=c;U=V}}
+  let U=b0.map(w=>w.clone().normalize()),en=puan(U);
+  /* aynı arama, nesne üretmeden: araca her binişte ve her şoförde 60–100 ms takılma yapıyordu */
+  {const S_=Math.sqrt,X=new Float64Array(9),Y=new Float64Array(9),B0=b0[0].clone().normalize(),gk=[.012,.0105,.0092].map(v=>rr+v),ek=[.75,.80,.95].map(Math.cos);U.forEach((u,j)=>u.toArray(X,j*3));
+   const pu=()=>{let x=J0.x,y=J0.y,z=J0.z,c=0,ox=B0.x,oy=B0.y,oz=B0.z,hx=0,hy=0,hz=0;for(let j=0;j<3;j++){const a=Y[j*3],b=Y[j*3+1],d=Y[j*3+2],l=L_[j],kx=x+a*l,ky=y+b*l,kz=z+d*l;let m=9;for(let i=1;i<7;i++){const t=i/6,px=x+(kx-x)*t,py=y+(ky-y)*t,pz=z+(kz-z)*t,w=S_(px*px+py*py)-R,e=S_(w*w+pz*pz);if(e<m)m=e}if(m<gk[j])c+=(gk[j]-m)*(gk[j]-m)*9e4;const o=ox*a+oy*b+oz*d;if(o<ek[j])c+=(ek[j]-o)*(ek[j]-o)*40;ox=a;oy=b;oz=d;x=kx;y=ky;z=kz;if(j===1){hx=x-H1.x;hy=y-H1.y;hz=z-H1.z}}const ux=x-H2.x,uy=y-H2.y,uw=z-H2.z;return c+(hx*hx+hy*hy+hz*hz)*2500+(ux*ux+uy*uy+uw*uw)*1800};
+   for(let i=0;i<2600;i++){const k=1-i/2600,a=.5*k*S_(k)+.01;for(let j=0;j<9;j+=3){const x=X[j]+rn()*a,y=X[j+1]+rn()*a,z=X[j+2]+rn()*a,l=1/(S_(x*x+y*y+z*z)||1);Y[j]=x*l;Y[j+1]=y*l;Y[j+2]=z*l}const c=pu();if(c<en){en=c;X.set(Y)}}U.forEach((u,j)=>u.fromArray(X,j*3))}
   const bq=U.map((u,j)=>_q().setFromUnitVectors(b0[j].clone().normalize(),u).multiply(q));
   return KPT.C[id]={el,q,ax,T,bq,s,en}},
  _r:new THREE.Quaternion(),_t:new THREE.Quaternion(),

@@ -36,7 +36,9 @@ function shPlat(){const S=SHP,pt=(f,l)=>l.map(q=>f(...q)),pl=(o,a,poly,g,ic,dar,
  alan(S.erd,[[680,380],[785,376],[790,412],[735,468],[684,430]]);alan(S.aya,[[250,560],[425,436],[520,366],[640,298],[710,292],[718,350],[650,395],[560,450],[440,545],[330,605]]);
  {const c=S.aya(814,328),w=[];for(let i=0;i<20;i++)w.push([c[0]+Math.cos(i/20*6.283)*44,c[1]+Math.sin(i/20*6.283)*44]);w.bb=[c[0]-44,c[1]-44,c[0]+44,c[1]+44];SHQ.push(SHQ.aya=w)}
  sokakPlat(alan);OSM.blds=OSM.blds.filter(b=>!shIn(b[0],b[1],3))}
-const shIn=(x,z,m=0)=>SHQ.some(w=>x>w.bb[0]-m&&x<w.bb[2]+m&&z>w.bb[1]-m&&z<w.bb[3]+m&&polyD(w,x,z)>-m);
+/* alanlar 50 metrelik gözlere dağıtılır: sorgu yalnız o gözden geçen alanlara bakar */
+const SHG={n:-1,m:new Map(),B:[]},shIn=(x,z,m=0)=>{let L=SHQ;if(m<=12){if(SHG.n!==SHQ.length){SHG.n=SHQ.length;SHG.m.clear();for(const w of SHQ)for(let i=Math.floor((w.bb[0]-12)/50);i<=Math.floor((w.bb[2]+12)/50);i++)for(let j=Math.floor((w.bb[1]-12)/50);j<=Math.floor((w.bb[3]+12)/50);j++){const k=i*4096+j,l=SHG.m.get(k);l?l.push(w):SHG.m.set(k,[w])}}L=SHG.m.get(Math.floor(x/50)*4096+Math.floor(z/50));if(!L)return false}
+ for(let i=0;i<L.length;i++){const w=L[i],b=w.bb;if(x>b[0]-m&&x<b[2]+m&&z>b[1]-m&&z<b[3]+m&&polyD(w,x,z)>-m)return true}return false};
 const shCim=(x,z)=>AVS.d(x,z)>-4||AVH.d(x,z)>-2||SKP.d(x,z)>-2||shIn(x,z);
 const SHLM=[
  ['atapark','Atapark','Gülbahar Hatun Camii’nin yanındaki kent parkı: havuz, serender, şadırvan, il halk kütüphanesi ve oyun alanı.','ata',905,520],
@@ -61,7 +63,7 @@ function shIN(id){const S=SHP,K={atapark:[S.ata(946,520),S.ata(918,574),62,26],r
 /* ---- ortak araçlar ---- */
 function sehirKur(sc){
  const isikli=(m,k)=>{m.emissive.set('#ffffff');m.emissiveIntensity=0;m.gE=k;m.onBeforeCompile=h=>{h.fragmentShader=h.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=diffuseColor.rgb;')};m.customProgramCacheKey=()=>'shis';ICM.push(m);return m};
- const mCam=SM_({color:'#ffffff',roughness:.08,metalness:.55}),mIsik=isikli(SM_({color:'#ffffff',roughness:.12,metalness:.35}),.85),mBoya=SM_({vertexColors:true,roughness:.86,side:THREE.DoubleSide}),mCer=SM_({color:'#ffffff',roughness:.7}),mSu=SM_({color:'#3f8fa0',roughness:.05,metalness:.3}),mSay=SM_({color:'#cfe9ee',roughness:.05,metalness:.2,transparent:true,opacity:.35,side:2,depthWrite:false});
+ const mCam=SM_({color:'#ffffff',roughness:.08,metalness:.55}),mIsik=isikli(SM_({color:'#ffffff',roughness:.12,metalness:.35}),.85),mBoya=MKIND('lmb',{vertexColors:true,roughness:.86,side:THREE.DoubleSide}),mCer=SM_({color:'#ffffff',roughness:.7}),mSu=SM_({color:'#3f8fa0',roughness:.05,metalness:.3}),mSay=SM_({color:'#cfe9ee',roughness:.05,metalness:.2,transparent:true,opacity:.35,side:2,depthWrite:false});
  const kutuG=new THREE.BoxGeometry(1,1,1),oo=new THREE.Object3D,renk=new THREE.Color,
   ins=(l,m,g=kutuG,R=0,golge=0)=>{if(!l.length)return;const o=new THREE.InstancedMesh(g,m,l.length);l.forEach((q,i)=>{oo.position.set(q[0],q[1],q[2]);oo.scale.set(q[3],q[4],q[5]);oo.rotation.set(q[8]||0,q[6]||0,q[9]||0,'YXZ');oo.updateMatrix();o.setMatrixAt(i,oo.matrix);o.setColorAt(i,renk.set(q[7]||'#fff'))});o.receiveShadow=true;o.castShadow=!!golge;o.computeBoundingSphere();sc.add(o);if(R){const s=o.boundingSphere.center;DET.push([o,s.x,s.z,R+o.boundingSphere.radius])}return o};
  // bir yer için yapı torbası
