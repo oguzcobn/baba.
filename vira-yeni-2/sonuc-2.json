@@ -1,0 +1,311 @@
+[
+ {
+  "tel": 0,
+  "sure": 109331,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    11432
+   ],
+   [
+    "Binalar yükseliyor",
+    11733
+   ],
+   [
+    "Sokak araları doluyor",
+    18248
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    24904
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    24940
+   ],
+   [
+    "Arazi seriliyor",
+    28310
+   ],
+   [
+    "Asfalt dökülüyor",
+    34864
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    39239
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    44894
+   ],
+   [
+    "Kampüsler kuruluyor",
+    45051
+   ],
+   [
+    "Boztepe kuruluyor",
+    45612
+   ],
+   [
+    "Mahalleler kuruluyor",
+    45909
+   ],
+   [
+    "Yollar çiziliyor",
+    60955
+   ],
+   [
+    "Sera Gölü doluyor",
+    61321
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    61570
+   ],
+   [
+    "Dükkânlar açılıyor",
+    62267
+   ],
+   [
+    "Trafik başlıyor",
+    62443
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    62622
+   ],
+   [
+    "Harita çiziliyor",
+    62630
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    62986
+   ],
+   [
+    "Meydan hazırlanıyor",
+    71186
+   ],
+   [
+    "Son hazırlık",
+    78840
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    79454
+   ]
+  ],
+  "prof": {
+   "oz": [
+    "sehirKur sehir.js:64:17 13950.0",
+    "texSubImage2D :0:-1 13337.5",
+    "(idle) :0:-1 13236.0",
+    "getProgramInfoLog :0:-1 11497.5",
+    "getExtension :0:-1 5980.8",
+    "roadGap world.js:652:16 4809.2",
+    "(program) :0:-1 3625.6",
+    "() world.js:1:0 2982.9",
+    "(garbage collector) :0:-1 2717.5",
+    "getShaderInfoLog :0:-1 2308.8",
+    "bos dolgu.js:9:4 1631.5",
+    "Ti three.min.js:7:101933 1612.9",
+    "rgL world.js:331:12 1352.2",
+    "fillCity world.js:680:23 1342.1",
+    "FREE world.js:661:11 1210.2",
+    "buildWorld world.js:733:25 1088.1",
+    "bufferData :0:-1 867.7",
+    "yer hafif.js:9:4 844.8",
+    "getProgramParameter :0:-1 752.8",
+    "quad world.js:598:13 748.8",
+    "t three.min.js:7:109252 706.3",
+    "F world.js:248:61 555.1",
+    "h2 world.js:7:9 518.0",
+    "Math.hypot yukleme.js:3:39 429.3",
+    "() world.js:248:99 385.3",
+    "building world.js:615:17 364.0",
+    "() hafif.js:36:213 339.4",
+    "hAt0 world.js:361:13 328.8",
+    "hit world.js:466:12 319.1",
+    "Si three.min.js:7:101793 317.3",
+    "nearPt world.js:272:13 310.5",
+    "getX three.min.js:7:100179 303.5",
+    "() world.js:319:1 301.6",
+    "segDist world.js:42:14 275.2",
+    "nearRoad world.js:334:17 273.0",
+    "fromBufferAttribute three.min.js:7:40037 271.3",
+    "fitBox world.js:654:15 268.4",
+    "() world.js:429:25 253.2",
+    "al hafif.js:13:3 246.4",
+    "row world.js:770:83 240.2",
+    "applyMatrix4 three.min.js:7:35608 238.2",
+    "sL world.js:202:65 233.6",
+    "kur dolgu.js:12:10 207.6",
+    "length three.min.js:7:37662 206.4",
+    "g world.js:658:103 201.7"
+   ],
+   "top": [
+    "(root) :0:-1 109343.3",
+    "boot app.js:327:19 38701.9",
+    "adim app.js:321:46 28883.2",
+    "render three.min.js:7:444927 16135.8",
+    "karta hafif.js:45:6 15870.5",
+    "Jt three.min.js:7:440205 15156.7",
+    "$t three.min.js:7:441704 15153.2",
+    "Kt three.min.js:7:441493 15153.2",
+    "renderBufferDirect three.min.js:7:432751 15151.0",
+    "() three.min.js:7:432840 15002.4",
+    "() app.js:329:286 14880.4",
+    "sehirKur sehir.js:64:17 14870.4",
+    "Ea.getUniforms three.min.js:7:339483 14562.1",
+    "D three.min.js:7:338200 14561.5",
+    "w three.min.js:7:380300 13377.2",
+    "J three.min.js:7:383494 13374.9",
+    "texSubImage2D :0:-1 13337.5",
+    "texSubImage2D three.min.js:7:374166 13337.5",
+    "(idle) :0:-1 13236.0",
+    "initTexture three.min.js:7:452106 13007.8",
+    "yuk app.js:320:46 12832.7",
+    "basla app.js:311:20 12832.7",
+    "getProgramInfoLog :0:-1 11497.5",
+    "() world.js:1:0 7424.0",
+    "buildWorld world.js:733:25 7221.9",
+    "fillCity world.js:680:23 6896.1",
+    "fromScene three.min.js:7:295729 6403.6",
+    "ortam app.js:31:29 6403.6",
+    "ap app.js:43:10 6403.6",
+    "() app.js:43:270 6403.6",
+    "() three.min.js:7:665803 6403.6",
+    "o three.min.js:7:564175 6403.6",
+    "_sceneToCubeUV three.min.js:7:300622 6387.6",
+    "roadGap world.js:652:16 5991.1",
+    "getExtension :0:-1 5980.8",
+    "n three.min.js:7:306433 5980.8",
+    "setRenderTarget three.min.js:7:446968 5974.4",
+    "Xa.setupRenderTarget three.min.js:7:396028 5969.9",
+    "W three.min.js:7:381121 5965.3",
+    "has three.min.js:7:307263 5960.8",
+    "kur dolgu.js:12:10 5815.2",
+    "() app.js:329:52 5247.3",
+    "landmarks landmarks.js:33:18 5199.4",
+    "bos dolgu.js:9:4 4765.3",
+    "(program) :0:-1 3625.6",
+    "(garbage collector) :0:-1 2717.5",
+    "FREE world.js:661:11 2691.9",
+    "getShaderInfoLog :0:-1 2308.8",
+    "add landmarks.js:4:4 2148.9",
+    "cvs world.js:469:10 1789.5",
+    "Ti three.min.js:7:101933 1654.3",
+    "rgL world.js:331:12 1352.2",
+    "building world.js:615:17 1229.4",
+    "applyMatrix4 three.min.js:7:102910 1208.5",
+    "kur meydan.js:141:4 1082.5",
+    "() world.js:248:99 996.3",
+    "done landmarks.js:15:5 968.1",
+    "cyl landmarks.js:9:4 961.5",
+    "Zt three.min.js:7:439176 944.2",
+    "fromBufferAttribute three.min.js:7:40037 933.3",
+    "update three.min.js:7:131583 922.8",
+    "() three.min.js:7:131849 919.6",
+    "fitBox world.js:654:15 909.4",
+    "W.bufferData :10:139 883.9",
+    "bufferData :0:-1 867.7",
+    "update three.min.js:7:313442 863.1",
+    "update three.min.js:7:308857 858.8",
+    "yer hafif.js:9:4 844.8",
+    "toNonIndexed three.min.js:7:109239 794.7",
+    "yolAlt world.js:527:13 789.5"
+   ],
+   "ayir": [
+    "fillCity world.js:680:23 15623.6",
+    "() world.js:798:92 13191.1",
+    "building world.js:615:17 12611.2",
+    "jn three.min.js:7:63205 10568.3",
+    "(V8 API) :0:-1 9623.4",
+    "() agac3.js:5:36 9602.8",
+    "push :0:-1 9028.5",
+    "block world.js:465:14 6022.0",
+    "Float32Array :0:-1 4994.4",
+    "() world.js:798:24 4930.7",
+    "() world.js:328:31 4802.1",
+    "rgL world.js:331:12 2822.1",
+    "() world.js:322:15 2688.8",
+    "set :0:-1 2503.5",
+    "() world.js:261:21 2112.6",
+    "() world.js:795:12 2052.3",
+    "Ii three.min.js:7:102079 2048.6",
+    "Float64Array :0:-1 1985.0",
+    "() three.min.js:7:285636 1669.6",
+    "() :0:-1 1536.4",
+    "update three.min.js:7:313442 1312.4",
+    "map :0:-1 1093.3",
+    "() three.min.js:7:131849 960.2",
+    "Mi three.min.js:7:98119 897.1",
+    "Ti three.min.js:7:101933 832.5",
+    "balkonHazir app.js:238:58 769.1",
+    "() world.js:429:25 768.3",
+    "boot app.js:327:19 720.9",
+    "tree world.js:713:12 704.4",
+    "clone three.min.js:7:34496 704.2",
+    "() yolkenari.js:29:125 640.3",
+    "cali yolkenari.js:9:5 640.3",
+    "() world.js:1:0 512.2",
+    "() app.js:329:52 507.5",
+    "ek ufuk.js:8:49 453.3",
+    "landmarks landmarks.js:33:18 449.9",
+    "Ko three.min.js:7:470284 448.3",
+    "Si three.min.js:7:101793 448.3",
+    "zemPay world.js:458:15 448.0",
+    "tk sahil.js:66:12 448.0"
+   ]
+  },
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "yokus",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 938,
+   "ucgen": 3538640,
+   "cizms": 124,
+   "prog": 106,
+   "geo": 5085,
+   "doku": 604,
+   "js": 646,
+   "gtex": 1747,
+   "gbuf": 637,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 136,
+  "konsol": []
+ },
+ {
+  "ad": "yokus2",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 716,
+   "ucgen": 2886607,
+   "cizms": 32,
+   "prog": 108,
+   "geo": 5119,
+   "doku": 605,
+   "js": 628,
+   "gtex": 1747,
+   "gbuf": 640,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 101,
+  "konsol": []
+ }
+]
