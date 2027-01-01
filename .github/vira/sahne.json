@@ -1,29 +1,43 @@
 {
- "parca": 2,
+ "parca": 3,
  "eski": false,
  "iz": 0,
  "w": 960,
  "h": 540,
  "sahne": [
   {
-   "ad": "t_bolge",
+   "ad": "u_meydan",
    "p": 0,
-   "js": "const gm=async()=>{for(let i=0;i<3;i++){gc();await new Promise(r=>setTimeout(r,30))}return Math.round(performance.memory.usedJSHeapSize/1e6)},boy=(o,g=new Set())=>{let b=0;const yu=(v,d)=>{if(!v||typeof v!=='object'||g.has(v)||d>7)return;g.add(v);if(ArrayBuffer.isView(v)){b+=v.byteLength;return}if(v.isObject3D||v.isMaterial||v.isTexture){if(v.geometry)yu(v.geometry,d+1);if(v.children)for(const c of v.children)yu(c,d);return}if(Array.isArray(v)){b+=v.length*8;if(typeof v[0]==='object')for(const c of v)yu(c,d+1);return}if(v instanceof Map){for(const c of v.values())yu(c,d+1);return}for(const k in v)if(Object.prototype.hasOwnProperty.call(v,k))yu(v[k],d+1)};yu(o,0);return b/1e6};\nconst R_=[['bas',await gm(),Math.round(__gpu.buf/1e6)]];for(const b of['macka','guzelce','akca','hidir','guzelce']){await MCK.git([150,120],b);for(let i=0;i<400&&!MCK.ok;i++)await new Promise(r=>setTimeout(r,50));S.mode='ride';for(let i=0;i<12;i++){__sus(6);await new Promise(r=>setTimeout(r,10))}const D={};for(const k of Object.keys(BLG[b])){const x=boy(BLG[b][k]);if(x>1&&k!=='D')D[k]=+x.toFixed(1)}R_.push([b,await gm(),Math.round(__gpu.buf/1e6),D])}__don('meydan');__sus(30);R_.push(['son',await gm(),Math.round(__gpu.buf/1e6)]);return R_",
+   "js": "__don('meydan');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}const W=960,H=540,cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true}),al=()=>{R.info.reset();frame(0);const u=R.info.render.triangles;cx.drawImage(R.domElement,0,0,W,H);return[cx.getImageData(0,0,W,H).data.slice(),u]},say=([a],[b])=>{let n=0,m=0;for(let i=0;i<a.length;i+=4){const d=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]));if(d>24)n++;m+=d}return[n,+(m/a.length*4).toFixed(2)]};\nconst yon=[],t0=UZL.tik;for(const h of[0,1.57,3.14,4.71]){S.h=h;__sus(12);for(let i=0;i<14;i++)UZL.tik();UZL.tik=()=>{};__k(4,0);const a0=al();__k(4,0);const a1=al();const e=UZL.L.map(e=>e.m.geometry.drawRange.count);UZL.L.forEach(e=>e.m.geometry.setDrawRange(0,Infinity));__k(4,0);const b0=al();UZL.L.forEach((q,i)=>q.m.geometry.setDrawRange(0,e[i]));__k(4,0);const a2=al();UZL.tik=t0;yon.push({gur:say(a0,a1),gur2:say(a1,a2),fark:say(a1,b0),uc:[b0[1],a1[1]]})}return yon",
+   "kare": 3
+  },
+  {
+   "ad": "u_liman",
+   "p": 1,
+   "js": "__don('liman');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}const W=960,H=540,cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true}),al=()=>{R.info.reset();frame(0);const u=R.info.render.triangles;cx.drawImage(R.domElement,0,0,W,H);return[cx.getImageData(0,0,W,H).data.slice(),u]},say=([a],[b])=>{let n=0,m=0;for(let i=0;i<a.length;i+=4){const d=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]));if(d>24)n++;m+=d}return[n,+(m/a.length*4).toFixed(2)]};\nconst yon=[],t0=UZL.tik;for(const h of[0,1.57,3.14,4.71]){S.h=h;__sus(12);for(let i=0;i<14;i++)UZL.tik();UZL.tik=()=>{};__k(4,0);const a0=al();__k(4,0);const a1=al();const e=UZL.L.map(e=>e.m.geometry.drawRange.count);UZL.L.forEach(e=>e.m.geometry.setDrawRange(0,Infinity));__k(4,0);const b0=al();UZL.L.forEach((q,i)=>q.m.geometry.setDrawRange(0,e[i]));__k(4,0);const a2=al();UZL.tik=t0;yon.push({gur:say(a0,a1),gur2:say(a1,a2),fark:say(a1,b0),uc:[b0[1],a1[1]]})}return yon",
+   "kare": 3
+  },
+  {
+   "ad": "t_u_meydan",
+   "p": 2,
+   "js": "__don('meydan');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}const W=390,H=844,cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true}),al=()=>{R.info.reset();frame(0);const u=R.info.render.triangles;cx.drawImage(R.domElement,0,0,W,H);return[cx.getImageData(0,0,W,H).data.slice(),u]},say=([a],[b])=>{let n=0,m=0;for(let i=0;i<a.length;i+=4){const d=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]));if(d>24)n++;m+=d}return[n,+(m/a.length*4).toFixed(2)]};\nconst yon=[],t0=UZL.tik;for(const h of[0,1.57,3.14,4.71]){S.h=h;__sus(12);for(let i=0;i<14;i++)UZL.tik();UZL.tik=()=>{};__k(4,0);const a0=al();__k(4,0);const a1=al();const e=UZL.L.map(e=>e.m.geometry.drawRange.count);UZL.L.forEach(e=>e.m.geometry.setDrawRange(0,Infinity));__k(4,0);const b0=al();UZL.L.forEach((q,i)=>q.m.geometry.setDrawRange(0,e[i]));__k(4,0);const a2=al();UZL.tik=t0;yon.push({gur:say(a0,a1),gur2:say(a1,a2),fark:say(a1,b0),uc:[b0[1],a1[1]]})}return yon",
    "kare": 3,
    "tel": 1
   },
   {
-   "ad": "bolge",
-   "p": 1,
-   "js": "const gm=async()=>{for(let i=0;i<3;i++){gc();await new Promise(r=>setTimeout(r,30))}return Math.round(performance.memory.usedJSHeapSize/1e6)},boy=(o,g=new Set())=>{let b=0;const yu=(v,d)=>{if(!v||typeof v!=='object'||g.has(v)||d>7)return;g.add(v);if(ArrayBuffer.isView(v)){b+=v.byteLength;return}if(v.isObject3D||v.isMaterial||v.isTexture){if(v.geometry)yu(v.geometry,d+1);if(v.children)for(const c of v.children)yu(c,d);return}if(Array.isArray(v)){b+=v.length*8;if(typeof v[0]==='object')for(const c of v)yu(c,d+1);return}if(v instanceof Map){for(const c of v.values())yu(c,d+1);return}for(const k in v)if(Object.prototype.hasOwnProperty.call(v,k))yu(v[k],d+1)};yu(o,0);return b/1e6};\nconst R_=[['bas',await gm(),Math.round(__gpu.buf/1e6)]];for(const b of['macka','guzelce','akca','hidir','guzelce']){await MCK.git([150,120],b);for(let i=0;i<400&&!MCK.ok;i++)await new Promise(r=>setTimeout(r,50));S.mode='ride';for(let i=0;i<12;i++){__sus(6);await new Promise(r=>setTimeout(r,10))}const D={};for(const k of Object.keys(BLG[b])){const x=boy(BLG[b][k]);if(x>1&&k!=='D')D[k]=+x.toFixed(1)}R_.push([b,await gm(),Math.round(__gpu.buf/1e6),D])}__don('meydan');__sus(30);R_.push(['son',await gm(),Math.round(__gpu.buf/1e6)]);return R_",
-   "kare": 3
+   "ad": "t_u_ayasofya",
+   "p": 2,
+   "js": "__don('ayasofya');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}const W=390,H=844,cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true}),al=()=>{R.info.reset();frame(0);const u=R.info.render.triangles;cx.drawImage(R.domElement,0,0,W,H);return[cx.getImageData(0,0,W,H).data.slice(),u]},say=([a],[b])=>{let n=0,m=0;for(let i=0;i<a.length;i+=4){const d=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]));if(d>24)n++;m+=d}return[n,+(m/a.length*4).toFixed(2)]};\nconst yon=[],t0=UZL.tik;for(const h of[0,1.57,3.14,4.71]){S.h=h;__sus(12);for(let i=0;i<14;i++)UZL.tik();UZL.tik=()=>{};__k(4,0);const a0=al();__k(4,0);const a1=al();const e=UZL.L.map(e=>e.m.geometry.drawRange.count);UZL.L.forEach(e=>e.m.geometry.setDrawRange(0,Infinity));__k(4,0);const b0=al();UZL.L.forEach((q,i)=>q.m.geometry.setDrawRange(0,e[i]));__k(4,0);const a2=al();UZL.tik=t0;yon.push({gur:say(a0,a1),gur2:say(a1,a2),fark:say(a1,b0),uc:[b0[1],a1[1]]})}return yon",
+   "kare": 3,
+   "tel": 1
   },
   {
-   "ad": "b_donus",
-   "p": 1,
-   "js": "await MCK.git([150,120],'macka');S.mode='ride';for(let i=0;i<20;i++){__sus(6);await new Promise(r=>setTimeout(r,10))}return [MCK.id,S.y|0]",
-   "kare": 6
+   "ad": "t_u_boztepe",
+   "p": 2,
+   "js": "__don('boztepe');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}const W=390,H=844,cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true}),al=()=>{R.info.reset();frame(0);const u=R.info.render.triangles;cx.drawImage(R.domElement,0,0,W,H);return[cx.getImageData(0,0,W,H).data.slice(),u]},say=([a],[b])=>{let n=0,m=0;for(let i=0;i<a.length;i+=4){const d=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]));if(d>24)n++;m+=d}return[n,+(m/a.length*4).toFixed(2)]};\nconst yon=[],t0=UZL.tik;for(const h of[0,1.57,3.14,4.71]){S.h=h;__sus(12);for(let i=0;i<14;i++)UZL.tik();UZL.tik=()=>{};__k(4,0);const a0=al();__k(4,0);const a1=al();const e=UZL.L.map(e=>e.m.geometry.drawRange.count);UZL.L.forEach(e=>e.m.geometry.setDrawRange(0,Infinity));__k(4,0);const b0=al();UZL.L.forEach((q,i)=>q.m.geometry.setDrawRange(0,e[i]));__k(4,0);const a2=al();UZL.tik=t0;yon.push({gur:say(a0,a1),gur2:say(a1,a2),fark:say(a1,b0),uc:[b0[1],a1[1]]})}return yon",
+   "kare": 3,
+   "tel": 1
   }
  ],
- "cikti": "m"
+ "cikti": "n"
 }
