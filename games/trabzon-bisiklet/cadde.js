@@ -7,7 +7,7 @@ const MRS={
  en(x){for(const[a,w]of MRS.W)if(x<a)return w;return 7},
  on(x,z){const R=CDV.R;let m=1e9;if(x<-1370||x>-10||z<-260||z>40)return 1e9;for(let i=1;i<R.length;i++){const d=segDist(x,z,R[i-1],R[i]);if(d<m)m=d}return m},
  ic(P,x,z){let c=false;for(let n=P.length,i=0,j=n-2;i<n;j=i,i+=2)if((P[i+1]>z)!==(P[j+1]>z)&&x<(P[j]-P[i])*(z-P[i+1])/(P[j+1]-P[i+1])+P[i])c=!c;return c},
- uz(P,x,z){let m=1e9;for(let n=P.length,i=0,j=n-2;i<n;j=i,i+=2)m=Math.min(m,segDist(x,z,[P[j],P[j+1]],[P[i],P[i+1]]));return MRS.ic(P,x,z)?-m:m},
+ uz(P,x,z){let m=1e9;for(let n=P.length,i=0,j=n-2;i<n;j=i,i+=2){const ax=P[j],az=P[j+1],dx=P[i]-ax,dz=P[i+1]-az,px=x-ax,pz=z-az;let t=(px*dx+pz*dz)/(dx*dx+dz*dz);t=t<0?0:t>1?1:t;const u=px-dx*t,v=pz-dz*t,d=u*u+v*v;if(d<m)m=d}m=Math.sqrt(m);return MRS.ic(P,x,z)?-m:m},
  /* oyunda ayrıca modellenmiş yerler: bu parseller elle yapılmış binaya bırakılır */
  OZ:[[-605,-113,3],[-197,-101,3],[-147,-68,8],[-77,-57,8],[-80,-76,6],[-278,-85,5],[-973,-200,3],[-508.6,-107.1,8],[-250.1,-117.4,4],[-909,-190,3]],
  plat(){const Z=MRS.OZ;CDV.B=CDV.B.filter(b=>!Z.some(([x,z,r])=>MRS.uz(b[0],x,z)<(r>3?1:.5))&&!Object.values(YPL.B).some(y=>{const P=b[0];let n=0;for(let i=0;i<P.length;i+=2)n+=y.p.d(P[i],P[i+1])>.8;return n>1||y.bl.some(([a,c,e,f])=>MRS.ic(P,...y.p.W((a+c)/2,(e+f)/2)))}));

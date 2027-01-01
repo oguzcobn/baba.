@@ -6,7 +6,10 @@
    - oyun açılırken ya da oynanırken kapanmışsa sonraki açılış en hafif kipte olur (k=1, sonra 2) */
 /* büyüyen kesirli dizi: sıradan dizinin sayı başına 8 bayt ve kopyalama yükü yerine 4 bayt */
 class Dz{constructor(){this.d=new Float32Array(96);this.length=0}
- push(...a){let n=this.length;const m=n+a.length;if(m>this.d.length){const e=new Float32Array(Math.max(m,Math.ceil(this.d.length*1.6)));e.set(this.d);this.d=e}for(let i=0;i<a.length;i++)this.d[n++]=a[i];return this.length=n}
+ yer(m){if(m>this.d.length){const e=new Float32Array(Math.max(m,Math.ceil(this.d.length*1.6)));e.set(this.d);this.d=e}}
+ push(...a){let n=this.length;this.yer(n+a.length);for(let i=0;i<a.length;i++)this.d[n++]=a[i];return this.length=n}
+ /* diziyi tek seferde ekler: öğe öğe push'tan çok daha hızlı */
+ ekle(a){const n=this.length;this.yer(n+a.length);this.d.set(a,n);return this.length=n+a.length}
  al(){return this.d.slice(0,this.length)}
  [Symbol.iterator](){return this.d.subarray(0,this.length)[Symbol.iterator]()}}
 const HFF={T:[],k:0,mb:0,sc:null,is:0,
