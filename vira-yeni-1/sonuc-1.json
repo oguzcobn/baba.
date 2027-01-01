@@ -1,0 +1,148 @@
+[
+ {
+  "tel": 0,
+  "sure": 106839,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    9128
+   ],
+   [
+    "Binalar yükseliyor",
+    9403
+   ],
+   [
+    "Sokak araları doluyor",
+    13840
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    20918
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    20959
+   ],
+   [
+    "Arazi seriliyor",
+    22712
+   ],
+   [
+    "Asfalt dökülüyor",
+    26307
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    29744
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    35057
+   ],
+   [
+    "Kampüsler kuruluyor",
+    35214
+   ],
+   [
+    "Boztepe kuruluyor",
+    35696
+   ],
+   [
+    "Mahalleler kuruluyor",
+    36013
+   ],
+   [
+    "Yollar çiziliyor",
+    45741
+   ],
+   [
+    "Sera Gölü doluyor",
+    46079
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    46266
+   ],
+   [
+    "Dükkânlar açılıyor",
+    46760
+   ],
+   [
+    "Trafik başlıyor",
+    46891
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    47051
+   ],
+   [
+    "Harita çiziliyor",
+    47060
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    47210
+   ],
+   [
+    "Meydan hazırlanıyor",
+    57589
+   ],
+   [
+    "Son hazırlık",
+    72570
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    73065
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "gec",
+  "sonuc": [
+   0,
+   [
+    346,
+    31978
+   ],
+   33234.70000000001,
+   89,
+   [
+    "ilk",
+    36240,
+    205
+   ],
+   [
+    "gece",
+    17455,
+    235
+   ],
+   [
+    "olagan",
+    400
+   ]
+  ],
+  "olc": {
+   "cagri": 1727,
+   "ucgen": 6630730,
+   "cizms": 151069,
+   "prog": 246,
+   "geo": 5258,
+   "doku": 638,
+   "js": 627,
+   "gtex": 1688,
+   "gbuf": 664,
+   "grb": 43,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 243,
+  "konsol": []
+ }
+]

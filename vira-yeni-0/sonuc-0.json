@@ -1,0 +1,148 @@
+[
+ {
+  "tel": 1,
+  "sure": 39704,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    5314
+   ],
+   [
+    "Binalar yükseliyor",
+    5470
+   ],
+   [
+    "Sokak araları doluyor",
+    8473
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    13190
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    13233
+   ],
+   [
+    "Arazi seriliyor",
+    13888
+   ],
+   [
+    "Asfalt dökülüyor",
+    16018
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    17768
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    21463
+   ],
+   [
+    "Kampüsler kuruluyor",
+    21768
+   ],
+   [
+    "Boztepe kuruluyor",
+    22029
+   ],
+   [
+    "Mahalleler kuruluyor",
+    22270
+   ],
+   [
+    "Yollar çiziliyor",
+    23716
+   ],
+   [
+    "Sera Gölü doluyor",
+    24186
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    24431
+   ],
+   [
+    "Dükkânlar açılıyor",
+    24767
+   ],
+   [
+    "Trafik başlıyor",
+    24854
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    24932
+   ],
+   [
+    "Harita çiziliyor",
+    24936
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    25048
+   ],
+   [
+    "Meydan hazırlanıyor",
+    27015
+   ],
+   [
+    "Son hazırlık",
+    28295
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    30892
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "t_gec",
+  "sonuc": [
+   1,
+   [
+    278,
+    8250
+   ],
+   8261.699999999997,
+   86,
+   [
+    "ilk",
+    8539,
+    186
+   ],
+   [
+    "gece",
+    2274,
+    208
+   ],
+   [
+    "olagan",
+    201
+   ]
+  ],
+  "olc": {
+   "cagri": 1042,
+   "ucgen": 2968482,
+   "cizms": 808,
+   "prog": 217,
+   "geo": 2414,
+   "doku": 617,
+   "js": 261,
+   "gtex": 378,
+   "gbuf": 341,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 48,
+  "konsol": []
+ }
+]
