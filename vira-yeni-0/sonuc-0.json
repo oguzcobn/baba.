@@ -1,0 +1,170 @@
+[
+ {
+  "tel": 0,
+  "sure": 148832,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    13135
+   ],
+   [
+    "Binalar yükseliyor",
+    13677
+   ],
+   [
+    "Sokak araları doluyor",
+    21887
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    36022
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    36062
+   ],
+   [
+    "Arazi seriliyor",
+    40780
+   ],
+   [
+    "Asfalt dökülüyor",
+    50159
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    54856
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    61737
+   ],
+   [
+    "Kampüsler kuruluyor",
+    61955
+   ],
+   [
+    "Boztepe kuruluyor",
+    62492
+   ],
+   [
+    "Mahalleler kuruluyor",
+    63058
+   ],
+   [
+    "Yollar çiziliyor",
+    82058
+   ],
+   [
+    "Sera Gölü doluyor",
+    82458
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    82821
+   ],
+   [
+    "Dükkânlar açılıyor",
+    83697
+   ],
+   [
+    "Trafik başlıyor",
+    83976
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    84198
+   ],
+   [
+    "Harita çiziliyor",
+    84217
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    84603
+   ],
+   [
+    "Meydan hazırlanıyor",
+    95148
+   ],
+   [
+    "Son hazırlık",
+    105021
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    105743
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "y05",
+  "sonuc": [
+   [
+    "257.7",
+    "256.9",
+    "257.8",
+    "257.2"
+   ],
+   -1877,
+   2751,
+   257,
+   5.6
+  ],
+  "olc": {
+   "cagri": 383,
+   "ucgen": 1255557,
+   "cizms": 16,
+   "prog": 81,
+   "geo": 5070,
+   "doku": 595,
+   "js": 561,
+   "gtex": 1665,
+   "gbuf": 632,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 77,
+  "konsol": []
+ },
+ {
+  "ad": "y14",
+  "sonuc": [
+   [
+    "3.8",
+    "3.7",
+    "4.1",
+    "3.8"
+   ],
+   -2216,
+   -368,
+   3,
+   6
+  ],
+  "olc": {
+   "cagri": 827,
+   "ucgen": 3589878,
+   "cizms": 41,
+   "prog": 99,
+   "geo": 5153,
+   "doku": 606,
+   "js": 581,
+   "gtex": 1780,
+   "gbuf": 645,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 130,
+  "konsol": []
+ }
+]
