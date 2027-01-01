@@ -31898,6 +31898,14 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
       s.textContent = `#hikaye{position:fixed;inset:0;z-index:70;display:none;font-family:"Plus Jakarta Sans",system-ui,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}#hikaye.acik{display:block}#hikaye canvas.sahne{position:absolute;inset:0;width:100%;height:100%;display:none}#hikaye.tam canvas.sahne{display:block}#hikaye.tam{background:#05070d}
 #hikaye .kutu{position:absolute;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));width:min(920px,calc(100vw - 28px));display:flex;gap:16px;align-items:flex-start;background:rgba(9,13,24,.94);border:1px solid var(--hk,#E8DCC0);border-radius:12px;padding:14px 18px 12px;min-height:118px;box-sizing:border-box;cursor:pointer}
 #hikaye:not(.tam) .kutu{bottom:auto;top:max(12px,env(safe-area-inset-top))}#hikaye .yuz{image-rendering:pixelated;flex:0 0 92px;width:92px;height:92px;border-radius:8px;background:#141b2d}#hikaye .anlati .yuz{display:none}#hikaye .metin{flex:1;min-width:0}#hikaye .ad{font-weight:800;font-size:14px;letter-spacing:.06em;color:var(--hk);margin:0 0 5px;min-height:18px}#hikaye .anlati .ad{display:none}#hikaye .soz{margin:0;color:#F4F1E8;font-size:18px;line-height:1.5;min-height:81px}#hikaye .anlati .soz{font-style:italic;color:#EFE6D0}
+#hikaye.tam .kutu{min-height:0;bottom:max(6px,env(safe-area-inset-bottom))}
+#hikaye.tam .soz{min-height:2lh}
+@media(max-height:480px) and (min-width:680px){
+  #hikaye.tam .kutu{padding:7px 11px;align-items:center}
+  #hikaye.tam .metin{display:grid;grid-template-columns:1fr auto;column-gap:10px}
+  #hikaye.tam .ad,#hikaye.tam .soz{grid-column:1}
+  #hikaye.tam .alt{grid-column:2;grid-row:1/3;align-self:center;margin:0}
+}
 #hikaye .alt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;color:#A9B4C8;font-size:13px}#hikaye button{background:#18213a;color:#E5EAF5;border:1px solid #4a5a80;border-radius:8px;padding:8px 14px;font:600 13px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;min-height:36px}#hikaye button:focus-visible{outline:2px solid #FFD98A}#hikaye .baslik{position:absolute;top:7%;left:0;right:0;text-align:center;color:#FFE9BD;font-weight:800;font-size:clamp(18px,3.2vw,34px);letter-spacing:.08em;text-shadow:0 2px 14px #000}
 @media (max-height:480px),(max-width:620px){#hikaye .kutu{padding:10px 12px 8px;gap:10px;min-height:0}#hikaye .yuz{flex-basis:58px;width:58px;height:58px}#hikaye .soz{font-size:15px;line-height:1.42;min-height:64px}#hikaye .ad{font-size:12px;margin-bottom:2px}#hikaye button{padding:6px 11px}}`;
       document.head.appendChild(s); const d = document.createElement('div'); d.id = 'hikaye'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Hikâye'); d.innerHTML = '<canvas class="sahne"></canvas><div class="baslik"></div><div class="kutu"><canvas class="yuz" width="184" height="184"></canvas><div class="metin"><p class="ad"></p><p class="soz" aria-live="polite"></p><div class="alt"><span class="sayac"></span><span style="display:flex;gap:8px"><button type="button" class="gec">Sahneyi geç</button><button type="button" class="ileri">Devam ▸</button></span></div></div></div>'; document.body.appendChild(d);
@@ -31949,6 +31957,7 @@ g.imageSmoothingEnabled = false; g.drawImage(this.sprite(T), -34, -34, 68, 68); 
       const S = this.acik, T = S.T, [k] = S.L[S.i], q = this.kim(k), y = this.yuz, g = y.getContext('2d');
       if (k !== 'A') { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#141b2d'; g.fillRect(0, 0, 184, 184); if (k === 'Z') this.isik(g, 92, 100, 48, T); else if (q.img) this.resim(g, HD2D_CHAR_IMGS_H(q.img), 0, 0, 184, 184, 0.28); else { const b = q.rig && q.rig.startsWith('bs_') ? [2.1, 338] : q.rig === 'en_bomba' ? [4.4, 238] : q.rig === 'en_kule' ? [3.1, 340] : [3.7, 326]; this.kisi(g, q, q.hero ? 78 : 104, b[1], b[0], !q.hero, T); } }
       if (!S.tam) return; const c = this.cv, W = Math.round(innerWidth * Math.min(devicePixelRatio || 1, 1.5)), H = Math.round(innerHeight * Math.min(devicePixelRatio || 1, 1.5)); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.fillStyle = '#05070d'; x.fillRect(0, 0, W, H);
+      if (AraSahne.draw(S,x,W,H)) return;
       const im = BIOME_ASCENSION_IMGS[S.sahne.bg] || BIOME_HD_IMGS[S.sahne.bg]; if (im && im.complete && im.naturalWidth) { const z = Math.max(W / im.naturalWidth, H / im.naturalHeight) * (1.04 + 0.05 * Math.sin(T * 0.07)), w = im.naturalWidth * z, h = im.naturalHeight * z; x.drawImage(im, (W - w) / 2 + Math.sin(T * 0.05) * W * 0.015, (H - h) * 0.42, w, h); }
       if (S.sahne === HIKAYE.b0.son && S.i >= 6) Kale.gun(x, W, H, clamp((S.i - 6 + Math.min(1, S.t * 0.6)) * 0.6, 0, 1));
       const son = S.sahne === HIKAYE.epilog || S.sahne === HIKAYE.prolog; x.fillStyle = son ? 'rgba(4,6,14,.5)' : 'rgba(4,6,14,.26)'; x.fillRect(0, 0, W, H); const G = x.createLinearGradient(0, H * 0.45, 0, H); G.addColorStop(0, 'rgba(4,6,14,0)'); G.addColorStop(1, 'rgba(4,6,14,.92)'); x.fillStyle = G; x.fillRect(0, H * 0.45, W, H * 0.55);
@@ -32345,6 +32354,65 @@ const Sefer=(()=>{
    if(box){box.style.display='';box.textContent=['Efendi','Üç mühür','Üç küre'].map((s,i)=>(flags[i]?'★ ':'☆ ')+s).join('  ·  ')}
  }
  return {select,build,tick,backdrop,front,report,roman,count:4+worlds.length};
+})();
+
+// Geçiş çizimini yalnızca ilgili konuşma açıkken bellekte tut.
+const AraSahne = (() => {
+  const files = {"0": "00.webp", "1": "01.webp", "2": "02.webp", "3": "03.webp", "4": "04.webp", "5": "05.webp", "6": "06.webp", "7": "07.webp", "8": "08.webp", "9": "09.webp", "10": "10.webp", "11": "11.webp", "12": "12.webp", "13": "13.webp", "14": "14.webp"};
+  const scenes = new Map([[HIKAYE.prolog, [0, 4]], [HIKAYE.epilog, [4, 5]]]);
+  for (let i=0;i<14;i++) {
+    if (i===3) continue; // Zühre yıldızı kapanış anlatısında görünür.
+    scenes.set(HIKAYE['b'+i].son,[i+1,[7,5,10][i] || 0]);
+  }
+  function draw(S,ctx,W,H) {
+    const cue=scenes.get(S.sahne);
+    if (!cue || !files[cue[0]]) return false;
+    const [n,start]=cue;
+    if (!S.art) {
+      S.art=new Image();
+      S.art.decoding='async';
+      S.art.src='assets/sahneler/'+files[n];
+    }
+    const img=S.art;
+    if (S.i<start || !img.complete || !img.naturalWidth) return false;
+    S.artStart ??= S.T;
+    const t=S.T-S.artStart;
+    const still=GFX.get().reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const zoom=still?1:1+.035*(1-Math.exp(-t/6));
+    // Alt bölümdeki ipuçlarını konuşma kutusunun üzerinde tut.
+    const top=H*Hikaye.kutu.getBoundingClientRect().top/innerHeight;
+    const focus=[.72,.72,.81,.61,.79,.78,.80,.80,.88,.78,.73,.77,.79,.72,.67][n];
+    const scale=Math.min(W/img.naturalWidth,H/img.naturalHeight,top/((focus-.09)*img.naturalHeight))*zoom;
+    const w=img.naturalWidth*scale,h=img.naturalHeight*scale;
+    ctx.save();
+    const y=Math.min(Math.max(0,(top-h)*.5),top-h*focus);
+    ctx.translate((W-w)/2,y);
+    ctx.drawImage(img,0,0,w,h);
+    if (!still) {
+      const snow=[0,2,3,10,11,12,13,14].includes(n);
+      ctx.fillStyle=snow?'#ecfaff':'#ffe09b';
+      for(let i=0;i<32;i++){
+        const x=w*((i*.618+.012*Math.sin(t+i))%1);
+        const y=h*((i*.371+t*(snow?.047:.023))%1);
+        ctx.globalAlpha=.33*Math.sin(Math.PI*y/h);
+        ctx.beginPath();ctx.arc(x,snow?y:h-y,Math.max(1,h/620),0,2*Math.PI);ctx.fill();
+      }
+      const light={0:[.37,.62],4:[.70,.21],8:[.57,.37],9:[.34,.18],13:[.50,.67]}[n];
+      if(light){
+        ctx.translate(light[0]*w,light[1]*h);
+        const r=h*.125,g=ctx.createRadialGradient(0,0,0,0,0,r);
+        g.addColorStop(0,'#ffbb50');g.addColorStop(1,'rgba(255,178,63,0)');
+        ctx.globalAlpha=.18+.065*Math.sin(t*4);ctx.globalCompositeOperation='lighter';
+        ctx.fillStyle=g;ctx.fillRect(-r,-r,2*r,2*r);
+      }
+    }
+    ctx.restore();
+    const shade=ctx.createLinearGradient(0,H*.66,0,H);
+    shade.addColorStop(0,'rgba(4,6,14,0)');shade.addColorStop(1,'rgba(4,6,14,.72)');
+    ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
+    return true;
+  }
+  return {draw};
 })();
 
   const GROUND_Y = 560;
@@ -47571,6 +47639,14 @@ window.KY3D=(()=>{
     return tier;
   }
 
+  const touchDisplay = navigator.maxTouchPoints > 0 &&
+    (matchMedia('(pointer: coarse)').matches || matchMedia('(hover: none)').matches);
+  function touchDensity(w,h,dpr) {
+    // En çok 1 MP normal çizim. Küçük telefonlarda metin ve silüetler için ek ayrıntı bırak.
+    const density=Math.min(dpr,1.4,Math.sqrt(1000000/(w*h)));
+    const scale=clamp(Number(GFX.get().resScale)||1,.75,1.25);
+    return Math.min(dpr,density*scale);
+  }
   const ROTATE_MQ = window.matchMedia('(orientation: portrait) and (max-width: 720px)');
   const Game = {
     state: 'MENU', // MENU | SELECT | PLAYING | PAUSED | ENDED
@@ -47692,22 +47768,26 @@ window.KY3D=(()=>{
       this.vw = Math.max(320, iw * uz);
       this.vh = Math.max(240, ih * uz);
       // Native HD (full DPR crisp high-pixel density) when pScale <= 1, or stepped retro pixel buffer when > 1
-      const factor = (pScale <= 1 ? dpr : (1 / pScale)) / uz;
+      const mobile = touchDisplay && !this.photoMode.active && pScale <= 1;
+      const density = mobile ? touchDensity(iw,ih,dpr) : dpr;
+      const factor = (pScale <= 1 ? density : (1 / pScale)) / uz;
       const pw = Math.max(320, Math.floor(this.vw * factor));
       const ph = Math.max(180, Math.floor(this.vh * factor));
-      this.canvas.width = pw;
-      this.canvas.height = ph;
+      // Tarayıcı yön değişiminde aynı ölçüyle birkaç olay gönderebilir.
+      if (this.canvas.width !== pw) this.canvas.width = pw;
+      if (this.canvas.height !== ph) this.canvas.height = ph;
       const sx = pw / this.vw;
       const sy = ph / this.vh;
       this.ctx.setTransform(sx, 0, 0, sy, 0, 0);
       this.ctx.imageSmoothingEnabled = (pScale <= 1);
-      if (pScale <= 1 && 'imageSmoothingQuality' in this.ctx) this.ctx.imageSmoothingQuality = 'high';
+      if (pScale <= 1 && 'imageSmoothingQuality' in this.ctx) this.ctx.imageSmoothingQuality = mobile ? 'medium' : 'high';
       BgCache.invalidate();
 
       const bg = document.getElementById('menu-bg-canvas');
       if (bg) {
-        bg.width = pw;
-        bg.height = ph;
+        if (touchDisplay && this.photoMode.active) return;
+        if (bg.width !== pw) bg.width = pw;
+        if (bg.height !== ph) bg.height = ph;
         const bctx = bg.getContext('2d');
         if (bctx) {
           bctx.setTransform(sx, 0, 0, sy, 0, 0);
@@ -47795,6 +47875,7 @@ window.KY3D=(()=>{
         this.prevState = 'PLAYING';
         this.active = true;
         this.hudHidden = false;
+        if (touchDisplay) game.resize();
         this.savedCamX = game.camX;
         this.savedCamY = game.camY;
         this.savedZoom = game.camZoom;
@@ -47812,6 +47893,7 @@ window.KY3D=(()=>{
         if (!this.active) return;
         this.active = false;
         this.hudHidden = false;
+        if (touchDisplay) game.resize();
         this.dragging = false;
         game.camX = this.savedCamX;
         game.camY = this.savedCamY;
