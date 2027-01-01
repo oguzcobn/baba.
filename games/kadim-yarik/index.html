@@ -4385,6 +4385,8 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
 <script src="hub.js"></script>
 <script src="realms.js"></script>
 <script src="bonus.js"></script>
+<link rel="stylesheet" href="squad.css">
+<script src="squad.js"></script>
 <link rel="stylesheet" href="arena.css">
 <script src="arena.js"></script>
 </head>
@@ -4587,6 +4589,7 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
     <div class="hud-top">
       <div class="hud-hero">
         <div class="hud-portrait-box">
+          <button hidden id="story-switch" title="Ekip değiştir (Y)" aria-label="Ekip değiştir (Y)">Y</button>
           <canvas id="hud-portrait-canvas" width="112" height="112"></canvas>
           <img id="hud-portrait-img" alt="Kahraman Portresi" />
         </div>
@@ -6581,6 +6584,10 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
             gameRef.enterRealm(SAVE.activeRealmId, false);
           } else if (gameRef.state === 'MENU') {
             if (typeof RPGUI !== 'undefined') RPGUI.close();
+            if(SAVE.lastCampaign==='story'){
+              gameRef.openSelect('story');
+              return {ok:true,msg:I18N.L('Hikâye yüklendi.','Story loaded.')};
+            }
             gameRef.mode = 'multiverse';
             gameRef.startRun();
             if (SAVE.activeRealmId && SAVE.activeRealmId !== 'hub') {
@@ -7692,7 +7699,7 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
       window.addEventListener('keydown', (e) => {
         AudioEngine.init();
         const code = e.code;
-        if (e.target?.closest?.('#panel-compare,#kyCompareTab')) return;
+        if (e.target?.closest?.('#panel-compare,#kyCompareTab,#kySquad')) return;
         // Let a focused roster control receive its own keyboard click.
         if ((code === 'Enter' || code === 'Space') && e.target?.closest?.('#kyCast button')) return;
         if (this.rebindingAction) {
@@ -32358,7 +32365,7 @@ const Sefer=(()=>{
        c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.ellipse(n.x,n.y-53,S.i===2?94:36,69,0,0,Math.PI*2);c.stroke();
        if(n.tx){c.beginPath();c.ellipse(n.tx,n.ty-53,36,69,0,0,Math.PI*2);c.stroke()}
      }
-     window.KY3D.model(c,['star','flower','orb','star','plate','shield','stone','bolt','orb','spinner'][S.i],n.x,y+Math.sin(t*3)*4,18,t,col,0,n.done?.43:.94);
+     window.KY3D.model(c,['star','flower','orb','star','valve','shield','stone','bolt','orb','spinner'][S.i],n.x,y+Math.sin(t*3)*4,18,t,col,0,n.done?.43:.94);
      c.fillStyle=col;c.fillRect(n.x-28,n.y-5,56,4);
      if(n.charge){c.fillStyle='#fff';c.fillRect(n.x-28,n.y-10,56*n.charge,3)}
    }
@@ -43179,6 +43186,21 @@ window.KY3D=(()=>{
    }
    return {points,faces};
  }
+ // Open, tapered wavefront. The thin edge follows the direction of travel.
+ function arcMesh(){
+   const points=[],faces=[];
+   for(let j=0;j<=16;j++){
+     const a=(j-8)*.17,w=.012+.15*cos(a*1.15);
+     for(let i=0;i<4;i++){
+       const s=1+w*cos(i*PI/2);
+       points.push([s*cos(a)-.6,s*sin(a),w*sin(i*PI/2)]);
+       if(j){const v=4*j+i,u=4*j+(i+1)%4;faces.push([v-4,v,u,u-4]);}
+     }
+   }
+   return {points,faces};
+ }
+ const arc=arcMesh();
+ const coin=lathe([[0,-.1],[.95,-.1],[1,0],[.95,.1],[0,.1]],16);
  const link=lathe([[.72,-.14],[.91,-.14],[1,0],[.91,.14],[.72,.14],[.62,0],[.72,-.14]],12);
  const disc=lathe([[.19,-.19],[.89,-.19],[1,-.11],[1,.11],[.89,.19],[.75,.19],[.68,.12],[.38,.12],[.32,.21],[.19,.21],[.19,-.19]],16);
  const gem=lathe([[0,-1],[.93,-.35],[1,.2],[0,1]],6);
@@ -43261,6 +43283,37 @@ window.KY3D=(()=>{
        M(ball,gold,0,0,r*.13,r*.38,r*.38,r*.38,t,t,0);
      }else if(type==='serpent'){
        for(let i=0;i<8;i++)M(ball,i?col:gold,-r*.77*i,r*sin(i*.8-t*13),r*cos(i*.8-t*13),r*(.75-.07*i),r*(.68-.06*i),r*.93,0,1.57,0);
+     }else if(type==='echo'||type==='crescent'||type==='pulse'){
+       const count=type==='echo'?3:type==='pulse'?2:1;
+       for(let i=0;i<count;i++){
+         const phase=t*12-i*1.6,h=r*(1-.18*i+.08*sin(phase));
+         M(arc,i===0&&count>1?'#e3ffff':col,(.44-i*.58)*r,0,0,h,h,h,.22*sin(phase),.18*cos(phase),0);
+       }
+       if(type==='echo')for(let i=0;i<7;i++){
+         const h=.09+.31*Math.abs(sin(t*16+i*1.4));
+         M(block,col,(-1.42+i*.2)*r,0,0,r*.044,r*.044,r*h,PI/2,0,0);
+       }
+     }else if(type==='glove'){
+       M(block,'#392833',-.62*r,0,0,.54*r,.54*r,.4*r,0,PI/2,0,.7);
+       M(ball,col,.16*r,-.12*r,0,.92*r,.8*r,.82*r,.1,t,0);
+       M(ball,col,-.12*r,.41*r,.48*r,.57*r,.39*r,.41*r,.1,0,.42);
+       M(arc,col,.93*r,0,0,r,r,r,0,0,0);
+     }else if(type==='wheel'||type==='gear'||type==='valve'){
+       const gear=type==='gear',n=gear?10:6;
+       M(link,type==='valve'?col:gear?gold:'#222537',0,0,0,r,r,r,0,0,0,t*9);
+       for(let i=0;i<n;i++){
+         const a=i*tau/n+t*9;
+         if(gear)M(block,gold,r*cos(a),r*sin(a),0,.17*r,.17*r,.18*r,0,PI/2,a);
+         if(!gear||i%2===0)M(block,steel,0,0,0,.052*r,.052*r,.76*r,0,PI/2,a);
+       }
+       M(ball,col,0,0,0,.29*r,.29*r,.29*r,0,t,0);
+       if(type==='wheel')for(let i=-1;i<=1;i++)M(blade,col,-r,r*i*.42,0,r*.23,r*.18,r*(.7+.2*sin(t*15+i)),0,-PI/2,0);
+     }else if(type==='coin'){
+       M(coin,gold,0,0,0,r,r,r,.3,t*8,0);
+     }else if(type==='roots'){
+       for(let i=0;i<4;i++){
+         M(blade,i%2?col:'#97613e',(.75-i*.48)*r,.2*r,0,.36*r,.36*r,r*(.84+.18*sin(t*18+i)),1.57,0,.54);
+       }
      }else if(type==='plate'){
        const tilt=.33+sin(t*7)*.23,yaw=.78*sin(t*9);
        M(disc,col,0,0,0,r,r,r,tilt,yaw,0,t*9);
@@ -43298,12 +43351,15 @@ window.KY3D=(()=>{
  const shapes=new Map(Object.entries({
    elBalta:'axe',shuriken:'star',zgHamsi:'fish',baTugla:'brick',crate:'brick',football:'ball',
    evilDrone:'drone',ramboRocket:'rocket',caGul:'flower',tuYilan:'serpent',fireball:'fire',alTop:'fire',
-   clDirhem:'plate',zeMek:'star',zeKiy:'star',bsaUclu:'bolt',stMer:'bolt',fitilBomba:'ball',poTop:'ball'
+   yaDalga:'echo',yaYer:'echo',krgSes:'echo',bassRing:'echo',
+   pressurePunch:'glove',boxingWave:'glove',woodWave:'roots',outlawWave:'wheel',
+   boomerang:'gear',smHilal:'crescent',atgKesit:'crescent',baDalga:'fire',
+   clDirhem:'coin',zeMek:'star',zeKiy:'star',bsaUclu:'bolt',stMer:'bolt',fitilBomba:'ball',poTop:'ball'
  }));
  function projectile(c,p,time){
    const k=p.kind||'',a=Math.atan2(p.vy||0,p.vx||0),r=Math.min(58,Math.max(4,p.radius||8));
    const type=shapes.get(k)||(/Ok$|Miz|M[iı]zrak|Mermi|[Bb]ullet|[Ss]hot|[Hh]ancer|javelin|[Rr]ocket|[Tt]uy|[Ii]sin|Laser|Bolt|sgian/.test(k)?'bolt':
-     /Dalga|Wave|Ring|Hilal|Kesit|shuriken|boomerang|Balta/.test(k)?'plate':
+     /Dalga|Wave|Ring/.test(k)?'pulse':/Hilal|Kesit/.test(k)?'crescent':/Balta/.test(k)?'axe':
      /rock|Kaya|Tugla|crystal|Ice|crate|spore/.test(k)?'stone':/capa/.test(k)?'chain':'orb');
    const color=/fire|magma|Grenade|Rocket|alTop/.test(k)?'#ff8033':/Ice|Su|Buz/.test(k)?ice:p.color||(p.owner==='player'?Game.player?.hero?.accent:red);
    model(c,type,p.x,p.y,r,time,color,a+(/^(axe|star)$/.test(type)?time*14:0));
@@ -47898,7 +47954,7 @@ window.KY3D=(()=>{
       if (duelRec) duelRec.textContent = `Rekor: ${SAVE.bestDuelStreak || 0} Galibiyet`;
       const contBtn = document.getElementById('btn-menu-continue');
       if (contBtn) {
-        const hasProgress = (SAVE.totalKills || 0) > 0 || (SAVE.rpg && SAVE.rpg.level > 1) || (SAVE.story && SAVE.story.introSeen) || (typeof SaveManager !== 'undefined' && SaveManager.listSlots().some((s) => !s.empty));
+        const hasProgress = SAVE.lastCampaign==='story' || (SAVE.totalKills || 0) > 0 || (SAVE.rpg && SAVE.rpg.level > 1) || (SAVE.story && SAVE.story.introSeen) || (typeof SaveManager !== 'undefined' && SaveManager.listSlots().some((s) => !s.empty));
         contBtn.style.display = hasProgress ? '' : 'none';
       }
     },
@@ -47939,6 +47995,7 @@ window.KY3D=(()=>{
       bindV7('btn-menu-continue', () => {
         AudioEngine.init();
         AudioEngine.sfxUiClick();
+        if(SAVE.lastCampaign==='story'){this.openSelect('story');return;}
         if (SAVE.lastHeroId && typeof CHARACTERS !== 'undefined' && typeof Carousel !== 'undefined') {
           const hIdx = CHARACTERS.findIndex((c) => c.id === SAVE.lastHeroId);
           if (hIdx >= 0) Carousel.select(hIdx);
@@ -48107,7 +48164,8 @@ window.KY3D=(()=>{
         if (e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
         AudioEngine.init();
         AudioEngine.sfxUiClick();
-        this.startRun();
+        if(this.mode==='story') Squad.open();
+        else this.startRun();
       });
 
       // Audio mute toggles
@@ -48297,6 +48355,7 @@ window.KY3D=(()=>{
       }
 
       // Pause & End modals
+      document.getElementById('story-switch').onclick=()=>this.openStorySwap();
       document.getElementById('btn-hud-pause').addEventListener('click', () => this.togglePause());
       document.getElementById('btn-pause-resume').addEventListener('click', () => this.togglePause());
       document.getElementById('btn-pause-restart').addEventListener('click', () => {
@@ -48304,6 +48363,7 @@ window.KY3D=(()=>{
         this.startRun();
       });
       document.getElementById('btn-pause-char').addEventListener('click', () => {
+        if(this.mode==='story'){Squad.open(true);return;}
         document.getElementById('modal-pause').classList.remove('open');
         AudioEngine.stopMusic();
         this.openSelect(this.mode);
@@ -48607,6 +48667,7 @@ window.KY3D=(()=>{
     openSelect(mode) {
       Hikaye.gor.clear(); // yeni sefer: hikâye baştan; aynı bölümü yeniden denemede tekrar etmez
       this.mode = mode;
+      if(mode==='story') this.storyStage=Squad.chapter(Sefer.count);
       this.state = 'SELECT';
       this.setScreen('screen-select');
       const stageSel = document.getElementById('story-stage-selector');
@@ -48626,6 +48687,8 @@ window.KY3D=(()=>{
         t.classList.toggle('active', Number(t.dataset.stage) === this.storyStage);
       });
       this.renderSkinSelector();
+      document.getElementById('btn-start-battle').textContent=mode==='story'?'Ekibi kur':'Savaşa Başla';
+      if(mode==='story') Squad.open();
     },
 
     closeMultiverseModals() {
@@ -48951,6 +49014,9 @@ window.KY3D=(()=>{
       if (document.activeElement && typeof document.activeElement.blur === 'function') {
         document.activeElement.blur();
       }
+      if(this.mode==='multiverse')SAVE.lastCampaign='multiverse';
+      if(this.mode==='story' && !Squad.prepare())return;
+      document.getElementById('story-switch').hidden=this.mode!=='story';
       const hero = CHARACTERS[Carousel.index];
       this.state = 'PLAYING';
       this.setScreen('screen-game');
@@ -49029,7 +49095,69 @@ window.KY3D=(()=>{
       if (vBanner) vBanner.classList.remove('show');
       const mvBonusHp = this.mode === 'multiverse' ? (SAVE.armorUpgrade || 0) * 18 : 0;
 
-      this.player = {
+      this.player = this.makePlayer(hero,mvBonusHp);
+
+      this.exploredSlices = new Uint8Array(48);
+      if (this.mode === 'multiverse' && this.level && SAVE.fogExplored && Array.isArray(SAVE.fogExplored[this.level.realmId])) {
+        const sf = SAVE.fogExplored[this.level.realmId];
+        for (let i = 0; i < Math.min(48, sf.length); i++) this.exploredSlices[i] = sf[i] ? 1 : 0;
+      }
+      this.buildMinimapTerrainCache();
+
+      this.setHeroHUD(hero);
+      this.duelRound = 1;
+      this.duelWins = 0;
+      this.duelOrder = CHARACTERS.map((_, idx) => idx).filter((idx) => idx !== Carousel.index);
+      for (let k = this.duelOrder.length - 1; k > 0; k--) {
+        const j = Math.floor(Math.random() * (k + 1));
+        [this.duelOrder[k], this.duelOrder[j]] = [this.duelOrder[j], this.duelOrder[k]];
+      }
+
+      if (this.mode === 'multiverse') {
+        this.playStageTransition(this.level.biome, this.level.realm.name, this.level.realm.subtitle);
+      } else if (this.mode === 'bossrush') {
+        this.spawnBossRushStage(0);
+      } else if (this.mode === 'duel') {
+        this.spawnDuelRound(1);
+      } else if (this.mode === 'endless') {
+        this.spawnEndlessWave(1);
+        this.playStageTransition(this.level.biome, 'SONSUZ ARENA · DALGA 1', `${this.level.biome.shortName} · Hayatta Kal!`);
+      } else {
+        this.playStageTransition(
+          this.level.biome,
+          this.mode === 'training' ? 'ANTRENMAN ARENASI' : `BÖLÜM ${Sefer.roman[stageIdx]}`,
+          this.mode === 'training' ? 'Serbest Kombo & Skill Pratiği' : `DİYAR EFENDİSİ: ${this.level.biome.boss.name}`
+        );
+      }
+
+      this.camLookX = 0;
+      this.camLookY = 0;
+      this.camX = clamp(this.player.x - this.vw * 0.35, 0, Math.max(0, this.level.worldWidth - this.vw));
+      const minCamY = this.level.worldTopY !== undefined ? this.level.worldTopY : -120;
+      const maxCamY = Math.max(0, GROUND_Y + 145 - this.vh);
+      this.camY = clamp(this.player.y - this.vh * 0.65, minCamY, maxCamY);
+      this._hudCache = {};
+      // Adil başlangıç: kısa dokunulmazlık; hikâyede düşmanlar oyuncu kıpırdayana dek fark etmez
+      this.player.invulnTimer = 2.5;
+      this.enemiesAwake = this.mode !== 'story';
+      if (this.mode === 'story') {
+        const HB = HIKAYE['b' + this.storyStage], bas = () => Hikaye.ac(HB.acilis, hero, null, HB.ad); this.hkGor = {}; this.hkSondu = false; this.safak = 0; this.safakAc = false; this.bazZoom = 0; Hikaye.npc = null; Hikaye.kiz = this.storyStage === 3; Hikaye.zuhre = Hikaye.kiz && Hikaye.gor.has(HB.yol1);
+        if (this.storyStage === 0) Hikaye.ac(HIKAYE.prolog, hero, bas, 'KADİM YARIK'); else bas();
+      }
+      AudioEngine.intensity = this.mode === 'story' ? 0 : 1;
+      AudioEngine.startMusic(stageIdx);
+      AudioEngine.setRealmAmbience((this.level && (this.level.realmId || (this.level.biome && this.level.biome.id))) || 'hub');
+      if (typeof RPGSystem !== 'undefined') {
+        RPGSystem.syncVisualGear();
+        RPGSystem.applyPlayerStats(this, false);
+      }
+      Input.syncDevicePrompts();
+      this.sayQuote(hero.quotes[0]);
+      this.updateHUD();
+    },
+
+    makePlayer(hero,mvBonusHp=0) {
+      return {
         hero,
         x: this.level.start ? this.level.start.x - 15 : this.mode === 'story' ? 140 : 320,
         y: this.level.start ? this.level.start.y : GROUND_Y,
@@ -49139,13 +49267,8 @@ window.KY3D=(()=>{
         cloth: createClothChain(140, GROUND_Y - 40, 6)
       };
 
-      this.exploredSlices = new Uint8Array(48);
-      if (this.mode === 'multiverse' && this.level && SAVE.fogExplored && Array.isArray(SAVE.fogExplored[this.level.realmId])) {
-        const sf = SAVE.fogExplored[this.level.realmId];
-        for (let i = 0; i < Math.min(48, sf.length); i++) this.exploredSlices[i] = sf[i] ? 1 : 0;
-      }
-      this.buildMinimapTerrainCache();
-
+    },
+    setHeroHUD(hero) {
       // Setup HUD portrait (Native HD with canvas fallback) & 3-Slot Skill Bar
       document.getElementById('hud-hero-name').textContent = hero.name;
       this.setupSkillBar(hero);
@@ -49168,57 +49291,43 @@ window.KY3D=(()=>{
         if (hudCvs) { hudCvs.style.display = 'block'; drawHeroPortrait(hudCvs, hero, 0); }
       }
 
-      this.duelRound = 1;
-      this.duelWins = 0;
-      this.duelOrder = CHARACTERS.map((_, idx) => idx).filter((idx) => idx !== Carousel.index);
-      for (let k = this.duelOrder.length - 1; k > 0; k--) {
-        const j = Math.floor(Math.random() * (k + 1));
-        [this.duelOrder[k], this.duelOrder[j]] = [this.duelOrder[j], this.duelOrder[k]];
-      }
-
-      if (this.mode === 'multiverse') {
-        this.playStageTransition(this.level.biome, this.level.realm.name, this.level.realm.subtitle);
-      } else if (this.mode === 'bossrush') {
-        this.spawnBossRushStage(0);
-      } else if (this.mode === 'duel') {
-        this.spawnDuelRound(1);
-      } else if (this.mode === 'endless') {
-        this.spawnEndlessWave(1);
-        this.playStageTransition(this.level.biome, 'SONSUZ ARENA · DALGA 1', `${this.level.biome.shortName} · Hayatta Kal!`);
-      } else {
-        this.playStageTransition(
-          this.level.biome,
-          this.mode === 'training' ? 'ANTRENMAN ARENASI' : `BÖLÜM ${Sefer.roman[stageIdx]}`,
-          this.mode === 'training' ? 'Serbest Kombo & Skill Pratiği' : `DİYAR EFENDİSİ: ${this.level.biome.boss.name}`
-        );
-      }
-
-      this.camLookX = 0;
-      this.camLookY = 0;
-      this.camX = clamp(this.player.x - this.vw * 0.35, 0, Math.max(0, this.level.worldWidth - this.vw));
-      const minCamY = this.level.worldTopY !== undefined ? this.level.worldTopY : -120;
-      const maxCamY = Math.max(0, GROUND_Y + 145 - this.vh);
-      this.camY = clamp(this.player.y - this.vh * 0.65, minCamY, maxCamY);
-      this._hudCache = {};
-      // Adil başlangıç: kısa dokunulmazlık; hikâyede düşmanlar oyuncu kıpırdayana dek fark etmez
-      this.player.invulnTimer = 2.5;
-      this.enemiesAwake = this.mode !== 'story';
-      if (this.mode === 'story') {
-        const HB = HIKAYE['b' + this.storyStage], bas = () => Hikaye.ac(HB.acilis, hero, null, HB.ad); this.hkGor = {}; this.hkSondu = false; this.safak = 0; this.safakAc = false; this.bazZoom = 0; Hikaye.npc = null; Hikaye.kiz = this.storyStage === 3; Hikaye.zuhre = Hikaye.kiz && Hikaye.gor.has(HB.yol1);
-        if (this.storyStage === 0) Hikaye.ac(HIKAYE.prolog, hero, bas, 'KADİM YARIK'); else bas();
-      }
-      AudioEngine.intensity = this.mode === 'story' ? 0 : 1;
-      AudioEngine.startMusic(stageIdx);
-      AudioEngine.setRealmAmbience((this.level && (this.level.realmId || (this.level.biome && this.level.biome.id))) || 'hub');
-      if (typeof RPGSystem !== 'undefined') {
-        RPGSystem.syncVisualGear();
-        RPGSystem.applyPlayerStats(this, false);
-      }
-      Input.syncDevicePrompts();
-      this.sayQuote(hero.quotes[0]);
-      this.updateHUD();
     },
-
+    openStorySwap(){
+      if(this.mode!=='story'||this.state!=='PLAYING'||Hikaye.acik||CinematicDirector.isActive()||
+        this.player.respawning||this.player.hp<=0||this.bossIntroTimer>0||this.ultCutInTimer>0||
+        document.querySelector('.modal.open'))return;
+      this.togglePause();
+      Squad.open(true,true);
+    },
+    swapStoryHero(hero){
+      const old=this.player;
+      if(this.mode!=='story'||this.state!=='PAUSED'||!SAVE.storyParty?.includes(hero.id)||old.respawning||old.hp<=0)return false;
+      const next=this.makePlayer(hero);
+      // Transfer only shared run state. Character-specific poses, summons and timers stay behind.
+      for(const k of ['x','y','vx','vy','facing','onGround','coyoteTimer','jumpsLeft','dropThroughTimer',
+        'lives','maxLives','checkpoint','collectedOrbs','staminaRegenDelay','staminaExhausted',
+        'invulnTimer','aegisUsed','rpgCritBuffTimer','rpgAegisTimer','furySecondWindUsed',
+        'skill1Cd','specialCd','ultCd','dashCd','rangedCd','parryLockout','kyStun','wallKickLock']){
+        if(k in old)next[k]=old[k];
+      }
+      this.player=next;
+      Carousel.index=CHARACTERS.indexOf(hero);
+      SAVE.storyLead=hero.id;
+      RPGSystem.applyPlayerStats(this,false);
+      next.hp=next.maxHp*(old.hp/old.maxHp);
+      next.mana=Math.min(old.mana,next.maxMana);
+      next.stamina=Math.min(old.stamina,next.maxStamina);
+      this.clone=null;
+      this.skillEvents=[];
+      this.vfx=this.vfx.filter(v=>v.p!==old);
+      this.afterimages=[];
+      this._hudCache={};
+      this.setHeroHUD(hero);
+      this.updateHUD();
+      this.spawnBurst(next.x,next.y-36,hero.accent,24,260,40,'rune');
+      AudioEngine.sfxPowerup();persistSave();
+      return true;
+    },
     setupSkillBar(hero) {
       if (!hero.skills) return;
       hero.skills.forEach((sk, idx) => {
@@ -49760,6 +49869,7 @@ window.KY3D=(()=>{
       if (mmWrap) mmWrap.classList.remove('visible');
 
       // Persist records
+      if (victory && this.mode==='story') SAVE.storyChapter=Math.min(this.storyStage+1,Sefer.count-1);
       if (victory && this.mode === 'story' && !SAVE.clearedStages.includes(this.storyStage)) {
         SAVE.clearedStages.push(this.storyStage);
       }
@@ -55446,6 +55556,7 @@ window.KY3D=(()=>{
         Input.endFrame();
         return;
       }
+      if (Squad.dialog.open) {Input.endFrame();return;}
       if (Hikaye.acik) { Hikaye.adim(dt); Input.endFrame(); return; } // hikâye sahnesi sürerken oyun bekler
 
       // Photo Mode simulation freeze + free camera pan/zoom
@@ -55463,11 +55574,14 @@ window.KY3D=(()=>{
         return;
       }
 
+      if(this.mode==='story' && this.state==='PLAYING' && Input.justPressed.has('KeyY')){
+        this.openStorySwap(); Input.endFrame();return;
+      }
       // Handle Carousel keyboard/gamepad navigation
       if (this.state === 'SELECT') {
         if (Input.pressed('left')) Carousel.step(-1);
         if (Input.pressed('right')) Carousel.step(1);
-        if (Input.pressed('confirm')) this.startRun();
+        if (Input.pressed('confirm')) this.mode==='story'?Squad.open():this.startRun();
         if (Input.pressed('pause')) {
           this.state = 'MENU';
           this.setScreen('screen-title');
@@ -59793,6 +59907,8 @@ window.KY3D=(()=>{
     }
   };
 
+  const Squad=createStorySquad(Game,CHARACTERS,SAVE,persistSave,Carousel,
+    h=>KY_MINI[h.id]||HERO_HD_PORTRAITS[h.id],()=>AudioEngine.sfxUiClick());
   Game.init();
   AnimStudio.init();
   CharVideoTheater.init();

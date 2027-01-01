@@ -1,0 +1,44 @@
+#kySquad{box-sizing:border-box;width:min(1120px,97vw);height:min(810px,96dvh);max-height:98dvh;max-width:98vw;margin:auto;padding:clamp(12px,2.6vh,28px);color:#f9f3dc;background:linear-gradient(#080d1bba,#080e21ed 55%,#080d1c),url(assets/sahneler/01.webp) center/cover;border:1px solid #b69759;border-radius:16px;box-shadow:0 30px 80px #000b;font:600 15px system-ui;overflow:hidden}
+#kySquad::backdrop{background:#030614db}
+#kySquad[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto minmax(0,1.22fr) auto;gap:clamp(7px,1.8vh,18px);animation:partyIn .3s ease-out}
+#kySquad :is(header,footer,.tools,.lineup){display:flex;align-items:center;gap:12px}
+#kySquad header div,#kySquad strong,#kySquad footer span{margin-right:auto}
+#kySquad small{color:#efcf87;letter-spacing:.17em;font:bold 11px system-ui}
+#kySquad h2{font:600 clamp(22px,4.2vh,42px) Georgia,serif;margin:3px 0}
+#kySquad :is(button,select,input){font:inherit;color:inherit;min-width:0;cursor:pointer;border:1px solid #52607a;border-radius:8px;background:#121c31;padding:10px 14px}
+#kySquad input{width:24%;cursor:text}
+#kySquad select{max-width:37%}
+#kySquad .lineup{align-items:stretch;gap:clamp(5px,1.2vw,16px)}
+#kySquad .member{position:relative;isolation:isolate;flex:1;display:flex;flex-direction:column;justify-content:end;text-align:left;overflow:hidden;background:linear-gradient(160deg,#1b29437d,#0d1229a6);border-color:var(--tone,#676d7b);animation:partyIn .38s backwards;animation-delay:calc(60ms * var(--i))}
+#kySquad .member.empty{border-style:dashed;justify-content:center;align-items:center;color:#bbcadf}
+#kySquad .member img,#kySquad .member:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 24%;z-index:-2;transition:transform .5s}
+#kySquad .member:after{content:"";background:linear-gradient(transparent 32%,#060b19f7);z-index:-1}
+#kySquad .member:hover img{transform:scale(1.08)}
+#kySquad .member small{position:absolute;left:7px;top:7px;background:#080d1ce3;padding:4px 8px;border-radius:4px}
+#kySquad .member b{font-size:clamp(13px,1.6vw,22px)}
+#kySquad .member span,#kySquad footer span{color:#b7c5dc;font-size:13px}
+#kySquad .roster{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));align-content:start;gap:6px;scrollbar-color:#928057 #10182b;touch-action:pan-y}
+#kySquad .roster button{display:flex;align-items:center;gap:8px;padding:4px;text-align:left;font-size:12px;overflow-wrap:anywhere}
+#kySquad .roster img{width:44px;height:46px;object-fit:cover;border-radius:5px}
+#kySquad button[aria-pressed=true],#kySquad button:hover:enabled{border-color:#ffd16c;box-shadow:inset 0 0 0 1px #ffd16c;background-color:#443327}
+#kySquad button:disabled{opacity:.45;cursor:default}
+#kySquad .go{background:linear-gradient(115deg,#efa42f,#ffdf87);color:#201610;font-weight:850;padding-inline:28px;white-space:nowrap}
+#kySquad.swap{height:min(460px,87dvh);grid-template-rows:auto 1fr auto}
+#kySquad [hidden],#kySquad.swap :is(.roster,.tools,select,.go){display:none}
+#screen-game .hud-portrait-box:has(#story-switch:not([hidden])){position:relative;pointer-events:auto}
+#story-switch{position:absolute;inset:0;z-index:5;pointer-events:auto;cursor:pointer;background:linear-gradient(135deg,transparent 65%,#101627 66%);color:#ffdb83;text-align:right;padding:50% 2px 0 0;border:none;font:bold 11px system-ui}
+@keyframes partyIn{from{opacity:0;transform:translateY(16px) scale(.97)}}
+@media(max-height:560px),(max-width:680px){
+ #kySquad{padding:8px;font-size:12px}
+ #kySquad h2{font-size:17px}
+ #kySquad :is(button,input,select){padding:6px}
+ #kySquad .member span,#kySquad header small{display:none}
+ #kySquad .member small{font-size:9px;top:2px;left:2px;padding:2px}
+ #kySquad .member b,#kySquad footer span{font-size:11px}
+ #kySquad .roster{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+ #kySquad .roster img{width:32px;height:35px}
+ #kySquad .roster button{font-size:10px}
+ #kySquad .go{padding-inline:12px}
+}
+@media(max-width:540px){#kySquad .lineup{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}#kySquad.swap{height:78dvh}}
+@media(prefers-reduced-motion:reduce){#kySquad[open],#kySquad .member{animation:none}}
