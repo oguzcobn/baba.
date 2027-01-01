@@ -1,0 +1,229 @@
+[
+ {
+  "tel": 1,
+  "sure": 56622,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    10951
+   ],
+   [
+    "Binalar yükseliyor",
+    11168
+   ],
+   [
+    "Sokak araları doluyor",
+    17479
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    26027
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    26087
+   ],
+   [
+    "Arazi seriliyor",
+    26971
+   ],
+   [
+    "Asfalt dökülüyor",
+    31143
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    34210
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    40503
+   ],
+   [
+    "Kampüsler kuruluyor",
+    41093
+   ],
+   [
+    "Boztepe kuruluyor",
+    41537
+   ],
+   [
+    "Mahalleler kuruluyor",
+    41832
+   ],
+   [
+    "Yollar çiziliyor",
+    44407
+   ],
+   [
+    "Sera Gölü doluyor",
+    45235
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    45521
+   ],
+   [
+    "Dükkânlar açılıyor",
+    46185
+   ],
+   [
+    "Trafik başlıyor",
+    46371
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    46585
+   ],
+   [
+    "Harita çiziliyor",
+    46594
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    46898
+   ],
+   [
+    "Meydan hazırlanıyor",
+    49834
+   ],
+   [
+    "Son hazırlık",
+    51475
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "t_tak1",
+  "sonuc": {
+   "n": 3780,
+   "en": [
+    161.2,
+    136.1,
+    105,
+    76.7,
+    61.6,
+    50.7,
+    50.3,
+    45.7,
+    43.3,
+    42.7,
+    31.2,
+    30.2,
+    29.8,
+    29.7,
+    28.4,
+    28.1,
+    25.8,
+    25.4,
+    24.1,
+    24.1,
+    23.5,
+    23.3,
+    23.1,
+    22.3,
+    21.1
+   ],
+   "p50": 3.2,
+   "p99": 15.9,
+   "y": "Atatürk Bulvarı,Şehit Refik Cesur Caddesi,Köseoğlu Caddesi,Devlet Sahil Yolu,Çukurçayır Evrendede Caddesi,Atatürk Bulvarı,Sera Gölü Caddesi,Cadde,Atatürk Bulvarı"
+  },
+  "takil": {
+   "say": 80,
+   "en": [
+    {
+     "ms": 6631.2,
+     "ic": "ciz app.js:15:57 6609.5 < son.ciz :18:36 6609.3 < ciz isik.js:309:4 6608.9 < render three.min.js:7:444927 6598.5 < renderBufferDirect three.min.js:7:432751 6497.4 < () three.min.js:7:432840 6476.1 < Jt three.min.js:7:440205 6372.6 < Kt three.min.js:7:441493 6372.3 < $t three.min.js:7:441704 6372.0 < Ea.getUniforms three.min.js:7:339483 6216.9 < D three.min.js:7:338200 6216.7 < getProgramInfoLog :0:-1 6147.0",
+     "oz": "getProgramInfoLog :0:-1 6147.0 < texSubImage2D :0:-1 96.8 < getShaderInfoLog :0:-1 35.6 < shaderSource :0:-1 33.3 < getX three.min.js:7:100179 22.3"
+    },
+    {
+     "ms": 162.7,
+     "ic": "tik world.js:541:4 142.4 < kenarUret world.js:564:18 142.2 < () world.js:579:378 104.0 < () world.js:547:35 103.1 < mal world.js:547:4 103.1 < cvs world.js:469:10 102.8 < kose yollar.js:29:5 85.0 < () yollar.js:29:28 81.6 < kopya world.js:537:6 33.8 < computeBoundingSphere three.min.js:7:105214 32.9 < fromBufferAttribute three.min.js:7:40037 21.8 < kaldirim cadde.js:74:9 17.9",
+     "oz": "() yollar.js:29:28 68.9 < fillRect :0:-1 12.9 < cvs world.js:469:10 10.2 < () cadde.js:74:40 8.4 < (garbage collector) :0:-1 7.2"
+    },
+    {
+     "ms": 146.2,
+     "ic": "traffic app.js:129:16 51.6 < havuz app.js:95:14 23.1 < tik yolkenari.js:46:4 13.9 < tik meydan.js:136:4 13.3 < heykelKur meydan.js:110:10 12.8 < B_ app.js:131:29 11.3 < () app.js:144:83 10.6 < kur oturma.js:33:4 10.4 < tik oturma.js:59:4 10.4 < ele oturma.js:30:4 9.9 < () oturma.js:30:177 9.6 < levha yolkenari.js:38:6 9.2",
+     "oz": "frame app.js:277:14 9.7 < (garbage collector) :0:-1 8.8 < havuz app.js:95:14 7.0 < rgL world.js:331:12 5.7 < computeVertexNormals three.min.js:7:108076 4.8"
+    },
+    {
+     "ms": 105.4,
+     "ic": "B_ app.js:131:29 100.2 < traffic app.js:129:16 100.2 < () app.js:144:83 99.9 < kur sofor.js:10:4 99.4 < koy sofor.js:21:4 99.4 < poz sofor.js:11:12 98.8 < otoPoz vehicle.js:224:7 97.1 < koy kokpit.js:28:4 96.9 < eller kokpit.js:37:6 96.9 < coz kokpit.js:12:4 95.8 < puan kokpit.js:22:13 63.3 < () kokpit.js:22:51 63.0",
+     "oz": "_v insan.js:27:39 26.6 < () kokpit.js:22:51 16.9 < Math.hypot yukleme.js:3:39 15.5 < clone three.min.js:7:34496 11.5 < () kokpit.js:23:122 9.3"
+    },
+    {
+     "ms": 77.6,
+     "ic": "B_ app.js:131:29 65.7 < traffic app.js:129:16 65.7 < () app.js:144:83 65.2 < koy sofor.js:21:4 64.3 < kur sofor.js:10:4 63.6 < poz sofor.js:11:12 63.1 < otoPoz vehicle.js:224:7 56.6 < eller kokpit.js:37:6 52.1 < koy kokpit.js:28:4 51.2 < coz kokpit.js:12:4 49.5 < puan kokpit.js:22:13 34.7 < () kokpit.js:22:51 32.1",
+     "oz": "_v insan.js:27:39 10.3 < () kokpit.js:22:51 8.5 < Math.hypot yukleme.js:3:39 6.5 < seg kokpit.js:16:56 5.9 < poz sofor.js:11:12 4.7"
+    },
+    {
+     "ms": 62.7,
+     "ic": "traffic app.js:129:16 53.2 < () app.js:144:83 52.8 < B_ app.js:131:29 52.4 < koy sofor.js:21:4 52.0 < kur sofor.js:10:4 51.7 < poz sofor.js:11:12 50.9 < otoPoz vehicle.js:224:7 44.7 < koy kokpit.js:28:4 44.5 < eller kokpit.js:37:6 44.5 < coz kokpit.js:12:4 43.6 < puan kokpit.js:22:13 31.7 < () kokpit.js:22:51 28.6",
+     "oz": "() kokpit.js:22:51 7.8 < seg kokpit.js:16:56 6.3 < _v insan.js:27:39 5.0 < (garbage collector) :0:-1 4.6 < We three.min.js:7:33910 3.7"
+    },
+    {
+     "ms": 54.1,
+     "ic": "now baba-sdk.js:33:14 49.9 < __ara :14:28 49.9 < B_ app.js:131:29 1.1 < traffic app.js:129:16 1.1 < canlandir player.js:160:10 0.9 < yuru player.js:80:5 0.9 < guncelle player.js:60:9 0.9 < () app.js:144:83 0.8 < now :0:-1 0.5 < ground world.js:462:15 0.5 < ornek animation.js:22:6 0.3 < yuruyus animation.js:26:8 0.3",
+     "oz": "now baba-sdk.js:33:14 49.4 < now :0:-1 0.5 < canlandir player.js:160:10 0.3 < ornek animation.js:22:6 0.3 < B_ app.js:131:29 0.3"
+    },
+    {
+     "ms": 53.4,
+     "ic": "mini app.js:229:60 17.0 < karo rota.js:19:5 15.9 < (garbage collector) :0:-1 9.5 < () rota.js:21:81 8.4 < tik world.js:541:4 8.1 < kenarUret world.js:564:18 7.6 < goster kent.js:191:7 5.9 < pano kent.js:182:5 3.9 < roadGap world.js:652:16 3.7 < cyl landmarks.js:9:4 3.6 < traffic app.js:129:16 3.3 < B_ app.js:131:29 2.8",
+     "oz": "(garbage collector) :0:-1 9.5 < () rota.js:21:81 8.4 < karo rota.js:19:5 4.1 < kenarUret world.js:564:18 3.3 < roadGap world.js:652:16 2.8"
+    },
+    {
+     "ms": 51.3,
+     "ic": "(garbage collector) :0:-1 47.9 < kenarUret world.js:564:18 1.4 < tik world.js:541:4 1.4 < mk world.js:578:10 0.5 < serit world.js:562:6 0.5 < ur world.js:550:4 0.5 < traffic app.js:129:16 0.5 < y ufuk.js:7:2 0.3 < gizli ufuk.js:16:6 0.3 < tik ufuk.js:19:4 0.3 < Si three.min.js:7:101793 0.3 < setIndex three.min.js:7:102455 0.3",
+     "oz": "(garbage collector) :0:-1 47.9 < frame app.js:277:14 0.7 < y ufuk.js:7:2 0.3 < Si three.min.js:7:101793 0.3 < jn three.min.js:7:63205 0.3"
+    },
+    {
+     "ms": 50.2,
+     "ic": "(garbage collector) :0:-1 31.8 < traffic app.js:129:16 8.9 < () app.js:144:83 6.6 < ur world.js:550:4 5.0 < kenarUret world.js:564:18 5.0 < tik world.js:541:4 5.0 < roadGap world.js:652:16 4.8 < B_ app.js:131:29 3.8 < ride app.js:154:13 1.8 < guncelle player.js:60:9 1.8 < kur app.js:121:4 1.7 < denizTik deniz.js:173:17 1.7",
+     "oz": "(garbage collector) :0:-1 31.8 < roadGap world.js:652:16 4.8 < () app.js:144:83 3.2 < B_ app.js:131:29 1.9 < ride app.js:154:13 1.8"
+    },
+    {
+     "ms": 45.6,
+     "ic": "B_ app.js:131:29 42.0 < () app.js:144:83 42.0 < traffic app.js:129:16 42.0 < kur sofor.js:10:4 41.4 < koy sofor.js:21:4 41.4 < poz sofor.js:11:12 40.8 < coz kokpit.js:12:4 36.0 < koy kokpit.js:28:4 36.0 < eller kokpit.js:37:6 36.0 < otoPoz vehicle.js:224:7 36.0 < puan kokpit.js:22:13 25.2 < () kokpit.js:22:51 23.9",
+     "oz": "() kokpit.js:22:51 6.8 < _v insan.js:27:39 4.1 < seg kokpit.js:16:56 3.8 < We three.min.js:7:33910 3.8 < poz sofor.js:11:12 3.2"
+    },
+    {
+     "ms": 43.4,
+     "ic": "traffic app.js:129:16 37.3 < B_ app.js:131:29 37.0 < () app.js:144:83 37.0 < kur sofor.js:10:4 36.5 < koy sofor.js:21:4 36.5 < poz sofor.js:11:12 34.9 < eller kokpit.js:37:6 30.8 < otoPoz vehicle.js:224:7 30.8 < koy kokpit.js:28:4 30.5 < coz kokpit.js:12:4 30.2 < puan kokpit.js:22:13 21.4 < () kokpit.js:22:51 19.5",
+     "oz": "_v insan.js:27:39 9.3 < () kokpit.js:22:51 5.1 < clone three.min.js:7:34496 4.8 < Math.hypot yukleme.js:3:39 3.5 < (garbage collector) :0:-1 3.1"
+    },
+    {
+     "ms": 31.9,
+     "ic": "traffic app.js:129:16 14.5 < havuz app.js:95:14 6.9 < B_ app.js:131:29 6.4 < () app.js:144:83 4.5 < vis app.js:269:21 3.9 < roadGap world.js:652:16 3.6 < tik world.js:541:4 3.5 < kenarUret world.js:564:18 3.2 < tik ufuk.js:19:4 3.2 < spawn app.js:97:14 2.5 < agr app.js:92:10 2.5 < gizli ufuk.js:16:6 2.1",
+     "oz": "havuz app.js:95:14 4.4 < frame app.js:277:14 2.7 < agr app.js:92:10 2.5 < roadGap world.js:652:16 2.4 < vis app.js:269:21 1.6"
+    },
+    {
+     "ms": 31.9,
+     "ic": "(garbage collector) :0:-1 25.6 < tik akicilik.js:119:4 5.3 < vis app.js:269:21 0.8 < serit world.js:562:6 0.3 < ur world.js:550:4 0.3 < kenarUret world.js:564:18 0.3 < tik world.js:541:4 0.3",
+     "oz": "(garbage collector) :0:-1 25.6 < tik akicilik.js:119:4 5.3 < vis app.js:269:21 0.8 < serit world.js:562:6 0.3"
+    }
+   ]
+  },
+  "olc": {
+   "cagri": 364,
+   "ucgen": 954710,
+   "cizms": 54,
+   "prog": 71,
+   "geo": 1922,
+   "doku": 589,
+   "js": 263,
+   "gtex": 369,
+   "gbuf": 318,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 33,
+  "konsol": []
+ }
+]
