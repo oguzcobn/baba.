@@ -34,9 +34,14 @@ const ALAN19={
    vec3 col=mix(vec3(.042,.051,.063)*skK,gokL(r,1.),smoothstep(-.09,.04,r.y));
    float k=smoothstep(.0,.05,min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y)));
    col=mix(col,tree.rgb,tree.a*k*smoothstep(.18,.4,d));
-   float fr=pow(1.-abs(dot(eye,normalize(n))),3.);
-   col*=mix(vec3(.22,.32,.53),vec3(.57,.73,.88),1.-smoothstep(7.,11.,lp.x))*(.87+.55*fr);
-   if(lp.y<4.)col=col*.24+vec3(.01,.008,.007);
+   // Cam yüzeyde eğik bakışta çevre yansıması artar, renk tonu hafifler.
+   float grazing=1.-clamp(abs(dot(eye,normalize(n))),0.,1.);
+   float g2=grazing*grazing;
+   float fr=.04+.96*g2*g2*grazing;
+   vec3 tint=mix(vec3(.22,.32,.53),vec3(.57,.73,.88),1.-smoothstep(7.,11.,lp.x));
+   float shop=1.-smoothstep(3.92,4.08,lp.y);
+   col=col*mix(tint*.87*mix(1.,.24,shop),vec3(.92,.96,1.),fr)
+       +vec3(.01,.008,.007)*shop*(1.-fr);
    col*=.94+.10*fract(sin(dot(floor(lp.xy/vec2(1.58,1.35)),vec2(5.23,16.4)))*11518.);
    gl_FragColor=vec4(col+vec3(.004,.007,.012),1.);
    #include <tonemapping_fragment>
