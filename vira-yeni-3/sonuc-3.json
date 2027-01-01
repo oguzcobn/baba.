@@ -1,0 +1,192 @@
+[
+ {
+  "tel": 0,
+  "sure": 144063,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    12249
+   ],
+   [
+    "Binalar yükseliyor",
+    12599
+   ],
+   [
+    "Sokak araları doluyor",
+    19198
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    29926
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    29963
+   ],
+   [
+    "Arazi seriliyor",
+    34384
+   ],
+   [
+    "Asfalt dökülüyor",
+    42706
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    47539
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    54153
+   ],
+   [
+    "Kampüsler kuruluyor",
+    54399
+   ],
+   [
+    "Boztepe kuruluyor",
+    54913
+   ],
+   [
+    "Mahalleler kuruluyor",
+    55360
+   ],
+   [
+    "Yollar çiziliyor",
+    75325
+   ],
+   [
+    "Sera Gölü doluyor",
+    75565
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    75876
+   ],
+   [
+    "Dükkânlar açılıyor",
+    76633
+   ],
+   [
+    "Trafik başlıyor",
+    76940
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    77162
+   ],
+   [
+    "Harita çiziliyor",
+    77174
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    77409
+   ],
+   [
+    "Meydan hazırlanıyor",
+    90463
+   ],
+   [
+    "Son hazırlık",
+    116723
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    117230
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "zagnos",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 906,
+   "ucgen": 3046716,
+   "cizms": 32,
+   "prog": 114,
+   "geo": 5092,
+   "doku": 607,
+   "js": 655,
+   "gtex": 1746,
+   "gbuf": 638,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 133,
+  "konsol": []
+ },
+ {
+  "ad": "kemik",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 825,
+   "ucgen": 2829892,
+   "cizms": 21,
+   "prog": 123,
+   "geo": 5182,
+   "doku": 611,
+   "js": 670,
+   "gtex": 1783,
+   "gbuf": 649,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 108,
+  "konsol": []
+ },
+ {
+  "ad": "radisson",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 468,
+   "ucgen": 2258793,
+   "cizms": 14,
+   "prog": 120,
+   "geo": 5187,
+   "doku": 610,
+   "js": 642,
+   "gtex": 1782,
+   "gbuf": 650,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 89,
+  "konsol": []
+ },
+ {
+  "ad": "selfie",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 1169,
+   "ucgen": 3783824,
+   "cizms": 44,
+   "prog": 156,
+   "geo": 5395,
+   "doku": 645,
+   "js": 644,
+   "gtex": 1857,
+   "gbuf": 682,
+   "grb": 53,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 747,
+  "konsol": []
+ }
+]
