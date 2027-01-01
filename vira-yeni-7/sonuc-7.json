@@ -1,0 +1,159 @@
+[
+ {
+  "tel": 0,
+  "sure": 101891,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    8557
+   ],
+   [
+    "Binalar yükseliyor",
+    8896
+   ],
+   [
+    "Sokak araları doluyor",
+    13163
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    19155
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    19180
+   ],
+   [
+    "Arazi seriliyor",
+    20802
+   ],
+   [
+    "Asfalt dökülüyor",
+    23915
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    27238
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    32167
+   ],
+   [
+    "Kampüsler kuruluyor",
+    32329
+   ],
+   [
+    "Boztepe kuruluyor",
+    32803
+   ],
+   [
+    "Mahalleler kuruluyor",
+    33109
+   ],
+   [
+    "Yollar çiziliyor",
+    49754
+   ],
+   [
+    "Sera Gölü doluyor",
+    49984
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    50258
+   ],
+   [
+    "Dükkânlar açılıyor",
+    50891
+   ],
+   [
+    "Trafik başlıyor",
+    51123
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    51272
+   ],
+   [
+    "Harita çiziliyor",
+    51284
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    51604
+   ],
+   [
+    "Meydan hazırlanıyor",
+    62085
+   ],
+   [
+    "Son hazırlık",
+    82207
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    82572
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "yer2",
+  "sonuc": [
+   "ortahisar  20   BISIKLET ride -2.8",
+   "ayasofya  21   BISIKLET ride -3.0",
+   "esiroglu  20   BISIKLET ride -2.4",
+   "akcahast  5   BISIKLET ride 2.7",
+   "hidirtepe  15   BISIKLET ride 1.7",
+   "livera  0   BISIKLET ride 6.1",
+   "hamsikoy  0   BISIKLET ride 6.2",
+   "erdogdu  20   BISIKLET ride -2.0",
+   "liman  19   BISIKLET ride -2.0",
+   "kosk  19   BISIKLET ride -2.0",
+   "kemik  19   BISIKLET ride 1000000000.0",
+   "tru  15   BISIKLET ride -2.8",
+   "kanuni_bah  22   BISIKLET ride -5.0",
+   "hanife  20   BISIKLET ride -1.5",
+   "forum  20   BISIKLET ride -2.8",
+   "botanik  21   BISIKLET ride 16.8",
+   "fatihdh  11   KAZA ride 1000000000.0",
+   "yavuzselim  6   YURU ride 1000000000.0",
+   "cobansapak  6   YURU ride -1.7",
+   "arkadas  6   YURU ride -1.9",
+   "coban  6   YURU ride 1000000000.0",
+   "comlekci  6   YURU ride -2.0",
+   "bedesten  6   YURU ride -2.8",
+   "erdogdulisesi  6   YURU ride -2.4",
+   "kal  6   YURU ride -2.5",
+   "tsclub2  6   YURU ride -2.5",
+   "simit  7   YURU ride -3.3",
+   "sera  6   YURU ride -2.0",
+   "ylise  7   YURU ride -2.4",
+   "cayocagi  6   YURU ride -2.8",
+   "kanuniAnit  6   YURU ride -3.5",
+   "ongan_tiyatro  6   YURU ride -1.1",
+   "ali_soylu  6   YURU ride -2.0",
+   "trabzon_lisesi  6   YURU ride -2.8",
+   "cudibey  6   YURU ride -2.8",
+   "maras_yaya  6   YURU ride -4.3",
+   "sehirmuze  7   YURU ride -2.2",
+   "ev_faroz  6   YURU ride -3.5",
+   "ev_boztepe  5   YURU ride -2.0",
+   "ev_meydan  7   YURU ride -2.2",
+   "mgz_ts2  6   YURU ride -3.3",
+   "mgz_bisiklet  6   YURU ride -3.0",
+   "mgz_yore  6   YURU ride -3.0",
+   "mgz_tatli  6   YURU ride -3.3",
+   "mgz_silah  6   YURU ride -2.8",
+   "mgz_aydin  7   YURU ride -1.6"
+  ],
+  "sn": 49,
+  "konsol": [
+   "warning: bolge akca TypeError: Cannot read properties of undefined (reading 'b')\n    at http://127.0.0.1:8123/games/trabzon-bisiklet/macka.js?v=77:31:61\n    at async Object.git (http://127.0.0.1:8123/games/trabzon-bisiklet/macka.js?v=77:186:7)"
+  ]
+ }
+]

@@ -1,0 +1,157 @@
+[
+ {
+  "tel": 0,
+  "sure": 112088,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    10085
+   ],
+   [
+    "Binalar yükseliyor",
+    10535
+   ],
+   [
+    "Sokak araları doluyor",
+    16511
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    23729
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    23767
+   ],
+   [
+    "Arazi seriliyor",
+    26674
+   ],
+   [
+    "Asfalt dökülüyor",
+    33416
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    37664
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    43773
+   ],
+   [
+    "Kampüsler kuruluyor",
+    43952
+   ],
+   [
+    "Boztepe kuruluyor",
+    44527
+   ],
+   [
+    "Mahalleler kuruluyor",
+    44885
+   ],
+   [
+    "Yollar çiziliyor",
+    59845
+   ],
+   [
+    "Sera Gölü doluyor",
+    60176
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    60514
+   ],
+   [
+    "Dükkânlar açılıyor",
+    61159
+   ],
+   [
+    "Trafik başlıyor",
+    61325
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    61573
+   ],
+   [
+    "Harita çiziliyor",
+    61583
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    61813
+   ],
+   [
+    "Meydan hazırlanıyor",
+    70233
+   ],
+   [
+    "Son hazırlık",
+    88181
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    88647
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "yer0",
+  "sonuc": [
+   "meydan  20   BISIKLET ride -2.0",
+   "zagnos  19   BISIKLET ride -4.5",
+   "sumela  15   BISIKLET ride 1000000000.0",
+   "akcaabat  8   BISIKLET ride 1000000000.0",
+   "hidirnebi  7   BISIKLET ride 1000000000.0",
+   "balikli  8   BISIKLET ride 1000000000.0",
+   "koyevi  12   BISIKLET ride 1000000000.0",
+   "zigana  15   BISIKLET ride 1000000000.0",
+   "yildizli  23   BISIKLET ride -2.4",
+   "boztepe  19   KAZA ride 1000000000.0",
+   "stat  6   YURU ride -2.0",
+   "ktu  6   YURU ride -3.0",
+   "havalimani  6   YURU ride -3.5",
+   "kanuni_boz  6   YURU ride -5.0",
+   "atapark  5   YURU ride 1000000000.0",
+   "bahcecik  6   YURU ride 1000000000.0",
+   "ahihastane  6   YURU ride 1000000000.0",
+   "medikal  6   YURU ride 1000000000.0",
+   "ayakavsak  7   YURU ride 1000000000.0",
+   "ipek  6   YURU ride -5.7",
+   "rahman  6   YURU ride -1.2",
+   "yat  6   YURU ride -3.0",
+   "tabakhane  6   YURU ride -2.5",
+   "ahievren  6   YURU ride 1000000000.0",
+   "ustgecit  6   YURU ride -1.6",
+   "zorlu  6   YURU ride -4.3",
+   "lara  5   YURU ride -3.3",
+   "barikat  7   YURU ride -4.3",
+   "seratesis  6   YURU ride -2.0",
+   "toki  6   YURU ride -2.0",
+   "batisur  7   YURU ride -3.0",
+   "milli_egitim  6   YURU ride -4.2",
+   "kazaz_km  6   YURU ride -2.0",
+   "subat24  6   YURU ride -2.8",
+   "cumhuriyet_oo  6   YURU ride -2.0",
+   "kamu_meydani  6   YURU ride -3.0",
+   "kostaki  6   YURU ride -2.8",
+   "carsicami  6   YURU ride -2.8",
+   "ev_erdogdu  6   YURU ride -2.4",
+   "ev_sera  7   YURU ride -2.8",
+   "ev_market  6   YURU ride -2.8",
+   "mgz_giyim  6   YURU ride -3.3",
+   "mgz_kofte  7   YURU ride -2.7",
+   "mgz_balik  6   YURU ride -2.8",
+   "mgz_manav  6   YURU ride -2.5",
+   "mgz_spor  6 kameraDuvar1  YURU ride -2.8"
+  ],
+  "sn": 67,
+  "konsol": []
+ }
+]

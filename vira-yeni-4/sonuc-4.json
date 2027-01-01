@@ -1,0 +1,131 @@
+[
+ {
+  "tel": 1,
+  "sure": 40542,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    6119
+   ],
+   [
+    "Binalar yükseliyor",
+    6209
+   ],
+   [
+    "Sokak araları doluyor",
+    9741
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    15039
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    15075
+   ],
+   [
+    "Arazi seriliyor",
+    15765
+   ],
+   [
+    "Asfalt dökülüyor",
+    18154
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    20407
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    24152
+   ],
+   [
+    "Kampüsler kuruluyor",
+    24444
+   ],
+   [
+    "Boztepe kuruluyor",
+    24777
+   ],
+   [
+    "Mahalleler kuruluyor",
+    25024
+   ],
+   [
+    "Yollar çiziliyor",
+    26367
+   ],
+   [
+    "Sera Gölü doluyor",
+    26780
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    27043
+   ],
+   [
+    "Dükkânlar açılıyor",
+    27437
+   ],
+   [
+    "Trafik başlıyor",
+    27522
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    27610
+   ],
+   [
+    "Harita çiziliyor",
+    27616
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    27787
+   ],
+   [
+    "Meydan hazırlanıyor",
+    29733
+   ],
+   [
+    "Son hazırlık",
+    30888
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    34420
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "may25",
+  "sonuc": {
+   "hata": {
+    "Cannot read properties of undefined (reading 'p')     at go (app.js?v=77:227:55)|    at window.__don (eval at evaluate (:290:30), <anonymous>:16:54)": 4
+   },
+   "nan": 0,
+   "mod": {
+    "BISIKLET": 3,
+    "INIS": 4,
+    "BEKLE": 132,
+    "YURU": 11,
+    "ZIPLA": 10,
+    "KONMA": 9,
+    "DUS": 1
+   },
+   "S": [
+    -10089,
+    342,
+    1380,
+    "ride"
+   ],
+   "js": 420
+  },
+  "sn": 73,
+  "konsol": []
+ }
+]
