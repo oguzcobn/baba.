@@ -1,41 +1,207 @@
 {
- "parca": 3,
- "eski": 0,
- "iz": 1,
+ "parca": 6,
+ "eski": false,
+ "iz": 0,
  "sahne": [
   {
-   "ad": "dokum",
-   "shot": 0,
-   "kare": 0,
+   "ad": "ufk_meydan",
    "p": 0,
-   "js": "__don('meydan');__k(4);__sus(30);__k(1);return __dokum()"
+   "js": "const fark=()=>{const W=640,H=360,t=window.__rt??=new THREE.WebGLRenderTarget(W,H,{type:THREE.UnsignedByteType}),oku=()=>{const b=new Uint8Array(W*H*4);R.info.reset();R.setRenderTarget(t);R.clear();R.render(scene,cam);R.readRenderTargetPixels(t,0,0,W,H,b);R.setRenderTarget(null);return[b,R.info.render.calls,R.info.render.triangles]};sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=false;const uy=on=>{UFK.on=on;UFK.x=1e9;UFK.tik();for(const c of CH.values())c.g.visible=Math.hypot(c.x-cam.position.x,c.z-cam.position.z)<UFK.F&&!c.uk};uy(1);const g=UFK.gz,a=oku();uy(0);const b=oku();uy(1);let n=0;for(let i=0;i<a[0].length;i+=4)if(Math.abs(a[0][i]-b[0][i])+Math.abs(a[0][i+1]-b[0][i+1])+Math.abs(a[0][i+2]-b[0][i+2])>24)n++;return{gizli:g+'/'+UFK.L.length,cagri:b[1]+'>'+a[1],ucgen:Math.round(b[2]/1e3)+'K>'+Math.round(a[2]/1e3)+'K',fark:n}};__don('meydan');__k(2);const o=[];for(const h of[S.h,S.h+2.1,S.h+4.2]){S.h=h;__sus(3);o.push(fark())}return o",
+   "kare": 0,
+   "olc": 0,
+   "shot": 0
   },
   {
-   "ad": "dokum_uzun",
-   "shot": 0,
-   "kare": 0,
-   "p": 0,
-   "js": "__don('uzun');__k(3);__k(1);return __dokum()"
-  },
-  {
-   "ad": "dokum_tel",
-   "shot": 0,
-   "tel": 1,
-   "kare": 0,
+   "ad": "ufk_uzun",
    "p": 1,
-   "js": "__don('meydan');__k(4);__sus(30);__k(1);return __dokum()"
+   "js": "const fark=()=>{const W=640,H=360,t=window.__rt??=new THREE.WebGLRenderTarget(W,H,{type:THREE.UnsignedByteType}),oku=()=>{const b=new Uint8Array(W*H*4);R.info.reset();R.setRenderTarget(t);R.clear();R.render(scene,cam);R.readRenderTargetPixels(t,0,0,W,H,b);R.setRenderTarget(null);return[b,R.info.render.calls,R.info.render.triangles]};sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=false;const uy=on=>{UFK.on=on;UFK.x=1e9;UFK.tik();for(const c of CH.values())c.g.visible=Math.hypot(c.x-cam.position.x,c.z-cam.position.z)<UFK.F&&!c.uk};uy(1);const g=UFK.gz,a=oku();uy(0);const b=oku();uy(1);let n=0;for(let i=0;i<a[0].length;i+=4)if(Math.abs(a[0][i]-b[0][i])+Math.abs(a[0][i+1]-b[0][i+1])+Math.abs(a[0][i+2]-b[0][i+2])>24)n++;return{gizli:g+'/'+UFK.L.length,cagri:b[1]+'>'+a[1],ucgen:Math.round(b[2]/1e3)+'K>'+Math.round(a[2]/1e3)+'K',fark:n}};__don('uzun');__k(2);const o=[];for(const h of[S.h,S.h+2.1,S.h+4.2]){S.h=h;__sus(3);o.push(fark())}return o",
+   "kare": 0,
+   "olc": 0,
+   "shot": 0
   },
   {
-   "ad": "aksam_bis",
-   "p": 2,
-   "kare": 6,
-   "js": "setSky(1);__don('ganita');__sus(90);const o=[];bike.traverse(c=>{if(c.isMesh){o.push([c.visible,c.material.type,c.material.opacity,c.material.transparent,c.geometry.type].join())}});return{d:OYN.d,bis:!!OYN.bis,v:bike.visible,lean:lean.visible,bp:bike.position.toArray(),S:[S.x,S.y,S.z],lp:lean.position.toArray(),lr:lean.rotation.toArray(),lc:lean.children.length,o:o.slice(0,20),man:MAN.g?.parent===lean}"
+   "ad": "ufk_ganita",
+   "p": 0,
+   "js": "const fark=()=>{const W=640,H=360,t=window.__rt??=new THREE.WebGLRenderTarget(W,H,{type:THREE.UnsignedByteType}),oku=()=>{const b=new Uint8Array(W*H*4);R.info.reset();R.setRenderTarget(t);R.clear();R.render(scene,cam);R.readRenderTargetPixels(t,0,0,W,H,b);R.setRenderTarget(null);return[b,R.info.render.calls,R.info.render.triangles]};sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=false;const uy=on=>{UFK.on=on;UFK.x=1e9;UFK.tik();for(const c of CH.values())c.g.visible=Math.hypot(c.x-cam.position.x,c.z-cam.position.z)<UFK.F&&!c.uk};uy(1);const g=UFK.gz,a=oku();uy(0);const b=oku();uy(1);let n=0;for(let i=0;i<a[0].length;i+=4)if(Math.abs(a[0][i]-b[0][i])+Math.abs(a[0][i+1]-b[0][i+1])+Math.abs(a[0][i+2]-b[0][i+2])>24)n++;return{gizli:g+'/'+UFK.L.length,cagri:b[1]+'>'+a[1],ucgen:Math.round(b[2]/1e3)+'K>'+Math.round(a[2]/1e3)+'K',fark:n}};__don('ganita');__k(2);const o=[];for(const h of[S.h,S.h+2.1,S.h+4.2]){S.h=h;__sus(3);o.push(fark())}return o",
+   "kare": 0,
+   "olc": 0,
+   "shot": 0
   },
   {
-   "ad": "aksam_bis2",
+   "ad": "ufk_ayasofya",
+   "p": 1,
+   "js": "const fark=()=>{const W=640,H=360,t=window.__rt??=new THREE.WebGLRenderTarget(W,H,{type:THREE.UnsignedByteType}),oku=()=>{const b=new Uint8Array(W*H*4);R.info.reset();R.setRenderTarget(t);R.clear();R.render(scene,cam);R.readRenderTargetPixels(t,0,0,W,H,b);R.setRenderTarget(null);return[b,R.info.render.calls,R.info.render.triangles]};sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=false;const uy=on=>{UFK.on=on;UFK.x=1e9;UFK.tik();for(const c of CH.values())c.g.visible=Math.hypot(c.x-cam.position.x,c.z-cam.position.z)<UFK.F&&!c.uk};uy(1);const g=UFK.gz,a=oku();uy(0);const b=oku();uy(1);let n=0;for(let i=0;i<a[0].length;i+=4)if(Math.abs(a[0][i]-b[0][i])+Math.abs(a[0][i+1]-b[0][i+1])+Math.abs(a[0][i+2]-b[0][i+2])>24)n++;return{gizli:g+'/'+UFK.L.length,cagri:b[1]+'>'+a[1],ucgen:Math.round(b[2]/1e3)+'K>'+Math.round(a[2]/1e3)+'K',fark:n}};__don('ayasofya');__k(2);const o=[];for(const h of[S.h,S.h+2.1,S.h+4.2]){S.h=h;__sus(3);o.push(fark())}return o",
+   "kare": 0,
+   "olc": 0,
+   "shot": 0
+  },
+  {
+   "ad": "ufk_boztepe",
+   "p": 0,
+   "js": "const fark=()=>{const W=640,H=360,t=window.__rt??=new THREE.WebGLRenderTarget(W,H,{type:THREE.UnsignedByteType}),oku=()=>{const b=new Uint8Array(W*H*4);R.info.reset();R.setRenderTarget(t);R.clear();R.render(scene,cam);R.readRenderTargetPixels(t,0,0,W,H,b);R.setRenderTarget(null);return[b,R.info.render.calls,R.info.render.triangles]};sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=false;const uy=on=>{UFK.on=on;UFK.x=1e9;UFK.tik();for(const c of CH.values())c.g.visible=Math.hypot(c.x-cam.position.x,c.z-cam.position.z)<UFK.F&&!c.uk};uy(1);const g=UFK.gz,a=oku();uy(0);const b=oku();uy(1);let n=0;for(let i=0;i<a[0].length;i+=4)if(Math.abs(a[0][i]-b[0][i])+Math.abs(a[0][i+1]-b[0][i+1])+Math.abs(a[0][i+2]-b[0][i+2])>24)n++;return{gizli:g+'/'+UFK.L.length,cagri:b[1]+'>'+a[1],ucgen:Math.round(b[2]/1e3)+'K>'+Math.round(a[2]/1e3)+'K',fark:n}};__don('boztepe');__k(2);const o=[];for(const h of[S.h,S.h+2.1,S.h+4.2]){S.h=h;__sus(3);o.push(fark())}return o",
+   "kare": 0,
+   "olc": 0,
+   "shot": 0
+  },
+  {
+   "ad": "ufk_stat",
+   "p": 1,
+   "js": "const fark=()=>{const W=640,H=360,t=window.__rt??=new THREE.WebGLRenderTarget(W,H,{type:THREE.UnsignedByteType}),oku=()=>{const b=new Uint8Array(W*H*4);R.info.reset();R.setRenderTarget(t);R.clear();R.render(scene,cam);R.readRenderTargetPixels(t,0,0,W,H,b);R.setRenderTarget(null);return[b,R.info.render.calls,R.info.render.triangles]};sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=false;const uy=on=>{UFK.on=on;UFK.x=1e9;UFK.tik();for(const c of CH.values())c.g.visible=Math.hypot(c.x-cam.position.x,c.z-cam.position.z)<UFK.F&&!c.uk};uy(1);const g=UFK.gz,a=oku();uy(0);const b=oku();uy(1);let n=0;for(let i=0;i<a[0].length;i+=4)if(Math.abs(a[0][i]-b[0][i])+Math.abs(a[0][i+1]-b[0][i+1])+Math.abs(a[0][i+2]-b[0][i+2])>24)n++;return{gizli:g+'/'+UFK.L.length,cagri:b[1]+'>'+a[1],ucgen:Math.round(b[2]/1e3)+'K>'+Math.round(a[2]/1e3)+'K',fark:n}};__don('stat');__k(2);const o=[];for(const h of[S.h,S.h+2.1,S.h+4.2]){S.h=h;__sus(3);o.push(fark())}return o",
+   "kare": 0,
+   "olc": 0,
+   "shot": 0
+  },
+  {
+   "ad": "ufk_yildizli",
+   "p": 0,
+   "js": "const fark=()=>{const W=640,H=360,t=window.__rt??=new THREE.WebGLRenderTarget(W,H,{type:THREE.UnsignedByteType}),oku=()=>{const b=new Uint8Array(W*H*4);R.info.reset();R.setRenderTarget(t);R.clear();R.render(scene,cam);R.readRenderTargetPixels(t,0,0,W,H,b);R.setRenderTarget(null);return[b,R.info.render.calls,R.info.render.triangles]};sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=false;const uy=on=>{UFK.on=on;UFK.x=1e9;UFK.tik();for(const c of CH.values())c.g.visible=Math.hypot(c.x-cam.position.x,c.z-cam.position.z)<UFK.F&&!c.uk};uy(1);const g=UFK.gz,a=oku();uy(0);const b=oku();uy(1);let n=0;for(let i=0;i<a[0].length;i+=4)if(Math.abs(a[0][i]-b[0][i])+Math.abs(a[0][i+1]-b[0][i+1])+Math.abs(a[0][i+2]-b[0][i+2])>24)n++;return{gizli:g+'/'+UFK.L.length,cagri:b[1]+'>'+a[1],ucgen:Math.round(b[2]/1e3)+'K>'+Math.round(a[2]/1e3)+'K',fark:n}};__don('yildizli');__k(2);const o=[];for(const h of[S.h,S.h+2.1,S.h+4.2]){S.h=h;__sus(3);o.push(fark())}return o",
+   "kare": 0,
+   "olc": 0,
+   "shot": 0
+  },
+  {
+   "ad": "ufk_havalimani",
+   "p": 1,
+   "js": "const fark=()=>{const W=640,H=360,t=window.__rt??=new THREE.WebGLRenderTarget(W,H,{type:THREE.UnsignedByteType}),oku=()=>{const b=new Uint8Array(W*H*4);R.info.reset();R.setRenderTarget(t);R.clear();R.render(scene,cam);R.readRenderTargetPixels(t,0,0,W,H,b);R.setRenderTarget(null);return[b,R.info.render.calls,R.info.render.triangles]};sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=false;const uy=on=>{UFK.on=on;UFK.x=1e9;UFK.tik();for(const c of CH.values())c.g.visible=Math.hypot(c.x-cam.position.x,c.z-cam.position.z)<UFK.F&&!c.uk};uy(1);const g=UFK.gz,a=oku();uy(0);const b=oku();uy(1);let n=0;for(let i=0;i<a[0].length;i+=4)if(Math.abs(a[0][i]-b[0][i])+Math.abs(a[0][i+1]-b[0][i+1])+Math.abs(a[0][i+2]-b[0][i+2])>24)n++;return{gizli:g+'/'+UFK.L.length,cagri:b[1]+'>'+a[1],ucgen:Math.round(b[2]/1e3)+'K>'+Math.round(a[2]/1e3)+'K',fark:n}};__don('havalimani');__k(2);const o=[];for(const h of[S.h,S.h+2.1,S.h+4.2]){S.h=h;__sus(3);o.push(fark())}return o",
+   "kare": 0,
+   "olc": 0,
+   "shot": 0
+  },
+  {
+   "ad": "ufk_ktu",
+   "p": 0,
+   "js": "const fark=()=>{const W=640,H=360,t=window.__rt??=new THREE.WebGLRenderTarget(W,H,{type:THREE.UnsignedByteType}),oku=()=>{const b=new Uint8Array(W*H*4);R.info.reset();R.setRenderTarget(t);R.clear();R.render(scene,cam);R.readRenderTargetPixels(t,0,0,W,H,b);R.setRenderTarget(null);return[b,R.info.render.calls,R.info.render.triangles]};sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=false;const uy=on=>{UFK.on=on;UFK.x=1e9;UFK.tik();for(const c of CH.values())c.g.visible=Math.hypot(c.x-cam.position.x,c.z-cam.position.z)<UFK.F&&!c.uk};uy(1);const g=UFK.gz,a=oku();uy(0);const b=oku();uy(1);let n=0;for(let i=0;i<a[0].length;i+=4)if(Math.abs(a[0][i]-b[0][i])+Math.abs(a[0][i+1]-b[0][i+1])+Math.abs(a[0][i+2]-b[0][i+2])>24)n++;return{gizli:g+'/'+UFK.L.length,cagri:b[1]+'>'+a[1],ucgen:Math.round(b[2]/1e3)+'K>'+Math.round(a[2]/1e3)+'K',fark:n}};__don('ktu');__k(2);const o=[];for(const h of[S.h,S.h+2.1,S.h+4.2]){S.h=h;__sus(3);o.push(fark())}return o",
+   "kare": 0,
+   "olc": 0,
+   "shot": 0
+  },
+  {
+   "ad": "ufk_liman",
+   "p": 1,
+   "js": "const fark=()=>{const W=640,H=360,t=window.__rt??=new THREE.WebGLRenderTarget(W,H,{type:THREE.UnsignedByteType}),oku=()=>{const b=new Uint8Array(W*H*4);R.info.reset();R.setRenderTarget(t);R.clear();R.render(scene,cam);R.readRenderTargetPixels(t,0,0,W,H,b);R.setRenderTarget(null);return[b,R.info.render.calls,R.info.render.triangles]};sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=false;const uy=on=>{UFK.on=on;UFK.x=1e9;UFK.tik();for(const c of CH.values())c.g.visible=Math.hypot(c.x-cam.position.x,c.z-cam.position.z)<UFK.F&&!c.uk};uy(1);const g=UFK.gz,a=oku();uy(0);const b=oku();uy(1);let n=0;for(let i=0;i<a[0].length;i+=4)if(Math.abs(a[0][i]-b[0][i])+Math.abs(a[0][i+1]-b[0][i+1])+Math.abs(a[0][i+2]-b[0][i+2])>24)n++;return{gizli:g+'/'+UFK.L.length,cagri:b[1]+'>'+a[1],ucgen:Math.round(b[2]/1e3)+'K>'+Math.round(a[2]/1e3)+'K',fark:n}};__don('liman');__k(2);const o=[];for(const h of[S.h,S.h+2.1,S.h+4.2]){S.h=h;__sus(3);o.push(fark())}return o",
+   "kare": 0,
+   "olc": 0,
+   "shot": 0
+  },
+  {
+   "ad": "ufk_forum",
+   "p": 0,
+   "js": "const fark=()=>{const W=640,H=360,t=window.__rt??=new THREE.WebGLRenderTarget(W,H,{type:THREE.UnsignedByteType}),oku=()=>{const b=new Uint8Array(W*H*4);R.info.reset();R.setRenderTarget(t);R.clear();R.render(scene,cam);R.readRenderTargetPixels(t,0,0,W,H,b);R.setRenderTarget(null);return[b,R.info.render.calls,R.info.render.triangles]};sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=false;const uy=on=>{UFK.on=on;UFK.x=1e9;UFK.tik();for(const c of CH.values())c.g.visible=Math.hypot(c.x-cam.position.x,c.z-cam.position.z)<UFK.F&&!c.uk};uy(1);const g=UFK.gz,a=oku();uy(0);const b=oku();uy(1);let n=0;for(let i=0;i<a[0].length;i+=4)if(Math.abs(a[0][i]-b[0][i])+Math.abs(a[0][i+1]-b[0][i+1])+Math.abs(a[0][i+2]-b[0][i+2])>24)n++;return{gizli:g+'/'+UFK.L.length,cagri:b[1]+'>'+a[1],ucgen:Math.round(b[2]/1e3)+'K>'+Math.round(a[2]/1e3)+'K',fark:n}};__don('forum');__k(2);const o=[];for(const h of[S.h,S.h+2.1,S.h+4.2]){S.h=h;__sus(3);o.push(fark())}return o",
+   "kare": 0,
+   "olc": 0,
+   "shot": 0
+  },
+  {
+   "ad": "ufk_kosk",
+   "p": 1,
+   "js": "const fark=()=>{const W=640,H=360,t=window.__rt??=new THREE.WebGLRenderTarget(W,H,{type:THREE.UnsignedByteType}),oku=()=>{const b=new Uint8Array(W*H*4);R.info.reset();R.setRenderTarget(t);R.clear();R.render(scene,cam);R.readRenderTargetPixels(t,0,0,W,H,b);R.setRenderTarget(null);return[b,R.info.render.calls,R.info.render.triangles]};sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=false;const uy=on=>{UFK.on=on;UFK.x=1e9;UFK.tik();for(const c of CH.values())c.g.visible=Math.hypot(c.x-cam.position.x,c.z-cam.position.z)<UFK.F&&!c.uk};uy(1);const g=UFK.gz,a=oku();uy(0);const b=oku();uy(1);let n=0;for(let i=0;i<a[0].length;i+=4)if(Math.abs(a[0][i]-b[0][i])+Math.abs(a[0][i+1]-b[0][i+1])+Math.abs(a[0][i+2]-b[0][i+2])>24)n++;return{gizli:g+'/'+UFK.L.length,cagri:b[1]+'>'+a[1],ucgen:Math.round(b[2]/1e3)+'K>'+Math.round(a[2]/1e3)+'K',fark:n}};__don('kosk');__k(2);const o=[];for(const h of[S.h,S.h+2.1,S.h+4.2]){S.h=h;__sus(3);o.push(fark())}return o",
+   "kare": 0,
+   "olc": 0,
+   "shot": 0
+  },
+  {
+   "ad": "ufk_erdogdu",
+   "p": 0,
+   "js": "const fark=()=>{const W=640,H=360,t=window.__rt??=new THREE.WebGLRenderTarget(W,H,{type:THREE.UnsignedByteType}),oku=()=>{const b=new Uint8Array(W*H*4);R.info.reset();R.setRenderTarget(t);R.clear();R.render(scene,cam);R.readRenderTargetPixels(t,0,0,W,H,b);R.setRenderTarget(null);return[b,R.info.render.calls,R.info.render.triangles]};sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=false;const uy=on=>{UFK.on=on;UFK.x=1e9;UFK.tik();for(const c of CH.values())c.g.visible=Math.hypot(c.x-cam.position.x,c.z-cam.position.z)<UFK.F&&!c.uk};uy(1);const g=UFK.gz,a=oku();uy(0);const b=oku();uy(1);let n=0;for(let i=0;i<a[0].length;i+=4)if(Math.abs(a[0][i]-b[0][i])+Math.abs(a[0][i+1]-b[0][i+1])+Math.abs(a[0][i+2]-b[0][i+2])>24)n++;return{gizli:g+'/'+UFK.L.length,cagri:b[1]+'>'+a[1],ucgen:Math.round(b[2]/1e3)+'K>'+Math.round(a[2]/1e3)+'K',fark:n}};__don('erdogdu');__k(2);const o=[];for(const h of[S.h,S.h+2.1,S.h+4.2]){S.h=h;__sus(3);o.push(fark())}return o",
+   "kare": 0,
+   "olc": 0,
+   "shot": 0
+  },
+  {
+   "ad": "ufk_sera",
+   "p": 1,
+   "js": "const fark=()=>{const W=640,H=360,t=window.__rt??=new THREE.WebGLRenderTarget(W,H,{type:THREE.UnsignedByteType}),oku=()=>{const b=new Uint8Array(W*H*4);R.info.reset();R.setRenderTarget(t);R.clear();R.render(scene,cam);R.readRenderTargetPixels(t,0,0,W,H,b);R.setRenderTarget(null);return[b,R.info.render.calls,R.info.render.triangles]};sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=false;const uy=on=>{UFK.on=on;UFK.x=1e9;UFK.tik();for(const c of CH.values())c.g.visible=Math.hypot(c.x-cam.position.x,c.z-cam.position.z)<UFK.F&&!c.uk};uy(1);const g=UFK.gz,a=oku();uy(0);const b=oku();uy(1);let n=0;for(let i=0;i<a[0].length;i+=4)if(Math.abs(a[0][i]-b[0][i])+Math.abs(a[0][i+1]-b[0][i+1])+Math.abs(a[0][i+2]-b[0][i+2])>24)n++;return{gizli:g+'/'+UFK.L.length,cagri:b[1]+'>'+a[1],ucgen:Math.round(b[2]/1e3)+'K>'+Math.round(a[2]/1e3)+'K',fark:n}};__don('sera');__k(2);const o=[];for(const h of[S.h,S.h+2.1,S.h+4.2]){S.h=h;__sus(3);o.push(fark())}return o",
+   "kare": 0,
+   "olc": 0,
+   "shot": 0
+  },
+  {
+   "ad": "ufk_sure",
+   "p": 0,
+   "js": "let t=performance.now();for(let i=0;i<20;i++){UFK.x=1e9;UFK.tik()}return [(performance.now()-t)/20,UFK.L.length]",
+   "kare": 0,
+   "shot": 0
+  },
+  {
+   "ad": "araba_on",
    "p": 2,
-   "kare": 20,
-   "js": "__sab=[S.x-3,S.y+1.3,S.z-3,S.x,S.y+.8,S.z];return [clock,SAAT.t,skyI]"
+   "js": "__don('meydan');__k(1);__sus(200);const c=cars.a.filter(c=>c.r&&c.gx!==undefined&&!c.tr).sort((a,b)=>Math.hypot(a.gx-S.x,a.gz-S.z)-Math.hypot(b.gx-S.x,b.gz-S.z))[0];window.__c=c;const y=ground(c.gx,c.gz);S.x=c.gx+3;S.z=c.gz+12;S.y=y;const o=son.ciz;for(let i=0;i<14;i++){const s=Math.sin(c.hh),k=Math.cos(c.hh);__sab=__sab||[c.gx+s*9+k*2,y+1.3,c.gz-k*9+s*2,c.gx+s*3,y+.55,c.gz-k*3];frame(1/60);await 0}return [c.cv,son.kU.kN.value]",
+   "kare": 0
+  },
+  {
+   "ad": "araba_arka",
+   "p": 2,
+   "js": "__sab=null;const c=cars.a.filter(c=>c.r&&c.gx!==undefined&&!c.tr).sort((a,b)=>Math.hypot(a.gx-S.x,a.gz-S.z)-Math.hypot(b.gx-S.x,b.gz-S.z))[0];window.__c=c;const y=ground(c.gx,c.gz);S.x=c.gx+3;S.z=c.gz+12;S.y=y;const o=son.ciz;for(let i=0;i<14;i++){const s=Math.sin(c.hh),k=Math.cos(c.hh);__sab=[c.gx-s*4.4+k*1.7,y+1.2,c.gz+k*4.4+s*1.7,c.gx,y+.5,c.gz];frame(1/60);await 0}return [c.cv,son.kU.kN.value]",
+   "kare": 0
+  },
+  {
+   "ad": "stat_oto",
+   "p": 2,
+   "js": "__sab=null;__don('stat');__sus(60);const p=PRK.slice().sort((a,b)=>Math.hypot(a[0]-S.x,a[2]-S.z)-Math.hypot(b[0]-S.x,b[2]-S.z))[0];__sab=[S.x,S.y+2.2,S.z,p[0],p[1]+.6,p[2]];return [PRK.length,p]",
+   "kare": 10
+  },
+  {
+   "ad": "zebra",
+   "p": 2,
+   "js": "__sab=null;__don('meydan');__sus(30);return 1",
+   "kare": 10
+  },
+  {
+   "ad": "tel_gez",
+   "p": 3,
+   "js": "const o=[];for(const l of ['meydan','uzun','ganita','ayasofya','boztepe','stat','yildizli','ktu','meydan']){__don(l);__k(2);for(let i=0;i<60;i++)frame(1/60);o.push([l,Math.round(__gpu.buf/1e6),Math.round(__gpu.tex/1e6),Math.round(performance.memory.usedJSHeapSize/1e6),[...CH.values()].filter(c=>c.side).length,UFK.gz])}return o",
+   "kare": 3,
+   "tel": 1,
+   "hud": 1
+  },
+  {
+   "ad": "bis0",
+   "p": 4,
+   "js": "setSky(0);__don('uzun');__sus(90);return [OYN.d,bike.visible,lean.visible,bike.position.distanceTo(new THREE.Vector3(S.x,S.y,S.z)),bike.matrixWorld.elements[12]-S.x,cam.position.toArray(),S.h,OYN.bis?1:0,MAN.g.parent===lean]",
+   "kare": 10
+  },
+  {
+   "ad": "bis1",
+   "p": 4,
+   "js": "setSky(1);__don('ganita');__sus(90);return [OYN.d,bike.visible,lean.visible,bike.position.distanceTo(new THREE.Vector3(S.x,S.y,S.z)),bike.matrixWorld.elements[12]-S.x,cam.position.toArray(),S.h,OYN.bis?1:0,MAN.g.parent===lean]",
+   "kare": 10
+  },
+  {
+   "ad": "bis2",
+   "p": 4,
+   "js": "setSky(2);__don('uzun');__sus(90);return [OYN.d,bike.visible,lean.visible,bike.position.distanceTo(new THREE.Vector3(S.x,S.y,S.z)),bike.matrixWorld.elements[12]-S.x,cam.position.toArray(),S.h,OYN.bis?1:0,MAN.g.parent===lean]",
+   "kare": 10
+  },
+  {
+   "ad": "bis3",
+   "p": 4,
+   "js": "setSky(1);__don('uzun');__sus(90);return [OYN.d,bike.visible,lean.visible,bike.position.distanceTo(new THREE.Vector3(S.x,S.y,S.z)),bike.matrixWorld.elements[12]-S.x,cam.position.toArray(),S.h,OYN.bis?1:0,MAN.g.parent===lean]",
+   "kare": 10
+  },
+  {
+   "ad": "bis4",
+   "p": 4,
+   "js": "setSky(4);__don('uzun');__sus(90);return [OYN.d,bike.visible,lean.visible,bike.position.distanceTo(new THREE.Vector3(S.x,S.y,S.z)),bike.matrixWorld.elements[12]-S.x,cam.position.toArray(),S.h,OYN.bis?1:0,MAN.g.parent===lean]",
+   "kare": 10
+  },
+  {
+   "ad": "bis5",
+   "p": 4,
+   "js": "setSky(4);__don('ganita');__sus(90);return [OYN.d,bike.visible,lean.visible,bike.position.distanceTo(new THREE.Vector3(S.x,S.y,S.z)),bike.matrixWorld.elements[12]-S.x,cam.position.toArray(),S.h,OYN.bis?1:0,MAN.g.parent===lean]",
+   "kare": 10
+  },
+  {
+   "ad": "m_meydan",
+   "p": 5,
+   "js": "__don('meydan');__k(3);return {sus:__sus(240)}",
+   "kare": 5
+  },
+  {
+   "ad": "surus",
+   "p": 5,
+   "js": "__don('meydan');for(let i=0;i<300&&!ANI.ok3;i++){__sus(1);await new Promise(r=>setTimeout(r,20))}const v=VHC.A.find(v=>!v.iki&&!v.tekne&&v.erisim==='kendi')||VHC.A[0];const w=v.w(-v.W-1.2,.2);S.x=w[0];S.z=w[2];S.y=ground(w[0],w[2]);S.v=0;__sus(20);const e1=OYN.d;if(OYN.d==='BISIKLET')OYN.in();for(let i=0;i<4;i++)__sus(60);v.erisim='acik';const b=VHC.bin(v,0);for(let i=0;i<14;i++){__sus(60);await new Promise(r=>setTimeout(r,5))}return {e1,b,d:OYN.d,ak:!!VHC.ak,ad:v.ad,f:Object.keys(OYN).slice(0,80).join()}",
+   "kare": 10,
+   "hud": 1
   }
  ]
 }

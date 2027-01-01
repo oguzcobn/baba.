@@ -524,6 +524,10 @@ const egri=(A,B,ta,tb,f)=>{const L=Math.hypot(B[0]-A[0],B[1]-A[1]),f2=f*f,f3=f2*
 /* üretici: her adımda durabilir; oyun sırasında KNR.tik kare payı kadar ilerletir, buildSide tek seferde bitirir */
 function buildSide(C){for(const _ of KNR.is(C));}
 const KNR={C:null,g:null,q:[],
+ /* uzaklaşılan parçanın kaldırımı bellekten çıkar, dönünce yeniden kurulur: gezdikçe bellek dolmaz */
+ birak(C){for(const o of C.side.children)o.geometry.dispose();C.g.remove(C.side);C.side=null;C.sg=C.sg0;C.sg0=null},
+ /* telefonda karta giden ağın işlemci kopyası boşalır */
+ kopya(s){const b=function(){this.array=null};for(const o of s.children){const g=o.geometry;g.computeBoundingSphere();for(const k in g.attributes)g.attributes[k].onUpload(b);g.index?.onUpload(b)}},
  is(C){if(KNR.C===C&&KNR.g){const g=KNR.g;KNR.C=KNR.g=null;return g}return kenarUret(C)},
  tik(butce){if(!KNR.g){while(KNR.q.length&&!KNR.q[0].sg)KNR.q.shift();const C=KNR.q.shift();if(!C)return;KNR.C=C;KNR.g=kenarUret(C)}const t=performance.now();do{if(KNR.g.next().done){KNR.C=KNR.g=null;return}}while(performance.now()-t<butce)}};
 /* kavşak köşeleri: iki yolun kaldırımı burada tek parça olur. Yolların uzaklık alanından yarım metrelik ızgarada kesilir:
@@ -555,7 +559,7 @@ function*kenarUret(C){const P=[],N=[],U=[],IS={mrs:[],main:[],street:[],lane:[]}
 const dm=[mb(),mb(),mb()],bm=[mb(),mb(),mb()],ym={};yield*KSE.ur(dh,dm,bm,ym);yield;
  const oz={};
  const mk=(p,n,u,ix,m)=>{const g=new THREE.BufferGeometry(),ay=p===P?oz:{};/* aynı köşe verisi dört kez değil bir kez yüklenir */g.setAttribute('position',ay.p??=new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',ay.n??=new THREE.Float32BufferAttribute(n,3));if(u)g.setAttribute('uv',ay.u??=new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);const o=new THREE.Mesh(g,m);o.receiveShadow=true;return o};
- const yan=new THREE.Group();for(const k in IS)if(IS[k].length){yan.add(mk(P,N,U,IS[k],MAT['pave_'+k]||MAT.pave));yield}C.side=yan;if(zi.length)C.side.add(mk(zp,zp.map((_,k)=>k%3===1?1:0),null,zi,MAT.zebra));for(const k in ym)if(ym[k].i.length&&KSE.RM?.[k])C.side.add(mk(ym[k].p,ym[k].n,ym[k].u,ym[k].i,KSE.RM[k]));dm.forEach((d,q)=>{if(d.i.length)C.side.add(mk(d.p,d.n,d.u,d.i,KSE.mal(q)))});bm.forEach((d,q)=>{if(d.i.length)C.side.add(mk(d.p,d.n,d.u,d.i,MAT['pave_'+['lane','main','mrs'][q]]||MAT.pave))});C.g.add(C.side);C.sg=null}
+ const yan=new THREE.Group();for(const k in IS)if(IS[k].length){yan.add(mk(P,N,U,IS[k],MAT['pave_'+k]||MAT.pave));yield}C.side=yan;if(zi.length)C.side.add(mk(zp,zp.map((_,k)=>k%3===1?1:0),null,zi,MAT.zebra));for(const k in ym)if(ym[k].i.length&&KSE.RM?.[k])C.side.add(mk(ym[k].p,ym[k].n,ym[k].u,ym[k].i,KSE.RM[k]));dm.forEach((d,q)=>{if(d.i.length)C.side.add(mk(d.p,d.n,d.u,d.i,KSE.mal(q)))});bm.forEach((d,q)=>{if(d.i.length)C.side.add(mk(d.p,d.n,d.u,d.i,MAT['pave_'+['lane','main','mrs'][q]]||MAT.pave))});C.g.add(C.side);C.sg0=C.sg;C.sg=null;if(TEL)KNR.kopya(C.side)}
 const uzunTex=()=>cvs(1024,1024,g=>{g.fillStyle='#8f8e88';g.fillRect(0,0,1024,1024);for(let r=0;r<64;r++)for(let c=-1;c<34;c++){const v=172+h2(r+7,c+3)*34-(h2(c,r)<.12?22:0)|0;g.fillStyle=`rgb(${v},${v},${v-4})`;g.fillRect(c*32+(r%2)*16+1,r*16+1,30,14)}
  // orta oluk ve kenar bordürü: iri açık granit
  for(const[x,w]of[[488,48],[0,40],[984,40]])for(let r=0;r<11;r++){const v=196+h2(r,x)*18|0;g.fillStyle='#8b8a84';g.fillRect(x-2,r*93.1,w+4,93.1);g.fillStyle=`rgb(${v},${v-1},${v-6})`;g.fillRect(x,r*93.1+1.5,w,90)}g.fillStyle='rgba(60,58,54,.35)';g.fillRect(508,0,8,1024);
@@ -737,7 +741,11 @@ async function buildWorld(scene){await YUKLE.adim("Şehrin dokusu hazırlanıyor
   m.n=m.p.map((_,k)=>k%3===1?1:0);const o=mesh(m,MAT.gnd);o.geometry.computeVertexNormals();o.geometry.setAttribute('aF',new THREE.Float32BufferAttribute(aF,1));scene.add(o)}
  // yollar
  await YUKLE.adim("Asfalt dökülüyor",.45);const RM={};for(const t of['walk','park'])RM[t]=roadMat(roadTex(t),t==='walk'?-5:-3,1.2);RM.cobble=roadMat(TX.parke,-3,1,TX.parkeN);RM.uzun=roadMat((()=>{const t=uzunTex();t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t})(),-5,1);RM.agrega=roadMat(MRS.agrega(),-5,1);RM.karo=roadMat(MRS.kaldirim(1),-3,1);{const p=MRS.parke();RM.tasyol=roadMat(p,-8,1);RM.sira=roadMat(p,-3,1)}RM.gecis=roadMat(asphalt('lane'),-5);for(const t of['main','street'])RM[t]=roadMat(asphalt(t),-3);
- MAT.pave=roadMat(paving(),-1,1);MAT.pave.side=THREE.DoubleSide;for(const t of['main','lane'])(MAT['pave_'+t]=roadMat(YOL.kald(t),-1,1)).side=THREE.DoubleSide;(MAT.pave_mrs=roadMat(MRS.kaldirim(),-1,1)).side=THREE.DoubleSide;MAT.zebra=SM_({color:'#dedcd2',polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});
+ MAT.pave=roadMat(paving(),-1,1);MAT.pave.side=THREE.DoubleSide;for(const t of['main','lane'])(MAT['pave_'+t]=roadMat(YOL.kald(t),-1,1)).side=THREE.DoubleSide;(MAT.pave_mrs=roadMat(MRS.kaldirim(),-1,1)).side=THREE.DoubleSide;MAT.zebra=SM_({color:'#dedcd2',roughness:.72,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});
+ /* yaya geçidi boyası: lastik altında aşınmış, kirli; aşınan yerde alttaki parke ya da asfalt görünür */
+ MAT.zebra.customProgramCacheKey=()=>'zebra';MAT.zebra.onBeforeCompile=h=>{h.vertexShader=h.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vZb;').replace('#include <begin_vertex>','#include <begin_vertex>\nvZb=(modelMatrix*vec4(transformed,1.)).xz;');h.fragmentShader=h.fragmentShader.replace('#include <common>',`#include <common>
+varying vec2 vZb;float zh_(vec2 p){p=mod(p,289.);return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float zn_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(zh_(i),zh_(i+vec2(1.,0.)),f.x),mix(zh_(i+vec2(0.,1.)),zh_(i+1.),f.x),f.y);}`).replace('#include <color_fragment>',`#include <color_fragment>
+{float w_=max(fwidth(vZb.x),fwidth(vZb.y)),a_=zn_(vZb*1.7)*.55+zn_(vZb*6.1+3.)*.30+mix(.14,zn_(vZb*27.)*.28,smoothstep(.030,.008,w_));if(a_>.80)discard;diffuseColor.rgb=mix(diffuseColor.rgb*(.80+.20*zn_(vZb*.8+7.)),vec3(.13),smoothstep(.60,.80,a_)*.6);}`)};
  const SW=SM_({color:'#b9b3a7',polygonOffset:true,polygonOffsetFactor:-1.5,polygonOffsetUnits:-1.5});
  RM.lane=roadMat(asphalt('lane'),-2.4);KNB.RM=RM;
  YOL.mal(RM);YOL.cins();const YZ4={swd:1,agrega:1,karo:1,tasyol:1,sira:1,beton:1,kilit:1,bazalt:1};
