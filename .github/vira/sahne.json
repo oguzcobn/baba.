@@ -2,21 +2,27 @@
  "parca": 2,
  "eski": false,
  "iz": 0,
- "acprof": 1,
  "w": 960,
  "h": 540,
  "sahne": [
   {
-   "ad": "t_bos",
+   "ad": "t_tak1",
    "p": 0,
    "tel": 1,
-   "js": "return 1"
+   "js": "setSky(0);const c=son.ciz;const Y=RD.filter(r=>(r.t==='main'||r.t==='road'||r.t==='street')&&r.len>150).sort((a,b)=>b.len-a.len).slice(0,9);const mx=[];\ntry{for(const r of Y){const V=14;let s=0;const P=r.p,T=r.tan,st=r.len/(P.length-1);S.mode='ride';for(let k=0;k<420&&s<r.len-st;k++,s+=V/60){const i=Math.min(P.length-2,s/st|0),f=s/st-i;S.x=P[i][0]+(P[i+1][0]-P[i][0])*f;S.z=P[i][1]+(P[i+1][1]-P[i][1])*f;S.h=Math.atan2(T[i][0],-T[i][1]);S.v=V;son.ciz=()=>{};const t=performance.now();frame(1/60);const d=performance.now()-t;mx.push(d);__ara();if(k%30===29){son.ciz=c;await new Promise(r=>setTimeout(r,0))}}}}finally{son.ciz=c}\nmx.sort((a,b)=>b-a);return {n:mx.length,en:mx.slice(0,25).map(v=>+v.toFixed(1)),p50:+mx[mx.length>>1].toFixed(2),p99:+mx[mx.length*.01|0].toFixed(1),y:Y.map(r=>r.n).join()}",
+   "prof": 1,
+   "takil": 14,
+   "kare": 2
   },
   {
-   "ad": "bos",
+   "ad": "t_tak2",
    "p": 1,
-   "js": "return 1"
+   "tel": 1,
+   "js": "setSky(2);const c=son.ciz;const Y=RD.filter(r=>(r.t==='main'||r.t==='road'||r.t==='street')&&r.len>150).sort((a,b)=>b.len-a.len).slice(9,18);const mx=[];\ntry{for(const r of Y){const V=14;let s=0;const P=r.p,T=r.tan,st=r.len/(P.length-1);S.mode='ride';for(let k=0;k<420&&s<r.len-st;k++,s+=V/60){const i=Math.min(P.length-2,s/st|0),f=s/st-i;S.x=P[i][0]+(P[i+1][0]-P[i][0])*f;S.z=P[i][1]+(P[i+1][1]-P[i][1])*f;S.h=Math.atan2(T[i][0],-T[i][1]);S.v=V;son.ciz=()=>{};const t=performance.now();frame(1/60);const d=performance.now()-t;mx.push(d);__ara();if(k%30===29){son.ciz=c;await new Promise(r=>setTimeout(r,0))}}}}finally{son.ciz=c}\nmx.sort((a,b)=>b-a);return {n:mx.length,en:mx.slice(0,25).map(v=>+v.toFixed(1)),p50:+mx[mx.length>>1].toFixed(2),p99:+mx[mx.length*.01|0].toFixed(1),y:Y.map(r=>r.n).join()}",
+   "prof": 1,
+   "takil": 14,
+   "kare": 2
   }
  ],
- "cikti": "q"
+ "cikti": "x"
 }
