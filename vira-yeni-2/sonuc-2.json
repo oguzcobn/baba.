@@ -1,0 +1,152 @@
+[
+ {
+  "tel": 1,
+  "sure": 63822,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    11750
+   ],
+   [
+    "Binalar yükseliyor",
+    11975
+   ],
+   [
+    "Sokak araları doluyor",
+    17338
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    25164
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    25189
+   ],
+   [
+    "Arazi seriliyor",
+    26159
+   ],
+   [
+    "Asfalt dökülüyor",
+    30665
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    33654
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    40010
+   ],
+   [
+    "Kampüsler kuruluyor",
+    40758
+   ],
+   [
+    "Boztepe kuruluyor",
+    41188
+   ],
+   [
+    "Mahalleler kuruluyor",
+    41559
+   ],
+   [
+    "Yollar çiziliyor",
+    44473
+   ],
+   [
+    "Sera Gölü doluyor",
+    45145
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    45511
+   ],
+   [
+    "Dükkânlar açılıyor",
+    46171
+   ],
+   [
+    "Trafik başlıyor",
+    46392
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    46655
+   ],
+   [
+    "Harita çiziliyor",
+    46667
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    47003
+   ],
+   [
+    "Meydan hazırlanıyor",
+    50150
+   ],
+   [
+    "Son hazırlık",
+    51820
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    57371
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "t_gece_meydan",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 796,
+   "ucgen": 2303320,
+   "cizms": 27,
+   "prog": 121,
+   "geo": 2335,
+   "doku": 616,
+   "js": 270,
+   "gtex": 388,
+   "gbuf": 343,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 47,
+  "konsol": []
+ },
+ {
+  "ad": "t_ganita",
+  "sonuc": [
+   356,
+   -308,
+   0
+  ],
+  "olc": {
+   "cagri": 263,
+   "ucgen": 505104,
+   "cizms": 17,
+   "prog": 157,
+   "geo": 2285,
+   "doku": 617,
+   "js": 263,
+   "gtex": 391,
+   "gbuf": 339,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 20,
+  "konsol": []
+ }
+]

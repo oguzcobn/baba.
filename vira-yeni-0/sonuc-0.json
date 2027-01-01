@@ -1,0 +1,190 @@
+[
+ {
+  "tel": 1,
+  "sure": 66943,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    12922
+   ],
+   [
+    "Binalar yükseliyor",
+    13105
+   ],
+   [
+    "Sokak araları doluyor",
+    19066
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    27175
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    27217
+   ],
+   [
+    "Arazi seriliyor",
+    28281
+   ],
+   [
+    "Asfalt dökülüyor",
+    32650
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    35868
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    42458
+   ],
+   [
+    "Kampüsler kuruluyor",
+    43127
+   ],
+   [
+    "Boztepe kuruluyor",
+    43455
+   ],
+   [
+    "Mahalleler kuruluyor",
+    43868
+   ],
+   [
+    "Yollar çiziliyor",
+    46908
+   ],
+   [
+    "Sera Gölü doluyor",
+    47955
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    48394
+   ],
+   [
+    "Dükkânlar açılıyor",
+    49014
+   ],
+   [
+    "Trafik başlıyor",
+    49141
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    49278
+   ],
+   [
+    "Harita çiziliyor",
+    49285
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    49529
+   ],
+   [
+    "Meydan hazırlanıyor",
+    52701
+   ],
+   [
+    "Son hazırlık",
+    54286
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    61024
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "t_surus",
+  "sonuc": [
+   {
+    "ad": "sedan",
+    "d": "ARACTA",
+    "mt": 1,
+    "vt": 2,
+    "gz": 1,
+    "yk": 22.781921447944825,
+    "hs": 0,
+    "enh": 13.34,
+    "yol": 26.7,
+    "hata": [
+     58,
+     36
+    ]
+   }
+  ],
+  "olc": {
+   "cagri": 631,
+   "ucgen": 1840773,
+   "cizms": 18,
+   "prog": 157,
+   "geo": 2307,
+   "doku": 610,
+   "js": 305,
+   "gtex": 382,
+   "gbuf": 343,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 58,
+  "konsol": []
+ },
+ {
+  "ad": "t_b_macka",
+  "sonuc": "macka",
+  "olc": {
+   "cagri": 267,
+   "ucgen": 418203,
+   "cizms": 17,
+   "prog": 157,
+   "geo": 2456,
+   "doku": 610,
+   "js": 368,
+   "gtex": 382,
+   "gbuf": 334,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 20,
+  "konsol": []
+ },
+ {
+  "ad": "t_forum",
+  "sonuc": [
+   2742,
+   564,
+   0
+  ],
+  "olc": {
+   "cagri": 373,
+   "ucgen": 1385606,
+   "cizms": 14,
+   "prog": 160,
+   "geo": 2534,
+   "doku": 610,
+   "js": 339,
+   "gtex": 382,
+   "gbuf": 339,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 19,
+  "konsol": []
+ }
+]
