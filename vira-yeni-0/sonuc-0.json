@@ -1,0 +1,433 @@
+[
+ {
+  "tel": 1,
+  "sure": 62548,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    9665
+   ],
+   [
+    "Binalar yükseliyor",
+    9860
+   ],
+   [
+    "Sokak araları doluyor",
+    16816
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    25043
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    25100
+   ],
+   [
+    "Arazi seriliyor",
+    26011
+   ],
+   [
+    "Asfalt dökülüyor",
+    30270
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    33415
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    39756
+   ],
+   [
+    "Kampüsler kuruluyor",
+    40200
+   ],
+   [
+    "Boztepe kuruluyor",
+    40585
+   ],
+   [
+    "Mahalleler kuruluyor",
+    40981
+   ],
+   [
+    "Yollar çiziliyor",
+    43463
+   ],
+   [
+    "Sera Gölü doluyor",
+    44339
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    44639
+   ],
+   [
+    "Dükkânlar açılıyor",
+    45194
+   ],
+   [
+    "Trafik başlıyor",
+    45308
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    45470
+   ],
+   [
+    "Harita çiziliyor",
+    45482
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    45727
+   ],
+   [
+    "Meydan hazırlanıyor",
+    48863
+   ],
+   [
+    "Son hazırlık",
+    50588
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    56017
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "t_yuk",
+  "sonuc": {
+   "kb": 87,
+   "tex": 9,
+   "M": [
+    [
+     93,
+     12
+    ],
+    [
+     10,
+     30
+    ],
+    [
+     2,
+     120
+    ],
+    [
+     1,
+     150
+    ],
+    [
+     0,
+     2250
+    ]
+   ],
+   "L": [
+    [
+     93,
+     960,
+     "MeshStandardMaterial",
+     12,
+     "Scene"
+    ],
+    [
+     15,
+     251,
+     "MeshStandardMaterial",
+     1044,
+     "Scene"
+    ],
+    [
+     10,
+     174,
+     "MeshStandardMaterial",
+     63,
+     "Scene"
+    ],
+    [
+     3,
+     50,
+     "MeshStandardMaterial",
+     1512,
+     "Scene"
+    ],
+    [
+     2,
+     30,
+     "MeshStandardMaterial",
+     4,
+     "Scene"
+    ],
+    [
+     2,
+     34,
+     "MeshStandardMaterial",
+     27,
+     "Scene"
+    ],
+    [
+     2,
+     0,
+     "MeshStandardMaterial",
+     195,
+     "Scene"
+    ],
+    [
+     2,
+     0,
+     "MeshStandardMaterial",
+     100,
+     "Scene"
+    ],
+    [
+     2,
+     39,
+     "MeshStandardMaterial",
+     3960,
+     "Scene"
+    ],
+    [
+     2,
+     32,
+     "MeshStandardMaterial",
+     1008,
+     "Scene"
+    ],
+    [
+     2,
+     46,
+     "MeshStandardMaterial",
+     1512,
+     "Scene"
+    ],
+    [
+     2,
+     35,
+     "MeshStandardMaterial",
+     3960,
+     "Scene"
+    ],
+    [
+     1,
+     1,
+     "MeshStandardMaterial",
+     936,
+     "Scene"
+    ],
+    [
+     1,
+     3,
+     "MeshStandardMaterial",
+     972,
+     "Scene"
+    ],
+    [
+     1,
+     1,
+     "MeshStandardMaterial",
+     468,
+     "Scene"
+    ],
+    [
+     1,
+     4,
+     "MeshBasicMaterial",
+     4,
+     "Scene"
+    ],
+    [
+     1,
+     2,
+     "MeshBasicMaterial",
+     4,
+     "Scene"
+    ],
+    [
+     0,
+     0,
+     "MeshStandardMaterial",
+     26000,
+     "Scene"
+    ],
+    [
+     0,
+     0,
+     "MeshStandardMaterial",
+     26000,
+     "Scene"
+    ],
+    [
+     0,
+     0,
+     "MeshStandardMaterial",
+     27164,
+     "Scene"
+    ],
+    [
+     0,
+     0,
+     "MeshStandardMaterial",
+     27164,
+     "Scene"
+    ],
+    [
+     0,
+     1,
+     "MeshStandardMaterial",
+     29462,
+     "Scene"
+    ],
+    [
+     0,
+     1,
+     "MeshStandardMaterial",
+     29462,
+     "Scene"
+    ],
+    [
+     0,
+     0,
+     "MeshStandardMaterial",
+     26012,
+     "Scene"
+    ],
+    [
+     0,
+     0,
+     "MeshStandardMaterial",
+     26012,
+     "Scene"
+    ],
+    [
+     0,
+     5,
+     "MeshStandardMaterial",
+     1684,
+     "Scene"
+    ],
+    [
+     0,
+     5,
+     "MeshStandardMaterial",
+     1684,
+     "Scene"
+    ],
+    [
+     0,
+     3,
+     "MeshStandardMaterial",
+     2932,
+     "Scene"
+    ],
+    [
+     0,
+     2,
+     "MeshStandardMaterial",
+     2932,
+     "Scene"
+    ],
+    [
+     0,
+     0,
+     "MeshStandardMaterial",
+     27338,
+     "Scene"
+    ],
+    [
+     0,
+     0,
+     "MeshStandardMaterial",
+     27338,
+     "Scene"
+    ],
+    [
+     0,
+     7,
+     "MeshStandardMaterial",
+     1720,
+     "Scene"
+    ],
+    [
+     0,
+     0,
+     "MeshStandardMaterial",
+     5231,
+     "Scene"
+    ],
+    [
+     0,
+     0,
+     "MeshStandardMaterial",
+     5669,
+     "Scene"
+    ],
+    [
+     0,
+     1,
+     "MeshStandardMaterial",
+     4372,
+     "Scene"
+    ],
+    [
+     0,
+     1,
+     "MeshStandardMaterial",
+     4426,
+     "Scene"
+    ],
+    [
+     0,
+     0,
+     "MeshStandardMaterial",
+     4883,
+     "Scene"
+    ],
+    [
+     0,
+     0,
+     "MeshStandardMaterial",
+     4248,
+     "Scene"
+    ],
+    [
+     0,
+     0,
+     "MeshStandardMaterial",
+     5436,
+     "Scene"
+    ],
+    [
+     0,
+     0,
+     "MeshStandardMaterial",
+     5557,
+     "Scene"
+    ]
+   ]
+  },
+  "olc": {
+   "cagri": 526,
+   "ucgen": 1500241,
+   "cizms": 70,
+   "prog": 143,
+   "geo": 2310,
+   "doku": 613,
+   "js": 291,
+   "gtex": 386,
+   "gbuf": 342,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 95,
+  "konsol": []
+ }
+]
