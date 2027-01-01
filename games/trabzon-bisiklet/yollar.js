@@ -25,6 +25,8 @@ const YOL={M:[],h:new Map(),w:2.3,
   // merdiven betonu
   g.fillStyle='#a5a197';g.fillRect(0,0,w,w);leke(24,'rgba(84,80,70,.26)',24,110);leke(9,'rgba(74,88,56,.24)',14,60);kum(11000,90,215,.25);for(let i=0;i<7;i++){let x=R(i,21)*w,y=R(i,22)*w,a=R(i,23)*6.28;g.strokeStyle='rgba(50,47,42,.45)';g.lineWidth=1.2;g.beginPath();g.moveTo(x,y);for(let k=0;k<12;k++){a+=(R(i,30+k)-.5);x+=Math.cos(a)*13;y+=Math.sin(a)*13;g.lineTo(x,y)}g.stroke()}})},
  mal(RM){for(const t of['beton','kilit','bazalt'])RM[t]=roadMat(YOL.doku(t),-2.6,1);YOL.mer=MKIND('yol',{map:YOL.doku('mer'),side:THREE.DoubleSide})},
+ /* kavşak köşesi: ara sokakta dökme beton, ana yolda kilitli taş; bordürsüz, dört yana döşenir (4 m) */
+ kose(q){return cvs(512,512,(g,w)=>{let sd=q?71:43;const R=()=>(sd=(sd*1103515245+12345)&2147483647)/2147483647;g.fillStyle=q?'#65635e':'#98958c';g.fillRect(0,0,w,w);if(q){const a=w/20,b=w/40;for(let r=0;r<40;r++)for(let c=-1;c<20;c++){const v=(R()-.5)*22;g.fillStyle=`rgb(${150+v},${149+v},${143+v})`;g.fillRect(c*a+(r%2)*a/2+1,r*b+1,a-2,b-2)}}else{g.fillStyle='rgba(52,50,46,.45)';for(const y of[0,w/2]){g.fillRect(0,y,w,2);g.fillRect(y,0,2,w)}}for(let i=0;i<12000;i++){const v=100+R()*100;g.fillStyle=`rgba(${v},${v-2},${v-7},.25)`;g.fillRect(R()*w,R()*w,2,2)}})},
  /* kaldırım kaplaması: ara sokakta dökme beton, ana yolda sarı kabartmalı şerit */
  kald(tip){return cvs(512,1024,(g,w,h)=>{const m=w/2.42;let sd=tip==='lane'?31:59;const R=()=>(sd=(sd*1103515245+12345)&2147483647)/2147483647;
   if(tip==='lane'){g.fillStyle='#98958c';g.fillRect(0,0,w,h);for(let i=0;i<15000;i++){const v=100+R()*100;g.fillStyle=`rgba(${v},${v-2},${v-7},.25)`;g.fillRect(R()*w,R()*h,2,2)}g.fillStyle='rgba(52,50,46,.6)';for(let y=0;y<h;y+=h/2)g.fillRect(.3*m,y,w,3);

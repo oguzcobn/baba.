@@ -124,7 +124,7 @@ class Izg20{constructor(H,pay,g){this.H=H;this.pay=pay;this.g=g;this.h=new Int32
   for(let i=1;i<n;i++){const v=b[i];let j=i-1;while(j>=0&&b[j]>v){b[j+1]=b[j];j--}b[j+1]=v}
   let m=0;for(let i=0;i<n;i++)if(!m||b[i]!==b[m-1])b[m++]=b[i];return m}}
 const YGR=new Izg20(5,.9,0),ARG=new Izg20(45,4.5,1);
-function traffic(dt,t){TRF.dk=NaN;TRF.kr=(TRF.kr||0)+1;adamBas();for(const o of[cars,dol])for(const m of[...o.M,...o.U])m.k=0;TRC.sif();SHL.tik();KNB.tik();VCT.tik(dt);OTM.tik(dt);YN=[[...cars.a,...dol.a],per.a];const zip=Math.hypot(S.x-HX,S.z-HZ);if(zip>70){if(zip>300)UZ=true;havuz()}const cx=cam.position.x,cz=cam.position.z,fw=cam.getWorldDirection(vv),fx=fw.x,fz=fw.z,kir=inYz(S.x)&&ERD(S.x,S.z)<.3;
+function traffic(dt,t){TRF.dk=NaN;TRF.kr=(TRF.kr||0)+1;adamBas();SFR.bas();for(const o of[cars,dol])for(const m of[...o.M,...o.U])m.k=0;TRC.sif();SHL.tik();KNB.tik();VCT.tik(dt);OTM.tik(dt);YN=[[...cars.a,...dol.a],per.a];const zip=Math.hypot(S.x-HX,S.z-HZ);if(zip>70){if(zip>300)UZ=true;havuz()}const cx=cam.position.x,cz=cam.position.z,fw=cam.getWorldDirection(vv),fx=fw.x,fz=fw.z,kir=inYz(S.x)&&ERD(S.x,S.z)<.3;
  ARG.kur(YN[0]);for(const o of[cars,dol,per]){const kind=o===per?1:0,rur=kir?kind?16:o===dol?2:9:(HV[kind].l||0)/(kind?32:o===dol?190:48),A=YN[kind];let n=0;
  if(kind)YGR.kur(A);const B_=(c,i)=>{if(c.npc)return;if(i>=rur&&(!kind||!c.r||Math.hypot(c.x-S.x,c.z-S.z)>65)){c.r=null;return}if(!c.r||UZ||Math.hypot(c.x-S.x,c.z-S.z)>RNG[kind][2]){spawn(c,kind,UZ);c.kc=0;if(!c.r)return}
   let sp=kind?KENT.tempo(c,dt):c.v;const sh=Math.sin(c.h),ch=Math.cos(c.h);
@@ -138,9 +138,9 @@ function traffic(dt,t){TRF.dk=NaN;TRF.kr=(TRF.kr||0)+1;adamBas();for(const o of[
   if(!kind)TRF.savrul(c,dt);const kk=c.carp>clock?1:Math.exp(-dt*(kind?.9:1.1));c.jx*=kk;c.jz*=kk;if(kind)KENT.adim(c,dt);let dh=c.h-c.hh;dh=Math.atan2(Math.sin(dh),Math.cos(dh));c.hh+=dh*Math.min(1,dt*(kind?5:c.eg?12:5));const x=c.x+c.jx+(c.kc?ch*c.kc:0),z=c.z+c.jz+(c.kc?sh*c.kc:0),ux=x-cx,uz=z-cz;if(!kind){c.gx=x;c.gz=z}
   if(ux*fx+uz*fz<-30)return;if(!kind&&Math.hypot(ux,uz)<3.4)return;const y=c.r.kan===2&&!c.eg?c.r.yY(c):ground(x,z),th=c.hh;
   if(kind){const an=Math.atan2(Math.sin(th),-Math.cos(th)),fz_=c.adim*8%8;if(ux*ux+uz*uz<ADR*ADR&&adamKoy(c.tip,x,y,z,an,fz_))return;o.iY.setXYZ(n,c.tip,an,fz_);o.setMatrixAt(n++,mm.makeTranslation(x,y,z));return}
-  const X=Math.sin(th)*2,Z=Math.cos(th)*2;if(ux*ux+uz*uz<16900||((TRF.kr+i)&7)===0)c.eg_=c.r.kan===2&&!c.eg?Math.atan2(c.r.yY({s:c.s+2*c.d})-c.r.yY({s:c.s-2*c.d}),4):Math.atan2(ground(x+X,z-Z)-ground(x-X,z+Z),4);if(c.tr&&TRC.koy(c,x,y,z,th))return;ee.set(c.eg_||0,-th,0);const m_=(ux*ux+uz*uz<1156?o.M:o.U)[c.ty],k_=m_.k++;c.wa=(c.wa-c.cv*dt/m_.r)%6.2832;TRF.yay(c,dt);m_.iS.setXYZW(k_,c.wa,c.y1||0,c.y2||0,c.y3||0);m_.setColorAt(k_,c.c);m_.setMatrixAt(k_,mm.compose(vv.set(x,y,z),qq.setFromEuler(ee),sc1));if(c.ek)TRC.ust(c,mm)};
+  const X=Math.sin(th)*2,Z=Math.cos(th)*2;if(ux*ux+uz*uz<16900||((TRF.kr+i)&7)===0)c.eg_=c.r.kan===2&&!c.eg?Math.atan2(c.r.yY({s:c.s+2*c.d})-c.r.yY({s:c.s-2*c.d}),4):Math.atan2(ground(x+X,z-Z)-ground(x-X,z+Z),4);if(c.tr&&TRC.koy(c,x,y,z,th))return;ee.set(c.eg_||0,-th,0);const m_=(ux*ux+uz*uz<1156?o.M:o.U)[c.ty],k_=m_.k++;c.wa=(c.wa-c.cv*dt/m_.r)%6.2832;TRF.yay(c,dt);m_.setColorAt(k_,c.c);m_.setMatrixAt(k_,mm.compose(vv.set(x,y,z),qq.setFromEuler(ee),sc1));m_.iS.setXYZW(k_,c.wa,c.y1||0,c.y2||0,(c.y3||0)+(SFR.koy(c,o===dol?'minibus':['sedan','hatch','suv','ticari'][c.ty],ux*ux+uz*uz,mm)?SFR.TUR:0));if(c.ek)TRC.ust(c,mm)};
  {const of_=o===dol?cars.a.length:0;o.a.forEach(kind?(c,i)=>{B_(c,i);YGR.son(c,i)}:(c,i)=>{B_(c,i);ARG.son(c,i+of_)})}
- if(kind){o.count=n;o.instanceMatrix.needsUpdate=true}else for(const m of[...o.M,...o.U]){m.count=m.k;m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=m.iS.needsUpdate=true}}TRC.bit();adamBit();UZ=false;per.iY.needsUpdate=true}
+ if(kind){o.count=n;o.instanceMatrix.needsUpdate=true}else for(const m of[...o.M,...o.U]){m.count=m.k;m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=m.iS.needsUpdate=true}}TRC.bit();adamBit();SFR.bit();UZ=false;per.iY.needsUpdate=true}
 
 /* ---- ses ---- */
 
@@ -287,7 +287,7 @@ function kalite(k){
  kal=k;size();const yuk=GQ==='yuksek';son.off=GQ==='hafif';
  son.ao=k<2;son.ya=k<2;son.sis=k<3?1:0;
  const blur=k<2&&!(touch&&HFF.k)?1:0;if(blur!==son.bk){son.bk=blur;son.w=0}
- son.ms=k<1?(yuk?(touch?2:4):touch?0:2):0;
+ son.ms=k<1?(yuk?(touch?2:4):touch?0:2):0;/* zamansal kenar yumuşatma: en zayıf kademe ve belleği dar telefon dışında hep açık */{const t=k<4&&!son.off&&!(touch&&HFF.k>1)?1:0;if(t!==son.ta){son.ta=t;son.w=0}}
  if(OT.o)OT.o.count=otSayisi();
  if(GQ==='oto'&&!window.TEST)try{localStorage.setItem('vira-kademe',Math.max(0,k-(k>1?1:0)))}catch(e){}
  sun.shadow.needsUpdate=true
