@@ -1,0 +1,144 @@
+[
+ {
+  "tel": 0,
+  "sure": 81092,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    8033
+   ],
+   [
+    "Binalar yükseliyor",
+    8373
+   ],
+   [
+    "Sokak araları doluyor",
+    12558
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    18302
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    18351
+   ],
+   [
+    "Arazi seriliyor",
+    20200
+   ],
+   [
+    "Asfalt dökülüyor",
+    23194
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    26647
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    32328
+   ],
+   [
+    "Kampüsler kuruluyor",
+    32491
+   ],
+   [
+    "Boztepe kuruluyor",
+    33039
+   ],
+   [
+    "Mahalleler kuruluyor",
+    33351
+   ],
+   [
+    "Yollar çiziliyor",
+    43507
+   ],
+   [
+    "Sera Gölü doluyor",
+    43647
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    43819
+   ],
+   [
+    "Dükkânlar açılıyor",
+    44288
+   ],
+   [
+    "Trafik başlıyor",
+    44546
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    44725
+   ],
+   [
+    "Harita çiziliyor",
+    44734
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    45039
+   ],
+   [
+    "Meydan hazırlanıyor",
+    53916
+   ],
+   [
+    "Son hazırlık",
+    59265
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    59566
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "m_ganita",
+  "sonuc": [
+   [
+    "925.3|Mesh|isik.js:209:246 < isik.js:211:239|353.1,22.4,-326.8",
+    "974.9|Mesh|landmarks.js:15:373 < landmarks.js:200:5|355.3,9.1,-319.7",
+    "6484.5|Mesh|app.js:28:11|3766.8,1193.4,-5693.2"
+   ],
+   [
+    "974.9|Mesh|landmarks.js:15:373 < landmarks.js:200:5|355.3,9.1,-319.7",
+    "6486.3|Mesh|app.js:28:11|3821.5,59.4,-5787.6"
+   ],
+   [
+    "925.3|Mesh|isik.js:209:246 < isik.js:211:239|353.1,22.4,-326.8",
+    "6486.6|Mesh|app.js:28:11|2979.4,1203.2,-6117.8"
+   ],
+   [
+    "974.9|Mesh|landmarks.js:15:373 < landmarks.js:200:5|355.3,9.1,-319.7",
+    "6485.7|Mesh|app.js:28:11|3792.5,1243.4,-5667.2"
+   ]
+  ],
+  "olc": {
+   "cagri": 394,
+   "ucgen": 1426502,
+   "cizms": 14,
+   "prog": 85,
+   "geo": 5066,
+   "doku": 604,
+   "js": 608,
+   "gtex": 1680,
+   "gbuf": 633,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 56,
+  "konsol": []
+ }
+]
