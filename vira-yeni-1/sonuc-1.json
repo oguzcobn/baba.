@@ -1,0 +1,214 @@
+[
+ {
+  "tel": 0,
+  "sure": 145959,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    13761
+   ],
+   [
+    "Binalar yükseliyor",
+    14229
+   ],
+   [
+    "Sokak araları doluyor",
+    21590
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    35330
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    35394
+   ],
+   [
+    "Arazi seriliyor",
+    40094
+   ],
+   [
+    "Asfalt dökülüyor",
+    49459
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    54326
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    61355
+   ],
+   [
+    "Kampüsler kuruluyor",
+    61541
+   ],
+   [
+    "Boztepe kuruluyor",
+    62120
+   ],
+   [
+    "Mahalleler kuruluyor",
+    62495
+   ],
+   [
+    "Yollar çiziliyor",
+    80993
+   ],
+   [
+    "Sera Gölü doluyor",
+    81380
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    81929
+   ],
+   [
+    "Dükkânlar açılıyor",
+    82790
+   ],
+   [
+    "Trafik başlıyor",
+    82972
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    83182
+   ],
+   [
+    "Harita çiziliyor",
+    83202
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    83585
+   ],
+   [
+    "Meydan hazırlanıyor",
+    94265
+   ],
+   [
+    "Son hazırlık",
+    95788
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    116819
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "forum_2",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 617,
+   "ucgen": 2722373,
+   "cizms": 31,
+   "prog": 91,
+   "geo": 5073,
+   "doku": 596,
+   "js": 624,
+   "gtex": 1633,
+   "gbuf": 635,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 151,
+  "konsol": []
+ },
+ {
+  "ad": "kanuni_2",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 847,
+   "ucgen": 3266521,
+   "cizms": 60,
+   "prog": 110,
+   "geo": 5134,
+   "doku": 600,
+   "js": 635,
+   "gtex": 1636,
+   "gbuf": 640,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 148,
+  "konsol": []
+ },
+ {
+  "ad": "ktu_3",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 534,
+   "ucgen": 2517600,
+   "cizms": 23,
+   "prog": 116,
+   "geo": 5168,
+   "doku": 607,
+   "js": 641,
+   "gtex": 1673,
+   "gbuf": 643,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 110,
+  "konsol": []
+ },
+ {
+  "ad": "forum_1",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 577,
+   "ucgen": 2560830,
+   "cizms": 44,
+   "prog": 171,
+   "geo": 5169,
+   "doku": 607,
+   "js": 648,
+   "gtex": 1746,
+   "gbuf": 643,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 131,
+  "konsol": []
+ },
+ {
+  "ad": "kanuni_1",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 914,
+   "ucgen": 3537826,
+   "cizms": 28,
+   "prog": 187,
+   "geo": 5205,
+   "doku": 611,
+   "js": 629,
+   "gtex": 1819,
+   "gbuf": 656,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 146,
+  "konsol": []
+ }
+]
