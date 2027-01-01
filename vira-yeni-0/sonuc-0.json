@@ -1,0 +1,374 @@
+[
+ {
+  "tel": 1,
+  "sure": 62332,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    6041
+   ],
+   [
+    "Binalar yükseliyor",
+    6162
+   ],
+   [
+    "Sokak araları doluyor",
+    10680
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    15250
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    15279
+   ],
+   [
+    "Arazi seriliyor",
+    15789
+   ],
+   [
+    "Asfalt dökülüyor",
+    18225
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    20290
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    25121
+   ],
+   [
+    "Kampüsler kuruluyor",
+    25192
+   ],
+   [
+    "Boztepe kuruluyor",
+    25413
+   ],
+   [
+    "Mahalleler kuruluyor",
+    25625
+   ],
+   [
+    "Yollar çiziliyor",
+    30343
+   ],
+   [
+    "Sera Gölü doluyor",
+    30888
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    31085
+   ],
+   [
+    "Dükkânlar açılıyor",
+    31724
+   ],
+   [
+    "Trafik başlıyor",
+    31840
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    32076
+   ],
+   [
+    "Harita çiziliyor",
+    32201
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    32507
+   ],
+   [
+    "Meydan hazırlanıyor",
+    50732
+   ],
+   [
+    "Son hazırlık",
+    51474
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "t_prog",
+  "sonuc": {
+   "n": 80,
+   "sahne": 78,
+   "G": [
+    "MeshStandardMaterial|onBeforeCompile(){} 19 [81,6,1762,189,4,1,9,2]",
+    "ShaderMaterial|onBeforeCompile(){} 5 [1,1,1,1,7]",
+    "MeshBasicMaterial|onBeforeCompile(){} 5 [1,4,3,2,3]",
+    "MeshStandardMaterial|k_duz 3 [173,173,13]",
+    "MeshStandardMaterial|mkI0.12 3 [1,1,1]",
+    "MeshStandardMaterial|k_yolknb0 2 [722,18]",
+    "MeshStandardMaterial|k_duvar 2 [99,161]",
+    "MeshStandardMaterial|k_yol 2 [3,1]",
+    "MeshStandardMaterial|mkI0.06 2 [1,1]",
+    "MeshStandardMaterial|tel6 1 [2]",
+    "MeshPhysicalMaterial|h=>{h.vertexShader=h.vertexShader.replac 1 [1]",
+    "MeshPhysicalMaterial|goz2 1 [2]",
+    "MeshStandardMaterial|kumas3vct2 1 [1]",
+    "MeshStandardMaterial|ten9vct2 1 [1]",
+    "MeshStandardMaterial|sac10vct2 1 [1]",
+    "MeshStandardMaterial|araba50 1 [9]",
+    "MeshStandardMaterial|araba52 1 [9]",
+    "MeshStandardMaterial|araba51 1 [9]",
+    "MeshStandardMaterial|h=>{h.uniforms.sunW=G_.sun;h.vertexShade 1 [2]",
+    "MeshStandardMaterial|adam4 1 [16]",
+    "MeshStandardMaterial|k_zeminknb1 1 [437]",
+    "MeshStandardMaterial|(h,r)=>{e.call(m,h,r);h.uniforms.uKP=KNB 1 [10]",
+    "MeshStandardMaterial|k_cati 1 [178]",
+    "MeshStandardMaterial|k_dukkan 1 [133]",
+    "MeshStandardMaterial|h=>{h.uniforms.sunW=G_.sun;h.uniforms.tt 1 [417]",
+    "MeshStandardMaterial|mydsu 1 [1]",
+    "MeshStandardMaterial|h=>{h.uniforms.tt=G_.t;h.vertexShader=h. 1 [4]",
+    "MeshStandardMaterial|mkI0.03 1 [1]",
+    "MeshStandardMaterial|k_lm 1 [460]",
+    "MeshStandardMaterial|k_kesme 1 [17]",
+    "MeshStandardMaterial|k_moloz 1 [18]",
+    "MeshStandardMaterial|oda119onBeforeCompile(){} 1 [60]",
+    "LineBasicMaterial|onBeforeCompile(){} 1 [2]",
+    "MeshStandardMaterial|mkI0.25 1 [1]",
+    "MeshStandardMaterial|mydcam 1 [1]",
+    "MeshStandardMaterial|mydtab 1 [1]",
+    "MeshStandardMaterial|vMal40 1 [5]",
+    "MeshStandardMaterial|vMal41 1 [5]",
+    "MeshStandardMaterial|vMal42 1 [5]",
+    "MeshStandardMaterial|vTek2 1 [4]",
+    "MeshStandardMaterial|mkI0.07 1 [1]",
+    "MeshStandardMaterial|sfr1 1 [1]",
+    "MeshStandardMaterial|npc4false 1 [2]",
+    "MeshStandardMaterial|h=>{h.vertexShader=h.vertexShader.replac 1 [4]"
+   ],
+   "fark": [
+    [
+     "52:131587/133635",
+     5
+    ],
+    [
+     "7:false/uv",
+     4
+    ],
+    [
+     "52:131587/515",
+     3
+    ],
+    [
+     "51:35/39",
+     3
+    ],
+    [
+     "52:131587/4611",
+     3
+    ],
+    [
+     "7:false/uv 54:onBeforeCompil/mkI0.12",
+     2
+    ],
+    [
+     "7:false/uv 52:131587/133635",
+     2
+    ],
+    [
+     "51:35/2083",
+     2
+    ],
+    [
+     "7:false/uv 14:false/uv",
+     2
+    ],
+    [
+     "51:35/39 52:131587/133635",
+     2
+    ],
+    [
+     "51:35/39 52:515/133635",
+     2
+    ],
+    [
+     "52:515/4611",
+     2
+    ],
+    [
+     "51:2083/2095",
+     2
+    ],
+    [
+     "52:131587/133635 54:k_duz/onBeforeCompil",
+     2
+    ],
+    [
+     "54:k_duz/onBeforeCompil",
+     2
+    ],
+    [
+     "51:39/2083",
+     2
+    ],
+    [
+     "54:onBeforeCompil/mkI0.06",
+     2
+    ],
+    [
+     "51:39/35 52:131587/4611",
+     2
+    ],
+    [
+     "51:35/39 54:k_yol/onBeforeCompil",
+     2
+    ],
+    [
+     "52:133635/131587",
+     2
+    ],
+    [
+     "54:mkI0.12/onBeforeCompil",
+     2
+    ],
+    [
+     "7:false/uv 51:2083/39",
+     2
+    ],
+    [
+     "52:133635/131587 54:onBeforeCompil/mkI0.06",
+     2
+    ],
+    [
+     "51:39/35 52:133635/4611",
+     2
+    ],
+    [
+     "0:6/4 1:7/5",
+     1
+    ],
+    [
+     "51:35/2083 54:onBeforeCompil/k_zeminknb1",
+     1
+    ],
+    [
+     "7:false/uv 54:onBeforeCompil/k_yolknb0",
+     1
+    ],
+    [
+     "51:35/2083 54:onBeforeCompil/k_duz",
+     1
+    ],
+    [
+     "51:35/2095 54:onBeforeCompil/k_duz",
+     1
+    ],
+    [
+     "51:35/2087",
+     1
+    ],
+    [
+     "7:false/uv 54:onBeforeCompil/k_yol",
+     1
+    ],
+    [
+     "52:131587/515 54:onBeforeCompil/mydsu",
+     1
+    ],
+    [
+     "51:35/2095 52:131587/133635",
+     1
+    ],
+    [
+     "51:35/2083 54:onBeforeCompil/mkI0.03",
+     1
+    ],
+    [
+     "51:35/2083 52:131587/133635",
+     1
+    ],
+    [
+     "54:onBeforeCompil/oda119onBefore",
+     1
+    ],
+    [
+     "51:35/47",
+     1
+    ],
+    [
+     "51:35/39 54:onBeforeCompil/mkI0.06",
+     1
+    ],
+    [
+     "7:false/uv 51:35/39",
+     1
+    ],
+    [
+     "7:false/uv 52:131587/515",
+     1
+    ],
+    [
+     "51:35/2095",
+     1
+    ],
+    [
+     "54:onBeforeCompil/mydcam",
+     1
+    ],
+    [
+     "7:false/uv 54:onBeforeCompil/mydtab",
+     1
+    ],
+    [
+     "7:false/uv 52:131587/4611",
+     1
+    ],
+    [
+     "7:false/uv 54:onBeforeCompil/vMal40",
+     1
+    ],
+    [
+     "7:false/uv 54:onBeforeCompil/vTek2",
+     1
+    ],
+    [
+     "54:onBeforeCompil/mkI0.07",
+     1
+    ],
+    [
+     "51:35/2083 54:onBeforeCompil/mkI0.06",
+     1
+    ],
+    [
+     "51:1059/47 54:tel6/araba50",
+     1
+    ],
+    [
+     "51:1059/1063 54:tel6/adam4",
+     1
+    ]
+   ],
+   "orn": "0:physical 1:STANDARD 2: 3:highp 4:srgb-linear 5:306 6:1024 7:uv 8:false 9:false 10:false 11:false 12:false 13:false 14:false 15:false 16:false 17:false 18:false 19:false 20:false 21:false 22:false 23:false 24:false 25:false 26:false 27:false 28:false 29:false 30: 31:true 32:false 33:0 34: 35:2 36:0 37:2 38:0 39:0 40:0 41:2 42:0 43:0 44:0 45:0 46:2 47:0 48:0 49:0 50:0 51:1063 52:131587 53:srgb 54:h=>{h.unifor 55:'#include <c 56:treeBody+'ve 57:0. 58:1.);').repla 59:'vec3 transf 60:'{vec3 n_=no 61:1. 62:0.)*(positio 63:0.)).xyz);}' 64:'vec4 worldP 65:1. 66:.8) 67:1.)).xyz+sun 68:1.);');\n h.f 69:'#include <c 70:vTb;varying  71:`vec4 ta=tex 72:vTa) 73:tb=texture2D 74:vTb);float a 75:tb.a 76:vMx);diffuse 77:tb.rgb*tb.a 78:vMx)/max(al 79:.01)*vec3(vT 80:vTi.y*.52 81:vTi.x*.48);\n 82:1536.)));dif 83:.9));`)\n  .r 84:`#include <l 85:directionalL 86:0.) 87:4.);reflecte 88:.95 89:.42)*bt*gSh*"
+  },
+  "olc": {
+   "cagri": 735,
+   "ucgen": 2165758,
+   "cizms": 15,
+   "prog": 113,
+   "geo": 2263,
+   "doku": 613,
+   "js": 342,
+   "gtex": 378,
+   "gbuf": 331,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 32,
+  "konsol": []
+ }
+]
