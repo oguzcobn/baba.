@@ -1,159 +1,41 @@
 {
- "parca": 5,
- "eski": 1,
+ "parca": 3,
+ "eski": 0,
+ "iz": 1,
  "sahne": [
   {
-   "ad": "m_meydan",
-   "js": "__don('meydan');__k(3);return {sus:__sus(240)}",
-   "kare": 5,
-   "p": 0
+   "ad": "dokum",
+   "shot": 0,
+   "kare": 0,
+   "p": 0,
+   "js": "__don('meydan');__k(4);__sus(30);__k(1);return __dokum()"
   },
   {
-   "ad": "m_uzun",
-   "js": "__don('uzun');__k(3);return {sus:__sus(240)}",
-   "kare": 5,
-   "p": 0
+   "ad": "dokum_uzun",
+   "shot": 0,
+   "kare": 0,
+   "p": 0,
+   "js": "__don('uzun');__k(3);__k(1);return __dokum()"
   },
   {
-   "ad": "m_ganita",
-   "js": "__don('ganita');__k(3);return {sus:__sus(240)}",
-   "kare": 5,
-   "p": 0
-  },
-  {
-   "ad": "m_ayasofya",
-   "js": "__don('ayasofya');__k(3);return {sus:__sus(240)}",
-   "kare": 5,
-   "p": 1
-  },
-  {
-   "ad": "m_boztepe",
-   "js": "__don('boztepe');__k(3);return {sus:__sus(240)}",
-   "kare": 5,
-   "p": 1
-  },
-  {
-   "ad": "m_stat",
-   "js": "__don('stat');__k(3);return {sus:__sus(240)}",
-   "kare": 5,
-   "p": 1
-  },
-  {
-   "ad": "m_yildizli",
-   "js": "__don('yildizli');__k(3);return {sus:__sus(240)}",
-   "kare": 5,
-   "p": 1
-  },
-  {
-   "ad": "t_meydan",
+   "ad": "dokum_tel",
+   "shot": 0,
    "tel": 1,
-   "hud": 1,
-   "js": "__don('meydan');__k(3);return {sus:__sus(240)}",
-   "kare": 5,
-   "p": 2
-  },
-  {
-   "ad": "t_ganita",
-   "tel": 1,
-   "hud": 1,
-   "js": "__don('ganita');__k(3);return {sus:__sus(240)}",
-   "kare": 5,
-   "p": 2
-  },
-  {
-   "ad": "prof_meydan",
-   "prof": 1,
-   "shot": 0,
-   "js": "__don('meydan');__k(2);__sus(60);return {sus:__sus(600)}",
    "kare": 0,
-   "p": 3
+   "p": 1,
+   "js": "__don('meydan');__k(4);__sus(30);__k(1);return __dokum()"
   },
   {
-   "ad": "nav",
-   "shot": 0,
-   "kare": 0,
-   "js": "const o=[];let t=performance.now();NAV.kur();o.push('kur '+(performance.now()-t).toFixed(0)+' ms, düğüm '+NAV.kur().n);\nfor(const r of NAV.ek()){const a=r.p[3],b=r.p[r.p.length-4],ya=r.yY({s:3*r.st}),yb=r.yY({s:(r.p.length-4)*r.st});t=performance.now();const q=NAV.yol(a[0],a[1],b[0],b[1],1,ya),q0=NAV.yol(a[0],a[1],b[0],b[1]);o.push([r.n||r.ad||'?',Math.round((r.p.length-7)*r.st),q?Math.round(q.uz):null,q0?Math.round(q0.uz):null,(performance.now()-t).toFixed(0)+'ms'].join(' | '))}return o",
-   "yeni": 1,
-   "p": 0
+   "ad": "aksam_bis",
+   "p": 2,
+   "kare": 6,
+   "js": "setSky(1);__don('ganita');__sus(90);const o=[];bike.traverse(c=>{if(c.isMesh){o.push([c.visible,c.material.type,c.material.opacity,c.material.transparent,c.geometry.type].join())}});return{d:OYN.d,bis:!!OYN.bis,v:bike.visible,lean:lean.visible,bp:bike.position.toArray(),S:[S.x,S.y,S.z],lp:lean.position.toArray(),lr:lean.rotation.toArray(),lc:lean.children.length,o:o.slice(0,20),man:MAN.g?.parent===lean}"
   },
   {
-   "ad": "araba_on",
-   "js": "__don('meydan');__k(2);__sus(200);const c=cars.a.filter(c=>c.r&&c.gx!==undefined).sort((a,b)=>Math.hypot(a.gx-S.x,a.gz-S.z)-Math.hypot(b.gx-S.x,b.gz-S.z))[0];window.__c=c;const s=Math.sin(c.hh),k=Math.cos(c.hh),y=ground(c.gx,c.gz);S.x=c.gx+s*9+k*3;S.z=c.gz-k*9+s*3;__sab=[c.gx+s*4.6+k*2,y+1.3,c.gz-k*4.6+s*2,c.gx,y+.55,c.gz];vis(1);return [c.gx,c.gz,c.L]",
-   "kare": 0,
-   "yeni": 1,
-   "p": 3
-  },
-  {
-   "ad": "araba_arka",
-   "js": "const c=cars.a.filter(c=>c.r&&c.gx!==undefined).sort((a,b)=>Math.hypot(a.gx-S.x,a.gz-S.z)-Math.hypot(b.gx-S.x,b.gz-S.z))[0];const s=Math.sin(c.hh),k=Math.cos(c.hh),y=ground(c.gx,c.gz);__sab=[c.gx-s*4.4+k*1.7,y+1.2,c.gz+k*4.4+s*1.7,c.gx,y+.5,c.gz];return 1",
-   "kare": 0,
-   "yeni": 1,
-   "p": 3
-  },
-  {
-   "ad": "surus",
-   "hud": 1,
-   "js": "__sab=null;__don('meydan');for(let i=0;i<400&&!ANI.ok3;i++){__sus(1);await new Promise(r=>setTimeout(r,20))}const v=VHC.A[0];if(!v)return 'araç yok';const w=v.w(-v.W-.9,0);OYN.sifirla&&OYN.sifirla();S.x=w[0];S.z=w[2];S.y=ground(w[0],w[2]);__sus(20);if(OYN.d==='BISIKLET'){S.v=0}v.erisim='acik';const b=VHC.bin(v,0);for(let i=0;i<12;i++){__sus(60);await new Promise(r=>setTimeout(r,5))}return {b,d:OYN.d,ak:!!VHC.ak,ok3:ANI.ok3}",
-   "kare": 2,
-   "yeni": 1,
-   "p": 3
-  },
-  {
-   "ad": "surus_alt",
-   "js": "const v=VHC.ak||VHC.A[0];const s=Math.sin(v.h),k=Math.cos(v.h);__sab=[v.x-s*4.6+k*3,v.p.y+.9,v.z+k*4.6+s*3,v.x,v.p.y+.3,v.z];return 1",
-   "kare": 0,
-   "yeni": 1,
-   "p": 3
-  },
-  {
-   "ad": "yemek",
-   "shot": 0,
-   "kare": 0,
-   "js": "__sab=null;return Object.keys(DKN).slice(0,40)",
-   "yeni": 1,
-   "p": 3
-  },
-  {
-   "ad": "gok_gun",
-   "js": "__sab=null;if(0>=SKY.length)return 'yok';if(VHC.ak){VHC.ak=null;OYN.sifirla()}setSky(0);__don('uzun');__sus(90);return SKY[0].n",
-   "kare": 10,
-   "yeni": 1,
-   "p": 4
-  },
-  {
-   "ad": "gok_aksam",
-   "js": "__sab=null;if(1>=SKY.length)return 'yok';if(VHC.ak){VHC.ak=null;OYN.sifirla()}setSky(1);__don('ganita');__sus(90);return SKY[1].n",
-   "kare": 10,
-   "yeni": 1,
-   "p": 4
-  },
-  {
-   "ad": "gok_gece",
-   "js": "__sab=null;if(2>=SKY.length)return 'yok';if(VHC.ak){VHC.ak=null;OYN.sifirla()}setSky(2);__don('uzun');__sus(90);return SKY[2].n",
-   "kare": 10,
-   "yeni": 1,
-   "p": 4
-  },
-  {
-   "ad": "gok_yagmur",
-   "js": "__sab=null;if(3>=SKY.length)return 'yok';if(VHC.ak){VHC.ak=null;OYN.sifirla()}setSky(3);__don('ganita');__sus(90);return SKY[3].n",
-   "kare": 10,
-   "yeni": 1,
-   "p": 4
-  },
-  {
-   "ad": "gok_x4",
-   "js": "__sab=null;if(4>=SKY.length)return 'yok';if(VHC.ak){VHC.ak=null;OYN.sifirla()}setSky(4);__don('uzun');__sus(90);return SKY[4].n",
-   "kare": 10,
-   "yeni": 1,
-   "p": 4
-  },
-  {
-   "ad": "gok_x5",
-   "js": "__sab=null;if(5>=SKY.length)return 'yok';if(VHC.ak){VHC.ak=null;OYN.sifirla()}setSky(5);__don('ganita');__sus(90);return SKY[5].n",
-   "kare": 10,
-   "yeni": 1,
-   "p": 4
+   "ad": "aksam_bis2",
+   "p": 2,
+   "kare": 20,
+   "js": "__sab=[S.x-3,S.y+1.3,S.z-3,S.x,S.y+.8,S.z];return [clock,SAAT.t,skyI]"
   }
  ]
 }
