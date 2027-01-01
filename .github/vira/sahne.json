@@ -1,21 +1,25 @@
 {
  "parca": 2,
  "eski": false,
- "iz": 0,
+ "iz": 1,
  "w": 960,
  "h": 540,
  "sahne": [
   {
-   "ad": "t_gec",
+   "ad": "doku",
    "p": 0,
-   "tel": 1,
-   "js": "const t=()=>performance.now(),P=()=>R.info.programs.length;const o=[HFF.k,DERLE20.pr,DERLE20.ms,P()];setSky(0);let t1=t();__sus(2);frame(1/60);R.getContext().finish();o.push(['ilk',Math.round(t()-t1),P()]);for(let i=0;i<4;i++){__sus(10);frame(1/60);await new Promise(r=>setTimeout(r,3))}t1=t();setSky(2);__sus(2);frame(1/60);R.getContext().finish();o.push(['gece',Math.round(t()-t1),P()]);t1=t();frame(1/60);R.getContext().finish();o.push(['olagan',Math.round(t()-t1)]);return o"
+   "js": "__don('meydan');for(let i=0;i<5;i++){__sus(20);frame(1/60);await new Promise(r=>setTimeout(r,3))}const M=new Map();let N=0;const nr=new Map();scene.traverse(o=>{for(const m of[].concat(o.material||[]))for(const q in m)if(m[q]?.isTexture)nr.set(m[q],q)});for(const[t,w0,h0]of __dt){const q=R.properties.get(t);if(!q.__webglTexture&&!q.__webglInit)continue;const w=w0||t.image?.width||0,h=h0||t.image?.height||0,b=w*h*4*(t.generateMipmaps?1.333:1)/1e6;N+=b;const k=(t.__iz||'')+' '+w+'x'+h+' '+(nr.get(t)||'')+(t.image?.src?.split('/').pop().slice(0,30)||'');const e=M.get(k)||M.set(k,[0,0]).get(k);e[0]++;e[1]+=b}return {N:Math.round(N),g:Math.round(__gpu.tex/1e6),L:[...M].sort((a,b)=>b[1][1]-a[1][1]).slice(0,90).map(([k,v])=>k+' | '+v[0]+' | '+v[1].toFixed(1))}",
+   "kare": 1,
+   "shot": 0
   },
   {
-   "ad": "gec",
+   "ad": "t_doku",
    "p": 1,
-   "js": "const t=()=>performance.now(),P=()=>R.info.programs.length;const o=[HFF.k,DERLE20.pr,DERLE20.ms,P()];setSky(0);let t1=t();__sus(2);frame(1/60);R.getContext().finish();o.push(['ilk',Math.round(t()-t1),P()]);for(let i=0;i<4;i++){__sus(10);frame(1/60);await new Promise(r=>setTimeout(r,3))}t1=t();setSky(2);__sus(2);frame(1/60);R.getContext().finish();o.push(['gece',Math.round(t()-t1),P()]);t1=t();frame(1/60);R.getContext().finish();o.push(['olagan',Math.round(t()-t1)]);return o"
+   "tel": 1,
+   "js": "__don('meydan');for(let i=0;i<5;i++){__sus(20);frame(1/60);await new Promise(r=>setTimeout(r,3))}const M=new Map();let N=0;const nr=new Map();scene.traverse(o=>{for(const m of[].concat(o.material||[]))for(const q in m)if(m[q]?.isTexture)nr.set(m[q],q)});for(const[t,w0,h0]of __dt){const q=R.properties.get(t);if(!q.__webglTexture&&!q.__webglInit)continue;const w=w0||t.image?.width||0,h=h0||t.image?.height||0,b=w*h*4*(t.generateMipmaps?1.333:1)/1e6;N+=b;const k=(t.__iz||'')+' '+w+'x'+h+' '+(nr.get(t)||'')+(t.image?.src?.split('/').pop().slice(0,30)||'');const e=M.get(k)||M.set(k,[0,0]).get(k);e[0]++;e[1]+=b}return {N:Math.round(N),g:Math.round(__gpu.tex/1e6),L:[...M].sort((a,b)=>b[1][1]-a[1][1]).slice(0,90).map(([k,v])=>k+' | '+v[0]+' | '+v[1].toFixed(1))}",
+   "kare": 1,
+   "shot": 0
   }
  ],
- "cikti": "d"
+ "cikti": "e"
 }
