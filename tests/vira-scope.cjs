@@ -4,6 +4,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const git = (...a) => execFileSync('git', ['-c', 'safe.directory=' + process.cwd(), ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 const SURUM = {
+  'vira/index.html': /games\/trabzon-bisiklet\/index\.html\?v=\d+/g,
   'js/games.js': /games\/trabzon-bisiklet\/index\.html\?v=\d+/g,
   'index.html': /js\/games\.js\?v=\d+/g,
   'sw.js': /baba-v\d+/g,
