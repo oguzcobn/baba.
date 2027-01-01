@@ -1,0 +1,179 @@
+[
+ {
+  "tel": 0,
+  "sure": 179960,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    15460
+   ],
+   [
+    "Binalar yükseliyor",
+    15836
+   ],
+   [
+    "Sokak araları doluyor",
+    24196
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    64686
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    64825
+   ],
+   [
+    "Arazi seriliyor",
+    73617
+   ],
+   [
+    "Asfalt dökülüyor",
+    93437
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    98174
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    107246
+   ],
+   [
+    "Kampüsler kuruluyor",
+    107441
+   ],
+   [
+    "Boztepe kuruluyor",
+    108315
+   ],
+   [
+    "Mahalleler kuruluyor",
+    108824
+   ],
+   [
+    "Yollar çiziliyor",
+    122149
+   ],
+   [
+    "Sera Gölü doluyor",
+    122337
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    122573
+   ],
+   [
+    "Dükkânlar açılıyor",
+    123594
+   ],
+   [
+    "Trafik başlıyor",
+    123795
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    124083
+   ],
+   [
+    "Harita çiziliyor",
+    124096
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    124443
+   ],
+   [
+    "Meydan hazırlanıyor",
+    137175
+   ],
+   [
+    "Son hazırlık",
+    138806
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    157378
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "m_meydan",
+  "sonuc": {
+   "sus": {
+    "ort": 5.23,
+    "p50": 3.6,
+    "p95": 12.4,
+    "max": 112.5
+   }
+  },
+  "olc": {
+   "cagri": 1150,
+   "ucgen": 5091042,
+   "cizms": 41,
+   "prog": 137,
+   "geo": 5460,
+   "doku": 631,
+   "js": 641,
+   "gtex": 1686,
+   "gbuf": 679,
+   "grb": 43,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 242,
+  "konsol": []
+ },
+ {
+  "ad": "gece_ganita",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 375,
+   "ucgen": 1433770,
+   "cizms": 24,
+   "prog": 185,
+   "geo": 5383,
+   "doku": 637,
+   "js": 615,
+   "gtex": 1759,
+   "gbuf": 671,
+   "grb": 43,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 76,
+  "konsol": []
+ },
+ {
+  "ad": "gece_park",
+  "sonuc": [
+   4546
+  ],
+  "olc": {
+   "cagri": 1146,
+   "ucgen": 4979944,
+   "cizms": 52,
+   "prog": 222,
+   "geo": 5462,
+   "doku": 653,
+   "js": 620,
+   "gtex": 1804,
+   "gbuf": 677,
+   "grb": 43,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 204,
+  "konsol": []
+ }
+]

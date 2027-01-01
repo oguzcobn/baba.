@@ -1,0 +1,192 @@
+[
+ {
+  "tel": 0,
+  "sure": 93723,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    7258
+   ],
+   [
+    "Binalar yükseliyor",
+    7422
+   ],
+   [
+    "Sokak araları doluyor",
+    12250
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    30082
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    30159
+   ],
+   [
+    "Arazi seriliyor",
+    33209
+   ],
+   [
+    "Asfalt dökülüyor",
+    40212
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    43359
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    49105
+   ],
+   [
+    "Kampüsler kuruluyor",
+    49259
+   ],
+   [
+    "Boztepe kuruluyor",
+    49784
+   ],
+   [
+    "Mahalleler kuruluyor",
+    50114
+   ],
+   [
+    "Yollar çiziliyor",
+    55436
+   ],
+   [
+    "Sera Gölü doluyor",
+    55906
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    56154
+   ],
+   [
+    "Dükkânlar açılıyor",
+    56644
+   ],
+   [
+    "Trafik başlıyor",
+    56870
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    57072
+   ],
+   [
+    "Harita çiziliyor",
+    57082
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    57398
+   ],
+   [
+    "Meydan hazırlanıyor",
+    66991
+   ],
+   [
+    "Son hazırlık",
+    68175
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    79733
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "surus",
+  "sonuc": [
+   {
+    "ad": "sedan",
+    "d": "ARACTA",
+    "mt": 1,
+    "vt": 2,
+    "gz": 1,
+    "yk": 22.781921447944825,
+    "hs": 0,
+    "enh": 13.34,
+    "yol": 26.7,
+    "hata": [
+     58,
+     36
+    ]
+   }
+  ],
+  "olc": {
+   "cagri": 960,
+   "ucgen": 4025903,
+   "cizms": 20,
+   "prog": 133,
+   "geo": 5416,
+   "doku": 632,
+   "js": 630,
+   "gtex": 1853,
+   "gbuf": 674,
+   "grb": 43,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 134,
+  "konsol": [
+   "istek https://radio-trttrabzon.medya.trt.com.tr/master_128.m3u8",
+   "error: Failed to load resource: net::ERR_CONTENT_DECODING_FAILED"
+  ]
+ },
+ {
+  "ad": "surus_ic",
+  "sonuc": [
+   2,
+   15.107638431153237
+  ],
+  "olc": {
+   "cagri": 916,
+   "ucgen": 3714896,
+   "cizms": 27,
+   "prog": 130,
+   "geo": 5378,
+   "doku": 633,
+   "js": 618,
+   "gtex": 1889,
+   "gbuf": 670,
+   "grb": 43,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 96,
+  "konsol": []
+ },
+ {
+  "ad": "gece_meydan",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 1106,
+   "ucgen": 4210995,
+   "cizms": 30,
+   "prog": 239,
+   "geo": 5451,
+   "doku": 647,
+   "js": 647,
+   "gtex": 1896,
+   "gbuf": 675,
+   "grb": 43,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 121,
+  "konsol": []
+ }
+]
