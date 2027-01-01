@@ -1,0 +1,285 @@
+[
+ {
+  "tel": 0,
+  "sure": 144912,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    13648
+   ],
+   [
+    "Binalar yükseliyor",
+    14135
+   ],
+   [
+    "Sokak araları doluyor",
+    22003
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    35005
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    35064
+   ],
+   [
+    "Arazi seriliyor",
+    39594
+   ],
+   [
+    "Asfalt dökülüyor",
+    48067
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    52862
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    59986
+   ],
+   [
+    "Kampüsler kuruluyor",
+    60201
+   ],
+   [
+    "Boztepe kuruluyor",
+    60777
+   ],
+   [
+    "Mahalleler kuruluyor",
+    61137
+   ],
+   [
+    "Yollar çiziliyor",
+    80418
+   ],
+   [
+    "Sera Gölü doluyor",
+    80842
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    81457
+   ],
+   [
+    "Dükkânlar açılıyor",
+    82323
+   ],
+   [
+    "Trafik başlıyor",
+    82500
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    82773
+   ],
+   [
+    "Harita çiziliyor",
+    82786
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    83186
+   ],
+   [
+    "Meydan hazırlanıyor",
+    93262
+   ],
+   [
+    "Son hazırlık",
+    102978
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    103677
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/kopek.js?v=60 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/gorev.js?v=67 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/trafik.js?v=68 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/hareketler.js?v=19 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/vira.js?v=51 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/silah.js?v=46 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/rubenis.js?v=55 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/cobanev.js?v=25 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/oda.js?v=19 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/oturma.js?v=31 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/numara.js?v=19 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/akca.js?v=58 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/yasam.js?v=33 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/macka.js?v=77 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/su.js?v=19 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/insan.js?v=52 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/trafikcesit.js?v=30 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/spor.js?v=34 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/rota.js?v=75 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/vucut.js?v=59 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/otobus.js?v=26 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/gasp.js?v=19 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/landmarks.js?v=77 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/kokpit.js?v=73 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/vehicle.js?v=75 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/canli.js?v=34 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/alan19.js?v=75 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/dialogue.js?v=71 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/mahalle.js?v=51 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/deniz.js?v=75 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/atlas.js?v=67 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/evesya.js?v=62 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/devinim.js?v=46 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/sofor.js?v=74 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/hava.js?v=27 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/npc.js?v=31 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/ufuk.js?v=75 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/otoFizik.js?v=73 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/gol.js?v=19 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/vehiclePhysics.js?v=22 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/hidir.js?v=58 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/nav.js?v=75 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/zaman.js?v=26 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/ev.js?v=55 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/kiyafet.js?v=27 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/evler.js?v=19 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/pazar.js?v=19 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/dolmus.js?v=67 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/hasar.js?v=30 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/odun.js?v=33 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/magaza.js?v=62 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/govde.js?v=22 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/futbol.js?v=19 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/muhabbet.js?v=19 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/sapka.js?v=19 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/otosur.js?v=44 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/coast.js?v=62 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/telefon.js?v=72 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/yuz.js?v=19 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/animation.js?v=46 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/player.js?v=71 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/meydan.js?v=61 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/ust.js?v=19 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/dukkan.js?v=75 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/radyo.js?v=58 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/kardes.js?v=26 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/sound.js?v=52 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/surus.js?v=77 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/koridor.js?v=45 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/zemin.js?v=19 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/interaction.js?v=59 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/app.js?v=77 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/kavga.js?v=46 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/foto.js?v=26 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/mekan.js?v=31 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/market.js?v=22 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/guzelce.js?v=45 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/mac.js?v=26 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/sahil.js?v=33 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/ozgur.js?v=71 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/aile.js?v=33 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/album.js?v=44 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/tasi.js?v=19 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/durus.js?v=60 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/sumela.js?v=19 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/kaza.js?v=19 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/kavra.js?v=34 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/el.js?v=22 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/vehicleCamera.js?v=73 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/esnaf.js?v=53 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/akicilik.js?v=75 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/kent.js?v=59 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/npchd.js?v=19 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/kafa3.js?v=26 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/umut.js?v=19 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+   "warning: The resource http://127.0.0.1:8123/games/trabzon-bisiklet/araba.js?v=76 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally."
+  ]
+ },
+ {
+  "ad": "surus",
+  "sonuc": [
+   {
+    "ad": "sedan",
+    "d": "ARACTA",
+    "mt": 1,
+    "vt": 2,
+    "gz": 1,
+    "yk": 22.781921447944825,
+    "hs": 0,
+    "enh": 13.34,
+    "yol": 26.7,
+    "hata": [
+     58,
+     36
+    ]
+   }
+  ],
+  "olc": {
+   "cagri": 970,
+   "ucgen": 3929055,
+   "cizms": 21,
+   "prog": 135,
+   "geo": 5212,
+   "doku": 629,
+   "js": 677,
+   "gtex": 1804,
+   "gbuf": 663,
+   "grb": 53,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 314,
+  "konsol": []
+ },
+ {
+  "ad": "surus_ic",
+  "sonuc": [
+   2,
+   11.419597000587988
+  ],
+  "olc": {
+   "cagri": 981,
+   "ucgen": 3832454,
+   "cizms": 28,
+   "prog": 135,
+   "geo": 5195,
+   "doku": 631,
+   "js": 654,
+   "gtex": 1840,
+   "gbuf": 661,
+   "grb": 53,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 245,
+  "konsol": []
+ },
+ {
+  "ad": "gece_meydan",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 1195,
+   "ucgen": 4157345,
+   "cizms": 31,
+   "prog": 246,
+   "geo": 5276,
+   "doku": 648,
+   "js": 656,
+   "gtex": 1884,
+   "gbuf": 666,
+   "grb": 53,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 265,
+  "konsol": []
+ }
+]

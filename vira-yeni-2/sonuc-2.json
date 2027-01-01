@@ -1,0 +1,175 @@
+[
+ {
+  "tel": 1,
+  "sure": 81165,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    9639
+   ],
+   [
+    "Binalar yükseliyor",
+    9837
+   ],
+   [
+    "Sokak araları doluyor",
+    16598
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    24518
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    24548
+   ],
+   [
+    "Arazi seriliyor",
+    25333
+   ],
+   [
+    "Asfalt dökülüyor",
+    29411
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    31994
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    38315
+   ],
+   [
+    "Kampüsler kuruluyor",
+    38437
+   ],
+   [
+    "Boztepe kuruluyor",
+    38762
+   ],
+   [
+    "Mahalleler kuruluyor",
+    39010
+   ],
+   [
+    "Yollar çiziliyor",
+    45050
+   ],
+   [
+    "Sera Gölü doluyor",
+    45828
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    46091
+   ],
+   [
+    "Dükkânlar açılıyor",
+    46938
+   ],
+   [
+    "Trafik başlıyor",
+    47118
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    47445
+   ],
+   [
+    "Harita çiziliyor",
+    47575
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    47950
+   ],
+   [
+    "Meydan hazırlanıyor",
+    66803
+   ],
+   [
+    "Son hazırlık",
+    67659
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "may3",
+  "sonuc": {
+   "hata": {},
+   "nan": 0,
+   "mod": {
+    "BISIKLET": 3,
+    "INIS": 3,
+    "BEKLE": 91,
+    "YURU": 8,
+    "ZIPLA": 3,
+    "KONMA": 2
+   },
+   "S": [
+    35,
+    40,
+    21,
+    "ride"
+   ],
+   "js": 319
+  },
+  "sn": 90,
+  "konsol": []
+ },
+ {
+  "ad": "t_meydan",
+  "sonuc": {
+   "sus": {
+    "ort": 3.82,
+    "p50": 3.3,
+    "p95": 5,
+    "max": 71.4
+   }
+  },
+  "olc": {
+   "cagri": 270,
+   "ucgen": 882613,
+   "cizms": 18,
+   "prog": 202,
+   "geo": 2244,
+   "doku": 634,
+   "js": 313,
+   "gtex": 392,
+   "gbuf": 339,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 27,
+  "konsol": []
+ },
+ {
+  "ad": "uzun",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 253,
+   "ucgen": 840870,
+   "cizms": 17,
+   "prog": 185,
+   "geo": 2199,
+   "doku": 633,
+   "js": 313,
+   "gtex": 392,
+   "gbuf": 335,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 17,
+  "konsol": []
+ }
+]
