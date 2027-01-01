@@ -1,0 +1,148 @@
+[
+ {
+  "tel": 0,
+  "sure": 150947,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    14410
+   ],
+   [
+    "Binalar yükseliyor",
+    14814
+   ],
+   [
+    "Sokak araları doluyor",
+    22602
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    36704
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    36862
+   ],
+   [
+    "Arazi seriliyor",
+    42332
+   ],
+   [
+    "Asfalt dökülüyor",
+    51145
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    56396
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    63471
+   ],
+   [
+    "Kampüsler kuruluyor",
+    63672
+   ],
+   [
+    "Boztepe kuruluyor",
+    64323
+   ],
+   [
+    "Mahalleler kuruluyor",
+    64856
+   ],
+   [
+    "Yollar çiziliyor",
+    83291
+   ],
+   [
+    "Sera Gölü doluyor",
+    83685
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    84048
+   ],
+   [
+    "Dükkânlar açılıyor",
+    84939
+   ],
+   [
+    "Trafik başlıyor",
+    85272
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    85564
+   ],
+   [
+    "Harita çiziliyor",
+    85578
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    85987
+   ],
+   [
+    "Meydan hazırlanıyor",
+    96703
+   ],
+   [
+    "Son hazırlık",
+    119138
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    119769
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "bot42",
+  "sonuc": {
+   "hata": {},
+   "nan": 0,
+   "mod": {
+    "BISIKLET": 121,
+    "INIS": 6,
+    "YURU": 258,
+    "BEKLE": 78,
+    "YAKLAS": 21,
+    "BINARAC": 31,
+    "ARACTA": 408,
+    "INARAC": 29,
+    "ZIPLA": 13,
+    "DUS": 17,
+    "KONMA": 18
+   },
+   "enk": [
+    "1486",
+    "in BISIKLET"
+   ],
+   "ol": [
+    "boztepe: sedan binilemedi BISIKLET",
+    "boztepe: sedan 10 m/sn hasar 62",
+    "ktu: sedan 9 m/sn hasar 31",
+    "ktu: sedan 1 m/sn hasar 32",
+    "stat: suv 10 m/sn hasar 17",
+    "stat: ticari 16 m/sn hasar 0",
+    "kosk: scooter binilemedi BEKLE",
+    "kosk: ticari 12 m/sn hasar 13"
+   ],
+   "S": [
+    -2817,
+    340,
+    2661
+   ],
+   "js": 742
+  },
+  "sn": 169,
+  "konsol": [
+   "istek https://radio-trttrabzon.medya.trt.com.tr/master.m3u8"
+  ]
+ }
+]
