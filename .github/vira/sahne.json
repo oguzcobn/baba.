@@ -1,47 +1,122 @@
 {
- "parca": 3,
+ "parca": 4,
  "eski": false,
  "iz": 0,
  "w": 960,
  "h": 540,
  "sahne": [
   {
-   "ad": "k_macka",
+   "ad": "t_ganita",
    "p": 0,
-   "js": "__sab=null;setSky(0);await MCK.git([150,120],'macka');for(let i=0;i<400&&!MCK.ok;i++)await new Promise(r=>setTimeout(r,50));S.mode='ride';S.k=1;S.dv=null;for(let i=0;i<20;i++){__sus(6);await new Promise(r=>setTimeout(r,5))}const o=[];let en=9,k;key.up=1;for(let i=0;i<160;i++){__sus(6);const c=cam.position,g=ground(c.x,c.z),d=c.y-g,h=hit(c.x,c.z,.1,c.y)?1:0,hp=hit(S.x,S.z,.1,S.y+1)?1:0;if(d<.4||h||hp)o.push([i,d.toFixed(2),h,hp,S.x.toFixed(1),S.y.toFixed(1),S.z.toFixed(1),S.v.toFixed(1),c.x.toFixed(1),c.y.toFixed(1),c.z.toFixed(1)].join(' '));if(i%20===0)await new Promise(r=>setTimeout(r,0))}key.up=0;return [o.length,o.slice(0,30),[S.x,S.y,S.z],[cam.position.x,cam.position.y,cam.position.z],ground(cam.position.x,cam.position.z)]",
-   "kare": 2
+   "tel": 1,
+   "js": "setSky(0);__don('ganita');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
+   "kare": 8
   },
   {
-   "ad": "cami_macka",
-   "p": 0,
-   "js": "setSky(0);await MCK.git([150,120],'macka');S.mode='ride';const o=[];for(const q of MCK.PT){let m=99;for(let u=-1;u<=1;u+=.25)for(let v=-1;v<=1;v+=.25)m=Math.min(m,roadGap(q[0]+u*q[2],q[1]+v*q[3]).d);o.push([q.map(v=>+v.toFixed(1)),m.toFixed(1),ground(q[0]+q[2]-.5,q[1]).toFixed(1),hit(q[0]+q[2]-.5,q[1]-q[3]+.5,.2,q[4]-2)?1:0])}const q=MCK.PT[0];S.x=q[0];S.z=q[1]+q[3]-1;S.y=q[4];S.h=0;for(let i=0;i<20;i++)__sus(6);__bak(q[0]+38,q[4]+20,q[1]+38,q[0],q[4]+3,q[1]);return o",
-   "kare": 3
-  },
-  {
-   "ad": "cami_akca",
-   "p": 0,
-   "js": "setSky(0);await MCK.git([150,120],'akca');S.mode='ride';const o=[];for(const q of MCK.PT){let m=99;for(let u=-1;u<=1;u+=.25)for(let v=-1;v<=1;v+=.25)m=Math.min(m,roadGap(q[0]+u*q[2],q[1]+v*q[3]).d);o.push([q.map(v=>+v.toFixed(1)),m.toFixed(1),ground(q[0]+q[2]-.5,q[1]).toFixed(1),hit(q[0]+q[2]-.5,q[1]-q[3]+.5,.2,q[4]-2)?1:0])}const q=MCK.PT[0];S.x=q[0];S.z=q[1]+q[3]-1;S.y=q[4];S.h=0;for(let i=0;i<20;i++)__sus(6);__bak(q[0]+38,q[4]+20,q[1]+38,q[0],q[4]+3,q[1]);return o",
-   "kare": 3
-  },
-  {
-   "ad": "cami_hidir",
+   "ad": "t_boztepe",
    "p": 1,
-   "js": "setSky(0);await MCK.git([150,120],'hidir');S.mode='ride';const o=[];for(const q of MCK.PT){let m=99;for(let u=-1;u<=1;u+=.25)for(let v=-1;v<=1;v+=.25)m=Math.min(m,roadGap(q[0]+u*q[2],q[1]+v*q[3]).d);o.push([q.map(v=>+v.toFixed(1)),m.toFixed(1),ground(q[0]+q[2]-.5,q[1]).toFixed(1),hit(q[0]+q[2]-.5,q[1]-q[3]+.5,.2,q[4]-2)?1:0])}const q=MCK.PT[0];S.x=q[0];S.z=q[1]+q[3]-1;S.y=q[4];S.h=0;for(let i=0;i<20;i++)__sus(6);__bak(q[0]+38,q[4]+20,q[1]+38,q[0],q[4]+3,q[1]);return o",
-   "kare": 3
+   "tel": 1,
+   "js": "setSky(0);__don('boztepe');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
+   "kare": 8
   },
   {
-   "ad": "tk_akca",
+   "ad": "t_liman",
    "p": 2,
    "tel": 1,
-   "js": "__sab=null;setSky(0);await MCK.git([150,120],'akca');for(let i=0;i<400&&!MCK.ok;i++)await new Promise(r=>setTimeout(r,50));S.mode='ride';S.k=1;S.dv=null;for(let i=0;i<20;i++){__sus(6);await new Promise(r=>setTimeout(r,5))}const o=[];let en=9,k;key.up=1;for(let i=0;i<160;i++){__sus(6);const c=cam.position,g=ground(c.x,c.z),d=c.y-g,h=hit(c.x,c.z,.1,c.y)?1:0,hp=hit(S.x,S.z,.1,S.y+1)?1:0;if(d<.4||h||hp)o.push([i,d.toFixed(2),h,hp,S.x.toFixed(1),S.y.toFixed(1),S.z.toFixed(1),S.v.toFixed(1),c.x.toFixed(1),c.y.toFixed(1),c.z.toFixed(1)].join(' '));if(i%20===0)await new Promise(r=>setTimeout(r,0))}key.up=0;return [o.length,o.slice(0,30),[S.x,S.y,S.z],[cam.position.x,cam.position.y,cam.position.z],ground(cam.position.x,cam.position.z)]",
-   "kare": 2
+   "js": "setSky(0);__don('liman');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
+   "kare": 8
   },
   {
-   "ad": "cift",
+   "ad": "t_ayasofya",
+   "p": 3,
+   "tel": 1,
+   "js": "setSky(0);__don('ayasofya');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
+   "kare": 8
+  },
+  {
+   "ad": "t_sera",
+   "p": 0,
+   "tel": 1,
+   "js": "setSky(1);__don('sera');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
+   "kare": 8
+  },
+  {
+   "ad": "t_havalimani",
    "p": 1,
-   "js": "__sab=null;const a=MCK.git([150,120],'hidir'),b=MCK.git([150,120],'akca');const r=await Promise.all([a,b]);__sus(20);return [r,MCK.id,S.z]",
-   "kare": 2
+   "tel": 1,
+   "js": "setSky(1);__don('havalimani');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
+   "kare": 8
+  },
+  {
+   "ad": "t_kosk",
+   "p": 2,
+   "tel": 1,
+   "js": "setSky(1);__don('kosk');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
+   "kare": 8
+  },
+  {
+   "ad": "t_bedesten",
+   "p": 3,
+   "tel": 1,
+   "js": "setSky(1);__don('bedesten');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
+   "kare": 8
+  },
+  {
+   "ad": "t_yildizli",
+   "p": 0,
+   "tel": 1,
+   "js": "setSky(0);__don('yildizli');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
+   "kare": 8
+  },
+  {
+   "ad": "t_stat",
+   "p": 1,
+   "tel": 1,
+   "js": "setSky(0);__don('stat');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
+   "kare": 8
+  },
+  {
+   "ad": "t_tabakhane",
+   "p": 2,
+   "tel": 1,
+   "js": "setSky(0);__don('tabakhane');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
+   "kare": 8
+  },
+  {
+   "ad": "t_comlekci",
+   "p": 3,
+   "tel": 1,
+   "js": "setSky(0);__don('comlekci');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
+   "kare": 8
+  },
+  {
+   "ad": "t_sumela",
+   "p": 0,
+   "tel": 1,
+   "js": "setSky(4);__don('sumela');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
+   "kare": 8
+  },
+  {
+   "ad": "t_vadi",
+   "p": 1,
+   "tel": 1,
+   "js": "setSky(4);__don('vadi');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
+   "kare": 8
+  },
+  {
+   "ad": "t_manastir",
+   "p": 2,
+   "tel": 1,
+   "js": "setSky(4);__don('manastir');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
+   "kare": 8
+  },
+  {
+   "ad": "t_toki",
+   "p": 3,
+   "tel": 1,
+   "js": "setSky(4);__don('toki');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0]",
+   "kare": 8
   }
  ],
- "cikti": "k"
+ "cikti": "a"
 }
