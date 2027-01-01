@@ -4384,6 +4384,7 @@ body.touch-active #touch-controls.visible{--k:calc(1 * var(--v7-touch-scale))!im
 </style>
 <script src="hub.js"></script>
 <script src="realms.js"></script>
+<script src="bonus.js"></script>
 <link rel="stylesheet" href="arena.css">
 <script src="arena.js"></script>
 </head>
@@ -32158,6 +32159,7 @@ const Sefer=(()=>{
      if(G.mode==='endless') menu.add(new Option('Otomatik · Dönüşümlü','auto'));
      BIOMES.forEach((b,i)=>menu.add(new Option(b.shortName,String(i))));
      for(const id of KYRealms.ids) menu.add(new Option(MULTIVERSE_REALMS[id].shortName,id));
+     for(const [id,route] of Object.entries(KYBonus.routes)) menu.add(new Option('Bonus · '+route.title,id));
      menu.value=G.arenaChoice;
      menu.onchange=()=>{G.arenaChoice=menu.value; AudioEngine.sfxUiClick()};
      return;
@@ -49004,17 +49006,20 @@ window.KY3D=(()=>{
 
       const compact = this.mode === 'training' || this.mode === 'endless';
       const choice = compact ? this.arenaChoice : null;
-      const selected = KYRealms.names[choice] && MULTIVERSE_REALMS[choice];
+      const bonus = KYBonus.routes[choice];
+      const realm = bonus?.realm || choice;
+      const selected = KYRealms.names[realm] && MULTIVERSE_REALMS[realm];
       const stageIdx = selected ? selected.baseBiomeIdx : compact && choice != null && choice !== 'auto' ?
-        Number(choice) : (this.mode === 'story' || this.mode === 'training') ? this.storyStage : 0;
+        (bonus?.stage ?? Number(choice)) : (this.mode === 'story' || this.mode === 'training') ? this.storyStage : 0;
       this.portalWarp = null;
       this.closeMultiverseModals();
       this.level = buildLevel(this.mode, stageIdx);
       if (selected) {
         this.level.biome = {...this.level.biome, shortName:selected.shortName, name:selected.name};
-        KYRealms.build(this.level, choice, GROUND_Y);
+        KYRealms.build(this.level, realm, GROUND_Y);
         if (this.level.scene.kind === 4) this.level.start = {x:520,y:GROUND_Y};
       }
+      if (bonus) KYBonus.start(this.level, bonus);
       WeatherSystem.reset(this.level.biome.id);
       AmbientLifeSystem.init(this.level);
       TrailSystem.reset();
@@ -55589,6 +55594,7 @@ window.KY3D=(()=>{
       if (this.level.scene) KYRealms.update(this, simDt, Input.justPressed.has('KeyT'));
       this.updatePlayer(simDt, dt);
       if (this.level.arena?.base) KYArena.update(this, simDt);
+      if (this.level.bonus) KYBonus.update(this, simDt);
       this.updateSkillEvents(simDt);
       this.updateClone(simDt);
       this.updateEnvironment(simDt);
@@ -56302,7 +56308,8 @@ window.KY3D=(()=>{
         * ((p.yeniceriOathTimer || 0) > 0 ? 1.08 : 1) * ((p.yeniceriSpeedTimer || 0) > 0 ? 1.14 : 1)
         * ((p.kediPrideTimer || 0) > 0 ? 1.15 : 1) * ((p.kediPurrSpeedTimer || 0) > 0 ? 1.14 : 1) * ((p.kediUltBuffTimer || 0) > 0 ? 1.12 : 1)
         * this.getRelicStats().speedMult;
-      const jumpMult = (p.kediPrideTimer || 0) > 0 ? 1.06 : 1;
+      const mistJump = this.level.bonus?.desks ? Math.max(1, 800 / hero.jumpPower) : 1;
+      const jumpMult = mistJump * ((p.kediPrideTimer || 0) > 0 ? 1.06 : 1);
       if (p.dashTimer > 0) {
         p.dashTimer -= dt;
         this.afterimages.push({ x: p.x, y: p.y, facing: p.facing, color: hero.accent, life: 0.20, maxLife: 0.20 });
@@ -58497,6 +58504,7 @@ window.KY3D=(()=>{
         }
       }
 
+      if (this.level.bonus) KYBonus.backdrop(ctx, this.level.bonus);
       // Shallow Reflective Crystal Pools, Wet Stone Puddles & Mirror Ice with Interactive Wake Ripples
       if (kale) Kale.mumlar(ctx, this, this.time);
       WaterSystem.drawPools(ctx, this.level, this.player, this.time, viewMinX, viewMaxX);
@@ -58712,6 +58720,7 @@ window.KY3D=(()=>{
       Ozel.on(ctx, this, this.time);
       if (this.level && this.level.isMultiverse) MultiverseWorld.drawFront(ctx, this, this.time, viewMinX, viewMaxX);
       if (this.level.isMultiverse) KYHub.labels(ctx, this);
+      if (this.level.bonus) KYBonus.draw(ctx, this.level.bonus);
       for (const pr of this.projectiles) drawRichProjectile(ctx, pr, this.time);
       if (this.player && this.player.activeBeyblade) drawActiveBeyblade(ctx, this.player.activeBeyblade, this.time);
 
