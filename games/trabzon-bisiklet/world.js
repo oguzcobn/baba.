@@ -466,7 +466,7 @@ function block(x,z,hx,hz,c,s,top,bot=-1e9){const o={x,z,hx,hz,c,s,top,bot},R=Mat
 function hit(x,z,r,y=0,hr){for(const o of BX.get(Math.floor(x/BC)*4096+Math.floor(z/BC))||[]){if(y>o.top||y<o.bot||hr&&hr.bk===o)continue;const dx=x-o.x,dz=z-o.z,u=dx*o.c+dz*o.s,v=-dx*o.s+dz*o.c,pu=o.hx+r-Math.abs(u),pv=o.hz+r-Math.abs(v);if(pu>0&&pv>0){if(!o.kn&&(KNB.tup(x,z,y)||ALT.tup(x,z,y)||z>5e4&&MCK.tup(x,z,y)))continue;if(pu<pv){const k=pu*Math.sign(u);return[k*o.c,k*o.s]}const k=pv*Math.sign(v);return[-k*o.s,k*o.c]}}return null}
 
 /* ---- dokular ---- */
-const cvs=(w,h,f)=>{let c=TEL&&HFF.cvs(w,h,f);if(!c){c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h)}const t=HFF.sal(new THREE.CanvasTexture(c));t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
+const cvs=(w,h,f)=>{let c=TEL&&HFF.cvs(w,h,f);if(!c){c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d',CPU2),w,h)}const t=HFF.sal(new THREE.CanvasTexture(c));t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
 const lit=[];for(let i=0;i<64;i++)lit.push(rng()<.42);
 // yatay bant pencereli iş hanı cephesi
 const office=night=>cvs(512,512,(g,w)=>{g.fillStyle=night?'#000':'#fff';g.fillRect(0,0,w,w);for(let r=0;r<4;r++)for(let c=0;c<8;c++){const x=c*64,y=r*128;if(night){if(h2(r*3+1,c*5+2)<.45){g.fillStyle=['#ffdf9e','#eef3ff','#ffc871'][(r+c)%3];g.fillRect(x+4,y+34,56,58)}continue}

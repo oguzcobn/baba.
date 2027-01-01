@@ -1,28 +1,22 @@
 {
- "parca": 3,
+ "parca": 2,
  "eski": false,
  "iz": 0,
+ "acprof": 1,
  "w": 960,
  "h": 540,
  "sahne": [
   {
-   "ad": "t_derle",
+   "ad": "t_bos",
    "p": 0,
    "tel": 1,
-   "js": "const t=()=>performance.now(),P=()=>R.info.programs.length;setSky(0);for(let i=0;i<4;i++){__sus(6);await new Promise(r=>setTimeout(r,3))}const a=P();let x=0;await DERLE20.parca();const b=P(),t1=t();setSky(2);__sus(3);const c=P(),ms=Math.round(t()-t1);for(let i=0;i<4;i++)__sus(6);return [a,b,c,P(),ms,DERLE20.pr,DERLE20.ms,DERLE20.say]"
+   "js": "return 1"
   },
   {
-   "ad": "t_dersiz",
+   "ad": "bos",
    "p": 1,
-   "tel": 1,
-   "js": "const t=()=>performance.now(),P=()=>R.info.programs.length;setSky(0);for(let i=0;i<4;i++){__sus(6);await new Promise(r=>setTimeout(r,3))}const a=P();let x=0;const b=P(),t1=t();setSky(2);__sus(3);const c=P(),ms=Math.round(t()-t1);for(let i=0;i<4;i++)__sus(6);return [a,b,c,P(),ms,DERLE20.pr,DERLE20.ms,DERLE20.say]"
-  },
-  {
-   "ad": "cim",
-   "p": 2,
-   "js": "setSky(0);S.mode='ride';const r=ALAN19.root||scene.children.find(o=>o.position.x===36&&o.position.z===24.1);const o=[];const rc=new THREE.Raycaster();\nfor(const u of[14,20,26,32])for(let w=-7.5;w<8;w+=1){const p=r.localToWorld(new THREE.Vector3(u,0,w));p.y=60;rc.set(p,new THREE.Vector3(0,-1,0));const h=rc.intersectObjects(scene.children,true).filter(q=>{for(let a=q.object;a;a=a.parent)if(!a.visible)return false;return 1})[0];o.push([u,w,+p.x.toFixed(1),+p.z.toFixed(1),h&&+h.point.y.toFixed(2),+hAt(p.x,p.z).toFixed(2),h&&(h.object.name||h.object.type),h&&[].concat(h.object.material).map(m=>m.userData.kind||m.name||m.type).join()])}\nconst a=r.localToWorld(new THREE.Vector3(36,0,0)),b=r.localToWorld(new THREE.Vector3(18,0,-4));S.x=a.x;S.z=a.z;S.h=Math.atan2(b.x-a.x,-(b.z-a.z));S.v=0;for(let i=0;i<10;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return o.map(q=>q.join(' '))",
-   "kare": 4
+   "js": "return 1"
   }
  ],
- "cikti": "d"
+ "cikti": "q"
 }

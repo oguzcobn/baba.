@@ -6,6 +6,7 @@ const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'
 /* zayıf ekran kartı (tümleşik ya da yazılım) baştan hafif kademede açılır; son oturumun kademesi hatırlanır */
 const ZYF=(()=>{try{const g=R.getContext(),e=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER));return/swiftshader|llvmpipe|basic render/i.test(n)?3:/intel(?!.*arc)|uhd|iris|hd graphics|radeon\(tm\) graphics|vega \d|radeon vega|mali-[gt][1-6]\d\b|adreno \(tm\) [3-5]/i.test(n)?2:0}catch(e){return 0}})();
 let kal=touch?Math.min(3,1+HFF.k):0;if(!window.TEST){let k0=null;try{k0=localStorage.getItem('vira-kademe')}catch(e){}kal=k0===null?Math.max(kal,ZYF):clamp(+k0||0,0,4)}
+/* derleme kaydını sormak her gölgelendiricide ana iş parçacığını bekletiyor; yalnız ?hata=1 ile sorulur */R.debug.checkShaderErrors=/[?&]hata=1/.test(location.search);
 let GQ='oto',pr=1;
 const oran17=()=>AKICI.oran(innerWidth,innerHeight,devicePixelRatio,touch,HFF.k,kal,GQ);
 pr=oran17();R.setPixelRatio(pr);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;

@@ -25,6 +25,8 @@ const UZL={E:[.06,.12,.25,.5,1,2,4],L:[],i:0,
  tik(){const L=UZL.L;if(!L.length)return;const c=cam.position,K=1.25*2*Math.tan(cam.fov*Math.PI/360)/Math.max(300,innerHeight*(R.getPixelRatio()||1)),N=Math.ceil(L.length/12);
   for(let j=0;j<N;j++){const e=L[UZL.i=(UZL.i+1)%L.length],g=e.m.geometry;if(!g.boundingSphere)continue;if(!e.s){e.s=new THREE.Vector3;e.m.updateWorldMatrix(true,false)}
    const p=e.s.copy(g.boundingSphere.center).applyMatrix4(e.m.matrixWorld),s=(Math.hypot(p.x-c.x,p.y-c.y,p.z-c.z)-g.boundingSphere.radius)*K;let k=-1;while(k+1<e.T.length&&s>UZL.E[k+1]*(k+1>e.k?1.06:.94))k++;if(k!==e.k){e.k=k;g.setDrawRange(0,k<0?Infinity:e.T[k])}}}};
+/* doku tuvalleri işlemcide çizilir: binlerce küçük benek ekran kartı tuvalinde saniyeler alıyor, sonuç zaten karta ayrıca yükleniyor */
+const CPU2={willReadFrequently:true};
 const HFF={T:[],k:0,mb:0,sc:null,is:0,
  basla(){if(!TEL)return;let n=0;try{n=+localStorage.getItem('tb_acilis')||0;localStorage.setItem('tb_acilis',Math.min(n+1,3))}catch(e){}/* iPhone belleğini bildirmez: ilk açılış da orta kipte başlar */HFF.n=n;HFF.k=Math.min(Math.max(n,(navigator.deviceMemory||4)>=8?0:1),2);
   /* bir kez yarıda kapandıysa o telefon için hafif kip kalıcıdır: sonraki açılış yeniden ağır kipi denemesin */
@@ -39,9 +41,9 @@ const HFF={T:[],k:0,mb:0,sc:null,is:0,
  boy(t){const c=t.image,w=c?.width,h=c?.height;if(!TEL||!HFF.k||t.din||t.kck||!w||!h||t.isDataTexture||!(c.getContext||c instanceof HTMLImageElement||(window.ImageBitmap&&c instanceof ImageBitmap)))return;t.kck=1;const p=w*h,e=HFF.k>1?1:0;let s=1;if(w>2600)s=e?.5:.75;else if(p>9e5)s=e?.35:.5;else if(p>=1.2e5)s=e?.5:.7;if(s<1){const y=HFF.kucult(c,s);if(c.getContext&&!t.ortak)c.width=1;t.image=y}},
  /* çözülmüş resmi bırak */
  birak(im){if(TEL&&im?.removeAttribute&&!im.getContext)im.removeAttribute('src')},
- kucult(im,s){const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);HFF.birak(im);return c},
+ kucult(im,s){const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;const g=c.getContext('2d',CPU2);g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);HFF.birak(im);return c},
  /* cvs(): büyük çizim tam boyda ortak bir tuvale yapılır, yarısı saklanır */
- cvs(w,h,f){const b=w*h>3e5&&w*h<=5e6;if(!b)return null;const nes=HFF.is,o=nes?document.createElement('canvas'):HFF.sc??=document.createElement('canvas');HFF.is=1;o.width=w;o.height=h;f(o.getContext('2d'),w,h);if(!nes)HFF.is=0;const c=HFF.kucult(o,.5);c.getContext('2d').scale(.5,.5);if(nes)o.width=1;return c},
+ cvs(w,h,f){const b=w*h>3e5&&w*h<=5e6;if(!b)return null;const nes=HFF.is,o=nes?document.createElement('canvas'):HFF.sc??=document.createElement('canvas');HFF.is=1;o.width=w;o.height=h;f(o.getContext('2d',CPU2),w,h);if(!nes)HFF.is=0;const c=HFF.kucult(o,.5);c.getContext('2d').scale(.5,.5);if(nes)o.width=1;return c},
  /* renk ve normal: 32 bit kesirden 8 bite */
 
  /* geniş alana yayılan dev ağı karelere böl: yalnız kameranın gördüğü kareler çizilsin (parçalar ilk ağın çocuğudur, birlikte gizlenir) */
