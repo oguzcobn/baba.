@@ -1,0 +1,167 @@
+[
+ {
+  "tel": 1,
+  "sure": 46480,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    7194
+   ],
+   [
+    "Binalar yükseliyor",
+    7446
+   ],
+   [
+    "Sokak araları doluyor",
+    12385
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    17497
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    17515
+   ],
+   [
+    "Arazi seriliyor",
+    18202
+   ],
+   [
+    "Asfalt dökülüyor",
+    21294
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    23555
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    27926
+   ],
+   [
+    "Kampüsler kuruluyor",
+    28323
+   ],
+   [
+    "Boztepe kuruluyor",
+    28727
+   ],
+   [
+    "Mahalleler kuruluyor",
+    29031
+   ],
+   [
+    "Yollar çiziliyor",
+    31110
+   ],
+   [
+    "Sera Gölü doluyor",
+    31748
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    31983
+   ],
+   [
+    "Dükkânlar açılıyor",
+    32425
+   ],
+   [
+    "Trafik başlıyor",
+    32517
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    32602
+   ],
+   [
+    "Harita çiziliyor",
+    32607
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    32728
+   ],
+   [
+    "Meydan hazırlanıyor",
+    34919
+   ],
+   [
+    "Son hazırlık",
+    36174
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    40081
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "t_surus",
+  "sonuc": [
+   {
+    "ad": "sedan",
+    "d": "ARACTA",
+    "mt": 1,
+    "vt": 2,
+    "gz": 1,
+    "yk": 22.781921447944825,
+    "hs": 0,
+    "enh": 13.34,
+    "yol": 26.7,
+    "hata": [
+     58,
+     36
+    ]
+   }
+  ],
+  "olc": {
+   "cagri": 631,
+   "ucgen": 1879689,
+   "cizms": 16,
+   "prog": 160,
+   "geo": 2307,
+   "doku": 610,
+   "js": 289,
+   "gtex": 382,
+   "gbuf": 343,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 48,
+  "konsol": []
+ },
+ {
+  "ad": "t_surus_ic",
+  "sonuc": [
+   2,
+   15.107638431153234
+  ],
+  "olc": {
+   "cagri": 615,
+   "ucgen": 1867029,
+   "cizms": 25,
+   "prog": 157,
+   "geo": 2293,
+   "doku": 609,
+   "js": 275,
+   "gtex": 382,
+   "gbuf": 341,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 30,
+  "konsol": []
+ }
+]

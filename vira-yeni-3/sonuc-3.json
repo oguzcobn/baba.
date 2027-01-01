@@ -1,0 +1,170 @@
+[
+ {
+  "tel": 1,
+  "sure": 60760,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    9544
+   ],
+   [
+    "Binalar yükseliyor",
+    9829
+   ],
+   [
+    "Sokak araları doluyor",
+    16286
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    24560
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    24599
+   ],
+   [
+    "Arazi seriliyor",
+    25459
+   ],
+   [
+    "Asfalt dökülüyor",
+    29508
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    32522
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    38761
+   ],
+   [
+    "Kampüsler kuruluyor",
+    39314
+   ],
+   [
+    "Boztepe kuruluyor",
+    39704
+   ],
+   [
+    "Mahalleler kuruluyor",
+    40065
+   ],
+   [
+    "Yollar çiziliyor",
+    42450
+   ],
+   [
+    "Sera Gölü doluyor",
+    43357
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    43784
+   ],
+   [
+    "Dükkânlar açılıyor",
+    44371
+   ],
+   [
+    "Trafik başlıyor",
+    44504
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    44745
+   ],
+   [
+    "Harita çiziliyor",
+    44761
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    45021
+   ],
+   [
+    "Meydan hazırlanıyor",
+    47793
+   ],
+   [
+    "Son hazırlık",
+    49437
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    54823
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "t_b_akca",
+  "sonuc": "akca",
+  "olc": {
+   "cagri": 316,
+   "ucgen": 444787,
+   "cizms": 23,
+   "prog": 104,
+   "geo": 2320,
+   "doku": 590,
+   "js": 447,
+   "gtex": 377,
+   "gbuf": 336,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 19,
+  "konsol": []
+ },
+ {
+  "ad": "t_b_guzelce",
+  "sonuc": "guzelce",
+  "olc": {
+   "cagri": 230,
+   "ucgen": 674199,
+   "cizms": 14,
+   "prog": 105,
+   "geo": 2442,
+   "doku": 590,
+   "js": 367,
+   "gtex": 377,
+   "gbuf": 364,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 15,
+  "konsol": []
+ },
+ {
+  "ad": "t_zigana",
+  "sonuc": "hamsi",
+  "olc": {
+   "cagri": 277,
+   "ucgen": 422245,
+   "cizms": 20,
+   "prog": 108,
+   "geo": 2650,
+   "doku": 590,
+   "js": 429,
+   "gtex": 377,
+   "gbuf": 371,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 12,
+  "konsol": []
+ }
+]
