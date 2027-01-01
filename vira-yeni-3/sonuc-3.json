@@ -1,0 +1,212 @@
+[
+ {
+  "tel": 0,
+  "sure": 125770,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    12507
+   ],
+   [
+    "Binalar yükseliyor",
+    12861
+   ],
+   [
+    "Sokak araları doluyor",
+    18758
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    27809
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    27861
+   ],
+   [
+    "Arazi seriliyor",
+    32387
+   ],
+   [
+    "Asfalt dökülüyor",
+    39301
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    43554
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    50201
+   ],
+   [
+    "Kampüsler kuruluyor",
+    50372
+   ],
+   [
+    "Boztepe kuruluyor",
+    50966
+   ],
+   [
+    "Mahalleler kuruluyor",
+    51331
+   ],
+   [
+    "Yollar çiziliyor",
+    67345
+   ],
+   [
+    "Sera Gölü doluyor",
+    67667
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    68023
+   ],
+   [
+    "Dükkânlar açılıyor",
+    68743
+   ],
+   [
+    "Trafik başlıyor",
+    68914
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    69123
+   ],
+   [
+    "Harita çiziliyor",
+    69133
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    69397
+   ],
+   [
+    "Meydan hazırlanıyor",
+    82557
+   ],
+   [
+    "Son hazırlık",
+    101445
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    102085
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "y12",
+  "sonuc": [
+   -5064,
+   1378,
+   44,
+   5.6
+  ],
+  "olc": {
+   "cagri": 419,
+   "ucgen": 1676911,
+   "cizms": 45,
+   "prog": 88,
+   "geo": 5091,
+   "doku": 599,
+   "js": 630,
+   "gtex": 1682,
+   "gbuf": 637,
+   "grb": 42,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 63,
+  "konsol": []
+ },
+ {
+  "ad": "y13",
+  "sonuc": [
+   -3430,
+   403,
+   11,
+   10
+  ],
+  "olc": {
+   "cagri": 698,
+   "ucgen": 2566596,
+   "cizms": 20,
+   "prog": 96,
+   "geo": 5141,
+   "doku": 606,
+   "js": 609,
+   "gtex": 1792,
+   "gbuf": 644,
+   "grb": 42,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 84,
+  "konsol": []
+ },
+ {
+  "ad": "y14",
+  "sonuc": [
+   -2216,
+   -368,
+   3,
+   6
+  ],
+  "olc": {
+   "cagri": 818,
+   "ucgen": 3584379,
+   "cizms": 30,
+   "prog": 106,
+   "geo": 5215,
+   "doku": 610,
+   "js": 685,
+   "gtex": 1830,
+   "gbuf": 656,
+   "grb": 42,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 95,
+  "konsol": []
+ },
+ {
+  "ad": "y15",
+  "sonuc": [
+   -576,
+   -153,
+   29,
+   2.8
+  ],
+  "olc": {
+   "cagri": 519,
+   "ucgen": 2034706,
+   "cizms": 24,
+   "prog": 116,
+   "geo": 5271,
+   "doku": 619,
+   "js": 657,
+   "gtex": 1883,
+   "gbuf": 667,
+   "grb": 42,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 62,
+  "konsol": []
+ }
+]
