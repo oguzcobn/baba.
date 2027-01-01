@@ -133,6 +133,7 @@ const ALAN19={
    pano(w>3?'TRABZONSPOR  KOMBİNE VE KART SATIŞ NOKTASI':'HEDİYELİKLER',x+s*.16,ky+2.73,z+c*.16,w,.42,'#793d2b',r)
   }
   // Charcoal curb posts, brass-collared dual lamps, striped paving.
+  const F=[];/* gece yanan lamba yüzleri */
   for(let i=0;i<31;i++){
    const x=i*1.56;
    for(const z of [-4.7,4.7]){
@@ -143,7 +144,7 @@ const ALAN19={
      for(const h of [.53,4.8,7.46])cyl(.14,.14,.11,'#ceb57c',x,Y+h,z);
      for(const s of [-1,1]){
       box(.11,.13,1.67,t,x,Y+7.37,z+s*.81);
-      box(.39,.14,.82,t,x,Y+7.31,z+s*1.86);box(.33,.035,.64,'#fff2d2',x,Y+7.28,z+s*1.86);
+      box(.39,.14,.82,t,x,Y+7.31,z+s*1.86);box(.33,.035,.64,'#fff2d2',x,Y+7.28,z+s*1.86);{const q=m.w(x,z+s*1.86);F.push([q[0],y+Y+7.265,q[1],-m.a])}
       for(let j=0;j<4;j++)B.add(new THREE.TorusGeometry(.162-j*.022,.024,4,12).rotateY(1.57),'#c7ae75',x,Y+7.14-j*.13,z+s*(.26+j*.21))
      }
     }
@@ -154,7 +155,7 @@ const ALAN19={
    const x=i*2+1,z=5.05+j*.46,Y=ground(...m.w(x,z))-y;
    box(2,.046,.46,j%2?'#96918e':'#61636a',x,Y-.023,z)
   }
-  B.done(scene)
+  B.done(scene);gecLamba(F)
  },
  // Capture the real park once per lighting preset, then reproject for every eye position.
  tik(){

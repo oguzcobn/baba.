@@ -69,8 +69,10 @@ const MRS={
  parke(){const w=TEL?512:1024;return cvs(w,w,g=>{g.fillStyle='#2f2f2e';g.fillRect(0,0,w,w);const R=26,C=15,h=w/R,e=w/C;for(let j=0;j<R;j++)for(let i=-1;i<C;i++){const v=92+h2(i+3,j)*52|0,a=h2(j,i)*.16,x=(i+(j%2)*.5+a*.4)*e,y=j*h;const G=g.createLinearGradient(0,y,0,y+h);G.addColorStop(0,`rgb(${v+16},${v+16},${v+17})`);G.addColorStop(1,`rgb(${v-20},${v-20},${v-18})`);g.fillStyle=G;g.beginPath();g.roundRect(x+e*.05,y+h*.08,e*(.88-a*.5),h*.82,h*.24);g.fill();if(i===-1){g.beginPath();g.roundRect(x+w+e*.05,y+h*.08,e*(.88-a*.5),h*.82,h*.24);g.fill()}}
    for(let i=0;i<7000;i++){const v=40+h2(i,1)*150|0;g.fillStyle=`rgba(${v},${v},${v},.16)`;g.fillRect(h2(i,2)*w,h2(i,3)*w,2,2)}})},
  /* kaldırım: 10 cm'lik koyu karolar, 1,2 m'de bir beyaz şerit (Tabakhane Sokak fotoğrafları: Robot8A, Panoramax, CC BY-SA). d: bordürsüz önkaldırım */
+ /* kavşak köşesi: aynı karo, beyaz şeritsiz */
+ kose(){return MRS.kaldirim(2)},
  kaldirim(d){const w=512;return cvs(w,w,g=>{const M=d?4:4.8,k=w/M*.1,X0=d?0:.09*w,en=d?k:(w-X0)/22;g.fillStyle='#55585a';g.fillRect(0,0,w,w);for(let y=0,j=0;y<w;y+=k,j++)for(let x=X0,i=0;x<w;x+=en,i++){const v=108+h2(i,j)*26|0;g.fillStyle=`rgb(${v},${v+3},${v+6})`;g.fillRect(x+.7,y+.7,en-1.4,k-1.4)}
-   const B=d?[.0,.333,.666]:[0,.25,.5,.75];for(const b of B)for(let x=X0,i=0;x<w;x+=en*2,i++){const v=205+h2(i,b*9)*26|0;g.fillStyle=`rgb(${v},${v-3},${v-10})`;g.fillRect(x+.8,b*w+.8,en*2-1.6,k*1.15)}
+   const B=d===2?[]:d?[.0,.333,.666]:[0,.25,.5,.75];for(const b of B)for(let x=X0,i=0;x<w;x+=en*2,i++){const v=205+h2(i,b*9)*26|0;g.fillStyle=`rgb(${v},${v-3},${v-10})`;g.fillRect(x+.8,b*w+.8,en*2-1.6,k*1.15)}
    if(!d){g.fillStyle='#8f8d86';g.fillRect(0,0,X0,w);g.fillStyle='rgba(40,40,38,.5)';for(let y=0;y<w;y+=w/6)g.fillRect(0,y,X0,2)}for(let i=0;i<5000;i++){const v=60+h2(i,1)*110|0;g.fillStyle=`rgba(${v},${v},${v},.14)`;g.fillRect(h2(i,2)*w,h2(i,3)*w,2,2)}})},
  /* dükkân cepheleri, tabelalar, yaya bölümü eşyası, duraklar, sur, pazar */
  kur(sc){const K=new Map(),yer=(x,z)=>{const k=Math.floor(x/110);let g=K.get(k);if(!g){const X=(k+.5)*110;K.set(k,g={x:X,z:-110,b:new Build(X,0,-110,0),sg:mb()})}return g},
