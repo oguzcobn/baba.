@@ -1,0 +1,126 @@
+[
+ {
+  "tel": 0,
+  "sure": 154264,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    12645
+   ],
+   [
+    "Binalar yükseliyor",
+    13149
+   ],
+   [
+    "Sokak araları doluyor",
+    19913
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    32697
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    32760
+   ],
+   [
+    "Arazi seriliyor",
+    37345
+   ],
+   [
+    "Asfalt dökülüyor",
+    45574
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    50543
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    57344
+   ],
+   [
+    "Kampüsler kuruluyor",
+    57521
+   ],
+   [
+    "Boztepe kuruluyor",
+    58174
+   ],
+   [
+    "Mahalleler kuruluyor",
+    58572
+   ],
+   [
+    "Yollar çiziliyor",
+    79145
+   ],
+   [
+    "Sera Gölü doluyor",
+    79495
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    80032
+   ],
+   [
+    "Dükkânlar açılıyor",
+    80873
+   ],
+   [
+    "Trafik başlıyor",
+    81006
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    81227
+   ],
+   [
+    "Harita çiziliyor",
+    81241
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    81593
+   ],
+   [
+    "Meydan hazırlanıyor",
+    95387
+   ],
+   [
+    "Son hazırlık",
+    122089
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    122643
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "gece_meydan",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 1219,
+   "ucgen": 4396934,
+   "cizms": 33,
+   "prog": 141,
+   "geo": 5248,
+   "doku": 633,
+   "js": 603,
+   "gtex": 1675,
+   "gbuf": 661,
+   "grb": 53,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 238,
+  "konsol": []
+ }
+]

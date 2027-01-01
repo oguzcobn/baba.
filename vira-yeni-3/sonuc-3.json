@@ -1,0 +1,170 @@
+[
+ {
+  "tel": 0,
+  "sure": 113825,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    10185
+   ],
+   [
+    "Binalar yükseliyor",
+    10549
+   ],
+   [
+    "Sokak araları doluyor",
+    16362
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    23294
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    23327
+   ],
+   [
+    "Arazi seriliyor",
+    26494
+   ],
+   [
+    "Asfalt dökülüyor",
+    33126
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    37389
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    42899
+   ],
+   [
+    "Kampüsler kuruluyor",
+    43052
+   ],
+   [
+    "Boztepe kuruluyor",
+    43520
+   ],
+   [
+    "Mahalleler kuruluyor",
+    43952
+   ],
+   [
+    "Yollar çiziliyor",
+    58575
+   ],
+   [
+    "Sera Gölü doluyor",
+    58863
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    59210
+   ],
+   [
+    "Dükkânlar açılıyor",
+    59867
+   ],
+   [
+    "Trafik başlıyor",
+    60133
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    60322
+   ],
+   [
+    "Harita çiziliyor",
+    60343
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    60633
+   ],
+   [
+    "Meydan hazırlanıyor",
+    68778
+   ],
+   [
+    "Son hazırlık",
+    85956
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    86419
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "don_uzun",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 969,
+   "ucgen": 2836137,
+   "cizms": 32,
+   "prog": 126,
+   "geo": 5084,
+   "doku": 601,
+   "js": 621,
+   "gtex": 1715,
+   "gbuf": 642,
+   "grb": 51,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 91,
+  "konsol": []
+ },
+ {
+  "ad": "don_mey",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 1063,
+   "ucgen": 4247965,
+   "cizms": 55,
+   "prog": 146,
+   "geo": 5176,
+   "doku": 620,
+   "js": 594,
+   "gtex": 1737,
+   "gbuf": 653,
+   "grb": 53,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 96,
+  "konsol": []
+ },
+ {
+  "ad": "zagnos",
+  "sonuc": 1,
+  "olc": {
+   "cagri": 929,
+   "ucgen": 3072748,
+   "cizms": 20,
+   "prog": 156,
+   "geo": 5234,
+   "doku": 628,
+   "js": 622,
+   "gtex": 1882,
+   "gbuf": 667,
+   "grb": 53,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 109,
+  "konsol": []
+ }
+]

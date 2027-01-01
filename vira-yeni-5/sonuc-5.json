@@ -1,0 +1,148 @@
+[
+ {
+  "tel": 1,
+  "sure": 67918,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    10158
+   ],
+   [
+    "Binalar yükseliyor",
+    10407
+   ],
+   [
+    "Sokak araları doluyor",
+    17832
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    25983
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    26014
+   ],
+   [
+    "Arazi seriliyor",
+    26803
+   ],
+   [
+    "Asfalt dökülüyor",
+    30936
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    34091
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    40386
+   ],
+   [
+    "Kampüsler kuruluyor",
+    41000
+   ],
+   [
+    "Boztepe kuruluyor",
+    41452
+   ],
+   [
+    "Mahalleler kuruluyor",
+    41844
+   ],
+   [
+    "Yollar çiziliyor",
+    44351
+   ],
+   [
+    "Sera Gölü doluyor",
+    45187
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    45524
+   ],
+   [
+    "Dükkânlar açılıyor",
+    46125
+   ],
+   [
+    "Trafik başlıyor",
+    46349
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    46594
+   ],
+   [
+    "Harita çiziliyor",
+    46608
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    46911
+   ],
+   [
+    "Meydan hazırlanıyor",
+    49940
+   ],
+   [
+    "Son hazırlık",
+    51666
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    56708
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "t_gec",
+  "sonuc": [
+   1,
+   [
+    340,
+    10197
+   ],
+   10208.5,
+   63,
+   [
+    "ilk",
+    11460,
+    169
+   ],
+   [
+    "gece",
+    18031,
+    201
+   ],
+   [
+    "olagan",
+    271
+   ]
+  ],
+  "olc": {
+   "cagri": 1042,
+   "ucgen": 2985906,
+   "cizms": 2449,
+   "prog": 211,
+   "geo": 2360,
+   "doku": 616,
+   "js": 285,
+   "gtex": 378,
+   "gbuf": 340,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 78,
+  "konsol": []
+ }
+]
