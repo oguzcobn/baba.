@@ -2,96 +2,126 @@
  "parca": 5,
  "eski": false,
  "iz": 0,
- "acprof": 1,
  "w": 1280,
  "h": 720,
  "sahne": [
   {
-   "ad": "m_meydan",
+   "ad": "may1",
    "p": 0,
-   "js": "__don('meydan');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}const say_=()=>{let u=0,uz=0;for(const c of CH.values())if(c.side&&c.side.visible)for(const o of c.side.children)if(o.visible){const g=o.geometry;u+=Math.min(g.drawRange.count,g.index.count)/3;}for(const c of CH.values())if(c.side)uz+=c.side.uz?1:0;return[u,uz]};return {sus:__sus(240),yan:say_()}",
-   "kare": 6
+   "js": "let sd=11;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,T=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowRight','Space','KeyE','ShiftLeft','KeyC','KeyV','KeyF','KeyR','KeyQ','KeyG','KeyM','Escape','Digit1','Digit2','KeyH','KeyT','KeyP','KeyK','Enter'],ol=(t,c)=>dispatchEvent(new KeyboardEvent(t,{code:c,key:c.replace(/^Key|^Digit/,'').toLowerCase(),bubbles:true})),hata={},yk=e=>{const m=(e.message||e)+' '+((e.error||e).stack||'').split('\\n').slice(1,3).join('|').replace(/http[^ )]*\\//g,'');hata[m]=(hata[m]||0)+1};addEventListener('error',yk);const Y=['meydan','uzun','boztepe','stat'];let nan=0,mod={};\nfor(let d=0;d<150;d++){if(d%12===0&&Y.length)try{openMap(false);__don(Y[(d/12)%Y.length|0])}catch(e){yk(e)}const ba=[];for(let k=0;k<3;k++){const c=T[rn()*T.length|0];ol('keydown',c);ba.push(c)}try{__sus(20)}catch(e){yk(e)}for(const c of ba)ol('keyup',c);try{if(rn()<.5){const b=[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled&&!/Yeniden|sıfırla|Çık/i.test(b.textContent)&&!b.closest('a'));const x=b[rn()*b.length|0];x&&x.click()}}catch(e){yk(e)}try{__sus(10)}catch(e){yk(e)}if(![S.x,S.y,S.z,S.h].every(isFinite))nan++;mod[OYN.d]=(mod[OYN.d]||0)+1;if(S.mode==='intro')S.mode='ride';if(d%4===0)await new Promise(r=>setTimeout(r,0))}removeEventListener('error',yk);return{hata,nan,mod,S:[S.x|0,S.y|0,S.z|0,S.mode],js:Math.round(performance.memory.usedJSHeapSize/1e6)}",
+   "kare": 3,
+   "olc": 0,
+   "hud": 1
   },
   {
-   "ad": "m_ktu",
-   "p": 0,
-   "js": "__don('ktu');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}return {sus:__sus(120)}",
-   "kare": 4
+   "ad": "may2",
+   "p": 1,
+   "js": "let sd=77;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,T=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowRight','Space','KeyE','ShiftLeft','KeyC','KeyV','KeyF','KeyR','KeyQ','KeyG','KeyM','Escape','Digit1','Digit2','KeyH','KeyT','KeyP','KeyK','Enter'],ol=(t,c)=>dispatchEvent(new KeyboardEvent(t,{code:c,key:c.replace(/^Key|^Digit/,'').toLowerCase(),bubbles:true})),hata={},yk=e=>{const m=(e.message||e)+' '+((e.error||e).stack||'').split('\\n').slice(1,3).join('|').replace(/http[^ )]*\\//g,'');hata[m]=(hata[m]||0)+1};addEventListener('error',yk);const Y=['ganita','forum','ktu','ayasofya','yildizli'];let nan=0,mod={};\nfor(let d=0;d<150;d++){if(d%12===0&&Y.length)try{openMap(false);__don(Y[(d/12)%Y.length|0])}catch(e){yk(e)}const ba=[];for(let k=0;k<3;k++){const c=T[rn()*T.length|0];ol('keydown',c);ba.push(c)}try{__sus(20)}catch(e){yk(e)}for(const c of ba)ol('keyup',c);try{if(rn()<.5){const b=[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled&&!/Yeniden|sıfırla|Çık/i.test(b.textContent)&&!b.closest('a'));const x=b[rn()*b.length|0];x&&x.click()}}catch(e){yk(e)}try{__sus(10)}catch(e){yk(e)}if(![S.x,S.y,S.z,S.h].every(isFinite))nan++;mod[OYN.d]=(mod[OYN.d]||0)+1;if(S.mode==='intro')S.mode='ride';if(d%4===0)await new Promise(r=>setTimeout(r,0))}removeEventListener('error',yk);return{hata,nan,mod,S:[S.x|0,S.y|0,S.z|0,S.mode],js:Math.round(performance.memory.usedJSHeapSize/1e6)}",
+   "kare": 3,
+   "olc": 0,
+   "hud": 1
+  },
+  {
+   "ad": "may3",
+   "p": 2,
+   "js": "let sd=5;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,T=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowRight','Space','KeyE','ShiftLeft','KeyC','KeyV','KeyF','KeyR','KeyQ','KeyG','KeyM','Escape','Digit1','Digit2','KeyH','KeyT','KeyP','KeyK','Enter'],ol=(t,c)=>dispatchEvent(new KeyboardEvent(t,{code:c,key:c.replace(/^Key|^Digit/,'').toLowerCase(),bubbles:true})),hata={},yk=e=>{const m=(e.message||e)+' '+((e.error||e).stack||'').split('\\n').slice(1,3).join('|').replace(/http[^ )]*\\//g,'');hata[m]=(hata[m]||0)+1};addEventListener('error',yk);const Y=['meydan','liman','ganita'];let nan=0,mod={};\nfor(let d=0;d<110;d++){if(d%12===0&&Y.length)try{openMap(false);__don(Y[(d/12)%Y.length|0])}catch(e){yk(e)}const ba=[];for(let k=0;k<3;k++){const c=T[rn()*T.length|0];ol('keydown',c);ba.push(c)}try{__sus(20)}catch(e){yk(e)}for(const c of ba)ol('keyup',c);try{if(rn()<.5){const b=[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled&&!/Yeniden|sıfırla|Çık/i.test(b.textContent)&&!b.closest('a'));const x=b[rn()*b.length|0];x&&x.click()}}catch(e){yk(e)}try{__sus(10)}catch(e){yk(e)}if(![S.x,S.y,S.z,S.h].every(isFinite))nan++;mod[OYN.d]=(mod[OYN.d]||0)+1;if(S.mode==='intro')S.mode='ride';if(d%4===0)await new Promise(r=>setTimeout(r,0))}removeEventListener('error',yk);return{hata,nan,mod,S:[S.x|0,S.y|0,S.z|0,S.mode],js:Math.round(performance.memory.usedJSHeapSize/1e6)}",
+   "kare": 3,
+   "olc": 0,
+   "hud": 1,
+   "tel": 1
   },
   {
    "ad": "t_meydan",
-   "p": 1,
-   "js": "__don('meydan');setSky(0);for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}const say_=()=>{let u=0,uz=0;for(const c of CH.values())if(c.side&&c.side.visible)for(const o of c.side.children)if(o.visible){const g=o.geometry;u+=Math.min(g.drawRange.count,g.index.count)/3;}for(const c of CH.values())if(c.side)uz+=c.side.uz?1:0;return[u,uz]};return {sus:__sus(240),yan:say_()}",
-   "kare": 5,
-   "tel": 1
-  },
-  {
-   "ad": "t_ktu",
-   "p": 1,
-   "js": "__don('ktu');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}return 1",
-   "kare": 4,
-   "tel": 1
-  },
-  {
-   "ad": "kemik",
    "p": 2,
-   "js": "__don('kemik');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}return 1",
-   "kare": 5
+   "js": "__don('meydan');setSky(0);__k(3);return {sus:__sus(240)}",
+   "kare": 5,
+   "tel": 1,
+   "hud": 1
+  },
+  {
+   "ad": "surus",
+   "p": 4,
+   "js": "__don('meydan');for(let i=0;i<300&&!ANI.ok3;i++){__sus(1);await new Promise(r=>setTimeout(r,20))}const L=VHC.A.filter(v=>!v.iki&&!v.tekne&&v.hasar<50).sort((a,b)=>Math.hypot(a.x-S.x,a.z-S.z)-Math.hypot(b.x-S.x,b.z-S.z)).slice(0,5),R_=[];if(OYN.d==='BISIKLET')OYN.in();for(let i=0;i<4;i++)__sus(60);\nfor(const v of L){const w=v.w(-v.W-1.2,.2);S.x=w[0];S.z=w[2];S.y=ground(w[0],w[2]);S.v=0;__sus(20);v.erisim='acik';VHC.bin(v,0);for(let i=0;i<12;i++){__sus(60);await new Promise(r=>setTimeout(r,5))}const x0=v.x,z0=v.z;key.up=1;let m=0;for(let i=0;i<8;i++){__sus(30);m=Math.max(m,v.hiz())}const r={ad:v.tip,d:OYN.d,mt:v.motor,vt:v.p.vites,gz:v.p.gaz,yk:v.yakit,hs:v.hasar,enh:+m.toFixed(2),yol:+Math.hypot(v.x-x0,v.z-z0).toFixed(1),hata:[S.x,S.z].map(Math.round)};R_.push(r);if(m>4)break;key.up=0;key.dn=1;for(let i=0;i<8;i++)__sus(30);r.ger=+Math.hypot(v.x-x0,v.z-z0).toFixed(1);key.dn=0;VHC.in_&&0;try{VHC.in(v)}catch(e){r.in=e.message}for(let i=0;i<5;i++)__sus(60);if(OYN.d==='ARACTA')break}return R_",
+   "kare": 12
+  },
+  {
+   "ad": "surus_ic",
+   "p": 4,
+   "js": "VKM.i=2;__sus(20);return [VKM.i,VHC.ak&&VHC.ak.hiz()]",
+   "kare": 10
+  },
+  {
+   "ad": "gece_meydan",
+   "p": 4,
+   "js": "key.up=0;VKM.i=0;setSky(2);__don('meydan');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,2))}return 1",
+   "kare": 8
   },
   {
    "ad": "zagnos",
-   "p": 2,
-   "js": "__don('zagnos');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}return 1",
-   "kare": 5
-  },
-  {
-   "ad": "forum",
-   "p": 2,
-   "js": "__don('forum');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}return 1",
+   "p": 3,
+   "js": "if(!LM.find(l=>l.id==='zagnos'))return 'yok';__don('zagnos');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}return 1",
    "kare": 5
   },
   {
    "ad": "liman",
-   "p": 2,
-   "js": "__don('liman');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}return 1",
-   "kare": 5
-  },
-  {
-   "ad": "kose_yakin",
    "p": 3,
-   "js": "__don('meydan');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}const r=RD.find(r=>/Gazipaşa|Maraş/.test(r.n)),q=r.p[r.p.length>>1];S.x=q[0];S.z=q[2]??q[1];S.y=ground(S.x,S.z);for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}__bak(S.x-9,S.y+9,S.z-9,S.x+4,S.y,S.z+4);return [r.n,S.x|0,S.z|0]",
+   "js": "if(!LM.find(l=>l.id==='liman'))return 'yok';__don('liman');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}return 1",
    "kare": 5
   },
   {
-   "ad": "kose_ust",
+   "ad": "kemik",
    "p": 3,
-   "js": "__bak(S.x-30,S.y+55,S.z-30,S.x+10,S.y,S.z+10);return 1",
-   "kare": 4
+   "js": "if(!LM.find(l=>l.id==='kemik'))return 'yok';__don('kemik');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}return 1",
+   "kare": 5
   },
   {
-   "ad": "kose_uzak",
+   "ad": "radisson",
    "p": 3,
-   "js": "__bak(S.x-20,S.y+30,S.z-20,S.x+330,S.y,S.z+330);return 1",
-   "kare": 4
-  },
-  {
-   "ad": "macka",
-   "p": 4,
-   "js": "__sab=null;await MCK.git([150,120],'macka');for(let i=0;i<400&&!MCK.ok;i++)await new Promise(r=>setTimeout(r,50));S.mode='ride';S.k=1;S.dv=null;for(let i=0;i<20;i++){__sus(6);await new Promise(r=>setTimeout(r,20))}return [MCK.ok,S.x|0,S.y|0,S.z|0]",
-   "kare": 8
-  },
-  {
-   "ad": "macka_ust",
-   "p": 4,
-   "js": "__bak(S.x-10,S.y+14,S.z-10,S.x+6,S.y,S.z+6);return [S.y,MCK.h(S.x,S.z)]",
+   "js": "if(!LM.find(l=>l.id==='radisson'))return 'yok';__don('radisson');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}return 1",
    "kare": 5
   },
   {
-   "ad": "macka_kav",
-   "p": 4,
-   "js": "const A=RD.slice(MCK.RI).filter(r=>r.t!=='main');let b=null;for(const r of A){const q=r.p[0];if(!MCK.yap(q[0],q[1])||MCK.h(q[0],q[1])>460)continue;const g=roadGap(q[0],q[1],RD.indexOf(r));if(g.ri>=0&&g.d<1){const d=Math.hypot(q[0]-S.x,q[1]-S.z);if(!b||d<b[2])b=[q[0],q[1],d]}}if(!b)return 'yok';S.x=b[0];S.z=b[1];S.y=ground(S.x,S.z);for(let i=0;i<10;i++){__sus(10);await new Promise(r=>setTimeout(r,10))}__bak(b[0]-12,S.y+13,b[1]-12,b[0]+2,S.y,b[1]+2);return b",
+   "ad": "boztepe",
+   "p": 3,
+   "js": "if(!LM.find(l=>l.id==='boztepe'))return 'yok';__don('boztepe');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}return 1",
    "kare": 5
+  },
+  {
+   "ad": "tevfik",
+   "p": 3,
+   "js": "if(!LM.find(l=>l.id==='tevfik'))return 'yok';__don('tevfik');for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}return 1",
+   "kare": 5
+  },
+  {
+   "ad": "avni",
+   "p": 3,
+   "js": "__don('meydan');const p=SHP?.avni?.(400,300)||[0,0];S.x=p[0];S.z=p[1];S.y=ground(S.x,S.z);for(let i=0;i<10;i++){__sus(25);await new Promise(r=>setTimeout(r,3))}return p",
+   "kare": 5
+  },
+  {
+   "ad": "b_macka",
+   "p": 1,
+   "js": "__sab=null;await MCK.git([150,120],'macka');for(let i=0;i<400&&!MCK.ok;i++)await new Promise(r=>setTimeout(r,50));S.mode='ride';S.k=1;S.dv=null;for(let i=0;i<20;i++){__sus(6);await new Promise(r=>setTimeout(r,20))}const y=ground(S.x,S.z)-MCK.h(S.x,S.z);key.up=1;for(let i=0;i<12;i++)__sus(30);key.up=0;return [MCK.ok,y,S.x|0,S.y|0,S.z|0]",
+   "kare": 6
+  },
+  {
+   "ad": "b_guzelce",
+   "p": 1,
+   "js": "__sab=null;await MCK.git([150,120],'guzelce');for(let i=0;i<400&&!MCK.ok;i++)await new Promise(r=>setTimeout(r,50));S.mode='ride';S.k=1;S.dv=null;for(let i=0;i<20;i++){__sus(6);await new Promise(r=>setTimeout(r,20))}const y=ground(S.x,S.z)-MCK.h(S.x,S.z);key.up=1;for(let i=0;i<12;i++)__sus(30);key.up=0;return [MCK.ok,y,S.x|0,S.y|0,S.z|0]",
+   "kare": 6
+  },
+  {
+   "ad": "b_akca",
+   "p": 1,
+   "js": "__sab=null;await MCK.git([150,120],'akca');for(let i=0;i<400&&!MCK.ok;i++)await new Promise(r=>setTimeout(r,50));S.mode='ride';S.k=1;S.dv=null;for(let i=0;i<20;i++){__sus(6);await new Promise(r=>setTimeout(r,20))}const y=ground(S.x,S.z)-MCK.h(S.x,S.z);key.up=1;for(let i=0;i<12;i++)__sus(30);key.up=0;return [MCK.ok,y,S.x|0,S.y|0,S.z|0]",
+   "kare": 6
+  },
+  {
+   "ad": "b_hidir",
+   "p": 1,
+   "js": "__sab=null;await MCK.git([150,120],'hidir');for(let i=0;i<400&&!MCK.ok;i++)await new Promise(r=>setTimeout(r,50));S.mode='ride';S.k=1;S.dv=null;for(let i=0;i<20;i++){__sus(6);await new Promise(r=>setTimeout(r,20))}const y=ground(S.x,S.z)-MCK.h(S.x,S.z);key.up=1;for(let i=0;i<12;i++)__sus(30);key.up=0;return [MCK.ok,y,S.x|0,S.y|0,S.z|0]",
+   "kare": 6
   }
  ],
- "cikti": "g"
+ "cikti": "h"
 }
