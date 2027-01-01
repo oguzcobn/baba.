@@ -2,20 +2,41 @@
  "parca": 2,
  "eski": false,
  "iz": 0,
- "w": 960,
- "h": 540,
+ "w": 1280,
+ "h": 720,
  "sahne": [
   {
-   "ad": "t_gec",
+   "ad": "don_uzun",
    "p": 0,
-   "tel": 1,
-   "js": "const t=()=>performance.now(),P=()=>R.info.programs.length;const o=[HFF.k,DERLE20.pr,DERLE20.ms,P()];setSky(0);let t1=t();__sus(2);frame(1/60);R.getContext().finish();o.push(['ilk',Math.round(t()-t1),P()]);for(let i=0;i<4;i++){__sus(10);frame(1/60);await new Promise(r=>setTimeout(r,3))}t1=t();setSky(2);__sus(2);frame(1/60);R.getContext().finish();o.push(['gece',Math.round(t()-t1),P()]);t1=t();frame(1/60);R.getContext().finish();o.push(['olagan',Math.round(t()-t1)]);return o"
+   "js": "setSky(0);__don('stat');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}__don('uzun');__sus(3);return 1",
+   "kare": 3
   },
   {
-   "ad": "gec",
+   "ad": "don_mey",
+   "p": 0,
+   "js": "__don('meydan');__sus(3);return 1",
+   "kare": 3
+  },
+  {
+   "ad": "don_gece",
+   "p": 0,
+   "js": "__don('ktu');setSky(2);__sus(3);return 1",
+   "kare": 3
+  },
+  {
+   "ad": "t_don",
    "p": 1,
-   "js": "const t=()=>performance.now(),P=()=>R.info.programs.length;const o=[HFF.k,DERLE20.pr,DERLE20.ms,P()];setSky(0);let t1=t();__sus(2);frame(1/60);R.getContext().finish();o.push(['ilk',Math.round(t()-t1),P()]);for(let i=0;i<4;i++){__sus(10);frame(1/60);await new Promise(r=>setTimeout(r,3))}t1=t();setSky(2);__sus(2);frame(1/60);R.getContext().finish();o.push(['gece',Math.round(t()-t1),P()]);t1=t();frame(1/60);R.getContext().finish();o.push(['olagan',Math.round(t()-t1)]);return o"
+   "tel": 1,
+   "js": "setSky(0);__don('stat');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}__don('uzun');__sus(3);return 1",
+   "kare": 3
+  },
+  {
+   "ad": "t_don2",
+   "p": 1,
+   "tel": 1,
+   "js": "const t=performance.now();__don('meydan');__sus(3);return performance.now()-t",
+   "kare": 3
   }
  ],
- "cikti": "d"
+ "cikti": "z"
 }
