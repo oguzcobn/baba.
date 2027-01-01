@@ -60,7 +60,14 @@ const KIND={
   if(st>.01){vec3 fn_=normalize(cross(dFdx(vWp),dFdy(vWp))+1e-7);vec2 q_=ny>.7?vWp.xz:vec2(dot(vWp.xz,tg_(fn_)),vWp.y);float ta=dot(texture2D(tas,q_*.31,1.3).rgb,${LUM})/.268,k1=dot(texture2D(kaya,vWp.zy*.19,1.3).rgb*a_.x+texture2D(kaya,vWp.xz*.19,1.3).rgb*a_.y+texture2D(kaya,vWp.xy*.19,1.3).rgb*a_.z,${LUM})/.286;hh=mix(ta,k1,step(.5,kr))*.5;diffuseColor.rgb*=mix(1.,mix(1.,hh*2.,.85*fd+.1),st);}
   else if(cg>.01){vec3 c_=mix(texture2D(cim,vWp.xz*.37).rgb,texture2D(cim,vWp.zx*.083).rgb,.5);hh=dot(c_,${LUM})*2.5;diffuseColor.rgb=c_*vec3(.54,.76,.62)*mix(.75,1.25,f_(vWp.xz*.13));}
   else{hh=texture2D(siva,vWp.zy*.5).g*a_.x+texture2D(siva,vWp.xz*.5).g*a_.y+texture2D(siva,vWp.xy*.5).g*a_.z;diffuseColor.rgb*=mix(1.,hh*2.,smoothstep(50.,5.,wd)*.8);}
-  float ak=smoothstep(.42,.80,lu),yt=smoothstep(.8,.97,vWn.y);diffuseColor.rgb*=mix(.84,1.07,g_)*mix(1.,.80,ak)*mix(1.,.66+.42*f_(vWp.xz*.10)+.10*(f_(vWp.xz*1.3)-.5),yt*ak);rg_=st;}`+KRM,y:`ysm=parl*.42*smoothstep(.93,.985,vWn.y)*(1.-step(.06,vColor.g-max(vColor.r,vColor.b)));`,n:`normal=bmp(-vViewPosition,normal,hh,mix(.012,.05,rg_)*smoothstep(40.,3.,wd),faceDirection);`},
+  float ak=smoothstep(.42,.80,lu),yt=smoothstep(.8,.97,vWn.y);diffuseColor.rgb*=mix(.84,1.07,g_)*mix(1.,.80,ak)*mix(1.,.66+.42*f_(vWp.xz*.10)+.10*(f_(vWp.xz*1.3)-.5),yt*ak);rg_=st;
+  /* düz zemin: açık renk beton dört metrelik derzli dökülür, koyu renk asfalt taneli görünür; ikisinde de kılcal çatlak, yama ve su izi */
+  float pl=smoothstep(.97,.995,vWn.y)*(1.-st)*(1.-step(.01,cg))*smoothstep(110.,30.,wd)*(1.-smoothstep(1.35,1.6,max(rb,1./max(rb,.01))));
+  if(pl>.01){vec2 p_=vWp.xz;float w_=max(fwidth(p_.x),fwidth(p_.y)),as=1.-smoothstep(.17,.25,lu),in_=texture2D(siva,p_*2.7).g,ir=texture2D(siva,p_.yx*.83+.37).g;
+   vec2 e_=2.-abs(fract(p_*.25)-.5)*4.;float dz=(1.-smoothstep(.008,.016+w_,min(e_.x,e_.y)))*min(1.,.03/max(w_,.03))*(1.-as),pd=mix(.94+.11*h_(floor(p_*.25)),.90+.2*step(.80,h_(floor(p_/vec2(5.3,3.7)))),as);
+   ${TEL?'float ct=0.,lk=smoothstep(.56,.80,n_(p_*.5+4.));':`float cz=abs(n_(p_*.55+3.*n_(p_*.9))-.5),ct=(1.-smoothstep(.0,.006+w_*.9,cz))*min(1.,.02/max(w_,.02))*smoothstep(.52,.70,n_(p_*.13+9.)),lk=smoothstep(.56,.80,f_(p_*.31+4.));`}
+   float tn=mix(1.,(in_*.62+ir*.38)*2.,mix(.35,.95,as)*smoothstep(28.,4.,wd));
+   diffuseColor.rgb*=mix(1.,pd*tn*(1.-.42*dz)*(1.-.45*ct)*(1.-.16*lk),pl);hh=mix(hh,in_*mix(.5,1.1,as)-dz*.8-ct*.6,pl*smoothstep(30.,8.,wd));}}`+KRM,y:`ysm=parl*.42*smoothstep(.93,.985,vWn.y)*(1.-step(.06,vColor.g-max(vColor.r,vColor.b)));`,n:`normal=bmp(-vViewPosition,normal,hh,mix(.012,.05,rg_)*smoothstep(40.,3.,wd),faceDirection);`},
  kayalik:{u:['kaya'],c:`wd=length(vViewPosition);{vec3 a_=pow(abs(vWn),vec3(3.));a_/=a_.x+a_.y+a_.z;
   #define K3(s) (texture2D(kaya,vWp.zy*s).rgb*a_.x+texture2D(kaya,vWp.xz*s).rgb*a_.y+texture2D(kaya,vWp.xy*s).rgb*a_.z)
   vec3 b1=K3(.034),b2=K3(.15),b3=K3(.71);float l1=dot(b1,${LUM})/.286,l2=dot(b2,${LUM})/.286,l3=dot(b3,${LUM})/.286,yk=smoothstep(60.,8.,wd);
