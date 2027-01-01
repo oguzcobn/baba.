@@ -196,7 +196,7 @@ function landmarks(scene){
   const tt=[];for(const[u,v]of[[257,322],[258,330],[260,337],[262,322],[263,331],[285,288],[290,290],[295,291],[300,293]]){const p=l(u,v);tt.push([p[0],p[1],u%2?'#f4f1e6':'#7a1632'])}const tb=new Build(cx,Y,cz);teaTables(tb,tt);tb.done(scene);
   for(const[u,v]of[[263,295],[270,291],[284,302],[286,312]]){const p=l(u,v);b.cyl(.32,.2,7,'#7a6a50',p[0],Y,p[1],7);for(let k=0;k<14;k++)b.cyl(.33-k*.008,.27-k*.008,.5,k%2?'#6f5f48':'#7d6c54',p[0],Y+k*.5,p[1],9);PALM.push([cx+p[0],Y,cz+p[1],7])}
   for(const[u,v,r]of[[266,305,3.4],[268,318,3.8],[268,334,3.6],[290,322,4],[297,310,3.2],[300,328,3.9],[291,336,3.4],[303,340,3],[256,300,2.6]]){const p=l(u,v);AGX.push([cx+p[0],Y-.15,cz+p[1],r*2.5,(u*.137)%1,u%3===0?1:0]);b.blk(.4,.4,p[0],p[1],Y+4)}
-  for(const[u,v]of[[272,300],[281,310],[272,326],[283,335]]){const p=l(u,v);b.cyl(.09,.07,4.4,'#3c4247',p[0],Y,p[1],6).dome(.32,'#fff3c8',p[0],Y+4.4,p[1],1);FLOOD.push([p[0],p[1],Y+4.55])}
+  for(const[u,v]of[[272,300],[281,310],[272,326],[283,335]]){const p=l(u,v);b.cyl(.09,.07,4.4,'#3c4247',p[0],Y,p[1],6).dome(.32,'#fff3c8',p[0],Y+4.4,p[1],1);FLOOD.push([cx+p[0],cz+p[1],Y+4.55])}
   b.done(scene);const fp=HPX(281,294);flag(scene,fp[0],Y,fp[1],36,9);
   // falezin dibinde kırmızı çatılı alçak yapı, taş setli çay terası
   {const p=HPX(229,277);b=new Build(p[0],Math.max(1.4,hAt(...p)),p[1],-.25);b.box(30,3,7,'#e6ddc9',0,-.4,0).box(31.5,.35,8.5,'#a3303a',0,2.6,0);b.blk(15,3.5,0,0,3);b.done(scene)}
