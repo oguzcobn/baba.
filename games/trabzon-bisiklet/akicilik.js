@@ -30,9 +30,13 @@ const AKICI={
   const base=Math.min(dpr,mobil?[1.45,1.18,1][hafif]:1.65,Math.sqrt(cap/Math.max(1,w*h)));
   return Math.max(.32,base*[1,.9,.8,.71,.61][k]*(mod==='oto'?PROFIL20.dr:1))
  },
- golge(t,k,mobil,x,z){
-  const hz=k>=4?12:k>=3?18:k>=1||mobil?30:60;
-  if(this.t===undefined||t-this.t>=1/hz-.001||(x-this.x)**2+(z-this.z)**2>4){
+ /* Faz 4: durgun/yavaş hareket ile yağmur-gece sahnelerinde yakın gölge yenileme hızı uyarlanır */
+ golge(t,k,mobil,x,z,durgun=false,soluk=false){
+  let hz=k>=4?10:k>=3?14:k>=2?18:k>=1||mobil?20:24;
+  if(durgun)hz*=.62;
+  if(soluk)hz*=.55;
+  const dx=x-(this.x??1e9),dz=z-(this.z??1e9);
+  if(this.t===undefined||t-this.t>=1/hz-.001||dx*dx+dz*dz>4){
    this.t=t;this.x=x;this.z=z;return true
   }
   return false
@@ -57,29 +61,16 @@ const PROFIL20={
   return hz>=58&&(cekirdek>=8||bellek>=6)?3:4
  },
  aktif(){return this.p===0||this.p===1||this.p===3||this.p===4},
- // Harita, arka sekme, elle kalite seçimi: geçici ölçümleri karıştırma.
- ara(){this.wn=this.wt=this.kotu=this.iyi=this.cokKotu=0;if(this.p<0)this.hi=this.hn=0},
  hedefMs(){return 1000/this.FPS[this.p<0?2:this.p]},
  /* ms: son kare aralığı. Döner: çözünürlük ya da profil değiştiyse true */
  olc(ms,mobil,hafif,cekirdek=4,bellek=4){
-  if(!(ms>0)||ms>=1000){this.ara();return false}
+  if(!(ms>0)||ms>=1000){this.wn=0;this.wt=0;this.kotu=this.iyi=0;return false}
   this.t+=ms;this.h[this.hi]=ms;this.hi=(this.hi+1)%120;if(this.hn<120)this.hn++;
   if(this.p<0){if(this.hn<120)return false;const q=Array.from(this.h).sort((a,b)=>a-b),hz=1000/q[60];this.hz=hz;this.p=this.tavan=this.sec(hz,mobil,hafif,cekirdek,bellek);return this.degisti=1,true}
   if(this.wn<240)this.w[this.wn++]=ms;this.wt+=ms;if(this.wt<1000)return false;
   const n=this.wn,a=this.w.subarray(0,n);a.sort();const p90=a[Math.floor(n*.9)];this.wn=0;this.wt=0;
   {const hz=1000/a[Math.floor(n*.1)];if(hz>this.hz*1.08&&n>=20){this.hz=hz;const t=this.sec(hz,mobil,hafif,cekirdek,bellek);if(t<this.tavan)this.tavan=t}}
-  // v79: Balanced PC / Low Mobile profillerinde çözünürlük denetimi
-  // pasiftir, ancak daha hızlı bir ekranda veya yük kalkınca profil toparlanabilir.
-  if(!this.aktif()){
-   this.kotu=this.cokKotu=0;
-   if(this.p!==this.tavan&&this.t>=this.kilit){
-    const u=this.p===2?1:4,Tu=1000/this.FPS[u];
-    if(u>=this.tavan&&this.FPS[u]<=this.hz+2&&p90<Tu*.85){
-     if(++this.iyi>=4){this.iyi=0;this.p=u;this.dr=1;return this.degisti=1,true}
-    }else this.iyi=0
-   }else this.iyi=0;
-   return this.degisti=0,false
-  }
+  if(!this.aktif())return false;
   const T=this.hedefMs();let ch=false;
   if(p90>T*1.12){this.iyi=0;this.kotu++;
    if(this.kotu>=2){this.kotu=0;
@@ -98,16 +89,16 @@ PROFIL20.sifirla();
 // Sadece dünya koordinatlarında üretilmiş, sabit ve bağımsız kent ayrıntıları.
 // Arazi, yollar, hareketli modeller, büyük siluetler ve uçuş kamerası korunur.
 const UZAK17={
- nesneler:[],
+ nesneler:[],set:new Set(),
  kur(){
-  this.nesneler.length=0;
+  this.nesneler.length=0;this.set.clear();
   for(const o of scene.children){
    if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||!o.frustumCulled||o.layers.mask!==1||o.children.length||o.position.lengthSq()||o.quaternion.w!==1||o.scale.x!==1||o.scale.y!==1||o.scale.z!==1)continue;
    if(o.material===MAT.gnd||o.material===MAT.swd||o.material?.isShaderMaterial||!o.geometry.attributes.position?.count)continue;
    const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
    const {center:p,radius:r}=g.boundingSphere;
    if(r>210||r<=0||!Number.isFinite(r)||p.x*p.x+p.z*p.z<25)continue;
-   this.nesneler.push({o,x:p.x,z:p.z,r})
+   this.nesneler.push({o,x:p.x,z:p.z,r});this.set.add(o)
   }
  },
  tik(force=false){
@@ -128,34 +119,9 @@ const UZAK17={
    Liste birkaç saniyede bir yenilenir, her karede bir dilimi denetlenir. */
 const KUC={L:[],i:0,t:-99,B:new WeakMap(),v:null,
  boy(o){let b=KUC.B.get(o);if(b&&b.n===(o.count||0))return b;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();/* telefonda ağ verisi ekran kartına gidince bellekten silinir: kutu yoksa küreden alınır */if(!g.boundingBox&&g.attributes.position.array)g.computeBoundingBox();const G=g.boundingSphere;let e=1;if(o.isInstancedMesh){if(!o.boundingSphere)o.computeBoundingSphere();const a=o.instanceMatrix.array;e=0;for(let k=0;k<o.count;k++){const j=k*16;for(let c=0;c<3;c++){const s=a[j+c*4]**2+a[j+c*4+1]**2+a[j+c*4+2]**2;if(s>e)e=s}}e=Math.sqrt(e)}b={n:o.count||0,r:G.radius*e,h:(g.boundingBox?g.boundingBox.max.y-g.boundingBox.min.y:2*G.radius)*e,s:o.isInstancedMesh?o.boundingSphere:G};KUC.B.set(o,b);return b},
- liste(){const D=new Set(UZAK17.nesneler.map(q=>q.o)),L_=[];scene.traverseVisible(o=>{if(!o.isMesh||o.isSkinnedMesh||!o.frustumCulled||D.has(o)||!o.geometry?.attributes.position?.count)return;const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m||m===MAT.gnd||m===MAT.swd||!m.isMeshStandardMaterial||m.emissiveIntensity>1.2&&m.emissive?.r>.5)return;if(o.layers.mask!==1&&!o.kuc&&!o.uf)return;L_.push(o)});KUC.L=L_;KUC.i=0},
- tik(f){/* ışınlanınca liste hemen yenilenir: uzaktayken gizlenen yol yüzeyi 4 saniye görünmüyordu */{const q=cam.position,a=KUC.sp??=new THREE.Vector3(1e9,0,0);if(a.distanceToSquared(q)>3600){KUC.zr=12;if(S.mode==='ride'){/* parçalar ve yakın bordürler yeni yere göre hemen açılır */vis(1);UFK.x=1e9;UFK.tik()}}a.copy(q);if(KUC.zr>0){KUC.zr--;f=1}}if(clock-KUC.t>4||f){KUC.t=clock;KUC.liste()}const L_=KUC.L,n=f?L_.length:Math.ceil(L_.length/16),p=cam.position,ak=S.mode==='ride'&&!FOT.a,F=innerHeight/2/Math.tan(cam.fov*.00872665),T=[4,5,6,7.5,9][kal]*(GQ==='yuksek'?.6:1)*Math.max(.7,innerHeight/900),v=KUC.v??=new THREE.Vector3();
-  for(let k=0;k<n;k++){const o=L_[KUC.i=(KUC.i+1)%L_.length];if(!o)break;let c=1;if(ak){const b=KUC.boy(o),e=o.matrixWorld.elements,s=Math.max(Math.hypot(e[0],e[1],e[2]),Math.hypot(e[4],e[5],e[6]),Math.hypot(e[8],e[9],e[10])),D=v.copy(b.s.center).applyMatrix4(o.matrixWorld).distanceTo(p),d=D-(o.isInstancedMesh?b.s.radius*s:b.r*s);if(d>40){const h=o.kuc?1.2:1;
-    if(2*b.r*s/d*F<T*h)c=0;else if(!o.isInstancedMesh&&d>900){/* yassı uzak parça: düşey izi */const y=Math.abs(p.y-v.y);if((b.h*s/d+2*b.r*s*y/(d*D))*F<1.6*h)c=0}}}
+ liste(){const D=UZAK17.set,L_=KUC.L;L_.length=0;scene.traverseVisible(o=>{if(!o.isMesh||o.isSkinnedMesh||!o.frustumCulled||D.has(o)||!o.geometry?.attributes.position?.count)return;const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m||m===MAT.gnd||m===MAT.swd||!m.isMeshStandardMaterial||m.emissiveIntensity>1.2&&m.emissive?.r>.5)return;if(o.layers.mask!==1&&!o.kuc&&!o.uf)return;L_.push(o)});KUC.i=0},
+ tik(f){/* ışınlanınca liste hemen yenilenir: uzaktayken gizlenen yol yüzeyi görünmeden kalmasın */{const q=cam.position,a=KUC.sp??=new THREE.Vector3(1e9,0,0);if(a.distanceToSquared(q)>3600){KUC.zr=12;if(S.mode==='ride'){/* parçalar ve yakın bordürler yeni yere göre hemen açılır */vis(1);UFK.x=1e9;UFK.tik()}}a.copy(q);if(KUC.zr>0){KUC.zr--;f=1}}/* Faz 4: sahne taraması 8s->18s, birim matrisli statik ağlarda applyMatrix4 atlanır */if(clock-KUC.t>18||f){KUC.t=clock;KUC.liste()}const L_=KUC.L,len=L_.length;if(!len)return;const n=f?len:Math.ceil(len/16),p=cam.position,px=p.x,py=p.y,pz=p.z,ak=S.mode==='ride'&&!FOT.a,F=innerHeight/2/Math.tan(cam.fov*.00872665),T=[4,5,6,7.5,9][kal]*(GQ==='yuksek'?.6:1)*Math.max(.7,innerHeight/900),v=KUC.v??=new THREE.Vector3();
+  for(let k=0;k<n;k++){const o=L_[KUC.i=(KUC.i+1)%len];if(!o)break;let c=1;if(ak){const b=KUC.boy(o),e=o.matrixWorld.elements,id=e[12]===0&&e[13]===0&&e[14]===0&&e[0]===1&&e[5]===1&&e[10]===1;const s=id?1:Math.sqrt(Math.max(e[0]*e[0]+e[1]*e[1]+e[2]*e[2],e[4]*e[4]+e[5]*e[5]+e[6]*e[6],e[8]*e[8]+e[9]*e[9]+e[10]*e[10]));let vx,vy,vz;if(id){vx=b.s.center.x;vy=b.s.center.y;vz=b.s.center.z}else{v.copy(b.s.center).applyMatrix4(o.matrixWorld);vx=v.x;vy=v.y;vz=v.z}const dx=vx-px,dy=vy-py,dz=vz-pz,D=Math.sqrt(dx*dx+dy*dy+dz*dz),d=D-(o.isInstancedMesh?b.s.radius*s:b.r*s);if(d>40){const h=o.kuc?1.2:1;
+    if(2*b.r*s/d*F<T*h)c=0;else if(!o.isInstancedMesh&&d>900){/* yassı uzak parça: düşey izi */const y=Math.abs(py-vy);if((b.h*s/d+2*b.r*s*y/(d*D))*F<1.6*h)c=0}}}
    if(c?o.kuc:!o.kuc){o.kuc=!c;o.layers.mask=c&&!o.uf?1:0}}}
 };
-
-// v80: 60 FPS hedefi. Fizik adımına veya tarayıcı yenilemesine müdahale etmez.
-const AKIS60={
- reset(){this.good=this.bad=this.cool=0;this.pause()},
- pause(){this.ms=this.n=this.slow=this.good=this.bad=0;this.skip=true},
- sample(ms,k){
-  if(!Number.isFinite(ms)||ms<=0||ms>=1000){this.pause();return k}
-  if(this.skip){this.skip=false;return k}
-  this.ms+=ms;this.n++;if(ms>21)this.slow++;
-  if(this.ms<1500)return k;
-  const fps=1000*this.n/this.ms,ratio=this.slow/this.n;
-  this.ms=this.n=this.slow=0;
-  this.fps=fps;this.update(fps,k);
-  if(this.cool>0){this.cool--;return k}
-  this.bad=fps<54||ratio>.18?this.bad+1:0;
-  this.good=fps>=58.5&&ratio<.035?this.good+1:0;
-  let next=k;
-  if(this.bad>=2&&k<4)next++;
-  else if(this.good>=8&&k>0)next--;
-  if(next!==k){this.good=this.bad=0;this.cool=next<k?2:1;this.skip=true}
-  return next
- },
- update(){}
-};
-AKIS60.reset();

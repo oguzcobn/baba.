@@ -50,7 +50,7 @@ BLG.hidir=bolgeYap({id:'hidir',ad:'Hıdırnebi Yaylası',Z:131000,y0:1390,zin:['
  kare:HDN.kare,
  yapilar(Y){HDN.goller();MCK.camiler([[330,-593,4.6,6,20],[-1463,2013,4.4,5.8,20],[-1219,825,4,5.4,18],[1748,475,4.8,6.2,22],[1773,950,4.4,5.8,20]]);HDN.kiyi();HDN.tepe();HDN.bulut();HDN.durak(MCK,[352,-520],'YAYLA DOLMUŞU|AKÇAABAT','akca','Akçaabat’a in',Y);HDN.suru()}});
 LM.splice(LM.findIndex(l=>l.id==='macka'),0,
- {id:'hidirnebi',bol:'hidir',n:'Hıdırnebi Yaylası',s:'Akçaabat’ın yaylası; ahşap evler, gölet ve denize bakan seyir tepesi. Akçaabat merkezinden yayla dolmuşu kalkar.',p:[352,131000-520],m:[-10900,-400],r:0},
- {id:'hidirgol',bol:'hidir',n:'Hıdırnebi göleti',s:'Ormanın kıyısında, ahşap iskeleli yayla göleti; çevresinde çardaklar.',p:[215,131000-1440],m:[-11100,-150],r:0},
- {id:'hidirtepe',bol:'hidir',n:'Hıdırnebi seyir tepesi',s:'1.442 metrelik tepe; altında yaylakent bungalovları, kuzeyde Karadeniz.',p:[139,131000-2126],m:[-11300,100],r:0},
- {id:'balikli',bol:'hidir',n:'Balıklı Yaylası',s:'Güneydeki ladin korularının arasında, göletli küçük yayla.',p:[-1440,131000+2045],m:[-11500,350],r:0});
+ {id:'hidirnebi',bol:'hidir',n:'Hıdırnebi Yaylası',s:'Akçaabat’ın yaylası; ahşap evler, gölet ve denize bakan seyir tepesi. Akçaabat merkezinden yayla dolmuşu kalkar.',p:[352,131000-520],m:P(40.9535,39.4310),r:0},
+ {id:'hidirgol',bol:'hidir',n:'Hıdırnebi göleti',s:'Ormanın kıyısında, ahşap iskeleli yayla göleti; çevresinde çardaklar.',p:[215,131000-1440],m:P(40.9618,39.4294),r:0},
+ {id:'hidirtepe',bol:'hidir',n:'Hıdırnebi seyir tepesi',s:'1.442 metrelik tepe; altında yaylakent bungalovları, kuzeyde Karadeniz.',p:[139,131000-2126],m:P(40.9680,39.4285),r:0},
+ {id:'balikli',bol:'hidir',n:'Balıklı Yaylası',s:'Güneydeki ladin korularının arasında, göletli küçük yayla.',p:[-1440,131000+2045],m:P(40.9304,39.4096),r:0});

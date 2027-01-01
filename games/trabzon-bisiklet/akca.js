@@ -55,6 +55,6 @@ BLG.akca=bolgeYap({id:'akca',ad:'Akçaabat',Z:123000,y0:8,deniz:1,sehirli:1,gecS
   for(const i of[60]){const D=Y.at(-1),p=D.p[i],t=D.tan[i],o=15.5,x=p[0]-t[1]*o,z=p[1]+t[0]*o,b=new Build(x,ys(x,z),z,Math.atan2(t[1],t[0])+Math.PI/2);b.cyl(.06,.06,3.6,'#8b9094',-1.3,-.4,0,6).cyl(.06,.06,3.6,'#8b9094',1.3,-.4,0,6);b.done(MCK.G);MCK.yazi('AKÇAABAT',[x-t[0]*.1,ys(x,z)+2.9,z-t[1]*.1],Math.atan2(-t[1],-t[0])-Math.PI/2,3.4,1.3,'#1d5a9c','#fff')}
   HDN.durak(MCK,[-1120,-1362],'YAYLA DOLMUŞU|HIDIRNEBİ','hidir','Hıdırnebi Yaylası’na çık',Y)}});
 LM.splice(LM.findIndex(l=>l.id==='macka'),0,
- {id:'akcaabat',bol:'akca',n:'Akçaabat merkezi',s:'Sahil yolu, balıkçı limanı, köfteciler ve sahil parkı. Şehirden Söğütlü üzerinden kesintisiz gidilir.',p:[-1180,123000-1455],m:[-10500,-1000],r:0},
- {id:'ortamahalle',bol:'akca',n:'Ortamahalle (Akçaabat)',s:'Denize bakan yamaçta cumbalı eski konaklar, dar sokaklar ve Aziz Mikhail Kilisesi.',p:[-1330,123000-1120],m:[-10700,-700],r:0},
- {id:'akcahast',bol:'akca',n:'Akçaabat Haçkalı Baba Devlet Hastanesi',s:'Yaylacık’ta, denize yakın devlet hastanesi; yanında ilçe stadyumu.',p:[860,123000-745],m:[-10300,-1150],r:0});
+ {id:'akcaabat',bol:'akca',n:'Akçaabat merkezi',s:'Sahil yolu, balıkçı limanı, köfteciler ve sahil parkı. Şehirden Söğütlü üzerinden kesintisiz gidilir.',p:[-1180,123000-1455],m:P(41.0218,39.5720),r:0},
+ {id:'ortamahalle',bol:'akca',n:'Ortamahalle (Akçaabat)',s:'Denize bakan yamaçta cumbalı eski konaklar, dar sokaklar ve Aziz Mikhail Kilisesi.',p:[-1330,123000-1120],m:P(41.0185,39.5700),r:0},
+ {id:'akcahast',bol:'akca',n:'Akçaabat Haçkalı Baba Devlet Hastanesi',s:'Yaylacık’ta, denize yakın devlet hastanesi; yanında ilçe stadyumu.',p:[860,123000-745],m:P(41.0154,39.5963),r:0});

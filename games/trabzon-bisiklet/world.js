@@ -506,7 +506,7 @@ const paving=()=>{const tx=cvs(512,1024,(g,w,h)=>{const m=w/2.42;let sd=77;const
   g.fillStyle='#a9a69d';g.fillRect(0,0,.4*m,h);for(let i=0;i<9000;i++){const v=120+R()*90;g.fillStyle=`rgba(${v},${v-2},${v-8},.35)`;g.fillRect(R()*.4*m,R()*h,2,2)}g.fillStyle='rgba(60,56,50,.45)';g.fillRect(0,0,.06*m,h);g.fillStyle='rgba(235,232,222,.5)';g.fillRect(.2*m,0,.03*m,h);g.fillStyle='rgba(50,48,45,.8)';g.fillRect(.4*m-2,0,3,h);for(let y=0;y<h;y+=h/5)g.fillRect(0,y,.4*m,3);
   for(let i=0;i<60;i++){const x=(.45+R()*1.9)*m,y=R()*h,r=6+R()*26,q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba(40,38,34,.22)');q.addColorStop(1,'rgba(40,38,34,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}});tx.anisotropy=8;return tx};
 const RMAT=[],roadMat=(map,f,b=.6,nm)=>{const m=MKIND('yol',{map,...(nm?{normalMap:nm}:{}),polygonOffset:true,polygonOffsetFactor:f,polygonOffsetUnits:f});RMAT.push(m);return m};
-const wetRoads=w=>{G_.wet.value=w?1:0};
+const wetRoads=(w,an)=>{if(typeof SKY_G!=='undefined'&&!an){SKY_G.wetT=w?1:0;return}G_.wet.value=w?1:0};
 /* yüzey yükseklikleri; yaya yolu taşıt yoluna değdiği çizgide onun altına iner, ek yeri düz çıkar */
 const YO={lane:.235,street:.262,walk:.27,main:.29},tasit=g=>g.ri>=0&&RD[g.ri].t!=='bridge'&&(RD[g.ri].t!=='walk'||!!RD[g.ri].tex),
  // iki yolun arasındaki köşe yuvarlatılır
@@ -523,8 +523,8 @@ const dolgu=(hc,sn,o,fn)=>{for(const _ of dolguY(hc,sn,o,fn));},dolguY=function*
 const merk=(x,z)=>x>-800&&x<230&&z>-340&&z<120;
 /* bir harita parçasının kaldırım ve yaya geçitleri: yaklaşınca kurulur */
 // liman rıhtımında yol betonun altında kalmasın
-// asfaltın tam altında kalan toprak düğümü biraz aşağıda çizilir (yalnız görüntü): çimen yola taşmaz
-const yolAlt=(x,z)=>{const g=roadGap(x,z);return g.ri>=0&&RD[g.ri].t!=='bridge'&&RD[g.ri].t!=='walk'&&g.d<-2?.4*sm(-2,-4,g.d):0};
+// asfaltın tam altında kalan toprak düğümü biraz aşağıda çizilir (yalnız görüntü): çimen ve yamaç yola taşmaz
+const yolAlt=(x,z)=>{const g=roadGap(x,z);return g.ri>=0&&RD[g.ri].t!=='bridge'&&g.d<.85?.58*(1-sm(-.45,.85,g.d)):0};
 const yH=(x,z)=>{const h=hAt(x,z);return near0(x,z,230,1500,-520,600)&&inPort(x,z)?Math.max(h,PQY-.12):h};
 // yol virajı: iki nokta arası düz çizgi değil, uçlardaki yönlere uyan eğri (köşeli bordür olmaz)
 const egri=(A,B,ta,tb,f)=>{const L=Math.hypot(B[0]-A[0],B[1]-A[1]),f2=f*f,f3=f2*f,a=2*f3-3*f2+1,b=f3-2*f2+f,c=-2*f3+3*f2,d=f3-f2;return[a*A[0]+c*B[0]+L*(b*ta[0]+d*tb[0]),a*A[1]+c*B[1]+L*(b*ta[1]+d*tb[1])]},viraj=(r,i)=>r.tan[i][0]*r.tan[i+1][0]+r.tan[i][1]*r.tan[i+1][1]<.9965;
@@ -767,11 +767,11 @@ varying vec2 vZb;float zh_(vec2 p){p=mod(p,289.);return fract(sin(dot(p,vec2(12.
  const SW=SM_({color:'#b9b3a7',polygonOffset:true,polygonOffsetFactor:-1.5,polygonOffsetUnits:-1.5});
  RM.lane=roadMat(asphalt('lane'),-2.4);KNB.RM=RM;
  YOL.mal(RM);YOL.cins();const YZ4={swd:1,agrega:1,karo:1,tasyol:1,sira:1,beton:1,kilit:1,bazalt:1};
- const strip=(r,w,key,o,kes=-1)=>{const A=kes>=0?8:w>18?6:w>7?4:2,M=r.p.length,row=(m,i)=>{const q=r.p[i],t=r.tan[i];for(let k=0;k<=A;k++){const u=k/A-.5,x=q[0]-t[1]*u*w,z=q[1]+t[0]*u*w;m.p.push(x,yH(x,z)+(kes>=0?yoy(x,z,kes,o):o),z);m.n.push(0,1,0);m.c.push(1,1,1);m.u.push(k/A*(key==='cobble'?w/3.4:YZ4[key]?w/4:1),i*r.st/(YZ4[key]?4:key==='walk'||key==='uzun'?8:key==='cobble'?3.4:key==='park'?12:24))}};
+ const strip=(r,w,key,o,kes=-1)=>{const A=kes>=0?8:w>18?6:w>7?5:4,M=r.p.length,row=(m,i)=>{const q=r.p[i],t=r.tan[i];for(let k=0;k<=A;k++){const u=k/A-.5,x=q[0]-t[1]*u*w,z=q[1]+t[0]*u*w;m.p.push(x,yH(x,z)+(kes>=0?yoy(x,z,kes,o):o),z);m.n.push(0,1,0);m.c.push(1,1,1);m.u.push(k/A*(key==='cobble'?w/3.4:YZ4[key]?w/4:1),i*r.st/(YZ4[key]?4:key==='walk'||key==='uzun'?8:key==='cobble'?3.4:key==='park'?12:24))}};
   let C=null,m;for(let i=0;i<M-1;i++){const c=chunk(...r.p[i]);if(c!==C){C=c;m=(c.rd??={})[key]??=mb();row(m,i)}const a=m.p.length/3-A-1;row(m,i+1);for(let k=0;k<A;k++){const e=a+k;m.i.push(e,e+1,e+A+1,e+1,e+A+2,e+A+1)}}};
  // yaya yolları: sık örneklenir, taşıt yoluna değdiği yerde altına iner
  const sik=(r,K=6)=>{const p=[],tan=[];for(let i=0;i<r.p.length-1;i++)for(let k=0;k<K;k++){const f=k/K;p.push(egri(r.p[i],r.p[i+1],r.tan[i],r.tan[i+1],f));const t=[0,1].map(q=>lerp(r.tan[i][q],r.tan[i+1][q],f)),l=Math.hypot(...t)||1;tan.push([t[0]/l,t[1]/l])}p.push(r.p.at(-1));tan.push(r.tan.at(-1));return{p,tan,st:r.st/K}};
- await YUKLE.nefes(.46);RD.forEach((r,i)=>{if(r.t==='bridge')return;const o=YO[r.t]+(i%7)*.003;if(r.t==='walk'&&!r.tex){const q=sik(r);if(r.mrs===2){strip(q,16,'agrega',.15+(i%7)*.003,i);strip(q,4.1,'tasyol',.17+(i%7)*.003,i)}else{strip(q,r.w+9,'swd',.145+(i%7)*.006,i);strip(q,r.w,r.n==='Uzun Sokak'?'uzun':r.t,o,i)}}else{if(r.mrs===1)strip(r,r.w+21,'karo',.14);const vj=r.p.length>2&&r.p.some((_,i)=>i<r.p.length-1&&viraj(r,i));strip(vj?Object.assign(Object.create(r),sik(r,TEL?3:5)):r,r.w,r.sira&&r.tex==='cobble'?'sira':r.yz||r.tex||r.t,o)}});
+ await YUKLE.nefes(.46);RD.forEach((r,i)=>{if(r.t==='bridge')return;const o=YO[r.t]+(i%7)*.003;if(r.t==='walk'&&!r.tex){const q=sik(r);if(r.mrs===2){strip(q,16,'agrega',.15+(i%7)*.003,i);strip(q,4.1,'tasyol',.17+(i%7)*.003,i)}else{strip(q,r.w+9,'swd',.145+(i%7)*.006,i);strip(q,r.w,r.n==='Uzun Sokak'?'uzun':r.t,o,i)}}else{if(r.mrs===1)strip(r,r.w+21,'karo',.14);const vj=r.p.length>2&&r.p.some((_,j)=>j<r.p.length-1&&(viraj(r,j)||Math.abs(yH(...r.p[j])-yH(...r.p[j+1]))>.7));strip(vj?Object.assign(Object.create(r),sik(r,TEL?3:5)):r,r.w,r.sira&&r.tex==='cobble'?'sira':r.yz||r.tex||r.t,o)}});
  // yaya yolunun taşıt yoluna bağlandığı ağız: aradaki köşe parke taşıyla dolar
  await YUKLE.nefes(.46);RD.forEach((r,ri)=>{if(r.t!=='walk'||r.tex)return;for(const q of[r.p[0],r.p.at(-1)]){const g0=roadGap(q[0],q[1],ri);if(!tasit(g0)||g0.d>3)continue;const ky=RD[g0.ri].yz||(RD[g0.ri].tex==='cobble'?'cobble':'lane'),m=(chunk(...q).rd??={})[ky]??=mb(),cb=ky!=='lane',R=14,b=m.p.length/3,W_=2*R+1,D_=[];for(let i=-R;i<=R;i++)for(let j=-R;j<=R;j++){const x=q[0]+i,z=q[1]+j,[d]=kavG(x,z,ri);D_.push(d);m.p.push(x,yH(x,z)+(YO[RD[g0.ri].t]||.27)-.004-clamp(d*.12,0,.5)-Math.max(0,d-1)*.2,z);m.n.push(0,1,0);m.c.push(1,1,1);m.u.push(cb?x/3.4:.4+.02*Math.sin(x),z/(cb?3.4:24))}for(let i=0;i<2*R;i++)for(let j=0;j<2*R;j++){const a=b+i*W_+j,k=i*W_+j;if(Math.min(D_[k],D_[k+1],D_[k+W_],D_[k+W_+1])>1.2)continue;m.i.push(a,a+1,a+W_,a+W_,a+1,a+W_+1)}}});
  // eski şehir ve Meydan çevresi: yol kenarları taş döşeli

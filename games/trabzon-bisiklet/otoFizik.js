@@ -10,12 +10,12 @@ Object.assign(VPH,{
  enB(T,hz,mu){if(T.iki)return T.dir/(1+hz*hz*.0105+hz*.028);const dn=2.62;return Math.min(T.dir,Math.atan(dn*(mu||T.mu)*VPH.G*.96/Math.max(1,hz*hz))+.035+.05/(1+hz*.12))},
  egri(r){return r<1?2*r/(1+r*r):.76+.24*2*r/(1+r*r)},
  /* tekerin altındaki yüzey: tutuş çarpanı, yuvarlanma direnci, pürüz (m) */
- yuzey(x,z){if(typeof roadGap!=='function')return VPH.Y0;const k=Math.round(x/1.5)*1e5+Math.round(z/1.5),C=VPH.yC??=new Map();let s=C.get(k);if(!s){if(C.size>4000)C.clear();const a=OYN.zeminAd(x,z);s=a==='tas'?VPH.Y1:a==='cimen'?VPH.Y2:a==='toprak'?VPH.Y3:VPH.Y0;C.set(k,s)}return s},
- Y0:{m:1,c:1,p:.0022,ad:'asfalt'},Y1:{m:.90,c:1.25,p:.0065,ad:'tas'},Y2:{m:.55,c:5,p:.017,ad:'cimen'},Y3:{m:.62,c:4,p:.020,ad:'toprak'},
- oto(v,g,dt){const T=VPH.TIP[v.tip],p=v.p,gm=VPH.G,yag=skyI===3,m=T.m+(v.yuk||0),n=VPH.N_,h=dt/n,R=p.R,iz=p.iz,L=p.dn,hv=p.hava?0:1,cal=v.motor&&!v.stop,W=p.W??=Array(4).fill(p.u/p.R),sin=Math.sin(v.h),cos=Math.cos(v.h);
+ yuzey(x,z){if(typeof roadGap!=='function')return VPH.Y0;const w=Math.round(G_.wet.value*3);if(VPH.yW!==w){VPH.yW=w;VPH.yC?.clear()}const k=Math.round(x/1.5)*1e5+Math.round(z/1.5),C=VPH.yC??=new Map();let s=C.get(k);if(!s){if(C.size>4000)C.clear();const a=OYN.zeminAd(x,z);s=a==='tas'?VPH.Y1:a==='cimen'?VPH.Y2:a==='toprak'?VPH.Y3:a==='camur'?VPH.Y4:VPH.Y0;C.set(k,s)}return s},
+ Y0:{m:1,c:1,p:.0022,ad:'asfalt'},Y1:{m:.90,c:1.25,p:.0065,ad:'tas'},Y2:{m:.55,c:5,p:.017,ad:'cimen'},Y3:{m:.62,c:4,p:.020,ad:'toprak'},Y4:{m:.36,c:7.8,p:.030,ad:'camur'},
+ oto(v,g,dt){const T=VPH.TIP[v.tip],p=v.p,gm=VPH.G,yag=G_.wet.value,m=T.m+(v.yuk||0),n=VPH.N_,h=dt/n,R=p.R,iz=p.iz,L=p.dn,hv=p.hava?0:1,cal=v.motor&&!v.stop,W=p.W??=Array(4).fill(p.u/p.R),sin=Math.sin(v.h),cos=Math.cos(v.h);
   // yüzey (dış adımda bir kez) ve patlak lastik
   const X=[-iz,iz,-iz,iz],Z=[p.a,p.a,-p.b,-p.b],ys=v===VHC.ak&&!VHC.oto?X.map((x,i)=>VPH.yuzey(v.x+x*cos+Z[i]*sin,v.z+x*sin-Z[i]*cos)):[VPH.Y0,VPH.Y0,VPH.Y0,VPH.Y0];p.ys=ys;
-  const mw=ys.map((y,i)=>T.mu*(yag?(y===VPH.Y1?.56:.64):1)*y.m*(p.pat[i]?.62:1));
+  const mw=ys.map((y,i)=>T.mu*lerp(1,y===VPH.Y1?.56:y===VPH.Y4?.82:.64,yag)*y.m*(p.pat[i]?.62:1));
   // direksiyon: hedef açı + kendiliğinden toplama (ön tekerler gidiş yönüne döner)
   const hz=Math.abs(p.u),en=VPH.enB(T,hz,p.mo_=(mw[0]+mw[1])/2);let hed=g.dir*en;if(hz>4&&p.u>0){const sa=Math.atan2(p.w+p.a*p.r*.35,p.u),q=clamp((Math.abs(sa)-.05)/.12,0,1);hed+=clamp(sa,-.5,.5)*q*(1-.45*Math.abs(g.dir))*.9}hed=clamp(hed,-T.dir,T.dir);
   const hs=(Math.abs(g.dir)>.02?(g.an?2.6:Math.sign(hed-p.dir)!==Math.sign(p.dir)?1.7:1.0):1.35)/(1+hz*.022);/* kolların ivmesi: simit bir anda dönmeye başlamaz, hedefe yumuşak oturur */p.dh=lerp(p.dh||0,clamp((hed-p.dir)*11,-hs,hs),1-Math.exp(-dt*(g.an?26:15)));p.dir=clamp(p.dir+p.dh*dt,-T.dir,T.dir);

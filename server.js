@@ -1,4 +1,7 @@
+'use strict';
+
 const express = require('express');
+const fs = require('fs');
 const path = require('path');
 
 const app = express();
@@ -6,37 +9,51 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 const ROOT = __dirname;
 
-app.disable('x-powered-by');
-
-app.use((req, res, next) => {
-  if (req.path === '/' || /\.(html|js|css)$/i.test(req.path)) {
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-    res.setHeader('Pragma', 'no-cache');
-    res.setHeader('Expires', '0');
-  } else {
-    res.setHeader('Cache-Control', 'no-cache');
+app.get('/api/apps', (_req, res) => {
+  const apps = [];
+  const gamesDir = path.join(ROOT, 'games');
+  if (fs.existsSync(gamesDir)) {
+    for (const entry of fs.readdirSync(gamesDir, { withFileTypes: true })) {
+      if (!entry.isDirectory() || entry.name.startsWith('_')) continue;
+      const htmlPath = path.join(gamesDir, entry.name, 'index.html');
+      if (fs.existsSync(htmlPath)) {
+        apps.push({
+          id: entry.name,
+          name: entry.name === 'trabzon-bisiklet' ? 'Vira — Bisikletle Trabzon (Faz 4)' : entry.name.replace(/-/g, ' '),
+          url: `/games/${entry.name}/index.html`,
+          category: 'games',
+          featured: entry.name === 'trabzon-bisiklet',
+        });
+      }
+    }
   }
-  next();
-});
-
-app.use(express.static(ROOT, {
-  index: 'index.html',
-  extensions: ['html']
-}));
-
-app.use(express.static(path.join(ROOT, 'public')));
-
-app.get('/health', (_req, res) => {
-  res.status(200).json({ ok: true });
-});
-
-app.use((req, res) => {
-  if (req.method === 'GET' && req.accepts('html') && !path.extname(req.path)) {
-    return res.sendFile(path.join(ROOT, 'index.html'));
+  if (fs.existsSync(path.join(ROOT, 'doksan', 'onizleme', 'index.html'))) {
+    apps.push({
+      id: 'doksan',
+      name: 'Doksan Önizleme',
+      url: '/doksan/onizleme/index.html',
+      category: 'apps',
+    });
   }
-  res.status(404).send('Not found');
+  if (fs.existsSync(path.join(ROOT, 'ben', 'index.html'))) {
+    apps.push({
+      id: 'ben',
+      name: 'Ben (3D Oda)',
+      url: '/ben/index.html',
+      category: 'apps',
+    });
+  }
+  apps.sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || a.name.localeCompare(b.name, 'tr'));
+  res.json(apps);
 });
+
+app.use(
+  express.static(ROOT, {
+    index: 'index.html',
+    extensions: ['html'],
+  })
+);
 
 app.listen(PORT, HOST, () => {
-  console.log(`BABA. server running at http://${HOST}:${PORT}`);
+  console.log(`BABA. static server listening on http://${HOST}:${PORT}`);
 });

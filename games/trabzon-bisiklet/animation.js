@@ -79,4 +79,32 @@ const ANI={ok:false,ok2:false,ok3:false,k:{},n:[],
  el(o,k,H,w,kut,Y){if(w<=0)return;const P=ANI.zincir(o),s=k==='L_'?-1:1,T=P[k+'Hand'].clone().lerp(H,w);const h=o.q[k+'Hand'].clone();ANI.ik(o,k+'UpperArm',k+'Forearm',k+'Hand',T,kut||_v(s*.7,-.9,.25));const e=ANI.yonQ(k,Y||ANI.YON.uzan);o.q[k+'Hand'].copy(h.slerp(e.q,w));for(let f=1;f<5;f++)['','1','2'].forEach((j,i)=>{const n=k+'Finger'+f+j;if(o.q[n])o.q[n].slerp(_q().setFromAxisAngle(e.ax,e.b[i]+(f-1)*.05).multiply(e.q),w)});['','1','2'].forEach((j,i)=>{const n=k+'Finger0'+j;if(o.q[n])o.q[n].slerp(_q().setFromAxisAngle(e.ax,e.b[i]*.35).multiply(e.q),w)})},
  /* çay yudumu: u 0..1, masa = bardağın durduğu nokta (karakter ekseni). Döner: bardak elde mi, bardağın yeri, eğimi */
  yudum(o,u,masa){const P=ANI.zincir(o),s=(a,b)=>sm(a,b,u),w=s(0,.16)*(1-s(.86,1)),k=s(.24,.44)*(1-s(.62,.80)),ic_=s(.42,.5)*(1-s(.56,.66)),Y=ANI.yonKar(ANI.YON.bardak,ANI.YON.agiz,k);ANI.don(o,['Neck','Head'],rx(.10*ic_-.06*k));const A=P.Head.clone().add(_v(.012,-.022,-.165)),B=masa.clone().lerp(A,k);B.y+=Math.sin(k*Math.PI)*.03;B.z-=Math.sin(k*Math.PI)*.04;ANI.el(o,'R_',ANI.bilek(B,Y),w,_v(.75,-.8,.05),Y);return{el:u>.15&&u<.86,p:u>.15&&u<.86?B:masa.clone(),eg:.80*ic_}},
+ /* yüzme: dururken suda asılı kalma, ilerlerken serbest stil kulaç ve ayak vuruşu */
+ yuz(o,v,faz,t){
+  ANI.ornek(o,'dur',t/ANI.k.dur.T);
+  const sw=sm(.18,.90,v),a=faz*6.283185;
+  /* gövde: yüzerken öne yatar, nefes almak için baş kalkar; kulaçla hafif yalpa */
+  const roll=Math.sin(a)*.24*sw,pitch=-1.26*sw;
+  ANI.don(o,['Pelvis'],_q().setFromEuler(new THREE.Euler(pitch,0,roll)));
+  ANI.don(o,['Spine','Spine1','Spine2'],rx(.16*sw));
+  ANI.don(o,['Neck','Head'],_q().setFromEuler(new THREE.Euler(.52*sw,Math.sin(a)*.12*sw,0)));
+  o.pel.y+=lerp(.04*Math.sin(t*2.9),.36,sw);
+  o.pel.z-=.22*sw;
+  /* kollar: dururken göğüs hizasında suyu süpürür, yüzerken sırayla öne uzanıp kulaç çeker */
+  for(const[k,s,ph]of[['L_',-1,0],['R_',1,Math.PI]]){
+   const p=a+ph,ca=Math.cos(p),sa=Math.sin(p);
+   const tx=s*(.36+.14*Math.sin(t*3.1+ph)),ty=1.08+.07*Math.cos(t*3.1+ph),tz=-.24-.08*Math.sin(t*3.1+ph);
+   const fx=s*(.24+.14*Math.max(0,-sa)),fy=1.18+.30*sa,fz=-.36-.42*ca;
+   const H=_v(lerp(tx,fx,sw),lerp(ty,fy,sw),lerp(tz,fz,sw));
+   ANI.el(o,k,H,1,_v(s*.85,sa>0?.45:-.65,.25),ANI.YON.dayan);
+  }
+  /* bacaklar: sırayla serbest ayak vuruşu / suda pedal */
+  for(const[k,ph]of[['L_',0],['R_',Math.PI]]){
+   const kick=Math.sin(a*2+ph),tr=Math.sin(t*3.8+ph);
+   o.q[k+'Thigh'].premultiply(rx(lerp(-.22+.24*tr,.34*kick,sw)));
+   o.q[k+'Calf'].premultiply(rx(lerp(.55+.26*Math.max(0,-tr),.28+.24*Math.max(0,-kick),sw)));
+   o.q[k+'Foot'].premultiply(rx(-.45*sw));
+  }
+  return o
+ },
  uygula(o){ANI.R=MAN;const P=ANI.zincir(o);for(const n of MAN.order){if(!o.q[n]){if(MAN.b[n]){MAN.b[n].position.copy(o.pel);MAN.b[n].quaternion.copy(o.q.Pelvis)}continue}MAN.b[n].position.copy(P[n]);MAN.b[n].quaternion.copy(o.q[n])}}};

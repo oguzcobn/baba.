@@ -20,7 +20,9 @@ const KENT={
    if(Math.abs(a)>v.W+.32||Math.abs(b)>v.L/2+.36||Math.abs((n?n.y:ground(x,z))-v.p.y)>1.45)return;
    if(n&&(n.sl||n.kv||n.otr||n.kon||n.id==='umut'||this.bekleyen.has(n)))return;
    if(speed<.65||b*dir>.45){
-    if(!n){c.tep=1;c.o+=side*clamp(v.W+.33-Math.abs(a),0,.025)*Math.cos(c.h-v.h)}
+    const out=TRF._o;out[0]=out[1]=0;
+    if(!n){c.tep=1;if(TRF.itOBB(out,c.ax??x,c.az??z,.36,v.x,v.z,v.h,v.iki?.32:v.W,v.L/2)){c.ax=(c.ax??x)+out[0];c.az=(c.az??z)+out[1];c.jx=c.ax-c.x;c.jz=c.az-c.z}c.o+=side*clamp(v.W+.36-Math.abs(a),0,.18)*Math.cos(c.h-v.h)}
+    else if(!n.arac&&!n.otr&&!n.sl&&!n.kv&&TRF.itOBB(out,n.x,n.z,.32,v.x,v.z,v.h,v.iki?.32:v.W,v.L/2)){const nx=n.x+out[0],nz=n.z+out[1];if(!hit(nx,nz,.2,n.y+.6)){n.x=nx;n.z=nz}}
     return
    }
    if(!n)n=SLH.kisiYap(c);

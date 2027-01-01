@@ -5,7 +5,7 @@
    Eskiden şehir tek seferde kuruluyor, tarayıcı o sürede kilitleniyordu. Artık kurulum küçük parçalara bölünür: her parçadan sonra
    nefes()/adim() tarayıcıya ekranı çizecek süre bırakır. Slaytlar yalnız opacity/transform canlandırmasıdır; ekran kartında yürür,
    ana iş parçacığı meşgulken de akar. Bütün dosyalar inip ilk kareler perde arkasında çizilmeden düğme açılmaz. */
-const VSUR_=78;/* index.html'deki VSUR ile aynı olmalı: eski sayfa yeni dosyalarla karışırsa oyun kendini onarır */
+const VSUR_=81;/* index.html'deki VSUR ile aynı olmalı: eski sayfa yeni dosyalarla karışırsa oyun kendini onarır */
 const YUKLE={
  /* ---- kendini onarma: saklanan eski dosyalar silinir, hepsi sunucudan yeniden alınır, sayfa bir kez daha açılır. Kayıtlara dokunmaz ---- */
  onr(){return +(new URLSearchParams(location.search).get('onr'))||0},
@@ -17,8 +17,8 @@ const YUKLE={
  $:q=>document.getElementById(q),
  ilk(){
   /* inen dosyaları say: oyun açıldıktan sonra yüklenip takılma yapmasın */
-  const f=window.fetch;window.fetch=function(u,...a){const p=f.call(this,u,...a);if(/^(https?:)?\/\//.test(String(u?.url||u)))return p;YUKLE.bek++;const b=()=>{YUKLE.bek--;YUKLE.son=performance.now()};
-   return p.then(r=>{let k=0;const s=()=>{if(!k){k=1;b()}};for(const m of['json','arrayBuffer','text','blob']){const g=r[m]?.bind(r);if(g)r[m]=()=>g().finally(s)}setTimeout(s,15000);if(!r.ok)s();return r},e=>{b();throw e})};
+  try{const f=window.fetch,w=function(u,...a){const p=f.call(this,u,...a);if(/^(https?:)?\/\//.test(String(u?.url||u)))return p;YUKLE.bek++;const b=()=>{YUKLE.bek--;YUKLE.son=performance.now()};
+   return p.then(r=>{let k=0;const s=()=>{if(!k){k=1;b()}};for(const m of['json','arrayBuffer','text','blob']){const g=r[m]?.bind(r);if(g)r[m]=()=>g().finally(s)}setTimeout(s,15000);if(!r.ok)s();return r},e=>{b();throw e})};const d=Object.getOwnPropertyDescriptor(window,'fetch');if(!d||d.writable)window.fetch=w;else if(d.configurable)Object.defineProperty(window,'fetch',{value:w,configurable:true,writable:true})}catch(e){}
   /* her slaytın kendi hikâyesi: sıra ve süre slaytlarla aynı */
   const ip=['Yol denize paralel uzar, dalga sesi motora karışır. Trabzonlu yönünü tabeladan değil, Karadeniz’den bilir.',
    'Bir şehir önce meydanından tanınır. Çınarların altında çaylar tazelenir; burada kimse yabancı kalmaz, en fazla tanışmamıştır.',

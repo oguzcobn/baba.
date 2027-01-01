@@ -21,22 +21,22 @@ let kuy=Promise.resolve();const load=(n,f)=>{kuy=kuy.then(()=>fetch('ses/'+n+'.m
 function play(n,v,r=1){if(!AC||!shot[n])return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=shot[n];s.playbackRate.value=r;g.gain.value=v;s.connect(g).connect(OUT);s.start()}
 /* ---- ayak sesi: gerçek kayıtlar (Kenney, CC0). Zemin başına 4 örnek; aynı örnek üst üste gelmez, tonu hafif değişir ---- */
 let aySon=-1;const AYS={say:0,son:''};
-function ayakSes(ad,v,hz){AYS.say++;AYS.son=ad;const b=shot['a_'+ad];if(!AC||!b)return;let i=Math.random()*4|0;if(i===aySon)i=(i+1)%4;aySon=i;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.playbackRate.value=.93+Math.random()*.14+(hz>3?.05:0);g.gain.value=v*(ad==='cimen'?.75:1);s.connect(g).connect(OUT);s.start(0,i*.4,.42)}
+function ayakSes(ad,v,hz){AYS.say++;AYS.son=ad;const cm=ad==='camur',b=shot['a_'+(cm?'toprak':ad)];if(!AC||!b)return;let i=Math.random()*4|0;if(i===aySon)i=(i+1)%4;aySon=i;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.playbackRate.value=(cm?.72:.93)+Math.random()*.14+(hz>3?.05:0);g.gain.value=v*(ad==='cimen'?.78:cm?.92:1);s.connect(g).connect(OUT);s.start(0,i*.4,.42);if(cm&&typeof SIC!=='undefined'&&SIC.ses)SIC.ses(clamp(.06+hz*.022,.06,.16))}
 /* ---- üç boyutlu yerel sesler: kaynağa yaklaşınca başlar, yönü ve uzaklığı kulaktan bellidir ---- */
 const S3=[];const ses3=(n,p,v,r=6,ko,R=70)=>{const o={n,p,v,r,ko,R};S3.push(o);return o};
 function ses3Tik(t){const L_=AC.listener,e=cam.matrixWorld.elements,P=cam.position,f=[-e[8],-e[9],-e[10]],u=[e[4],e[5],e[6]];if(L_.positionX){const q=(p,v)=>p.setTargetAtTime(v,t,.06);q(L_.positionX,P.x);q(L_.positionY,P.y);q(L_.positionZ,P.z);q(L_.forwardX,f[0]);q(L_.forwardY,f[1]);q(L_.forwardZ,f[2]);q(L_.upX,u[0]);q(L_.upY,u[1]);q(L_.upZ,u[2])}else{L_.setPosition(P.x,P.y,P.z);L_.setOrientation(...f,...u)}
  for(const o of S3){const d=Math.hypot(o.p[0]-P.x,o.p[1]-P.y,o.p[2]-P.z),ac=d<o.R&&(!o.ko||o.ko()),b=amb[o.n]?.b;if(ac&&!o.s&&b){const s=AC.createBufferSource(),p=AC.createPanner(),g=AC.createGain();s.buffer=b;s.loop=true;s.loopStart=.15;s.loopEnd=.15+LOOP[o.n];p.panningModel=TEL?'equalpower':'HRTF';p.distanceModel='inverse';p.refDistance=o.r;p.rolloffFactor=1.5;if(p.positionX){p.positionX.value=o.p[0];p.positionY.value=o.p[1];p.positionZ.value=o.p[2]}else p.setPosition(...o.p);g.gain.value=0;g.gain.setTargetAtTime(o.v,t,.8);s.connect(g).connect(p).connect(OUT);s.start(0,.15+Math.random()*LOOP[o.n]*.8);o.s=s;o.g=g}else if(!ac&&o.s){const s=o.s;o.g.gain.setTargetAtTime(0,t,.3);s.stop(t+1.4);o.s=null}}}
 function bell(){play('b_zil',.55)}
 /* bulunulan yere göre karışım (0-1) */
-function mix(){const r=S.mode==='ride',x=r?S.x:cam.position.x,z=r?S.z:cam.position.z,up=r?0:Math.max(0,cam.position.y-ground(x,z)-3),far=Math.exp(-up/130),night=skyI===2?1:0,wet=skyI===3?1:0;
+function mix(){const r=S.mode==='ride',x=r?S.x:cam.position.x,z=r?S.z:cam.position.z,up=r?0:Math.max(0,cam.position.y-ground(x,z)-3),far=Math.exp(-up/130),night=G_.gece.value,wet=G_.yag.value;
  const D=dens(x,z),main=1-sm(12,130,nearRoad(x,z,3,s=>RD[s[2]].t!=='main').d),sea=1-sm(12,240,inland(x,z)),near=(id,a,b)=>1-sm(a,b,Math.hypot(L[id].p[0]-x,L[id].p[1]-z));
  const nr=nearRoad(x,z,2),R0=nr.o&&nr.d<14?RD[nr.o[2]]:null,walk=R0&&WALK.test(R0.n)?1:0,[u,w]=sL(x,z),e=Math.hypot(Math.max(0,Math.abs(u)-55),Math.max(0,Math.abs(w)-40)),bowl=1-sm(45,260,e);
  const crowd=Math.max(walk,near('meydan',45,150),near('bedesten',25,110),near('kpz',45,110),near('boztepe',25,90)*.8,near('ganita',25,100)*.8,near('zagnos',20,90)*.5),vad=near('vadi',35,130),gd=golD(x,z),gol=inSr(x,z)?1:0,akar=gol?Math.max(...L_DERE.map(D=>1-sm(6,55,Math.min(...D.map(q=>Math.hypot(q[0]-x,q[1]-z)))))):0,park=Math.max(isGreen(x,z)?1:0,vad,gol);
- if(z>2e4)return{r,R0,wet,m:{sehir:0,kalabalik:.10*(1-night),kus:(1-night)*(wet?.25:1)*.75,gece:night*.6,dalga:0,liman:0,dere:.34,stat:0,yagmur:wet*.85,ruzgar:.32}};
+ if(z>2e4)return{r,R0,wet,m:{sehir:0,kalabalik:.10*(1-night),kus:(1-night)*lerp(1,.25,wet)*.75,gece:night*.6,dalga:0,liman:0,dere:.34,stat:0,yagmur:wet*.85,ruzgar:.32+wet*.18}};
  return{r,R0,wet,m:{
-  sehir:(.1+.36*D+.5*main)*(1-.4*vad)*(night?.55:1)*(.35+.65*far)*(1-.6*bowl),
-  kalabalik:crowd*(night?.35:.62)*(wet?.5:1)*far,
-  kus:(1-night)*(wet?.25:1)*clamp(.18+.7*park+.55*(1-D)*(1-park)-.5*main*(1-vad)-.3*crowd,0,1)*far*.75*(1-.8*bowl),
+  sehir:(.1+.36*D+.5*main)*(1-.4*vad)*lerp(1,.55,night)*(.35+.65*far)*(1-.6*bowl),
+  kalabalik:crowd*lerp(.62,.35,night)*lerp(1,.5,wet)*far,
+  kus:(1-night)*lerp(1,.25,wet)*clamp(.18+.7*park+.55*(1-D)*(1-park)-.5*main*(1-vad)-.3*crowd,0,1)*far*.75*(1-.8*bowl),
   gece:night*clamp(.25+.6*(1-D)+.3*park-.4*main,0,.9)*far*.6,
   dalga:sea*.95*far,
   liman:near('liman',150,420)*.6*far,
@@ -50,10 +50,12 @@ function sound(dt){if(!AC||!OUT)return;const t=AC.currentTime;
  mz=S.mode==='ride'?mz+dt:S.mode==='fly'?Math.min(mz,22):0;const gir=S.mode==='intro'?.12:S.mode==='dive'?.3:S.mode==='ride'?.35+.65*sm(0,14,mz):1;MUZ.setTargetAtTime(MZK.hedef(dt),t,1.1);
  if((sut+=dt)>.2){sut=0;SM=mix();ses3Tik(t);const kp=MKZ.some(m=>m.ic&&m.d(cam.position.x,cam.position.z)>0)?.28:VHC.ak&&!VHC.ak.iki&&!VHC.ak.tekne&&VKM.i===2?.45:1;for(const n in amb)if(amb[n].g)amb[n].g.setTargetAtTime(SM.m[n]*HAV.ses(n)*gir*kp*(SES_K[n]||.8),t,kp<1||SM.kp<1?.5:1.3);SM.kp=kp;cob=!!(SM.R0&&(SM.R0.tex==='cobble'||SM.R0.t==='walk'))}
  if((but+=dt)<.06)return;but=0;
- const v=SM.r&&!VHC.ak?S.v:0,on=sm(.3,2.5,v),k=v/7,set=(n,g,r)=>{const o=bk[n];o.g.setTargetAtTime(g,t,.13);if(o.r)o.r.setTargetAtTime(r,t,.15)};
+ const v=SM.r&&!VHC.ak&&OYN.d==='BISIKLET'?Math.abs(S.v):0,on=sm(.3,2.5,v),k=v/7,set=(n,g,r)=>{const o=bk[n];o.g.setTargetAtTime(g,t,.13);if(o.r)o.r.setTargetAtTime(r,t,.15)};
+ const zm=S.zemin||'asfalt',off=zm==='cimen'||zm==='toprak'||zm==='camur';
  pedal+=((S.gas&&v>.4?1:0)-pedal)*Math.min(1,dt*12+.25);
- set('b_asfalt',cob?0:on*Math.min(.42,.1+v*.027),clamp(.72+k*.3,.72,1.25));
- set('b_tas',cob?on*Math.min(.42,.12+v*.026):0,clamp(.7+k*.35,.7,1.25));
+ set('b_asfalt',cob||off?0:on*Math.min(.42,.1+v*.027),clamp(.72+k*.3,.72,1.25));
+ set('b_tas',cob?on*Math.min(.42,.12+v*.026):off?on*Math.min(.28,.07+v*.019)*(zm==='cimen'?.72:zm==='camur'?.85:1):0,cob?clamp(.7+k*.35,.7,1.25):clamp((zm==='camur'?.48:zm==='cimen'?.56:.64)+k*.22,.48,.96));
+ if(off&&v>.9){sound._zt=(sound._zt||0)+.06*(1+v*.22);if(sound._zt>.34){sound._zt=0;ayakSes(zm,clamp(.07+v*.018,.07,.24),v)}}
  set('b_pedal',on*pedal*(.13+.09*Math.min(1,v/9)),clamp((2.5+v*.55)/6.6,.62,1.3)); // zincir ve pedal: krankın gerçek dönüş hızıyla
  set('b_bosta',on*(1-pedal)*.10,clamp(.5+k*.4,.5,1.15));
  const br=SM.r&&key.dn&&v>3.5;if(br&&!brk&&t-bt>1.2){bt=t;play('b_fren',clamp(.12+v*.022,.14,.42),clamp(1.12-v*.016,.82,1.06))}brk=br}
