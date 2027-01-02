@@ -57,7 +57,7 @@ const YUKLE={
     /* yavaş cihazda uzamasın: en çok 14 saniye */const t1=performance.now(),gec=()=>performance.now()-t1>14000,h=S.h;S.mode='ride';
     /* kaza parçaları ve ayrıntılı araçlar da bir kez çizilir: ilk çarpmada oyun takılmasın */
     if(!(TEL&&HFF.k)){const D=HSR.hav(),G=[],x=S.x+Math.sin(h)*7,z=S.z-Math.cos(h)*7,y=ground(x,z);D.m.count=1;D.m.setMatrixAt(0,new THREE.Matrix4().makeTranslation(x,y+.5,z));D.km.visible=true;const d=D.du[0].o;d.visible=true;d.position.set(x,y+1,z);
-     for(const tip of TEL?['sedan']:['sedan','hatch','suv','ticari']){if(gec())break;YUKLE.yaz('Trafik hazırlanıyor',.92);const v=new Arac({id:'isin_'+tip,tip,x,z,h,renk:'#8c8f94'}),M=vArac(v);M.G.position.set(x,y,z);scene.add(M.G);G.push(M.G);await bak([S.x,S.y+2.2,S.z],[x,y+.8,z]);M.G.visible=false}
+     for(const tip of TEL?['sedan']:['sedan','klasik','spor','pikap']){if(gec())break;YUKLE.yaz('Trafik hazırlanıyor',.92);const v=new Arac({id:'isin_'+tip,tip,x,z,h,renk:'#8c8f94'}),M=vArac(v);M.G.position.set(x,y,z);scene.add(M.G);G.push(M.G);await bak([S.x,S.y+2.2,S.z],[x,y+.8,z]);M.G.visible=false}
      for(const g of G)scene.remove(g);D.m.count=0;D.km.visible=d.visible=false}
     S.mode='dive';for(const k of TEL&&HFF.k?[.8]:[.15,.5,.8]){if(gec())break;YUKLE.yaz('Meydan’a varılıyor',.92+k*.03);await bak([lerp(-300,S.x,k),lerp(330,S.y+3,k),lerp(-1500,S.z,k)],[S.x,S.y+2,S.z])}
     S.mode='ride';for(let i=0;i<(TEL?4:8);i++){if(gec())break;const a=h+i*Math.PI*2/(TEL?4:8);YUKLE.yaz('Meydan’a varılıyor',.95+i*.004);await bak([S.x-Math.sin(a)*5,S.y+2.4,S.z+Math.cos(a)*5],[S.x+Math.sin(a)*20,S.y+2,S.z-Math.cos(a)*20])}
