@@ -1,0 +1,202 @@
+[
+ {
+  "tel": 0,
+  "sure": 130206,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    13219
+   ],
+   [
+    "Binalar yükseliyor",
+    13615
+   ],
+   [
+    "Sokak araları doluyor",
+    19701
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    28968
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    29010
+   ],
+   [
+    "Arazi seriliyor",
+    33372
+   ],
+   [
+    "Asfalt dökülüyor",
+    40223
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    45035
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    51777
+   ],
+   [
+    "Kampüsler kuruluyor",
+    51962
+   ],
+   [
+    "Boztepe kuruluyor",
+    52562
+   ],
+   [
+    "Mahalleler kuruluyor",
+    52924
+   ],
+   [
+    "Yollar çiziliyor",
+    67940
+   ],
+   [
+    "Sera Gölü doluyor",
+    68374
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    68725
+   ],
+   [
+    "Dükkânlar açılıyor",
+    69338
+   ],
+   [
+    "Trafik başlıyor",
+    69522
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    69801
+   ],
+   [
+    "Harita çiziliyor",
+    69815
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    70034
+   ],
+   [
+    "Meydan hazırlanıyor",
+    83997
+   ],
+   [
+    "Son hazırlık",
+    103623
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    104198
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "klasik_on",
+  "sonuc": 60,
+  "olc": {
+   "cagri": 1077,
+   "ucgen": 4652243,
+   "cizms": 98,
+   "prog": 137,
+   "geo": 5228,
+   "doku": 620,
+   "js": 705,
+   "gtex": 1795,
+   "gbuf": 699,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 62,
+  "konsol": [
+   "istek https://radio-trttrabzon.medya.trt.com.tr/master.m3u8"
+  ]
+ },
+ {
+  "ad": "klasik_ic",
+  "hata": "page.evaluate: TypeError: Cannot read properties of null (reading 'count')\n    at eval (eval at <anonymous> (eval at evaluate (:290:30)), <anonymous>:1:198)\n    at async eval (eval at evaluate (:290:30), <anonymous>:1:81)\n    at async <anonymous>:316:30",
+  "sn": 1,
+  "konsol": []
+ },
+ {
+  "ad": "klasik_asa",
+  "sn": 63,
+  "konsol": []
+ },
+ {
+  "ad": "klasik_sag",
+  "sn": 42,
+  "konsol": []
+ },
+ {
+  "ad": "klasik_sol",
+  "sn": 38,
+  "konsol": []
+ },
+ {
+  "ad": "klasik_arka",
+  "sn": 41,
+  "konsol": []
+ },
+ {
+  "ad": "mini_on",
+  "sonuc": 22,
+  "olc": {
+   "cagri": 1074,
+   "ucgen": 4676921,
+   "cizms": 48,
+   "prog": 145,
+   "geo": 5266,
+   "doku": 633,
+   "js": 674,
+   "gtex": 1908,
+   "gbuf": 698,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 30,
+  "konsol": []
+ },
+ {
+  "ad": "mini_ic",
+  "hata": "page.evaluate: TypeError: Cannot read properties of null (reading 'count')\n    at eval (eval at <anonymous> (eval at evaluate (:290:30)), <anonymous>:1:198)\n    at async eval (eval at evaluate (:290:30), <anonymous>:1:81)\n    at async <anonymous>:316:30",
+  "sn": 0,
+  "konsol": []
+ },
+ {
+  "ad": "mini_asa",
+  "sn": 58,
+  "konsol": []
+ },
+ {
+  "ad": "mini_sag",
+  "sn": 40,
+  "konsol": []
+ },
+ {
+  "ad": "mini_sol",
+  "sn": 36,
+  "konsol": []
+ },
+ {
+  "ad": "mini_arka",
+  "sn": 40,
+  "konsol": []
+ }
+]

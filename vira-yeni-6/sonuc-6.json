@@ -1,0 +1,152 @@
+[
+ {
+  "tel": 0,
+  "sure": 70139,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    5602
+   ],
+   [
+    "Binalar yükseliyor",
+    5773
+   ],
+   [
+    "Sokak araları doluyor",
+    9588
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    14646
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    14669
+   ],
+   [
+    "Arazi seriliyor",
+    16268
+   ],
+   [
+    "Asfalt dökülüyor",
+    19428
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    22538
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    27020
+   ],
+   [
+    "Kampüsler kuruluyor",
+    27164
+   ],
+   [
+    "Boztepe kuruluyor",
+    27593
+   ],
+   [
+    "Mahalleler kuruluyor",
+    27868
+   ],
+   [
+    "Yollar çiziliyor",
+    32399
+   ],
+   [
+    "Sera Gölü doluyor",
+    32726
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    32887
+   ],
+   [
+    "Dükkânlar açılıyor",
+    33208
+   ],
+   [
+    "Trafik başlıyor",
+    33329
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    33471
+   ],
+   [
+    "Harita çiziliyor",
+    33478
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    33629
+   ],
+   [
+    "Meydan hazırlanıyor",
+    43160
+   ],
+   [
+    "Son hazırlık",
+    54262
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    54661
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "spor_on",
+  "sonuc": 45,
+  "olc": {
+   "cagri": 1092,
+   "ucgen": 4650823,
+   "cizms": 28,
+   "prog": 144,
+   "geo": 5231,
+   "doku": 622,
+   "js": 626,
+   "gtex": 1796,
+   "gbuf": 701,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 34,
+  "konsol": []
+ },
+ {
+  "ad": "spor_ic",
+  "hata": "page.evaluate: TypeError: Cannot read properties of null (reading 'count')\n    at eval (eval at <anonymous> (eval at evaluate (:290:30)), <anonymous>:1:198)\n    at async eval (eval at evaluate (:290:30), <anonymous>:1:81)\n    at async <anonymous>:316:30",
+  "sn": 0,
+  "konsol": []
+ },
+ {
+  "ad": "spor_asa",
+  "sn": 33,
+  "konsol": []
+ },
+ {
+  "ad": "spor_sag",
+  "sn": 22,
+  "konsol": []
+ },
+ {
+  "ad": "spor_sol",
+  "sn": 20,
+  "konsol": []
+ },
+ {
+  "ad": "spor_arka",
+  "sn": 22,
+  "konsol": []
+ }
+]

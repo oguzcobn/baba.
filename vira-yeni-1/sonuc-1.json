@@ -1,0 +1,202 @@
+[
+ {
+  "tel": 0,
+  "sure": 134304,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    11354
+   ],
+   [
+    "Binalar yükseliyor",
+    11711
+   ],
+   [
+    "Sokak araları doluyor",
+    18336
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    27757
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    27799
+   ],
+   [
+    "Arazi seriliyor",
+    32479
+   ],
+   [
+    "Asfalt dökülüyor",
+    39569
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    44172
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    50605
+   ],
+   [
+    "Kampüsler kuruluyor",
+    50829
+   ],
+   [
+    "Boztepe kuruluyor",
+    51325
+   ],
+   [
+    "Mahalleler kuruluyor",
+    51745
+   ],
+   [
+    "Yollar çiziliyor",
+    68891
+   ],
+   [
+    "Sera Gölü doluyor",
+    69250
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    69470
+   ],
+   [
+    "Dükkânlar açılıyor",
+    70034
+   ],
+   [
+    "Trafik başlıyor",
+    70209
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    70444
+   ],
+   [
+    "Harita çiziliyor",
+    70455
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    70655
+   ],
+   [
+    "Meydan hazırlanıyor",
+    89206
+   ],
+   [
+    "Son hazırlık",
+    110961
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    111509
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "hatch_on",
+  "sonuc": 66,
+  "olc": {
+   "cagri": 1079,
+   "ucgen": 4626845,
+   "cizms": 37,
+   "prog": 136,
+   "geo": 5230,
+   "doku": 622,
+   "js": 640,
+   "gtex": 1796,
+   "gbuf": 701,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 58,
+  "konsol": [
+   "istek https://radio-trttrabzon.medya.trt.com.tr/master.m3u8"
+  ]
+ },
+ {
+  "ad": "hatch_ic",
+  "hata": "page.evaluate: TypeError: Cannot read properties of null (reading 'count')\n    at eval (eval at <anonymous> (eval at evaluate (:290:30)), <anonymous>:1:198)\n    at async eval (eval at evaluate (:290:30), <anonymous>:1:81)\n    at async <anonymous>:316:30",
+  "sn": 1,
+  "konsol": []
+ },
+ {
+  "ad": "hatch_asa",
+  "sn": 57,
+  "konsol": []
+ },
+ {
+  "ad": "hatch_sag",
+  "sn": 37,
+  "konsol": []
+ },
+ {
+  "ad": "hatch_sol",
+  "sn": 33,
+  "konsol": []
+ },
+ {
+  "ad": "hatch_arka",
+  "sn": 36,
+  "konsol": []
+ },
+ {
+  "ad": "pikap_on",
+  "sonuc": 23,
+  "olc": {
+   "cagri": 1076,
+   "ucgen": 4606225,
+   "cizms": 33,
+   "prog": 145,
+   "geo": 5269,
+   "doku": 639,
+   "js": 677,
+   "gtex": 1946,
+   "gbuf": 702,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 26,
+  "konsol": []
+ },
+ {
+  "ad": "pikap_ic",
+  "hata": "page.evaluate: TypeError: Cannot read properties of null (reading 'count')\n    at eval (eval at <anonymous> (eval at evaluate (:290:30)), <anonymous>:1:198)\n    at async eval (eval at evaluate (:290:30), <anonymous>:1:81)\n    at async <anonymous>:316:30",
+  "sn": 0,
+  "konsol": []
+ },
+ {
+  "ad": "pikap_asa",
+  "sn": 54,
+  "konsol": []
+ },
+ {
+  "ad": "pikap_sag",
+  "sn": 38,
+  "konsol": []
+ },
+ {
+  "ad": "pikap_sol",
+  "sn": 33,
+  "konsol": []
+ },
+ {
+  "ad": "pikap_arka",
+  "sn": 38,
+  "konsol": []
+ }
+]
