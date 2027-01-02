@@ -1,0 +1,171 @@
+[
+ {
+  "tel": 0,
+  "sure": 151965,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    14152
+   ],
+   [
+    "Binalar yükseliyor",
+    14652
+   ],
+   [
+    "Sokak araları doluyor",
+    21683
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    36921
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    36973
+   ],
+   [
+    "Arazi seriliyor",
+    42087
+   ],
+   [
+    "Asfalt dökülüyor",
+    51195
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    56958
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    64113
+   ],
+   [
+    "Kampüsler kuruluyor",
+    64314
+   ],
+   [
+    "Boztepe kuruluyor",
+    64980
+   ],
+   [
+    "Mahalleler kuruluyor",
+    65387
+   ],
+   [
+    "Yollar çiziliyor",
+    82670
+   ],
+   [
+    "Sera Gölü doluyor",
+    83088
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    83649
+   ],
+   [
+    "Dükkânlar açılıyor",
+    84544
+   ],
+   [
+    "Trafik başlıyor",
+    84729
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    84991
+   ],
+   [
+    "Harita çiziliyor",
+    85014
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    85388
+   ],
+   [
+    "Meydan hazırlanıyor",
+    96025
+   ],
+   [
+    "Son hazırlık",
+    118126
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    118766
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "csehir",
+  "sonuc": [
+   2.99562157922268,
+   7.088596983454994
+  ],
+  "olc": {
+   "cagri": 871,
+   "ucgen": 3693956,
+   "cizms": 32,
+   "prog": 137,
+   "geo": 5411,
+   "doku": 645,
+   "js": 633,
+   "gtex": 1901,
+   "gbuf": 703,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 147,
+  "konsol": []
+ },
+ {
+  "ad": "hile",
+  "sonuc": [
+   16,
+   [
+    "sedan",
+    "hatch",
+    "suv",
+    "ticari",
+    "klasik",
+    "spor",
+    "elektro",
+    "pikap",
+    "steysin",
+    "luks",
+    "arazi",
+    "mini",
+    "sedan",
+    "minibus",
+    "scooter",
+    "otobus"
+   ]
+  ],
+  "olc": {
+   "cagri": 2006,
+   "ucgen": 6504486,
+   "cizms": 89,
+   "prog": 144,
+   "geo": 5769,
+   "doku": 669,
+   "js": 696,
+   "gtex": 1978,
+   "gbuf": 736,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 66,
+  "konsol": []
+ }
+]

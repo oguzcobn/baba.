@@ -1,0 +1,334 @@
+[
+ {
+  "tel": 0,
+  "sure": 109754,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    10264
+   ],
+   [
+    "Binalar yükseliyor",
+    10606
+   ],
+   [
+    "Sokak araları doluyor",
+    16633
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    23689
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    23738
+   ],
+   [
+    "Arazi seriliyor",
+    26555
+   ],
+   [
+    "Asfalt dökülüyor",
+    32771
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    37788
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    43900
+   ],
+   [
+    "Kampüsler kuruluyor",
+    44062
+   ],
+   [
+    "Boztepe kuruluyor",
+    44523
+   ],
+   [
+    "Mahalleler kuruluyor",
+    44858
+   ],
+   [
+    "Yollar çiziliyor",
+    58960
+   ],
+   [
+    "Sera Gölü doluyor",
+    59350
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    59837
+   ],
+   [
+    "Dükkânlar açılıyor",
+    60742
+   ],
+   [
+    "Trafik başlıyor",
+    60898
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    61100
+   ],
+   [
+    "Harita çiziliyor",
+    61238
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    61536
+   ],
+   [
+    "Meydan hazırlanıyor",
+    69294
+   ],
+   [
+    "Son hazırlık",
+    86111
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    86647
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "gsp_spor_a",
+  "sonuc": [
+   126,
+   1,
+   0.78,
+   "EYLEM",
+   "spor",
+   0.3948,
+   0.4,
+   0.35
+  ],
+  "olc": {
+   "cagri": 858,
+   "ucgen": 3252244,
+   "cizms": 31,
+   "prog": 137,
+   "geo": 5340,
+   "doku": 648,
+   "js": 647,
+   "gtex": 1973,
+   "gbuf": 701,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 62,
+  "konsol": []
+ },
+ {
+  "ad": "gsp_spor_b",
+  "sonuc": [
+   1.2333333333333338,
+   "EYLEM"
+  ],
+  "olc": {
+   "cagri": 856,
+   "ucgen": 3202290,
+   "cizms": 60,
+   "prog": 137,
+   "geo": 5341,
+   "doku": 649,
+   "js": 622,
+   "gtex": 1973,
+   "gbuf": 701,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 32,
+  "konsol": []
+ },
+ {
+  "ad": "gsp_spor_c",
+  "sonuc": [
+   401,
+   "BEKLE",
+   true,
+   1,
+   false,
+   [
+    1,
+    0,
+    0,
+    0
+   ]
+  ],
+  "olc": {
+   "cagri": 855,
+   "ucgen": 3258929,
+   "cizms": 36,
+   "prog": 139,
+   "geo": 5356,
+   "doku": 652,
+   "js": 705,
+   "gtex": 1974,
+   "gbuf": 708,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 35,
+  "konsol": []
+ },
+ {
+  "ad": "gsp_spor_d",
+  "sonuc": [
+   0,
+   "YURU"
+  ],
+  "olc": {
+   "cagri": 953,
+   "ucgen": 4145608,
+   "cizms": 38,
+   "prog": 147,
+   "geo": 5386,
+   "doku": 656,
+   "js": 710,
+   "gtex": 2011,
+   "gbuf": 711,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 59,
+  "konsol": []
+ },
+ {
+  "ad": "gsp_arazi_a",
+  "sonuc": [
+   113,
+   1,
+   0.78,
+   "EYLEM",
+   "arazi",
+   0.3885,
+   0.12000000000000002,
+   0.68
+  ],
+  "olc": {
+   "cagri": 767,
+   "ucgen": 3803518,
+   "cizms": 22,
+   "prog": 144,
+   "geo": 5363,
+   "doku": 659,
+   "js": 643,
+   "gtex": 2010,
+   "gbuf": 703,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 35,
+  "konsol": []
+ },
+ {
+  "ad": "gsp_arazi_b",
+  "sonuc": [
+   1.2333333333333338,
+   "EYLEM"
+  ],
+  "olc": {
+   "cagri": 766,
+   "ucgen": 3861992,
+   "cizms": 26,
+   "prog": 144,
+   "geo": 5363,
+   "doku": 659,
+   "js": 638,
+   "gtex": 2010,
+   "gbuf": 703,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 33,
+  "konsol": []
+ },
+ {
+  "ad": "gsp_arazi_c",
+  "sonuc": [
+   401,
+   "BEKLE",
+   true,
+   1,
+   false,
+   [
+    1,
+    0,
+    0,
+    0
+   ]
+  ],
+  "olc": {
+   "cagri": 843,
+   "ucgen": 4195124,
+   "cizms": 28,
+   "prog": 146,
+   "geo": 5380,
+   "doku": 662,
+   "js": 676,
+   "gtex": 2011,
+   "gbuf": 708,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 37,
+  "konsol": []
+ },
+ {
+  "ad": "gsp_arazi_d",
+  "sonuc": [
+   0,
+   "YURU"
+  ],
+  "olc": {
+   "cagri": 684,
+   "ucgen": 3188396,
+   "cizms": 25,
+   "prog": 148,
+   "geo": 5387,
+   "doku": 662,
+   "js": 670,
+   "gtex": 2011,
+   "gbuf": 708,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 52,
+  "konsol": []
+ }
+]

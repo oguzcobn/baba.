@@ -1,0 +1,158 @@
+[
+ {
+  "tel": 1,
+  "sure": 48628,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    7238
+   ],
+   [
+    "Binalar yükseliyor",
+    7440
+   ],
+   [
+    "Sokak araları doluyor",
+    12587
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    17615
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    17633
+   ],
+   [
+    "Arazi seriliyor",
+    18228
+   ],
+   [
+    "Asfalt dökülüyor",
+    21500
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    24561
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    29543
+   ],
+   [
+    "Kampüsler kuruluyor",
+    29981
+   ],
+   [
+    "Boztepe kuruluyor",
+    30256
+   ],
+   [
+    "Mahalleler kuruluyor",
+    30587
+   ],
+   [
+    "Yollar çiziliyor",
+    32558
+   ],
+   [
+    "Sera Gölü doluyor",
+    33067
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    33346
+   ],
+   [
+    "Dükkânlar açılıyor",
+    33811
+   ],
+   [
+    "Trafik başlıyor",
+    33900
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    33988
+   ],
+   [
+    "Harita çiziliyor",
+    33995
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    34130
+   ],
+   [
+    "Meydan hazırlanıyor",
+    36370
+   ],
+   [
+    "Son hazırlık",
+    37623
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    42011
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "t_arazi_ic",
+  "sonuc": 10,
+  "olc": {
+   "cagri": 335,
+   "ucgen": 1303818,
+   "cizms": 24,
+   "prog": 150,
+   "geo": 2355,
+   "doku": 622,
+   "js": 272,
+   "gtex": 403,
+   "gbuf": 362,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 45,
+  "konsol": []
+ },
+ {
+  "ad": "t_arazi_asa",
+  "sn": 10,
+  "konsol": []
+ },
+ {
+  "ad": "t_elektro_ic",
+  "sonuc": 9,
+  "olc": {
+   "cagri": 334,
+   "ucgen": 1277442,
+   "cizms": 35,
+   "prog": 152,
+   "geo": 2371,
+   "doku": 625,
+   "js": 282,
+   "gtex": 403,
+   "gbuf": 361,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 25,
+  "konsol": []
+ },
+ {
+  "ad": "t_elektro_asa",
+  "sn": 9,
+  "konsol": []
+ }
+]

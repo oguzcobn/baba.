@@ -1,0 +1,158 @@
+[
+ {
+  "tel": 1,
+  "sure": 49491,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    7610
+   ],
+   [
+    "Binalar yükseliyor",
+    7751
+   ],
+   [
+    "Sokak araları doluyor",
+    13039
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    18072
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    18095
+   ],
+   [
+    "Arazi seriliyor",
+    18819
+   ],
+   [
+    "Asfalt dökülüyor",
+    22135
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    25392
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    30500
+   ],
+   [
+    "Kampüsler kuruluyor",
+    30851
+   ],
+   [
+    "Boztepe kuruluyor",
+    31155
+   ],
+   [
+    "Mahalleler kuruluyor",
+    31452
+   ],
+   [
+    "Yollar çiziliyor",
+    33464
+   ],
+   [
+    "Sera Gölü doluyor",
+    33941
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    34274
+   ],
+   [
+    "Dükkânlar açılıyor",
+    34720
+   ],
+   [
+    "Trafik başlıyor",
+    34813
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    34913
+   ],
+   [
+    "Harita çiziliyor",
+    34919
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    35073
+   ],
+   [
+    "Meydan hazırlanıyor",
+    37396
+   ],
+   [
+    "Son hazırlık",
+    38719
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    42984
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "t_spor_ic",
+  "sonuc": 9,
+  "olc": {
+   "cagri": 331,
+   "ucgen": 1254253,
+   "cizms": 18,
+   "prog": 149,
+   "geo": 2352,
+   "doku": 621,
+   "js": 271,
+   "gtex": 403,
+   "gbuf": 362,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 46,
+  "konsol": []
+ },
+ {
+  "ad": "t_spor_asa",
+  "sn": 10,
+  "konsol": []
+ },
+ {
+  "ad": "t_luks_ic",
+  "sonuc": 9,
+  "olc": {
+   "cagri": 329,
+   "ucgen": 1263687,
+   "cizms": 17,
+   "prog": 151,
+   "geo": 2369,
+   "doku": 623,
+   "js": 291,
+   "gtex": 403,
+   "gbuf": 362,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 27,
+  "konsol": []
+ },
+ {
+  "ad": "t_luks_asa",
+  "sn": 9,
+  "konsol": []
+ }
+]

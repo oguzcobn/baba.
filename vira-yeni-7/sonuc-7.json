@@ -1,0 +1,151 @@
+[
+ {
+  "tel": 0,
+  "sure": 116395,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    11514
+   ],
+   [
+    "Binalar yükseliyor",
+    11894
+   ],
+   [
+    "Sokak araları doluyor",
+    17795
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    25077
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    25237
+   ],
+   [
+    "Arazi seriliyor",
+    29123
+   ],
+   [
+    "Asfalt dökülüyor",
+    35370
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    40568
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    46675
+   ],
+   [
+    "Kampüsler kuruluyor",
+    46889
+   ],
+   [
+    "Boztepe kuruluyor",
+    47456
+   ],
+   [
+    "Mahalleler kuruluyor",
+    47930
+   ],
+   [
+    "Yollar çiziliyor",
+    61851
+   ],
+   [
+    "Sera Gölü doluyor",
+    62118
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    62429
+   ],
+   [
+    "Dükkânlar açılıyor",
+    63129
+   ],
+   [
+    "Trafik başlıyor",
+    63269
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    63464
+   ],
+   [
+    "Harita çiziliyor",
+    63474
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    63839
+   ],
+   [
+    "Meydan hazırlanıyor",
+    72372
+   ],
+   [
+    "Son hazırlık",
+    90278
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    90778
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "bot41",
+  "sonuc": {
+   "hata": {},
+   "nan": 0,
+   "mod": {
+    "BISIKLET": 37,
+    "FREN": 2,
+    "INIS": 7,
+    "ZIPLA": 17,
+    "DUS": 25,
+    "KONMA": 17,
+    "YURU": 307,
+    "BEKLE": 76,
+    "YAKLAS": 21,
+    "BINARAC": 36,
+    "ARACTA": 544,
+    "INARAC": 31
+   },
+   "enk": [
+    "8155",
+    "yürü DUS"
+   ],
+   "ol": [
+    "meydan: hatch 4 m/sn hasar 11",
+    "meydan: scooter 7 m/sn hasar 35",
+    "ganita: sedan 13 m/sn hasar 77",
+    "ganita: minibus 14 m/sn hasar 48",
+    "uzun: hatch 9 m/sn hasar 58",
+    "uzun: scooter 0 m/sn hasar 35",
+    "forum: sedan 10 m/sn hasar 41",
+    "forum: scooter 0 m/sn hasar 35"
+   ],
+   "S": [
+    63,
+    41,
+    -13
+   ],
+   "js": 697
+  },
+  "sn": 1135,
+  "konsol": [
+   "istek https://radio-trttrabzon.medya.trt.com.tr/master.m3u8",
+   "warning: [.WebGL-0x327c00143800] GL_INVALID_OPERATION: glDrawElements: Feedback loop formed between Framebuffer and active Texture.",
+   "warning: WebGL: too many errors, no more errors will be reported to the console for this context."
+  ]
+ }
+]
