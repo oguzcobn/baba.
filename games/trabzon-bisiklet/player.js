@@ -5,7 +5,7 @@
 const YERDE=['BEKLE','YURU','KOS','DEPAR','KONMA'],YG=['ZIPLA','DUS','YAKLAS','TIRMAN','EYLEM','YUZ'];
 const DRM={
  BISIKLET:{g:['FREN','KAZA']},KAZA:{g:['KALKIS']},KALKIS:{g:['BEKLE']},FREN:{g:['INIS','BISIKLET']},INIS:{g:['BEKLE']},
- BEKLE:{g:['YURU','KOS','DEPAR',...YG]},YURU:{g:['BEKLE','KOS','DEPAR',...YG]},KOS:{g:['BEKLE','YURU','DEPAR',...YG]},DEPAR:{g:['BEKLE','YURU','KOS',...YG]},
+ BEKLE:{g:['BINARAC','YURU','KOS','DEPAR',...YG]},YURU:{g:['BEKLE','KOS','DEPAR',...YG]},KOS:{g:['BEKLE','YURU','DEPAR',...YG]},DEPAR:{g:['BEKLE','YURU','KOS',...YG]},
  ZIPLA:{g:['DUS','KONMA','TIRMAN','YUZ']},DUS:{g:['KONMA','YUZ']},KONMA:{g:['BEKLE','YURU','KOS','DEPAR',...YG]},
  YUZ:{g:['BEKLE','YURU','KOS','ZIPLA','TIRMAN']},
  TIRMAN:{g:['BEKLE']},EYLEM:{g:['BEKLE']},
