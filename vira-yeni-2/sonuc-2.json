@@ -1,0 +1,150 @@
+[
+ {
+  "tel": 0,
+  "sure": 88964,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    6922
+   ],
+   [
+    "Binalar yükseliyor",
+    7122
+   ],
+   [
+    "Sokak araları doluyor",
+    11649
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    17362
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    17422
+   ],
+   [
+    "Arazi seriliyor",
+    18916
+   ],
+   [
+    "Asfalt dökülüyor",
+    22022
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    25411
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    30116
+   ],
+   [
+    "Kampüsler kuruluyor",
+    30266
+   ],
+   [
+    "Boztepe kuruluyor",
+    30728
+   ],
+   [
+    "Mahalleler kuruluyor",
+    31111
+   ],
+   [
+    "Yollar çiziliyor",
+    41652
+   ],
+   [
+    "Sera Gölü doluyor",
+    41839
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    41987
+   ],
+   [
+    "Dükkânlar açılıyor",
+    42409
+   ],
+   [
+    "Trafik başlıyor",
+    42518
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    42672
+   ],
+   [
+    "Harita çiziliyor",
+    42681
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    42838
+   ],
+   [
+    "Meydan hazırlanıyor",
+    56740
+   ],
+   [
+    "Son hazırlık",
+    65613
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    66087
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "bot55",
+  "sonuc": {
+   "hata": {},
+   "nan": 0,
+   "mod": {
+    "BISIKLET": 37,
+    "INIS": 5,
+    "BEKLE": 73,
+    "YURU": 315,
+    "ZIPLA": 18,
+    "KONMA": 16,
+    "YAKLAS": 63,
+    "BINARAC": 30,
+    "ARACTA": 399,
+    "INARAC": 31,
+    "DUS": 21
+   },
+   "enk": [
+    "694",
+    "yanaş BEKLE"
+   ],
+   "ol": [
+    "havalimani: minibus 13 m/sn hasar 2",
+    "havalimani: sedan 16 m/sn hasar 0",
+    "tabakhane: otobus binilemedi YAKLAS",
+    "tabakhane: sedan 6 m/sn hasar 0",
+    "comlekci: scooter 9 m/sn hasar 79",
+    "comlekci: sedan 5 m/sn hasar 12",
+    "livera: otobus binilemedi YAKLAS",
+    "livera: sedan 2 m/sn hasar 15"
+   ],
+   "S": [
+    29,
+    43,
+    50
+   ],
+   "js": 725
+  },
+  "sn": 99,
+  "konsol": [
+   "istek https://radio-trttrabzon.medya.trt.com.tr/master.m3u8",
+   "istek https://radio-trttrabzon.medya.trt.com.tr/master_128.m3u8",
+   "error: Failed to load resource: net::ERR_CONTENT_DECODING_FAILED"
+  ]
+ }
+]

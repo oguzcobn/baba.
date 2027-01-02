@@ -1,0 +1,148 @@
+[
+ {
+  "tel": 0,
+  "sure": 83507,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    6596
+   ],
+   [
+    "Binalar yükseliyor",
+    6852
+   ],
+   [
+    "Sokak araları doluyor",
+    11184
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    17188
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    17222
+   ],
+   [
+    "Arazi seriliyor",
+    19707
+   ],
+   [
+    "Asfalt dökülüyor",
+    24749
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    28161
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    33031
+   ],
+   [
+    "Kampüsler kuruluyor",
+    33180
+   ],
+   [
+    "Boztepe kuruluyor",
+    33634
+   ],
+   [
+    "Mahalleler kuruluyor",
+    34087
+   ],
+   [
+    "Yollar çiziliyor",
+    41808
+   ],
+   [
+    "Sera Gölü doluyor",
+    42158
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    42332
+   ],
+   [
+    "Dükkânlar açılıyor",
+    42765
+   ],
+   [
+    "Trafik başlıyor",
+    42887
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    43074
+   ],
+   [
+    "Harita çiziliyor",
+    43086
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    43245
+   ],
+   [
+    "Meydan hazırlanıyor",
+    53651
+   ],
+   [
+    "Son hazırlık",
+    66272
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    66615
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "bot45",
+  "sonuc": {
+   "hata": {},
+   "nan": 0,
+   "mod": {
+    "BISIKLET": 41,
+    "INIS": 5,
+    "BEKLE": 87,
+    "YURU": 287,
+    "ZIPLA": 20,
+    "DUS": 24,
+    "KONMA": 18,
+    "YAKLAS": 43,
+    "BINARAC": 36,
+    "ARACTA": 463,
+    "INARAC": 42
+   },
+   "enk": [
+    "718",
+    "in BISIKLET"
+   ],
+   "ol": [
+    "havalimani: sedan 6 m/sn hasar 19",
+    "havalimani: minibus 6 m/sn hasar 15",
+    "tabakhane: sedan 10 m/sn hasar 47",
+    "tabakhane: otobus binilemedi YAKLAS",
+    "comlekci: minibus 1 m/sn hasar 15",
+    "comlekci: minibus 1 m/sn hasar 15",
+    "livera: sedan 3 m/sn hasar 53",
+    "livera: sedan 3 m/sn hasar 61"
+   ],
+   "S": [
+    76,
+    41,
+    45
+   ],
+   "js": 696
+  },
+  "sn": 96,
+  "konsol": [
+   "istek https://radio-trttrabzon.medya.trt.com.tr/master.m3u8"
+  ]
+ }
+]

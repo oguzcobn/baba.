@@ -1,0 +1,144 @@
+[
+ {
+  "tel": 1,
+  "sure": 57955,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    8958
+   ],
+   [
+    "Binalar yükseliyor",
+    9150
+   ],
+   [
+    "Sokak araları doluyor",
+    15903
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    23184
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    23242
+   ],
+   [
+    "Arazi seriliyor",
+    24021
+   ],
+   [
+    "Asfalt dökülüyor",
+    27594
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    31042
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    36296
+   ],
+   [
+    "Kampüsler kuruluyor",
+    36726
+   ],
+   [
+    "Boztepe kuruluyor",
+    37131
+   ],
+   [
+    "Mahalleler kuruluyor",
+    37500
+   ],
+   [
+    "Yollar çiziliyor",
+    40185
+   ],
+   [
+    "Sera Gölü doluyor",
+    40981
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    41264
+   ],
+   [
+    "Dükkânlar açılıyor",
+    41768
+   ],
+   [
+    "Trafik başlıyor",
+    41878
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    41998
+   ],
+   [
+    "Harita çiziliyor",
+    42003
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    42209
+   ],
+   [
+    "Meydan hazırlanıyor",
+    44719
+   ],
+   [
+    "Son hazırlık",
+    46261
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    52231
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "bot54",
+  "sonuc": {
+   "hata": {},
+   "nan": 0,
+   "mod": {
+    "BISIKLET": 41,
+    "INIS": 5,
+    "BEKLE": 31,
+    "ZIPLA": 9,
+    "DUS": 12,
+    "KONMA": 9,
+    "YURU": 136,
+    "YAKLAS": 9,
+    "BINARAC": 23,
+    "ARACTA": 272,
+    "INARAC": 21
+   },
+   "enk": [
+    "519",
+    "in BISIKLET"
+   ],
+   "ol": [
+    "ganita: minibus 12 m/sn hasar 37",
+    "comlekci: sedan 19 m/sn hasar 0",
+    "tabakhane: hatch 5 m/sn hasar 5",
+    "uzun: sedan 12 m/sn hasar 68"
+   ],
+   "S": [
+    78,
+    40,
+    34
+   ],
+   "js": 314
+  },
+  "sn": 55,
+  "konsol": [
+   "istek https://radio-trttrabzon.medya.trt.com.tr/master.m3u8"
+  ]
+ }
+]
