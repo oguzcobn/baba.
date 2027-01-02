@@ -1,0 +1,205 @@
+[
+ {
+  "tel": 0,
+  "sure": 109281,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    10425
+   ],
+   [
+    "Binalar yükseliyor",
+    10795
+   ],
+   [
+    "Sokak araları doluyor",
+    16481
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    23221
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    23270
+   ],
+   [
+    "Arazi seriliyor",
+    26375
+   ],
+   [
+    "Asfalt dökülüyor",
+    32802
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    37706
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    43442
+   ],
+   [
+    "Kampüsler kuruluyor",
+    43603
+   ],
+   [
+    "Boztepe kuruluyor",
+    44139
+   ],
+   [
+    "Mahalleler kuruluyor",
+    44469
+   ],
+   [
+    "Yollar çiziliyor",
+    58365
+   ],
+   [
+    "Sera Gölü doluyor",
+    58686
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    59088
+   ],
+   [
+    "Dükkânlar açılıyor",
+    59781
+   ],
+   [
+    "Trafik başlıyor",
+    59896
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    60097
+   ],
+   [
+    "Harita çiziliyor",
+    60109
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    60325
+   ],
+   [
+    "Meydan hazırlanıyor",
+    68365
+   ],
+   [
+    "Son hazırlık",
+    85834
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    86325
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation",
+   "warning: THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.",
+   "warning: THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+  ]
+ },
+ {
+  "ad": "ist1",
+  "sonuc": [
+   0.02,
+   69
+  ],
+  "olc": {
+   "cagri": 501,
+   "ucgen": 2651790,
+   "cizms": 20,
+   "prog": 138,
+   "geo": 5349,
+   "doku": 630,
+   "js": 643,
+   "gtex": 1868,
+   "gbuf": 700,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 60,
+  "konsol": []
+ },
+ {
+  "ad": "ist2",
+  "olc": {
+   "cagri": 1801,
+   "ucgen": 6454352,
+   "cizms": 34,
+   "prog": 145,
+   "geo": 5432,
+   "doku": 646,
+   "js": 643,
+   "gtex": 1876,
+   "gbuf": 706,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 41,
+  "konsol": []
+ },
+ {
+  "ad": "ist3",
+  "olc": {
+   "cagri": 1203,
+   "ucgen": 5490964,
+   "cizms": 18638,
+   "prog": 238,
+   "geo": 5454,
+   "doku": 650,
+   "js": 629,
+   "gtex": 1877,
+   "gbuf": 706,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 48,
+  "konsol": []
+ },
+ {
+  "ad": "ist4",
+  "sonuc": [
+   "spor",
+   [
+    "Araçtan in"
+   ],
+   17.99988000000002,
+   17.999520000000075,
+   17.998608000000218,
+   300,
+   1
+  ],
+  "olc": {
+   "cagri": 853,
+   "ucgen": 3340690,
+   "cizms": 38,
+   "prog": 241,
+   "geo": 5422,
+   "doku": 654,
+   "js": 743,
+   "gtex": 1878,
+   "gbuf": 712,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 1280,
+   "h": 720
+  },
+  "sn": 48,
+  "konsol": []
+ }
+]

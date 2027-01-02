@@ -1,0 +1,336 @@
+[
+ {
+  "tel": 0,
+  "sure": 102295,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    8069
+   ],
+   [
+    "Binalar yükseliyor",
+    8406
+   ],
+   [
+    "Sokak araları doluyor",
+    13024
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    18925
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    18954
+   ],
+   [
+    "Arazi seriliyor",
+    20487
+   ],
+   [
+    "Asfalt dökülüyor",
+    24725
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    28654
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    33425
+   ],
+   [
+    "Kampüsler kuruluyor",
+    33586
+   ],
+   [
+    "Boztepe kuruluyor",
+    34010
+   ],
+   [
+    "Mahalleler kuruluyor",
+    34445
+   ],
+   [
+    "Yollar çiziliyor",
+    49489
+   ],
+   [
+    "Sera Gölü doluyor",
+    49670
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    49919
+   ],
+   [
+    "Dükkânlar açılıyor",
+    50424
+   ],
+   [
+    "Trafik başlıyor",
+    50534
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    50670
+   ],
+   [
+    "Harita çiziliyor",
+    50697
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    50991
+   ],
+   [
+    "Meydan hazırlanıyor",
+    61488
+   ],
+   [
+    "Son hazırlık",
+    70639
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    71075
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation",
+   "warning: THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.",
+   "warning: THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+  ]
+ },
+ {
+  "ad": "yer0",
+  "sonuc": [
+   2041,
+   [
+    [
+     0,
+     1576,
+     1544.3,
+     453,
+     2.937,
+     "Atatürk Bulvarı",
+     21
+    ],
+    [
+     0,
+     1569,
+     -1379.4,
+     -672.3,
+     2.126,
+     "Devlet yolu",
+     10
+    ],
+    [
+     0,
+     6800,
+     -6683.8,
+     1046.4,
+     0.06,
+     "Devlet yolu",
+     21
+    ],
+    [
+     0,
+     448,
+     440.7,
+     114.4,
+     -1.735,
+     "Trabzon Limanı",
+     8.5
+    ],
+    [
+     0.06,
+     4187,
+     -4117.1,
+     588.5,
+     3.064,
+     "Atatürk Bulvarı",
+     21
+    ],
+    [
+     0.08,
+     2841,
+     2830.5,
+     422.9,
+     -2.801,
+     "Atatürk Bulvarı",
+     21
+    ],
+    [
+     0.09,
+     5659,
+     -5540,
+     1006.2,
+     -0.271,
+     "Devlet Sahil Yolu",
+     21
+    ],
+    [
+     0.17,
+     3113,
+     -3092.8,
+     54.1,
+     -0.487,
+     "Atatürk Bulvarı",
+     8
+    ],
+    [
+     0.18,
+     1913,
+     -858,
+     1668.5,
+     1.609,
+     "Cadde",
+     13
+    ],
+    [
+     0.19,
+     8387,
+     -8365.5,
+     -156.1,
+     -2.827,
+     "Devlet yolu",
+     21
+    ],
+    [
+     0.24,
+     2386,
+     1678.5,
+     1692.6,
+     0.289,
+     "Cadde",
+     13
+    ],
+    [
+     0.46,
+     3950,
+     -2780.4,
+     2774.1,
+     2.958,
+     "Köşk Caddesi",
+     8.5
+    ]
+   ]
+  ],
+  "sn": 56,
+  "konsol": []
+ },
+ {
+  "ad": "yer1",
+  "sonuc": [
+   0,
+   1576,
+   1544.3,
+   453,
+   2.937,
+   "Atatürk Bulvarı",
+   21
+  ],
+  "sn": 17,
+  "konsol": []
+ },
+ {
+  "ad": "yer2",
+  "sonuc": [
+   0,
+   1569,
+   -1379.4,
+   -672.3,
+   2.126,
+   "Devlet yolu",
+   10
+  ],
+  "sn": 13,
+  "konsol": []
+ },
+ {
+  "ad": "yer3",
+  "sonuc": [
+   0,
+   6800,
+   -6683.8,
+   1046.4,
+   0.06,
+   "Devlet yolu",
+   21
+  ],
+  "sn": 15,
+  "konsol": []
+ },
+ {
+  "ad": "yer4",
+  "sonuc": [
+   0,
+   448,
+   440.7,
+   114.4,
+   -1.735,
+   "Trabzon Limanı",
+   8.5
+  ],
+  "sn": 15,
+  "konsol": []
+ },
+ {
+  "ad": "yer5",
+  "sonuc": [
+   0.06,
+   4187,
+   -4117.1,
+   588.5,
+   3.064,
+   "Atatürk Bulvarı",
+   21
+  ],
+  "sn": 15,
+  "konsol": []
+ },
+ {
+  "ad": "yer6",
+  "sonuc": [
+   0.08,
+   2841,
+   2830.5,
+   422.9,
+   -2.801,
+   "Atatürk Bulvarı",
+   21
+  ],
+  "sn": 13,
+  "konsol": []
+ },
+ {
+  "ad": "yer7",
+  "sonuc": [
+   0.09,
+   5659,
+   -5540,
+   1006.2,
+   -0.271,
+   "Devlet Sahil Yolu",
+   21
+  ],
+  "sn": 9,
+  "konsol": []
+ },
+ {
+  "ad": "yer8",
+  "sonuc": [
+   0.17,
+   3113,
+   -3092.8,
+   54.1,
+   -0.487,
+   "Atatürk Bulvarı",
+   8
+  ],
+  "sn": 10,
+  "konsol": []
+ }
+]
