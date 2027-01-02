@@ -21,11 +21,15 @@ const VPH={G:9.81,RO:1.204,DT:1/60,ALT:4,
  tutus(T,p,yag){return T.mu*(yag?.64:1)},
  oran(T,p){if(p.vites<0)return-T.geri*T.son;if(!p.vites)return 0;if(T.cvt){const k=clamp((Math.abs(p.u)-3)/19,0,1);return lerp(T.vt[0],T.vt[0]*.36,k)*T.son}return T.vt[p.vites-1]*T.son},
  /* ---- otomobil / motosiklet: bir dış adım. g = {gaz 0..1, fren 0..1, el 0..1, dir -1..1, ters}, q = {x,z,h}; yer(x,z) zemin kotu ---- */
- adim(v,g,dt){const T=VPH.TIP[v.tip],p=v.p,q=v,gm=VPH.G,yag=skyI===3,m=T.m+(v.yuk||0),mu=VPH.tutus(T,p,yag)*(p.pat.some(Boolean)?.78:1),n=VPH.ALT,h=dt/n;
-  // direksiyon: hız arttıkça hem tekerin açısı hem çevrilme hızı azalır
-  const hz=Math.abs(p.u),enB=T.dir/(1+hz*hz*.0105+hz*.028),hed=g.dir*enB,dh=(Math.abs(g.dir)>.02?1.9:3.1)/(1+hz*.03)*dt;p.dir+=clamp(hed-p.dir,-dh,dh);
-  // sürücünün pedalları: ani değil
-  p.gaz+=clamp(g.gaz-p.gaz,-dt*7,dt*4.5);p.fren+=clamp(g.fren-p.fren,-dt*9,dt*6);p.ef=g.el;
+ adim(v,g,dt){const T=VPH.TIP[v.tip],p=v.p,q=v,gm=VPH.G,yag=typeof G_!=='undefined'&&G_.wet?G_.wet.value:(skyI===3?1:0),m=T.m+(v.yuk||0),n=VPH.ALT,h=dt/n;
+  // yüzey algısı (motosiklette ön/arka teker altındaki gerçek zemin: asfalt, taş, çimen, toprak, çamur)
+  let yMu=1,yCrr=1;
+  if(T.iki){const s_=Math.sin(q.h),c_=Math.cos(q.h),y0={m:1,c:1,p:.0022},ysO=typeof VPH.yuzey==='function'?VPH.yuzey(q.x+s_*p.a,q.z-c_*p.a):y0,ysA=typeof VPH.yuzey==='function'?VPH.yuzey(q.x-s_*p.b,q.z+c_*p.b):y0;p.ys=[ysO,ysO,ysA,ysA];yMu=lerp(ysO.m,ysA.m,.58);yCrr=(ysO.c+ysA.c)*.5}
+  const mu=T.mu*lerp(1,.64,yag)*yMu*(p.pat.some(Boolean)?.78:1);
+  // direksiyon: motosiklette yavaşta çevik gidon, hızlandıkça yumuşak yatış denetimi
+  const hz=Math.abs(p.u),enB=T.iki?T.dir/(1+hz*hz*.009+hz*.022):T.dir/(1+hz*hz*.0105+hz*.028),hed=g.dir*enB,dh=(Math.abs(g.dir)>.02?(T.iki?2.4:1.9):(T.iki?3.8:3.1))/(1+hz*.028)*dt;p.dir+=clamp(hed-p.dir,-dh,dh);
+  // sürücünün pedalları/gaz kolu: ani değil, akıcı tepki
+  p.gaz+=clamp(g.gaz-p.gaz,-dt*7.5,dt*(T.iki?5.2:4.5));p.fren+=clamp(g.fren-p.fren,-dt*9.5,dt*(T.iki?6.8:6));p.ef=g.el;
   // vites: ileri/geri dururken değişir; ileride devre ve gaza göre otomatik
   p.vg=Math.max(0,p.vg-dt);const cal=v.motor&&!v.stop;
   if(g.ters&&p.u<.6&&p.vites>0&&T.geri){p.vites=-1;p.vg=.35}else if(!g.ters&&g.gaz>.05&&p.vites<0&&p.u>-.6){p.vites=1;p.vg=.35}
@@ -49,7 +53,7 @@ const VPH={G:9.81,RO:1.204,DT:1/60,ALT:4,
    p.sO=Math.abs(To)>Mo*.985?1:0;p.sA=Math.abs(Ta)>Ma*.985?1:0;To=clamp(To,-Mo*.985,Mo*.985);Ta=clamp(Ta,-Ma*.985,Ma*.985);
    // yanal kuvvet: kayma açısı → sihirli formül, tutuş çemberinde kalan pay
    const uk=Math.max(au,1.2),d=p.dir*(u<0?-1:1),ao=Math.atan2(w+p.a*r*Math.sign(u||1),uk)-d,aa=Math.atan2(w-p.b*r*Math.sign(u||1),uk),mf_=a=>Math.sin(1.42*Math.atan(9.5*a));let Yo=-mf_(ao)*Math.sqrt(Math.max(.02,Mo*Mo-To*To)),Ya=-mf_(aa)*Math.sqrt(Math.max(.02,Ma*Ma-Ta*Ta))*(p.ef?.55:1);
-   const cd=Math.cos(p.dir),sd=Math.sin(p.dir),dr=.5*VPH.RO*T.cda*u*au+T.crr*m*gm*clamp(u*2,-1,1);
+   const cd=Math.cos(p.dir),sd=Math.sin(p.dir),dr=.5*VPH.RO*T.cda*u*au+T.crr*yCrr*m*gm*clamp(u*2,-1,1);
    const ax=(To*cd-Yo*sd*yn*0-Math.abs(Yo*sd)*yn+Ta-dr)/m-gm*eI*hv,ay=(Yo*cd+Ya)/m-gm*eY*hv*yv;
    if(T.iki||yv<1){// geometrik dönüş: yavaşta otomobil, her hızda motosiklet
     const rg=T.iki?VPH.yatis(v,T,g,h,mu):u*Math.tan(p.dir)/p.dn,wg=T.iki?0:rg*p.b;p.u+=ax*h;const k=T.iki?0:yv;p.w=lerp(wg,p.w+(ay-u*r)*h,k);p.r=lerp(rg,p.r+((p.a*Yo*cd-p.b*Ya)/p.Iz)*Math.sign(u||1)*h,k);p.ay+=((u*p.r)-p.ay)*Math.min(1,h*10)}
@@ -61,22 +65,36 @@ const VPH={G:9.81,RO:1.204,DT:1/60,ALT:4,
    q.h+=p.r*h;const S_=Math.sin(q.h),C_=Math.cos(q.h);Fx+=(S_*p.u+C_*p.w)*h;Fz+=(-C_*p.u+S_*p.w)*h}
   // tekerlerin açısal hızı: tutunuyorsa yol hızı, patinajda motora, kilitte sıfıra yaklaşır
   const pat=(f)=>f?(p.gaz>.2&&p.fren<.1?p.u/p.R+Math.sign(io||1)*Math.min(26,p.gaz*30):p.u/p.R*.35):p.u/p.R,cO=T.cek!=='arka';p.wOn+=((cO||p.fren>.1?pat(p.sO):p.u/p.R)-p.wOn)*Math.min(1,dt*16);p.wAr+=((p.ef&&Math.abs(p.u)>.5?0:(T.cek!=='on'||p.fren>.1)?pat(p.sA):p.u/p.R)-p.wAr)*Math.min(1,dt*16);p.donOn=(p.donOn-p.wOn*dt)%6.28319;p.donAr=(p.donAr-p.wAr*dt)%6.28319;
-  const ka=Math.abs(p.w-p.r*p.b)*(yag?.5:1),kz=(p.sO&&(p.fren>.3||p.gaz>.4&&cO)||p.sA&&(p.ef||p.gaz>.4&&!cO))&&Math.abs(p.u)>1.5?1:0;p.kay+=(clamp((ka-1.1)*.5+kz*.55,0,1)*hv-p.kay)*Math.min(1,dt*9);
+  const ka=Math.abs(p.w-p.r*p.b)*(yag>.3?.5:1),kz=(p.sO&&(p.fren>.3||p.gaz>.4&&cO)||p.sA&&(p.ef||p.gaz>.4&&!cO))&&Math.abs(p.u)>1.5?1:0;p.kay+=(clamp((ka-1.1)*.5+kz*.55,0,1)*hv-p.kay)*Math.min(1,dt*9);
+  if(T.iki){const kO=p.sO&&p.fren>.25&&hz>2?.85:0,kA=(p.sA&&(p.gaz>.35||p.fren>.3)&&hz>1.2)?.9:0;p.kz=[kO,kO,kA,kA]}
   if(cal){const y=T.tuk/100/1000*Math.abs(p.u)*dt*(.5+p.gaz*1.5)+dt*.00018*(T.iki?.3:1);v.yakit=Math.max(0,v.yakit-y);if(!v.yakit){v.motor=0;v.olay&&v.olay('yakit')}}
   return[Fx,Fz]},
- /* motosiklet yatışı: sürücü yatış ister; dönüş ω = g·tan φ / v. Yavaşta gidonla döner, ayak yere iner */
- yatis(v,T,g,h,mu){const p=v.p,u=p.u,au=Math.abs(u),enY=Math.min(.70,Math.atan(mu*.88)),rG=u*Math.tan(p.dir)/p.dn,is=clamp(Math.atan(u*rG/VPH.G),-enY,enY);p.vy_=p.vy_||0;const a=(is-p.yat)*26-p.vy_*8.5;p.vy_+=a*h;p.yat+=p.vy_*h;const rY=au>.5?VPH.G*Math.tan(p.yat)/u:0,k=sm(1.6,4.2,au);p.ayakY=(p.ayakY||0)+((au<1.5?1:0)-(p.ayakY||0))*Math.min(1,h*6);return lerp(clamp(rG,-1.6,1.6),clamp(rY,-1.9,1.9),k)},
+ /* motosiklet yatışı: hızla artan jiroskopik denge, viraj başlangıcında doğal ters gidon (counter-steer), yavaşta gidon çevikliği ve yere inen ayaklar */
+ yatis(v,T,g,h,mu){const p=v.p,u=p.u,au=Math.abs(u),enY=Math.min(.68,Math.atan(mu*.86)),rG=u*Math.tan(p.dir)/p.dn;
+  // hedef yatış: hızlandıkça doğrudan sürücü girişinden gelen yanal yatış + geometrik viraj eğimi
+  const kH=sm(1.5,5.5,au),gLean=clamp(g.dir*enY*(.35+.65*sm(3.5,14,au)),-enY,enY),is=lerp(clamp(Math.atan(u*rG/VPH.G),-enY*.6,enY*.6),clamp(lerp(Math.atan(u*rG/VPH.G),gLean,.58),-enY,enY),kH);
+  // hız arttıkça jiroskopik ataletle daha pürüzsüz, tok yatış sönümü
+  p.vy_=p.vy_||0;const kp=lerp(32,20,sm(5,22,au)),kd=lerp(9.2,7.6,sm(5,22,au)),a=(is-p.yat)*kp-p.vy_*kd;p.vy_+=a*h;p.yat=clamp(p.yat+p.vy_*h,-enY,enY);
+  // viraj başlangıcında hissedilen anlık ters-gidon (counter-steer) seğirmesi
+  const csH=kH*clamp(-p.vy_*.095,-.11,.11);p.cs_=(p.cs_||0)+(csH-(p.cs_||0))*Math.min(1,h*18);
+  const rY=au>.6?VPH.G*Math.tan(p.yat)/u:0,k=sm(1.8,4.6,au);
+  // ayaklar: yavaşlarken/dururken sol ayak yere iner, tam duruşta sağ ayak da hafifçe destek verir
+  const solH=(au<2.1||(au<3.2&&p.fren>.25))?1:0,sagH=(au<.22&&p.gaz<.05)?1:0;
+  p.ayakY=(p.ayakY||0)+(solH-(p.ayakY||0))*Math.min(1,h*6.5);
+  p.ayakR=(p.ayakR||0)+(sagH-(p.ayakR||0))*Math.min(1,h*5.5);
+  return lerp(clamp(rG,-1.75,1.75),clamp(rY,-1.95,1.95),k)},
  /* dört köşe (motosiklette iki) yay-sönüm: gövde düzlemi zemine yapışık değil, izler; boşlukta serbest düşer */
  suspan(v,dt,T){const p=v.p,s=Math.sin(v.h),c=Math.cos(v.h),Y=(X,Z)=>{const x=v.x+X*c-Z*s,z=v.z+X*s+Z*c;return ground(x,z,p.y+1.1)},iz=p.iz;let y;if(T.iki)y=[Y(0,-p.a),Y(0,-p.a),Y(0,p.b),Y(0,p.b)];else y=[Y(-iz,-p.a),Y(iz,-p.a),Y(-iz,p.b),Y(iz,p.b)];
   if(!p.kur){p.kur=1;p.y=(y[0]+y[1]+y[2]+y[3])/4;p.gy=y.slice()}
-  // yüzey pürüzü: asfalt 2 mm, parke 6 mm, çimen ve toprak 2 cm
-  if(p.ys&&!T.iki){const q=(p.yo=(p.yo||0)+Math.abs(p.u)*dt);for(let i=0;i<4;i++){const e=q+(i<2?0:-p.dn),t=i&1?3.7:0;y[i]+=p.ys[i].p*(Math.sin(e*1.9+t)+.7*Math.sin(e*4.3+t*2)+.5*Math.sin(e*9.1+t*3))*Math.min(1,Math.abs(p.u)/2)}}
+  // yüzey pürüzü: asfalt 2 mm, parke 6 mm, çimen ve toprak 2 cm, çamur 3 cm (motosiklette de çalışır)
+  if(p.ys){const q=(p.yo=(p.yo||0)+Math.abs(p.u)*dt),pk=T.iki?.75:1;for(let i=0;i<4;i++){const e=q+(i<2?0:-p.dn),t=i&1?3.7:0;y[i]+=p.ys[i].p*pk*(Math.sin(e*1.9+t)+.7*Math.sin(e*4.3+t*2)+.5*Math.sin(e*9.1+t*3))*Math.min(1,Math.abs(p.u)/2)}}
   // tek örnekte 35 cm'den büyük kot sıçraması (duvar dibi, köprü kenarı) tekere işlemez
   for(let i=0;i<4;i++){if(Math.abs(y[i]-p.gy[i])>.55&&!p.hava)y[i]=p.gy[i]+clamp(y[i]-p.gy[i],-.55,.18);p.gy[i]=y[i]}
   const on=(y[0]+y[1])/2,ar=(y[2]+y[3])/2,sl=(y[0]+y[2])/2,sg=(y[1]+y[3])/2,hY=(on*p.b+ar*p.a)/p.dn,hP=Math.atan2(on-ar,p.dn),hR=T.iki?0:Math.atan2(sg-sl,iz*2);p.egim=hP;p.eI=Math.sin(hP);p.eY=T.iki?0:-Math.sin(hR)*-1;
-  // ağırlık transferi gövdeyi başa/kıça ve dışa yatırır
-  const w=T.sar*6.2832,z_=.42,yumP=T.iki?.030:.0098*T.hcg/.55,yumR=.0150*T.hcg/.55;p.vy+=(-VPH.G+(p.y<=hY+.10?(hY+VPH.G/(w*w)-p.y)*w*w-2*z_*w*(p.vy-(p.hy===undefined?0:clamp((hY-p.hy)/dt,-6,6))):0))*dt;p.hy=hY;p.y+=p.vy*dt;if(p.y<hY-.09){p.y=hY-.09;if(p.vy<0){if(p.vy<-3.2)v.olay&&v.olay('dip',-p.vy);p.vy*=-.12}}p.hava=p.y>hY+.10?1:0;
-  /* gövde ağır ağır yaylanır: fren ve virajda bir kez salınıp oturur */const kP=w*w*(T.iki?1.25:.86),cP=2*(T.iki?.38:.31)*w*1.0;p.vp+=((hP+clamp(p.ax,-9,9)*yumP-p.pit)*(p.hava?0:kP)-(p.vp)*(p.hava?.4:cP))*dt;p.pit+=p.vp*dt;p.vr+=((hR+clamp(p.ay,-9,9)*-yumR*-1-p.rol)*(p.hava?0:kP)-p.vr*(p.hava?.4:cP))*dt;p.rol+=p.vr*dt;
+  // ağırlık transferi gövdeyi başa/kıça ve dışa yatırır (motosiklette frende ön çatal dalması belirgin)
+  const w=T.sar*6.2832,z_=T.iki?.46:.42,yumP=T.iki?(p.ax<0?.038:.026):.0098*T.hcg/.55,yumR=.0150*T.hcg/.55;p.vy+=(-VPH.G+(p.y<=hY+.10?(hY+VPH.G/(w*w)-p.y)*w*w-2*z_*w*(p.vy-(p.hy===undefined?0:clamp((hY-p.hy)/dt,-6,6))):0))*dt;p.hy=hY;p.y+=p.vy*dt;if(p.y<hY-.09){p.y=hY-.09;if(p.vy<0){if(p.vy<-3.2)v.olay&&v.olay('dip',-p.vy);p.vy*=-.12}}p.hava=p.y>hY+.10?1:0;
+  /* gövde ağır ağır yaylanır: fren ve virajda bir kez salınıp oturur */const kP=w*w*(T.iki?1.32:.86),cP=2*(T.iki?.44:.31)*w*1.0;p.vp+=((hP+clamp(p.ax,-9,9)*yumP-p.pit)*(p.hava?0:kP)-(p.vp)*(p.hava?.4:cP))*dt;p.pit+=p.vp*dt;p.vr+=((hR+clamp(p.ay,-9,9)*-yumR*-1-p.rol)*(p.hava?0:kP)-p.vr*(p.hava?.4:cP))*dt;p.rol+=p.vr*dt;
+  if(T.iki){const fdH=clamp(-p.ax*.0075,-.022,.050);p.forkDive=(p.forkDive||0)+(fdH-(p.forkDive||0))*Math.min(1,dt*14)}
   // tekerlerin gövdeye göre yeri
   const KS=[[-1,-1],[1,-1],[-1,1],[1,1]];for(let i=0;i<4;i++){const X=KS[i][0]*iz,Z=KS[i][1]<0?-p.a:p.b,g=p.y+X*Math.sin(p.rol)-Z*Math.sin(p.pit);p.sus[i]=clamp(y[i]-g,-.13,.11)}},
  /* ---- gövde çarpması: temas noktası, yüzey normali (araçtan dışa itme yönü), karşı kütle (Infinity = duvar). Döner: şiddet (m/sn) ---- */
