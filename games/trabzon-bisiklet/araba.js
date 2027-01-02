@@ -9,7 +9,7 @@ const ARC={
 /* trafik ve park dizisi: ilk dördünün sırası kayıtlar için değişmez; yeniler araclar.js'te eklenir */
 const OTO=['sedan','hatch','suv','ticari'];
 /* koltuk yeri: taban, kalça yüksekliği, kalça derinliği (bütün dosyalar aynı ölçüyü kullanır) */
-const arcYer=ad=>{const S=ARC[ad],fl=(S.sil||.24)+(S.fl0??.03);return{fl,hy:fl+(S.ko??.25),hz:S.kz??S.kapi[1]-.02,sx:S.W*.42}};
+const arcYer=ad=>{const S=ARC[ad],fl=(S.sil||.24)+(S.fl0??.03);return{fl,hy:fl+(S.ko??.25),/* orta direk sürücünün omuz hizasında kalsın: baş direğin önünde */hz:S.kz??S.kapi[1]-(ad==='minibus'?.06:.16),sx:S.W*.42}};
 const arabaDoku=(S,ad)=>{const W=TEL?1024:2048,H=W/2,h2_=H/2,cm=document.createElement('canvas'),ck=document.createElement('canvas');cm.width=ck.width=W;cm.height=ck.height=H;const mb=TEL||S.ek_?2:1;if(mb>1){ck.width=W/2;ck.height=H/2}const g=cm.getContext('2d'),k=ck.getContext('2d'),L=S.L+.2,HT=S.top.reduce((a,p)=>Math.max(a,p[1]),0)+.1,arc=S.arc,A=arc.at(-1).a;
  if(mb>1)k.scale(.5,.5);g.fillStyle='#fff';g.fillRect(0,0,W,H);k.fillStyle='rgb(255,60,0)';k.fillRect(0,0,W,H);
  const M=(p,r,e)=>`rgb(${p?255:0},${r},${e||0})`;let X,Y;const yol=(P,ka=1)=>{for(const c of[g,k]){c.beginPath();P.forEach((q,i)=>c[i?'lineTo':'moveTo'](X(q[0]),Y(q[1])));if(ka)c.closePath()}},dol=(P,c,p,r,e)=>{yol(P);g.fillStyle=c;g.fill();k.fillStyle=M(p,r,e);k.fill()},ciz=(P,c,w,p=0,r=180)=>{yol(P,0);g.strokeStyle=c;g.lineWidth=w*W/L;g.lineJoin=g.lineCap='round';g.stroke();k.strokeStyle=M(p,r);k.lineWidth=w*W/L;k.stroke()};
