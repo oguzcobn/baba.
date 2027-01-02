@@ -7,7 +7,7 @@ const GLR={ok:0,Y:[],d:{},
  L:[['klasik',650,'#c98a2c'],['mini',900,'#c9323a'],['hatch',1100,'#1f5f9a'],['ticari',1300,'#e9e7df'],['sedan',1450,'#8d9499'],['steysin',1900,'#39465c'],['suv',2300,'#2d5f55'],['elektro',2700,'#dfe6e6'],['pikap',2900,'#34383c'],['arazi',3200,'#6d7a4c'],['luks',4900,'#15161a'],['spor',6800,'#b3161e']],
  AD:{klasik:'Emektar 1600',mini:'Hamsi',hatch:'Meydan',ticari:'Değirmen',sedan:'Ganita',steysin:'Uzungöl',suv:'Zigana',elektro:'Portakal E',pikap:'Yayla 4x4',arazi:'Kaçkar',luks:'Boztepe L',spor:'Horon GT'},
  /* Atatürk Bulvarı ile deniz arasındaki boş çayır (kurgusal yapı) */
- P:{p:[-423.7,-575.1],r:.732},
+ P:GLR_P,PL:GLR_PL,/* yeri world.js'te: arazi orada düzleşir */
  W(x,z){const{p,r}=GLR.P,c=Math.cos(r),s=Math.sin(r);return[p[0]+x*c-z*s,p[1]+x*s+z*c]},
  kur(sc){if(!GLR.P)return;const{p,r}=GLR.P,N=Math.PI;const y=GLR.y=GLR.PL.y+.02;const b=new Build(p[0],y,p[1],r),c=new Build(p[0],y,p[1],r),K='#e9ebec',S_='#2b2f34';
   /* parlak zemin, rampa, karşıt derz */b.box(34.6,1.4,18.6,'#8f9294',0,-1.42,0).box(34,.04,18,'#c4c7c9',0,-.03,0).box(37,.03,22.4,'#8f9294',0,-.045,1.0);for(let i=-8;i<=8;i++)b.box(.03,.004,18,'#b4b8ba',i*2,.010,0);for(let i=-4;i<=4;i++)b.box(34,.004,.03,'#b4b8ba',0,.010,i*2);b.box(34.6,.10,1.2,'#a7aaac',0,-.11,9.85);
@@ -36,4 +36,3 @@ const GLR={ok:0,Y:[],d:{},
  goster(){GRV.isaret={n:'Vira Oto Galeri',p:[...GLR.P.p]};const D=Math.hypot(GLR.P.p[0]-S.x,GLR.P.p[1]-S.z);toast('Vira Oto Galeri','Yol çizildi; '+(D<950?Math.round(D/10)*10+' m':(D/1000).toFixed(1).replace('.',',')+' km')+' uzakta.')},
  t:0,
  tik(dt){if(!GLR.ok||(GLR.t+=dt)<1)return;GLR.t=0;if(GLR.isik)GLR.isik.color.setScalar(lerp(1.1,2.6,G_.gece.value));const v=GLR.Y.find(q=>q.gal===2);if(v&&v!==VHC.ak&&OYN.d!=='BINARAC'&&Math.hypot(v.x-S.x,v.z-S.z)>45)GLR.geri(v)}};
-GLR.PL=plat(GLR.P.p,GLR.P.r*180/Math.PI,[[-18.5,-10.6],[18.5,-10.6],[18.5,12.4],[-18.5,12.4]],[0,12]);GLR.PL.dar=14;PLT.push(GLR.PL);
