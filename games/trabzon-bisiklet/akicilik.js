@@ -61,16 +61,29 @@ const PROFIL20={
   return hz>=58&&(cekirdek>=8||bellek>=6)?3:4
  },
  aktif(){return this.p===0||this.p===1||this.p===3||this.p===4},
+ // Harita, arka sekme, elle kalite seçimi: geçici ölçümleri karıştırma.
+ ara(){this.wn=this.wt=this.kotu=this.iyi=this.cokKotu=0;if(this.p<0)this.hi=this.hn=0},
  hedefMs(){return 1000/this.FPS[this.p<0?2:this.p]},
  /* ms: son kare aralığı. Döner: çözünürlük ya da profil değiştiyse true */
  olc(ms,mobil,hafif,cekirdek=4,bellek=4){
-  if(!(ms>0)||ms>=1000){this.wn=0;this.wt=0;this.kotu=this.iyi=0;return false}
+  if(!(ms>0)||ms>=1000){this.ara();return false}
   this.t+=ms;this.h[this.hi]=ms;this.hi=(this.hi+1)%120;if(this.hn<120)this.hn++;
   if(this.p<0){if(this.hn<120)return false;const q=Array.from(this.h).sort((a,b)=>a-b),hz=1000/q[60];this.hz=hz;this.p=this.tavan=this.sec(hz,mobil,hafif,cekirdek,bellek);return this.degisti=1,true}
   if(this.wn<240)this.w[this.wn++]=ms;this.wt+=ms;if(this.wt<1000)return false;
   const n=this.wn,a=this.w.subarray(0,n);a.sort();const p90=a[Math.floor(n*.9)];this.wn=0;this.wt=0;
   {const hz=1000/a[Math.floor(n*.1)];if(hz>this.hz*1.08&&n>=20){this.hz=hz;const t=this.sec(hz,mobil,hafif,cekirdek,bellek);if(t<this.tavan)this.tavan=t}}
-  if(!this.aktif())return false;
+  // v79: Balanced PC / Low Mobile profillerinde çözünürlük denetimi
+  // pasiftir, ancak daha hızlı bir ekranda veya yük kalkınca profil toparlanabilir.
+  if(!this.aktif()){
+   this.kotu=this.cokKotu=0;
+   if(this.p!==this.tavan&&this.t>=this.kilit){
+    const u=this.p===2?1:4,Tu=1000/this.FPS[u];
+    if(u>=this.tavan&&this.FPS[u]<=this.hz+2&&p90<Tu*.85){
+     if(++this.iyi>=4){this.iyi=0;this.p=u;this.dr=1;return this.degisti=1,true}
+    }else this.iyi=0
+   }else this.iyi=0;
+   return this.degisti=0,false
+  }
   const T=this.hedefMs();let ch=false;
   if(p90>T*1.12){this.iyi=0;this.kotu++;
    if(this.kotu>=2){this.kotu=0;
@@ -125,3 +138,34 @@ const KUC={L:[],i:0,t:-99,B:new WeakMap(),v:null,
     if(2*b.r*s/d*F<T*h)c=0;else if(!o.isInstancedMesh&&d>900){/* yassı uzak parça: düşey izi */const y=Math.abs(py-vy);if((b.h*s/d+2*b.r*s*y/(d*D))*F<1.6*h)c=0}}}
    if(c?o.kuc:!o.kuc){o.kuc=!c;o.layers.mask=c&&!o.uf?1:0}}}
 };
+// v80: 60 FPS hedefi. Fizik adımına veya tarayıcı yenilemesine müdahale etmez.
+const AKIS60={
+ reset(){this.times=new Float32Array(768);this.lock=0;this.probe=0;this.delay=15000;this.good=this.bad=this.cool=0;this.pause()},
+ pause(){this.ms=this.n=this.slow=this.good=this.bad=0;this.skip=true},
+ sample(ms,k){
+  if(!Number.isFinite(ms)||ms<=0||ms>=1000){this.pause();return k}
+  if(this.skip){this.skip=false;return k}
+  this.lock=Math.max(0,this.lock-ms);this.probe=Math.max(0,this.probe-ms);
+  if(this.n<this.times.length)this.times[this.n]=ms;
+  this.ms+=ms;this.n++;if(ms>21)this.slow++;
+  if(this.ms<1500)return k;
+  const sorted=this.times.subarray(0,Math.min(this.n,this.times.length)).sort();
+  this.p95=sorted[Math.ceil(sorted.length*.95)-1];
+  const fps=1000*this.n/this.ms,ratio=this.slow/this.n;
+  this.ms=this.n=this.slow=0;
+  this.fps=fps;this.update(fps,k);
+  if(this.cool>0){this.cool--;return k}
+  this.bad=fps<54||ratio>.18||this.p95>28?this.bad+1:0;
+  this.good=!this.lock&&fps>=58.5&&ratio<.035?this.good+1:0;
+  let next=k;
+  if(this.bad>=2&&k<4)next++;
+  else if(this.good>=8&&k>0)next--;
+  // Yükseltmeden hemen sonra kare süresi bozulursa aynı denemeyi sık tekrarlama.
+  if(next<k)this.probe=12000;
+  if(next>k&&this.probe){this.lock=this.delay;this.delay=Math.min(120000,this.delay*2);this.probe=0}
+  if(next!==k){this.good=this.bad=0;this.cool=next<k?2:1;this.skip=true}
+  return next
+ },
+ update(){}
+};
+AKIS60.reset();

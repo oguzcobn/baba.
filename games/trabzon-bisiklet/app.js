@@ -7,11 +7,14 @@ const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'
 const ZYF=(()=>{try{const g=R.getContext(),e=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER));return/swiftshader|llvmpipe|basic render/i.test(n)?3:/intel(?!.*arc)|uhd|iris|hd graphics|radeon\(tm\) graphics|vega \d|radeon vega|mali-[gt][1-6]\d\b|adreno \(tm\) [3-5]/i.test(n)?2:0}catch(e){return 0}})();
 let kal=touch?Math.min(3,1+HFF.k):0;if(!window.TEST){let k0=null;try{k0=localStorage.getItem('vira-kademe')}catch(e){}kal=k0===null?Math.max(kal,ZYF):clamp(+k0||0,0,4)}
 /* derleme kaydını sormak her gölgelendiricide ana iş parçacığını bekletiyor; yalnız ?hata=1 ile sorulur */R.debug.checkShaderErrors=/[?&]hata=1/.test(location.search);
-let GQ='oto',pr=1;
-const oran17=()=>AKICI.oran(innerWidth,innerHeight,devicePixelRatio,touch,HFF.k,kal,GQ);
+const test60=new URLSearchParams(location.search).get('fps')==='60';
+let GQ=test60?'akici':'oto',pr=1;
+if(test60)kal=touch?Math.min(3,1+HFF.k):Math.min(3,ZYF);
+
+const oran17=()=>AKICI.oran(innerWidth,innerHeight,devicePixelRatio,touch,HFF.k,GQ==='akici'?[0,0,1,2,3][kal]:kal,GQ);
 pr=oran17();R.setPixelRatio(pr);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(62,1,.3,14000);scene.fog=new THREE.FogExp2(0xffffff,.0001);
-const size=()=>{const w=innerWidth,h=innerHeight;const q=oran17();if(q!==pr){pr=q;R.setPixelRatio(pr)}R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?72:60;cam.updateProjectionMatrix()};addEventListener('resize',size);size();
+const size=()=>{const w=innerWidth,h=innerHeight;const q=oran17();if(q!==pr){pr=q;R.setPixelRatio(pr)}if(size.w===w&&size.h===h)return;size.w=w;size.h=h;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?72:60;cam.updateProjectionMatrix()};addEventListener('resize',size);size();
 const son=new Son(R);son.ms=0;const ciz=()=>{ALAN19.tik();son.ciz(scene,cam)};if(touch&&HFF.k)son.bk=0;
 /* güneş: yakın (95 m) ve uzak (620 m) iki gölge kademesi; uzak kademe yalnız yer değişince yenilenir */
 const golge=(n,q,far)=>{const l=new THREE.DirectionalLight(0xffffff,3);l.castShadow=true;l.shadow.mapSize.set(n,n);Object.assign(l.shadow.camera,{left:-q,right:q,top:q,bottom:-q,near:10,far});return l};
@@ -350,27 +353,47 @@ function frame(dt){if(FOT.dur()){son.dt=dt;return FOT.kare(dt)}son.dt=dt;dt=SLH.
 function otSayisi(){return Math.round(OT.n*[1,.88,.64,.43,.23][kal])}
 function kalite(k){
  kal=k;size();const yuk=GQ==='yuksek',off=GQ==='hafif';if(off!==son.off){son.off=off;son.w=0}
- son.ao=k<2;son.ya=k<2;son.sis=k<3?1:0;
- const blur=k<2&&!(touch&&HFF.k)?1:0;if(blur!==son.bk){son.bk=blur;son.w=0}
+ son.ao=k<2;son.ya=GQ==='akici'?k===0:k<2;son.sis=k<3?1:0;
+ const blur=GQ!=='akici'&&k<2&&!(touch&&HFF.k)?1:0;if(blur!==son.bk){son.bk=blur;son.w=0}
  /* Faz 1: zamansal kenar yumuşatma (TAA) açıkken MSAA=0 (üçlü AA çakışmasını kaldırır) */
- const t=k<4&&!son.off&&!(touch&&HFF.k)?1:0;if(t!==son.ta){son.ta=t;son.w=0}
- son.ms=t?0:k<1?(yuk?(touch?2:4):touch?0:2):0;
+ const t=(k<4||GQ==='akici')&&!son.off&&!(touch&&HFF.k)?1:0;if(t!==son.ta){son.ta=t;son.w=0}
+ son.ms=t||GQ==='akici'?0:k<1?(yuk?(touch?2:4):touch?0:2):0;
  if(OT.o)OT.o.count=otSayisi();
  sun2.castShadow=k<3;if(sun2.castShadow)sun2.shadow.needsUpdate=true;
  if(GQ==='oto'&&!window.TEST)try{localStorage.setItem('vira-kademe',Math.max(0,k-(k>1?1:0)))}catch(e){}
  sun.shadow.needsUpdate=true
 }
 $('tGfx').onclick=()=>{
- GQ=GQ==='oto'?'yuksek':GQ==='yuksek'?'hafif':'oto';
- AKICI.sifirla();kalite(GQ==='hafif'?4:GQ==='yuksek'?0:touch?1+HFF.k:0);
- $('tGfx').textContent={oto:'Görüntü: oto',yuksek:'Görüntü: yüksek',hafif:'Görüntü: hafif'}[GQ]
+ GQ=GQ==='oto'?'akici':GQ==='akici'?'yuksek':GQ==='yuksek'?'hafif':'oto';
+ AKIS60.reset();AKICI.sifirla();PROFIL20.ara();kalite(GQ==='hafif'?4:GQ==='yuksek'?0:touch?1+HFF.k:0);
+ $('tGfx').title='';son.tz=1;$('tGfx').textContent={oto:'Görüntü: oto',akici:'Akıcı · 60 hedef',yuksek:'Görüntü: yüksek',hafif:'Görüntü: hafif'}[GQ]
 };
+const fps80=document.createElement('button');
+fps80.style.cssText='position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:6;background:#101b28db;color:white;border-radius:12px;padding:5px 10px;font:600 12px system-ui;white-space:nowrap';
+fps80.hidden=true;fps80.textContent='FPS ölçülüyor…';fps80.title='Göstergeyi gizle';
+fps80.onclick=()=>{fps80.hidden=true;fps80.dismissed=true};
+if(test60){document.body.append(fps80);$('tGfx').textContent='Akıcı · 60 hedef'}
+AKIS60.update=(fps,k)=>{
+ const aa=son.ok?(son.ta?'TAA':'FXAA'):'Standart';
+ const label=fps.toFixed(1)+' FPS · '+aa+' · P95 '+AKIS60.p95.toFixed(1)+' ms';
+ if(test60)fps80.textContent=label;
+ $('tGfx').title=label;
+};
+const VIRA_LAB79=typeof ViraGraphicsLab==='undefined'?null:ViraGraphicsLab.create(R,()=>({profile:GQ==='oto'?(PROFIL20.AD[PROFIL20.p]||'ölçülüyor'):GQ==='akici'?'Akıcı 60':'elle',quality:GQ,tier:kal,pixelRatio:pr,resolution:[R.domElement.width,R.domElement.height],device:touch?'touch':'desktop',webgl:R.capabilities.isWebGL2?'WebGL2':'WebGL1',camera:{position:cam.position.toArray(),quaternion:cam.quaternion.toArray(),fov:cam.fov,near:cam.near,far:cam.far},sky:skyI,mode:S.mode}));
+let ara79=true;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){PROFIL20.ara();AKIS60.pause();fps80.hidden=true;VIRA_LAB79?.pause();ara79=true}});
 function loop(t){
  requestAnimationFrame(loop);
  const ms=t-last;last=t;
- if(document.hidden||!$('map').classList.contains('off')||S.mode==='intro'){AKICI.bisiklet=null;return}
+ if(document.hidden||!$('map').classList.contains('off')||S.mode==='intro'){AKICI.bisiklet=null;if(!ara79){PROFIL20.ara();AKIS60.pause();fps80.hidden=true;VIRA_LAB79?.pause();ara79=true}return}
+ if(ara79){PROFIL20.ara();son.tz=1;ara79=false}
+ if(GQ==='akici'&&S.mode==='ride'&&!FOT.a){
+  if(test60&&!fps80.dismissed&&fps80.hidden)fps80.hidden=false;
+  const next=AKIS60.sample(ms,kal);if(next!==kal){kalite(next);son.tz=1}
+ }else if(!fps80.hidden||AKIS60.n){fps80.hidden=true;AKIS60.pause()}
  if(S.mode==='ride'&&GQ==='oto'){const d=PROFIL20.olc(ms,touch,HFF.k,navigator.hardwareConcurrency||4,navigator.deviceMemory||4),k=AKICI.olc(ms,kal,touch);if(k!==kal)kalite(k);else if(d)size();if(d)$('tGfx').title=PROFIL20.AD[PROFIL20.p]+' · hedef '+PROFIL20.FPS[PROFIL20.p]+' FPS · çözünürlük %'+Math.round(PROFIL20.dr*100)}
- fr=(fr+1)%120;frame(akis(Math.min(.05,ms/1000||.016)))
+ fr=(fr+1)%120;const dt=akis(Math.min(.05,ms/1000||.016));
+ if(VIRA_LAB79?.active){VIRA_LAB79.begin(ms);try{frame(dt)}finally{VIRA_LAB79.end(ms)}}else frame(dt)
 }
 /* v20: gölgelendiricileri açılış ekranında önceden derle. Eskiden yeni bir bölgeye ilk girişte onlarca program oyun sırasında derleniyor,
    ekran kartında yüzlerce milisaniyelik takılma yapıyordu. Ekran kartı paralel derlemeyi destekliyorsa ana iş parçacığı beklemez.
