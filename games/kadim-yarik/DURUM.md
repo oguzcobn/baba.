@@ -1,4 +1,5 @@
 # Kadim Yarık V7.0 RC
+- 2027-01-02 v744 — Kingston, seçim videosu ve basketbol yetenekleriyle 50. kahraman olarak katıldı.
 - 2027-01-01 v740 — 15 hikâye görseli, mobil çizim optimizasyonu ve dokunmatik diyalog düzeni.
 - 2027-01-01 v739 — Kuyuboğan ve Cankafes ile 45 boss. İkinci kitapta on yeni etkileşimli bölümle hikâye 14 bölüme ulaştı.
 - 2026-12-31 v738 — Kıvılcım, feneri ve kısa kılıcıyla katıldı. Kadro 49 kahraman ve 43 boss oldu.
