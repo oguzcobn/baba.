@@ -1,0 +1,138 @@
+[
+ {
+  "tel": 0,
+  "sure": 94202,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    7525
+   ],
+   [
+    "Binalar yükseliyor",
+    7780
+   ],
+   [
+    "Sokak araları doluyor",
+    12647
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    18581
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    18626
+   ],
+   [
+    "Arazi seriliyor",
+    20293
+   ],
+   [
+    "Asfalt dökülüyor",
+    23295
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    27502
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    32583
+   ],
+   [
+    "Kampüsler kuruluyor",
+    32748
+   ],
+   [
+    "Boztepe kuruluyor",
+    33238
+   ],
+   [
+    "Mahalleler kuruluyor",
+    33699
+   ],
+   [
+    "Yollar çiziliyor",
+    44861
+   ],
+   [
+    "Sera Gölü doluyor",
+    45009
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    45190
+   ],
+   [
+    "Dükkânlar açılıyor",
+    45667
+   ],
+   [
+    "Trafik başlıyor",
+    45791
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    45956
+   ],
+   [
+    "Harita çiziliyor",
+    45967
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    46097
+   ],
+   [
+    "Meydan hazırlanıyor",
+    60137
+   ],
+   [
+    "Son hazırlık",
+    66992
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    67416
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation",
+   "warning: THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.",
+   "warning: THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+  ]
+ },
+ {
+  "ad": "minibus_ic",
+  "sonuc": 10,
+  "olc": {
+   "cagri": 926,
+   "ucgen": 4920289,
+   "cizms": 68,
+   "prog": 139,
+   "geo": 5321,
+   "doku": 643,
+   "js": 706,
+   "gtex": 1898,
+   "gbuf": 703,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 79,
+  "konsol": []
+ },
+ {
+  "ad": "minibus_sag",
+  "sn": 16,
+  "konsol": []
+ },
+ {
+  "ad": "minibus_gece",
+  "sn": 72,
+  "konsol": []
+ }
+]

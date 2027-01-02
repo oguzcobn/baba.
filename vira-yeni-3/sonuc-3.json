@@ -1,0 +1,138 @@
+[
+ {
+  "tel": 0,
+  "sure": 156781,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    14885
+   ],
+   [
+    "Binalar yükseliyor",
+    15297
+   ],
+   [
+    "Sokak araları doluyor",
+    22496
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    35381
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    35449
+   ],
+   [
+    "Arazi seriliyor",
+    40435
+   ],
+   [
+    "Asfalt dökülüyor",
+    49053
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    55267
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    62976
+   ],
+   [
+    "Kampüsler kuruluyor",
+    63170
+   ],
+   [
+    "Boztepe kuruluyor",
+    63787
+   ],
+   [
+    "Mahalleler kuruluyor",
+    64288
+   ],
+   [
+    "Yollar çiziliyor",
+    81954
+   ],
+   [
+    "Sera Gölü doluyor",
+    82246
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    82600
+   ],
+   [
+    "Dükkânlar açılıyor",
+    83591
+   ],
+   [
+    "Trafik başlıyor",
+    83765
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    84017
+   ],
+   [
+    "Harita çiziliyor",
+    84036
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    84381
+   ],
+   [
+    "Meydan hazırlanıyor",
+    102619
+   ],
+   [
+    "Son hazırlık",
+    126444
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    127067
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation",
+   "warning: THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.",
+   "warning: THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+  ]
+ },
+ {
+  "ad": "klasik_ic",
+  "sonuc": 10,
+  "olc": {
+   "cagri": 928,
+   "ucgen": 4895065,
+   "cizms": 86,
+   "prog": 140,
+   "geo": 5323,
+   "doku": 648,
+   "js": 672,
+   "gtex": 1934,
+   "gbuf": 700,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 129,
+  "konsol": []
+ },
+ {
+  "ad": "klasik_sag",
+  "sn": 26,
+  "konsol": []
+ },
+ {
+  "ad": "klasik_gece",
+  "sn": 120,
+  "konsol": []
+ }
+]

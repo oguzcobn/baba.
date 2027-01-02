@@ -1,0 +1,141 @@
+[
+ {
+  "tel": 0,
+  "sure": 152606,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    15015
+   ],
+   [
+    "Binalar yükseliyor",
+    15387
+   ],
+   [
+    "Sokak araları doluyor",
+    22379
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    34640
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    34696
+   ],
+   [
+    "Arazi seriliyor",
+    39388
+   ],
+   [
+    "Asfalt dökülüyor",
+    47795
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    53733
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    60941
+   ],
+   [
+    "Kampüsler kuruluyor",
+    61183
+   ],
+   [
+    "Boztepe kuruluyor",
+    61776
+   ],
+   [
+    "Mahalleler kuruluyor",
+    62332
+   ],
+   [
+    "Yollar çiziliyor",
+    80646
+   ],
+   [
+    "Sera Gölü doluyor",
+    80931
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    81266
+   ],
+   [
+    "Dükkânlar açılıyor",
+    82120
+   ],
+   [
+    "Trafik başlıyor",
+    82286
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    82500
+   ],
+   [
+    "Harita çiziliyor",
+    82520
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    82851
+   ],
+   [
+    "Meydan hazırlanıyor",
+    101331
+   ],
+   [
+    "Son hazırlık",
+    110720
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    111374
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation",
+   "warning: THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.",
+   "warning: THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+  ]
+ },
+ {
+  "ad": "spor_ic",
+  "sonuc": 9,
+  "olc": {
+   "cagri": 921,
+   "ucgen": 4827701,
+   "cizms": 29,
+   "prog": 139,
+   "geo": 5322,
+   "doku": 650,
+   "js": 664,
+   "gtex": 1971,
+   "gbuf": 702,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 129,
+  "konsol": []
+ },
+ {
+  "ad": "spor_sag",
+  "sn": 27,
+  "konsol": [
+   "istek https://radio-trttrabzon.medya.trt.com.tr/master_128.m3u8",
+   "error: Failed to load resource: net::ERR_CONTENT_DECODING_FAILED"
+  ]
+ },
+ {
+  "ad": "spor_gece",
+  "sn": 118,
+  "konsol": []
+ }
+]

@@ -1,0 +1,138 @@
+[
+ {
+  "tel": 0,
+  "sure": 94641,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    9594
+   ],
+   [
+    "Binalar yükseliyor",
+    9942
+   ],
+   [
+    "Sokak araları doluyor",
+    14663
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    21730
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    21766
+   ],
+   [
+    "Arazi seriliyor",
+    23599
+   ],
+   [
+    "Asfalt dökülüyor",
+    27702
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    32054
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    37320
+   ],
+   [
+    "Kampüsler kuruluyor",
+    37486
+   ],
+   [
+    "Boztepe kuruluyor",
+    37954
+   ],
+   [
+    "Mahalleler kuruluyor",
+    38277
+   ],
+   [
+    "Yollar çiziliyor",
+    48248
+   ],
+   [
+    "Sera Gölü doluyor",
+    48551
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    48730
+   ],
+   [
+    "Dükkânlar açılıyor",
+    49250
+   ],
+   [
+    "Trafik başlıyor",
+    49381
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    49583
+   ],
+   [
+    "Harita çiziliyor",
+    49599
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    49756
+   ],
+   [
+    "Meydan hazırlanıyor",
+    60532
+   ],
+   [
+    "Son hazırlık",
+    75013
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    75418
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation",
+   "warning: THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.",
+   "warning: THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+  ]
+ },
+ {
+  "ad": "arazi_ic",
+  "sonuc": 10,
+  "olc": {
+   "cagri": 924,
+   "ucgen": 4816133,
+   "cizms": 32,
+   "prog": 139,
+   "geo": 5322,
+   "doku": 648,
+   "js": 636,
+   "gtex": 1934,
+   "gbuf": 701,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 99,
+  "konsol": []
+ },
+ {
+  "ad": "arazi_sag",
+  "sn": 21,
+  "konsol": []
+ },
+ {
+  "ad": "arazi_gece",
+  "sn": 96,
+  "konsol": []
+ }
+]

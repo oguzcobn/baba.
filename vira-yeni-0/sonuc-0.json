@@ -1,0 +1,138 @@
+[
+ {
+  "tel": 0,
+  "sure": 78275,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    6667
+   ],
+   [
+    "Binalar yükseliyor",
+    6896
+   ],
+   [
+    "Sokak araları doluyor",
+    11266
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    17103
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    17131
+   ],
+   [
+    "Arazi seriliyor",
+    18981
+   ],
+   [
+    "Asfalt dökülüyor",
+    22329
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    26219
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    30912
+   ],
+   [
+    "Kampüsler kuruluyor",
+    31081
+   ],
+   [
+    "Boztepe kuruluyor",
+    31505
+   ],
+   [
+    "Mahalleler kuruluyor",
+    31794
+   ],
+   [
+    "Yollar çiziliyor",
+    38166
+   ],
+   [
+    "Sera Gölü doluyor",
+    38455
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    38625
+   ],
+   [
+    "Dükkânlar açılıyor",
+    39017
+   ],
+   [
+    "Trafik başlıyor",
+    39142
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    39318
+   ],
+   [
+    "Harita çiziliyor",
+    39332
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    39605
+   ],
+   [
+    "Meydan hazırlanıyor",
+    49996
+   ],
+   [
+    "Son hazırlık",
+    62778
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    63102
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation",
+   "warning: THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.",
+   "warning: THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+  ]
+ },
+ {
+  "ad": "ticari_ic",
+  "sonuc": 11,
+  "olc": {
+   "cagri": 934,
+   "ucgen": 5090887,
+   "cizms": 38,
+   "prog": 147,
+   "geo": 5325,
+   "doku": 649,
+   "js": 665,
+   "gtex": 1935,
+   "gbuf": 703,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 70,
+  "konsol": []
+ },
+ {
+  "ad": "ticari_sag",
+  "sn": 14,
+  "konsol": []
+ },
+ {
+  "ad": "ticari_gece",
+  "sn": 64,
+  "konsol": []
+ }
+]
