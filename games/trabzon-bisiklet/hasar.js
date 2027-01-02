@@ -4,7 +4,7 @@
    Yolcu kafesi serttir: aynı darbede motor bölümünün üçte biri kadar göçer. Kayıt v.vurus'ta durur; araç yeniden yüklenince aynı ezilme aynı sırayla kurulur. */
 const HSR={sav:[],P:null,n:0,D:null,s:0,tr:0,
  /* ---- sac ---- */
- bol(v){const T=ARC[v.tip].top;return{on:T[5][0]-.10,ar:v.tip==='minibus'?1.9:v.tip==='ticari'?1.45:Math.min(T[9][0]+.25,v.L/2-.55)}},
+ bol(v){const T=ARC[v.tip].top;return{on:T[5][0]-.10,ar:ARC[v.tip].bolA??Math.min(T[9][0]+.25,v.L/2-.55)}},
  derin(v,s,z,yan){const b=HSR.bol(v),kab=z>b.on&&z<b.ar,C=Math.max(0,s-2)/(yan?34:25);return Math.min(C*(kab?.62:1),kab?.24:.62)},
  ez(v,x,y,z,nx,nz,s){const M=v.M;if(!M||!M.pos)return;const P=M.pos.array,H=M.ham,L=v.L/2,W=v.W,yan=Math.abs(nx)>Math.abs(nz)*1.3,d=HSR.derin(v,s,z,yan),B=HSR.bol(v),bas=Math.abs(nz)>.8,R=(bas?.62:.46)+s*.045,tan_=Math.min(1,s/11);if(d<.004)return;
   // temas düzlemi: gövdenin bu yandaki en dış noktası
@@ -71,7 +71,7 @@ const HSR={sav:[],P:null,n:0,D:null,s:0,tr:0,
    VPH.suspan(o,Math.min(dt,.033),o.T);if(Math.hypot(e.x,e.z)<.04&&Math.abs(e.r)<.03&&e.t>.5||e.t>8){HSR.sav.splice(HSR.sav.indexOf(o),1);o.sv=null;o.p.vy=o.p.vp=o.p.vr=0;o.kutu(1);if(o.i!==undefined)VHC.yaz_(o)}}},
  /* trafikteki aracı gerçek araca çevir: ezilebilsin, savrulabilsin */
  canla(c,dol_){if(c.tr)return null;if(VHC.A.filter(v=>v.kazali).length>=(TEL?2:4)){const e=VHC.A.filter(v=>v.kazali&&v!==VHC.ak&&!v.acik()).sort((a,b)=>Math.hypot(b.x-S.x,b.z-S.z)-Math.hypot(a.x-S.x,a.z-S.z))[0];if(!e)return null;HSR.sil(e)}
-  const v=new Arac({id:'kaza'+(++HSR.s),tip:dol_?'minibus':['sedan','hatch','suv','ticari'][c.ty]||'sedan',x:c.gx,z:c.gz,h:c.hh,renk:'#'+c.c.getHexString(),ad:dol_?'Dolmuş':'Otomobil',sahip:'yabancı',hep:1});v.kazali=1;VHC.ekle(v);v.kutu(0);v.sin=3;VHC.modele(v);v.sv={x:Math.sin(c.hh)*c.cv,z:-Math.cos(c.hh)*c.cv,r:0,t:0};HSR.sav.push(v);c.r=null;VHC.yk.push(v);return v},
+  const v=new Arac({id:'kaza'+(++HSR.s),tip:dol_?'minibus':OTO[c.ty]||'sedan',x:c.gx,z:c.gz,h:c.hh,renk:'#'+c.c.getHexString(),ad:dol_?'Dolmuş':'Otomobil',sahip:'yabancı',hep:1});v.kazali=1;VHC.ekle(v);v.kutu(0);v.sin=3;VHC.modele(v);v.sv={x:Math.sin(c.hh)*c.cv,z:-Math.cos(c.hh)*c.cv,r:0,t:0};HSR.sav.push(v);c.r=null;VHC.yk.push(v);return v},
  sil(v){VHC.birak_(v);v.kutu(0);const i=VHC.A.indexOf(v);if(i>=0)VHC.A.splice(i,1);VHC.B.delete(v.id);const a=VHC.yk.indexOf(v);if(a>=0)VHC.yk.splice(a,1);const s=HSR.sav.indexOf(v);if(s>=0)HSR.sav.splice(s,1);for(const id of v.eId||[])ETK.sil(id)},
  tik(dt){HSR.tr=Math.max(0,HSR.tr-dt*1.7);HSR.savTik(dt);
   // motordan buhar, sonra kara duman

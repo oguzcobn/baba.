@@ -5,7 +5,7 @@
    Uzaktaki araçta eski sade şekil kalır; yakında iS.w'ye eklenen iki tur o şekli gizler. */
 const SFR={H:{},UZ:TEL?17:30,KAP:TEL?4:9,sira:0,bek:0,DOL:[10,12,4,11,13],OTO:[5,11,0,10,9,7,3],TUR:12.566370614,
  /* araç türünün koltuk yeri: arabaGeo'daki ölçülerle aynı */
- yer:ad=>SFR['y_'+ad]??=(()=>{if(ad==='kamyonet')return[-.48,1.26,-1.78];const S=ARC[ad],fl=(S.sil||.24)+(ad==='minibus'?.24:.03);return[-S.W*.42,fl+.25,S.kapi[1]-.02]})(),
+ yer:ad=>SFR['y_'+ad]??=(()=>{if(ad==='kamyonet')return[-.48,1.26,-1.78];const y=arcYer(ad);return[-y.sx,y.hy,y.hz]})(),
  hazir:q=>NPC.ok&&ADM[q]&&NPC.I?.[q]&&ANI.k?.otur,
  kur(q){const A=ADM[q],R=NPC.I[q],G=A.geometry.attributes,n=G.position.count,eR=ANI.R,eC=KPT.C,eP=ANI.P,H={P:new Float32Array(R.n.length*12),w:0,R};ANI.R=R;KPT.C={};
   const poz=(bk,gz)=>{const o=ANI.yeni(),v={bk_:bk,T:{dir:.6},p:{dir:0,gaz:gz,fren:0,vg:0,u:0,ax:0,ay:0},M:{ic:{sx:.42,hy:0,hz:0,fl:-.25,R:.185,eg:.42,dm:_v(-.42,.290,-.405),dn:new THREE.Group()}}};VHC.otoPoz(o,v,-1,bk?2.2:.4,.016,(a,ad,f)=>NPC.orn(R,a,ad,f));ANI.zincir(o);NPC.yaz(H,0,o);
