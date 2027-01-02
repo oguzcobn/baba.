@@ -4,7 +4,7 @@
    Uzaktakiler (>70 m) yalnız saatine göre yerine konur; 28-70 m seyrek, <28 m her kare canlanır. Adlar, yaşlar ve öyküler kurgudur. */
 const npVS=`attribute vec4 aI,aG;attribute float iF;uniform highp sampler2D kem;mat4 km_(float b){int x=int(b+.5)*3,f=int(iF+.5);vec4 r0=texelFetch(kem,ivec2(x,f),0),r1=texelFetch(kem,ivec2(x+1,f),0),r2=texelFetch(kem,ivec2(x+2,f),0);return mat4(r0.x,r1.x,r2.x,0.,r0.y,r1.y,r2.y,0.,r0.z,r1.z,r2.z,0.,r0.w,r1.w,r2.w,1.);}
 mat4 sk_(){mat4 m=mat4(0.);for(int i=0;i<4;i++){float w=aG[i];if(w>.003)m+=w*km_(aI[i]);}return m;}`;
-const NPC={L:{},A:[],yk:[],ok:false,I:null,H:{},KAP:10,sure:0,GIZ:70,
+const NPC={L:{},A:[],yk:[],ok:false,I:null,H:{},KAP:18,sure:0,GIZ:70,
  /* ---- iskeletler ---- */
  yukle(){return fetch('insan/iskelet.json?v=25').then(r=>r.ok?r.json():Promise.reject(Error('iskelet '+r.status))).then(D=>{NPC.I=D.map((d,q)=>{const R={q,n:d.n,b:{},C:{},order:[]};d.n.forEach((n,i)=>{R.b[n]={bp:_v(d.p[i*3],d.p[i*3+1],d.p[i*3+2])};const c=d.c.slice(i*4,i*4+4);if(Math.abs(c[3])<.9999)R.C[n]=_q().set(...c)});const ek=n=>{if(R.order.includes(n)||!R.b[n])return;const p=PAR[n];if(p&&R.b[p])ek(p);R.order.push(n)};for(const n of d.n)ek(n);R.boy=R.b.Pelvis.bp.y;R.kad=q<3||q>5&&q<9;R.t=[];return R});NPC.ok=true}).catch(e=>console.warn('NPC iskeleti yüklenemedi',e))},
  /* model başına örneklenmiş ağ; geometri ve doku yayalarınkiyle ortak, poz satırı kişiye özel */

@@ -1064,8 +1064,14 @@ function landmarks(scene){
   lm2(b,YK);lm2(gl,camI)}
  // Mahalle camileri
  for(const[p,r]of MOSQ)mosque(new Build(p[0],hAt(...p),p[1],(p[0]*.01)%.6),r,8,{c:'#e4dccb',m:26+r%3*3}).done(scene);
- // Değirmendere
- {const m=mb();for(let i=0;i<120;i++){const t=i/119*(DEG.length-1.3),k=Math.min(DEG.length-2,t|0),f=t-k,x=lerp(DEG[k][0],DEG[k+1][0],f),z=lerp(DEG[k][1],DEG[k+1][1],f);for(const s of[-1,1]){m.p.push(x+s*9,hAt(x,z)+.55,z);m.n.push(0,1,0);m.c.push(.18,.36,.36);m.u.push(0,0)}if(i)m.i.push(i*2-2,i*2,i*2-1,i*2-1,i*2,i*2+1)}scene.add(mesh(m,MAT.lm))}
+ // Değirmendere: kıyıya oturan 5 sütunlu akan su şeridi
+ {const m=mb(),K_=[-1.22,-.82,0,.82,1.22],W_=9.2,N_=160,pts=[];let dst=0;
+  for(let i=0;i<N_;i++){const t=i/(N_-1)*(DEG.length-1.3),k=Math.min(DEG.length-2,t|0),f=t-k;pts.push([lerp(DEG[k][0],DEG[k+1][0],f),lerp(DEG[k][1],DEG[k+1][1],f)])}
+  const wy=pts.map(p=>hAt(p[0],p[1])+.52);for(let it=0;it<4;it++){const o=wy.slice();for(let i=1;i<N_-1;i++)wy[i]=(o[i-1]+2*o[i]+o[i+1])/4}
+  for(let i=0;i<N_;i++){const p=pts[i],a=pts[Math.max(0,i-1)],b=pts[Math.min(N_-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx_=-(b[1]-a[1])/l,nz_=(b[0]-a[0])/l;if(i)dst+=Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]);const suY=wy[i];
+   for(let c=0;c<5;c++){const k=K_[c],px=p[0]+nx_*W_*k,pz=p[1]+nz_*W_*k,ken=c===0||c===4,hG=hAt(px,pz),y=ken?Math.min(suY-.28,hG-.28):Math.max(suY,hG+.14);m.p.push(px,y,pz);m.n.push(0,1,0);m.c.push(.22,ken?0:c===2?1:.72,0);m.u.push(c/4,dst)}
+   if(i){const e=m.p.length/3-10;for(let c=0;c<4;c++)m.i.push(e+c,e+c+1,e+c+5,e+c+1,e+c+6,e+c+5)}}
+  const o=mesh(m,dereMat(1.05));o.renderOrder=2;scene.add(o)}
 }
 
 function tabliye(q,r,beton){

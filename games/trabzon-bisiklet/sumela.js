@@ -17,7 +17,7 @@ const SUA=[...SUFS.filter((p,i)=>i>=9).map((p,i)=>{const n=suN(SUFS,i+9);return[
 const suAvlu=(x,z)=>pd_(SUA,x,z);
 const suTaban=(x,z)=>{const u=clamp(x/90+16,0,31.999),v=clamp(z/90+16,0,31.999),i=u|0,j=v|0,s=t=>t*t*(3-2*t),f=lerp(u-i,s(u-i),.5),g=lerp(v-j,s(v-j),.5),k=j*33+i,o=Math.max(0,Math.hypot(x,z)-1300);
  return lerp(lerp(SUD[k],SUD[k+1],f),lerp(SUD[k+33],SUD[k+34],f),g)+(noise(x*.012+7,z*.012)-.5)*26+(noise(x*.045,z*.045+3)-.5)*7+(o?o*.10+noise(x*.0016+3,z*.0016)*Math.min(620,o*.5):0)};
-const SUX=[],SUZ_=[];{const kur=(A,a,b,st,son)=>{let q=a,s=st,L=[];while(q>-son){s*=1.13;q-=Math.min(s,240);L.unshift(q)}A.push(...L);for(let v=a;v<=b;v+=st)A.push(v);q=A.at(-1);s=st;while(q<son){s*=1.13;q+=Math.min(s,240);A.push(q)}};kur(SUX,-112,112,TEL?5:4,5200);kur(SUZ_,-180,420,TEL?5.5:4.2,5200)}
+const SUX=[],SUZ_=[];{const kur=(A,a,b,st,son)=>{let q=a,s=st,L=[];while(q>-son){s*=1.10;q-=Math.min(s,185);L.unshift(q)}A.push(...L);for(let v=a;v<=b;v+=st)A.push(v);q=A.at(-1);s=st;while(q<son){s*=1.10;q+=Math.min(s,185);A.push(q)}};kur(SUX,-120,240,TEL?6:4.8,5200);kur(SUZ_,-200,440,TEL?6:4.8,5200)}
 /* akarsu ve vadi yolu (z15 karesi) */
 const suM=l=>{const o=[];for(let i=0;i<l.length;i+=2)o.push([(l[i]-520)*3.62,(l[i+1]-496)*3.62]);return o},
  SUR=suM([640,985,645,900,645,820,625,765,600,735,570,690,565,640,575,600,572,560,590,500,585,455,575,430,545,380,520,350,455,320,425,270,440,205,375,130,335,20,325,-60]),SUV=suM([326,-60,332,20,365,100,425,205,414,250,455,285,464,320,508,340,585,435,589,490,573,530,556,537,575,600,562,635,566,700,625,725,622,765]);
@@ -57,6 +57,11 @@ const suFresk=(w,h,sd)=>cvs(w,h,g=>{g.fillStyle='#8d6a4a';g.fillRect(0,0,w,h);co
 let KY_=null;const suKaya=(L,yb,yt,nv,off,ton,flip)=>{const P=[],C=[],I=[],U=L.length;for(let i=0;i<U;i++){const n=suN(L,i),b=yb(i),t=yt(i);for(let j=0;j<=nv;j++){const f=j/nv,y=lerp(b,t,f),[o,k]=off(i,y,f),e=[L[i][0]*.09,L[i][1]*.09],s1=noise(i*.16+3,y*.045)*5.5+noise(i*.41,y*.13+9)*3.1+Math.abs(noise(i*.17+50,y*.11)-.5)*7+Math.abs(noise(i*.5+20,y*.38)-.5)*2.4+noise(i*1.1,y*.55)*.9-6.6,d=o+s1*k;P.push(L[i][0]+n[0]*d,y,L[i][1]+n[1]*d+SUZ);const q=ton(i,y,f)*(.82+.36*noise(i*.13+7,y*.06));C.push(q,q*.965,q*.90);if(i&&j){const a=(i-1)*(nv+1)+j-1,b_=a+1,c=i*(nv+1)+j-1,e_=c+1;flip?I.push(a,b_,c,b_,e_,c):I.push(a,c,b_,b_,c,e_)}}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();const o=new THREE.Mesh(g,KY_??=MKIND('kayalik',{vertexColors:true,side:THREE.DoubleSide}));o.castShadow=o.receiveShadow=true;SUG.add(o);return o};
 function suKur(){if(SUT)return;scene.add(SUG);const nx=SUX.length,nz=SUZ_.length,T=new Float32Array(nx*nz);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)T[j*nx+i]=suH0(SUX[i],SUZ_[j]);SUT=T;
+ /* Altındere yatağı: kaba vadi üçgenleri dahil tüm dere hücreleri su kotunun altına kesin oyulur */
+ const SURA=suCiz(SUR,300),suWy=new Float32Array(SURA.length);
+ for(let i=0;i<SURA.length;i++){const p=SURA[i],n=suN(SURA,i),h0=suH(p[0],p[1]+SUZ),hL=suH(p[0]-n[0]*4.5,p[1]-n[1]*4.5+SUZ),hR=suH(p[0]+n[0]*4.5,p[1]+n[1]*4.5+SUZ);suWy[i]=Math.max(h0-1.8,Math.min(h0+.28,(hL+hR)*.5+.35))}
+ for(let it=0;it<6;it++){const o=suWy.slice();for(let i=1;i<suWy.length-1;i++)suWy[i]=(o[i-1]+2*o[i]+o[i+1])/4}
+ {const Wv=5.4;for(let j=0;j<nz;j++){const gz=SUZ_[j],dzC=Math.max(j?gz-SUZ_[j-1]:5,j<nz-1?SUZ_[j+1]-gz:5);for(let i=0;i<nx;i++){const gx=SUX[i];if(Math.abs(gx)>820||gz<-1860||gz>1900)continue;const dxC=Math.max(i?gx-SUX[i-1]:5,i<nx-1?SUX[i+1]-gx:5),cR=Math.hypot(dxC,dzC)*.62;let md=1e9,wyS=0;for(let q=0;q<SURA.length-1;q++){const a=SURA[q],b=SURA[q+1],dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1,t=clamp(((gx-a[0])*dx+(gz-a[1])*dz)/l2,0,1),d=Math.hypot(gx-(a[0]+dx*t),gz-(a[1]+dz*t));if(d<md){md=d;wyS=lerp(suWy[q],suWy[q+1],t)}}if(md>Wv+cR+22)continue;const k=j*nx+i;if(md<=Wv+cR){const der=lerp(2.2,.9,sm(0,Wv+cR,md));T[k]=Math.min(T[k],wyS-der)}else{const f=1-sm(Wv+cR,Wv+cR+22,md);T[k]=Math.min(T[k],lerp(T[k],wyS-.75+(md-Wv-cR)*.26,f))}}}}
  {const P=[],C=[],F=[],I=[];for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const y=T[j*nx+i],x=SUX[i],z=SUZ_[j],e=Math.hypot((T[j*nx+Math.min(nx-1,i+1)]-T[j*nx+Math.max(0,i-1)])/(SUX[Math.min(nx-1,i+1)]-SUX[Math.max(0,i-1)]),(T[Math.min(nz-1,j+1)*nx+i]-T[Math.max(0,j-1)*nx+i])/(SUZ_[Math.min(nz-1,j+1)]-SUZ_[Math.max(0,j-1)])),k=sm(.95,1.45,e),yay=sm(980,1130,y+noise(x*.004,z*.004)*160),q=noise(x*.01,z*.01);P.push(x,y,z+SUZ);C.push(lerp(lerp(.060,.115,q)*(1+yay*.7),.30,k),lerp(lerp(.098,.165,q)*(1+yay*.45),.29,k),lerp(.035+yay*.02,.27,k));F.push((1-k)*(1-yay)*sm(26,60,Math.min(Math.hypot(x,z)<300?Math.hypot(x-10,z)*.6:99,lineDist(x,z,SUV)*2.2)));if(i&&j){const a=(j-1)*nx+i-1;I.push(a,a+nx,a+1,a+1,a+nx,a+nx+1)}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(P.length/3*2),2));g.setAttribute('aF',new THREE.Float32BufferAttribute(F,1));g.setIndex(I);g.computeVertexNormals();const o=new THREE.Mesh(g,MAT.gnd);o.receiveShadow=true;o.castShadow=true;SUG.add(o)}
  // ---- kaya duvarı: manastırın üstünde sarkan alın, altında oyuk ----
@@ -155,19 +160,19 @@ function suKur(){if(SUT)return;scene.add(SUG);const nx=SUX.length,nz=SUZ_.length
  {const ser=(L,w,dy,m,kot)=>{const A=suCiz(L,240),P=[],U=[],I=[];A.forEach((p,i)=>{const n=suN(A,i);for(const s of[-1,0,1]){const x=p[0]+n[0]*w*s,z=p[1]+n[1]*w*s;P.push(x,(kot?Math.max(...[-1,0,1].map(k=>suH(p[0]+n[0]*w*k,p[1]+n[1]*w*k+SUZ))):suH(x,z+SUZ))+dy,z+SUZ);U.push(s*.5+.5,i*L.length*.25)}if(i&&Math.hypot(p[0],p[1])<1230){const a=(i-1)*3;for(const k of[0,1])I.push(a+k,a+k+1,a+k+3,a+k+1,a+k+4,a+k+3)}});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();const o=new THREE.Mesh(g,m);o.receiveShadow=true;SUG.add(o)};
   ser(SUV,4,1.1,MKIND('yol',{color:'#4b4c4e',side:THREE.DoubleSide}),1);
   /* Altındere Deresi: kıyıya oturan 5 sütunlu akarsu + akan su gölgelendiricisi */
-  {const A=suCiz(SUR,240),P=[],N=[],C=[],U=[],I=[],K_=[-1.22,-.82,0,.82,1.22],W_=4.2,S_=[];let dst=0;
-   const wy=A.map(p=>suH(p[0],p[1]+SUZ));const yon=wy[wy.length-1]>wy[0]?-1:1;
+  {const A=SURA,P=[],N=[],C=[],U=[],I=[],K_=[-1.22,-.82,0,.82,1.22],W_=4.4,S_=[];let dst=0;
+   const yon=suWy[suWy.length-1]>suWy[0]?-1:1;
    for(let i=0;i<A.length;i++){
     const q=yon<0?A.length-1-i:i,p=A[q],n=suN(A,q),a=A[Math.max(0,q-1)],b=A[Math.min(A.length-1,q+1)],tl=Math.hypot(b[0]-a[0],b[1]-a[1])||1,tx=(b[0]-a[0])/tl*yon,tz=(b[1]-a[1])/tl*yon;
     if(i){const q0=yon<0?A.length-i:i-1;dst+=Math.hypot(p[0]-A[q0][0],p[1]-A[q0][1])}
-    const h0=suH(p[0],p[1]+SUZ),hL=suH(p[0]-n[0]*W_,p[1]-n[1]*W_+SUZ),hR=suH(p[0]+n[0]*W_,p[1]+n[1]*W_+SUZ),suY=Math.min(h0+.35,Math.min(hL,hR)+.55),sl=Math.abs(wy[Math.min(A.length-1,q+1)]-wy[Math.max(0,q-1)])/(tl||6),kp=clamp(sl*4.5,0,1);
+    const suY=suWy[q],sl=Math.abs(suWy[Math.min(A.length-1,q+1)]-suWy[Math.max(0,q-1)])/(tl||6),kp=clamp(sl*4.5,0,1);
     S_.push({x:p[0],z:p[1]+SUZ,y:suY,tx,tz,sl});
-    for(let c=0;c<5;c++){const k=K_[c],x=p[0]+n[0]*W_*k,z=p[1]+n[1]*W_*k,ken=c===0||c===4,y=ken?Math.min(suY-.25,suH(x,z+SUZ)-.25):suY;P.push(x,y,z+SUZ);N.push(0,1,0);C.push(kp,ken?0:c===2?1:.72,0);U.push(c/4,dst)}
-    if(i&&Math.hypot(p[0],p[1])<1230){const e=(i-1)*5;for(let c=0;c<4;c++)I.push(e+c,e+c+1,e+c+5,e+c+1,e+c+6,e+c+5)}
+    for(let c=0;c<5;c++){const k=K_[c],x=p[0]+n[0]*W_*k,z=p[1]+n[1]*W_*k,ken=c===0||c===4,hG=suH(x,z+SUZ),y=ken?Math.min(suY-.32,hG-.32):Math.max(suY,Math.min(suY+.28,hG+.12));P.push(x,y,z+SUZ);N.push(0,1,0);C.push(kp,ken?0:c===2?1:.72,0);U.push(c/4,dst)}
+    if(i&&Math.hypot(p[0],p[1])<1280){const e=(i-1)*5;for(let c=0;c<4;c++)I.push(e+c,e+c+1,e+c+5,e+c+1,e+c+6,e+c+5)}
    }
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);
    const o=new THREE.Mesh(g,dereMat(1.35));o.renderOrder=2;SUG.add(o);
-   window.suDereBilgi=(x,z)=>{let bd=25,best=null;for(let i=0;i<S_.length;i++){const q=S_[i],d2=(q.x-x)**2+(q.z-z)**2;if(d2<bd){bd=d2;best=q}}if(!best)return null;const spd=clamp(.55+best.sl*2.6,.55,1.5);return{y:best.y,fx:best.tx*spd,fz:best.tz*spd,kind:'dere'}}}}
+   window.suDereBilgi=(x,z)=>{let bd=28,best=null;for(let i=0;i<S_.length;i++){const q=S_[i],d2=(q.x-x)**2+(q.z-z)**2;if(d2<bd){bd=d2;best=q}}if(!best)return null;const spd=clamp(.55+best.sl*2.6,.55,1.5);return{y:best.y,fx:best.tx*spd,fz:best.tz*spd,kind:'dere'}}}}
  q.r_=0;SUG.add(q.done(scene));{const m=gl;if(m.P.length)SUG.add(m.done(scene))}
  // ---- Aya Varvara Kilisesi: yolun kıyısında, manastırın karşısında (konumu yaklaşık; görünüş tanıtım filminden bakılarak) ----
  {const[X,Z]=SUW,y=suH(X,Z+SUZ)+1.2,b=new SuY(X,y,Z+SUZ,SUWr);b.box(17,9,13,'#9c927f',1,-9,1).box(17.6,.25,13.6,'#b4ab99',1,-.05,1);for(let i=0;i<4;i++)b.box(4.6,.3,2.1,'#a29a8a',-9.5,-.25-i*.3,-4+i*2.5);

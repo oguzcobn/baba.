@@ -5,7 +5,7 @@ const SHL={G:{},K:new Map(),UG:[],BN:[],
  /* D010'un deniz yanı: yol noktası, deniz normali */
  hat:(()=>{const L_=[];for(const r of RD){if(r.n!=='Atatürk Bulvarı'&&!r.shl)continue;const A=[];for(let i=0;i<r.p.length;i++){const p=r.p[i],a=r.p[Math.max(0,i-2)],b=r.p[Math.min(r.p.length-1,i+2)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;let n=[-(b[1]-a[1])/l,(b[0]-a[0])/l];if(inland(p[0]+n[0]*30,p[1]+n[1]*30)>inland(p[0]-n[0]*30,p[1]-n[1]*30))n=[-n[0],-n[1]];A.push([p[0],p[1],n[0],n[1],r.w/2])}L_.push(A)}return L_})(),
  /* yürüyüş ya da bisiklet yolunun üstü mü (ağaç dikilmesin) */
- yolda(x,z){if(z>800||z<-800)return false;for(const A of SHL.hat)for(const p of A){const a=x-p[0],b=z-p[1];if(a>7||a<-7||b>45||b<-45)continue;const o=a*p[2]+b*p[3]-p[4],t=Math.abs(a*p[3]-b*p[2]);if(t<4.5&&o>1.6&&o<17)return true}return false},
+ yolda(x,z){if(z>1200||z<-1000||x>-1360||x<-4920)return false;for(const A of SHL.hat)for(const p of A){const a=x-p[0],b=z-p[1];if(a>36||a<-36||b>36||b<-36)continue;const o=a*p[2]+b*p[3]-p[4],t=Math.abs(a*p[3]-b*p[2]);if(t<6.8&&o>.2&&o<19.2)return true}return false},
  kiyi(p,m=260){let a=6;while(a<m&&inland(p[0]+p[2]*(p[4]+a),p[1]+p[3]*(p[4]+a))>.4)a+=3;return a>=m?null:a}};
 /* yürüyüş ve bisiklet yolu şeridi: bina ve ağaç konmaz */
 {const bb=w=>{w.bb=[Math.min(...w.map(q=>q[0])),Math.min(...w.map(q=>q[1])),Math.max(...w.map(q=>q[0])),Math.max(...w.map(q=>q[1]))];return w};SHL.bol=[];

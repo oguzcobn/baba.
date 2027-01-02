@@ -5,7 +5,7 @@
    Eskiden şehir tek seferde kuruluyor, tarayıcı o sürede kilitleniyordu. Artık kurulum küçük parçalara bölünür: her parçadan sonra
    nefes()/adim() tarayıcıya ekranı çizecek süre bırakır. Slaytlar yalnız opacity/transform canlandırmasıdır; ekran kartında yürür,
    ana iş parçacığı meşgulken de akar. Bütün dosyalar inip ilk kareler perde arkasında çizilmeden düğme açılmaz. */
-const VSUR_=82;/* index.html'deki VSUR ile aynı olmalı: eski sayfa yeni dosyalarla karışırsa oyun kendini onarır */
+const VSUR_=88;/* index.html'deki VSUR ile aynı olmalı: eski sayfa yeni dosyalarla karışırsa oyun kendini onarır */
 const YUKLE={
  /* ---- kendini onarma: saklanan eski dosyalar silinir, hepsi sunucudan yeniden alınır, sayfa bir kez daha açılır. Kayıtlara dokunmaz ---- */
  onr(){return +(new URLSearchParams(location.search).get('onr'))||0},

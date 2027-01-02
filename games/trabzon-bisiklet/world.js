@@ -711,13 +711,14 @@ async function fillCity(){let ys_=0;
   window.UZN=nU}
  MRS.bina();await YUKLE.adim("Sokak araları doluyor",.26);await DLG2.kur();await YUKLE.adim("Kaldırımlar döşeniyor",.30);YOL.hazir();await YUKLE.adim("Ağaçlar dikiliyor",.32);
  // ağaçlar
- const tree=(x,z,pine,k)=>{if(GNT.alti(x,z,3.5)||GNP.w(x,z)>.5)return;if(x<-1400&&x>-4800&&SHL.yolda(x,z))return;const C=chunk(x,z);(pine?C.t1:C.t2).push([x,hAt(x,z),z,k,rng()])};
+ const bisYasak=(x,z)=>(typeof GNP!=='undefined'&&GNP.bisYolda&&GNP.bisYolda(x,z,3.8))||(typeof SHL!=='undefined'&&SHL.yolda&&SHL.yolda(x,z));
+ const tree=(x,z,pine,k)=>{if(GNT.alti(x,z,3.5)||GNP.w(x,z)>.5||bisYasak(x,z))return;const C=chunk(x,z);(pine?C.t1:C.t2).push([x,hAt(x,z),z,k,rng()])};
  for(let i=0;i<100000;i++){if(!(i&255)&&YUKLE.dol())await YUKLE.nefes();const x=GX+300+rng()*(NX*G-900),z=GZ+60+rng()*(NZ*G-160),d=inland(x,z);if(d<14)continue;
   if(rng()>(isGreen(x,z)?1:.17)+.3*(ravine(x,z)>.3))continue;const R=nearRoad(x,z,1);if(R.d<2.6||!FREE(x,z,2)||hit(x,z,2)||degDist(x,z)<17||segDist(x,z,RW[0],RW[1])<130||BR.some(b=>Math.hypot(b.x-x,b.z-z)<30))continue;
   tree(x,z,rng()<.15+.45*sm(150,300,hAt(x,z)),.8+rng()*.6)}
  // orman, fındıklık ve bahçe ağaçları: yoğunluk haritasına göre, sabit ızgara üstünde dağınık
  {const st=TEL?25:13.5;let k=0;for(let zz=GZ+60;zz<GZ+NZ*G-120;zz+=st)for(let xx=GX+300;xx<GX+NX*G-320;xx+=st){if(!(++k&255)&&YUKLE.dol())await YUKLE.nefes(.32+.04*k*st*st/(NX*G*NZ*G));const x=xx+(h2(k,1.7)-.5)*st*1.1,z=zz+(h2(k,2.9)-.5)*st*1.1,d=inland(x,z);if(d<18)continue;const y=hAt(x,z),e=(hAt(x+18,z)-hAt(x-18,z))/36,f=(hAt(x,z+18)-hAt(x,z-18))/36,o=ormn(x,z,y,Math.hypot(e,f)),b=yapi(x,z),p=Math.max(sm(.2,.62,o),b>.03?.10+.20*Math.min(1,b*2):.035);if(h2(k,4.3)>p)continue;
-   if(!FREE(x,z,2)||hit(x,z,2.4)||roadGap(x,z).d<3.4||degDist(x,z)<17||segDist(x,z,RW[0],RW[1])<130||BR.some(b=>Math.hypot(b.x-x,b.z-z)<30))continue;
+   if(GNT.alti(x,z,3.5)||GNP.w(x,z)>.5||bisYasak(x,z)||!FREE(x,z,2)||hit(x,z,2.4)||roadGap(x,z).d<3.4||degDist(x,z)<17||segDist(x,z,RW[0],RW[1])<130||BR.some(b=>Math.hypot(b.x-x,b.z-z)<30))continue;
    const C=chunk(x,z),pn=h2(k,5.9)<.05+.55*sm(170,380,y)*sm(.4,.8,o);(pn?C.t1:C.t2).push([x,y,z,b>.12?.55+h2(k,6.1)*.4:(TEL?1.25:.95)+h2(k,6.1)*.55,h2(k,7.7)])}}
  const ring=(l,n,a,b,p)=>{for(let i=0;i<n;i++){const t=rng()*6.28,q=a+rng()*(b-a),x=l.p[0]+Math.cos(t)*q,z=l.p[1]+Math.sin(t)*q;if(l.id==='kosk'&&q<95&&t>3.6&&t<5.6)continue;if(l.id==='ayasofya'&&(Math.cos(t)<-.75&&q<46||q<33&&Math.abs(Math.sin(t))>.8))continue;if(nearRoad(x,z,1).d>2.5&&!hit(x,z,2))tree(x,z,p,p?1.2+rng()*.7:.9+rng()*.5)}};
  {const r=RD.find(r=>r.tex==='park');for(let i=0;i<190;i++){const k=rng()*r.p.length|0,q=r.p[k],t=r.tan[k],u=(17+rng()*30)*(rng()<.5?-1:1),x=q[0]-t[1]*u,z=q[1]+t[0]*u;if(nearRoad(x,z,1).d>3&&!hit(x,z,2)&&!BR.some(b=>Math.hypot(b.x-x,b.z-z)<20))tree(x,z,rng()<.22,.7+rng()*.6)}}
