@@ -79,24 +79,28 @@ const GRV={a:null,B:{},isaret:null,f:{},t:0,
    // çay evinin ortasında kaldıysa oturma ve sipariş baştan alınır
    const m=GRV.B.mahalle;if(m&&m.d!=='bitti'&&m.i>=6&&m.i<9){GRV.f.cay=GRV.f.yud=0;m.i=6}}}catch(e){}if(GRV.f.anl&&!GRV.f.not&&GRV.B.mahalle?.d!=='bitti')GRV.notKoy();$('grv').onclick=()=>{if(DLM.a)return;if(!GRV.a&&!GRV.isaret){GRV.siradakiBasla();return}if(GRV.a){GRV.birak()}else GRV.isaret=null;GRV.ciz(1)};
   const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:'#ffd34a',transparent:true,opacity:.92,depthTest:false,fog:false,toneMapped:false}),o=new THREE.Mesh(new THREE.OctahedronGeometry(.16,0).scale(1,1.5,1),m);o.renderOrder=9;g.add(o);g.visible=false;scene.add(g);GRV.ok=g},
- basla(id){const d=GRV.D[id];if(!d||d.kapali)return false;const k=GRV.kay(id);if(k.d==='bitti'){k.i=0;for(const q of id==='av'?[]:id==='kuymak'?['kyk','kys']:id==='odun'?['odk','odn','ods']:id==='sefer'?['dur','sfr','blk','dso']:id==='kardes'?['kd1','kd2','kda','kdp','kds','kd7']:id==='faroz'?['oku','mus','emr','kas','mal','ag','son']:['ism','cay','yud','anl','not'])delete GRV.f[q]}if(id==='faroz'||id==='odun')TASI.temiz();if(id==='odun')ODN.goster();k.d='suruyor';GRV.a=id;MZK.ver(16);GRV.kaydet();toast(d.ad,d.adim[k.i].m+'.');GRV.ciz(1);NPC.st=0;return true},
- birak(){const k=GRV.a&&GRV.kay(GRV.a);if(k&&k.d==='suruyor')k.d='bekliyor';const ad=GRV.D[GRV.a]?.ad;GRV.a=null;GRV.kaydet();if(ad)toast('Görev bekletildi',ad+' kaldığı yerden sürer; telefondan (T) devam edebilirsin.')},
+ basla(id){const d=GRV.D[id];if(!d||d.kapali)return false;const k=GRV.kay(id);if(k.d==='bitti'){k.i=0;if(id==='kaset'){delete k.message;delete k.route;delete k.dest;delete k.heard;delete k.meters;KASET84.reset()}for(const q of id==='av'||id==='kaset'?[]:id==='kuymak'?['kyk','kys']:id==='odun'?['odk','odn','ods']:id==='sefer'?['dur','sfr','blk','dso']:id==='kardes'?['kd1','kd2','kda','kdp','kds','kd7']:id==='faroz'?['oku','mus','emr','kas','mal','ag','son']:['ism','cay','yud','anl','not'])delete GRV.f[q]}if(id==='faroz'||id==='odun')TASI.temiz();if(id==='odun')ODN.goster();k.d='suruyor';GRV.a=id;MZK.ver(16);GRV.kaydet();toast(d.ad,d.adim[k.i].m+'.');GRV.ciz(1);NPC.st=0;return true},
+ birak(){if(GRV.a==='kaset')KASET84.reset();const k=GRV.a&&GRV.kay(GRV.a);if(k&&k.d==='suruyor')k.d='bekliyor';const ad=GRV.D[GRV.a]?.ad;GRV.a=null;GRV.kaydet();if(ad)toast('Görev bekletildi',ad+' kaldığı yerden sürer; telefondan (T) devam edebilirsin.')},
  surdur(id){if(GRV.a&&GRV.a!==id)GRV.birak();if(TASI.L.some(k=>(k.tur==='odun')!==(id==='odun')))TASI.temiz();GRV.kay(id).d='suruyor';GRV.a=id;GRV.kaydet();GRV.ciz(1)},
  /* olay bildirimi */
  olay(ad){if(ad==='siparis')GRV.f.cay=1;if(ad==='yudum')GRV.f.yud=1;if(GRV.a||Object.values(GRV.B).some(b=>b.d==='bekliyor'))GRV.kaydet()},
  ad(){const k=GRV.a&&GRV.kay(GRV.a);return k&&GRV.D[GRV.a].adim[k.i]},
- tik(dt){DLG_.tik(dt);GRV.servis(dt);if(FRZ.sam){const p=FRZ.sp,m=1-.9*sakin(p[0],p[1]),y=dalgaY(p[0],p[1],clock,m);FRZ.sam.visible=Math.hypot(p[0]-cam.position.x,p[1]-cam.position.z)<1500;FRZ.sam.position.set(p[0],SY0+y,p[1]);FRZ.sam.rotation.set(Math.sin(clock*1.1)*.10,0,Math.cos(clock*.9)*.10);if(GRV.agO)GRV.agO.position.y=SY0+.04+y*.8}const A=GRV.ad();if(A&&S.mode==='ride'&&(GRV.t-=dt)<0){GRV.t=.25;const k=GRV.kay(GRV.a);let q=A;while(q&&q.bit()){k.i++;q=GRV.D[GRV.a].adim[k.i];if(!q){GRV.tamam(GRV.a);break}GRV.kaydet();GRV.yeni=2.2;bell()}GRV.ciz()}else if((!A||DLM.a)&&(GRV.t-=dt)<0){GRV.t=.25;GRV.ciz()}
+ tik(dt){if(GRV.a==='kaset')KASET84.tick(dt);else if(KASET84.valid||KASET84.hold)KASET84.reset();DLG_.tik(dt);GRV.servis(dt);if(FRZ.sam){const p=FRZ.sp,m=1-.9*sakin(p[0],p[1]),y=dalgaY(p[0],p[1],clock,m);FRZ.sam.visible=Math.hypot(p[0]-cam.position.x,p[1]-cam.position.z)<1500;FRZ.sam.position.set(p[0],SY0+y,p[1]);FRZ.sam.rotation.set(Math.sin(clock*1.1)*.10,0,Math.cos(clock*.9)*.10);if(GRV.agO)GRV.agO.position.y=SY0+.04+y*.8}const A=GRV.ad();if(A&&S.mode==='ride'&&(GRV.t-=dt)<0){GRV.t=.25;const k=GRV.kay(GRV.a);let q=A;while(q&&q.bit()){k.i++;q=GRV.D[GRV.a].adim[k.i];if(!q){GRV.tamam(GRV.a);break}GRV.kaydet();GRV.yeni=2.2;bell()}GRV.ciz()}else if((!A||DLM.a)&&(GRV.t-=dt)<0){GRV.t=.25;GRV.ciz()}
   const p=GRV.hedef(),g=GRV.ok;if(g){const d=p?Math.hypot(p[0]-cam.position.x,p[2]-cam.position.z):1e9;g.visible=!!p&&d<900&&S.mode==='ride'&&!DLG_.acik;if(g.visible){g.position.set(p[0],p[1]+(d<12?.55:1.6+d*.02)+Math.sin(clock*2.4)*.06,p[2]);g.rotation.y=clock*1.5;g.scale.setScalar(clamp(d*.055,.55,26))}}},
  /* görev yokken: yarım kalan, sırası gelen ya da en yakındaki iş; panele dokununca (klavyede K) başlar */
  sirada(){if(S.mode!=='ride'||TASI.n||SEMT.kavga)return null;const B=GRV.B,W=Object.keys(GRV.D),fr=Math.hypot(S.x+2225,S.z+450)<260;if(fr&&B.av?.d!=='bitti'&&!GRV.acik('faroz'))return'av';
-  return W.find(i=>B[i]?.d==='bekliyor')||W.find(i=>B[i]?.d==='siradaki')||(fr?'av':null)||['mahalle','kardes','av','kuymak','odun','sefer'].find(i=>!B[i]||B[i].d==='yok')||null},
+  return W.find(i=>B[i]?.d==='bekliyor')||W.find(i=>B[i]?.d==='siradaki')||(fr?'av':null)||['mahalle','kaset','kardes','av','kuymak','odun','sefer'].find(i=>!B[i]||B[i].d==='yok')||null},
  siradakiBasla(id=GRV.sirada()){if(!id||GRV.a||DLM.a)return false;const d=GRV.kay(id).d;if(d==='bekliyor')GRV.surdur(id);else if(id==='mahalle')GRV.sahne();else{GRV.basla(id);if(id==='faroz'&&(SAAT.t<5||SAAT.t>9))SAAT.kur(5.4)}
   if(id==='av')for(const n of[NPC.L.mustafa,NPC.L.emre])n?.plan(true);NPC.st=0;ETK.a='?';return true},
  hedef(){if(DLM.a)return DLM.hedef();const A=GRV.ad();if(A)return A.p?A.p():null;const l=GRV.isaret;if(l){if(Math.hypot(l.p[0]-S.x,l.p[1]-S.z)<45)GRV.isaret=null;return[l.p[0],ground(...l.p)+2,l.p[1]]}return null},
  ciz(){const e=$('grv'),J=DLM.yazi(),A=GRV.ad(),l=GRV.isaret,p=GRV.hedef();if(J){e.classList.remove('off');e.querySelector('b').textContent=J[0];e.querySelector('em').textContent=J[1];e.querySelector('span').textContent=J[2];const y=e.querySelector('svg');y.style.display=p?'':'none';if(p)y.style.transform=`rotate(${Math.atan2(p[0]-S.x,-(p[2]-S.z))-(OYN.yaya()?OYN.ky:S.h+S.ly)}rad)`;return}const on=!A&&!l&&GRV.sirada();e.classList.toggle('oneri',!!on);if(on){e.classList.remove('off');e.querySelector('b').textContent=GRV.kay(on).d==='bekliyor'?'Yarım kalan iş':'Sıradaki iş';e.querySelector('em').textContent=GRV.D[on].ad;e.querySelector('span').textContent=ETK.dok?'Başlat':'K: başlat';e.querySelector('svg').style.display='none';return}e.classList.toggle('off',!A&&!l);if(!A&&!l)return;const D=GRV.uz(p),u=p?D<950?Math.round(D)+' m':(D/1000).toFixed(1).replace('.',',')+' km':'';e.querySelector('b').textContent=A?GRV.D[GRV.a].ad:'Yol işareti';e.querySelector('em').textContent=A?A.m:l.n;const s=e.querySelector('span'),y=e.querySelector('svg');s.textContent=u;y.style.display=p?'':'none';if(p){const h=Math.atan2(p[0]-S.x,-(p[2]-S.z))-(OYN.yaya()&&!OYN.otr?OYN.ky:S.h+S.ly);y.style.transform=`rotate(${h}rad)`}},
- tamam(id){const d=GRV.D[id],k=GRV.kay(id);k.d='bitti';GRV.a=null;MZK.ver(20);toast(d.ad+' tamamlandı',d.son);if(d.ac)GRV.kay(d.ac).d='siradaki';if(HRK.ok)setTimeout(()=>{if(OYN.d==='BEKLE'&&!DLG_.acik)HRK.oyna('sevin2')},900);GRV.kaydet();GRV.ciz(1)},
+ tamam(id){const d=GRV.D[id],k=GRV.kay(id);k.d='bitti';if(id==='kaset'){
+ const end=k.route+'-'+k.dest;
+ k.archive=[...new Set([...(k.archive||[]),end])];
+ k.message=true;KASET84.reset()
+}GRV.a=null;MZK.ver(20);toast(d.ad+' tamamlandı',d.son);if(d.ac)GRV.kay(d.ac).d='siradaki';if(HRK.ok)setTimeout(()=>{if(OYN.d==='BEKLE'&&!DLG_.acik)HRK.oyna('sevin2')},900);GRV.kaydet();GRV.ciz(1)},
  ozet(){const A=GRV.ad();if(A)return`Görev: ${GRV.D[GRV.a].ad}\n${A.m}${A.ek?'\n'+A.ek:''}`;const b=Object.keys(GRV.B).find(i=>GRV.B[i].d==='bekliyor');if(b)return`Bekleyen görev: ${GRV.D[b].ad}`;const s=Object.keys(GRV.B).find(i=>GRV.B[i].d==='siradaki');return s?`Sıradaki: ${GRV.D[s].ad}. ${GRV.D[s].ozet}`:'Şu an görevin yok.'},
- menu(ger){const L_=[],k=GRV.kay('mahalle');
+ menu(ger){const L_=[],k=GRV.kay('mahalle');KASET84.menu(L_);
   if(!GRV.a&&!DLM.a)L_.push({ad:'Faroz’da İlk Av • '+(GRV.B.av?.d==='bekliyor'?'Sürdür':'Başla'),yap:()=>{
    if(GRV.B.av?.d==='bekliyor')GRV.surdur('av');else GRV.basla('av');
    for(const n of [NPC.L.mustafa,NPC.L.emre])n.plan(true);
@@ -107,7 +111,12 @@ const GRV={a:null,B:{},isaret:null,f:{},t:0,
  sahne(){const W=CEV.W,a=W(9.5,12.2),b=W(13.6,15.2);if(OYN.otr)OYN.sifirla();openMap(false);if(OYN.d==='BISIKLET'){if(!ANI.ok)return;S.v=0;OYN.bis=OYN.dur_(S.x,S.z,S.h,S.y);OYN.sahneye();OYN.d='BEKLE'}
   const q=mkBosB(b[0],b[1]);OYN.bis=OYN.dur_(q[0],q[1],q[2],ground(q[0],q[1]));S.x=a[0];S.z=a[1];S.h=Math.atan2(q[0]-a[0],-(q[1]-a[1]));OYN.sifirla();S.mode='ride';OYN.yerles();OYN.park();cp.set(S.x-Math.sin(S.h)*4,S.y+2.2,S.z+Math.cos(S.h)*4);OYN.bo=null;traffic(0,0);vis(1);GRV.basla('mahalle')},
  /* ---- diyalog kancaları ---- */
- karsila(n){const oz=OZG.karsila(n);if(oz)return oz;const kr=KRD.karsila(n);if(kr)return kr;const av=VIRA.konus(n);if(av)return av;const od=ODN.karsila(n)||PZR.karsila(n);if(od)return od;if(n.id==='dursun'){const q=GRV.a==='sefer'?GRV.kay('sefer').i:-1;if(!GRV.f.dur)return{soz:['Hoş geldin. Ben Dursun, otuz senedir bu direksiyondayım.','Dizim tutmuyor artık, yokuşta debriyaj bana zulüm. Eli ayağı düzgün bir şoför arıyorum.','İş belli: durakta duracaksın, kapıyı açacaksın, parayı alıp üstünü vereceksin. Biri “müsait bir yerde” derse sağa yanaşacaksın.','Yolcu sarsılırsa konuşur, konuşursa benim adım çıkar. Ona göre.'],dug:'Anlaştık',son:()=>{GRV.f.dur=1;n.s.tan=1;n.ilis(8);if(GRV.a!=='sefer'&&!GRV.a)GRV.basla('sefer'),GRV.f.dur=1;GRV.kaydet();return false}};if(q===3&&!GRV.f.dso)return{soz:['O poşet bana mı? Kokusundan bildim, Hamdi’nin tezgâhı.','Yolcudan da soruşturdum, laf etmediler. Bu şehirde şoföre bundan iyi övgü yok.','Anahtarın yedeği sende dursun. Hangi hatta istersen çık.'],dug:'Afiyet olsun usta',son:()=>{const b=Object.keys(CZD.bal).find(k=>CZD.bal[k]>0);if(b)CZD.bal[b]--;GRV.f.dso=1;CZD.ekle(400);n.ilis(18);n.ani('balik');VHC.ver(DLM.v);GRV.kaydet();DLG_.kapat('Al şu 400 lira da benden!');return true}}}
+ karsila(n){
+  const tape=GRV.B.kaset;
+  if(!GRV.a&&tape?.d==='bitti'&&tape.message&&n.id===(tape.dest==='aile'?'yenge':tape.route==='faroz'?'mustafa':'hasan')){
+   return {soz:[tape.dest==='aile'?'Baban dün gece o kaseti üç defa başa sardı. Senin küçücükken çıkardığın sesi arıyormuş.':tape.route==='faroz'?'Teknelerin adlarını yazdık ama birini unutmuşuz. Babanın ilk kayığı, Kırlangıç.':'Sen gittikten sonra herkes bir hikâye anlattı. Çayın altını iki kere yaktım.'],dug:'Bunu da kaydedelim',son:()=>{if(tape.message){tape.message=false;n.ilis(5);GRV.kaydet()}return false}}
+  }
+  const oz=OZG.karsila(n);if(oz)return oz;const kr=KRD.karsila(n);if(kr)return kr;const av=VIRA.konus(n);if(av)return av;const od=ODN.karsila(n)||PZR.karsila(n);if(od)return od;if(n.id==='dursun'){const q=GRV.a==='sefer'?GRV.kay('sefer').i:-1;if(!GRV.f.dur)return{soz:['Hoş geldin. Ben Dursun, otuz senedir bu direksiyondayım.','Dizim tutmuyor artık, yokuşta debriyaj bana zulüm. Eli ayağı düzgün bir şoför arıyorum.','İş belli: durakta duracaksın, kapıyı açacaksın, parayı alıp üstünü vereceksin. Biri “müsait bir yerde” derse sağa yanaşacaksın.','Yolcu sarsılırsa konuşur, konuşursa benim adım çıkar. Ona göre.'],dug:'Anlaştık',son:()=>{GRV.f.dur=1;n.s.tan=1;n.ilis(8);if(GRV.a!=='sefer'&&!GRV.a)GRV.basla('sefer'),GRV.f.dur=1;GRV.kaydet();return false}};if(q===3&&!GRV.f.dso)return{soz:['O poşet bana mı? Kokusundan bildim, Hamdi’nin tezgâhı.','Yolcudan da soruşturdum, laf etmediler. Bu şehirde şoföre bundan iyi övgü yok.','Anahtarın yedeği sende dursun. Hangi hatta istersen çık.'],dug:'Afiyet olsun usta',son:()=>{const b=Object.keys(CZD.bal).find(k=>CZD.bal[k]>0);if(b)CZD.bal[b]--;GRV.f.dso=1;CZD.ekle(400);n.ilis(18);n.ani('balik');VHC.ver(DLM.v);GRV.kaydet();DLG_.kapat('Al şu 400 lira da benden!');return true}}}
   {const q=GRV.a==='faroz'?GRV.kay('faroz').i:-1;
    if(n.id==='mustafa'&&q===3&&!GRV.f.mus)return{soz:['Hayırlı sabahlar. Bu saatte rıhtıma ya balıkçı gelir ya derdi olan. Sen hangisisin?','İsmail mi yolladı? O zaman iş değişti. İsmail’in “git” dediği adam geri çevrilmez.','Ben Mustafa. Şu mavi taka benim, adı Mavi Umut. Ağın yarısı elimde, yarısı Emre’nin aklında.','Bak şurada olta sallayan o. Git tanış, kasaların yerini göstersin. Eli boş durma.'],dug:'Eyvallah Kaptan',son:()=>{GRV.f.mus=1;n.s.tan=1;n.ilis(10);n.ani('is');GRV.kaydet();DLG_.kapat('Rastgele!');return true}};
    if(n.id==='emre'&&q===4&&!GRV.f.emr)return{soz:['Kaptan seni bana mı gönderdi? Oh, sonunda bir çift el daha!','Şuradaki üç mavi kasa merdivenin yanına gidecek. Çömel, dizinden kalk; belinle kaldırırsan akşama inlersin.','Onlar bitince Kaptan kamyoneti verir. Moloz’da, pazarın orada iki kangal ağ ipimiz bekliyor, onu alıp gelirsin.'],dug:'Hallederim',son:()=>{GRV.f.emr=1;n.s.tan=1;n.ilis(8);n.ani('is');GRV.kasaKur();GRV.kaydet();DLG_.kapat('Dikkat et, zemin kaygan!');return true}};
@@ -136,3 +145,87 @@ const GRV={a:null,B:{},isaret:null,f:{},t:0,
   if(q.d===4&&!h.git)CAY.sip=null}};
 /* bisiklet için boş, iki yanı açık yer */
 function mkBosB(x,z){for(let k=0;k<400;k++){const a=k*2.399,d=k*.06,X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d,y=ground(X,Z);if(hit(X,Z,.8,y+.5)||!OYN.gecer(X,Z))continue;for(const h of[0,.8,1.6,2.4])if(OYN.bul(X,Z,h,y))return[X,Z,h]}return[x,z,0]}
+
+// Son Kaset: tamamen kurgusal kayıt. Mikrofon veya ağ erişimi yok.
+const KASET84={
+ get state(){return GRV.kay('kaset')},
+ get port(){return this.state.route==='faroz'},
+ get name(){return this.port?'Faroz':'Ganita'},
+ get goal(){return this.port?180:100},
+ point(home=false){
+  if(!home&&this.port)return [-2226,FRY+1,-500];
+  const [x,z]=L[home?'meydan':'ganita'].p;
+  return [x,ground(x,z)+1,z]
+ },
+ near(home=false){return GRV.uz(this.point(home))<(home?48:55)},
+ reset(){this.valid=false;this.hold=0;this.note=''},
+ tick(dt){
+  const k=this.state,auto=S.auto||$('tAuto').getAttribute('aria-pressed')==='true';
+  if(S.mode!=='ride'||DLG_.acik||FOT.a||VHC.ak||OYN.d!=='BISIKLET'||auto||!(dt>0&&dt<=.1)){
+   this.reset();this.note=auto?'Otomatik sürüşü kapat':'Bisiklete bin';return
+  }
+  const speed=Math.abs(S.v)*3.6;
+  if(k.i===1){
+   const prev=this.valid,dx=S.x-this.x,dz=S.z-this.z;
+   this.valid=true;this.x=S.x;this.z=S.z;
+   const min=this.port?12:8,max=this.port?22:24;
+   this.note=speed<min?'Hızlan':speed>max?'Yavaşla':'Kayıt';
+   if(!prev||speed<min||speed>max)return;
+   const delta=Math.hypot(dx,dz);
+   if(delta>Math.abs(S.v)*dt*2+.25)return;
+   const before=k.meters||0;
+   k.meters=Math.min(this.goal,before+Math.min(delta,Math.abs(S.v)*dt*1.2));
+   if(Math.floor(before/20)!==Math.floor(k.meters/20))GRV.kaydet();
+   if(before<this.goal*.5&&k.meters>=this.goal*.5)toast('İsmail • A yüzü',this.port?'“Dinle, zincirin altında bir tekne motoru var. Baban bu sesi tanır.”':'“Bir zil daha duyuyorum. O gün bisiklete yalnız binmemişsin.”');
+   if(before<this.goal&&k.meters>=this.goal)toast('Zincirin sesi tamam',this.name+' işaretinde bisikletle 3 saniye dur.');
+  }else if(k.i===2){
+   this.hold=this.near()&&speed<1?Math.min(3,(this.hold||0)+dt):0;
+   if(this.hold>=3&&!k.heard){
+    k.heard=true;GRV.kaydet();
+    toast(this.name+' • B yüzü',this.port?'“O düdüğü babam çalardı. Eve dönüyoruz demekti.”':'“Şu iki zil… Biri benimdi, öteki senin babanın.”')
+   }
+  }
+ },
+ page(){
+  const k=this.state,back={ad:'Telefona dön',yap:()=>DLG_.telAna()};
+  const show=(s,options)=>{$('dad').textContent='Son Kaset';$('dmes').textContent='İsmail • Ses arşivi';DLG_.soyleT(s);DLG_.sun([...options,back])};
+  if(GRV.a!=='kaset'){
+   const again=k.d==='bitti';
+   return show(again?this.ending()+'\nArşiv '+(k.archive||[]).length+'/4 • '+(k.dest==='aile'?'Annenle konuş.':this.port?'Mustafa Kaptan’ı gör.':'Hasan’a uğra.'):'İsmail: “Babanın eski teybinin içinde bir kaset buldum. Üstünde ‘Oğluma, Trabzon’un sesi’ yazıyor. A yüzü silinmiş. Bisikletini alıp Meydan’a gelir misin?”',
+   [{ad:k.d==='bekliyor'?'Kayda devam et':again?'Yeni kayıt başlat':'Meydan’a git',yap:()=>{
+    if(GRV.a||DLM.a)return;
+    DLG_.kapat();GRV.siradakiBasla('kaset')
+   }}])
+  }
+  if(k.i===0&&this.near(true)){
+   const choose=route=>{if(GRV.a!=='kaset'||k.i!==0||k.route)return;k.route=route;GRV.kaydet();DLG_.kapat();GRV.t=0;toast('A yüzü • '+this.name,this.port?'180 m boyunca 12–22 km/sa tuttur.':'100 m boyunca 8–24 km/sa tuttur.')};
+   return show('İsmail: “Önce zincirin sesini kaydet. B yüzünde bir iskele gıcırdıyor, sonra iki zil… Sence nerede çekilmiş?”',[
+    {ad:'Ganita • 100 m, 8–24 km/sa',yap:()=>choose('ganita')},
+    {ad:'Faroz • 180 m, 12–22 km/sa',yap:()=>choose('faroz')}
+   ])
+  }
+  if(k.i===3&&this.near(true)){
+   const finish=dest=>{if(k.dest||GRV.a!=='kaset'||k.i!==3)return;k.dest=dest;GRV.kaydet();DLG_.kapat();GRV.t=0};
+   return show((this.port?'Mustafa Kaptan: “Baban limana her gelişinde aynı düdüğü beklerdi. O gün seni ilk kez tekneye bindirdi.”':'İsmail: “Baban iki zil çalınca pedalı bıraktım. Döndüm baktım, sen ilk kez tek başına sürüyordun.”')+'\nKasetin sonuna kimin adını yazalım?',[
+    {ad:'Aileye sakla',yap:()=>finish('aile')},{ad:'Mahalle arşivine bırak',yap:()=>finish('mahalle')}
+   ])
+  }
+  show(GRV.ad().m+'\n'+(GRV.ad().ek||'İşaretli noktaya git.'),[{ad:'Yola dön',yap:()=>DLG_.kapat()}])
+ },
+ ending(){const k=this.state;return k.dest==='aile'?(this.port?'Baban düdüğü duyunca masaya iki kez vurdu. “Bu da benim cevabımdı.”':'Baban iki zili duyunca güldü. “O gün arkandan koşmayı bıraktım.”'):(this.port?'Faroz’da balıkçılar kayıt için eski teknelerin adlarını tek tek yazdı.':'Çay evinde kaset çalınca herkes ilk bisikletinin rengini söyledi.')},
+ menu(items){
+  if(DLM.a||(GRV.a&&GRV.a!=='kaset'))return;
+  const k=GRV.B.kaset;
+  items.unshift({ad:'“Son Kaset” • '+(GRV.a==='kaset'?'Dinle':k?.d==='bitti'?'Arşiv':k?.d==='bekliyor'?'Sürdür':'Başla'),yap:()=>this.page()})
+ }
+};
+GRV.D.kaset={
+ ad:'Son Kaset',ver:'İsmail',ozet:'Babanın yarım kalan şehir kaydını tamamla.',
+ adim:[
+ {get m(){return KASET84.near(true)?(OYN.d==='BISIKLET'?'İn • Telefon → Son Kaset':'Telefon → Son Kaset'):'Meydan’a git'},p:()=>KASET84.point(true),bit:()=>!!KASET84.state.route},
+ {get m(){const c=KASET84;return (c.note||'Sür')+' · '+(c.port?'12–22':'8–24')+' km/sa · '+Math.floor(c.state.meters||0)+'/'+c.goal+' m'},ek:'Elle sür. Aralık dışına çıkarsan kayıt bekler, mesafe silinmez.',p:()=>KASET84.point(),bit:()=>KASET84.state.meters>=KASET84.goal},
+ {get m(){const c=KASET84;return c.name+' • Bisikletle dur '+Math.floor(c.hold||0)+'/3 sn'},p:()=>KASET84.point(),bit:()=>!!KASET84.state.heard},
+ {get m(){return KASET84.near(true)?(OYN.d==='BISIKLET'?'İn • Telefon → Son Kaset':'Telefon → Son Kaset • Karar ver'):'Meydan’a dön'},p:()=>KASET84.point(true),bit:()=>!!KASET84.state.dest}
+ ],get son(){return KASET84.ending()}
+};
+KASET84.reset();
