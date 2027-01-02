@@ -1,0 +1,222 @@
+[
+ {
+  "tel": 0,
+  "sure": 70143,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    5571
+   ],
+   [
+    "Binalar yükseliyor",
+    5753
+   ],
+   [
+    "Sokak araları doluyor",
+    9436
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    14740
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    14778
+   ],
+   [
+    "Arazi seriliyor",
+    16229
+   ],
+   [
+    "Asfalt dökülüyor",
+    19565
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    22619
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    27189
+   ],
+   [
+    "Kampüsler kuruluyor",
+    27340
+   ],
+   [
+    "Boztepe kuruluyor",
+    27658
+   ],
+   [
+    "Mahalleler kuruluyor",
+    27993
+   ],
+   [
+    "Yollar çiziliyor",
+    33511
+   ],
+   [
+    "Sera Gölü doluyor",
+    33779
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    33940
+   ],
+   [
+    "Dükkânlar açılıyor",
+    34305
+   ],
+   [
+    "Trafik başlıyor",
+    34404
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    34535
+   ],
+   [
+    "Harita çiziliyor",
+    34545
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    34693
+   ],
+   [
+    "Meydan hazırlanıyor",
+    44417
+   ],
+   [
+    "Son hazırlık",
+    48525
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    48851
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "minibus_on",
+  "sonuc": 32,
+  "olc": {
+   "cagri": 835,
+   "ucgen": 3471261,
+   "cizms": 32,
+   "prog": 136,
+   "geo": 5238,
+   "doku": 640,
+   "js": 725,
+   "gtex": 1915,
+   "gbuf": 702,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 40,
+  "konsol": []
+ },
+ {
+  "ad": "minibus_ic",
+  "sonuc": 10,
+  "olc": {
+   "cagri": 888,
+   "ucgen": 4234680,
+   "cizms": 38,
+   "prog": 143,
+   "geo": 5254,
+   "doku": 643,
+   "js": 648,
+   "gtex": 1917,
+   "gbuf": 702,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 45,
+  "konsol": []
+ },
+ {
+  "ad": "minibus_asa",
+  "sn": 13,
+  "konsol": []
+ },
+ {
+  "ad": "minibus_sag",
+  "sn": 12,
+  "konsol": []
+ },
+ {
+  "ad": "minibus_arka",
+  "sn": 13,
+  "konsol": []
+ },
+ {
+  "ad": "arazi_on",
+  "sonuc": 21,
+  "olc": {
+   "cagri": 836,
+   "ucgen": 3419608,
+   "cizms": 19,
+   "prog": 146,
+   "geo": 5269,
+   "doku": 647,
+   "js": 699,
+   "gtex": 1953,
+   "gbuf": 701,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 16,
+  "konsol": []
+ },
+ {
+  "ad": "arazi_ic",
+  "sonuc": 10,
+  "olc": {
+   "cagri": 832,
+   "ucgen": 3972628,
+   "cizms": 22,
+   "prog": 146,
+   "geo": 5269,
+   "doku": 647,
+   "js": 681,
+   "gtex": 1953,
+   "gbuf": 701,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 41,
+  "konsol": []
+ },
+ {
+  "ad": "arazi_asa",
+  "sn": 13,
+  "konsol": []
+ },
+ {
+  "ad": "arazi_sag",
+  "sn": 12,
+  "konsol": []
+ },
+ {
+  "ad": "arazi_arka",
+  "sn": 13,
+  "konsol": []
+ }
+]

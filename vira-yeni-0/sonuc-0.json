@@ -1,0 +1,222 @@
+[
+ {
+  "tel": 0,
+  "sure": 95015,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    9429
+   ],
+   [
+    "Binalar yükseliyor",
+    9742
+   ],
+   [
+    "Sokak araları doluyor",
+    14440
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    21583
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    21614
+   ],
+   [
+    "Arazi seriliyor",
+    23415
+   ],
+   [
+    "Asfalt dökülüyor",
+    27362
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    31282
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    37067
+   ],
+   [
+    "Kampüsler kuruluyor",
+    37246
+   ],
+   [
+    "Boztepe kuruluyor",
+    37700
+   ],
+   [
+    "Mahalleler kuruluyor",
+    38053
+   ],
+   [
+    "Yollar çiziliyor",
+    48480
+   ],
+   [
+    "Sera Gölü doluyor",
+    48782
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    48989
+   ],
+   [
+    "Dükkânlar açılıyor",
+    49500
+   ],
+   [
+    "Trafik başlıyor",
+    49791
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    49971
+   ],
+   [
+    "Harita çiziliyor",
+    49988
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    50172
+   ],
+   [
+    "Meydan hazırlanıyor",
+    60973
+   ],
+   [
+    "Son hazırlık",
+    75690
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    76154
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "sedan_on",
+  "sonuc": 24,
+  "olc": {
+   "cagri": 829,
+   "ucgen": 3388172,
+   "cizms": 26,
+   "prog": 136,
+   "geo": 5233,
+   "doku": 635,
+   "js": 652,
+   "gtex": 1868,
+   "gbuf": 702,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 53,
+  "konsol": []
+ },
+ {
+  "ad": "sedan_ic",
+  "sonuc": 9,
+  "olc": {
+   "cagri": 885,
+   "ucgen": 4181950,
+   "cizms": 28,
+   "prog": 143,
+   "geo": 5250,
+   "doku": 642,
+   "js": 624,
+   "gtex": 1917,
+   "gbuf": 702,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 67,
+  "konsol": []
+ },
+ {
+  "ad": "sedan_asa",
+  "sn": 19,
+  "konsol": []
+ },
+ {
+  "ad": "sedan_sag",
+  "sn": 19,
+  "konsol": []
+ },
+ {
+  "ad": "sedan_arka",
+  "sn": 20,
+  "konsol": []
+ },
+ {
+  "ad": "elektro_on",
+  "sonuc": 21,
+  "olc": {
+   "cagri": 832,
+   "ucgen": 3335302,
+   "cizms": 28,
+   "prog": 146,
+   "geo": 5266,
+   "doku": 644,
+   "js": 683,
+   "gtex": 1918,
+   "gbuf": 701,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 23,
+  "konsol": []
+ },
+ {
+  "ad": "elektro_ic",
+  "sonuc": 9,
+  "olc": {
+   "cagri": 828,
+   "ucgen": 3821540,
+   "cizms": 26,
+   "prog": 146,
+   "geo": 5266,
+   "doku": 644,
+   "js": 679,
+   "gtex": 1918,
+   "gbuf": 701,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 62,
+  "konsol": []
+ },
+ {
+  "ad": "elektro_asa",
+  "sn": 19,
+  "konsol": []
+ },
+ {
+  "ad": "elektro_sag",
+  "sn": 18,
+  "konsol": []
+ },
+ {
+  "ad": "elektro_arka",
+  "sn": 19,
+  "konsol": []
+ }
+]

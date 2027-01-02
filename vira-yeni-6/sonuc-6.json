@@ -1,0 +1,163 @@
+[
+ {
+  "tel": 0,
+  "sure": 95954,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    8800
+   ],
+   [
+    "Binalar yükseliyor",
+    9126
+   ],
+   [
+    "Sokak araları doluyor",
+    14235
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    21733
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    21782
+   ],
+   [
+    "Arazi seriliyor",
+    23571
+   ],
+   [
+    "Asfalt dökülüyor",
+    27649
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    31766
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    37458
+   ],
+   [
+    "Kampüsler kuruluyor",
+    37645
+   ],
+   [
+    "Boztepe kuruluyor",
+    38152
+   ],
+   [
+    "Mahalleler kuruluyor",
+    38558
+   ],
+   [
+    "Yollar çiziliyor",
+    49586
+   ],
+   [
+    "Sera Gölü doluyor",
+    49828
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    50041
+   ],
+   [
+    "Dükkânlar açılıyor",
+    50598
+   ],
+   [
+    "Trafik başlıyor",
+    50894
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    51094
+   ],
+   [
+    "Harita çiziliyor",
+    51106
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    51276
+   ],
+   [
+    "Meydan hazırlanıyor",
+    62009
+   ],
+   [
+    "Son hazırlık",
+    76555
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    77000
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "spor_on",
+  "sonuc": 26,
+  "olc": {
+   "cagri": 833,
+   "ucgen": 3451334,
+   "cizms": 37,
+   "prog": 136,
+   "geo": 5233,
+   "doku": 636,
+   "js": 656,
+   "gtex": 1878,
+   "gbuf": 701,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 53,
+  "konsol": []
+ },
+ {
+  "ad": "spor_ic",
+  "sonuc": 9,
+  "olc": {
+   "cagri": 885,
+   "ucgen": 4198780,
+   "cizms": 68,
+   "prog": 143,
+   "geo": 5249,
+   "doku": 639,
+   "js": 630,
+   "gtex": 1881,
+   "gbuf": 701,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 68,
+  "konsol": []
+ },
+ {
+  "ad": "spor_asa",
+  "sn": 20,
+  "konsol": []
+ },
+ {
+  "ad": "spor_sag",
+  "sn": 19,
+  "konsol": []
+ },
+ {
+  "ad": "spor_arka",
+  "sn": 19,
+  "konsol": []
+ }
+]
