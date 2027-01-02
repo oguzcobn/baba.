@@ -1,0 +1,352 @@
+[
+ {
+  "tel": 0,
+  "sure": 95530,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    8794
+   ],
+   [
+    "Binalar yükseliyor",
+    9023
+   ],
+   [
+    "Sokak araları doluyor",
+    13704
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    21606
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    21638
+   ],
+   [
+    "Arazi seriliyor",
+    23527
+   ],
+   [
+    "Asfalt dökülüyor",
+    27823
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    32028
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    37318
+   ],
+   [
+    "Kampüsler kuruluyor",
+    37483
+   ],
+   [
+    "Boztepe kuruluyor",
+    37957
+   ],
+   [
+    "Mahalleler kuruluyor",
+    38306
+   ],
+   [
+    "Yollar çiziliyor",
+    49508
+   ],
+   [
+    "Sera Gölü doluyor",
+    49807
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    49996
+   ],
+   [
+    "Dükkânlar açılıyor",
+    50483
+   ],
+   [
+    "Trafik başlıyor",
+    50760
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    50963
+   ],
+   [
+    "Harita çiziliyor",
+    50970
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    51134
+   ],
+   [
+    "Meydan hazırlanıyor",
+    61892
+   ],
+   [
+    "Son hazırlık",
+    76358
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    76814
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "yer0",
+  "sonuc": [
+   542,
+   [
+    [
+     0,
+     530,
+     513,
+     199.1,
+     -2.817,
+     "Trabzon Limanı",
+     8.5
+    ],
+    [
+     0,
+     539,
+     513.3,
+     -219.5,
+     -1.304,
+     "Trabzon Limanı",
+     8.5
+    ],
+    [
+     0,
+     600,
+     579.6,
+     221.6,
+     -2.817,
+     "Trabzon Limanı",
+     8.5
+    ],
+    [
+     0.12,
+     660,
+     -399.3,
+     -515.6,
+     -2.547,
+     "Atatürk Bulvarı",
+     10
+    ],
+    [
+     0.27,
+     714,
+     -423.7,
+     -575.1,
+     0.732,
+     "Atatürk Bulvarı",
+     10
+    ],
+    [
+     0.89,
+     573,
+     -351,
+     -465.8,
+     -1.668,
+     "Devlet yolu",
+     21
+    ],
+    [
+     0.15,
+     798,
+     -509.3,
+     -605.3,
+     -2.438,
+     "Atatürk Bulvarı",
+     10
+    ],
+    [
+     0,
+     895,
+     856.3,
+     320.7,
+     -2.762,
+     "Trabzon Limanı",
+     8.5
+    ],
+    [
+     0.2,
+     852,
+     -527.8,
+     -667.5,
+     0.733,
+     "Atatürk Bulvarı",
+     10
+    ],
+    [
+     0,
+     944,
+     914.4,
+     335.8,
+     1.043,
+     "Trabzon Limanı",
+     8.5
+    ],
+    [
+     1.14,
+     640,
+     -481.3,
+     -423.8,
+     -0.003,
+     "Devlet yolu",
+     10
+    ],
+    [
+     0.22,
+     921,
+     -606.7,
+     -682.6,
+     -2.455,
+     "Atatürk Bulvarı",
+     10
+    ],
+    [
+     1.5,
+     558,
+     -281.3,
+     -466.5,
+     -3.051,
+     "Atatürk Bulvarı",
+     10
+    ],
+    [
+     0,
+     1012,
+     974.2,
+     386.7,
+     2.086,
+     "Trabzon Limanı",
+     8.5
+    ]
+   ]
+  ],
+  "sn": 48,
+  "konsol": []
+ },
+ {
+  "ad": "yer1",
+  "sonuc": [
+   0,
+   530,
+   513,
+   199.1,
+   -2.817,
+   "Trabzon Limanı",
+   8.5
+  ],
+  "sn": 16,
+  "konsol": []
+ },
+ {
+  "ad": "yer2",
+  "sonuc": [
+   0,
+   539,
+   513.3,
+   -219.5,
+   -1.304,
+   "Trabzon Limanı",
+   8.5
+  ],
+  "sn": 18,
+  "konsol": []
+ },
+ {
+  "ad": "yer3",
+  "sonuc": [
+   0,
+   600,
+   579.6,
+   221.6,
+   -2.817,
+   "Trabzon Limanı",
+   8.5
+  ],
+  "sn": 14,
+  "konsol": []
+ },
+ {
+  "ad": "yer4",
+  "sonuc": [
+   0.12,
+   660,
+   -399.3,
+   -515.6,
+   -2.547,
+   "Atatürk Bulvarı",
+   10
+  ],
+  "sn": 13,
+  "konsol": []
+ },
+ {
+  "ad": "yer5",
+  "sonuc": [
+   0.27,
+   714,
+   -423.7,
+   -575.1,
+   0.732,
+   "Atatürk Bulvarı",
+   10
+  ],
+  "sn": 9,
+  "konsol": []
+ },
+ {
+  "ad": "yer6",
+  "sonuc": [
+   0.89,
+   573,
+   -351,
+   -465.8,
+   -1.668,
+   "Devlet yolu",
+   21
+  ],
+  "sn": 12,
+  "konsol": []
+ },
+ {
+  "ad": "yer7",
+  "sonuc": [
+   0.15,
+   798,
+   -509.3,
+   -605.3,
+   -2.438,
+   "Atatürk Bulvarı",
+   10
+  ],
+  "sn": 13,
+  "konsol": []
+ },
+ {
+  "ad": "yer8",
+  "sonuc": [
+   0,
+   895,
+   856.3,
+   320.7,
+   -2.762,
+   "Trabzon Limanı",
+   8.5
+  ],
+  "sn": 15,
+  "konsol": []
+ }
+]
