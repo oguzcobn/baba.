@@ -12,7 +12,7 @@ const AYNA={rt:null,c:null,sira:0,n:0,yt:null,ac:1,
  /* canlı görüntüye ya da yedeğe geç */
  bagla(v,canli){for(const m of v.M.ic.ay||[]){const e=m.userData;m.map=canli?AYNA.rt.texture:AYNA.yedek();if(e.ab)e.ab.value.set(...(canli?e.b:[0,0,1,1]));e.hz=canli}},
  tik(){const v=VHC.ak,M=v?.M;if(!M||!M.ic?.ay||VKM.i!==2||OYN.d!=='ARACTA')return;const M_=M.ic.ay;if(AYNA.ys!==skyI||(AYNA.gs??-1)!==(G_.gece.value>.5?1:0)){AYNA.gs=G_.gece.value>.5?1:0;AYNA.yedekCiz()}
-  const canli=!TEL&&AYNA.ac&&GQ!=='hafif'&&kal<4;for(const m of M_)if(m.userData.ab&&m.userData.hz!==canli)AYNA.bagla(v,canli);if(!canli)return;AYNA.kur();
+  const canli=!TEL&&!!AYNA.ac&&GQ!=='hafif'&&kal<4;if(canli)AYNA.kur();for(const m of M_)if(m.userData.ab&&m.userData.hz!==canli)AYNA.bagla(v,canli);if(!canli)return;
   /* kare süresi uzadıysa daha seyrek */AYNA.n++;const ara=GQ==='akici'||kal>1?3:2;if(AYNA.n%ara)return;const tur=[1,2,1,3][AYNA.sira=(AYNA.sira+1)%4],c=AYNA.c,ic=tur===1,s=tur===2?-1:1,p=M.ic.ayP[tur],w=v.w(p[0],p[2],p[1]),bak=v.h+Math.PI+(ic?0:-s*.16),eg=ic?-.030:-.075;
   c.fov=ic?15:21;c.aspect=ic?4.3:1.75;c.updateProjectionMatrix();c.position.set(...w);c.up.set(0,1,0);c.lookAt(w[0]+Math.sin(bak)*Math.cos(eg),w[1]+Math.sin(eg),w[2]-Math.cos(bak)*Math.cos(eg));c.updateMatrixWorld();
   const b=AYNA.B[tur],e=R.getRenderTarget(),sa=R.shadowMap.autoUpdate,sn=R.shadowMap.needsUpdate,ma=scene.matrixWorldAutoUpdate,g=MAN.g.visible;MAN.g.visible=false;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=false;scene.matrixWorldAutoUpdate=false;const rt=AYNA.rt;rt.viewport.set(...b);rt.scissor.set(...b);rt.scissorTest=true;const sk=sky.position.clone();

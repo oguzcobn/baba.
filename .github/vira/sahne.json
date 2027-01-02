@@ -13,18 +13,18 @@
    "js": "if(!window.__dt_)window.__dt_={};for(let i=0;i<300&&!ANI.ok3;i++){__sus(1);await new Promise(r=>setTimeout(r,20))}\nwindow.__arac=(tip,renk)=>{if(window.__v0){const o=window.__v0;VHC.ak=null;o.M&&VHC.birak_(o);o.kutu(0);VHC.A.splice(VHC.A.indexOf(o),1);VHC.B.delete(o.id);const a=VHC.yk.indexOf(o);if(a>=0)VHC.yk.splice(a,1)}__don('meydan');OYN.d==='BISIKLET'&&OYN.in();const q=window.__q??=VHC.yerBul(S.x+30,S.z-10,{W:1.05,L:6.2},170);const v=window.__v0=new Arac({id:'dnm_'+tip,tip,x:q[0],z:q[1],h:q[2],renk,ad:VPH.TIP[tip].ad,erisim:'kendi',hep:1});VHC.ekle(v);v.durum='OCCUPIED';const t0=performance.now();VHC.modele(v);v.kutu(0);VHC.ak=v;v.kol=0;v.surucu='oyuncu';OYN.d='ARACTA';S.mode='ride';S.x=v.x;S.z=v.z;v.motor=1;v.far=1;VKM.i=0;S.ly=S.lp=0;const r=Math.round(performance.now()-t0);__sus(20);return r};const ms=__arac('sedan','#7d8387');const v=__v0;const A=v.h+(0.62),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.55,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return ms"
   },
   {
-   "ad": "sedan_ar",
-   "p": 0,
-   "kare": 2,
-   "olc": 0,
-   "js": "const v=__v0;const A=v.h+(2.55),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.7,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
-  },
-  {
    "ad": "sedan_ic",
    "p": 0,
    "kare": 2,
    "olc": 1,
    "js": "__sab=null;VKM.i=2;S.ly=S.lp=0;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return [__v0.M.ic.ana.geometry.attributes.position.count,__v0.M.ic.ana.geometry.index.count/3]"
+  },
+  {
+   "ad": "sedan_asa",
+   "p": 0,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=.28;S.lp=-.42;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
    "ad": "sedan_sag",
@@ -34,18 +34,25 @@
    "js": "__sab=null;VKM.i=2;S.ly=1.0;S.lp=-.22;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
+   "ad": "sedan_sol",
+   "p": 0,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=-.95;S.lp=-.12;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
+   "ad": "sedan_arka",
+   "p": 0,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=2.7;S.lp=-.1;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
    "ad": "hatch_on",
    "p": 1,
    "kare": 2,
    "olc": 1,
    "js": "if(!window.__dt_)window.__dt_={};for(let i=0;i<300&&!ANI.ok3;i++){__sus(1);await new Promise(r=>setTimeout(r,20))}\nwindow.__arac=(tip,renk)=>{if(window.__v0){const o=window.__v0;VHC.ak=null;o.M&&VHC.birak_(o);o.kutu(0);VHC.A.splice(VHC.A.indexOf(o),1);VHC.B.delete(o.id);const a=VHC.yk.indexOf(o);if(a>=0)VHC.yk.splice(a,1)}__don('meydan');OYN.d==='BISIKLET'&&OYN.in();const q=window.__q??=VHC.yerBul(S.x+30,S.z-10,{W:1.05,L:6.2},170);const v=window.__v0=new Arac({id:'dnm_'+tip,tip,x:q[0],z:q[1],h:q[2],renk,ad:VPH.TIP[tip].ad,erisim:'kendi',hep:1});VHC.ekle(v);v.durum='OCCUPIED';const t0=performance.now();VHC.modele(v);v.kutu(0);VHC.ak=v;v.kol=0;v.surucu='oyuncu';OYN.d='ARACTA';S.mode='ride';S.x=v.x;S.z=v.z;v.motor=1;v.far=1;VKM.i=0;S.ly=S.lp=0;const r=Math.round(performance.now()-t0);__sus(20);return r};const ms=__arac('hatch','#1f4a78');const v=__v0;const A=v.h+(0.62),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.55,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return ms"
-  },
-  {
-   "ad": "hatch_ar",
-   "p": 1,
-   "kare": 2,
-   "olc": 0,
-   "js": "const v=__v0;const A=v.h+(2.55),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.7,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
    "ad": "hatch_ic",
@@ -55,11 +62,32 @@
    "js": "__sab=null;VKM.i=2;S.ly=S.lp=0;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return [__v0.M.ic.ana.geometry.attributes.position.count,__v0.M.ic.ana.geometry.index.count/3]"
   },
   {
+   "ad": "hatch_asa",
+   "p": 1,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=.28;S.lp=-.42;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
    "ad": "hatch_sag",
    "p": 1,
    "kare": 2,
    "olc": 0,
    "js": "__sab=null;VKM.i=2;S.ly=1.0;S.lp=-.22;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
+   "ad": "hatch_sol",
+   "p": 1,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=-.95;S.lp=-.12;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
+   "ad": "hatch_arka",
+   "p": 1,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=2.7;S.lp=-.1;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
    "ad": "suv_on",
@@ -69,18 +97,18 @@
    "js": "if(!window.__dt_)window.__dt_={};for(let i=0;i<300&&!ANI.ok3;i++){__sus(1);await new Promise(r=>setTimeout(r,20))}\nwindow.__arac=(tip,renk)=>{if(window.__v0){const o=window.__v0;VHC.ak=null;o.M&&VHC.birak_(o);o.kutu(0);VHC.A.splice(VHC.A.indexOf(o),1);VHC.B.delete(o.id);const a=VHC.yk.indexOf(o);if(a>=0)VHC.yk.splice(a,1)}__don('meydan');OYN.d==='BISIKLET'&&OYN.in();const q=window.__q??=VHC.yerBul(S.x+30,S.z-10,{W:1.05,L:6.2},170);const v=window.__v0=new Arac({id:'dnm_'+tip,tip,x:q[0],z:q[1],h:q[2],renk,ad:VPH.TIP[tip].ad,erisim:'kendi',hep:1});VHC.ekle(v);v.durum='OCCUPIED';const t0=performance.now();VHC.modele(v);v.kutu(0);VHC.ak=v;v.kol=0;v.surucu='oyuncu';OYN.d='ARACTA';S.mode='ride';S.x=v.x;S.z=v.z;v.motor=1;v.far=1;VKM.i=0;S.ly=S.lp=0;const r=Math.round(performance.now()-t0);__sus(20);return r};const ms=__arac('suv','#2d5f55');const v=__v0;const A=v.h+(0.62),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.55,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return ms"
   },
   {
-   "ad": "suv_ar",
-   "p": 2,
-   "kare": 2,
-   "olc": 0,
-   "js": "const v=__v0;const A=v.h+(2.55),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.7,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
-  },
-  {
    "ad": "suv_ic",
    "p": 2,
    "kare": 2,
    "olc": 1,
    "js": "__sab=null;VKM.i=2;S.ly=S.lp=0;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return [__v0.M.ic.ana.geometry.attributes.position.count,__v0.M.ic.ana.geometry.index.count/3]"
+  },
+  {
+   "ad": "suv_asa",
+   "p": 2,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=.28;S.lp=-.42;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
    "ad": "suv_sag",
@@ -90,18 +118,25 @@
    "js": "__sab=null;VKM.i=2;S.ly=1.0;S.lp=-.22;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
+   "ad": "suv_sol",
+   "p": 2,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=-.95;S.lp=-.12;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
+   "ad": "suv_arka",
+   "p": 2,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=2.7;S.lp=-.1;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
    "ad": "ticari_on",
    "p": 3,
    "kare": 2,
    "olc": 1,
    "js": "if(!window.__dt_)window.__dt_={};for(let i=0;i<300&&!ANI.ok3;i++){__sus(1);await new Promise(r=>setTimeout(r,20))}\nwindow.__arac=(tip,renk)=>{if(window.__v0){const o=window.__v0;VHC.ak=null;o.M&&VHC.birak_(o);o.kutu(0);VHC.A.splice(VHC.A.indexOf(o),1);VHC.B.delete(o.id);const a=VHC.yk.indexOf(o);if(a>=0)VHC.yk.splice(a,1)}__don('meydan');OYN.d==='BISIKLET'&&OYN.in();const q=window.__q??=VHC.yerBul(S.x+30,S.z-10,{W:1.05,L:6.2},170);const v=window.__v0=new Arac({id:'dnm_'+tip,tip,x:q[0],z:q[1],h:q[2],renk,ad:VPH.TIP[tip].ad,erisim:'kendi',hep:1});VHC.ekle(v);v.durum='OCCUPIED';const t0=performance.now();VHC.modele(v);v.kutu(0);VHC.ak=v;v.kol=0;v.surucu='oyuncu';OYN.d='ARACTA';S.mode='ride';S.x=v.x;S.z=v.z;v.motor=1;v.far=1;VKM.i=0;S.ly=S.lp=0;const r=Math.round(performance.now()-t0);__sus(20);return r};const ms=__arac('ticari','#e9e7df');const v=__v0;const A=v.h+(0.62),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.55,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return ms"
-  },
-  {
-   "ad": "ticari_ar",
-   "p": 3,
-   "kare": 2,
-   "olc": 0,
-   "js": "const v=__v0;const A=v.h+(2.55),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.7,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
    "ad": "ticari_ic",
@@ -111,11 +146,32 @@
    "js": "__sab=null;VKM.i=2;S.ly=S.lp=0;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return [__v0.M.ic.ana.geometry.attributes.position.count,__v0.M.ic.ana.geometry.index.count/3]"
   },
   {
+   "ad": "ticari_asa",
+   "p": 3,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=.28;S.lp=-.42;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
    "ad": "ticari_sag",
    "p": 3,
    "kare": 2,
    "olc": 0,
    "js": "__sab=null;VKM.i=2;S.ly=1.0;S.lp=-.22;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
+   "ad": "ticari_sol",
+   "p": 3,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=-.95;S.lp=-.12;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
+   "ad": "ticari_arka",
+   "p": 3,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=2.7;S.lp=-.1;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
    "ad": "minibus_on",
@@ -125,18 +181,18 @@
    "js": "if(!window.__dt_)window.__dt_={};for(let i=0;i<300&&!ANI.ok3;i++){__sus(1);await new Promise(r=>setTimeout(r,20))}\nwindow.__arac=(tip,renk)=>{if(window.__v0){const o=window.__v0;VHC.ak=null;o.M&&VHC.birak_(o);o.kutu(0);VHC.A.splice(VHC.A.indexOf(o),1);VHC.B.delete(o.id);const a=VHC.yk.indexOf(o);if(a>=0)VHC.yk.splice(a,1)}__don('meydan');OYN.d==='BISIKLET'&&OYN.in();const q=window.__q??=VHC.yerBul(S.x+30,S.z-10,{W:1.05,L:6.2},170);const v=window.__v0=new Arac({id:'dnm_'+tip,tip,x:q[0],z:q[1],h:q[2],renk,ad:VPH.TIP[tip].ad,erisim:'kendi',hep:1});VHC.ekle(v);v.durum='OCCUPIED';const t0=performance.now();VHC.modele(v);v.kutu(0);VHC.ak=v;v.kol=0;v.surucu='oyuncu';OYN.d='ARACTA';S.mode='ride';S.x=v.x;S.z=v.z;v.motor=1;v.far=1;VKM.i=0;S.ly=S.lp=0;const r=Math.round(performance.now()-t0);__sus(20);return r};const ms=__arac('minibus','#f4f4f2');const v=__v0;const A=v.h+(0.62),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.55,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return ms"
   },
   {
-   "ad": "minibus_ar",
-   "p": 4,
-   "kare": 2,
-   "olc": 0,
-   "js": "const v=__v0;const A=v.h+(2.55),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.7,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
-  },
-  {
    "ad": "minibus_ic",
    "p": 4,
    "kare": 2,
    "olc": 1,
    "js": "__sab=null;VKM.i=2;S.ly=S.lp=0;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return [__v0.M.ic.ana.geometry.attributes.position.count,__v0.M.ic.ana.geometry.index.count/3]"
+  },
+  {
+   "ad": "minibus_asa",
+   "p": 4,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=.28;S.lp=-.42;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
    "ad": "minibus_sag",
@@ -146,18 +202,25 @@
    "js": "__sab=null;VKM.i=2;S.ly=1.0;S.lp=-.22;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
+   "ad": "minibus_sol",
+   "p": 4,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=-.95;S.lp=-.12;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
+   "ad": "minibus_arka",
+   "p": 4,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=2.7;S.lp=-.1;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
    "ad": "klasik_on",
    "p": 5,
    "kare": 2,
    "olc": 1,
    "js": "if(!window.__dt_)window.__dt_={};for(let i=0;i<300&&!ANI.ok3;i++){__sus(1);await new Promise(r=>setTimeout(r,20))}\nwindow.__arac=(tip,renk)=>{if(window.__v0){const o=window.__v0;VHC.ak=null;o.M&&VHC.birak_(o);o.kutu(0);VHC.A.splice(VHC.A.indexOf(o),1);VHC.B.delete(o.id);const a=VHC.yk.indexOf(o);if(a>=0)VHC.yk.splice(a,1)}__don('meydan');OYN.d==='BISIKLET'&&OYN.in();const q=window.__q??=VHC.yerBul(S.x+30,S.z-10,{W:1.05,L:6.2},170);const v=window.__v0=new Arac({id:'dnm_'+tip,tip,x:q[0],z:q[1],h:q[2],renk,ad:VPH.TIP[tip].ad,erisim:'kendi',hep:1});VHC.ekle(v);v.durum='OCCUPIED';const t0=performance.now();VHC.modele(v);v.kutu(0);VHC.ak=v;v.kol=0;v.surucu='oyuncu';OYN.d='ARACTA';S.mode='ride';S.x=v.x;S.z=v.z;v.motor=1;v.far=1;VKM.i=0;S.ly=S.lp=0;const r=Math.round(performance.now()-t0);__sus(20);return r};const ms=__arac('klasik','#c98a2c');const v=__v0;const A=v.h+(0.62),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.55,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return ms"
-  },
-  {
-   "ad": "klasik_ar",
-   "p": 5,
-   "kare": 2,
-   "olc": 0,
-   "js": "const v=__v0;const A=v.h+(2.55),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.7,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
    "ad": "klasik_ic",
@@ -167,11 +230,32 @@
    "js": "__sab=null;VKM.i=2;S.ly=S.lp=0;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return [__v0.M.ic.ana.geometry.attributes.position.count,__v0.M.ic.ana.geometry.index.count/3]"
   },
   {
+   "ad": "klasik_asa",
+   "p": 5,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=.28;S.lp=-.42;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
    "ad": "klasik_sag",
    "p": 5,
    "kare": 2,
    "olc": 0,
    "js": "__sab=null;VKM.i=2;S.ly=1.0;S.lp=-.22;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
+   "ad": "klasik_sol",
+   "p": 5,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=-.95;S.lp=-.12;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
+   "ad": "klasik_arka",
+   "p": 5,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=2.7;S.lp=-.1;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
    "ad": "spor_on",
@@ -181,18 +265,18 @@
    "js": "if(!window.__dt_)window.__dt_={};for(let i=0;i<300&&!ANI.ok3;i++){__sus(1);await new Promise(r=>setTimeout(r,20))}\nwindow.__arac=(tip,renk)=>{if(window.__v0){const o=window.__v0;VHC.ak=null;o.M&&VHC.birak_(o);o.kutu(0);VHC.A.splice(VHC.A.indexOf(o),1);VHC.B.delete(o.id);const a=VHC.yk.indexOf(o);if(a>=0)VHC.yk.splice(a,1)}__don('meydan');OYN.d==='BISIKLET'&&OYN.in();const q=window.__q??=VHC.yerBul(S.x+30,S.z-10,{W:1.05,L:6.2},170);const v=window.__v0=new Arac({id:'dnm_'+tip,tip,x:q[0],z:q[1],h:q[2],renk,ad:VPH.TIP[tip].ad,erisim:'kendi',hep:1});VHC.ekle(v);v.durum='OCCUPIED';const t0=performance.now();VHC.modele(v);v.kutu(0);VHC.ak=v;v.kol=0;v.surucu='oyuncu';OYN.d='ARACTA';S.mode='ride';S.x=v.x;S.z=v.z;v.motor=1;v.far=1;VKM.i=0;S.ly=S.lp=0;const r=Math.round(performance.now()-t0);__sus(20);return r};const ms=__arac('spor','#b3161e');const v=__v0;const A=v.h+(0.62),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.55,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return ms"
   },
   {
-   "ad": "spor_ar",
-   "p": 6,
-   "kare": 2,
-   "olc": 0,
-   "js": "const v=__v0;const A=v.h+(2.55),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.7,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
-  },
-  {
    "ad": "spor_ic",
    "p": 6,
    "kare": 2,
    "olc": 1,
    "js": "__sab=null;VKM.i=2;S.ly=S.lp=0;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return [__v0.M.ic.ana.geometry.attributes.position.count,__v0.M.ic.ana.geometry.index.count/3]"
+  },
+  {
+   "ad": "spor_asa",
+   "p": 6,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=.28;S.lp=-.42;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
    "ad": "spor_sag",
@@ -202,18 +286,25 @@
    "js": "__sab=null;VKM.i=2;S.ly=1.0;S.lp=-.22;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
+   "ad": "spor_sol",
+   "p": 6,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=-.95;S.lp=-.12;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
+   "ad": "spor_arka",
+   "p": 6,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=2.7;S.lp=-.1;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
    "ad": "elektro_on",
    "p": 0,
    "kare": 2,
    "olc": 1,
    "js": "if(!window.__dt_)window.__dt_={};for(let i=0;i<300&&!ANI.ok3;i++){__sus(1);await new Promise(r=>setTimeout(r,20))}\nwindow.__arac=(tip,renk)=>{if(window.__v0){const o=window.__v0;VHC.ak=null;o.M&&VHC.birak_(o);o.kutu(0);VHC.A.splice(VHC.A.indexOf(o),1);VHC.B.delete(o.id);const a=VHC.yk.indexOf(o);if(a>=0)VHC.yk.splice(a,1)}__don('meydan');OYN.d==='BISIKLET'&&OYN.in();const q=window.__q??=VHC.yerBul(S.x+30,S.z-10,{W:1.05,L:6.2},170);const v=window.__v0=new Arac({id:'dnm_'+tip,tip,x:q[0],z:q[1],h:q[2],renk,ad:VPH.TIP[tip].ad,erisim:'kendi',hep:1});VHC.ekle(v);v.durum='OCCUPIED';const t0=performance.now();VHC.modele(v);v.kutu(0);VHC.ak=v;v.kol=0;v.surucu='oyuncu';OYN.d='ARACTA';S.mode='ride';S.x=v.x;S.z=v.z;v.motor=1;v.far=1;VKM.i=0;S.ly=S.lp=0;const r=Math.round(performance.now()-t0);__sus(20);return r};const ms=__arac('elektro','#dfe6e6');const v=__v0;const A=v.h+(0.62),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.55,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return ms"
-  },
-  {
-   "ad": "elektro_ar",
-   "p": 0,
-   "kare": 2,
-   "olc": 0,
-   "js": "const v=__v0;const A=v.h+(2.55),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.7,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
    "ad": "elektro_ic",
@@ -223,11 +314,32 @@
    "js": "__sab=null;VKM.i=2;S.ly=S.lp=0;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return [__v0.M.ic.ana.geometry.attributes.position.count,__v0.M.ic.ana.geometry.index.count/3]"
   },
   {
+   "ad": "elektro_asa",
+   "p": 0,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=.28;S.lp=-.42;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
    "ad": "elektro_sag",
    "p": 0,
    "kare": 2,
    "olc": 0,
    "js": "__sab=null;VKM.i=2;S.ly=1.0;S.lp=-.22;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
+   "ad": "elektro_sol",
+   "p": 0,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=-.95;S.lp=-.12;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
+   "ad": "elektro_arka",
+   "p": 0,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=2.7;S.lp=-.1;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
    "ad": "pikap_on",
@@ -237,18 +349,18 @@
    "js": "if(!window.__dt_)window.__dt_={};for(let i=0;i<300&&!ANI.ok3;i++){__sus(1);await new Promise(r=>setTimeout(r,20))}\nwindow.__arac=(tip,renk)=>{if(window.__v0){const o=window.__v0;VHC.ak=null;o.M&&VHC.birak_(o);o.kutu(0);VHC.A.splice(VHC.A.indexOf(o),1);VHC.B.delete(o.id);const a=VHC.yk.indexOf(o);if(a>=0)VHC.yk.splice(a,1)}__don('meydan');OYN.d==='BISIKLET'&&OYN.in();const q=window.__q??=VHC.yerBul(S.x+30,S.z-10,{W:1.05,L:6.2},170);const v=window.__v0=new Arac({id:'dnm_'+tip,tip,x:q[0],z:q[1],h:q[2],renk,ad:VPH.TIP[tip].ad,erisim:'kendi',hep:1});VHC.ekle(v);v.durum='OCCUPIED';const t0=performance.now();VHC.modele(v);v.kutu(0);VHC.ak=v;v.kol=0;v.surucu='oyuncu';OYN.d='ARACTA';S.mode='ride';S.x=v.x;S.z=v.z;v.motor=1;v.far=1;VKM.i=0;S.ly=S.lp=0;const r=Math.round(performance.now()-t0);__sus(20);return r};const ms=__arac('pikap','#34383c');const v=__v0;const A=v.h+(0.62),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.55,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return ms"
   },
   {
-   "ad": "pikap_ar",
-   "p": 1,
-   "kare": 2,
-   "olc": 0,
-   "js": "const v=__v0;const A=v.h+(2.55),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.7,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
-  },
-  {
    "ad": "pikap_ic",
    "p": 1,
    "kare": 2,
    "olc": 1,
    "js": "__sab=null;VKM.i=2;S.ly=S.lp=0;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return [__v0.M.ic.ana.geometry.attributes.position.count,__v0.M.ic.ana.geometry.index.count/3]"
+  },
+  {
+   "ad": "pikap_asa",
+   "p": 1,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=.28;S.lp=-.42;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
    "ad": "pikap_sag",
@@ -258,18 +370,25 @@
    "js": "__sab=null;VKM.i=2;S.ly=1.0;S.lp=-.22;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
+   "ad": "pikap_sol",
+   "p": 1,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=-.95;S.lp=-.12;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
+   "ad": "pikap_arka",
+   "p": 1,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=2.7;S.lp=-.1;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
    "ad": "steysin_on",
    "p": 2,
    "kare": 2,
    "olc": 1,
    "js": "if(!window.__dt_)window.__dt_={};for(let i=0;i<300&&!ANI.ok3;i++){__sus(1);await new Promise(r=>setTimeout(r,20))}\nwindow.__arac=(tip,renk)=>{if(window.__v0){const o=window.__v0;VHC.ak=null;o.M&&VHC.birak_(o);o.kutu(0);VHC.A.splice(VHC.A.indexOf(o),1);VHC.B.delete(o.id);const a=VHC.yk.indexOf(o);if(a>=0)VHC.yk.splice(a,1)}__don('meydan');OYN.d==='BISIKLET'&&OYN.in();const q=window.__q??=VHC.yerBul(S.x+30,S.z-10,{W:1.05,L:6.2},170);const v=window.__v0=new Arac({id:'dnm_'+tip,tip,x:q[0],z:q[1],h:q[2],renk,ad:VPH.TIP[tip].ad,erisim:'kendi',hep:1});VHC.ekle(v);v.durum='OCCUPIED';const t0=performance.now();VHC.modele(v);v.kutu(0);VHC.ak=v;v.kol=0;v.surucu='oyuncu';OYN.d='ARACTA';S.mode='ride';S.x=v.x;S.z=v.z;v.motor=1;v.far=1;VKM.i=0;S.ly=S.lp=0;const r=Math.round(performance.now()-t0);__sus(20);return r};const ms=__arac('steysin','#39465c');const v=__v0;const A=v.h+(0.62),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.55,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return ms"
-  },
-  {
-   "ad": "steysin_ar",
-   "p": 2,
-   "kare": 2,
-   "olc": 0,
-   "js": "const v=__v0;const A=v.h+(2.55),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.7,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
    "ad": "steysin_ic",
@@ -279,11 +398,32 @@
    "js": "__sab=null;VKM.i=2;S.ly=S.lp=0;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return [__v0.M.ic.ana.geometry.attributes.position.count,__v0.M.ic.ana.geometry.index.count/3]"
   },
   {
+   "ad": "steysin_asa",
+   "p": 2,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=.28;S.lp=-.42;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
    "ad": "steysin_sag",
    "p": 2,
    "kare": 2,
    "olc": 0,
    "js": "__sab=null;VKM.i=2;S.ly=1.0;S.lp=-.22;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
+   "ad": "steysin_sol",
+   "p": 2,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=-.95;S.lp=-.12;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
+   "ad": "steysin_arka",
+   "p": 2,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=2.7;S.lp=-.1;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
    "ad": "luks_on",
@@ -293,18 +433,18 @@
    "js": "if(!window.__dt_)window.__dt_={};for(let i=0;i<300&&!ANI.ok3;i++){__sus(1);await new Promise(r=>setTimeout(r,20))}\nwindow.__arac=(tip,renk)=>{if(window.__v0){const o=window.__v0;VHC.ak=null;o.M&&VHC.birak_(o);o.kutu(0);VHC.A.splice(VHC.A.indexOf(o),1);VHC.B.delete(o.id);const a=VHC.yk.indexOf(o);if(a>=0)VHC.yk.splice(a,1)}__don('meydan');OYN.d==='BISIKLET'&&OYN.in();const q=window.__q??=VHC.yerBul(S.x+30,S.z-10,{W:1.05,L:6.2},170);const v=window.__v0=new Arac({id:'dnm_'+tip,tip,x:q[0],z:q[1],h:q[2],renk,ad:VPH.TIP[tip].ad,erisim:'kendi',hep:1});VHC.ekle(v);v.durum='OCCUPIED';const t0=performance.now();VHC.modele(v);v.kutu(0);VHC.ak=v;v.kol=0;v.surucu='oyuncu';OYN.d='ARACTA';S.mode='ride';S.x=v.x;S.z=v.z;v.motor=1;v.far=1;VKM.i=0;S.ly=S.lp=0;const r=Math.round(performance.now()-t0);__sus(20);return r};const ms=__arac('luks','#15161a');const v=__v0;const A=v.h+(0.62),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.55,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return ms"
   },
   {
-   "ad": "luks_ar",
-   "p": 3,
-   "kare": 2,
-   "olc": 0,
-   "js": "const v=__v0;const A=v.h+(2.55),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.7,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
-  },
-  {
    "ad": "luks_ic",
    "p": 3,
    "kare": 2,
    "olc": 1,
    "js": "__sab=null;VKM.i=2;S.ly=S.lp=0;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return [__v0.M.ic.ana.geometry.attributes.position.count,__v0.M.ic.ana.geometry.index.count/3]"
+  },
+  {
+   "ad": "luks_asa",
+   "p": 3,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=.28;S.lp=-.42;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
    "ad": "luks_sag",
@@ -314,18 +454,25 @@
    "js": "__sab=null;VKM.i=2;S.ly=1.0;S.lp=-.22;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
+   "ad": "luks_sol",
+   "p": 3,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=-.95;S.lp=-.12;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
+   "ad": "luks_arka",
+   "p": 3,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=2.7;S.lp=-.1;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
    "ad": "arazi_on",
    "p": 4,
    "kare": 2,
    "olc": 1,
    "js": "if(!window.__dt_)window.__dt_={};for(let i=0;i<300&&!ANI.ok3;i++){__sus(1);await new Promise(r=>setTimeout(r,20))}\nwindow.__arac=(tip,renk)=>{if(window.__v0){const o=window.__v0;VHC.ak=null;o.M&&VHC.birak_(o);o.kutu(0);VHC.A.splice(VHC.A.indexOf(o),1);VHC.B.delete(o.id);const a=VHC.yk.indexOf(o);if(a>=0)VHC.yk.splice(a,1)}__don('meydan');OYN.d==='BISIKLET'&&OYN.in();const q=window.__q??=VHC.yerBul(S.x+30,S.z-10,{W:1.05,L:6.2},170);const v=window.__v0=new Arac({id:'dnm_'+tip,tip,x:q[0],z:q[1],h:q[2],renk,ad:VPH.TIP[tip].ad,erisim:'kendi',hep:1});VHC.ekle(v);v.durum='OCCUPIED';const t0=performance.now();VHC.modele(v);v.kutu(0);VHC.ak=v;v.kol=0;v.surucu='oyuncu';OYN.d='ARACTA';S.mode='ride';S.x=v.x;S.z=v.z;v.motor=1;v.far=1;VKM.i=0;S.ly=S.lp=0;const r=Math.round(performance.now()-t0);__sus(20);return r};const ms=__arac('arazi','#6d7a4c');const v=__v0;const A=v.h+(0.62),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.55,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return ms"
-  },
-  {
-   "ad": "arazi_ar",
-   "p": 4,
-   "kare": 2,
-   "olc": 0,
-   "js": "const v=__v0;const A=v.h+(2.55),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.7,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
    "ad": "arazi_ic",
@@ -335,11 +482,32 @@
    "js": "__sab=null;VKM.i=2;S.ly=S.lp=0;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return [__v0.M.ic.ana.geometry.attributes.position.count,__v0.M.ic.ana.geometry.index.count/3]"
   },
   {
+   "ad": "arazi_asa",
+   "p": 4,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=.28;S.lp=-.42;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
    "ad": "arazi_sag",
    "p": 4,
    "kare": 2,
    "olc": 0,
    "js": "__sab=null;VKM.i=2;S.ly=1.0;S.lp=-.22;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
+   "ad": "arazi_sol",
+   "p": 4,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=-.95;S.lp=-.12;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
+   "ad": "arazi_arka",
+   "p": 4,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=2.7;S.lp=-.1;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   },
   {
    "ad": "mini_on",
@@ -349,13 +517,6 @@
    "js": "if(!window.__dt_)window.__dt_={};for(let i=0;i<300&&!ANI.ok3;i++){__sus(1);await new Promise(r=>setTimeout(r,20))}\nwindow.__arac=(tip,renk)=>{if(window.__v0){const o=window.__v0;VHC.ak=null;o.M&&VHC.birak_(o);o.kutu(0);VHC.A.splice(VHC.A.indexOf(o),1);VHC.B.delete(o.id);const a=VHC.yk.indexOf(o);if(a>=0)VHC.yk.splice(a,1)}__don('meydan');OYN.d==='BISIKLET'&&OYN.in();const q=window.__q??=VHC.yerBul(S.x+30,S.z-10,{W:1.05,L:6.2},170);const v=window.__v0=new Arac({id:'dnm_'+tip,tip,x:q[0],z:q[1],h:q[2],renk,ad:VPH.TIP[tip].ad,erisim:'kendi',hep:1});VHC.ekle(v);v.durum='OCCUPIED';const t0=performance.now();VHC.modele(v);v.kutu(0);VHC.ak=v;v.kol=0;v.surucu='oyuncu';OYN.d='ARACTA';S.mode='ride';S.x=v.x;S.z=v.z;v.motor=1;v.far=1;VKM.i=0;S.ly=S.lp=0;const r=Math.round(performance.now()-t0);__sus(20);return r};const ms=__arac('mini','#c9323a');const v=__v0;const A=v.h+(0.62),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.55,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return ms"
   },
   {
-   "ad": "mini_ar",
-   "p": 5,
-   "kare": 2,
-   "olc": 0,
-   "js": "const v=__v0;const A=v.h+(2.55),d=5.6;__sab=[v.x+Math.sin(A)*d,v.p.y+1.7,v.z-Math.cos(A)*d,v.x,v.p.y+0.8,v.z];for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
-  },
-  {
    "ad": "mini_ic",
    "p": 5,
    "kare": 2,
@@ -363,12 +524,33 @@
    "js": "__sab=null;VKM.i=2;S.ly=S.lp=0;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}return [__v0.M.ic.ana.geometry.attributes.position.count,__v0.M.ic.ana.geometry.index.count/3]"
   },
   {
+   "ad": "mini_asa",
+   "p": 5,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=.28;S.lp=-.42;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
    "ad": "mini_sag",
    "p": 5,
    "kare": 2,
    "olc": 0,
    "js": "__sab=null;VKM.i=2;S.ly=1.0;S.lp=-.22;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
+   "ad": "mini_sol",
+   "p": 5,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=-.95;S.lp=-.12;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
+  },
+  {
+   "ad": "mini_arka",
+   "p": 5,
+   "kare": 2,
+   "olc": 0,
+   "js": "__sab=null;VKM.i=2;S.ly=2.7;S.lp=-.1;for(let i=0;i<3;i++){__sus(10);await new Promise(r=>setTimeout(r,3))}"
   }
  ],
- "cikti": "sa1"
+ "cikti": "sa2"
 }
