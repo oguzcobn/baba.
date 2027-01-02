@@ -1,5 +1,5 @@
 {
- "parca": 12,
+ "parca": 7,
  "eski": false,
  "iz": 0,
  "w": 960,
@@ -47,130 +47,39 @@
    "hud": 1
   },
   {
-   "ad": "y05",
-   "p": 5,
-   "js": "const a=h2(105,7),b=h2(105,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "y12",
-   "p": 5,
-   "js": "const a=h2(112,7),b=h2(112,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "y14",
-   "p": 6,
-   "js": "const a=h2(114,7),b=h2(114,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "y09",
-   "p": 6,
-   "js": "const a=h2(109,7),b=h2(109,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5
-  },
-  {
-   "ad": "m_tas1",
-   "js": "const T=SHL.K;const tl=[...T.values()].filter(q=>q.ad.startsWith('tas')).flatMap(q=>q.L);const t=tl[.15*tl.length|0];S.x=t[0];S.z=t[2];S.y=ground(S.x,S.z);S.v=0;S.mode='ride';setSky(0);__sab=[t[0]+7,t[1]+3.2,t[2]+-7,t[0],t[1],t[2]];for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return t",
-   "kare": 6,
-   "p": 7
-  },
-  {
-   "ad": "m_ganita",
-   "kare": 5,
-   "js": "__sab=null;__don('ganita');setSky(2);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,skyI]",
-   "p": 7
-  },
-  {
-   "ad": "m_meydan",
-   "kare": 5,
-   "js": "__don('meydan');setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,skyI]",
-   "p": 8
-  },
-  {
-   "ad": "m_gece",
-   "kare": 5,
-   "js": "__don('meydan');setSky(2);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,skyI]",
-   "p": 8
-  },
-  {
-   "ad": "t_y05",
-   "p": 9,
-   "js": "const a=h2(105,7),b=h2(105,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5,
-   "tel": 1
-  },
-  {
-   "ad": "t_y09",
-   "p": 9,
-   "js": "const a=h2(109,7),b=h2(109,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5,
-   "tel": 1
-  },
-  {
-   "ad": "t_y16",
-   "p": 9,
-   "js": "const a=h2(116,7),b=h2(116,13),K=RD.filter(r=>r.p.length>6&&r.p.length<4000),r=K[a*K.length|0],j=2+(b*(r.p.length-4)|0),q=r.p[j],t=r.tan[j];S.x=q[0];S.z=q[1];S.h=Math.atan2(t[0],-t[1]);S.y=ground(S.x,S.z);S.v=0;setSky(0);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,S.y|0,r.w]",
-   "kare": 5,
-   "tel": 1
-  },
-  {
-   "ad": "t_tas1",
-   "js": "const T=SHL.K;const tl=[...T.values()].filter(q=>q.ad.startsWith('tas')).flatMap(q=>q.L);const t=tl[.15*tl.length|0];S.x=t[0];S.z=t[2];S.y=ground(S.x,S.z);S.v=0;S.mode='ride';setSky(0);__sab=[t[0]+7,t[1]+3.2,t[2]+-7,t[0],t[1],t[2]];for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return t",
-   "kare": 6,
-   "p": 9,
-   "tel": 1
-  },
-  {
    "ad": "t_surus",
-   "p": 10,
+   "p": 5,
    "js": "__don('meydan');for(let i=0;i<300&&!ANI.ok3;i++){__sus(1);await new Promise(r=>setTimeout(r,20))}const L=VHC.A.filter(v=>!v.iki&&!v.tekne&&v.hasar<50).sort((a,b)=>Math.hypot(a.x-S.x,a.z-S.z)-Math.hypot(b.x-S.x,b.z-S.z)).slice(0,5),R_=[];if(OYN.d==='BISIKLET')OYN.in();for(let i=0;i<4;i++)__sus(60);\nfor(const v of L){const w=v.w(-v.W-1.2,.2);S.x=w[0];S.z=w[2];S.y=ground(w[0],w[2]);S.v=0;__sus(20);v.erisim='acik';VHC.bin(v,0);for(let i=0;i<12;i++){__sus(60);await new Promise(r=>setTimeout(r,5))}const x0=v.x,z0=v.z;key.up=1;let m=0;for(let i=0;i<8;i++){__sus(30);m=Math.max(m,v.hiz())}const r={ad:v.tip,d:OYN.d,mt:v.motor,vt:v.p.vites,gz:v.p.gaz,yk:v.yakit,hs:v.hasar,enh:+m.toFixed(2),yol:+Math.hypot(v.x-x0,v.z-z0).toFixed(1),hata:[S.x,S.z].map(Math.round)};R_.push(r);if(m>4)break;key.up=0;key.dn=1;for(let i=0;i<8;i++)__sus(30);r.ger=+Math.hypot(v.x-x0,v.z-z0).toFixed(1);key.dn=0;VHC.in_&&0;try{VHC.in(v)}catch(e){r.in=e.message}for(let i=0;i<5;i++)__sus(60);if(OYN.d==='ARACTA')break}return R_",
    "kare": 12,
    "tel": 1
   },
   {
    "ad": "t_surus_ic",
-   "p": 10,
+   "p": 5,
    "js": "VKM.i=2;__sus(20);return [VKM.i,VHC.ak&&VHC.ak.hiz()]",
    "kare": 10,
    "tel": 1
   },
   {
    "ad": "t_gece_meydan",
-   "p": 10,
+   "p": 5,
    "js": "key.up=0;VKM.i=0;setSky(2);__don('meydan');for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,2))}return 1",
    "kare": 8,
    "tel": 1
   },
   {
    "ad": "t_yagmur",
-   "p": 10,
+   "p": 5,
    "tel": 1,
    "js": "__don('meydan');SAAT.kur(12);HAV.degis?.('yagmur',1);for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}return [S.x|0,S.z|0,skyI]",
    "kare": 8
   },
   {
-   "ad": "t_b_macka",
-   "p": 11,
-   "tel": 1,
-   "js": "__sab=null;setSky(0);await MCK.git([150,120],'macka');S.mode='ride';for(let i=0;i<20;i++){__sus(6);await new Promise(r=>setTimeout(r,5))}key.up=1;for(let i=0;i<12;i++)__sus(30);key.up=0;return MCK.id",
-   "kare": 6
-  },
-  {
-   "ad": "t_b_akca",
-   "p": 11,
-   "tel": 1,
-   "js": "__sab=null;setSky(0);await MCK.git([150,120],'akca');S.mode='ride';for(let i=0;i<20;i++){__sus(6);await new Promise(r=>setTimeout(r,5))}key.up=1;for(let i=0;i<12;i++)__sus(30);key.up=0;return MCK.id",
-   "kare": 6
-  },
-  {
-   "ad": "t_b_guzelce",
-   "p": 11,
-   "tel": 1,
-   "js": "__sab=null;setSky(0);await MCK.git([150,120],'guzelce');S.mode='ride';for(let i=0;i<20;i++){__sus(6);await new Promise(r=>setTimeout(r,5))}key.up=1;for(let i=0;i<12;i++)__sus(30);key.up=0;return MCK.id",
-   "kare": 6
+   "ad": "yuzme",
+   "p": 6,
+   "js": "__sab=null;const t=[...SHL.K.values()].filter(q=>q.ad.startsWith('tas')).flatMap(q=>q.L)[40];if(OYN.d==='BISIKLET')OYN.in();for(let i=0;i<5;i++)__sus(60);let z=t[2],x=t[0];while(inland(x,z)>-30&&z>t[2]-200)z-=2;S.x=x;S.z=z;S.y=ground(x,z)+1;for(let i=0;i<8;i++){__sus(20);await new Promise(r=>setTimeout(r,3))}key.up=1;for(let i=0;i<10;i++)__sus(30);key.up=0;return [OYN.d,S.x|0,S.y.toFixed(1),S.z|0]",
+   "kare": 5
   }
  ],
- "cikti": "rk13"
+ "cikti": "rk14"
 }
