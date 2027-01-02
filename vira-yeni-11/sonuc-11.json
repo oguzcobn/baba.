@@ -1,0 +1,170 @@
+[
+ {
+  "tel": 1,
+  "sure": 34792,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    5102
+   ],
+   [
+    "Binalar yükseliyor",
+    5235
+   ],
+   [
+    "Sokak araları doluyor",
+    8160
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    12603
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    12619
+   ],
+   [
+    "Arazi seriliyor",
+    13304
+   ],
+   [
+    "Asfalt dökülüyor",
+    15449
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    17279
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    20762
+   ],
+   [
+    "Kampüsler kuruluyor",
+    20995
+   ],
+   [
+    "Boztepe kuruluyor",
+    21245
+   ],
+   [
+    "Mahalleler kuruluyor",
+    21482
+   ],
+   [
+    "Yollar çiziliyor",
+    22805
+   ],
+   [
+    "Sera Gölü doluyor",
+    23133
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    23370
+   ],
+   [
+    "Dükkânlar açılıyor",
+    23689
+   ],
+   [
+    "Trafik başlıyor",
+    23769
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    23838
+   ],
+   [
+    "Harita çiziliyor",
+    23842
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    23935
+   ],
+   [
+    "Meydan hazırlanıyor",
+    25690
+   ],
+   [
+    "Son hazırlık",
+    26893
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    29323
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "t_b_macka",
+  "sonuc": "macka",
+  "olc": {
+   "cagri": 194,
+   "ucgen": 248140,
+   "cizms": 19,
+   "prog": 108,
+   "geo": 2236,
+   "doku": 583,
+   "js": 377,
+   "gtex": 387,
+   "gbuf": 329,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 12,
+  "konsol": []
+ },
+ {
+  "ad": "t_b_akca",
+  "sonuc": "akca",
+  "olc": {
+   "cagri": 278,
+   "ucgen": 387552,
+   "cizms": 14,
+   "prog": 109,
+   "geo": 2673,
+   "doku": 585,
+   "js": 478,
+   "gtex": 388,
+   "gbuf": 355,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 7,
+  "konsol": []
+ },
+ {
+  "ad": "t_b_guzelce",
+  "sonuc": "guzelce",
+  "olc": {
+   "cagri": 260,
+   "ucgen": 768822,
+   "cizms": 16,
+   "prog": 113,
+   "geo": 2793,
+   "doku": 585,
+   "js": 436,
+   "gtex": 388,
+   "gbuf": 383,
+   "grb": 10,
+   "kal": 2,
+   "pr": 0.944,
+   "w": 390,
+   "h": 844
+  },
+  "sn": 8,
+  "konsol": []
+ }
+]

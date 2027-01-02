@@ -1,0 +1,128 @@
+[
+ {
+  "tel": 1,
+  "sure": 49209,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    7957
+   ],
+   [
+    "Binalar yükseliyor",
+    8159
+   ],
+   [
+    "Sokak araları doluyor",
+    13418
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    18671
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    18719
+   ],
+   [
+    "Arazi seriliyor",
+    19579
+   ],
+   [
+    "Asfalt dökülüyor",
+    22594
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    25216
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    30048
+   ],
+   [
+    "Kampüsler kuruluyor",
+    30450
+   ],
+   [
+    "Boztepe kuruluyor",
+    30817
+   ],
+   [
+    "Mahalleler kuruluyor",
+    31106
+   ],
+   [
+    "Yollar çiziliyor",
+    33055
+   ],
+   [
+    "Sera Gölü doluyor",
+    33527
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    33795
+   ],
+   [
+    "Dükkânlar açılıyor",
+    34264
+   ],
+   [
+    "Trafik başlıyor",
+    34358
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    34467
+   ],
+   [
+    "Harita çiziliyor",
+    34478
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    34638
+   ],
+   [
+    "Meydan hazırlanıyor",
+    36855
+   ],
+   [
+    "Son hazırlık",
+    38237
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    42635
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "t_surus",
+  "hata": "page.evaluate: TypeError: Cannot read properties of undefined (reading 'x')\n    at Object.bul (http://127.0.0.1:8123/games/trabzon-bisiklet/alt.js?v=40:13:205)\n    at Object.ust (http://127.0.0.1:8123/games/trabzon-bisiklet/alt.js?v=40:35:48)\n    at ground (http://127.0.0.1:8123/games/trabzon-bisiklet/world.js?v=82:462:127)\n    at Object.kamera (http://127.0.0.1:8123/games/trabzon-bisiklet/player.js?v=81:232:270)\n    at camera (http://127.0.0.1:8123/games/trabzon-bisiklet/app.js?v=82:220:38)\n    at frame (http://127.0.0.1:8123/games/trabzon-bisiklet/app.js?v=82:338:367)\n    at window.__sus (ev",
+  "sn": 11,
+  "konsol": []
+ },
+ {
+  "ad": "t_surus_ic",
+  "hata": "page.evaluate: TypeError: Cannot read properties of undefined (reading 'x')\n    at Object.bul (http://127.0.0.1:8123/games/trabzon-bisiklet/alt.js?v=40:13:205)\n    at Object.ust (http://127.0.0.1:8123/games/trabzon-bisiklet/alt.js?v=40:35:48)\n    at ground (http://127.0.0.1:8123/games/trabzon-bisiklet/world.js?v=82:462:127)\n    at Object.kamera (http://127.0.0.1:8123/games/trabzon-bisiklet/player.js?v=81:232:270)\n    at camera (http://127.0.0.1:8123/games/trabzon-bisiklet/app.js?v=82:220:38)\n    at frame (http://127.0.0.1:8123/games/trabzon-bisiklet/app.js?v=82:338:367)\n    at window.__sus (ev",
+  "sn": 0,
+  "konsol": []
+ },
+ {
+  "ad": "t_gece_meydan",
+  "hata": "page.evaluate: TypeError: Cannot read properties of undefined (reading 'x')\n    at Object.bul (http://127.0.0.1:8123/games/trabzon-bisiklet/alt.js?v=40:13:205)\n    at Object.ust (http://127.0.0.1:8123/games/trabzon-bisiklet/alt.js?v=40:35:48)\n    at ground (http://127.0.0.1:8123/games/trabzon-bisiklet/world.js?v=82:462:127)\n    at Object.kamera (http://127.0.0.1:8123/games/trabzon-bisiklet/player.js?v=81:232:270)\n    at camera (http://127.0.0.1:8123/games/trabzon-bisiklet/app.js?v=82:220:38)\n    at frame (http://127.0.0.1:8123/games/trabzon-bisiklet/app.js?v=82:338:367)\n    at window.__sus (ev",
+  "sn": 0,
+  "konsol": []
+ },
+ {
+  "ad": "t_yagmur",
+  "hata": "page.evaluate: TypeError: Cannot read properties of undefined (reading 'x')\n    at Object.bul (http://127.0.0.1:8123/games/trabzon-bisiklet/alt.js?v=40:13:205)\n    at Object.ust (http://127.0.0.1:8123/games/trabzon-bisiklet/alt.js?v=40:35:48)\n    at ground (http://127.0.0.1:8123/games/trabzon-bisiklet/world.js?v=82:462:127)\n    at Object.kamera (http://127.0.0.1:8123/games/trabzon-bisiklet/player.js?v=81:232:270)\n    at camera (http://127.0.0.1:8123/games/trabzon-bisiklet/app.js?v=82:220:38)\n    at frame (http://127.0.0.1:8123/games/trabzon-bisiklet/app.js?v=82:338:367)\n    at window.__sus (ev",
+  "sn": 0,
+  "konsol": []
+ }
+]

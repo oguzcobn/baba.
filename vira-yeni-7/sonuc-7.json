@@ -1,0 +1,158 @@
+[
+ {
+  "tel": 0,
+  "sure": 93712,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    9165
+   ],
+   [
+    "Binalar yükseliyor",
+    9526
+   ],
+   [
+    "Sokak araları doluyor",
+    14198
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    20738
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    20777
+   ],
+   [
+    "Arazi seriliyor",
+    23164
+   ],
+   [
+    "Asfalt dökülüyor",
+    26849
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    30561
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    35814
+   ],
+   [
+    "Kampüsler kuruluyor",
+    35967
+   ],
+   [
+    "Boztepe kuruluyor",
+    36540
+   ],
+   [
+    "Mahalleler kuruluyor",
+    36973
+   ],
+   [
+    "Yollar çiziliyor",
+    46167
+   ],
+   [
+    "Sera Gölü doluyor",
+    46635
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    46828
+   ],
+   [
+    "Dükkânlar açılıyor",
+    47288
+   ],
+   [
+    "Trafik başlıyor",
+    47415
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    47650
+   ],
+   [
+    "Harita çiziliyor",
+    47666
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    47849
+   ],
+   [
+    "Meydan hazırlanıyor",
+    59855
+   ],
+   [
+    "Son hazırlık",
+    74495
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    74905
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "m_tas1",
+  "sonuc": [
+   64.1,
+   3.0462305860408234,
+   -528.4,
+   2.4416112045822955,
+   1.5223058604082325
+  ],
+  "olc": {
+   "cagri": 1117,
+   "ucgen": 3557601,
+   "cizms": 31,
+   "prog": 131,
+   "geo": 5095,
+   "doku": 589,
+   "js": 586,
+   "gtex": 1661,
+   "gbuf": 667,
+   "grb": 29,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 50,
+  "konsol": []
+ },
+ {
+  "ad": "m_ganita",
+  "sonuc": [
+   356,
+   -308,
+   2
+  ],
+  "olc": {
+   "cagri": 264,
+   "ucgen": 902628,
+   "cizms": 16,
+   "prog": 137,
+   "geo": 5110,
+   "doku": 596,
+   "js": 624,
+   "gtex": 1796,
+   "gbuf": 669,
+   "grb": 29,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 22,
+  "konsol": []
+ }
+]
