@@ -40,7 +40,7 @@ const HFF={T:[],k:0,mb:0,sc:null,is:0,
  /* sorunsuz geçen iki dakika: bir sonraki açılış bir basamak daha iyi olabilir */
  oyunda(){if(TEL)setTimeout(HFF.temiz,120000)},
  /* yüklenince kopyayı bırak; sonradan yeniden çizilen doku: t.din=1 */
- sal(t){/* bilgisayarda da: kopyalar yaklaşık 1 GB tutuyordu */if(TEL)HFF.T.push(t);t.onUpdate=()=>{if(t.din)return;const c=t.image;t.onUpdate=null;if(c&&c.getContext)c.width=c.height=1;else if(TEL){t.source.data={width:c.width,height:c.height};HFF.birak(c)}};return t},
+ sal(t){if(!TEL)return t;HFF.T.push(t);t.onUpdate=()=>{if(t.din)return;const c=t.image;t.onUpdate=null;if(c&&c.getContext)requestAnimationFrame(()=>{if(!t.din)c.width=c.height=1});else{t.source.data={width:c.width,height:c.height};HFF.birak(c)}};return t},
  /* ekran kartına giden resmin boyu: en büyük belleği dokular tutuyordu (550 MB). Orta kipte yarı, en hafif kipte daha da küçük */
  boy(t){const c=t.image,w=c?.width,h=c?.height;if(!TEL||!HFF.k||t.din||t.kck||!w||!h||t.isDataTexture||!(c.getContext||c instanceof HTMLImageElement||(window.ImageBitmap&&c instanceof ImageBitmap)))return;t.kck=1;const p=w*h,e=HFF.k>1?1:0;let s=1;if(w>2600)s=e?.5:.75;else if(p>9e5)s=e?.35:.5;else if(p>=1.2e5)s=e?.5:.7;if(s<1){const y=HFF.kucult(c,s);if(c.getContext&&!t.ortak)c.width=1;t.image=y}},
  /* çözülmüş resmi bırak */

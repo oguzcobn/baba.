@@ -187,7 +187,7 @@ function denizTik(t){if(!GEM.length)return;const cx=cam.position.x,cz=cam.positi
 function dereMat(spd=1.15){
  DZ._dm??={};if(DZ._dm[spd])return DZ._dm[spd];
  const u=Object.assign({},U,{spd:{value:spd}});
- return DZ._dm[spd]=new THREE.ShaderMaterial({uniforms:u,vertexColors:true,transparent:true,depthWrite:true,side:THREE.DoubleSide,
+ return DZ._dm[spd]=new THREE.ShaderMaterial({uniforms:u,vertexColors:true,transparent:true,depthWrite:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,
   vertexShader:`uniform float t,spd;varying vec3 vW,vC;varying vec2 vU;
   void main(){vU=uv;vC=color;vec3 p=position;float r=(sin(uv.y*1.25-t*3.6*spd+uv.x*5.2)+.6*sin(uv.y*2.7-t*5.4*spd-uv.x*3.7))*.024*color.g;p.y+=r;vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:SKG+GL_+`uniform float t,spd,fd,si;uniform vec3 fc,dc;uniform sampler2D dtx;varying vec3 vW,vC;varying vec2 vU;
