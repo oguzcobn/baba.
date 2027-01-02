@@ -22,9 +22,13 @@ const UZL={E:[.06,.12,.25,.5,1,2,4],L:[],i:0,
   for(const k of['P','N','C']){const s=b[k],d=new Float32Array(s.length);let o=0;for(const q of Q){d.set(s.d.subarray(q[0]*3,(q[0]+q[1])*3),o);o+=q[1]*3}s.d=d}
   return UZL.E.map(e=>{let t=0;for(const q of Q){if(q[2]<=e)break;t+=q[1]}return t})},
  ekle(o){for(const m of[o,...o.children]){const g=m.geometry,T=g.userData.T;if(!T)continue;const n=g.attributes.position.count;if(T[T.length-1]>n*.93)continue;if(!g.boundingSphere)g.computeBoundingSphere();UZL.L.push({m,T,n,s:null,k:-1})}},
- tik(){const L=UZL.L;if(!L.length)return;const c=cam.position,K=1.25*2*Math.tan(cam.fov*Math.PI/360)/Math.max(300,innerHeight*(R.getPixelRatio()||1)),N=Math.ceil(L.length/12);
+ /* Faz 4: kamera yerinden oynamadıysa tam tur bittiğinde drawRange taraması atlanır */
+ tik(){const L=UZL.L;if(!L.length)return;const c=cam.position,cx=c.x,cy=c.y,cz=c.z,K=1.25*2*Math.tan(cam.fov*Math.PI/360)/Math.max(300,innerHeight*(R.getPixelRatio()||1));
+  if(UZL.n===0&&Math.abs(K-(UZL.K_||0))<1e-5){const dx=cx-(UZL.x??1e9),dy=cy-(UZL.y??1e9),dz=cz-(UZL.z??1e9);if(dx*dx+dy*dy+dz*dz<1)return}
+  UZL.n=((UZL.n||0)+1)%12;if(UZL.n===0){UZL.x=cx;UZL.y=cy;UZL.z=cz;UZL.K_=K}
+  const N=Math.ceil(L.length/12);
   for(let j=0;j<N;j++){const e=L[UZL.i=(UZL.i+1)%L.length],g=e.m.geometry;if(!g.boundingSphere)continue;if(!e.s){e.s=new THREE.Vector3;e.m.updateWorldMatrix(true,false)}
-   const p=e.s.copy(g.boundingSphere.center).applyMatrix4(e.m.matrixWorld),s=(Math.hypot(p.x-c.x,p.y-c.y,p.z-c.z)-g.boundingSphere.radius)*K;let k=-1;while(k+1<e.T.length&&s>UZL.E[k+1]*(k+1>e.k?1.06:.94))k++;if(k!==e.k){e.k=k;g.setDrawRange(0,k<0?Infinity:e.T[k])}}}};
+   const p=e.s.copy(g.boundingSphere.center).applyMatrix4(e.m.matrixWorld),dx=p.x-cx,dy=p.y-cy,dz=p.z-cz,s=(Math.sqrt(dx*dx+dy*dy+dz*dz)-g.boundingSphere.radius)*K;let k=-1;while(k+1<e.T.length&&s>UZL.E[k+1]*(k+1>e.k?1.06:.94))k++;if(k!==e.k){e.k=k;g.setDrawRange(0,k<0?Infinity:e.T[k])}}}};
 /* telefonda doku tuvalleri işlemcide çizilir: binlerce küçük benek ekran kartı tuvalinde saniyeler alıyor, sonuç zaten karta ayrıca yükleniyor */
 const CPU2=TEL?{willReadFrequently:true}:undefined;
 const HFF={T:[],k:0,mb:0,sc:null,is:0,

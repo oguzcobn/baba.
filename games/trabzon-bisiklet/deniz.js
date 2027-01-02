@@ -170,11 +170,93 @@ function denizKur(scene){
  {const M=[[1268,596],[1276,565],[1288,541],[1310,535],[1350,537],[1394,543]].map(q=>HS(...q));if(M.some(p=>inland(...p)<2)){const b=new Build(0,0,0);for(let i=1;i<M.length;i++){const a=M[i-1],e=M[i],l=Math.hypot(e[0]-a[0],e[1]-a[1]),r=Math.atan2(e[1]-a[1],e[0]-a[0]);b.box(l+3,5,5,'#a9a498',(a[0]+e[0])/2,-2,(a[1]+e[1])/2,-r)}b.done(scene);}}
  scene.traverse(o=>{if(o.userData.isik)(DZ.is??=[]).push(o.userData.isik)})}
 const _dz=typeof THREE==='undefined'?null:new THREE.Object3D;
-function denizTik(t){if(!GEM.length)return;water.position.set(cam.position.x,SY0,cam.position.z);const cx=cam.position.x,cz=cam.position.z,gc=G_.gece.value>.4;if(DZ.gc!==gc){DZ.gc=gc;for(const o of DZ.is)o.visible=gc}
- for(const e of GEM){if(e.sur){e.m.visible=true;continue}let x,z,a;if(e.h){const l=e.h[1]-e.h[0],s=((e.o*l+e.v*t)%l+l)%l;x=e.h[0]+s;z=e.h[2]+Math.sin(x*.0006+e.f)*90;a=Math.atan2(Math.cos(x*.0006+e.f)*.054*Math.sign(e.v),Math.sign(e.v))}
+function denizTik(t){if(!GEM.length)return;const cx=cam.position.x,cz=cam.position.z;water.position.set(cx,SY0,cz);if(cz>15e3){if(DZ.top)DZ.top.visible=false;if(DZ.mar)DZ.mar.visible=false;return}
+ const gc=G_.gece.value>.4,tk=(DZ._f=(DZ._f||0)+1);if(DZ.gc!==gc){DZ.gc=gc;for(let i=0;i<DZ.is.length;i++)DZ.is[i].visible=gc}
+ for(let i=0;i<GEM.length;i++){const e=GEM[i];if(e.sur){e.m.visible=true;continue}let x,z,a;if(e.h){const l=e.h[1]-e.h[0],s=((e.o*l+e.v*t)%l+l)%l;x=e.h[0]+s;z=e.h[2]+Math.sin(x*.0006+e.f)*90;a=Math.atan2(Math.cos(x*.0006+e.f)*.054*Math.sign(e.v),Math.sign(e.v))}
   else if(e.el){const q=e.f+t*e.w,s=Math.sign(e.w);x=e.el[0]+Math.cos(q)*e.el[2];z=e.el[1]+Math.sin(q)*e.el[3];a=Math.atan2(Math.cos(q)*e.el[3]*s,-Math.sin(q)*e.el[2]*s)}else{x=e.p[0];z=e.p[1];a=e.a+Math.sin(t*.05+e.f)*(e.L>60?.05:.09)}
-  e.x=x;e.z=z;e.yon=a;const D=Math.hypot(x-cx,z-cz),g=D<(e.L>60?8800:e.L>20?4200:2300);e.m.visible=g;if(e.iz)e.iz.visible=g&&D<(e.L>60?6500:2600);if(!g)continue;
+  e.x=x;e.z=z;e.yon=a;const dx=x-cx,dz=z-cz,d2=dx*dx+dz*dz,mD=e.L>60?8800:e.L>20?4200:2300,g=d2<mD*mD;e.m.visible=g;if(e.iz){const iD=e.L>60?6500:2600;e.iz.visible=g&&d2<iD*iD}if(!g)continue;
+  if(d2>1440000&&((tk+i)&1)&&e._ok)continue;e._ok=1;
   const m=1-.9*sakin(x,z),c=Math.cos(a),s=Math.sin(a),l=e.L*.38,b=e.B*.42,bu=e.L>60?.22:1,y0=dalgaY(x+c*l,z+s*l,t,m),y1=dalgaY(x-c*l,z-s*l,t,m),y2=dalgaY(x-s*b,z+c*b,t,m),y3=dalgaY(x+s*b,z-c*b,t,m);
   e.m.position.set(x,SY0+(y0+y1+y2+y3)/4*bu,z);e.m.rotation.set(0,-a,0);e.m.rotateZ(Math.atan2(y0-y1,2*l)*(e.L>60?.5:.85));e.m.rotateX(clamp(Math.atan2(y3-y2,2*b)*(e.L>60?.25:.6),-.22,.22)*-1+Math.sin(t*(e.L>60?.5:1.15)+e.f)*(e.L>60?.008:.03)*m);if(e.iz){e.iz.position.set(x,SY0,z);e.iz.rotation.y=-a}}
- const yk=Math.hypot(DZ.ag[0]-cx,DZ.ag[1]-cz)<2600||DZ.tl.some((q,i)=>i%9===0&&Math.abs(q[0]-cx)<900&&Math.abs(q[1]-cz)<900);DZ.top.visible=yk;if(yk){DZ.tl.forEach((q,i)=>{const m=1-.9*sakin(q[0],q[1]);_dz.position.set(q[0],SY0+dalgaY(q[0],q[1],t,m)+q[2]*.3,q[1]);_dz.rotation.set(0,0,0);_dz.scale.setScalar(q[2]);_dz.updateMatrix();DZ.top.setMatrixAt(i,_dz.matrix)});DZ.top.instanceMatrix.needsUpdate=true}
- DZ.ml.forEach((q,i)=>{const c=q.c.el?[q.c.x,q.c.z]:q.c,a=q.f+t*q.w,r=q.r*(1+.25*Math.sin(t*.11+q.g)),s=Math.sign(q.w),fl=Math.sin(t*(6+q.g*.4)+q.f)*sm(-.2,.4,Math.sin(t*.5+q.g))+.35;_dz.position.set(c[0]+Math.cos(a)*r,q.h+Math.sin(t*.4+q.g)*2.5,c[1]+Math.sin(a)*r);_dz.rotation.set(0,-Math.atan2(Math.cos(a)*s,-Math.sin(a)*s),0);_dz.rotateX(s*.35);_dz.scale.set(1,fl,1);_dz.updateMatrix();DZ.mar.setMatrixAt(i,_dz.matrix)});DZ.mar.instanceMatrix.needsUpdate=true}
+ let yk=(DZ.ag[0]-cx)**2+(DZ.ag[1]-cz)**2<1960000;if(!yk){for(let i=0;i<DZ.tl.length;i+=9){const q=DZ.tl[i];if(Math.abs(q[0]-cx)<850&&Math.abs(q[1]-cz)<850){yk=true;break}}}
+ DZ.top.visible=yk;if(yk&&((tk&1)===0||!DZ._top)){DZ._top=1;for(let i=0;i<DZ.tl.length;i++){const q=DZ.tl[i],m=1-.9*sakin(q[0],q[1]);_dz.position.set(q[0],SY0+dalgaY(q[0],q[1],t,m)+q[2]*.3,q[1]);_dz.rotation.set(0,0,0);_dz.scale.setScalar(q[2]);_dz.updateMatrix();DZ.top.setMatrixAt(i,_dz.matrix)}DZ.top.instanceMatrix.needsUpdate=true}
+ let mY=false;for(let i=0;i<4&&i<DZ.ml.length;i++){const q=DZ.ml[i],c=q.c.el?[q.c.x,q.c.z]:q.c,dx=c[0]-cx,dz=c[1]-cz;if(dx*dx+dz*dz<3240000){mY=true;break}}
+ DZ.mar.visible=mY;if(mY&&((tk&1)===0||!DZ._mar)){DZ._mar=1;for(let i=0;i<DZ.ml.length;i++){const q=DZ.ml[i],c=q.c.el?q.c:q.c,cx_=q.c.el?c.x:c[0],cz_=q.c.el?c.z:c[1],a=q.f+t*q.w,r=q.r*(1+.25*Math.sin(t*.11+q.g)),s=Math.sign(q.w),fl=Math.sin(t*(6+q.g*.4)+q.f)*sm(-.2,.4,Math.sin(t*.5+q.g))+.35;_dz.position.set(cx_+Math.cos(a)*r,q.h+Math.sin(t*.4+q.g)*2.5,cz_+Math.sin(a)*r);_dz.rotation.set(0,-Math.atan2(Math.cos(a)*s,-Math.sin(a)*s),0);_dz.rotateX(s*.35);_dz.scale.set(1,fl,1);_dz.updateMatrix();DZ.mar.setMatrixAt(i,_dz.matrix)}DZ.mar.instanceMatrix.needsUpdate=true}}
+
+/* ==== Akan dere ve dağ akarsuyu gölgelendiricisi (dalga, yansıma, köpük, güneş parıltısı) ==== */
+function dereMat(spd=1.15){
+ DZ._dm??={};if(DZ._dm[spd])return DZ._dm[spd];
+ const u=Object.assign({},U,{spd:{value:spd}});
+ return DZ._dm[spd]=new THREE.ShaderMaterial({uniforms:u,vertexColors:true,transparent:true,depthWrite:true,side:THREE.DoubleSide,
+  vertexShader:`uniform float t,spd;varying vec3 vW,vC;varying vec2 vU;
+  void main(){vU=uv;vC=color;vec3 p=position;float r=(sin(uv.y*1.25-t*3.6*spd+uv.x*5.2)+.6*sin(uv.y*2.7-t*5.4*spd-uv.x*3.7))*.024*color.g;p.y+=r;vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:SKG+GL_+`uniform float t,spd,fd,si;uniform vec3 fc,dc;uniform sampler2D dtx;varying vec3 vW,vC;varying vec2 vU;
+  void main(){
+   vec3 V=cameraPosition-vW;float D=length(V);V/=max(D,1e-4);
+   float flow=t*spd;
+   vec2 u1=vec2(vU.x*.38,vU.y*.095-flow*.34);
+   vec2 u2=vec2(vU.x*.85+sin(vU.y*.22-flow*1.2)*.06,vU.y*.24-flow*.78);
+   vec2 u3=vec2(vU.x*1.75-cos(vU.y*.35-flow*1.6)*.05,vU.y*.58-flow*1.32);
+   vec4 A=texture2D(dtx,u1),B=texture2D(dtx,u2),C=texture2D(dtx,u3);
+   vec2 sl=((A.xy-.5)*.46+(B.xy-.5)*.42+(C.xy-.5)*.26)*(1.+vC.r*.95);
+   vec3 N=normalize(vec3(-sl.x,1.,-sl.y));
+   float nv=max(dot(N,V),.04);
+   float F=.03+.97*pow(1.-nv,4.2);
+   vec3 R=reflect(-V,N);R.y=abs(R.y)+.12;R=normalize(R);
+   vec3 skyR=min(gokL(R,2.8),vec3(2.1));
+   vec3 L=vec3(skK*1.4)*skT+dc*si*.12*max(sd.y,.15);
+   /* clear mountain stream: shallow emerald bank to deep turquoise center */
+   float mid=clamp(vC.g,0.,1.);
+   vec3 col=mix(vec3(.09,.22,.19),vec3(.032,.13,.15),mid)*L;
+   col=mix(col,skyR,F*.86);
+   /* sun glint */
+   vec3 H=normalize(V+sd);float spec=pow(max(dot(N,H),0.),140.)*max(sd.y,.08);
+   col+=dc*si*spec*2.4;
+   /* stream rapids and shore whitewater foam */
+   float kiyiF=smoothstep(.26,.04,min(vU.x,1.-vU.x))*smoothstep(.35,.72,B.w*.6+C.w*.5);
+   float akis=smoothstep(.54,.84,B.w*.55+C.w*.55)*(.28+vC.r*1.15);
+   float kop=clamp(kiyiF*.65+akis*(.45+vC.r*.85),0.,1.);
+   col=mix(col,vec3(.88,.93,.95)*L*1.05,kop*.82);
+   vec3 X=1.-exp(-fd*D*vec3(.80,1.,1.24));
+   col=mix(col,fc+dc*si*.04,X);
+   float alp=smoothstep(0.,.18,mid)*mix(.76,.94,clamp(F+kop*.5,0.,1.));
+   if(alp<.02)discard;
+   gl_FragColor=vec4(col,alp);
+   #include <tonemapping_fragment>
+   #include <colorspace_fragment>
+  }`});
+}
+
+/* ==== Birleşik su yüzeyi ve akıntı sorgusu (deniz, göl, tüm dereler) ==== */
+function suSeviye(x,z){
+ if(z>5e4){
+  if(!MCK||!MCK.ok)return null;
+  if(MCK.ustu&&MCK.ustu(x,z)!==null)return null;
+  if(MCK.kopru&&MCK.kopru(x,z)!==null)return null;
+  if(MCK.D8&&MCK.dn){const e=MCK.dn(x,z);if(e&&e[2]<1&&Math.abs(e[1])<12.4)return null}
+  if(MCK.suBilgi){const s=MCK.suBilgi(x,z);if(s)return s}
+  if(MCK.D?.gol&&typeof HDN!=='undefined'){
+   const Z=z-MCZ;for(const g of MCK.D.gol)if(HDN.uz(g.p,x,Z)[0]<.35)return{y:g.y,fx:0,fz:0,kind:'gol'};
+  }
+  if(MCK.deniz&&MCK.H&&MCK.h(x,z)<SY0+.15){
+   const wy=SY0+dalgaY(x,z,U.t.value,.28);return{y:wy,fx:.14,fz:.03,kind:'deniz'};
+  }
+  return null;
+ }
+ if(z>2e4){
+  return typeof suDereBilgi==='function'?suDereBilgi(x,z):null;
+ }
+ if(typeof mkY==='function'&&mkY(x,z)!==null)return null;
+ if(typeof inIsk==='function'&&inIsk(x,z))return null;
+ if(typeof LIMY==='function'&&LIMY(x,z))return null;
+ if(typeof bzY==='function'&&bzY(x,z)!==null)return null;
+ if(typeof KNB!=='undefined'&&KNB.ust&&KNB.ust(x,z,S.y+1)!==null)return null;
+ if(typeof GNT!=='undefined'&&GNT.ust&&GNT.ust(x,z,S.y+1)!==null)return null;
+ if(typeof VYD!=='undefined'&&VYD.ust&&VYD.ust(x,z,S.y+1)!==null)return null;
+ if(typeof golD==='function'&&golD(x,z)>-.2)return{y:LY,fx:0,fz:0,kind:'gol'};
+ if(typeof inland==='function'&&inland(x,z)<.8){
+  const m=.35*(1-.7*sakin(x,z));
+  return{y:SY0+dalgaY(x,z,U.t.value,m),fx:.16,fz:.02,kind:'deniz'};
+ }
+ return null;
+}

@@ -2,17 +2,18 @@
 /* ==== Oyuncu: bisikletten bağımsız yürüyen karakter ve hareket durum makinesi ====
    S.mode 'ride' kaldı: "oyuncu yerde" demektir; ses, ışık, ot, etiket ve harita S.x/S.z'yi okumayı sürdürür.
    OYN.d bisiklette mi, yürüyor mu, koşuyor mu, havada mı olduğunu tutar. Bisiklet bırakıldığı yerde kalır (OYN.bis). */
-const YERDE=['BEKLE','YURU','KOS','DEPAR','KONMA'],YG=['ZIPLA','DUS','YAKLAS','TIRMAN','EYLEM'];
+const YERDE=['BEKLE','YURU','KOS','DEPAR','KONMA'],YG=['ZIPLA','DUS','YAKLAS','TIRMAN','EYLEM','YUZ'];
 const DRM={
  BISIKLET:{g:['FREN','KAZA']},KAZA:{g:['KALKIS']},KALKIS:{g:['BEKLE']},FREN:{g:['INIS','BISIKLET']},INIS:{g:['BEKLE']},
  BEKLE:{g:['YURU','KOS','DEPAR',...YG]},YURU:{g:['BEKLE','KOS','DEPAR',...YG]},KOS:{g:['BEKLE','YURU','DEPAR',...YG]},DEPAR:{g:['BEKLE','YURU','KOS',...YG]},
- ZIPLA:{g:['DUS','KONMA','TIRMAN']},DUS:{g:['KONMA']},KONMA:{g:['BEKLE','YURU','KOS','DEPAR',...YG]},
+ ZIPLA:{g:['DUS','KONMA','TIRMAN','YUZ']},DUS:{g:['KONMA','YUZ']},KONMA:{g:['BEKLE','YURU','KOS','DEPAR',...YG]},
+ YUZ:{g:['BEKLE','YURU','KOS','ZIPLA','TIRMAN']},
  TIRMAN:{g:['BEKLE']},EYLEM:{g:['BEKLE']},
  YAKLAS:{g:['BINIS','BEKLE','OTURMA','EYLEM','BINARAC']},BINARAC:{g:['ARACTA']},ARACTA:{g:['INARAC']},INARAC:{g:['BEKLE']},BINIS:{g:['BISIKLET']},
  OTURMA:{g:['OTURUR']},OTURUR:{g:['KALKMA']},KALKMA:{g:['BEKLE']}};
-const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn:0,cok:0,cokH:0,hv:0,sol:0,sag:0,eg:0,yan:-1,bis:null,kos:0,kosT:0,zip:0,yer:0,
+const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn:0,cok:0,cokH:0,hv:0,sol:0,sag:0,eg:0,yan:-1,bis:null,kos:0,kosT:0,zip:0,yer:0,suW:0,suDer:0,suT:0,
  dy:[],ky2:{},us:null,otr:null,bo:null,uz:0,zm:1,kl:0,son_:{},
- HIZ:{yuru:1.7,kos:3.6,depar:6.2},ZIP:4.3,YC:11.5,R:.28,BAS:.5,INS:1.9,BIN:1.8,
+ HIZ:{yuru:1.7,kos:3.6,depar:6.2,yuz:1.65,yuzHiz:2.65},ZIP:4.3,YC:11.5,R:.28,BAS:.5,INS:1.9,BIN:1.8,
  yaya(){return OYN.d!=='BISIKLET'&&OYN.d!=='FREN'},
  yerde(){return YERDE.includes(OYN.d)},oturuyor(){return OYN.d==='OTURUR'},
  gec(d){if(d===OYN.d)return true;if(!DRM[OYN.d].g.includes(d))return false;OYN.onceki=OYN.d;OYN.d=d;OYN.t=0;OYN.hrk=0;ETK.yenile();return true},
@@ -22,7 +23,7 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
  /* ---- inme ---- */
  /* yan nokta uygun mu: engel yok, kot farkı küçük, su/sınır değil */
  yanNokta(s,x,z,h,y){const c=Math.cos(h),n=Math.sin(h),X=ANI.INX*s,Z=ANI.INZ,px=x+X*c-Z*n,pz=z+X*n+Z*c,gy=ground(px,pz,y+1);if(hit(px,pz,.24,gy+.5)||Math.abs(gy-y)>.38||!OYN.gecer(px,pz))return null;for(const t of[.35,.7]){const a=x+(px-x)*t,b=z+(pz-z)*t;if(Math.abs(ground(a,b,y+1)-y)>.4)return null}return{x:px,z:pz,y:gy,s,dy:gy-y}},
- gecer(x,z){if(mkY(x,z)!==null)return true;if(z>5e4)return MCK.ic(x,z);if(z>2e4){const p=suSin(x,z);return Math.hypot(p[0]-x,p[1]-z)<.3}if(golD(x,z)>-.6&&!inIsk(x,z))return false;if(rhIn(x,z))return rhSD(x,z)>4&&Math.hypot(x-RH0[0],z-RH0[1])<900&&rhW(x,z)<170;return(inland(x,z)>4||LIMY(x,z))&&x>GX+250&&x<GX+NX*G-250&&z<GZ+NZ*G-250},
+ gecer(x,z){if(mkY(x,z)!==null)return true;if(z>5e4)return MCK.ic(x,z);if(z>2e4){const p=suSin(x,z);return Math.hypot(p[0]-x,p[1]-z)<.3}if(golD(x,z)>-.6)return true;if(rhIn(x,z))return rhSD(x,z)>-220&&Math.hypot(x-RH0[0],z-RH0[1])<950&&rhW(x,z)<190;return(inland(x,z)>-220||LIMY(x,z))&&x>GX+250&&x<GX+NX*G-250&&z<GZ+NZ*G-250},
  bul(x,z,h,y){for(const s of[-1,1]){const q=OYN.yanNokta(s,x,z,h,y);if(q)return q}return null},
  in(){const o=OYN;if(o.d!=='BISIKLET'||S.mode!=='ride')return;if(!ANI.ok||!MAN.ok){toast('Karakter yükleniyor','Birkaç saniye sonra tekrar dene.');return}$('tAuto').setAttribute('aria-pressed',false);S.auto=null;o.gec('FREN')},
  inBasla(){const o=OYN,q=o.bul(S.x,S.z,S.h,S.y);if(!q){o.gec('BISIKLET');toast('Burada inilmez','İki yanın da kapalı ya da çok dik. Biraz ilerleyip tekrar dene.');return}
@@ -63,9 +64,11 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
   S.v=0;o.sn+=dt;S.tm=(S.tm||0)+dt;if(SLH.olu){SLH.oluTik(dt);o.park();return}if(o.d==='KAZA'||o.d==='KALKIS'){KZA.tik(dt);KZA.bis(dt);o.park();return}KZA.bis(dt);if(o.tas)o.yerles();if(o.d==='BINARAC'||o.d==='ARACTA'||o.d==='INARAC'){VHC.guncelle(dt);o.park();return}o.cevre();
   if(o.d==='INIS'||o.d==='BINIS')o.gecis(dt);else if(o.d==='OTURMA'||o.d==='OTURUR'||o.d==='KALKMA')o.oturus(dt);else if(o.d==='CEKIS')OTM.cekis(dt);else if(o.d==='SPOR')SPR.tik(dt);else if(o.d==='EYLEM'||o.d==='TIRMAN')o.ozel(dt);else o.yuru(dt);o.park()},
  /* çevredeki hareketli engeller: arabalar kutu, insanlar daire */
- cevre(){const L_=OYN.dy;L_.length=0;for(const o of[cars,dol])for(const c of o.a){if(!c.r)continue;const x=c.gx??c.x,z=c.gz??c.z;if(Math.abs(x-S.x)<9&&Math.abs(z-S.z)<9)L_.push({x,z,c:Math.cos(c.hh),s:Math.sin(c.hh),hx:o===dol?1.02:.92,hz:c.L/2})}
+ cevre(){const L_=OYN.dy;L_.length=0;for(const o of[cars,dol])for(const c of o.a){if(!c.r)continue;const x=c.gx??c.x,z=c.gz??c.z;if(Math.abs(x-S.x)<9&&Math.abs(z-S.z)<9&&Math.abs((c.gy??ground(x,z,S.y+1))-S.y)<2.2)L_.push({x,z,c:Math.cos(c.hh),s:Math.sin(c.hh),hx:TRF.hx(c),hz:c.L/2})}
+  for(const v of VHC.yk){if(v.tekne||v===VHC.ak||Math.abs(v.p.y-S.y)>=2.2)continue;const R=v.L/2+4;if(Math.abs(v.x-S.x)<R&&Math.abs(v.z-S.z)<R)L_.push({x:v.x,z:v.z,c:Math.cos(v.h),s:Math.sin(v.h),hx:v.iki?.30:v.W,hz:v.L/2})}
+  {const M=TRF.pkIzg(),ix=Math.floor(S.x/24),iz=Math.floor(S.z/24);for(let a=-1;a<=1;a++)for(let d=-1;d<=1;d++){const Q=M.get((ix+a)*4096+(iz+d));if(!Q)continue;for(let i=0;i<Q.length;i++){const q=Q[i];if(q.p.v||q.p.tek||Math.abs(q.y-S.y)>=2.2)continue;if(Math.abs(q.x-S.x)<7&&Math.abs(q.z-S.z)<7)L_.push({x:q.x,z:q.z,c:Math.cos(q.h),s:Math.sin(q.h),hx:q.hx,hz:q.hz})}}}
   for(const c of per.a)if(c.r&&Math.abs(c.x+c.jx-S.x)<3&&Math.abs(c.z+c.jz-S.z)<3)L_.push({x:c.x+c.jx,z:c.z+c.jz,r:.27,c});for(const n of NPC.yk)if(n.gor&&Math.abs(n.x-S.x)<3&&Math.abs(n.z-S.z)<3&&Math.abs(n.y-S.y)<1.5&&!n.otr)L_.push({x:n.x,z:n.z,r:.27,n})},
- engel(x,z,r){for(const o of OYN.dy){const dx=x-o.x,dz=z-o.z;if(o.r){const d=Math.hypot(dx,dz)||.01,k=o.r+r-d;if(k>0){if((OYN.vg||0)>1.2&&!o.v){o.v=1;NPC.carpti(o)}const e=Math.min(k,.045);return[dx/d*e,dz/d*e]}continue}const u=dx*o.c+dz*o.s,v=-dx*o.s+dz*o.c,pu=o.hx+r-Math.abs(u),pv=o.hz+r-Math.abs(v);if(pu>0&&pv>0){if(pu<pv){const k=pu*Math.sign(u);return[k*o.c,k*o.s]}const k=pv*Math.sign(v);return[-k*o.s,k*o.c]}}return null},
+ engel(x,z,r){for(const o of OYN.dy){const dx=x-o.x,dz=z-o.z;if(o.r){const d=Math.hypot(dx,dz)||.01,k=o.r+r-d;if(k>0){if((OYN.vg||0)>1.2&&!o.v){o.v=1;NPC.carpti(o)}const e=Math.min(k,.045);return[dx/d*e,dz/d*e]}continue}const u=dx*o.c+dz*o.s,v=-dx*o.s+dz*o.c,pu=o.hx+r-Math.abs(u),pv=o.hz+r-Math.abs(v);if(pu>0&&pv>0){if(pu<pv){const k=pu*(u>=0?1:-1);return[k*o.c,k*o.s]}const k=pv*(v>=0?1:-1);return[-k*o.s,k*o.c]}}return null},
  /* üstüne basılabilen alçak engeller (duvar, bank, set): kutunun ölçülmüş üst kotu */
  ust_(x,z,ym,p=.02){let m=-1e9;for(const o of BX.get(Math.floor(x/BC)*4096+Math.floor(z/BC))||[]){if(o.ust===undefined||o.ust>ym||o.ust<=m)continue;const dx=x-o.x,dz=z-o.z;if(Math.abs(dx*o.c+dz*o.s)<o.hx+p&&Math.abs(-dx*o.s+dz*o.c)<o.hz+p)m=o.ust}return m},
  /* ölçülen üst kotları kutulara bağla: .37 m'ye kadar yürüyerek, 1,25 m'ye kadar boşlukla çıkılır */
@@ -77,7 +80,7 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
   if(f>=1){if(in_){S.x=o.hd.x;S.z=o.hd.z;S.y=o.hd.y;o.v=o.vx=o.vz=o.vy=0;o.ky=S.h+S.ly;S.ly=0;o.gec('BEKLE')}else{S.x=b.x;S.z=b.z;S.y=b.y;S.h=b.h;S.v=0;S.st=0;S.gy=0;S.auto=null;o.bisiklete();o.ayk.visible=false;o.bis=null;lean.rotation.set(0,0,0);o.gec('BISIKLET');ride(0)}}},
  /* istenen yön: klavye ya da dokunmatik çubuk, kameraya göre */
  girdi(){let x=(key.rt?1:0)-(key.lt?1:0),y=(key.up?1:0)-(key.dn?1:0);if(ETK.cb.on){x=ETK.cb.x;y=ETK.cb.y}const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}return[x,y,Math.min(1,l)]},
- yuru(dt){const o=OYN,n=Math.max(1,Math.ceil(dt/.0168-.02));for(let i=0;i<n;i++){o.adim(dt/n);if(!o.yerde()&&!['YAKLAS','ZIPLA','DUS'].includes(o.d))return}o.canlandir(dt)},
+ yuru(dt){const o=OYN,n=Math.max(1,Math.ceil(dt/.0168-.02));for(let i=0;i<n;i++){o.adim(dt/n);if(!o.yerde()&&!['YAKLAS','ZIPLA','DUS','YUZ'].includes(o.d))return}o.canlandir(dt)},
  adim(dt){const o=OYN,H=o.HIZ;
   // kamera açısı karakterden bağımsız; sürükleme S.ly üzerinden gelir
   o.ky+=S.ly;S.ly=0;
@@ -94,27 +97,52 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
   if(!yk)hdf=DRS.hiz(KVG.hizSin(SLH.hizSin(hdf)));
   if(!yk&&DRS.d===1){const q=DRS.siper(hx,hz,hdf,dt);if(q)[hx,hz,hdf]=q}
   // eğim: yokuş yavaşlatır, çok dik yamaç durdurur
-  const hav=o.d==='ZIPLA'||o.d==='DUS',gx=(x,z)=>o.zem(x,z,S.y);{const q=DVN.hiz(o,dt,hx,hz,hdf,g,yk,hav,g>.5&&(key.sh||o.kos)&&hdf>2.4);if(q){[hx,hz,hdf]=q;o.dvI=q[3]}else o.dvI=0}
-  if(!hav){const e=.45,ux=hdf?hx:Math.sin(S.h),uz=hdf?hz:-Math.cos(S.h),eg=(gx(S.x+ux*e,S.z+uz*e)-gx(S.x-ux*e,S.z-uz*e))/(2*e);o.eg+=(clamp(eg,-1.5,1.5)-o.eg)*Math.min(1,dt*10);{const m=clamp(o.eg,-1,1);hdf*=m>0?clamp(1/(1+1.15*m+1.6*m*m),.32,1):clamp(1-Math.max(0,-m-.18)*.62-.0,.45,1)*(m>-.18?1+(-m)*.12:1.02)}}
-  // hızlanma: ağırlık öne alınır, durma birkaç adım sürer; ters yöne dönüşte önce yavaşla
-  const kars=o.v>2.2&&hdf&&(hx*o.vx+hz*o.vz)<-.2*o.v,iv=(o.dvI?o.dvI:hav?2.2:kars?12:hdf>o.v?lerp(4.2,3.2,clamp(o.v/6,0,1)):hdf?6:lerp(5.5,8.5,clamp(o.v/5,0,1)))*dt,tx=hx*hdf,tz=hz*hdf,dx=tx-o.vx,dz=tz-o.vz,D=Math.hypot(dx,dz),m=D>iv?iv/D:1;if(!hav||hdf){o.vx+=dx*m;o.vz+=dz*m}
+  const hav=o.d==='ZIPLA'||o.d==='DUS',yuz=o.d==='YUZ',gx=(x,z)=>o.zem(x,z,S.y);
+  const su=typeof suSeviye==='function'?suSeviye(S.x,S.z):null,gy0=gx(S.x,S.z),der0=su?Math.max(0,su.y-gy0):0;
+  {const q=yuz?null:DVN.hiz(o,dt,hx,hz,hdf,g,yk,hav,g>.5&&(key.sh||o.kos)&&hdf>2.4);if(q){[hx,hz,hdf]=q;o.dvI=q[3]}else o.dvI=0}
+  if(yuz){hdf=g>.08?((key.sh||o.kos)&&g>.5?H.yuzHiz:H.yuz)*(ETK.cb.on?clamp(g*1.2,.45,1):1):0}
+  else if(!hav){const e=.45,ux=hdf?hx:Math.sin(S.h),uz=hdf?hz:-Math.cos(S.h),eg=(gx(S.x+ux*e,S.z+uz*e)-gx(S.x-ux*e,S.z-uz*e))/(2*e);o.eg+=(clamp(eg,-1.5,1.5)-o.eg)*Math.min(1,dt*10);{const m=clamp(o.eg,-1,1);hdf*=m>0?clamp(1/(1+1.15*m+1.6*m*m),.32,1):clamp(1-Math.max(0,-m-.18)*.62-.0,.45,1)*(m>-.18?1+(-m)*.12:1.02)}const zm=o.zm=o.zemin(S.x,S.z);if(zm==='camur')hdf*=.76;else if(zm==='cimen')hdf*=.93;else if(zm==='toprak')hdf*=.96;const batH=der0>.1?0:zm==='camur'?-.038:zm==='cimen'?-.012:zm==='toprak'?-.005:0;o.bat=(o.bat||0)+(batH-(o.bat||0))*Math.min(1,dt*8);if(der0>.16)hdf*=lerp(1,.46,sm(.16,1.02,der0))}
+  // hızlanma: ağırlık öne alınır, durma birkaç adım sürer; suda akıntı ve sürtünme işler
+  const akX=su&&der0>.2?(yuz?su.fx:su.fx*.45):0,akZ=su&&der0>.2?(yuz?su.fz:su.fz*.45):0;
+  const kars=!yuz&&o.v>2.2&&hdf&&(hx*o.vx+hz*o.vz)<-.2*o.v,iv=(yuz?(hdf>o.v?3.2:2.6):o.dvI?o.dvI:hav?2.2:kars?12:hdf>o.v?lerp(4.2,3.2,clamp(o.v/6,0,1)):hdf?6:lerp(5.5,8.5,clamp(o.v/5,0,1)))*dt,tx=hx*hdf+akX,tz=hz*hdf+akZ,dx=tx-o.vx,dz=tz-o.vz,D=Math.hypot(dx,dz),m=D>iv?iv/D:1;if(!hav||hdf){o.vx+=dx*m;o.vz+=dz*m}
   // olduğu yerde geri dönüş: önce gövde döner, sonra yürür
-  if(!hav&&!yk&&hdf&&o.v<.7&&SLH.an<.3){const a=Math.atan2(hx,-hz)-S.h,e=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));if(e>1.1){const k=Math.exp(-dt*14);o.vx*=k;o.vz*=k}}
+  if(!hav&&!yuz&&!yk&&hdf&&o.v<.7&&SLH.an<.3){const a=Math.atan2(hx,-hz)-S.h,e=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));if(e>1.1){const k=Math.exp(-dt*14);o.vx*=k;o.vz*=k}}
   // çarpışma: kısa adımlarla ilerle, kutulardan ve yüksek basamaktan kay
   const yol=Math.hypot(o.vx,o.vz)*dt,n=Math.max(1,Math.ceil(yol/.14)),x0=S.x,z0=S.z;for(let i=0;i<n;i++){let x=S.x+o.vx*dt/n,z=S.z+o.vz*dt/n;const yy=(hav?Math.min(S.y,o.yer):S.y)+o.BAS;for(let k=0;k<3;k++){const p=hit(x,z,yk&&o.hd.ser?.12:o.R,yy)||(yk&&o.hd.ser?null:o.engel(x,z,o.R));if(!p)break;x+=p[0];z+=p[1]}
    if(o.bis)for(const e of yk&&o.hd.s&&o.hi>=(o.hd.yol||[]).length?[]:[-.42,.05,.45]){const cx=o.bis.x-Math.sin(o.bis.h)*e,cz=o.bis.z+Math.cos(o.bis.h)*e,ax=x-cx,az=z-cz,d=Math.hypot(ax,az)||.01,r=.40;if(d<r&&S.y<o.bis.y+1){x+=ax/d*(r-d);z+=az/d*(r-d)}}
    if(z>2e4){const p=z>5e4?MCK.sin(x,z):suSin(x,z);x=p[0];z=p[1]}
-   const dn=(a,b)=>o.gecer(a,b)&&(gx(a,b)-S.y<=o.BAS+.02||hav&&gx(a,b)-S.y<=.12)&&!hit(a,b,yk&&o.hd.ser?.08:o.R*.6,yy);
+   const dn=(a,b)=>o.gecer(a,b)&&(yuz?gx(a,b)-(su?su.y:S.y+1.2)<=.55:(gx(a,b)-S.y<=o.BAS+.02||hav&&gx(a,b)-S.y<=.12))&&!hit(a,b,yk&&o.hd.ser?.08:o.R*.6,yy);
    if(dn(x,z)){S.x=x;S.z=z}else if(dn(x,S.z))S.x=x;else if(dn(S.x,z))S.z=z;else break}
   {let a=(S.x-x0)/(dt||1),b=(S.z-z0)/(dt||1);const h0=Math.hypot(o.vx,o.vz)+.05,h1=Math.hypot(a,b);if(h1>h0){a*=h0/h1;b*=h0/h1}const k=Math.min(1,dt*18);if(!yk){o.vx+=(a-o.vx)*k;o.vz+=(b-o.vz)*k}}o.v=Math.min(Math.hypot(S.x-x0,S.z-z0)/(dt||1e9),Math.hypot(o.vx,o.vz)+.3);o.vg=(o.vg||0)+(o.v-(o.vg||0))*Math.min(1,dt*12);
-  if(!yk&&!hav&&(DRS.don(o,dt)||KVG.don(o,dt)||SLH.don(o,dt,hx,hz,hdf))){}else if(o.v>.15&&hdf&&!yk||yk&&hdf>.6){const a=Math.atan2(o.vx,-o.vz)-S.h,e=Math.atan2(Math.sin(a),Math.cos(a));S.h+=e*Math.min(1,dt*(hav?3:lerp(9,6.5,clamp(o.v/6,0,1))));o.don=e}else if(hdf&&!hav&&!yk){const a=Math.atan2(hx,-hz)-S.h,e=Math.atan2(Math.sin(a),Math.cos(a));S.h+=clamp(e*7,-5.2,5.2)*dt;o.don=e}
-  // yerçekimi, zıplama, basamak
-  const gy=gx(S.x,S.z);o.zip=Math.max(0,o.zip-dt);o.son=hav?(o.son||0)+dt:0;
-  if(!(S.y>gy-1.2)){S.y=gy;o.vy=0}
-  if(!hav&&o.zip>0&&!yk&&o.tirman())return;
-  if(DVN.yT>0){DVN.yT-=dt;o.zip=.05;if(DVN.yT<=0)DVN.yT=-1}
-  if(!hav){if(o.zip>0&&!yk&&(DVN.yT<0||DVN.zipBas(o))&&o.gec('ZIPLA')){DVN.yT=0;DVN.zipSec(o);o.zip=0;o.vy=o.ZIP;o.yer=S.y;S.y+=.02}else if(gy<S.y-o.BAS-.05&&o.gec('DUS')){o.vy=0;o.yer=S.y;DVN.zipSec(o)}else S.y+=clamp(gy-S.y,-dt*Math.max(3.5,o.v*1.6),dt*Math.max(3.2,o.v*1.5))}
-  else{o.vy-=o.YC*dt;S.y+=o.vy*dt;if(o.vy<0&&o.d==='ZIPLA')o.gec('DUS');if(S.y<=gy&&o.vy<=0){S.y=gy;o.cokH=clamp(-o.vy*.055,.05,.30)*(DVN.z?.35:1);if(o.d==='ZIPLA')o.gec('DUS');o.gec('KONMA');o.vy=0}}
+  if(!yk&&!hav&&!yuz&&(DRS.don(o,dt)||KVG.don(o,dt)||SLH.don(o,dt,hx,hz,hdf))){}else if(o.v>.15&&hdf&&!yk||yk&&hdf>.6){const a=Math.atan2(yuz?hx:o.vx,-(yuz?hz:o.vz))-S.h,e=Math.atan2(Math.sin(a),Math.cos(a));S.h+=e*Math.min(1,dt*(hav?3:yuz?5.5:lerp(9,6.5,clamp(o.v/6,0,1))));o.don=e}else if(hdf&&!hav&&!yk){const a=Math.atan2(hx,-hz)-S.h,e=Math.atan2(Math.sin(a),Math.cos(a));S.h+=clamp(e*7,-5.2,5.2)*dt;o.don=e}
+  // yerçekimi, zıplama, su kaldırma kuvveti ve yüzme geçişi
+  const gy=gx(S.x,S.z),su1=typeof suSeviye==='function'?suSeviye(S.x,S.z):null,der=su1?Math.max(0,su1.y-gy):0;
+  /* suya giriş sıçraması ve yüzme/yürüme halkaları */
+  if(su1&&der>.24){
+   if(!SIC.o&&typeof SIC!=='undefined')SIC.kur();
+   if(!(o.suDer>.24)&&SIC.o){SIC.hal(S.x,su1.y,S.z,.55);SIC.ses(clamp(.35+Math.abs(o.vy)*.09,.35,.95));for(let q=0;q<14;q++){const a=q*.45+Math.random()*.3,sp=.8+Math.random()*1.8;SIC.at(S.x,su1.y+.05,S.z,Math.cos(a)*sp,1.2+Math.random()*1.6,Math.sin(a)*sp,.018,.55,.55,3.5)}}
+   o.suT=(o.suT||0)+dt*(yuz?1+o.v*.75:o.v*.9);
+   if(o.suT>.52&&SIC.o){o.suT=0;SIC.hal(S.x,su1.y,S.z,yuz?.45+o.v*.12:.28);if(yuz&&o.v>.35){SIC.ses(.24);for(let q=0;q<5;q++){const a=Math.random()*6.28;SIC.at(S.x+Math.cos(a)*.35,su1.y+.04,S.z+Math.sin(a)*.35,Math.cos(a)*.7,.55+Math.random()*.7,Math.sin(a)*.7,.012,.38,.4,3)}}}
+  }
+  o.suDer=der;
+  o.zip=Math.max(0,o.zip-dt);o.son=hav?(o.son||0)+dt:0;
+  const suGir=su1&&(der>1.02||(hav&&S.y<su1.y-.92&&der>.78));
+  if(suGir&&!yuz&&!yk&&o.gec('YUZ')){o.vy=clamp(o.vy*.25,-1.5,.5)}
+  if(o.d==='YUZ'){
+   if(!su1||der<.80){S.y=Math.max(S.y,gy);o.vy=0;o.gecisle(.28);o.gec(o.v>.25?'YURU':'BEKLE')}
+   else{
+    if(o.zip>0&&o.tirman())return;
+    const hY=su1.y-1.26+Math.sin(o.sn*2.8)*.035+(o.zip>0?.18:0);
+    o.vy+=(hY-S.y)*14*dt;o.vy*=Math.exp(-5.5*dt);S.y=Math.max(gy+.05,S.y+o.vy*dt);
+   }
+  }else{
+   if(!(S.y>gy-1.2)){S.y=gy;o.vy=0}
+   if(!hav&&o.zip>0&&!yk&&o.tirman())return;
+   if(DVN.yT>0){DVN.yT-=dt;o.zip=.05;if(DVN.yT<=0)DVN.yT=-1}
+   if(!hav){if(o.zip>0&&!yk&&(DVN.yT<0||DVN.zipBas(o))&&o.gec('ZIPLA')){DVN.yT=0;DVN.zipSec(o);o.zip=0;o.vy=o.ZIP;o.yer=S.y;S.y+=.02}else if(gy<S.y-o.BAS-.05&&o.gec('DUS')){o.vy=0;o.yer=S.y;DVN.zipSec(o)}else S.y+=clamp(gy-S.y,-dt*Math.max(3.5,o.v*1.6),dt*Math.max(3.2,o.v*1.5))}
+   else{o.vy-=o.YC*dt;S.y+=o.vy*dt;if(o.vy<0&&o.d==='ZIPLA')o.gec('DUS');if(S.y<=gy&&o.vy<=0){S.y=gy;o.cokH=clamp(-o.vy*.055,.05,.30)*(DVN.z?.35:1);if(o.d==='ZIPLA')o.gec('DUS');o.gec('KONMA');o.vy=0}}
+  }
+  o.suW+=(((o.d==='YUZ')?1:0)-o.suW)*Math.min(1,dt*7);
   o.hv+=((hav?1:0)-o.hv)*Math.min(1,dt*(hav?11:9));
   {const h=o.d==='KONMA'?o.cokH*Math.sin(clamp(o.t/.34,0,1)*Math.PI):0;o.cok+=(h-o.cok)*Math.min(1,dt*22)}
   if(o.d==='KONMA'&&o.t>.30||['BEKLE','YURU','KOS','DEPAR'].includes(o.d))o.gec(o.v<.25?'BEKLE':o.v<2.4?'YURU':o.v<4.6?'KOS':'DEPAR');
@@ -156,7 +184,7 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
  /* gövde üstü eylem (selam, konuşma, telefon) alttaki yürüyüş ya da oturuşa biner */
  ustbin(dt){const o=OYN,u=o.us;if(!u)return;u.t+=dt;const k=ANI.k[u.ad],T=u.d?1e9:u.T,g=sm(0,.35,u.t)*(1-sm(T-.4,T,u.t))*(1-(u.cik=u.bitir?Math.min(1,(u.cik||0)+dt*3):0));if(u.t>=T||u.bitir&&u.cik>=1){o.us=null;return}const Q=ANI._u??=ANI.yeni();ANI.ornek(Q,u.ad,u.t/k.T);ANI.kar(o.poz,Q,g*u.w,u.suz)},
  /* karışım + iskelete yaz */
- bitir(dt){const o=OYN;ANI.R=MAN;DVN.gecis(o,dt);CNL.poz(o.poz,dt);if(OYN.yerde())DRS.poz(o,dt);if(SLH.var)SLH.asi(o);YASAM.poz(o.poz,dt);DKN.poz(o.poz,dt);MRK.poz(o.poz);FOT.poz(o.poz);TLF.poz(o.poz);MAC.pozO(o.poz);SEMT.poz(o.poz);DVN.kaydet(o.poz,dt);if(dt>0){DVN.son_=DVN.sn1;DVN.sn1=DVN.oz(o.poz)}ANI.uygula(o.poz);o.g.position.set(S.x,S.y,S.z);o.g.rotation.set(0,-S.h,0)},
+ bitir(dt){const o=OYN;ANI.R=MAN;DVN.gecis(o,dt);CNL.poz(o.poz,dt);if(OYN.yerde())DRS.poz(o,dt);if(SLH.var)SLH.asi(o);YASAM.poz(o.poz,dt);DKN.poz(o.poz,dt);MRK.poz(o.poz);FOT.poz(o.poz);TLF.poz(o.poz);MAC.pozO(o.poz);SEMT.poz(o.poz);DVN.kaydet(o.poz,dt);if(dt>0){DVN.son_=DVN.sn1;DVN.sn1=DVN.oz(o.poz)}ANI.uygula(o.poz);const bs=o.hv<.3&&o.suW<.2&&o.yerde()?(o.bat||0):0;o.g.position.set(S.x,S.y+bs,S.z);o.g.rotation.set(0,-S.h,0)},
  canlandir(dt){const o=OYN;if(!ANI.ok)return;ANI.R=MAN;
   // yerinde dönerken de adım at: dönüş hızı küçük bir yürüyüş hızı sayılır
   const dh=Math.atan2(Math.sin(S.h-(o.h0??S.h)),Math.cos(S.h-(o.h0??S.h)));o.h0=S.h;o.dv=(o.dv||0)+((dt?Math.min(1.1,Math.abs(dh)/dt*.22):0)-(o.dv||0))*Math.min(1,dt*9);const v=Math.max(o.vg||0,o.dv>.12?o.dv:0),hava=o.d==='ZIPLA'||o.d==='DUS';if(!hava)o.faz=(o.faz+SLH.yon*v*dt*(1+.32*Math.min(.35,Math.abs(o.eg||0)))/HRK.boy(v,ANI.adimBoyu(v))+4)%1;if(DVN.ok&&SLH.yonA!==undefined&&!hava){const w=sm(.05,.35,v);ANI.ornek(o.poz,'dur',o.sn/ANI.k.dur.T);if(w>0){const X=DVN._k??=ANI.yeni(),L_=DVN.yonlu((R,q,a,f)=>ANI.ornek(q,a,f),MAN,X,DVN.fz=((DVN.fz||0)+4)%1,SLH.yonA,v);DVN.fz+=v*dt/Math.max(.2,L_);ANI.kar(o.poz,X,w);o.faz=DVN.fz%1}}else{ANI.yuruyus(o.poz,v,o.faz,o.sn);HRK.yuru(o.poz,v,o.faz)}
@@ -173,10 +201,22 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
   const kay=o.kay??={L_:[0,0],R_:[0,0]};for(const[k,sf]of[['L_',-1],['R_',1]]){const A=P[k+'Foot'],T=P[k+'Toe0'],alt=Math.min(A.y-.10,T.y-.02),K=o.ky2[k]??={},W=[S.x+T.x*c-T.z*s,S.z+T.x*s+T.z*c],bas=!hava&&o.hv<.3&&alt<(K.b?.055:.028)&&!(DLK.w>.02&&DLK.w<1);
    if(bas&&!K.b){K.b=1;K.x=W[0];K.z=W[1];if(v>.3||K.h)o.basti(k,W,v)}else if(!bas&&K.b)K.b=0;K.h=hava;
    let ex=0,ez=0;if(K.b){ex=K.x-W[0];ez=K.z-W[1];const l=Math.hypot(ex,ez),m=.16;if(l>m){ex*=m/l;ez*=m/l;K.x=W[0]+ex;K.z=W[1]+ez}}const q=K.b&&!OYN.kilitsiz?1:K.b?0:Math.min(1,dt*12),hx=ex*c+ez*s,hz=-ex*s+ez*c;kay[k][0]+=(hx-kay[k][0])*q;kay[k][1]+=(hz-kay[k][1])*q}
-  TASI.poz(o.poz);ANI.zemin(o.poz,o.sol*(1-o.hv),o.sag*(1-o.hv),o.cok,o.eg*(1-o.hv),kay);o.bitir(dt);o.g.rotation.z=o.yt},
- /* ayak bastı: zemine göre ses */
- basti(k,W,v){OYN.adSay=(OYN.adSay||0)+1;ayakSes(OYN.zeminAd(W[0],W[1]),clamp(.16+v*.085,.18,.62)*(DRS.d?.35:1),v)},
- zeminAd(x,z){for(const m of MKZ)if(m.ses&&m.d(x,z)>0)return m.ses;if(z>2e4&&z<5e4)return suSin(x,z)&&Math.abs(z-SUZ)<60&&Math.abs(x)<70?'tas':'toprak';if(bzY(x,z)!==null||GNP.dek(x,z))return'ahsap';if(GNP.w(x,z)>.6)return GNP.sert(x,z)?'tas':'cimen';const n=nearRoad(x,z,2),r=n.o&&RD[n.o[2]];if(r&&n.d<r.w/2)return r.t==='walk'||r.t==='bridge'||r.tex==='cobble'?'tas':'asfalt';if(r&&n.d<r.w/2+2.3)return'tas';return isGreen(x,z)?'cimen':'toprak'},
+  if(o.suW>.01){
+   o.yuzF=((o.yuzF||0)+dt*(.65+v*.42))%1;
+   if(o.suW>.98){ANI.yuz(o.poz,v,o.yuzF,o.sn);o.bitir(dt);o.g.rotation.z=0;return}
+   const YP=o._yp??=ANI.yeni();ANI.yuz(YP,v,o.yuzF,o.sn);ANI.kar(o.poz,YP,o.suW);
+  }
+  TASI.poz(o.poz);if(o.suW<.5){if(!hava&&o.zm==='camur'&&v>.2){const tr=sm(.2,1.6,v);o.poz.pel.y-=.018*Math.abs(Math.sin(o.faz*6.283))*tr;o.poz.pel.z-=.014*tr}ANI.zemin(o.poz,o.sol*(1-o.hv),o.sag*(1-o.hv),o.cok,o.eg*(1-o.hv),kay)}o.bitir(dt);o.g.rotation.z=o.yt*(1-o.suW)},
+ /* ayak bastı: zemine göre ses ve toz/çimen/çamur serpintisi */
+ basti(k,W,v){OYN.adSay=(OYN.adSay||0)+1;const zm=OYN.zemin(W[0],W[1]);ayakSes(zm,clamp(.16+v*.085,.18,.62)*(DRS.d?.35:1),v);
+  if(v>.45&&(zm==='camur'||zm==='toprak'||zm==='cimen')&&typeof SRS!=='undefined'&&SRS.puf){const c=zm==='camur'?3:zm==='cimen'?4:1;SRS.puf(W[0],S.y+.02,W[1],-Math.sin(S.h)*v*.32,Math.cos(S.h)*v*.32,clamp(.16+v*.06,.16,.44),c)}},
+ zemin(x,z){const w=Math.round(G_.wet.value*3),k=(Math.round(x*1.6)*1e6+Math.round(z*1.6))*5+w;if(OYN._zk===k)return OYN._zv;OYN._zk=k;return OYN._zv=OYN.zeminAd(x,z)},
+ zeminAd(x,z){for(const m of MKZ)if(m.ses&&m.d(x,z)>0)return m.ses;
+  const wet=G_.wet.value;
+  if(z>5e4){if(!MCK.ok)return'cimen';const e=MCK.D8&&MCK.dn(x,z);if(e&&Math.abs(e[1])<12.6&&e[2]<1)return'asfalt';if(MCK.KR.length&&MCK.kopru(x,z)!==null)return'asfalt';const mk=MCK.m(x,z);if(mk>.86){const g=MCK.RI?roadGap(x,z):null;if(g&&g.ri>=MCK.RI&&g.d<0)return RD[g.ri].t==='lane'?'tas':'asfalt';if(g&&g.ri>=MCK.RI&&g.d<1.8&&MCK.kal)return'tas'}if(MCK.suBilgi&&MCK.suBilgi(x,z))return'camur';if(MCK.orm(x,z)>.62||mk>.48)return wet>.22?'camur':'toprak';return wet>.42&&noise(x*.16,z*.16)>.50?'camur':'cimen'}
+  if(z>2e4&&z<5e4){if(suAvlu(x,z-SUZ)>-1.2||Math.abs(z-SUZ)<60&&Math.abs(x)<70&&suYol(x,z-SUZ)[0]>3)return'tas';if(typeof suDereBilgi==='function'&&suDereBilgi(x,z))return'camur';if(suYol(x,z-SUZ)[0]<3.2)return wet>.22?'camur':'toprak';return wet>.42&&noise(x*.16,z*.16)>.50?'camur':'cimen'}
+  if(bzY(x,z)!==null||GNP.dek(x,z))return'ahsap';if(GNP.w(x,z)>.6)return GNP.sert(x,z)?'tas':wet>.48&&noise(x*.18,z*.18)>.54?'camur':'cimen';const n=nearRoad(x,z,2),r=n.o&&RD[n.o[2]];if(r&&n.d<r.w/2)return r.t==='walk'||r.t==='bridge'||r.tex==='cobble'?'tas':'asfalt';if(r&&n.d<r.w/2+2.3)return'tas';
+  const gr=isGreen(x,z);if(golD(x,z)>-4.5&&golD(x,z)<=.2)return'camur';if(!gr)return wet>.22?'camur':'toprak';return wet>.42&&noise(x*.18,z*.18)>.50?'camur':'cimen'},
  /* bakış noktası oyuncuya göre yumuşatılır: bisiklet ↔ yürüyüş ↔ oturma geçişinde atlamaz */
  bak(x,y,z,dt,h=13){const b=OYN.bo??=_v(x-S.x,y-S.y,z-S.z),k=1-Math.exp(-dt*h),n=_v(x-S.x,y-S.y,z-S.z);if(b.distanceTo(n)>5)b.copy(n);else b.lerp(n,k);cam.lookAt(S.x+b.x,S.y+b.y,S.z+b.z)},
  /* arkada duvar varsa kamera hemen yaklaşır, açılınca yavaş uzaklaşır; yanları da yoklar */
@@ -189,4 +229,4 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
   // ayna: gardırop ve dükkânda karakteri boydan gösteren, çevresini yavaşça döndüren kamera
   if(EVM.ayna){const q=EVM.ayna,X=S.x+Math.sin(q.a)*q.d,Z=S.z-Math.cos(q.a)*q.d,yn=innerWidth>innerHeight?q.d*.30:0,alt=yn?0:q.d*.17,c=Math.cos(q.a),s=Math.sin(q.a);q.t+=dt;const u=q.t%13,d=u<3?0:u<5?sm(3,5,u)*Math.PI:u<8?Math.PI:u<10?Math.PI*(1+sm(8,10,u)):0;S.h=o.ky=q.a+d;cam.up.set(0,1,0);cam.position.set(X,S.y+q.y+.12,Z);cp.copy(cam.position);cam.lookAt(S.x+c*yn,S.y+q.y-alt,S.z+s*yn);o.bo=null;return}
   const ic=MKZ.some(m=>m.ic&&m.d(S.x,S.z)>0);let D=(S.cam===2?8.5:ot?3.0:3.3+Math.min(1.1,o.vg*.16||0))*o.zm*(ic?.82:1),up=(S.cam===2?3.6:ot?1.75:1.95)-S.lp*D*.8;const a=ot?h+.42:h,sh=Math.sin(a),ch=Math.cos(a),T=D;if(ic)up=Math.min(up,2.75);up-=DRS.alcal()*.8;D=o.mesafe(D,sh,ch,up,dt);up=lerp(1.72,up,D/T);
-  {const m=S.cam||ot||ic||gz?0:innerWidth<innerHeight?.13:.34;o.om=(o.om||0)+(m*Math.min(1,D/T)-(o.om||0))*(1-Math.exp(-dt*4))}const mx=Math.cos(h)*o.om,mz=Math.sin(h)*o.om,tx=S.x-sh*D+mx,tz=S.z+ch*D+mz,ty=Math.max(ground(tx,tz,S.y+2)+.35,S.y+up),k=1-Math.exp(-dt*11);cp.x+=(tx-cp.x)*k;cp.z+=(tz-cp.z)*k;cp.y+=(ty-cp.y)*(1-Math.exp(-dt*8));cam.position.copy(cp);const e=ot?-.3:.9;if(!ot&&!SLH.kf&&!VHC.ak)VKM.fov(60+7*sm(3.8,6.2,o.vg||0),dt);o.bak(S.x+Math.sin(h)*e+mx,S.y+(ot?1.05:1.42-DRS.alcal()*.85),S.z-Math.cos(h)*e+mz,dt)}};
+  {const m=S.cam||ot||ic||gz?0:innerWidth<innerHeight?.13:.34;o.om=(o.om||0)+(m*Math.min(1,D/T)-(o.om||0))*(1-Math.exp(-dt*4))}const mx=Math.cos(h)*o.om,mz=Math.sin(h)*o.om,tx=S.x-sh*D+mx,tz=S.z+ch*D+mz,suC=typeof suSeviye==='function'?suSeviye(tx,tz):null,ty=Math.max(ground(tx,tz,S.y+2)+.35,suC?suC.y+.48:-1e9,S.y+up),k=1-Math.exp(-dt*11);cp.x+=(tx-cp.x)*k;cp.z+=(tz-cp.z)*k;cp.y+=(ty-cp.y)*(1-Math.exp(-dt*8));cam.position.copy(cp);const e=ot?-.3:.9;if(!ot&&!SLH.kf&&!VHC.ak)VKM.fov(60+7*sm(3.8,6.2,o.vg||0),dt);o.bak(S.x+Math.sin(h)*e+mx,S.y+(ot?1.05:o.d==='YUZ'?1.35:1.42-DRS.alcal()*.85),S.z-Math.cos(h)*e+mz,dt)}};

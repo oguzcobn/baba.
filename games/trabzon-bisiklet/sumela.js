@@ -153,7 +153,21 @@ function suKur(){if(SUT)return;scene.add(SUG);const nx=SUX.length,nz=SUZ_.length
   {const i=SUPS.findIndex(p=>p[1]<54),p=SUPS[i],n=suN(SUPS,i),r=-Math.atan2(SUPS[i+1][1]-p[1],SUPS[i+1][0]-p[0])+1.5708;holed(q,6.4,5.6,1.3,[[0,0,2.7,3.6]],TA2,p[0],p[2]-SFY-.05,p[1],r);q.box(6.8,.4,1.8,'#c6b99b',p[0],p[2]-SFY+5.5,p[1],r);q.kirma(6.4,1.4,.9,p[2]-SFY+6.1,RT,p[0],p[1],.4);for(const s of[-1,1])q.box(1.85,9,1.28,'#9d9077',p[0]+n[0]*s*2.275,p[2]-SFY-9.02,p[1]+n[1]*s*2.275,r)}}
  // vadideki yol, dere ve ziyaretçi alanı
  {const ser=(L,w,dy,m,kot)=>{const A=suCiz(L,240),P=[],U=[],I=[];A.forEach((p,i)=>{const n=suN(A,i);for(const s of[-1,0,1]){const x=p[0]+n[0]*w*s,z=p[1]+n[1]*w*s;P.push(x,(kot?Math.max(...[-1,0,1].map(k=>suH(p[0]+n[0]*w*k,p[1]+n[1]*w*k+SUZ))):suH(x,z+SUZ))+dy,z+SUZ);U.push(s*.5+.5,i*L.length*.25)}if(i&&Math.hypot(p[0],p[1])<1230){const a=(i-1)*3;for(const k of[0,1])I.push(a+k,a+k+1,a+k+3,a+k+1,a+k+4,a+k+3)}});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();const o=new THREE.Mesh(g,m);o.receiveShadow=true;SUG.add(o)};
-  ser(SUV,4,1.1,MKIND('yol',{color:'#4b4c4e',side:THREE.DoubleSide}),1);ser(SUR,3,.7,SM_({color:'#4f6a68',roughness:.12,metalness:.1,side:THREE.DoubleSide}),1)}
+  ser(SUV,4,1.1,MKIND('yol',{color:'#4b4c4e',side:THREE.DoubleSide}),1);
+  /* Altındere Deresi: kıyıya oturan 5 sütunlu akarsu + akan su gölgelendiricisi */
+  {const A=suCiz(SUR,240),P=[],N=[],C=[],U=[],I=[],K_=[-1.22,-.82,0,.82,1.22],W_=4.2,S_=[];let dst=0;
+   const wy=A.map(p=>suH(p[0],p[1]+SUZ));const yon=wy[wy.length-1]>wy[0]?-1:1;
+   for(let i=0;i<A.length;i++){
+    const q=yon<0?A.length-1-i:i,p=A[q],n=suN(A,q),a=A[Math.max(0,q-1)],b=A[Math.min(A.length-1,q+1)],tl=Math.hypot(b[0]-a[0],b[1]-a[1])||1,tx=(b[0]-a[0])/tl*yon,tz=(b[1]-a[1])/tl*yon;
+    if(i){const q0=yon<0?A.length-i:i-1;dst+=Math.hypot(p[0]-A[q0][0],p[1]-A[q0][1])}
+    const h0=suH(p[0],p[1]+SUZ),hL=suH(p[0]-n[0]*W_,p[1]-n[1]*W_+SUZ),hR=suH(p[0]+n[0]*W_,p[1]+n[1]*W_+SUZ),suY=Math.min(h0+.35,Math.min(hL,hR)+.55),sl=Math.abs(wy[Math.min(A.length-1,q+1)]-wy[Math.max(0,q-1)])/(tl||6),kp=clamp(sl*4.5,0,1);
+    S_.push({x:p[0],z:p[1]+SUZ,y:suY,tx,tz,sl});
+    for(let c=0;c<5;c++){const k=K_[c],x=p[0]+n[0]*W_*k,z=p[1]+n[1]*W_*k,ken=c===0||c===4,y=ken?Math.min(suY-.25,suH(x,z+SUZ)-.25):suY;P.push(x,y,z+SUZ);N.push(0,1,0);C.push(kp,ken?0:c===2?1:.72,0);U.push(c/4,dst)}
+    if(i&&Math.hypot(p[0],p[1])<1230){const e=(i-1)*5;for(let c=0;c<4;c++)I.push(e+c,e+c+1,e+c+5,e+c+1,e+c+6,e+c+5)}
+   }
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);
+   const o=new THREE.Mesh(g,dereMat(1.35));o.renderOrder=2;SUG.add(o);
+   window.suDereBilgi=(x,z)=>{let bd=25,best=null;for(let i=0;i<S_.length;i++){const q=S_[i],d2=(q.x-x)**2+(q.z-z)**2;if(d2<bd){bd=d2;best=q}}if(!best)return null;const spd=clamp(.55+best.sl*2.6,.55,1.5);return{y:best.y,fx:best.tx*spd,fz:best.tz*spd,kind:'dere'}}}}
  q.r_=0;SUG.add(q.done(scene));{const m=gl;if(m.P.length)SUG.add(m.done(scene))}
  // ---- Aya Varvara Kilisesi: yolun kıyısında, manastırın karşısında (konumu yaklaşık; görünüş tanıtım filminden bakılarak) ----
  {const[X,Z]=SUW,y=suH(X,Z+SUZ)+1.2,b=new SuY(X,y,Z+SUZ,SUWr);b.box(17,9,13,'#9c927f',1,-9,1).box(17.6,.25,13.6,'#b4ab99',1,-.05,1);for(let i=0;i<4;i++)b.box(4.6,.3,2.1,'#a29a8a',-9.5,-.25-i*.3,-4+i*2.5);
@@ -176,4 +190,4 @@ function suKur(){if(SUT)return;scene.add(SUG);const nx=SUX.length,nz=SUZ_.length
 const suTas=()=>{const t=cvs(512,512,g=>{g.fillStyle='#6f6a60';g.fillRect(0,0,512,512);let y=0,r=0;while(y<512){const h=40+h2(r,1)*34;let x=-h2(r,2)*60;while(x<512){const w=46+h2(r,x|0)*70,v=142+h2(x|0,r)*42|0;g.fillStyle=`rgb(${v},${v-5},${v-17})`;g.beginPath();g.roundRect(x+2,y+2,w-4,Math.min(h,512-y)-4,7);g.fill();x+=w}y+=h;r++}for(let i=0;i<9000;i++){const v=80+h2(i,1)*130|0;g.fillStyle=`rgba(${v},${v-4},${v-12},.2)`;g.fillRect(h2(i,2)*512,h2(i,3)*512,2.5,2.5)}});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t};
 /* küçük haritada patika ve yapı */
 function suMini(g,x,z,s){g.fillStyle='#8fae78';g.fillRect(-160,-160,320,320);const C=(p,i)=>i?g.lineTo((p[0]-x)/s,(p[1]+SUZ-z)/s):g.moveTo((p[0]-x)/s,(p[1]+SUZ-z)/s);g.lineCap='round';g.beginPath();SUCS.forEach(C);g.strokeStyle='#6f6a62';g.lineWidth=7;g.stroke();g.beginPath();SUPS.forEach(C);g.strokeStyle='#fff';g.lineWidth=5;g.stroke();g.beginPath();SUFS.forEach(C);g.strokeStyle='#a14a33';g.lineWidth=8;g.stroke()}
-LM.splice(LM.findIndex(l=>l.id==='ayasofya')+1,0,{id:'sumela',n:'Sümela Manastırı',s:'Maçka, Altındere Vadisi: kaya duvarına asılı manastır. Kentin 45 km güneyinde; patikadan su kemerinin yanına, oradan avluya inersin.',p:[-8,SUZ+62],m:[-6066,0],r:0});L.sumela=LM.find(l=>l.id==='sumela');
+LM.splice(LM.findIndex(l=>l.id==='ayasofya')+1,0,{id:'sumela',n:'Sümela Manastırı',s:'Maçka, Altındere Vadisi: kaya duvarına asılı manastır. Kentin 45 km güneyinde; patikadan su kemerinin yanına, oradan avluya inersin.',p:[-8,SUZ+62],m:P(40.6902,39.6583),r:0});L.sumela=LM.find(l=>l.id==='sumela');
