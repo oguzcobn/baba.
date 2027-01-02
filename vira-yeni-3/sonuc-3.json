@@ -1,0 +1,182 @@
+[
+ {
+  "tel": 0,
+  "sure": 94879,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    7309
+   ],
+   [
+    "Binalar yükseliyor",
+    7684
+   ],
+   [
+    "Sokak araları doluyor",
+    11653
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    17838
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    17883
+   ],
+   [
+    "Arazi seriliyor",
+    19514
+   ],
+   [
+    "Asfalt dökülüyor",
+    22646
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    26146
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    30986
+   ],
+   [
+    "Kampüsler kuruluyor",
+    31148
+   ],
+   [
+    "Boztepe kuruluyor",
+    31594
+   ],
+   [
+    "Mahalleler kuruluyor",
+    31952
+   ],
+   [
+    "Yollar çiziliyor",
+    43571
+   ],
+   [
+    "Sera Gölü doluyor",
+    43730
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    43891
+   ],
+   [
+    "Dükkânlar açılıyor",
+    44350
+   ],
+   [
+    "Trafik başlıyor",
+    44564
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    44743
+   ],
+   [
+    "Harita çiziliyor",
+    44751
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    44903
+   ],
+   [
+    "Meydan hazırlanıyor",
+    58670
+   ],
+   [
+    "Son hazırlık",
+    75757
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    76206
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "ticari_on",
+  "sonuc": 136,
+  "olc": {
+   "cagri": 1079,
+   "ucgen": 4712441,
+   "cizms": 30,
+   "prog": 144,
+   "geo": 5229,
+   "doku": 620,
+   "js": 639,
+   "gtex": 1796,
+   "gbuf": 700,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 42,
+  "konsol": []
+ },
+ {
+  "ad": "ticari_ar",
+  "sn": 14,
+  "konsol": []
+ },
+ {
+  "ad": "ticari_ic",
+  "hata": "page.evaluate: TypeError: Cannot read properties of null (reading 'texture')\n    at Object.bagla (http://127.0.0.1:8123/games/trabzon-bisiklet/kabin3.js?v=85:13:86)\n    at Object.tik (http://127.0.0.1:8123/games/trabzon-bisiklet/kabin3.js?v=85:15:113)\n    at frame (http://127.0.0.1:8123/games/trabzon-bisiklet/app.js?v=83:351:7)\n    at window.__sus (eval at evaluate (:290:30), <anonymous>:13:122)\n    at eval (eval at <anonymous> (eval at evaluate (:290:30)), <anonymous>:1:64)\n    at eval (eval at <anonymous> (eval at evaluate (:290:30)), <anonymous>:2:3)\n    at eval (eval at evaluate (:290:30),",
+  "sn": 0,
+  "konsol": []
+ },
+ {
+  "ad": "ticari_sag",
+  "hata": "page.evaluate: TypeError: Cannot read properties of null (reading 'texture')\n    at Object.bagla (http://127.0.0.1:8123/games/trabzon-bisiklet/kabin3.js?v=85:13:86)\n    at Object.tik (http://127.0.0.1:8123/games/trabzon-bisiklet/kabin3.js?v=85:15:113)\n    at frame (http://127.0.0.1:8123/games/trabzon-bisiklet/app.js?v=83:351:7)\n    at window.__sus (eval at evaluate (:290:30), <anonymous>:13:122)\n    at eval (eval at <anonymous> (eval at evaluate (:290:30)), <anonymous>:1:71)\n    at eval (eval at <anonymous> (eval at evaluate (:290:30)), <anonymous>:2:3)\n    at eval (eval at evaluate (:290:30),",
+  "sn": 0,
+  "konsol": []
+ },
+ {
+  "ad": "luks_on",
+  "sonuc": 18,
+  "olc": {
+   "cagri": 830,
+   "ucgen": 3465051,
+   "cizms": 24,
+   "prog": 147,
+   "geo": 5237,
+   "doku": 627,
+   "js": 637,
+   "gtex": 1834,
+   "gbuf": 700,
+   "grb": 31,
+   "kal": 0,
+   "pr": 1,
+   "w": 960,
+   "h": 540
+  },
+  "sn": 19,
+  "konsol": []
+ },
+ {
+  "ad": "luks_ar",
+  "sn": 11,
+  "konsol": []
+ },
+ {
+  "ad": "luks_ic",
+  "hata": "page.evaluate: TypeError: Cannot read properties of null (reading 'texture')\n    at Object.bagla (http://127.0.0.1:8123/games/trabzon-bisiklet/kabin3.js?v=85:13:86)\n    at Object.tik (http://127.0.0.1:8123/games/trabzon-bisiklet/kabin3.js?v=85:15:113)\n    at frame (http://127.0.0.1:8123/games/trabzon-bisiklet/app.js?v=83:351:7)\n    at window.__sus (eval at evaluate (:290:30), <anonymous>:13:122)\n    at eval (eval at <anonymous> (eval at evaluate (:290:30)), <anonymous>:1:64)\n    at eval (eval at <anonymous> (eval at evaluate (:290:30)), <anonymous>:2:3)\n    at eval (eval at evaluate (:290:30),",
+  "sn": 0,
+  "konsol": []
+ },
+ {
+  "ad": "luks_sag",
+  "hata": "page.evaluate: TypeError: Cannot read properties of null (reading 'texture')\n    at Object.bagla (http://127.0.0.1:8123/games/trabzon-bisiklet/kabin3.js?v=85:13:86)\n    at Object.tik (http://127.0.0.1:8123/games/trabzon-bisiklet/kabin3.js?v=85:15:113)\n    at frame (http://127.0.0.1:8123/games/trabzon-bisiklet/app.js?v=83:351:7)\n    at window.__sus (eval at evaluate (:290:30), <anonymous>:13:122)\n    at eval (eval at <anonymous> (eval at evaluate (:290:30)), <anonymous>:1:71)\n    at eval (eval at <anonymous> (eval at evaluate (:290:30)), <anonymous>:2:3)\n    at eval (eval at evaluate (:290:30),",
+  "sn": 0,
+  "konsol": []
+ }
+]
