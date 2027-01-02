@@ -39,7 +39,7 @@ function create(renderer,metadata){
  }
  function snapshot(){
   const duration=stats(samples.map(x=>x.interval)),cpu=stats(samples.map(x=>x.cpu)),gpu=stats(gpuSamples);
-  return {version:'vira-79',timestamp:new Date().toISOString(),...metadata(),samples:samples.length,gpuSamples:gpuSamples.length,
+  return {version:'vira-83',timestamp:new Date().toISOString(),...metadata(),samples:samples.length,gpuSamples:gpuSamples.length,
    fps:duration?1000/duration.mean:null,frameIntervalMs:duration,cpuFrameWallMs:cpu,gpuElapsedMs:gpu,
    last:samples[samples.length-1]||null,lastCapture:captureMeta,qualityComparison:result,
    caveat:'CPU frame wall time includes synchronous driver waits; GPU timer covers submitted commands in sampled frames. Counts include all render passes, not unique geometry.'};
