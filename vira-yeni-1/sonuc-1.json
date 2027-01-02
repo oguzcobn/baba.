@@ -1,0 +1,150 @@
+[
+ {
+  "tel": 0,
+  "sure": 77206,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    6305
+   ],
+   [
+    "Binalar yükseliyor",
+    6521
+   ],
+   [
+    "Sokak araları doluyor",
+    10656
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    16463
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    16497
+   ],
+   [
+    "Arazi seriliyor",
+    18269
+   ],
+   [
+    "Asfalt dökülüyor",
+    21407
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    24741
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    29504
+   ],
+   [
+    "Kampüsler kuruluyor",
+    29658
+   ],
+   [
+    "Boztepe kuruluyor",
+    30121
+   ],
+   [
+    "Mahalleler kuruluyor",
+    30416
+   ],
+   [
+    "Yollar çiziliyor",
+    36163
+   ],
+   [
+    "Sera Gölü doluyor",
+    36519
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    36701
+   ],
+   [
+    "Dükkânlar açılıyor",
+    37321
+   ],
+   [
+    "Trafik başlıyor",
+    37430
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    37593
+   ],
+   [
+    "Harita çiziliyor",
+    37600
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    37781
+   ],
+   [
+    "Meydan hazırlanıyor",
+    48496
+   ],
+   [
+    "Son hazırlık",
+    60298
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    60670
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "bot42",
+  "sonuc": {
+   "hata": {},
+   "nan": 0,
+   "mod": {
+    "BISIKLET": 41,
+    "INIS": 5,
+    "BEKLE": 99,
+    "ZIPLA": 21,
+    "DUS": 21,
+    "KONMA": 18,
+    "YURU": 278,
+    "YAKLAS": 40,
+    "BINARAC": 35,
+    "ARACTA": 470,
+    "INARAC": 30
+   },
+   "enk": [
+    "678",
+    "in BISIKLET"
+   ],
+   "ol": [
+    "boztepe: otobus binilemedi YAKLAS",
+    "boztepe: sedan 6 m/sn hasar 14",
+    "ktu: sedan 13 m/sn hasar 14",
+    "ktu: scooter 8 m/sn hasar 66",
+    "stat: suv 7 m/sn hasar 30",
+    "stat: sedan 5 m/sn hasar 0",
+    "kosk: sedan 6 m/sn hasar 18",
+    "kosk: ticari 9 m/sn hasar 0"
+   ],
+   "S": [
+    -2222,
+    3,
+    -365
+   ],
+   "js": 794
+  },
+  "sn": 78,
+  "konsol": [
+   "istek https://radio-trttrabzon.medya.trt.com.tr/master.m3u8",
+   "istek https://radio-trttrabzon.medya.trt.com.tr/master_128.m3u8",
+   "error: Failed to load resource: net::ERR_CONTENT_DECODING_FAILED"
+  ]
+ }
+]

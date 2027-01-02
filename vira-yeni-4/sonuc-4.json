@@ -1,0 +1,154 @@
+[
+ {
+  "tel": 0,
+  "sure": 130760,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    13096
+   ],
+   [
+    "Binalar yükseliyor",
+    13536
+   ],
+   [
+    "Sokak araları doluyor",
+    19874
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    29624
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    29668
+   ],
+   [
+    "Arazi seriliyor",
+    33609
+   ],
+   [
+    "Asfalt dökülüyor",
+    41177
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    45901
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    52722
+   ],
+   [
+    "Kampüsler kuruluyor",
+    52918
+   ],
+   [
+    "Boztepe kuruluyor",
+    53618
+   ],
+   [
+    "Mahalleler kuruluyor",
+    54023
+   ],
+   [
+    "Yollar çiziliyor",
+    69698
+   ],
+   [
+    "Sera Gölü doluyor",
+    70154
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    70496
+   ],
+   [
+    "Dükkânlar açılıyor",
+    71218
+   ],
+   [
+    "Trafik başlıyor",
+    71416
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    71685
+   ],
+   [
+    "Harita çiziliyor",
+    71695
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    71941
+   ],
+   [
+    "Meydan hazırlanıyor",
+    85520
+   ],
+   [
+    "Son hazırlık",
+    104917
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    105522
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "bot45",
+  "sonuc": {
+   "hata": {
+    "Cannot read properties of null (reading '19215')     at Mi.getX (three.min.js:7:100200)|    at We.fromBufferAttribute (three.min.js:7:40060)": 1,
+    "Cannot read properties of null (reading '18666')     at Mi.getX (three.min.js:7:100200)|    at We.fromBufferAttribute (three.min.js:7:40060)": 3,
+    "Cannot read properties of null (reading '25515')     at Mi.getX (three.min.js:7:100200)|    at We.fromBufferAttribute (three.min.js:7:40060)": 1,
+    "Cannot read properties of null (reading '25524')     at Mi.getX (three.min.js:7:100200)|    at We.fromBufferAttribute (three.min.js:7:40060)": 1,
+    "Cannot read properties of null (reading '25488')     at Mi.getX (three.min.js:7:100200)|    at We.fromBufferAttribute (three.min.js:7:40060)": 1
+   },
+   "nan": 0,
+   "mod": {
+    "BISIKLET": 41,
+    "INIS": 5,
+    "BEKLE": 153,
+    "YURU": 261,
+    "ZIPLA": 20,
+    "DUS": 25,
+    "KONMA": 17,
+    "YAKLAS": 37,
+    "BINARAC": 26,
+    "ARACTA": 333,
+    "INARAC": 32
+   },
+   "enk": [
+    "1132",
+    "in BISIKLET"
+   ],
+   "ol": [
+    "havalimani: sedan 6 m/sn hasar 19",
+    "havalimani: minibus 6 m/sn hasar 17",
+    "tabakhane: sedan 10 m/sn hasar 63",
+    "tabakhane: otobus binilemedi YAKLAS",
+    "comlekci: sedan binilemedi YURU",
+    "comlekci: minibus 0 m/sn hasar 17",
+    "livera: minibus 0 m/sn hasar 17",
+    "livera: minibus binilemedi BEKLE"
+   ],
+   "S": [
+    94,
+    39,
+    -39
+   ],
+   "js": 677
+  },
+  "sn": 151,
+  "konsol": [
+   "istek https://radio-trttrabzon.medya.trt.com.tr/master.m3u8"
+  ]
+ }
+]

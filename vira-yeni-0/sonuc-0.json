@@ -1,0 +1,149 @@
+[
+ {
+  "tel": 0,
+  "sure": 105401,
+  "ok": 1,
+  "uz": [
+   [
+    "Şehrin dokusu hazırlanıyor",
+    7998
+   ],
+   [
+    "Binalar yükseliyor",
+    8253
+   ],
+   [
+    "Sokak araları doluyor",
+    13755
+   ],
+   [
+    "Kaldırımlar döşeniyor",
+    21820
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    21860
+   ],
+   [
+    "Arazi seriliyor",
+    23840
+   ],
+   [
+    "Asfalt dökülüyor",
+    29659
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    33879
+   ],
+   [
+    "Tarihî yapılar kuruluyor",
+    40515
+   ],
+   [
+    "Kampüsler kuruluyor",
+    40684
+   ],
+   [
+    "Boztepe kuruluyor",
+    41214
+   ],
+   [
+    "Mahalleler kuruluyor",
+    41755
+   ],
+   [
+    "Yollar çiziliyor",
+    53196
+   ],
+   [
+    "Sera Gölü doluyor",
+    53556
+   ],
+   [
+    "Karadeniz dalgalanıyor",
+    53773
+   ],
+   [
+    "Dükkânlar açılıyor",
+    54312
+   ],
+   [
+    "Trafik başlıyor",
+    54623
+   ],
+   [
+    "Ağaçlar dikiliyor",
+    54826
+   ],
+   [
+    "Harita çiziliyor",
+    54837
+   ],
+   [
+    "Sokak lambaları yanıyor",
+    55055
+   ],
+   [
+    "Meydan hazırlanıyor",
+    66399
+   ],
+   [
+    "Son hazırlık",
+    82287
+   ],
+   [
+    "Görüntüler hazırlanıyor",
+    82797
+   ]
+  ],
+  "hata": [
+   "warning: Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+  ]
+ },
+ {
+  "ad": "bot41",
+  "sonuc": {
+   "hata": {},
+   "nan": 0,
+   "mod": {
+    "BISIKLET": 37,
+    "FREN": 2,
+    "INIS": 7,
+    "ZIPLA": 17,
+    "DUS": 25,
+    "KONMA": 17,
+    "YURU": 307,
+    "BEKLE": 75,
+    "YAKLAS": 34,
+    "BINARAC": 36,
+    "ARACTA": 472,
+    "INARAC": 33
+   },
+   "enk": [
+    "1054",
+    "in BISIKLET"
+   ],
+   "ol": [
+    "meydan: hatch 4 m/sn hasar 16",
+    "meydan: scooter 6 m/sn hasar 26",
+    "ganita: sedan 15 m/sn hasar 78",
+    "ganita: minibus 14 m/sn hasar 47",
+    "uzun: hatch 9 m/sn hasar 66",
+    "uzun: minibus 5 m/sn hasar 61",
+    "forum: sedan 10 m/sn hasar 41",
+    "forum: otobus binilemedi YAKLAS"
+   ],
+   "S": [
+    -4,
+    41,
+    11
+   ],
+   "js": 707
+  },
+  "sn": 146,
+  "konsol": [
+   "istek https://radio-trttrabzon.medya.trt.com.tr/master.m3u8"
+  ]
+ }
+]
