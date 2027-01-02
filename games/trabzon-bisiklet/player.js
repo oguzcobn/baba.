@@ -101,7 +101,7 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
   const su=typeof suSeviye==='function'?suSeviye(S.x,S.z):null,gy0=gx(S.x,S.z),der0=su?Math.max(0,su.y-gy0):0;
   {const q=yuz?null:DVN.hiz(o,dt,hx,hz,hdf,g,yk,hav,g>.5&&(key.sh||o.kos)&&hdf>2.4);if(q){[hx,hz,hdf]=q;o.dvI=q[3]}else o.dvI=0}
   if(yuz){hdf=g>.08?((key.sh||o.kos)&&g>.5?H.yuzHiz:H.yuz)*(ETK.cb.on?clamp(g*1.2,.45,1):1):0}
-  else if(!hav){const e=.45,ux=hdf?hx:Math.sin(S.h),uz=hdf?hz:-Math.cos(S.h),eg=(gx(S.x+ux*e,S.z+uz*e)-gx(S.x-ux*e,S.z-uz*e))/(2*e);o.eg+=(clamp(eg,-1.5,1.5)-o.eg)*Math.min(1,dt*10);{const m=clamp(o.eg,-1,1);hdf*=m>0?clamp(1/(1+1.15*m+1.6*m*m),.32,1):clamp(1-Math.max(0,-m-.18)*.62-.0,.45,1)*(m>-.18?1+(-m)*.12:1.02)}const zm=o.zm=o.zemin(S.x,S.z);if(zm==='camur')hdf*=.76;else if(zm==='cimen')hdf*=.93;else if(zm==='toprak')hdf*=.96;const batH=der0>.1?0:zm==='camur'?-.038:zm==='cimen'?-.012:zm==='toprak'?-.005:0;o.bat=(o.bat||0)+(batH-(o.bat||0))*Math.min(1,dt*8);if(der0>.16)hdf*=lerp(1,.46,sm(.16,1.02,der0))}
+  else if(!hav){const e=.45,ux=hdf?hx:Math.sin(S.h),uz=hdf?hz:-Math.cos(S.h),eg=(gx(S.x+ux*e,S.z+uz*e)-gx(S.x-ux*e,S.z-uz*e))/(2*e);o.eg+=(clamp(eg,-1.5,1.5)-o.eg)*Math.min(1,dt*10);{const m=clamp(o.eg,-1,1);hdf*=m>0?clamp(1/(1+1.15*m+1.6*m*m),.32,1):clamp(1-Math.max(0,-m-.18)*.62-.0,.45,1)*(m>-.18?1+(-m)*.12:1.02)}const zm=o.zmn=o.zemin(S.x,S.z);if(zm==='camur')hdf*=.76;else if(zm==='cimen')hdf*=.93;else if(zm==='toprak')hdf*=.96;const batH=der0>.1?0:zm==='camur'?-.038:zm==='cimen'?-.012:zm==='toprak'?-.005:0;o.bat=(o.bat||0)+(batH-(o.bat||0))*Math.min(1,dt*8);if(der0>.16)hdf*=lerp(1,.46,sm(.16,1.02,der0))}
   // hızlanma: ağırlık öne alınır, durma birkaç adım sürer; suda akıntı ve sürtünme işler
   const akX=su&&der0>.2?(yuz?su.fx:su.fx*.45):0,akZ=su&&der0>.2?(yuz?su.fz:su.fz*.45):0;
   const kars=!yuz&&o.v>2.2&&hdf&&(hx*o.vx+hz*o.vz)<-.2*o.v,iv=(yuz?(hdf>o.v?3.2:2.6):o.dvI?o.dvI:hav?2.2:kars?12:hdf>o.v?lerp(4.2,3.2,clamp(o.v/6,0,1)):hdf?6:lerp(5.5,8.5,clamp(o.v/5,0,1)))*dt,tx=hx*hdf+akX,tz=hz*hdf+akZ,dx=tx-o.vx,dz=tz-o.vz,D=Math.hypot(dx,dz),m=D>iv?iv/D:1;if(!hav||hdf){o.vx+=dx*m;o.vz+=dz*m}
@@ -206,7 +206,7 @@ const OYN={d:'BISIKLET',t:0,g:new THREE.Group(),v:0,vx:0,vz:0,vy:0,ky:0,faz:0,sn
    if(o.suW>.98){ANI.yuz(o.poz,v,o.yuzF,o.sn);o.bitir(dt);o.g.rotation.z=0;return}
    const YP=o._yp??=ANI.yeni();ANI.yuz(YP,v,o.yuzF,o.sn);ANI.kar(o.poz,YP,o.suW);
   }
-  TASI.poz(o.poz);if(o.suW<.5){if(!hava&&o.zm==='camur'&&v>.2){const tr=sm(.2,1.6,v);o.poz.pel.y-=.018*Math.abs(Math.sin(o.faz*6.283))*tr;o.poz.pel.z-=.014*tr}ANI.zemin(o.poz,o.sol*(1-o.hv),o.sag*(1-o.hv),o.cok,o.eg*(1-o.hv),kay)}o.bitir(dt);o.g.rotation.z=o.yt*(1-o.suW)},
+  TASI.poz(o.poz);if(o.suW<.5){if(!hava&&o.zmn==='camur'&&v>.2){const tr=sm(.2,1.6,v);o.poz.pel.y-=.018*Math.abs(Math.sin(o.faz*6.283))*tr;o.poz.pel.z-=.014*tr}ANI.zemin(o.poz,o.sol*(1-o.hv),o.sag*(1-o.hv),o.cok,o.eg*(1-o.hv),kay)}o.bitir(dt);o.g.rotation.z=o.yt*(1-o.suW)},
  /* ayak bastı: zemine göre ses ve toz/çimen/çamur serpintisi */
  basti(k,W,v){OYN.adSay=(OYN.adSay||0)+1;const zm=OYN.zemin(W[0],W[1]);ayakSes(zm,clamp(.16+v*.085,.18,.62)*(DRS.d?.35:1),v);
   if(v>.45&&(zm==='camur'||zm==='toprak'||zm==='cimen')&&typeof SRS!=='undefined'&&SRS.puf){const c=zm==='camur'?3:zm==='cimen'?4:1;SRS.puf(W[0],S.y+.02,W[1],-Math.sin(S.h)*v*.32,Math.cos(S.h)*v*.32,clamp(.16+v*.06,.16,.44),c)}},
